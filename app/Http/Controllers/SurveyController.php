@@ -282,18 +282,33 @@ class SurveyController extends Controller
                 CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)->delete();
 
                 $questions = $request->input('questions');
+                $isOptionArray = $request->input('is_option', []);
+                $isCommentArray = $request->input('is_comment', []);
 
                 foreach ($questions as $key => $questionText) {
                     $ordering = $key + 1;
-
-                    $question = CourseSurveyQuestion::create([
+                    $isOption = 'n';
+                    $isComment = 'n';
+                    
+                    if ($enableFeedbackSurvey) {
+                        $isOption = (isset($isOptionArray[$key]) && $isOptionArray[$key] == 'y') ? 'y' : 'n';
+                        $isComment = (isset($isCommentArray[$key]) && $isCommentArray[$key] == 'y') ? 'y' : 'n';
+                    }
+                    
+                    $questionData = [
                         'course_survey_id' => $survey->course_survey_id,
                         'question' => $questionText,
                         'ordering' => $ordering,
+                        'is_option' => $isOption,
+                        'is_comment' => $isComment,
                         'client_id' => Auth::user()->client_id,
                         'is_active' => 'y',
                         'created_by' => Auth::user()->id
-                    ]);
+                    ];
+                    
+                    // dd("About to insert question {$key}:", $questionData);
+                    
+                    $question = CourseSurveyQuestion::create($questionData);
 
                     $cosKey = "cos_" . $ordering;
 
@@ -331,9 +346,9 @@ class SurveyController extends Controller
             }
             catch (\Throwable $e) {
                 DB::rollBack();
-        
+
                 return redirect()->back()
-                    ->withErrors(['An error occurred while saving survey answers.', $e->getMessage()]);
+                    ->withErrors(['An error occurred while saving survey questions.', $e->getMessage()]);
             }
         }
         

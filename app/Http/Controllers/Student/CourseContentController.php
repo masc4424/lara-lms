@@ -495,16 +495,18 @@ class CourseContentController extends Controller
             // Get questions with selected answers
             $questions = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
               ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-              ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
+              ->leftJoin('adm_tran_course_survey_question as csq', 'csq.course_survey_question_id', '=', 'q.course_survey_question_id')              ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
               ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
               ->select(
                 'eq.student_examination_id',
                 'q.question_txt',
                 'eq.ans1',
-                'qo.course_survey_answer_id'
+                'qo.course_survey_answer_id',
+                'csq.is_option',
+                'csq.is_comment'
               )
               ->get();
-            
+            // dd($questions);
             // Get all available options
             $options = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
               ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
@@ -772,22 +774,22 @@ class CourseContentController extends Controller
               : redirect()->back()->with('error', 'Survey already completed');
       }
   
-      $rule = ['answers' => 'required'];
-      $validator = Validator::make($request->all(), $rule);
+      // $rule = ['answers' => 'required'];
+      // $validator = Validator::make($request->all(), $rule);
   
-      if($validator->fails()) {
-          return $request->ajax()
-              ? response()->json(['errors' => $validator->errors()], 422)
-              : redirect()->back()->withErrors($validator)->withInput();
-      }
+      // if($validator->fails()) {
+      //     return $request->ajax()
+      //         ? response()->json(['errors' => $validator->errors()], 422)
+      //         : redirect()->back()->withErrors($validator)->withInput();
+      // }
   
       DB::beginTransaction();
       try {
 
-          $answers = $request->answers;
-          $comment = $request->comment;
+          $answers = $request->answers ?? [];
+          $comment = $request->comment ?? [];
           foreach($answers as $key => $value) {
-              DB::select("
+              DB::statement("
                   UPDATE adm_tran_student_examination AS se
                   JOIN adm_tran_question_option AS qo 
                     ON qo.question_id = se.question_id 
@@ -795,18 +797,18 @@ class CourseContentController extends Controller
                   SET se.ans1 = qo.question_option_id,
                   se.desc_ans1 = ?
                   WHERE se.student_examination_id = ?
-              ", [$value,$comment[$key], $key]);
+              ", [$value,$comment[$key] ?? null, $key]);
           }
           foreach($comment as $key => $value) {
             if(!isset($answers[$key]))
             {
-                DB::select("
+                DB::statement("
                   UPDATE adm_tran_student_examination AS se
                   
                   SET 
                   se.desc_ans1 = ?
                   WHERE se.student_examination_id = ?
-              ", [$comment[$key], $key]);
+              ", [$value, $key]);
             }
               
           }
@@ -822,9 +824,11 @@ class CourseContentController extends Controller
           // Fetch questions with answers
           $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
               ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_course_survey_question as csq', 'csq.course_survey_question_id', '=', 'q.course_survey_question_id')
               ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
               ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
-              ->select('eq.student_examination_id', 'q.question_txt', 'qo.course_survey_answer_id')
+              ->select('eq.student_examination_id', 'q.question_txt', 'qo.course_survey_answer_id','csq.is_option',
+                'csq.is_comment')
               ->get();
   
           // Fetch answer options

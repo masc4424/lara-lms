@@ -97,45 +97,23 @@
             {{ $survey_error }}
           </div>
         @elseif(isset($is_completed) && $is_completed)
+          <div class="card mt-3 p-3">
+              <h4 >A quick survey to test your progress</h4>
+              <p class=" mb-0">This survey will help us to know how much are you progressing in this course,</p>
+          </div>
           <div class="card text-center mt-3">
             <div class="card-body d-flex flex-column align-items-center justify-content-center pb-2">
                 
                 <img src="{{ asset('images/discussion/survey_complete.svg') }}" alt="survey_complete" class="img-fluid mb-4" >
                 <h6><img src="{{ asset('images/discussion/done.svg') }}" alt="survey_complete" class="img-fluid me-1" >Your response has been recorded on {{ date('M d, Y', strtotime($assign_exam_student->end_at)) }}</h6>
-                <table class="table table-bordered text-center align-middle mt-4 mb-4">
-                    <thead>
-                        <tr>
-                            <th class="text-start">QUESTION</th>
-                            @if(isset($options))
-                              @foreach($options as $option)
-                                  <th>{{ $option->option_value }} ({{ $option->option_sequence }})</th>
-                              @endforeach
-                            @endif
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if(isset($questions))
-                          @foreach($questions as $index => $question)
-                              <tr>
-                                  <td class="text-start">{!! strip_tags($question->question_txt) !!}</td>
-                                  @foreach($options as $option)
-                                  <td>
-                                      <input type="radio"
-                                          name="answers[{{ $question->student_examination_id }}]"
-                                          value="{{ $option->course_survey_answer_id }}"
-                                          {{ $question->course_survey_answer_id == $option->course_survey_answer_id ? 'checked' : '' }}
-                                          disabled
-                                      >
-                                  </td>
-                                  @endforeach
-                              </tr>
-                          @endforeach
-                        @endif
-                    </tbody>
-                </table>
+               
             </div>
           </div>
         @elseif(isset($assign_exam_student_id))
+          <div class="card mt-3 mb-3 p-3">
+              <h4 >A quick survey to test your progress</h4>
+              <p class=" mb-0">This survey will help us to know how much are you progressing in this course,</p>
+          </div>
           <form method="POST" action="{{ route('student.course.survey', [$assign_exam_student_id]) }}">
             @csrf
 
@@ -148,28 +126,30 @@
                       <span class="text-danger">*</span>
                     @endif
                   </label>
-
-                  <div class="d-flex flex-wrap gap-3 mb-3">
-                    @foreach($options as $option)
-                      <div class="form-check">
-                        <input class="form-check-input"
-                          type="radio"
-                          name="answers[{{ $question->student_examination_id }}]"
-                          id="q{{ $index }}_opt{{ $option->course_survey_answer_id }}"
-                          value="{{ $option->course_survey_answer_id }}"
-                          {{ $question->ans1 == $option->question_option_id ? 'checked' : '' }}
-                        >
-                        <label class="form-check-label" for="q{{ $index }}_opt{{ $option->course_survey_answer_id }}">
-                          {{ $option->option_value }}
-                        </label>
-                      </div>
-                    @endforeach
-                  </div>
-
+                  @if($question->is_option == 'y')
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                      @foreach($options as $option)
+                        <div class="form-check">
+                          <input class="form-check-input"
+                            type="radio"
+                            name="answers[{{ $question->student_examination_id }}]"
+                            id="q{{ $index }}_opt{{ $option->course_survey_answer_id }}"
+                            value="{{ $option->course_survey_answer_id }}"
+                            {{ $question->ans1 == $option->question_option_id ? 'checked' : '' }}
+                          >
+                          <label class="form-check-label" for="q{{ $index }}_opt{{ $option->course_survey_answer_id }}">
+                            {{ $option->option_value }}
+                          </label>
+                        </div>
+                      @endforeach
+                    </div>
+                  @endif
+                   @if($question->is_comment == 'y')
                   <div>
                     <label class="form-label text-muted">Comment</label>
                     <textarea class="form-control" name="comment[{{ $question->student_examination_id }}]" rows="2" placeholder="Write your comment" ></textarea>
                   </div>
+                  @endif
                 </div>
               @endforeach
             @endif

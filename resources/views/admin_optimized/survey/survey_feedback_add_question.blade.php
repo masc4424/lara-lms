@@ -128,12 +128,12 @@
                                         <div class="col-md-4 mb-3">
                                             <label class="form-label d-block mt-4"></label>
                                             <div class="form-check form-check-inline">
-                                                <input type="checkbox" class="form-check-input" id="options_{{ $index + 1 }}" name="options_{{ $index + 1 }}" {{ $question->has_options ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="options_{{ $index + 1 }}">Options</label>
+                                                <input type="checkbox" class="form-check-input" id="is_option_{{ $index + 1 }}" name="is_option[{{ $index }}]" value="y" {{ isset($question) && $question->is_option == 'y' ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="is_option_{{ $index + 1 }}">Options</label>
                                             </div>
                                             <div class="form-check form-check-inline">
-                                                <input type="checkbox" class="form-check-input" id="comment_{{ $index + 1 }}" name="comment_{{ $index + 1 }}" {{ $question->has_comment ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="comment_{{ $index + 1 }}">Comment</label>
+                                                <input type="checkbox" class="form-check-input" id="is_comment_{{ $index + 1 }}" name="is_comment[{{ $index }}]" value="y" {{ isset($question) && $question->is_comment == 'y' ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="is_comment_{{ $index + 1 }}">Comment</label>
                                             </div>
                                             <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black float-end remove-question">
                                                 <i class="ti ti-x"></i>
@@ -144,6 +144,7 @@
                                 </div>
                             @endforeach
                         @else
+                             @php $index = 0; @endphp
                             <div class="question-item">
                                 <div class="row align-items-start">
                                     <div class="col-md-8 mb-3">
@@ -154,12 +155,12 @@
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label d-block mt-4"></label>
                                         <div class="form-check form-check-inline">
-                                            <input type="checkbox" class="form-check-input" id="options_1" name="options_1">
-                                            <label class="form-check-label" for="options_1">Options</label>
+                                            <input type="checkbox" class="form-check-input" id="is_option_{{ $index + 1 }}" name="is_option[{{ $index }}]" value="y" {{ isset($question) && $question->is_option == 'y' ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="is_option_{{ $index + 1 }}">Options</label>
                                         </div>
                                         <div class="form-check form-check-inline">
-                                            <input type="checkbox" class="form-check-input" id="comment_1" name="comment_1">
-                                            <label class="form-check-label" for="comment_1">Comment</label>
+                                            <input type="checkbox" class="form-check-input" id="is_comment_{{ $index + 1 }}" name="is_comment[{{ $index }}]" value="y" {{ isset($question) && $question->is_comment == 'y' ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="is_comment_{{ $index + 1 }}">Comment</label>
                                         </div>
                                         <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black float-end remove-question">
                                             <i class="ti ti-x"></i>

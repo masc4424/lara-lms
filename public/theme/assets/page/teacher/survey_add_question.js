@@ -25,45 +25,7 @@ $(document).ready(function() {
     
     updateQuestionDisplay();
     
-    $('#add-question-btn').on('click', function() {
-        var wrapper = $('#questions-wrapper');
-        var count = parseInt(wrapper.data('count')) + 1;
-        wrapper.data('count', count);
-        
-        var optionsHtml = '';
-        coOptions.forEach(function(co) {
-            optionsHtml += `<option value="${co.id}">${co.name}</option>`;
-        });
-        
-        var html = `
-            <div class="question-item">
-                <div class="row align-items-start">
-                    <!-- Question input -->
-                    <div class="col-md-6 mb-3">
-                        <label for="question_${count}" class="form-label">Q${count}</label>
-                        <input type="text" id="question_${count}" name="questions[]" class="form-control" placeholder="Enter your question" value="">
-                    </div>
-                    <!-- COs and Remove button -->
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">COs</label>
-                        <div class="d-flex gap-2">
-                            <select name="cos_${count}[]" class="form-select select2 co-select flex-grow-1" multiple>
-                                ${optionsHtml}
-                            </select>
-                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
-                                <i class="ti ti-x"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        wrapper.append(html);
-        $('.select2').select2();
-        updateQuestionDisplay();
-        addSelectValidation();
-    });
+  
     
     $(document).on('click', '.remove-question', function() {
         var wrapper = $('#questions-wrapper');
@@ -132,5 +94,23 @@ $(document).ready(function() {
     
     $('select.co-select').on('change', function() {
         $(this).valid(); 
+    });
+      $('#add-question-btn').on('click', function () {
+        var wrapper = $('#questions-wrapper');
+        var count = parseInt(wrapper.data('count')) + 1;
+        wrapper.data('count', count);
+
+        $.ajax({
+            url: questionRow,
+            method: 'GET',
+            data: { index: count },
+            success: function (response) {
+                wrapper.append(response);
+                updateQuestionDisplay();
+            },
+            error: function () {
+                alert('Unable to add question.');
+            }
+        });
     });
 });
