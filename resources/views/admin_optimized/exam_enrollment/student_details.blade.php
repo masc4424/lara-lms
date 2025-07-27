@@ -78,7 +78,10 @@
         <form method="POST" action="{{ route('exam-enrollment.submit') }}">
           @csrf 
           <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}"> 
-          <input type="hidden" name="student_id" value="{{ request()->student_id }}">                 
+          <input type="hidden" name="student_id" value="{{ request()->student_id }}">   
+          @if(isset($application_id))
+            <input type="hidden" id="application_id" value="{{ $application_id }}">
+          @endif              
           <div class="accordion" id="accordionExample">
             <div class="card accordion-item">
               <h6 class="accordion-header" id="headingTwo">
@@ -101,7 +104,7 @@
                             <div class="card">
                               <div class="card-body">
                                 <div class="row">
-                                  <div class="col-md-3">
+                                  <div class="col-md-4">
                                     <small class="text-secondary">
                                       Course Name
                                     </small>
@@ -109,7 +112,7 @@
                                       <h6>{{ $course->course_name }}</h6>
                                     </div>
                                   </div>
-                                  <div class="col-md-3">
+                                  <div class="col-md-4">
                                     <small class="text-secondary">
                                       Course Code
                                     </small>
@@ -117,23 +120,23 @@
                                       <h6>{{ $course->course_code }}</h6>
                                     </div>
                                   </div>
-                                  <div class="col-md-2">
+                                  {{-- <div class="col-md-2">
                                     <small class="text-secondary">
                                       Exam Credit
                                     </small>
                                     <div>
                                       <h6>{{ $course->course_credits }}</h6>
                                     </div>
-                                  </div>
-                                  <div class="col-md-2">
+                                  </div> --}}
+                                  {{-- <div class="col-md-2">
                                     <small class="text-secondary">
                                       Attendance
                                     </small>
                                     <div>
                                       <h6>75%</h6>
                                     </div>
-                                  </div>
-                                  <div class="col-md-2">
+                                  </div> --}}
+                                  <div class="col-md-4">
                                     @if($course->selected)
                                       <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
                                         <i class="ti ti-trash"></i>
@@ -156,11 +159,18 @@
           </div>
           <div id="selected-courses-container"></div>
           <div class="d-flex float-end mt-2">
-            <a href="{{route('exam-enrollment.index')}}" class="btn btn-label-danger me-2">Reject</a>
-            <button type="submit"  class="btn btn-primary">Approve</button>
-            {{-- <a class="side_modal_open btn btn-label-primary me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
-              Save
-            </a> --}}
+            <a href="javascript:void(0);" 
+              class="btn btn-label-danger waves-effect waves-light me-2 form-open" 
+              data-action="{{ route('exam-enrollment.reject') }}" 
+              data-title="Reject Application"
+              data-application-id="{{ $application_id }}">
+              Reject
+            </a>
+           
+            <button type="submit"  class="btn btn-primary me-2">Approve</button>
+            <a class="side_modal_open btn btn-success text-white me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
+              Pay Now
+            </a>
           </div>
         </form>
       </div>

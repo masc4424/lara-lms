@@ -20,16 +20,24 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body')
-<div class="row">
-  <div class="col-12">
-      <div class="d-flex gap-1 justify-content-start mb-3">
-            <a href="{{ route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}">
-              <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
-            </a>
+@php
+$firstCourse = $selectedCourses->first();
+@endphp
+    <div class="d-flex justify-content-between gap-1 mb-3">
+      <div class="d-flex">
+        <a href="{{route('student.exam-enrollment.index')}}">
+          <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow">
+        </a>
         <h4 class="card-header">Review Exam Enrollment</h4>
       </div>
-  </div>
-</div>
+      @if ($firstCourse && $firstCourse->is_approved == 'n')
+      <div class="float-end">
+        <a href="{{ route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}" class="btn btn-primary">
+          <i class="ti ti-plus me-1"></i>Add More Courses
+        </a>
+      </div>
+      @endif
+    </div>
 {{-- <div class="row g-2 mb-2">
   <div class="card">
     <div class="card-body">
@@ -101,6 +109,11 @@
                                 </div>
                                 <div class="col-md-4">
                                   <button class="btn btn-primary" disabled>Selected</button>
+                                  @if ($firstCourse && $firstCourse->is_approved == 'n')
+                                  <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $firstCourse->examination_schedule_applicnt_course_id }}">
+                                      <i class="ti ti-trash"></i>
+                                    </a>
+                                  @endif
                                 </div>
                               </div>
                             </div>
@@ -131,7 +144,7 @@
   
   <div class="d-flex float-end mt-2">
     @if($selectedCourses->count() > 0)
-        <button type="submit"  class="btn btn-primary" onclick="return confirm('Are you sure you want to submit your application? This action cannot be undone.')">
+        <button type="submit"  class="btn btn-primary">
             Submit Final Application
         </button>
     @else

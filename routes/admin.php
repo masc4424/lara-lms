@@ -2441,6 +2441,8 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('exam-enrollment.submit');
     Route::any('/bulk-approve', 'ExamEnrollmentController@bulkApprove')->name('exam-enrollment.bulk-approve');
     Route::any('/approve', 'ExamEnrollmentController@approve')->name('exam-enrollment.approve');
+    Route::any('/reject-form', 'ExamEnrollmentController@rejectForm')->name('exam-enrollment.reject-form');
+    Route::any('/reject', 'ExamEnrollmentController@reject')->name('exam-enrollment.reject');
     Route::any('/bulk-alert', 'ExamEnrollmentController@bulkAlert')->name('exam-enrollment.bulk-alert');
     Route::any('/alert', 'ExamEnrollmentController@alert')->name('exam-enrollment.alert');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('exam-enrollment.delete');

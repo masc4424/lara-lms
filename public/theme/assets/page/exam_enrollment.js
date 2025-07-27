@@ -32,6 +32,85 @@ $(function () {
       return false;
     }
   });
+
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action'),
+        applicationId = $(this).data('application-id'); 
+
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "GET",
+      url: ajaxFormUrl,
+      data: { application_id: applicationId }, 
+      dataType: "json",
+      beforeSend: function() { 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success: function(data) {
+        if (data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action', data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+        }
+      },
+      error: function() {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+  $(document).on('submit', '.modal.show form', function(e) {
+    e.preventDefault();
+  
+    const $form = $(this);
+    const actionUrl = $form.attr('action');
+    const formData = $form.serialize();
+  
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: 'POST',
+      url: actionUrl,
+      data: formData,
+      dataType: 'json',
+      beforeSend: function() {
+        $form.find('button[type="submit"]').prop('disabled', true);
+      },
+      success: function(response) {
+        if (response.success) {
+          toastr.success(response.message);
+          $('.modal[data-id="commonModal"]').modal('hide');
+          // Optionally reload your datatable or content here
+        } else if (response.error) {
+          toastr.error(response.error);
+        }
+      },
+      error: function(xhr) {
+        $form.find('button[type="submit"]').prop('disabled', false);
+        if (xhr.responseJSON?.error) {
+          $.each(xhr.responseJSON.error, function(_, message) {
+            toastr.error(message);
+          });
+        } else if (xhr.responseJSON?.message) {
+          toastr.error(xhr.responseJSON.message);
+        } else {
+          toastr.error("Something went wrong!");
+        }
+      }
+    });
+  });  
   
   $('#validation-form').validate({
     rules: {
