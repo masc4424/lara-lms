@@ -70,9 +70,9 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           
-          <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
+          {{-- <form class="row g-2" method="get" action="#" enctype="multipart/form-data"> --}}
 
-
+          <div class="row g-2">
             <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('student.course.get_semester_by_program')}}">
@@ -145,12 +145,12 @@
               <a href="" class="btn btn-label-primary waves-effect">
                 Reset
               </a>
-              <button class="btn btn-primary waves-effect waves-light m-1" type="button" name="search" id="search" >
+              <button class="btn btn-primary waves-effect waves-light m-1" type="button" name="search" id="filter" >
                 {{ __('adminstaticword.Search') }}
               </button>
             </div>
-          </form>
-
+            {{-- </form> --}}
+          </div>
         </div>
       </div>
     </div>
