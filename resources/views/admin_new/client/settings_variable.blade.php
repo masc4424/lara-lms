@@ -441,6 +441,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                               </h2>
                               <div
                                 id="accordionTwo14routine"
+                                  data-bs-target="#accordionTwo16"
+                                  aria-expanded="true"
+                                  aria-controls="accordionTwo16">
+                                  Survey                             
+                                </button>
+                              </h2>
+                              <div
+                                id="accordionTwo16"
                                 class="accordion-collapse collapse"
                                 aria-labelledby="headingTwo"
                                 data-bs-parent="#accordionExample">
@@ -462,6 +470,12 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
 
                                         </div>
                                        
+                                        <div class="list-group">
+                                          <label class="list-group-item">
+                                          <input class="form-check-input me-1" type="checkbox" name="enable_survey_feedback" value="1" @if(isset($settings->enable_survey_feedback) && ($settings->enable_survey_feedback =='y')) checked @endif>
+                                            {{__('adminstaticword.Enable')}} Survey Feedback
+                                          </label>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
