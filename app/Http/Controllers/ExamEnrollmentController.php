@@ -75,7 +75,8 @@ class ExamEnrollmentController extends Controller
                             'u.email as email',
                             'u.mobile as phone',
                             'esa.application_status as status',
-                            'sa.send_application_alert_id as alert_id'
+                            'sa.send_application_alert_id as alert_id',
+                            'es.is_enrollment_finalise as final'
                         );
                                                         
                     return DataTables::of($data)
@@ -464,98 +465,146 @@ class ExamEnrollmentController extends Controller
     }
 
     public function reject(Request $request)
-{
-    if($request->isMethod('post')){
-        
-        $validator = Validator::make($request->all(), [
-            'application_id' => 'required',
-            'rejection_reason' => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            if($request->ajax()) {
-                return response()->json([
-                    'error' => $validator->errors()->all()
-                ]);
-            } else {
-                Session::flash('error', trans($validator->errors()->all()[0]));
-                return redirect()->back();
-            }
-        }
-
-        $application_id = $request->input('application_id');
-        $rejection_reason = $request->input('rejection_reason');
-        
-        DB::beginTransaction();
-        try {
-            $application = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)->first();
+    {
+        if($request->isMethod('post')){
             
-            if (!$application) {
+            $validator = Validator::make($request->all(), [
+                'application_id' => 'required',
+                'rejection_reason' => 'required'
+            ]);
+
+            if ($validator->fails()) {
                 if($request->ajax()) {
                     return response()->json([
-                        'success' => false,
-                        'message' => 'Application not found.'
-                    ], 404);
+                        'error' => $validator->errors()->all()
+                    ]);
                 } else {
-                    Session::flash('error', 'Application not found.');
+                    Session::flash('error', trans($validator->errors()->all()[0]));
                     return redirect()->back();
                 }
             }
 
-            // Update application status and add rejection reason
-            $saveData = [
-                'application_status' => 'r',
-                'rejection_reason' => $rejection_reason,
-                'updated_by' => Auth::user()->id,
-                'updated_at' => now()
-            ];
+            $application_id = $request->input('application_id');
+            $rejection_reason = $request->input('rejection_reason');
             
-            $updateResult = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)
-                                                         ->update($saveData);
+            DB::beginTransaction();
+            try {
+                $application = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)->first();
+                
+                if (!$application) {
+                    if($request->ajax()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Application not found.'
+                        ], 404);
+                    } else {
+                        Session::flash('error', 'Application not found.');
+                        return redirect()->back();
+                    }
+                }
 
-            // Delete all selected courses for this application
-            $deleteCoursesResult = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application_id)->delete();
+                // Update application status and add rejection reason
+                $saveData = [
+                    'application_status' => 'r',
+                    'rejection_reason' => $rejection_reason,
+                    'updated_by' => Auth::user()->id,
+                    'updated_at' => now()
+                ];
+                
+                $updateResult = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)
+                                                            ->update($saveData);
 
-            if($updateResult) {
-                DB::commit();
-                ActivityLog::create_activity_log('reject', 'Examination Application', $application_id);
+                // Delete all selected courses for this application
+                $deleteCoursesResult = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application_id)->delete();
+
+                if($updateResult) {
+                    DB::commit();
+                    ActivityLog::create_activity_log('reject', 'Examination Application', $application_id);
+                    
+                    if($request->ajax()) {
+                        return response()->json([
+                            'success' => true,
+                            'message' => 'Application rejected successfully and all selected courses have been removed.'
+                        ]);
+                    } else {
+                        Session::flash('success', 'Application rejected successfully and all selected courses have been removed.');
+                        return redirect()->back();
+                    }
+                } else {
+                    Session::flash('error', 'Failed to reject application.');
+                    return redirect()->back();
+                }
+
+            } catch(\Throwable $e) { 
+                
+                DB::rollback(); 
                 
                 if($request->ajax()) {
                     return response()->json([
-                        'success' => true,
-                        'message' => 'Application rejected successfully and all selected courses have been removed.'
-                    ]);
+                        'success' => false,
+                        'message' => 'Error: ' . $e->getMessage()
+                    ], 500);
                 } else {
-                    Session::flash('success', 'Application rejected successfully and all selected courses have been removed.');
+                    Session::flash('error', 'Error occurred while rejecting application.');
                     return redirect()->back();
                 }
-            } else {
-                Session::flash('error', 'Failed to reject application.');
-                return redirect()->back();
             }
-
-        } catch(\Throwable $e) { 
-            DB::rollback(); 
+        } else {
+            $application_id = $request->input('application_id');
             
-            if($request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error: ' . $e->getMessage()
-                ], 500);
-            } else {
-                Session::flash('error', 'Error occurred while rejecting application.');
-                return redirect()->back();
-            }
+            $this->data['application_id'] = $application_id;
+            
+            $formHtml = view(theme_admin.'.exam_enrollment.reject_form', $this->data)->render();
+            return \Response::json(['html'=>$formHtml, 'action'=>route('exam-enrollment.reject')]);
         }
-    } else {
-        $application_id = $request->input('application_id');
-        
-        $this->data['application_id'] = $application_id;
-        
-        $formHtml = view(theme_admin.'.exam_enrollment.reject_form', $this->data)->render();
-        return \Response::json(['html'=>$formHtml, 'action'=>route('exam-enrollment.reject')]);
     }
-}
+
+    public function payment(Request $request)
+    {
+        $examination_schedule_id = $request->examination_schedule_id;
+        $student_id = $request->student_id;
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        $application_id = $application->examination_schedule_application_id;
+        
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+        
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
+        $this->data['student_id'] = $student_id;
+        
+        return view(theme_admin . '.exam_enrollment.pay_now', $this->data);     
+    }
+    public function pay_now(Request $request)
+    {
+        $examination_schedule_id = $request->examination_schedule_id;
+        $student_id = $request->student_id;
+
+        DB::beginTransaction();
+        try {
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+        
+        $application->application_status = 'c';
+        $application->save();
+
+        DB::commit();
+        
+        return redirect()
+            ->route('exam-enrollment.student_details', [$student_id, $examination_schedule_id])
+            ->with('success', 'Marked as Paid successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Error: ' . $e->getMessage());
+        }  
+    }
 
     public function alert(Request $request)
     {

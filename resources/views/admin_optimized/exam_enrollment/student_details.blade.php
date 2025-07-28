@@ -168,9 +168,10 @@
             </a>
            
             <button type="submit"  class="btn btn-primary me-2">Approve</button>
-            <a class="side_modal_open btn btn-success text-white me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
+            {{-- <a class="side_modal_open btn btn-success text-white me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
               Pay Now
-            </a>
+            </a> --}}
+            <a class="btn btn-success text-white me-2" href="{{route('exam-enrollment.payment', [$student_id, $examination_schedule_id])}}">Pay Now</a>
           </div>
         </form>
       </div>

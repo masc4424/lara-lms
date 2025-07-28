@@ -2051,6 +2051,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/create', 'ExamScheduleController@create')->name('exam_schedule.create');
                     Route::any('/details/{sid}', 'ExamScheduleController@details')->name('exam_schedule.details');
                     Route::any('/delete/{examination_schedule_id}', 'ExamScheduleController@delete')->name('exam_schedule.delete');
+                    Route::any('/finalise/{examination_schedule_id}', 'ExamScheduleController@finaliseStudent')->name('exam_schedule.finalise');
                     Route::post('/change-status','ExamScheduleController@change_status')->name('exam_schedule.change_status');
                     Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');
                     Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
@@ -2438,6 +2439,8 @@ Route::prefix('iplog')->group(function (){
 Route::prefix('exam-enrollment')->group(function () {
     Route::any('/', 'ExamEnrollmentController@index')->name('exam-enrollment.index');
     Route::get('/student-details/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@student_details')->name('exam-enrollment.student_details');
+    Route::any('/payment/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@payment')->name('exam-enrollment.payment');
+    Route::any('/pay-now/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@pay_now')->name('exam-enrollment.pay_now');
     Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('exam-enrollment.submit');
     Route::any('/bulk-approve', 'ExamEnrollmentController@bulkApprove')->name('exam-enrollment.bulk-approve');
     Route::any('/approve', 'ExamEnrollmentController@approve')->name('exam-enrollment.approve');

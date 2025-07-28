@@ -30,12 +30,14 @@ $firstCourse = $selectedCourses->first();
         </a>
         <h4 class="card-header">Review Exam Enrollment</h4>
       </div>
-      @if ($firstCourse && $firstCourse->is_approved == 'n')
-      <div class="float-end">
-        <a href="{{ route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}" class="btn btn-primary">
-          <i class="ti ti-plus me-1"></i>Add More Courses
-        </a>
-      </div>
+      @if($is_enrollment_finalise == 'n')
+        @if ($firstCourse && $firstCourse->is_approved == 'n')
+        <div class="float-end">
+          <a href="{{ route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}" class="btn btn-primary">
+            <i class="ti ti-plus me-1"></i>Add More Courses
+          </a>
+        </div>
+        @endif
       @endif
     </div>
 {{-- <div class="row g-2 mb-2">
@@ -109,10 +111,12 @@ $firstCourse = $selectedCourses->first();
                                 </div>
                                 <div class="col-md-4">
                                   <button class="btn btn-primary" disabled>Selected</button>
-                                  @if ($firstCourse && $firstCourse->is_approved == 'n')
-                                  <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $firstCourse->examination_schedule_applicnt_course_id }}">
-                                      <i class="ti ti-trash"></i>
-                                    </a>
+                                  @if($is_enrollment_finalise == 'n')
+                                    @if ($firstCourse && $firstCourse->is_approved == 'n')
+                                    <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $firstCourse->examination_schedule_applicnt_course_id }}">
+                                        <i class="ti ti-trash"></i>
+                                      </a>
+                                    @endif
                                   @endif
                                 </div>
                               </div>
@@ -141,18 +145,21 @@ $firstCourse = $selectedCourses->first();
             <strong>Important:</strong> Once you click "Submit Application", your course selection will be finalized and submitted for approval. Make sure you have selected all the courses you want to enroll for.
         </div>
     @endif --}}
-  
-  <div class="d-flex float-end mt-2">
-    @if($selectedCourses->count() > 0)
-        <button type="submit"  class="btn btn-primary">
-            Submit Final Application
-        </button>
-    @else
-        <button type="button"  class="btn btn-primary" disabled>
-          Submit Final Application
-        </button>
+    @if($is_enrollment_finalise == 'n')
+      @if ($firstCourse && $firstCourse->is_approved == 'n')
+        <div class="d-flex float-end mt-2">
+          @if($selectedCourses->count() > 0)
+              <button type="submit"  class="btn btn-primary">
+                  Submit Final Application
+              </button>
+          @else
+              <button type="button"  class="btn btn-primary" disabled>
+                Submit Final Application
+              </button>
+          @endif
+        </div>
+      @endif
     @endif
-  </div>
 </form>
 @endsection
 @section('scriptsLib')

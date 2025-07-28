@@ -90,8 +90,10 @@ class ExamScheduleController extends Controller
                                           '.csrf_field().'
                                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
-                                    }
-                            $btn.= '</div>
+                                $btn .= '<div class="dropdown-divider"></div>';
+                              }
+                              $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
+                              $btn.= '</div>
                           </div>';
                 if(permissionCheck(['exam_schedule','All Permission'])){
                   $btn.= '<a href="'.route('exam_schedule.details',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
@@ -371,6 +373,28 @@ class ExamScheduleController extends Controller
       }
   }
 
+  public function finaliseStudent(Request $request, $examination_schedule_id)
+  {
+      try {
+          DB::beginTransaction();
+
+          DB::statement("call sheduleStudentIntrigration(?)", [$examination_schedule_id]);
+
+          $schedule = ExamScheduleModel::find($examination_schedule_id);
+          if ($schedule) {
+              $schedule->is_enrollment_finalise = 'y';
+              $schedule->save();
+          }
+
+          DB::commit();
+
+          return redirect()->back()->with('success', 'Student successfully freezed for exam enrollment');
+      } catch (\Exception $e) {
+          DB::rollBack();
+          Log::error('Finalise Error: ' . $e->getMessage());
+          return redirect()->back()->with('error', 'Finalisation failed.');
+      }
+  }
 
 
   /**

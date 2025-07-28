@@ -235,6 +235,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/review/{examination_schedule_id}', 'ExamEnrollmentController@reviewSelectedCourses')->name('student.exam-enrollment.review');
     Route::any('/payment/{examination_schedule_id}', 'ExamEnrollmentController@payment')->name('student.exam-enrollment.payment');
     Route::any('/pay-now/{examination_schedule_id}', 'ExamEnrollmentController@pay_now')->name('student.exam-enrollment.pay_now');
+    Route::any('/schedule-info/{examination_schedule_id}', 'ExamEnrollmentController@schedule_info')->name('student.exam-enrollment.schedule_info');
+    Route::any('/rejection-reason/{examination_schedule_id}', 'ExamEnrollmentController@rejection_reason')->name('student.exam-enrollment.rejection_reason');
     Route::post('/final-submit',  'ExamEnrollmentController@finalSubmitApplication')->name('student.exam-enrollment.final_submit');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('student.exam-enrollment.delete');
   });
