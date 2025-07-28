@@ -346,6 +346,8 @@ class CourseContentController extends Controller
     $clientId = Auth::user()->client_id;
     $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();
     $section_id = NULL;
+    $enableFeedbackSurvey = false;
+
     $course_structure_content_session_id = $cid;
     $this->data['course_structure_content_session_id'] = $cid;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
