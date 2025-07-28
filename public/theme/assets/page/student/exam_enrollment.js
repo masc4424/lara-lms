@@ -139,6 +139,83 @@ $(function () {
     });
   });
 
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action'),
+        applicationId = $(this).data('application-id'); 
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "GET",
+      url: ajaxFormUrl,
+      data: { application_id: applicationId }, 
+      dataType: "json",
+      beforeSend: function() { 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer').hide(); // Hide entire footer
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success: function(data) {
+        if (data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action', data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          // Add form submission handler for the loaded form
+          $('.modal[data-id="commonModal"] form').off('submit').on('submit', function(e) {
+            e.preventDefault(); // Prevent normal form submission
+            var form = $(this);
+            var formData = new FormData(this);
+            $.ajax({
+              headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              type: "POST",
+              url: form.attr('action'),
+              data: formData,
+              processData: false,
+              contentType: false,
+              dataType: "json",
+              beforeSend: function() {
+                form.find('button[type="submit"]').prop('disabled', true);
+              },
+              success: function(response) {
+                if (response.success) {
+                  toastr.success(response.message);
+                  $('.modal[data-id="commonModal"]').modal('hide');
+                  // Reload page or update UI as needed
+                  location.reload();
+                } else {
+                  toastr.error(response.message);
+                }
+              },
+              error: function(xhr) {
+                var response = JSON.parse(xhr.responseText);
+                if (response.error) {
+                  toastr.error(response.error.join(', '));
+                } else {
+                  toastr.error(response.message || "Something went wrong!");
+                }
+              },
+              complete: function() {
+                form.find('button[type="submit"]').prop('disabled', false);
+              }
+            });
+          });
+        }
+      },
+      error: function() {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
   var dt_basic_table = $('#studentTable'),
     dt_basic;
 

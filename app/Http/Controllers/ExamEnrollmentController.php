@@ -75,7 +75,8 @@ class ExamEnrollmentController extends Controller
                             'u.email as email',
                             'u.mobile as phone',
                             'esa.application_status as status',
-                            'sa.send_application_alert_id as alert_id'
+                            'sa.send_application_alert_id as alert_id',
+                            'es.is_enrollment_finalise as final'
                         );
                                                         
                     return DataTables::of($data)
@@ -215,6 +216,10 @@ class ExamEnrollmentController extends Controller
         }
         $examination_schedule_id = $request->examination_schedule_id;
         $student_id = $request->student_id;
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        $application_id = $application->examination_schedule_application_id;
         $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
             ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
             ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
@@ -267,70 +272,10 @@ class ExamEnrollmentController extends Controller
         $this->data['user'] = $user;
         $this->data['student_id'] = $student_id;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
+        $this->data['application_id'] = $application_id;
         $this->data['profile_leftbar'] = view(theme_admin.'.exam_enrollment.user_profile_leftbar', $this->data)->render();
         return view(theme_admin . '.exam_enrollment.student_details', $this->data);     
     }
-
-    // public function submitSelectedCourses(Request $request)
-    // {
-    //     $student_id = $request->input('student_id');
-    //     $examination_schedule_id = $request->input('examination_schedule_id');
-    //     $mst_courses_ids = $request->input('mst_courses_ids', []);
-
-
-    //     if (empty($mst_courses_ids)) {
-    //         return back()->with('error', 'Please select at least one course.');
-    //     }
-    //     $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
-    //                             ->where('client_id', Auth::user()->client_id)
-    //                             ->first()->university_program_id;
-
-    //     $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
-    //                                     ->where('university_program_id', $university_program_id)
-    //                                     ->where('client_id', Auth::user()->client_id)
-    //                                     ->first()->program_id;
-
-
-    //     DB::beginTransaction();
-    //     try {
-    //       $application = ExaminationScheduleApplication::where('student_id', $student_id)
-    //       ->where('examination_schedule_id', $examination_schedule_id)
-    //       ->first();
-
-    //       //dd($application);
-
-    //         foreach ($mst_courses_ids as $mst_courses_id) {
-    //             ExaminationScheduleApplicantCourse::create([
-    //                 'examination_schedule_application_id' => $application->examination_schedule_application_id,
-    //                 'mst_courses_id' => (int) $mst_courses_id,
-    //                 'university_program_id' => (int) $university_program_id,
-    //                 'program_id' => (int) $program_id,
-    //                 'client_id' => Auth::user()->client_id,
-    //                 'is_active' => 'y',
-    //                 'ready_for_exam_enrolement' => 'y',
-    //                 'created_by' => Auth::user()->id,
-    //             ]); 
-    //         }
-
-    //         $application->is_approved = 'y';
-    //         $application->application_status = 'wp';
-    //         $application->save();
-
-    //         DB::commit();
-    //         return redirect()
-    //             ->back()
-    //             ->with('success', 'Courses selected successfully.');
-    //         // return redirect()
-    //         //     ->route('exam-enrollment.student-details', [
-    //         //         'student_id' => $student_id,
-    //         //         'examination_schedule_id' => $examination_schedule_id
-    //         //     ])
-    //         //     ->with('open_side_modal', 'yes');
-    //     } catch (\Exception $e) {
-    //         DB::rollBack();
-    //         return back()->with('error', 'Error: ' . $e->getMessage());
-    //     }
-    // }
 
     public function submitSelectedCourses(Request $request)
 {
@@ -517,6 +462,148 @@ class ExamEnrollmentController extends Controller
                 'message' => 'Error: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    public function reject(Request $request)
+    {
+        if($request->isMethod('post')){
+            
+            $validator = Validator::make($request->all(), [
+                'application_id' => 'required',
+                'rejection_reason' => 'required'
+            ]);
+
+            if ($validator->fails()) {
+                if($request->ajax()) {
+                    return response()->json([
+                        'error' => $validator->errors()->all()
+                    ]);
+                } else {
+                    Session::flash('error', trans($validator->errors()->all()[0]));
+                    return redirect()->back();
+                }
+            }
+
+            $application_id = $request->input('application_id');
+            $rejection_reason = $request->input('rejection_reason');
+            
+            DB::beginTransaction();
+            try {
+                $application = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)->first();
+                
+                if (!$application) {
+                    if($request->ajax()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Application not found.'
+                        ], 404);
+                    } else {
+                        Session::flash('error', 'Application not found.');
+                        return redirect()->back();
+                    }
+                }
+
+                // Update application status and add rejection reason
+                $saveData = [
+                    'application_status' => 'r',
+                    'rejection_reason' => $rejection_reason,
+                    'updated_by' => Auth::user()->id,
+                    'updated_at' => now()
+                ];
+                
+                $updateResult = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)
+                                                            ->update($saveData);
+
+                // Delete all selected courses for this application
+                $deleteCoursesResult = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application_id)->delete();
+
+                if($updateResult) {
+                    DB::commit();
+                    ActivityLog::create_activity_log('reject', 'Examination Application', $application_id);
+                    
+                    if($request->ajax()) {
+                        return response()->json([
+                            'success' => true,
+                            'message' => 'Application rejected successfully and all selected courses have been removed.'
+                        ]);
+                    } else {
+                        Session::flash('success', 'Application rejected successfully and all selected courses have been removed.');
+                        return redirect()->back();
+                    }
+                } else {
+                    Session::flash('error', 'Failed to reject application.');
+                    return redirect()->back();
+                }
+
+            } catch(\Throwable $e) { 
+                
+                DB::rollback(); 
+                
+                if($request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Error: ' . $e->getMessage()
+                    ], 500);
+                } else {
+                    Session::flash('error', 'Error occurred while rejecting application.');
+                    return redirect()->back();
+                }
+            }
+        } else {
+            $application_id = $request->input('application_id');
+            
+            $this->data['application_id'] = $application_id;
+            
+            $formHtml = view(theme_admin.'.exam_enrollment.reject_form', $this->data)->render();
+            return \Response::json(['html'=>$formHtml, 'action'=>route('exam-enrollment.reject')]);
+        }
+    }
+
+    public function payment(Request $request)
+    {
+        $examination_schedule_id = $request->examination_schedule_id;
+        $student_id = $request->student_id;
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        $application_id = $application->examination_schedule_application_id;
+        
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+        
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
+        $this->data['student_id'] = $student_id;
+        
+        return view(theme_admin . '.exam_enrollment.pay_now', $this->data);     
+    }
+    public function pay_now(Request $request)
+    {
+        $examination_schedule_id = $request->examination_schedule_id;
+        $student_id = $request->student_id;
+
+        DB::beginTransaction();
+        try {
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+        
+        $application->application_status = 'c';
+        $application->save();
+
+        DB::commit();
+        
+        return redirect()
+            ->route('exam-enrollment.student_details', [$student_id, $examination_schedule_id])
+            ->with('success', 'Marked as Paid successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Error: ' . $e->getMessage());
+        }  
     }
 
     public function alert(Request $request)

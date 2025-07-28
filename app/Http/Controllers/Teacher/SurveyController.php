@@ -259,6 +259,12 @@ class SurveyController extends Controller
                     ->with('error', 'Please create answer options first before adding questions.');
             } 
         }
+        $clientSettings = DB::table('adm_client_settings_value')
+            ->where('client_id', Auth::user()->client_id)
+            ->first();
+
+        $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+
 
         if ($request->isMethod('post')) {
             $validator = Validator::make($request->all(), [
@@ -278,18 +284,33 @@ class SurveyController extends Controller
                 CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)->delete();
 
                 $questions = $request->input('questions');
+                $isOptionArray = $request->input('is_option', []);
+                $isCommentArray = $request->input('is_comment', []);
 
                 foreach ($questions as $key => $questionText) {
                     $ordering = $key + 1;
-
-                    $question = CourseSurveyQuestion::create([
+                    $isOption = 'n';
+                    $isComment = 'n';
+                    
+                    if ($enableFeedbackSurvey) {
+                        $isOption = (isset($isOptionArray[$key]) && $isOptionArray[$key] == 'y') ? 'y' : 'n';
+                        $isComment = (isset($isCommentArray[$key]) && $isCommentArray[$key] == 'y') ? 'y' : 'n';
+                    }
+                    
+                    $questionData = [
                         'course_survey_id' => $survey->course_survey_id,
                         'question' => $questionText,
                         'ordering' => $ordering,
+                        'is_option' => $isOption,
+                        'is_comment' => $isComment,
                         'client_id' => Auth::user()->client_id,
                         'is_active' => 'y',
                         'created_by' => Auth::user()->id
-                    ]);
+                    ];
+                    
+                    // dd("About to insert question {$key}:", $questionData);
+                    
+                    $question = CourseSurveyQuestion::create($questionData);
 
                     $cosKey = "cos_" . $ordering;
 
@@ -406,7 +427,11 @@ class SurveyController extends Controller
         }
         $this->data['title'] = 'Create Survey';  
 
-        return view(view_teacher . '.survey.survey_add_question', $this->data);
+         if ($enableFeedbackSurvey) {
+            return view(theme_admin. '.survey.survey_feedback_add_question', $this->data);
+        } else {
+            return view(theme_admin. '.survey.survey_add_question', $this->data);
+        }
     }
 
 
@@ -708,5 +733,22 @@ class SurveyController extends Controller
         return view(view_teacher . '.survey.survey_preview', $this->data);
     }
 
-   
+      public function getQuestionRow(Request $request)
+  {
+     $index = $request->get('index', 1);
+     $this->data['index'] = $index;
+
+     $clientSettings = DB::table('adm_client_settings_value')
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+    $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+    $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
+
+    if ($enableFeedbackSurvey) {
+        return response()->view(view_teacher.'.survey.survey_feedback_question_row', $this->data);
+    } else {
+        return response()->view(view_teacher.'.survey.survey_question_row', $this->data);
+    }
+  }
 }

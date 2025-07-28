@@ -1392,6 +1392,7 @@ class ClientController extends Controller
           'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'examination_max_time' => $request->examination_max_time,
+          'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
           'exam_screen_name' => $request->exam_screen_name,
           'section_create_method' => $request->section_create_method,
           'student_assign_course_section' => $request->student_assign_course_section,
