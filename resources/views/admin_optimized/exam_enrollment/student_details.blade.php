@@ -136,17 +136,19 @@
                                       <h6>75%</h6>
                                     </div>
                                   </div> --}}
-                                  <div class="col-md-4">
-                                    @if($course->selected)
-                                      <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
-                                        <i class="ti ti-trash"></i>
-                                      </a>
-                                    @else                                  
-                                      <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $course->mst_courses_id }}">
-                                        Select
-                                      </button>
-                                    @endif
-                                  </div>
+                                  @if($is_enrollment_finalise == 'n')
+                                    <div class="col-md-4">
+                                      @if($course->selected)
+                                        <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
+                                          <i class="ti ti-trash"></i>
+                                        </a>
+                                      @else                                  
+                                        <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $course->mst_courses_id }}">
+                                          Select
+                                        </button>
+                                      @endif
+                                    </div>
+                                  @endif
                                 </div>
                               </div>
                             </div>
@@ -158,6 +160,8 @@
             </div>
           </div>
           <div id="selected-courses-container"></div>
+          @if($is_enrollment_finalise == 'n')
+
           <div class="d-flex float-end mt-2">
             <a href="javascript:void(0);" 
               class="btn btn-label-danger waves-effect waves-light me-2 form-open" 
@@ -173,6 +177,7 @@
             </a> --}}
             <a class="btn btn-success text-white me-2" href="{{route('exam-enrollment.payment', [$student_id, $examination_schedule_id])}}">Pay Now</a>
           </div>
+          @endif
         </form>
       </div>
     </div>
