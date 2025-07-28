@@ -371,7 +371,6 @@ $(document).on('click', '#save-score-button', function (e) {
     });
   });
 
-  survey.question.row
 
   $(document).on('click', '.remove-row', function () {
     $(this).closest('.indicator-block').remove();
