@@ -27,6 +27,7 @@ use App\CourseStudentModel;
 use App\ProgramStudentModel;
 use App\ExaminationScheduleApplication;
 use App\ApplicationSendAlert;
+use App\Models\ExamScheduleModel;
 use App\Models\ActivityLog;
 
 class ExamEnrollmentController extends Controller
@@ -78,7 +79,8 @@ class ExamEnrollmentController extends Controller
                             'sa.send_application_alert_id as alert_id',
                             'es.is_enrollment_finalise as final'
                         );
-                                                        
+                        $firstRow = $data->first();
+                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
                     return DataTables::of($data)
                         ->filter(function ($query) use ($request) {
                             if ($request->has('search') && $request->input('search.value') != '') {
@@ -133,6 +135,7 @@ class ExamEnrollmentController extends Controller
                                 'sa' => 'warning',
                                 'wp'=> 'info',
                                 'c' => 'success',
+                                'r' => 'danger',
                                 default => 'secondary',
                             };
                         
@@ -141,6 +144,7 @@ class ExamEnrollmentController extends Controller
                                 'sa' => 'Approval Pending',
                                 'wp'=> 'Approved',
                                 'c' => 'Payment Success',
+                                'r' => 'Rejected',
                                 default => 'Incomplete',
                             };
                         
@@ -158,11 +162,15 @@ class ExamEnrollmentController extends Controller
                             } else {
                                 switch (strtolower($row['status'])) {
                                     case 'sa':
+                                        if (strtolower($row['final']) == 'n') {
                                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
+                                        }
+                                        if (strtolower($row['final']) == 'n') {
                                         $btn .= '<a href="' . route('exam-enrollment.student_details', [
                                             'student_id' => $row['student_primary_id'],
                                             'examination_schedule_id' => $examination_schedule_id
                                         ]) . '" class="btn btn-sm btn-icon" title="Edit"><i class="ti ti-pencil"></i></a>';
+                                        }
                                         break;
                         
                                     case 'wp':
@@ -172,11 +180,16 @@ class ExamEnrollmentController extends Controller
                                             'examination_schedule_id' => $examination_schedule_id
                                         ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                         
-                                        if (strtolower($row['status']) == 'c') {
-                                            $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download"><i class="ti ti-download"></i></a>';
-                                        }
+                                        // if (strtolower($row['status']) == 'c') {
+                                        //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download"><i class="ti ti-download"></i></a>';
+                                        // }
                                         break;
-                        
+                                    case 'r':
+                                        $btn .= '<a href="' . route('exam-enrollment.student_details', [
+                                            'student_id' => $row['student_primary_id'],
+                                            'examination_schedule_id' => $examination_schedule_id
+                                        ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
+                                        break;
                                     case 'p':
                                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-primary individual-alert-btn" data-id="' . $row['id'] . '">Send Alert</a>';
                                         break;
@@ -187,7 +200,7 @@ class ExamEnrollmentController extends Controller
                             return $btn;
                         })                        
                         
-                    
+                        ->with(['is_enrollment_finalise' => $is_enrollment_finalise]) 
                         ->rawColumns(['checkbox', 'name', 'status', 'actions'])
                         ->make(true);
                 }
@@ -218,6 +231,9 @@ class ExamEnrollmentController extends Controller
         $student_id = $request->student_id;
         $application = ExaminationScheduleApplication::where('student_id', $student_id)
             ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        $examinationSchedule = ExamScheduleModel::where('examination_schedule_id', $examination_schedule_id)
+            ->where('client_id', Auth::user()->client_id)
             ->first();
         $application_id = $application->examination_schedule_application_id;
         $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
@@ -273,6 +289,7 @@ class ExamEnrollmentController extends Controller
         $this->data['student_id'] = $student_id;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['application_id'] = $application_id;
+        $this->data['is_enrollment_finalise'] = $examinationSchedule->is_enrollment_finalise; 
         $this->data['profile_leftbar'] = view(theme_admin.'.exam_enrollment.user_profile_leftbar', $this->data)->render();
         return view(theme_admin . '.exam_enrollment.student_details', $this->data);     
     }
@@ -506,6 +523,7 @@ class ExamEnrollmentController extends Controller
                 // Update application status and add rejection reason
                 $saveData = [
                     'application_status' => 'r',
+                    'is_approved' => 'n',
                     'rejection_reason' => $rejection_reason,
                     'updated_by' => Auth::user()->id,
                     'updated_at' => now()
@@ -593,6 +611,7 @@ class ExamEnrollmentController extends Controller
         }
         
         $application->application_status = 'c';
+        $application->is_approved = 'y';
         $application->save();
 
         DB::commit();

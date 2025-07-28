@@ -99,7 +99,6 @@ class ExamEnrollmentController extends Controller
                     $btn = '<div class="btn-group" role="group">';
                 
                     if (strtolower($row['status']) == 'p') {
-                        $btn .= '<div class="d-flex gap-2">';
                         
                         // Only show "Incomplete Form" if enrollment is not finalized
                         if (strtolower($row['final']) == 'n') {
@@ -108,37 +107,46 @@ class ExamEnrollmentController extends Controller
                                      </a>';
                         }
                         
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                     <i class="ti ti-info-circle"></i>
-                                 </a>
-                                 </div>';
+                                 </a>';
                     } 
                     elseif (strtolower($row['status']) == 'sa') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
+                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                     <i class="ti ti-eye"></i>
-                                 </a>';            
+                                 </a>';     
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                 <i class="ti ti-info-circle"></i>
+                              </a>';       
                     }                      
                     elseif (strtolower($row['status']) == 'wp') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.payment', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="btn btn-sm btn-success">
-                                    Pay Now
-                                 </a>';
+                        if (strtolower($row['final']) == 'n') {
+                            $btn .= '<a href="' . route('student.exam-enrollment.payment', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="btn btn-sm btn-success">
+                                        Pay Now
+                                    </a>';
+                        }
                 
-                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
+                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                     <i class="ti ti-eye"></i>
                                  </a>';
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                 <i class="ti ti-info-circle"></i>
+                              </a>';
                     }
                 
                     elseif (strtolower($row['status']) == 'c') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
+                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                     <i class="ti ti-eye"></i>
                                  </a>';
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                 <i class="ti ti-info-circle"></i>
+                              </a>';
                 
                         // $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download">
                         //             <i class="ti ti-download"></i>
                         //          </a>';
                     }
                     elseif (strtolower($row['status']) == 'r') {
-                        $btn .= '<div class="d-flex gap-2">';
                         
                         // Only show "Re-fill Form" if enrollment is not finalized
                         if (strtolower($row['final']) == 'n') {
@@ -147,17 +155,14 @@ class ExamEnrollmentController extends Controller
                                      </a>';
                         }
                         
-                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
-                                    <i class="ti ti-info-circle"></i>
-                                 </a>
-                                 <a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason">
+                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
                                     <i class="ti ti-eye"></i>
                                  </a>
-                                 </div>';
+                                 <a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                    <i class="ti ti-info-circle"></i>
+                                 </a>';
                     } 
-                    else{
-                        $btn .= '<div class="d-flex gap-2">';
-                        
+                    else{                        
                         // Only show "Enrollment Form" if enrollment is not finalized
                         if (strtolower($row['final']) == 'n') {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
@@ -167,8 +172,7 @@ class ExamEnrollmentController extends Controller
                         
                         $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
                                     <i class="ti ti-info-circle"></i>
-                                 </a>
-                                 </div>';  
+                                 </a>';  
                     }
                 
                     $btn .= '</div>';
@@ -641,7 +645,7 @@ public function finalSubmitApplication(Request $request)
         DB::commit();
         
         return redirect()
-            ->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id])
+            ->route('student.exam-enrollment.index')
             ->with('success', 'Application submitted successfully.');
             
     } catch (\Exception $e) {

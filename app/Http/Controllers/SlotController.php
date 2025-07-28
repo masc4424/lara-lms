@@ -175,6 +175,21 @@ class SlotController extends Controller
 				'exam_end_at' => 'required'
 			);
 			$validator = Validator::make($request->all(),$rule);
+
+      if (!$validator->fails()) { 
+        $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_start_at'));
+        $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_end_at'));
+
+        $validator->after(function ($validator) use ($publishDate, $endDate) {
+          if ($endDate < $publishDate) {
+            $validator->errors()->add('exam_end_at', 'Slot end date cannot be before the Slot start date.');
+          }
+          if ($publishDate->toDateTimeString() === $endDate->toDateTimeString()) {
+            $validator->errors()->add('exam_end_at', 'Slot start date and Slot end date cannot have the same time.');
+          }
+        });
+      }
+
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
@@ -219,6 +234,20 @@ class SlotController extends Controller
 
       $validator = Validator::make($request->all(), $rule);
 
+      if (!$validator->fails()) { 
+        $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_start_at'));
+        $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_end_at'));
+
+        $validator->after(function ($validator) use ($publishDate, $endDate) {
+          if ($endDate < $publishDate) {
+            $validator->errors()->add('exam_end_at', 'Slot end date cannot be before the Slot start date.');
+          }
+          if ($publishDate->toDateTimeString() === $endDate->toDateTimeString()) {
+            $validator->errors()->add('exam_end_at', 'Slot start date and Slot end date cannot have the same time.');
+          }
+        });
+      }
+      
       if ($validator->fails()) {
         return \Response::json(['errors' => $validator->errors()]);
       } else {

@@ -167,8 +167,15 @@ $(function () {
     if($('#i_difficulty').val()>1)
     {
       console.log(11)
+      var currentIndex = parseInt($('#i_difficulty').val());
       var i = parseInt($('#i_difficulty').val()) - 1;
       $('#i_difficulty').val(i);
+
+      const fieldName = `courses_id[${currentIndex}]`;
+      if (FormValidation2 && $(`[name="${fieldName}"]`).length) {
+        FormValidation2.removeField(fieldName);
+      }
+      
       $('#dynamic_course_mapping .box-custom:last-child').remove();
       //$('#dynamic_course_mapping .box-custom').remove();
       if($('#i_difficulty').val()<=1) $("#rem_qua_difficulty").prop("disabled",true);
