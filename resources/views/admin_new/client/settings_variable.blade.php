@@ -622,7 +622,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   data-bs-target="#accordionTwo18"
                                   aria-expanded="true"
                                   aria-controls="accordionTwo18">
-                                  Password Format                             
+                                  Student Default Password Format                             
                                 </button>
                               </h2>
                               <div
@@ -637,6 +637,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                         <div class="list-group">
                                           <select id="password_format" name="password_format" class="form-select select2" data-allow-clear="true" data-placeholder="Select Password Format" >
                                             <option value="">Select Password Format</option>
+                                            <option value="NULL" {{(isset($settings->password_format) && ($settings->password_format=='NULL')) ? 'selected="selected"' : ''}}>Test@123</option>
                                             <option value="dob" {{(isset($settings->password_format) && ($settings->password_format=='dob')) ? 'selected="selected"' : ''}}> By Date of Birth</option>
                                             <option value="id" {{(isset($settings->password_format) && ($settings->password_format=='id')) ? 'selected="selected"' : ''}}> By Identification Number</option>
                                           </select>
@@ -650,7 +651,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                           </div>
                         </div>
                       </div>
-                      
+
                       <div class="col-12">
                         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
                           @if(!empty($row)) {{ __('adminstaticword.Save') }} {{ __('adminstaticword.Changes') }} @else {{ __('adminstaticword.Save') }} @endif
