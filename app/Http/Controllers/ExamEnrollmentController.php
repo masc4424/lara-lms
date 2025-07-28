@@ -79,7 +79,8 @@ class ExamEnrollmentController extends Controller
                             'sa.send_application_alert_id as alert_id',
                             'es.is_enrollment_finalise as final'
                         );
-                                                        
+                        $firstRow = $data->first();
+                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
                     return DataTables::of($data)
                         ->filter(function ($query) use ($request) {
                             if ($request->has('search') && $request->input('search.value') != '') {
@@ -134,6 +135,7 @@ class ExamEnrollmentController extends Controller
                                 'sa' => 'warning',
                                 'wp'=> 'info',
                                 'c' => 'success',
+                                'r' => 'danger',
                                 default => 'secondary',
                             };
                         
@@ -142,6 +144,7 @@ class ExamEnrollmentController extends Controller
                                 'sa' => 'Approval Pending',
                                 'wp'=> 'Approved',
                                 'c' => 'Payment Success',
+                                'r' => 'Rejected',
                                 default => 'Incomplete',
                             };
                         
@@ -181,7 +184,12 @@ class ExamEnrollmentController extends Controller
                                         //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download"><i class="ti ti-download"></i></a>';
                                         // }
                                         break;
-                        
+                                    case 'r':
+                                        $btn .= '<a href="' . route('exam-enrollment.student_details', [
+                                            'student_id' => $row['student_primary_id'],
+                                            'examination_schedule_id' => $examination_schedule_id
+                                        ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
+                                        break;
                                     case 'p':
                                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-primary individual-alert-btn" data-id="' . $row['id'] . '">Send Alert</a>';
                                         break;
@@ -192,7 +200,7 @@ class ExamEnrollmentController extends Controller
                             return $btn;
                         })                        
                         
-                    
+                        ->with(['is_enrollment_finalise' => $is_enrollment_finalise]) 
                         ->rawColumns(['checkbox', 'name', 'status', 'actions'])
                         ->make(true);
                 }
