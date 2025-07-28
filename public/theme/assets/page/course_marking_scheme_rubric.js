@@ -370,8 +370,18 @@ $(document).on('click', '#save-score-button', function (e) {
       $(this).remove();
     });
   });
-
-  survey.question.row
+ $('#add-indicator-btn').on('click', function () {
+    $.ajax({
+      url: indicatorRow,
+      method: 'GET',
+      success: function (response) {
+        $('#indicator-container').append(response);
+      },
+      error: function () {
+        alert('Unable to add');
+      }
+    });
+  });
 
   $(document).on('click', '.remove-row', function () {
     $(this).closest('.indicator-block').remove();
