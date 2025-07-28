@@ -72,6 +72,7 @@
                 'sa' => 'warning',  // Approval Pending
                 'wp'=> 'info',      // Approved
                 'c' => 'success',   // Payment Success
+                'r' => 'danger',    //Rejected
                 default => 'secondary',
             };
 
@@ -80,6 +81,7 @@
                 'sa' => 'Approval Pending',
                 'wp'=> 'Approved',
                 'c' => 'Payment Success',
+                'r' => 'Rejected',
                 default => 'Incomplete',
             };
           @endphp

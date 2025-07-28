@@ -194,6 +194,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::get('/rubric/add-indicator-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addIndicatorRow')->name('teacher.course.add_indicator_row');
 			Route::any('/rubric-score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_score_mapping')->name('teacher.course.rubric_score_mapping');
 			Route::any('/rubric-review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_review_save')->name('teacher.course.rubric_review_save');
+			Route::any('/fetch-cos/{cid}/{msid}','CourseMarkingSchemeController@fetch_co')->name('teacher.course.marking_scheme.fetch_co');
+
     });
 
         Route::prefix('gradebook')->group(function () {
@@ -534,7 +536,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
 			Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('teacher.survey.survey_view_response');
 			Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('teacher.survey.survey_preview');
-						
+			Route::get('/survey/question-row', 'SurveyController@getQuestionRow')->name('teacher.survey.question.row');		
 	});
 
 

@@ -22,7 +22,13 @@ use App\CourseStudentModel;
 use App\ExaminationScheduleApplication;
 use App\ExaminationScheduleApplicantCourse;
 use App\ProgramStudentModel;
+use App\ExaminationNameModel;
+use App\Models\ExamScheduleAwardModel;
+use App\Models\ExamScheduleProgramModel;
+use App\Models\ExamScheduleUniversityProgramModel;
 use App\Models\ActivityLog;
+use App\AwardModel;
+use App\DegreeTypeModel;
 
 class ExamEnrollmentController extends Controller
 {
@@ -51,13 +57,15 @@ class ExamEnrollmentController extends Controller
                 })
                 ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
                 ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
+                ->orderBy('es.examination_schedule_id','DESC')
                 ->select([
                     'es.examination_schedule_id', 
                     'en.name as exam_type',
                     't.term_name as term',
                     'es.start_date as start_date',
                     'es.end_date as end_date',
-                    'esa.application_status as status' 
+                    'esa.application_status as status',
+                    'es.is_enrollment_finalise as final' 
                 ]);
         
               return DataTables::of($courses)
@@ -72,6 +80,7 @@ class ExamEnrollmentController extends Controller
                           'sa' => 'info',
                           'wp'=> 'primary',
                           'c' => 'success',
+                          'r' => 'danger',
                           default => 'warning',
                       };
 
@@ -80,64 +89,96 @@ class ExamEnrollmentController extends Controller
                         'sa' => 'Sent for Approval',
                         'wp'=> 'In Progress',
                         'c' => 'Payment Success',
+                        'r' => 'Rejected',
                         default => 'Pending',
                     };
                   
                       return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
                   })                   
                   ->addColumn('actions', function ($row) {
-                      $btn = '<div class="btn-group" role="group">';
-                  
-                      if (strtolower($row['status']) == 'p') {
-                        $btn .= '
-                                <div class="d-flex gap-2">
-                                    <a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
-                                        Enrollment Form
-                                    </a>
-                                    <a href="" class="btn btn-sm btn-outline-warning" title="Info">
-                                        <i class="ti ti-info-circle"></i>
-                                    </a>
-                                </div>';
-                        } 
-                      elseif (strtolower($row['status']) == 'sa') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
-                                    <i class="ti ti-eye"></i>
-                                  </a>';            
-                      }                      
-                      elseif (strtolower($row['status']) == 'wp') {
-                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-success">
-                                    Pay Now
-                                  </a>';
-    
-                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
-                                    <i class="ti ti-eye"></i>
-                                  </a>';
-                      }
-                  
-                      elseif (strtolower($row['status']) == 'c') {
-                        $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="View">
-                                    <i class="ti ti-eye"></i>
-                                </a>';
+                    $btn = '<div class="btn-group" role="group">';
                 
-                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download">
-                                    <i class="ti ti-download"></i>
-                                </a>';
-                      }
-                      else{
-                        $btn .= '<div class="d-flex gap-2">
-                                    <a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+                    if (strtolower($row['status']) == 'p') {
+                        
+                        // Only show "Incomplete Form" if enrollment is not finalized
+                        if (strtolower($row['final']) == 'n') {
+                            $btn .= '<a href="' . route('student.exam-enrollment.create', parameters: ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-warning">
+                                        Incomplete Form
+                                     </a>';
+                        }
+                        
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                    <i class="ti ti-info-circle"></i>
+                                 </a>';
+                    } 
+                    elseif (strtolower($row['status']) == 'sa') {
+                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                                    <i class="ti ti-eye"></i>
+                                 </a>';     
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                 <i class="ti ti-info-circle"></i>
+                              </a>';       
+                    }                      
+                    elseif (strtolower($row['status']) == 'wp') {
+                        if (strtolower($row['final']) == 'n') {
+                            $btn .= '<a href="' . route('student.exam-enrollment.payment', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="btn btn-sm btn-success">
+                                        Pay Now
+                                    </a>';
+                        }
+                
+                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                                    <i class="ti ti-eye"></i>
+                                 </a>';
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                 <i class="ti ti-info-circle"></i>
+                              </a>';
+                    }
+                
+                    elseif (strtolower($row['status']) == 'c') {
+                        $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                                    <i class="ti ti-eye"></i>
+                                 </a>';
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                 <i class="ti ti-info-circle"></i>
+                              </a>';
+                
+                        // $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download">
+                        //             <i class="ti ti-download"></i>
+                        //          </a>';
+                    }
+                    elseif (strtolower($row['status']) == 'r') {
+                        
+                        // Only show "Re-fill Form" if enrollment is not finalized
+                        if (strtolower($row['final']) == 'n') {
+                            $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-danger">
+                                        Re-fill Form
+                                     </a>';
+                        }
+                        
+                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
+                                    <i class="ti ti-eye"></i>
+                                 </a>
+                                 <a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+                                    <i class="ti ti-info-circle"></i>
+                                 </a>';
+                    } 
+                    else{                        
+                        // Only show "Enrollment Form" if enrollment is not finalized
+                        if (strtolower($row['final']) == 'n') {
+                            $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                         Enrollment Form
-                                    </a>
-                                    <a href="" class="btn btn-sm btn-outline-warning" title="Info">
-                                        <i class="ti ti-info-circle"></i>
-                                    </a>
-                                </div>';  
-                      }
-                  
-                      $btn .= '</div>';
-                  
-                      return $btn;
-                  })
+                                     </a>';
+                        }
+                        
+                        $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
+                                    <i class="ti ti-info-circle"></i>
+                                 </a>';  
+                    }
+                
+                    $btn .= '</div>';
+                
+                    return $btn;
+                })
                   
               
                   ->rawColumns(['status', 'actions'])
@@ -156,41 +197,89 @@ class ExamEnrollmentController extends Controller
       }    
   }
 
-    public function create(Request $request)
-    {
-      $examination_schedule_id = $request->examination_schedule_id;
-      $user = Auth::user();
+    // public function create(Request $request)
+    // {
+    //   $examination_schedule_id = $request->examination_schedule_id;
+    //   $user = Auth::user();
       
-      try {
+    //   try {
   
-          $existingApplication = DB::table('adm_tran_examination_schedule_application')
-              ->where('examination_schedule_id', $examination_schedule_id)
-              ->where('student_id', $user->id)
-              ->first();
+    //       $existingApplication = DB::table('adm_tran_examination_schedule_application')
+    //           ->where('examination_schedule_id', $examination_schedule_id)
+    //           ->where('student_id', $user->id)
+    //           ->first();
   
-          if ($existingApplication) {
-              return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
-          }
+    //       if ($existingApplication) {
+    //           return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+    //       }
             
   
-          DB::table('adm_tran_examination_schedule_application')->insert([
-              'examination_schedule_id' => $examination_schedule_id,
-              'student_id' => $user->id,
-              'registration_no' => $user->identification_number ?? '',
-              'is_mig_student' => 'n',
-              'client_id' => $user->client_id,
-              'is_active' => 'y',
-              'ready_for_exam_enrolement' => 'n',
-              'created_by' => $user->id,
-              'created_at' => now()
-          ]);
+    //       DB::table('adm_tran_examination_schedule_application')->insert([
+    //           'examination_schedule_id' => $examination_schedule_id,
+    //           'student_id' => $user->id,
+    //           'registration_no' => $user->identification_number ?? '',
+    //           'is_mig_student' => 'n',
+    //           'client_id' => $user->client_id,
+    //           'is_active' => 'y',
+    //           'ready_for_exam_enrolement' => 'n',
+    //           'created_by' => $user->id,
+    //           'created_at' => now()
+    //       ]);
   
-          return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
-      } catch (Exception $e) {
-          \Log::error("Exam enrollment creation error: " . $e->getMessage());
-          return redirect()->route('student.exam-enrollment.index')
-              ->with('error', 'Failed to submit enrollment application. Please try again later.');
-      }
+    //       return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+    //   } catch (Exception $e) {
+    //       \Log::error("Exam enrollment creation error: " . $e->getMessage());
+    //       return redirect()->route('student.exam-enrollment.index')
+    //           ->with('error', 'Failed to submit enrollment application. Please try again later.');
+    //   }
+    // }
+
+    
+    public function create(Request $request)
+    {
+        $examination_schedule_id = $request->examination_schedule_id;
+        $user = Auth::user();
+        
+        try {
+            $existingApplication = DB::table('adm_tran_examination_schedule_application')
+                ->where('examination_schedule_id', $examination_schedule_id)
+                ->where('student_id', $user->id)
+                ->first();
+
+            if ($existingApplication) {
+                // Check if there are any courses submitted for this application
+                $submittedCourses = DB::table('adm_tran_examination_schedule_applicnt_course')
+                    ->where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
+                    ->count();
+
+                if ($submittedCourses > 0) {
+                    // If courses are submitted, redirect to review page
+                    return redirect()->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id]);
+                } else {
+                    // If no courses submitted, redirect to new enrollment page
+                    return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+                }
+            }
+
+            // Create new application if doesn't exist
+            DB::table('adm_tran_examination_schedule_application')->insert([
+                'examination_schedule_id' => $examination_schedule_id,
+                'student_id' => $user->id,
+                'registration_no' => $user->identification_number ?? '',
+                'is_mig_student' => 'n',
+                'client_id' => $user->client_id,
+                'is_active' => 'y',
+                'ready_for_exam_enrolement' => 'n',
+                'created_by' => $user->id,
+                'created_at' => now()
+            ]);
+
+            return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+        } catch (Exception $e) {
+            \Log::error("Exam enrollment creation error: " . $e->getMessage());
+            return redirect()->route('student.exam-enrollment.index')
+                ->with('error', 'Failed to submit enrollment application. Please try again later.');
+        }
     }
 
     public function student_details(Request $request)
@@ -226,6 +315,7 @@ class ExamEnrollmentController extends Controller
         })
         ->where('adm_tran_course_student.user_id', $student_id)
         ->where('es.examination_schedule_id', $examination_schedule_id)
+        ->whereNull('esac.examination_schedule_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
             'mc.course_name as course_name',
@@ -335,6 +425,65 @@ class ExamEnrollmentController extends Controller
             }
         }
     }
+
+    public function rejection_reason(Request $request)
+    {
+        $examination_schedule_id = $request->examination_schedule_id;
+        $student_id = Auth::user()->id;
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+        ->where('examination_schedule_id', $examination_schedule_id)
+        ->first();
+        $application_id = $application->examination_schedule_application_id;
+        $rejection_reason = $application->rejection_reason;
+        $this->data['rejection_reason'] = $rejection_reason; 
+        $this->data['application_id'] = $application_id;
+        
+        $formHtml = view(view_student.'.exam_enrollment.rejection_reason', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('student.exam-enrollment.rejection_reason', $examination_schedule_id)]);
+        
+    }
+
+    public function schedule_info(Request $request, $examination_schedule_id)
+    {
+    
+        $schedule = ExamScheduleModel::where('examination_schedule_id', $examination_schedule_id)
+                                   ->where('client_id', Auth::user()->client_id)
+                                   ->first();
+        
+        if (!$schedule) {
+            Session::flash('error', 'Schedule not found');
+            return redirect()->route('exam_schedule.index');
+        }
+
+        $selected_awards = ExamScheduleAwardModel::where('examination_schedule_id', $examination_schedule_id)
+                                                ->pluck('award_id')
+                                                ->toArray();
+
+        $selected_programs = ExamScheduleProgramModel::where('examination_schedule_id', $examination_schedule_id)
+                                                    ->pluck('program_id')
+                                                    ->toArray();
+
+        $selected_university_programs = ExamScheduleUniversityProgramModel::where('examination_schedule_id', $examination_schedule_id)
+                                                                         ->pluck('university_program_id')
+                                                                         ->toArray();
+
+        $this->data['title'] = __('adminstaticword.Schedule');
+        $this->data['row'] = $schedule; // The main schedule data
+        $this->data['selected_awards'] = $selected_awards;
+        $this->data['selected_programs'] = $selected_programs;
+        $this->data['selected_university_programs'] = $selected_university_programs;
+        
+        $this->data['terms'] = Terms::getClientTerms();
+        $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['programs'] = ProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $this->data['university_program_list'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        
+        return view(view_student.'.exam_enrollment.schedule_info',$this->data);
+    }
   
     public function submitSelectedCourses(Request $request)
     {
@@ -398,16 +547,72 @@ class ExamEnrollmentController extends Controller
         if (!$application) {
             return redirect()->back()->with('error', 'Application not found.');
         }
+
+        $examinationSchedule = ExamScheduleModel::where('examination_schedule_id', $examination_schedule_id)
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+        if (!$examinationSchedule) {
+            return redirect()->back()->with('error', 'Examination schedule not found.');
+        }
         
         $selectedCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
+            ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
             ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')            
-            ->where('examination_schedule_application_id', $application->examination_schedule_application_id)
+            ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
             ->get();
 
         $this->data['selectedCourses'] = $selectedCourses;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
+        $this->data['is_enrollment_finalise'] = $examinationSchedule->is_enrollment_finalise; 
         
         return view(view_student . '.exam_enrollment.review', $this->data);     
+    }
+
+    public function payment(Request $request)
+    {
+        $student_id = Auth::user()->id;
+        $examination_schedule_id = $request->examination_schedule_id;
+        
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+        
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
+        
+        return view(view_student . '.exam_enrollment.pay_now', $this->data);     
+    }
+    public function pay_now(Request $request)
+    {
+        $student_id = Auth::user()->id;
+        $examination_schedule_id = $request->examination_schedule_id;
+        
+        DB::beginTransaction();
+        try {
+        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->first();
+        
+        if (!$application) {
+            return redirect()->back()->with('error', 'Application not found.');
+        }
+        
+        $application->application_status = 'c';
+        $application->save();
+
+        DB::commit();
+        
+        return redirect()
+            ->route('student.exam-enrollment.index')
+            ->with('success', 'Paid successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Error: ' . $e->getMessage());
+        }  
     }
 
 public function finalSubmitApplication(Request $request)

@@ -14,6 +14,8 @@ class CourseSurveyQuestion extends Model
         'course_survey_id',
         'question',
         'ordering',
+        'is_option',  
+        'is_comment',
         'client_id',
         'is_active',
         'created_by',
