@@ -14,7 +14,7 @@
 
 @endif
 
-@php
+{{-- @php
   $survey_expiration_info = null;
   if($course_structure_content_session->code == 'survey') {
       $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_survey_header_id', $course_structure_content_session->media_content)->first();
@@ -103,7 +103,7 @@
           }
       }
   }
-@endphp
+@endphp --}}
 <div class="row invoice-preview mt-3">
   <div class="col-9 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
@@ -112,9 +112,9 @@
           <div class="d-flex">
             <div class="w-px-30"><a href="{{route('student.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
             <div><h5>{{$course_structure_content_session->media_title}}
-              @if($survey_expiration_info)
+              {{-- @if($survey_expiration_info)
                   <span class="btn btn-sm {{$survey_expiration_info['class']}} ms-2">{{$survey_expiration_info['message']}}</span>
-              @endif
+              @endif --}}
             </h5></div>
           </div>
           <div style="width:160px; text-align:right">{!!$content_navigation!!}</div>
@@ -190,7 +190,7 @@
               <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
               @endif
             </div>
-          @elseif($course_structure_content_session->code=='survey')
+          {{-- @elseif($course_structure_content_session->code=='survey')
             @if(permissionCheck(['student_course_content_survey','All Permission']))  
               @php
                 $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_survey_header_id', $course_structure_content_session->media_content)
@@ -356,7 +356,7 @@
             <div class="mt-4 card academy-content shadow-none border p-2">
               {!!$course_structure_content_session->media_content!!}
             </div>
-          @endif
+          @endif --}}
         @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
           @php
             $media_path = basename($course_structure_content_session->media_path); // To get file name

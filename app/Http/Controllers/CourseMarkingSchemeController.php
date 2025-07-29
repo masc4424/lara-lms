@@ -7,6 +7,7 @@ use App\Terms;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use Auth;
+use Carbon\Carbon;
 use App\Course;
 use App\Models\MarkingSchemeHeader;
 use App\Models\MarkingScheme;
@@ -218,18 +219,32 @@ class CourseMarkingSchemeController extends Controller
               'points'
           )
           ->get();
+        $marking_scheme_id = DB::table('adm_tran_gc_marking_scheme')
+            ->where('tran_gc_marking_scheme_id', $msc_id)
+            ->first();
+
+        $co_count = DB::table('adm_tran_marking_scheme_co')
+            ->where('tran_gc_marking_scheme_id', $msc_id)
+            ->where('is_active', 'y')
+            ->count();
+
 
         if ($rubrics->isEmpty()) {
           $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
               'singleMscDetails' => $singleMscDetails,
               'rubrics' => collect([]),
-              'course' => $course_details
+              'course' => $course_details,
+              'course_id' => $course_id,
+              'marking_scheme_id' => $marking_scheme_id
           ])->render();
         } else {
           $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
               'singleMscDetails' => $singleMscDetails,
               'rubrics' => $rubrics,
-              'course' => $course_details
+              'course' => $course_details,
+              'course_id' => $course_id,
+              'marking_scheme_id' => $marking_scheme_id,
+              'co_count' => $co_count
           ])->render();
         }
 
@@ -1015,4 +1030,108 @@ class CourseMarkingSchemeController extends Controller
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
     return response()->view(theme_admin.'.course.tabs.add_criteria_row', $this->data);
   }
+
+    public function fetch_co(Request $request, $cid, $msid)
+	{
+		
+	    if($request->isMethod('post')) {
+            $selectedCos = $request->input('co_ids', []);
+
+            try {
+                $course = Course::findOrFail($cid);
+                $markingScheme = DB::table('adm_tran_gc_marking_scheme')
+                    ->where('tran_gc_marking_scheme_id', $msid)
+                    ->first();
+                $gcCourse = DB::table('adm_gc_marking_scheme_course')
+                    ->where('gc_marking_scheme_header_id', $markingScheme->gc_marking_scheme_header_id)
+                    ->where('course_id', $cid)
+                    ->first();
+                
+                if (!$gcCourse) {
+                    return response()->json([
+                        'status' => 'error',
+                        'message' => 'Course marking scheme not found'
+                    ], 404);
+                }
+
+                
+                $currentTime = Carbon::now();
+                $userId = Auth::id();
+                $clientId = Auth::user()->client_id;
+                DB::table('adm_tran_marking_scheme_co')
+                    ->where('tran_gc_marking_scheme_id', $msid)
+                    ->where('gc_marking_scheme_course_id', $gcCourse->gc_marking_scheme_course_id)
+                    ->delete();
+
+
+                foreach ($selectedCos as $co_id) {
+                    $existing = DB::table('adm_tran_marking_scheme_co')
+                        ->where('tran_gc_marking_scheme_id', $msid)
+                        ->where('gc_marking_scheme_course_id', $gcCourse->gc_marking_scheme_course_id)
+                        ->where('co_id', $co_id)
+                        ->first();
+
+                    if ($existing) {
+                        DB::table('adm_tran_marking_scheme_co')
+                            ->where('marking_scheme_co_id', $existing->marking_scheme_co_id)
+                            ->update([
+                                'is_active' => 'y',
+                                'updated_by' => $userId,
+                                'updated_at' => $currentTime
+                            ]);
+                    } else {
+                        DB::table('adm_tran_marking_scheme_co')->insert([
+                            'co_id' => $co_id,
+                            'tran_gc_marking_scheme_id' => $msid,
+                            'gc_marking_scheme_course_id' => $gcCourse->gc_marking_scheme_course_id,
+                            'client_id' => $clientId,
+                            'erp_id' => null,
+                            'is_active' => 'y',
+                            'created_by' => $userId,
+                            'created_at' => $currentTime,
+                            'updated_by' => null,
+                            'updated_at' => null
+                        ]);
+                    }
+                }
+
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Course outcomes saved successfully',
+                    'redirect_url' => route('course.marking_scheme', ['id' => $cid]) 
+                ]);
+
+            } catch (\Exception $e) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Error saving course outcomes: ' . $e->getMessage()
+                ], 500);
+            }
+
+        }  else {
+            $course = Course::findOrFail($cid);
+            $this->data['course'] = $course;
+            $selectedCos = DB::table('adm_tran_marking_scheme_co')
+                ->where('tran_gc_marking_scheme_id', $msid)
+                ->where('is_active', 'y')
+                ->pluck('co_id')
+                ->toArray();
+
+            $this->data['selected_cos'] = $selectedCos;
+			$this->data['co_list'] = DB::table('adm_mst_co as co')
+                ->where('co.is_active', 'y')
+                ->where('co.mst_courses_id', $course->mst_courses_id)
+                ->orderBy('co.co_order', 'asc')
+                ->selectRaw("
+                    co.co_id,
+                    co.name,
+                    co.description,
+                    co.co_order,
+                    CONCAT('CO', co.co_order) as co_name
+                ")
+                ->get();
+			$formHtml = view(theme_admin.'.marking-scheme.add_co_marking_scheme', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('course.marking_scheme.fetch_co', [$cid,  $msid])]);
+		}
+	}
 }

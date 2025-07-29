@@ -104,28 +104,54 @@ $(function () {
         data: data,
         type: 'POST',
         success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.error) {
-            toastr.error(response.error);
-          } else {
-            // Show success message first
+          // $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            var errorMessages = [];
+            $.each(response.errors, function(field, messages) {
+              $.each(messages, function(index, message) {
+                errorMessages.push(message);
+              });
+            });
+
             Swal.fire({
-              title: response.success,
-              text: response.success_details,
-              icon: 'success',
+              title: 'Validation Error',
+              html: errorMessages.join('<br>'),
+              icon: 'error',
               customClass: {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
-            }).then(function() {
-              // Reload DataTable after success message
-              reloadCurrentDataTable();
-              
-              if(response.redirect_url) {
-                window.location = response.redirect_url;
-              }
             });
-          }
+          } else if(response.error) {
+              Swal.fire({
+                title: 'Error',
+                text: response.error,
+                icon: 'error',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              });
+            } else {
+              // Show success message first
+              $('.modal[data-id="commonModal"]').modal('hide');
+              Swal.fire({
+                title: response.success,
+                text: response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(function() {
+                // Reload DataTable after success message
+                reloadCurrentDataTable();
+                
+                if(response.redirect_url) {
+                  window.location = response.redirect_url;
+                }
+              });
+            }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");

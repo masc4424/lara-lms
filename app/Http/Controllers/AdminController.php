@@ -461,6 +461,7 @@ class AdminController extends Controller
             )
             ->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
             ->groupBy('e.examination_id')
+            ->orderBy('e.examination_id','DESC')
             ->skip(0)
             ->take(3)
             ->get();

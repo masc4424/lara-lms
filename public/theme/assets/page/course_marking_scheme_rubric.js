@@ -370,8 +370,7 @@ $(document).on('click', '#save-score-button', function (e) {
       $(this).remove();
     });
   });
-
-  $('#add-indicator-btn').on('click', function () {
+ $('#add-indicator-btn').on('click', function () {
     $.ajax({
       url: indicatorRow,
       method: 'GET',
