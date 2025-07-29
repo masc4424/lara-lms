@@ -115,6 +115,7 @@ class DepartmentController extends Controller
                 ,p.name as sem_name
                 ,cc.number_of_core_course
                 ,cc.number_of_elective_course
+                ,upcs.no_of_section
             FROM
                 adm_mst_university_program AS up
                 JOIN adm_mst_university_program_course as upc ON upc.university_program_id = up.university_program_id
@@ -508,11 +509,127 @@ class DepartmentController extends Controller
     }
   }
 
+  public function updateSectionNumber(Request $request, $upc_id)
+  {
+    $course = DB::table('adm_mst_university_program_course')->where('university_program_course_id', $upc_id)->first();
+
+    $university_program_id = $course->university_program_id;
+
+    if ($request->isMethod('post')) {
+      $manual_order = DB::table('adm_mst_section')->where('client_id', Auth::user()->client_id)->max('manual_order');
+
+      $validator = Validator::make($request->all(), [
+        'no_of_section' => 'required',
+      ]);
+
+      $validator->after(function ($validator) use ($request, $manual_order) {
+        if ($request->no_of_section > $manual_order) {
+          $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
+        }
+      });
+
+      if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+      }
 
 
+      try {
+        DB::beginTransaction();
+        $input = [
+          'no_of_section' => $request->no_of_section,
+          'client_id'     => Auth::user()->client_id,
+        ];
 
+        $existing = DB::table('adm_mst_university_program_course_semester')->where('client_id', Auth::user()->client_id)->where('university_program_course_id', $upc_id)->first();
 
+        if ($existing) {
+          $input['updated_by'] = Auth::user()->id;
+          DB::table('adm_mst_university_program_course_semester')->where('university_program_course_semester_id', $existing->university_program_course_semester_id)->update($input);
+          ActivityLog::create_activity_log('update', 'Course Section', $existing->university_program_course_semester_id);
+        } else {
+            $input['university_program_course_id'] = $upc_id;
+            $input['program_id'] = $university_program_id;
+            $input['created_by'] = Auth::user()->id;
 
+            $insertId = DB::table('adm_mst_university_program_course_semester')->insertGetId($input);
 
+            ActivityLog::create_activity_log('create', 'Course Section', $insertId);
+        }
+        DB::commit();
+        Session::flash('success', trans('flash.Updated', ['module' => 'Section Number']));
+        return redirect()->route('department.courseList', $university_program_id);
+      } catch (Exception $e) {
+          DB::rollBack();
+          return back()->withErrors($e->getMessage());
+      }
+    } else {
+        $this->data['row'] = DB::table('adm_mst_university_program_course_semester')->where('client_id', Auth::user()->client_id)->where('university_program_course_id', $upc_id)->select('no_of_section')->first();
+        $this->data['program'] = $university_program_id;
+        $this->data['upc_id'] = $upc_id;
+        $formHtml = view(theme_admin .'.department.upsert_section', $this->data)->render();
 
+        return \Response::json(['html' => $formHtml, 'action' => route('department.updateSectionNumber', [$upc_id])]);
+    }
+  }
+
+  public function addSectionNumber(Request $request, $program_id, $sem_id)
+  {
+    $section = DB::table('adm_mst_university_program_course_semester AS upcs')
+      ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+      ->where('upc.university_program_id', $program_id)
+      ->where('upcs.program_id', $sem_id)
+      ->where('upcs.client_id', Auth::user()->client_id)
+      ->select('upcs.*')
+      ->get();
+
+    if ($request->isMethod('post')) {
+      $manual_order = DB::table('adm_mst_section')->where('client_id', Auth::user()->client_id)->max('manual_order');
+
+      $validator = Validator::make($request->all(), [
+        'no_of_section' => 'required',
+      ]);
+
+      $validator->after(function ($validator) use ($request, $manual_order) {
+        if ($request->no_of_section > $manual_order) {
+          $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
+        }
+      });
+
+      if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+      }
+
+      try {
+        DB::beginTransaction();
+
+        foreach ($section as $value) {
+          $upc_id = $value->university_program_course_id;
+          $input = [
+            'no_of_section' => $request->no_of_section
+          ];
+
+          $existing = DB::table('adm_mst_university_program_course_semester')->where('client_id', Auth::user()->client_id)->where('university_program_course_id', $upc_id)->first();
+
+          if ($existing) {
+            $input['updated_by'] = Auth::user()->id;
+            DB::table('adm_mst_university_program_course_semester')->where('university_program_course_semester_id', $existing->university_program_course_semester_id)->update($input);
+            ActivityLog::create_activity_log('update', 'Course Section', $existing->university_program_course_semester_id);
+          }
+        }
+
+        DB::commit();
+        Session::flash('success', trans('flash.Updated', ['module' => 'Section Number']));
+        return redirect()->back();
+      } catch (Exception $e) {
+          DB::rollBack();
+          return back()->withErrors($e->getMessage());
+      }
+    } else {
+      $this->data['sem_id'] = $sem_id;
+      $this->data['program_id'] = $program_id;
+      $this->data['row'] = $section->first();
+      $formHtml = view(theme_admin .'.department.upsert_section', $this->data)->render();
+      return response()->json(['html' => $formHtml,'action' => route('department.addSectionNumber', [$program_id, $sem_id])]);
+    }
+  }
 }

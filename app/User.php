@@ -226,31 +226,35 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function getStaff($client_id)
     {
-                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
-                $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','!=','y')
-                ->where('student_specific','!=','y');
-                })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        ->join('roles as r',function($join){
+        $join->on('r.id','mhr.role_id')
+        ->where('is_teacher_spacific','!=','y')
+        ->where('student_specific','!=','y');
+        })
+        ->join('adm_trn_academic_structure_user_role as asur',function($join){
+        $join->on('asur.user_id','users.id')
+        ->on('r.id','asur.role_id');
+        })
 
-                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                    ->where('users.is_deleted','n')
-                    ->where('users.client_id',$client_id)
-                    ->where('users.user_type','!=','c')
-                    ->where(function($con){
-                    $con->where('users.suppot_user_type','<>','c')
-                        ->orWhereNull('users.suppot_user_type');
-                    });
-                  
-        
-            $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
-        
-        $users =$users->groupBy('users.id')->get();
-        return $users;
+            ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+            ->where('users.is_deleted','n')
+            ->where('users.client_id',$client_id)
+            ->where('users.user_type','!=','c')
+            ->where(function($con){
+            $con->where('users.suppot_user_type','<>','c')
+                ->orWhereNull('users.suppot_user_type');
+        });
+            
+  
+      $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct); // commented As discussed with Satya
+      // if(!empty($parentChildAccount)){
+      //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+      // }
+      
+      $users =$users->groupBy('users.id')->get();
+      return $users;
     }
 
     public static function getClientUser($client_id)

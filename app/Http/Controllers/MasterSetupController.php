@@ -30,6 +30,7 @@ use App\PoAccountModel;
 use App\DegreeTypeModel;
 use App\FileFormat;
 use App\CustomLinkModel;
+use App\ClientSettingsValueModel;
 
 class MasterSetupController extends Controller
 {
@@ -46,80 +47,206 @@ class MasterSetupController extends Controller
    * @return \Illuminate\Http\Response
    */
 
+  // public function index(Request $request)
+  // {
+  //   if(!permissionCheck($this->permissions)){
+  //     return redirect()->back()->withErrors(trans('flash.NoPermission'));
+  //   }
+  //   if ($request->ajax()) {
+  //     return $this->master_setup_data($request);
+  //   }
+  //   $headers = DB::table('master_setup_header')
+  //       ->where('is_active', 'y')
+  //       //->where('master_setup_group_code', 'examination')
+  //       ->orderBy('ordering', 'asc')
+  //       ->get();
+  //   $this->data['headers'] = [];
+  //   foreach($headers as $key => $header)
+  //   {
+  //     if(permissionCheck([$header->code,'All Permission'])) {
+  //       $this->data['headers'][] = $header;
+  //     }
+  //   }
+
+  //   $group_code = [];
+  //   foreach($this->data['headers'] as $head) {
+  //     $group_code[] = $head->master_setup_group_code;
+  //   } 
+
+  //   $group_headers = DB::table('master_setup_header_group')
+  //   ->where('is_active', 'y')
+  //   ->whereIn('group_code', $group_code)
+  //   ->orderBy('ordering', 'asc')
+  //   ->get();
+  //   $this->data['group_headers'] = [];
+    
+  //   foreach($group_headers as $key1 => $group_header)
+  //   {
+  //       $this->data['group_headers'][] = $group_header;
+  //   }
+  //   $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+  //   $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+  //   return view(theme_admin.'.master_setup.index',$this->data);
+  // }
+
   public function index(Request $request)
   {
-    if(!permissionCheck($this->permissions)){
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-    if ($request->ajax()) {
-      return $this->master_setup_data($request);
-    }
-    $headers = DB::table('master_setup_header')
-        ->where('is_active', 'y')
-        ->where('master_setup_group_code', 'examination')
-        ->orderBy('ordering', 'asc')
-        ->get();
-    $this->data['headers'] = [];
-    foreach($headers as $key => $header)
-    {
-      if(permissionCheck([$header->code,'All Permission'])) {
-        $this->data['headers'][] = $header;
+      if(!permissionCheck($this->permissions)){
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-    }
+      if ($request->ajax()) {
+          return $this->master_setup_data($request);
+      }
+      
+      $all_headers = DB::table('master_setup_header')
+          ->where('is_active', 'y')
+          ->orderBy('ordering', 'asc')
+          ->get();
+  
+      $accessible_group_codes = [];
+      foreach($all_headers as $header) {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $accessible_group_codes[$header->master_setup_group_code] = true;
+          }
+      }
+  
+      $group_headers = DB::table('master_setup_header_group')
+          ->where('is_active', 'y')
+          ->whereIn('group_code', array_keys($accessible_group_codes))
+          ->orderBy('ordering', 'asc')
+          ->get();
+  
+      $this->data['group_headers'] = [];
+      foreach($group_headers as $key1 => $group_header)
+      {
+          $this->data['group_headers'][] = $group_header;
+      }
+  
+      $selected_group_code = $request->has('group_code') ? $request->get('group_code') : ($this->data['group_headers'][0]->group_code ?? '');
+  
+      $headers = DB::table('master_setup_header')
+          ->where('is_active', 'y')
+          ->where('master_setup_group_code', $selected_group_code)
+          ->orderBy('ordering', 'asc')
+          ->get();
+  
+      $this->data['headers'] = [];
+      foreach($headers as $key => $header)
+      {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $this->data['headers'][] = $header;
+          }
+      }
+      
+      $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
+      $this->data['group_code'] = $selected_group_code;
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 
-    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
-    $this->data['group_headers'] = [];
-    foreach($group_headers as $key1 => $group_header)
-    {
-        $this->data['group_headers'][] = $group_header;
-    }
-    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
-
-    return view(theme_admin.'.master_setup.index',$this->data);
+      return view(theme_admin.'.master_setup.index',$this->data);
   }
 
+  // public function group(Request $request, $group_code)
+  // {
+  //   if(!permissionCheck($this->permissions)){
+  //     return redirect()->back()->withErrors(trans('flash.NoPermission'));
+  //   }
+    
+  //   if ($request->ajax()) {
+  //     return $this->master_setup_data($request);
+  //   }
+
+  //   $headers = DB::table('master_setup_header')
+  //       //->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
+  //       // ->where('master_setup_header.group_code', $group_code)
+  //       // ->where('master_setup_header.is_active', 'y')
+  //       // ->orderBy('master_setup_header.ordering', 'asc')
+  //       ->where('is_active', 'y')
+  //       ->where('master_setup_group_code', $group_code)
+  //       ->orderBy('ordering', 'asc')
+  //       ->get();
+
+  //   $this->data['headers'] = [];
+  //   foreach($headers as $key => $header)
+  //   {
+  //     if(permissionCheck([$header->code,'All Permission'])) {
+  //       $this->data['headers'][] = $header;
+  //     }
+  //   }
+
+  //   $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
+  //   $this->data['group_headers'] = [];
+  //   foreach($group_headers as $key1 => $group_header)
+  //   {
+  //       $this->data['group_headers'][] = $group_header;
+  //   }
+
+  //   $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+  //   $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+  //   return view(theme_admin.'.master_setup.index',$this->data);
+  // }
+
+  
   public function group(Request $request, $group_code)
   {
-    if(!permissionCheck($this->permissions)){
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-    
-    if ($request->ajax()) {
-      return $this->master_setup_data($request);
-    }
-
-    $headers = DB::table('master_setup_header')
-        //->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
-        // ->where('master_setup_header.group_code', $group_code)
-        // ->where('master_setup_header.is_active', 'y')
-        // ->orderBy('master_setup_header.ordering', 'asc')
-        ->where('is_active', 'y')
-        ->where('master_setup_group_code', $group_code)
-        ->orderBy('ordering', 'asc')
-        ->get();
-
-    $this->data['headers'] = [];
-    foreach($headers as $key => $header)
-    {
-      if(permissionCheck([$header->code,'All Permission'])) {
-        $this->data['headers'][] = $header;
+      if(!permissionCheck($this->permissions)){
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-    }
+      
+      if ($request->ajax()) {
+          return $this->master_setup_data($request);
+      }
 
-    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
-    $this->data['group_headers'] = [];
-    foreach($group_headers as $key1 => $group_header)
-    {
-        $this->data['group_headers'][] = $group_header;
-    }
+      // Get headers for current group
+      $headers = DB::table('master_setup_header')
+          ->where('is_active', 'y')
+          ->where('master_setup_group_code', $group_code)
+          ->orderBy('ordering', 'asc')
+          ->get();
 
-    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+      $this->data['headers'] = [];
+      foreach($headers as $key => $header)
+      {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $this->data['headers'][] = $header;
+          }
+      }
 
-    return view(theme_admin.'.master_setup.index',$this->data);
+      // Get ALL headers to determine which groups have accessible headers
+      $all_headers = DB::table('master_setup_header')
+          ->where('is_active', 'y')
+          ->get();
+
+      // Filter headers by permission and collect group codes
+      $accessible_group_codes = [];
+      foreach($all_headers as $header) {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $accessible_group_codes[$header->master_setup_group_code] = true;
+          }
+      }
+
+      // Get group headers only for groups that have accessible headers
+      $group_headers = DB::table('master_setup_header_group')
+          ->where('is_active', 'y')
+          ->whereIn('group_code', array_keys($accessible_group_codes))
+          ->orderBy('ordering', 'asc')
+          ->get();
+
+      $this->data['group_headers'] = [];
+      foreach($group_headers as $key1 => $group_header)
+      {
+          $this->data['group_headers'][] = $group_header;
+      }
+
+      $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
+      $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : ($this->data['group_headers'][0]->group_code ?? '');
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
+  
+      // dd($this->data['client_setting']);
+
+      return view(theme_admin.'.master_setup.index',$this->data);
   }
-
   public function master_setup_data(Request $request)
   {
     // if ($request->ajax()) {
@@ -573,7 +700,8 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
-            
+            $input['manual_order'] = $request->manual_order;
+
             $section_name = $request->name;
 
             $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)->exists();
@@ -582,7 +710,7 @@ class MasterSetupController extends Controller
               return \Response::json([
                 'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
               ]);
-            }
+            }    
           }
           if($request->header_code == 'master_setup_semester_type')
           {
@@ -627,6 +755,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
@@ -684,6 +813,7 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            $input['manual_order'] = $request->manual_order;
             
             $section_name = $request->name;
 
@@ -732,6 +862,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
