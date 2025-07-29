@@ -50,6 +50,7 @@
     </select>
   </div>
 </div>
+@if($client_setting == 'section_with_order')
 <div class="col-md-12">
   <div class="col mb-3">
     <div class="form-group">
@@ -58,6 +59,7 @@
     </div>
   </div>
 </div>
+@endif
 <div class="col-md-12 mb-3">
   <div class="form-group">
     <div class="form-check">

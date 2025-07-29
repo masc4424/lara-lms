@@ -148,8 +148,8 @@
                     </thead>
                   </table>
                 </div>
-              @elseif($header->code == 'master_setup_section')
-                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}">
+              @elseif($header->code == 'master_setup_section' && $client_setting == 'section_with_order')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
                     <thead>
                       <tr>
@@ -191,4 +191,7 @@
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".RELEASE_VERSION)}}'></script>
+<script>
+  var client_setting = "{{ $client_setting }}";
+</script>
 @endsection
