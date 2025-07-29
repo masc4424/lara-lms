@@ -342,7 +342,10 @@ class ExamEnrollmentController extends Controller
             'esa.is_approved as is_approved',
             'esac.examination_schedule_applicnt_course_id as selected',
         ])
-        ->distinct()
+        ->groupBy([
+            'mst_courses_id',
+        ])
+        ->orderBy('mst_courses_id')
         ->get();
 
         $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
@@ -381,6 +384,10 @@ class ExamEnrollmentController extends Controller
             'esa.is_approved as is_approved',
             'esac.examination_schedule_applicnt_course_id as selected',
         ])
+        ->groupBy([
+            'mst_courses_id',
+        ])
+        ->orderBy('mst_courses_id')
         ->get();
         
         $this->data['count'] = $courses->count();

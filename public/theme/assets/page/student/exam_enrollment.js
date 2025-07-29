@@ -222,7 +222,7 @@ $(function () {
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
       processing: true,
-      serverSide: true,
+
       ajax: {
         url: '/student/exam-enrollment',
         type: 'GET'
@@ -238,6 +238,10 @@ $(function () {
       order: [[1, 'asc']],
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
+      language: {
+        search: "",
+        searchPlaceholder: "Search exam enrollments..."
+      }
     });
   }
 
