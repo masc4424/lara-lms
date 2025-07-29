@@ -2888,6 +2888,12 @@ class ExamSetupController extends Controller
                   ->where('examination_id', $examination_id)
                   ->where('client_id', $client_id)
                   ->first();
+              $exam_config = DB::table('adm_mst_examination_configuration')
+                  ->where('examination_configuration_id', $examination->exam_configuration_id)
+                  ->where('client_id', $client_id)
+                  ->first();
+
+              $is_photo_verification_required = $exam_config->is_photo_verification_required;
 
               foreach ($student_ids as $student_id) {
                   $existing_assignment = DB::table('adm_tran_assign_exam_student')
@@ -2912,7 +2918,7 @@ class ExamSetupController extends Controller
                       'attendence_status_in_centre' => 'i', 
                       'is_result_publish' => 'n',
                       'is_live_streaming_required' => 'y', 
-                      'is_photo_verification_required' => 'y', 
+                      'is_photo_verification_required' => $is_photo_verification_required,
                       'is_paused' => 'n', 
                       'is_sent_mail' => 'n', 
                       'is_excalate' => 'n', 
