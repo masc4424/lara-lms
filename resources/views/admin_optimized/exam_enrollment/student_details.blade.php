@@ -90,9 +90,9 @@
                     <div>
                       <h5 id="accordionHeaderText">Course Subjects ({{$count}})</h5>
                     </div>
-                    <div>
+                    {{-- <div>
                       <span class="text-secondary">You have to select All Subjects</span>
-                    </div>
+                    </div> --}}
                   </div>
                 </button>
               </h6>
@@ -159,6 +159,69 @@
               </div>
             </div>
           </div>
+          @if ($backlogcourses_count > 0)
+          <div class="accordion" id="accordionExample">
+            <div class="card accordion-item">
+              <h6 class="accordion-header" id="headingTwo">
+                <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
+                  <div>
+                    <div>
+                      <h5 id="accordionHeaderText">Backlog Subjects ({{$backlogcourses_count}})</h5>
+                    </div>
+                    {{-- <div>
+                      <span class="text-secondary">You have to select All Subjects</span>
+                    </div> --}}
+                  </div>
+                </button>
+              </h6>
+              <div id="accordionTwo1" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                  <div class="accordion-body">
+                      <div class="row justify-content-center1">
+                        @foreach($backlogcourses as $backlogcourse)
+                          <div class="col-md-12 mb-2">
+                            <div class="card">
+                              <div class="card-body">
+                                <div class="row">
+                                  <div class="col-md-4">
+                                    <small class="text-secondary">
+                                      Course Name
+                                    </small>
+                                    <div>
+                                      <h6>{{ $backlogcourse->course_name }}</h6>
+                                    </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                    <small class="text-secondary">
+                                      Course Code
+                                    </small>
+                                    <div>
+                                      <h6>{{ $backlogcourse->course_code }}</h6>
+                                    </div>
+                                  </div>
+                                  @if($is_enrollment_finalise == 'n')
+                                    <div class="col-md-4">
+                                      @if($backlogcourse->selected)
+                                        <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $backlogcourse->selected }}">
+                                          <i class="ti ti-trash"></i>
+                                        </a>
+                                      @else                                  
+                                        <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $backlogcourse->mst_courses_id }}">
+                                          Select
+                                        </button>
+                                      @endif
+                                    </div>
+                                  @endif
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        @endforeach
+                      </div>
+                  </div>
+              </div>
+            </div>
+          </div>
+          @endif
           <div id="selected-courses-container"></div>
           @if($is_enrollment_finalise == 'n')
 
