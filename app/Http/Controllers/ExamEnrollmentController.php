@@ -291,6 +291,10 @@ class ExamEnrollmentController extends Controller
                 'esac.examination_schedule_applicnt_course_id as selected',
                 'esa.application_status as application_status',
             ])
+            ->groupBy([
+                'mst_courses_id',
+            ])
+            ->orderBy('mst_courses_id')
             ->get();
 
             $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
@@ -327,6 +331,10 @@ class ExamEnrollmentController extends Controller
                 'esac.examination_schedule_applicnt_course_id as selected',
                 'esa.application_status as application_status',
             ])
+            ->groupBy([
+                'mst_courses_id',
+            ])
+            ->orderBy('mst_courses_id')
             ->get();
             
             $status = $courses->first()?->application_status ?? null;
@@ -388,7 +396,6 @@ class ExamEnrollmentController extends Controller
             }
         }
 
-        // ✅ Always update status if allowed above
         $application->is_approved = 'y';
         $application->application_status = 'wp';
         $application->save();
