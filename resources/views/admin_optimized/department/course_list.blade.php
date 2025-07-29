@@ -18,6 +18,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 <style>
 .accordion-button::before {
     flex-shrink: 0;
@@ -106,6 +107,14 @@
           <div>
           </div>
           <div>
+            <button
+              type="button"
+              class="btn btn-label-primary btn-sm me-2 form-open d-inline-flex"
+              data-action="{{ route('department.addSectionNumber', [$program_id,$value[0]->sem_id]) }}"
+              data-title="Number Of Section">
+              <i class="ti ti-plus me-1"></i>
+              Number Of Section
+            </button>
             <span class="badge rounded-pill bg-label-secondary me-2">Core - {{(int)$value[0]->number_of_core_course}}, Elective - {{(int)$value[0]->number_of_elective_course}}</span>
             @if(permissionCheck(['program_update','All Permission']))
               <button
@@ -131,7 +140,8 @@
                     <td width="15%" class="text-center" rowspan="2"><b>Category Index</b></td>
                     <td width="15%" class="text-center" rowspan="2"><b>Paper code</b></td>
                     <td width="30%" class="text-center" rowspan="2"><b>Name of the paper</b></td>
-                    <td width="30%" class="text-center" rowspan="2"><b>Core/Elective</b></td>
+                    <td width="20%" class="text-center" rowspan="2"><b>Core/Elective</b></td>
+                    <td width="20%" class="text-center" rowspan="2"><b>No of Section</b></td>
                     <td class="text-center" colspan="4"><b>Periods per week</b></td>
                     <td width="10%" class="text-center" rowspan="2"><b>Credit</b></td>
                     <td width="10%" class="text-center" rowspan="2"><b>Action</b></td>
@@ -153,6 +163,14 @@
                     <td class="text-center">{{$course->course_code}}</td>
                     <td class="text-center">{{$course->course_name}}</td>
                     <td class="text-center">{{$course->is_elective_course=='y' ? 'Elective' : 'Core'}}</td>
+                    <td class="text-center">{{ $course->no_of_section ?? 0 }}
+                      <a href="javascript:void(0);" 
+                        class="form-open ms-1"
+                        data-action="{{ route('department.updateSectionNumber', $course->university_program_course_id) }}"
+                        data-title="Edit Number Of Section">
+                        <i class="ti ti-pencil btn btn-label-primary btn-sm"></i>
+                      </a>
+                    </td>
                     <td class="text-center">{{ intval($course->l) }}</td>
                     <td class="text-center">{{ intval($course->t) }}</td>
                     <td class="text-center">{{ intval($course->p) }}</td>
@@ -214,6 +232,7 @@
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script type="text/javascript">
