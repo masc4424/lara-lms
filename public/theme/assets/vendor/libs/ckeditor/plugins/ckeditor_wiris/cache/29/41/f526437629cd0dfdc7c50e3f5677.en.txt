@@ -1,0 +1,1 @@
+{"result":{"text":"23 cubed"},"status":"ok"}

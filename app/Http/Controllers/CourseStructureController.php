@@ -407,16 +407,18 @@ class CourseStructureController extends Controller
     }
 
     if(isset($request->course_structure_content_session_id)) {
-        // UPDATE EXISTING CONTENT
         $course_structure_content_session = CourseStructureContentSessionModel::findOrFail($request->course_structure_content_session_id);
         $course_content = CourseContentModel::findOrFail($course_structure_content_session->course_content_id);
         $media_file = $course_content->media_path;
         
         $input_content = [
             'media_title' => $request->media_title,
-            'media_content' => $media_content,
+            // 'media_content' => $media_content,
             'updated_by' => Auth::user()->id
         ];
+        if(isset($request->media_content) || isset($request->media_content_url)) {
+            $input_content['media_content'] = $media_content;
+        }
         
         if($request->file('media_path')) {
             $file = $request->file('media_path');

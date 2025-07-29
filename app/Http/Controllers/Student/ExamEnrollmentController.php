@@ -305,6 +305,7 @@ class ExamEnrollmentController extends Controller
         ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+        ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
         ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
             $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
                 ->where('esa.student_id', '=', $student_id);
@@ -315,6 +316,18 @@ class ExamEnrollmentController extends Controller
         })
         ->where('adm_tran_course_student.user_id', $student_id)
         ->where('es.examination_schedule_id', $examination_schedule_id)
+        ->where(function ($query) {
+            $query->where('acsg.is_active', '=', 'y')
+                  ->orWhereNull('acsg.is_active');
+        })
+        ->where(function ($query) {
+            $query->where('acsg.name', '!=', 'F')
+                  ->orWhereNull('acsg.name');
+        })
+        ->where(function ($query) {
+            $query->where('acsg.is_cencle_result', '!=', 'y')
+                  ->orWhereNull('acsg.is_cencle_result');
+        })        
         ->whereNull('esac.examination_schedule_applicnt_course_id')
         ->select([
             'mc.mst_courses_id as mst_courses_id',
@@ -329,9 +342,57 @@ class ExamEnrollmentController extends Controller
             'esa.is_approved as is_approved',
             'esac.examination_schedule_applicnt_course_id as selected',
         ])
+        ->groupBy([
+            'mst_courses_id',
+        ])
+        ->orderBy('mst_courses_id')
+        ->get();
+
+        $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+        ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+        ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
+        ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+        ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+        ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
+            $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+                ->where('esa.student_id', '=', $student_id);
+        })
+        ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
+            $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+                ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
+        })
+        ->where('adm_tran_course_student.user_id', $student_id)
+        ->where('es.examination_schedule_id', $examination_schedule_id)
+        ->where('acsg.is_active','=','y')
+        ->where(function ($query) {
+            $query->where('acsg.name', '=', 'F')
+                  ->orWhere('acsg.is_cencle_result', '=', 'y');
+        })
+        ->whereNull('esac.examination_schedule_applicnt_course_id')
+        ->select([
+            'mc.mst_courses_id as mst_courses_id',
+            'mc.course_name as course_name',
+            'mc.course_code',
+            'mc.course_credits',
+            'en.name as exam_type',
+            't.term_name as term',
+            'es.start_date as start_date',
+            'es.end_date as end_date',
+            'esa.application_status as status',
+            'esa.is_approved as is_approved',
+            'esac.examination_schedule_applicnt_course_id as selected',
+        ])
+        ->groupBy([
+            'mst_courses_id',
+        ])
+        ->orderBy('mst_courses_id')
         ->get();
         
         $this->data['count'] = $courses->count();
+        $this->data['backlogcourses'] = $backlogcourses;
+        $this->data['backlog_count'] = $backlogcourses->count();
         $this->data['courses'] = $courses;
         $this->data['student_id'] = $student_id;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
@@ -491,9 +552,9 @@ class ExamEnrollmentController extends Controller
         $examination_schedule_id = $request->input('examination_schedule_id');
         $mst_courses_ids = $request->input('mst_courses_ids', []);
 
-        if (empty($mst_courses_ids)) {
-            return back()->with('error', 'Please select at least one course.');
-        }
+        // if (empty($mst_courses_ids)) {
+        //     return back()->with('error', 'Please select at least one course.');
+        // }
         $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
                                 ->where('client_id', Auth::user()->client_id)
                                 ->first()->university_program_id;
@@ -509,17 +570,19 @@ class ExamEnrollmentController extends Controller
           ->where('examination_schedule_id', $examination_schedule_id)
           ->first();
 
-            foreach ($mst_courses_ids as $mst_courses_id) {
-                ExaminationScheduleApplicantCourse::create([
-                    'examination_schedule_application_id' => $application->examination_schedule_application_id,
-                    'mst_courses_id' => (int) $mst_courses_id,
-                    'university_program_id' => (int) $university_program_id,
-                    'program_id' => (int) $program_id,
-                    'client_id' => Auth::user()->client_id,
-                    'is_active' => 'y',
-                    'ready_for_exam_enrolement' => 'y',
-                    'created_by' => $student_id,
-                ]); 
+            if (!empty($mst_courses_ids)) {
+                foreach ($mst_courses_ids as $mst_courses_id) {
+                    ExaminationScheduleApplicantCourse::create([
+                        'examination_schedule_application_id' => $application->examination_schedule_application_id,
+                        'mst_courses_id' => (int) $mst_courses_id,
+                        'university_program_id' => (int) $university_program_id,
+                        'program_id' => (int) $program_id,
+                        'client_id' => Auth::user()->client_id,
+                        'is_active' => 'y',
+                        'ready_for_exam_enrolement' => 'y',
+                        'created_by' => $student_id,
+                    ]);
+                }
             }
 
             // $application->application_status = 'sa';
@@ -558,11 +621,37 @@ class ExamEnrollmentController extends Controller
         
         $selectedCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
             ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
-            ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')            
+            ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+            ->where(function ($query) {
+                $query->where('acsg.is_active', '=', 'y')
+                      ->orWhereNull('acsg.is_active');
+            })
+            ->where(function ($query) {
+                $query->where('acsg.name', '!=', 'F')
+                      ->orWhereNull('acsg.name');
+            })
+            ->where(function ($query) {
+                $query->where('acsg.is_cencle_result', '!=', 'y')
+                      ->orWhereNull('acsg.is_cencle_result');
+            }) 
+            ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
+            ->get();
+
+        $selectedBacklogCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
+            ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+            ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+            ->where('acsg.is_active','=','y')
+            ->where(function ($query) {
+                $query->where('acsg.name', '=', 'F')
+                      ->orWhere('acsg.is_cencle_result', '=', 'y');
+            })
             ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
             ->get();
 
         $this->data['selectedCourses'] = $selectedCourses;
+        $this->data['selectedBacklogCourses'] = $selectedBacklogCourses;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['is_enrollment_finalise'] = $examinationSchedule->is_enrollment_finalise; 
         
@@ -615,42 +704,42 @@ class ExamEnrollmentController extends Controller
         }  
     }
 
-public function finalSubmitApplication(Request $request)
-{
-    $student_id = Auth::user()->id;
-    $examination_schedule_id = $request->input('examination_schedule_id');
-    
-    DB::beginTransaction();
-    try {
-        $application = ExaminationScheduleApplication::where('student_id', $student_id)
-            ->where('examination_schedule_id', $examination_schedule_id)
-            ->first();
+    public function finalSubmitApplication(Request $request)
+    {
+        $student_id = Auth::user()->id;
+        $examination_schedule_id = $request->input('examination_schedule_id');
         
-        if (!$application) {
-            return back()->with('error', 'Application not found.');
-        }
-        
-        // Check if courses are selected
-        $courseCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
-            ->count();
-        
-        if ($courseCount == 0) {
-            return back()->with('error', 'No courses selected for this application.');
-        }
-        
-        // Now change the application status to submitted
-        $application->application_status = 'sa';
-        $application->save();
-        
-        DB::commit();
-        
-        return redirect()
-            ->route('student.exam-enrollment.index')
-            ->with('success', 'Application submitted successfully.');
+        DB::beginTransaction();
+        try {
+            $application = ExaminationScheduleApplication::where('student_id', $student_id)
+                ->where('examination_schedule_id', $examination_schedule_id)
+                ->first();
             
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return back()->with('error', 'Error: ' . $e->getMessage());
+            if (!$application) {
+                return back()->with('error', 'Application not found.');
+            }
+            
+            // Check if courses are selected
+            $courseCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
+                ->count();
+            
+            if ($courseCount == 0) {
+                return back()->with('error', 'No courses selected for this application.');
+            }
+            
+            // Now change the application status to submitted
+            $application->application_status = 'sa';
+            $application->save();
+            
+            DB::commit();
+            
+            return redirect()
+                ->route('student.exam-enrollment.index')
+                ->with('success', 'Application submitted successfully.');
+                
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Error: ' . $e->getMessage());
+        }
     }
-}
 }

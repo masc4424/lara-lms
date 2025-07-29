@@ -516,9 +516,22 @@ class DepartmentController extends Controller
     $university_program_id = $course->university_program_id;
 
     if ($request->isMethod('post')) {
-      $request->validate([
+      $manual_order = DB::table('adm_mst_section')->where('client_id', Auth::user()->client_id)->max('manual_order');
+
+      $validator = Validator::make($request->all(), [
         'no_of_section' => 'required',
       ]);
+
+      $validator->after(function ($validator) use ($request, $manual_order) {
+        if ($request->no_of_section > $manual_order) {
+          $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
+        }
+      });
+
+      if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+      }
+
 
       try {
         DB::beginTransaction();
@@ -570,9 +583,21 @@ class DepartmentController extends Controller
       ->get();
 
     if ($request->isMethod('post')) {
-      $request->validate([
+      $manual_order = DB::table('adm_mst_section')->where('client_id', Auth::user()->client_id)->max('manual_order');
+
+      $validator = Validator::make($request->all(), [
         'no_of_section' => 'required',
       ]);
+
+      $validator->after(function ($validator) use ($request, $manual_order) {
+        if ($request->no_of_section > $manual_order) {
+          $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
+        }
+      });
+
+      if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+      }
 
       try {
         DB::beginTransaction();

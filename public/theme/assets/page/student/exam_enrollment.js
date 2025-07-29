@@ -222,7 +222,7 @@ $(function () {
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
       processing: true,
-      serverSide: true,
+
       ajax: {
         url: '/student/exam-enrollment',
         type: 'GET'
@@ -238,6 +238,10 @@ $(function () {
       order: [[1, 'asc']],
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
+      language: {
+        search: "",
+        searchPlaceholder: "Search exam enrollments..."
+      }
     });
   }
 
@@ -284,14 +288,14 @@ $(function () {
     form.addEventListener('submit', function (e) {
       const hiddenInputs = selectedCoursesContainer.querySelectorAll('input[name="mst_courses_ids[]"]');
 
-      if (hiddenInputs.length === 0) {
-        e.preventDefault();
-        alert('Please select at least one course before proceeding.');
-      } else {
+      // if (hiddenInputs.length === 0) {
+      //   e.preventDefault();
+      //   alert('Please select at least one course before proceeding.');
+      // } else {
         console.log(`Submitting form with ${hiddenInputs.length} selected courses`);
         const formData = new FormData(form);
         console.log('Form data mst_courses_ids:', formData.getAll('mst_courses_ids[]'));
-      }
+      //}
     });
 
     const resetButton = document.querySelector('button[type="reset"]');

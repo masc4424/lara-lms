@@ -296,6 +296,42 @@ $(function () {
     }
   });
 
+   $('#indicator-form').validate({
+    rules: {
+     
+      'indicator_title[]': {
+        required: true,
+      },
+      'indicator_description[]': {
+        required: true,
+      }
+    },
+    messages: {
+     
+      'indicator_title[]': {
+        required: "Please enter Indicator Name",
+      },
+      'indicator_description[]': {
+        required: "Please enter Description",
+      },
+    },
+    errorElement: 'span',
+      errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      if (element.closest('.form-group').length) {
+        element.closest('.form-group').append(error);
+      } else {
+        element.closest('.mb-2').append(error);
+      }
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
   // Get Form
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
