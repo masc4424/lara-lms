@@ -573,7 +573,8 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
-            
+            $input['manual_order'] = $request->manual_order;
+
             $section_name = $request->name;
 
             $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)->exists();
@@ -582,7 +583,7 @@ class MasterSetupController extends Controller
               return \Response::json([
                 'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
               ]);
-            }
+            }    
           }
           if($request->header_code == 'master_setup_semester_type')
           {
