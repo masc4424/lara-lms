@@ -32,6 +32,85 @@ $(function () {
       return false;
     }
   });
+
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action'),
+        applicationId = $(this).data('application-id'); 
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "GET",
+      url: ajaxFormUrl,
+      data: { application_id: applicationId }, 
+      dataType: "json",
+      beforeSend: function() { 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success: function(data) {
+        if (data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action', data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          // Add form submission handler for the loaded form
+          $('.modal[data-id="commonModal"] form').off('submit').on('submit', function(e) {
+            e.preventDefault(); // Prevent normal form submission
+            var form = $(this);
+            var formData = new FormData(this);
+            $.ajax({
+              headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              type: "POST",
+              url: form.attr('action'),
+              data: formData,
+              processData: false,
+              contentType: false,
+              dataType: "json",
+              beforeSend: function() {
+                form.find('button[type="submit"]').prop('disabled', true);
+              },
+              success: function(response) {
+                if (response.success) {
+                  toastr.success(response.message);
+                  $('.modal[data-id="commonModal"]').modal('hide');
+                  // Reload page or update UI as needed
+                  location.reload();
+                } else {
+                  toastr.error(response.message);
+                }
+              },
+              error: function(xhr) {
+                var response = JSON.parse(xhr.responseText);
+                if (response.error) {
+                  toastr.error(response.error.join(', '));
+                } else {
+                  toastr.error(response.message || "Something went wrong!");
+                }
+              },
+              complete: function() {
+                form.find('button[type="submit"]').prop('disabled', false);
+              }
+            });
+          });
+        }
+      },
+      error: function() {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+ 
   
   $('#validation-form').validate({
     rules: {
@@ -177,6 +256,16 @@ $(function () {
           }
           return d;
         },
+        dataSrc: function(json) {
+          // Conditionally show/hide Bulk Approve button
+          if (json.is_enrollment_finalise === 'n') {
+            $('.bulk-approve-btn').show(); 
+          } else {
+            $('.bulk-approve-btn').hide();
+          }
+      
+          return json.data;
+        },
         error: function(xhr, error, thrown) {
           console.error('DataTables error:', error);
           
@@ -217,23 +306,23 @@ $(function () {
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
       buttons: [
-        {
-          text: '</i><span class="d-none d-sm-inline-block">Send Alert</span>',
-          className: 'btn btn-warning me-2',
-          action: function () {
-            var selectedIds = [];
-            $('input[name="application_ids[]"]:checked').each(function() {
-              selectedIds.push($(this).val());
-            });
+        // {
+        //   text: '</i><span class="d-none d-sm-inline-block">Send Alert</span>',
+        //   className: 'btn btn-warning me-2',
+        //   action: function () {
+        //     var selectedIds = [];
+        //     $('input[name="application_ids[]"]:checked').each(function() {
+        //       selectedIds.push($(this).val());
+        //     });
             
-            if (selectedIds.length === 0) {
-              toastr.warning("Please select at least one application to send alert.");
-              return;
-            }
+        //     if (selectedIds.length === 0) {
+        //       toastr.warning("Please select at least one application to send alert.");
+        //       return;
+        //     }
           
-            bulkSendAlert(selectedIds);
-          }
-        },
+        //     bulkSendAlert(selectedIds);
+        //   }
+        // },
         {
           extend: 'collection',
           className: 'btn btn-label-primary dropdown-toggle me-2',
@@ -259,7 +348,7 @@ $(function () {
         },
         {
           text: '</i><span class="d-none d-sm-inline-block">Bulk Approve</span>',
-          className: 'btn btn-primary me-2',
+          className: 'btn btn-primary me-2 bulk-approve-btn',
           action: function () {
             var selectedIds = [];
             $('input[name="application_ids[]"]:checked').each(function() {

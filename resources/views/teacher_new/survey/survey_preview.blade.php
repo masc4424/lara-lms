@@ -26,7 +26,7 @@
 <div class="mb-3">
     <span class="text-body d-flex justify-content-between">
         <span class="d-flex gap-3">
-            <a href="{{ route('teacher.course.index') }}">
+            <a href="javascript:history.back();">
                 <img src="{{ asset('images/discussion/arrow-left.svg') }}" alt="arrow" class="">
             </a>
             <h4 class="mb-0">Preview</h4>

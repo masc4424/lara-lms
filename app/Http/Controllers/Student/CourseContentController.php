@@ -346,6 +346,8 @@ class CourseContentController extends Controller
     $clientId = Auth::user()->client_id;
     $course = Course::where('id', $id)->where('client_id', $clientId)->firstOrFail();
     $section_id = NULL;
+    $enableFeedbackSurvey = false;
+
     $course_structure_content_session_id = $cid;
     $this->data['course_structure_content_session_id'] = $cid;
     if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
@@ -461,6 +463,116 @@ class CourseContentController extends Controller
        
         
         return view(view_student.'.course.view_scorm', $this->data);
+    }
+     else if($course_structure_content_session->code == 'survey') 
+    {
+      if(permissionCheck(['student_course_content_survey','All Permission'])) {
+        $course_survey_header = \App\Models\CourseSurveyHeaderModel::where('course_survey_header_id', $course_structure_content_session->media_content)
+          ->first();
+        
+        if ($course_survey_header) {
+          $survey_exam = \App\Models\SurveyExam::where('course_survey_id', $course_survey_header->course_survey_id)->first();
+          
+          if ($survey_exam) {
+            $examination_id = $survey_exam->examination_id;
+            
+            $assign_exam_student = \App\AssignExamStudentModel::where('examination_id', $examination_id)
+              ->where('student_id', Auth::user()->id)
+              ->first();
+            
+            if (!$assign_exam_student) {
+              $assign_exam_student = new \App\AssignExamStudentModel();
+              $assign_exam_student->examination_id = $examination_id;
+              $assign_exam_student->student_id = Auth::user()->id;
+              $assign_exam_student->course_survey_header_id = $course_survey_header->course_survey_header_id;
+              $assign_exam_student->save();
+            }
+            
+            \App\StudentExaminationModel::init_student_exam(Auth::user()->id, $examination_id);
+
+            $assign_exam_student_id = $assign_exam_student->assign_exam_student_id;
+            
+            $is_completed = isset($assign_exam_student->end_at);
+            
+            // Get questions with selected answers
+            $questions = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_course_survey_question as csq', 'csq.course_survey_question_id', '=', 'q.course_survey_question_id')              ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+              ->select(
+                'eq.student_examination_id',
+                'q.question_txt',
+                'eq.ans1',
+                'qo.course_survey_answer_id',
+                'csq.is_option',
+                'csq.is_comment'
+              )
+              ->get();
+            // dd($questions);
+            // Get all available options
+            $options = \App\AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
+              ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_question_option as qo', 'qo.question_id', '=', 'q.question_id')
+              ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
+              ->select(
+                'qo.course_survey_answer_id',
+                'qo.option_value',
+                'qo.option_sequence',
+                'qo.question_option_id'
+              )
+              ->groupBy('qo.course_survey_answer_id')
+              ->get();
+            
+            // Get exam schedule data
+            $examData = DB::table('adm_tran_assign_exam_student as aes')
+              ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
+              ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
+              ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
+              ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+              ->select('csh.course_id', 'courses.title as course_title', 'elps.start_time', 'elps.end_time', 'aes.end_at')
+              ->first();
+            
+            $is_expired = false;
+            $is_upcoming = false;
+            
+            if ($examData && $examData->end_time) {
+              $is_expired = \Carbon\Carbon::parse($examData->end_time)->lessThanOrEqualTo(\Carbon\Carbon::now());
+            }
+            
+            if ($examData && $examData->start_time) {
+              $is_upcoming = \Carbon\Carbon::parse($examData->start_time)->greaterThan(\Carbon\Carbon::now());
+            }
+            $clientSettings = DB::table('adm_client_settings_value')
+                ->where('client_id', Auth::user()->client_id)
+                ->first();
+
+            $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+
+            $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
+            $this->data['assign_exam_student'] = $assign_exam_student;
+            $this->data['assign_exam_student_id'] = $assign_exam_student_id;
+            $this->data['is_completed'] = $is_completed;
+            $this->data['questions'] = $questions;
+            $this->data['options'] = $options;
+            $this->data['examData'] = $examData;
+            $this->data['is_expired'] = $is_expired;
+            $this->data['is_upcoming'] = $is_upcoming;
+            
+          } else {
+            $this->data['survey_error'] = 'Survey exam not found.';
+          }
+        } else {
+          $this->data['survey_error'] = 'Survey header not found.';
+        }
+      } else {
+        $this->data['survey_error'] = 'No permission to access survey.';
+      }
+      
+      if ($enableFeedbackSurvey) {
+          return view(view_student.'.course.view_content_survey_feedback', $this->data);
+      } else {
+          return view(view_student.'.course.view_content_survey', $this->data);
+      }
     }
     else if($get_media_title->code == 'poll')
     {
@@ -664,28 +776,43 @@ class CourseContentController extends Controller
               : redirect()->back()->with('error', 'Survey already completed');
       }
   
-      $rule = ['answers' => 'required'];
-      $validator = Validator::make($request->all(), $rule);
+      // $rule = ['answers' => 'required'];
+      // $validator = Validator::make($request->all(), $rule);
   
-      if($validator->fails()) {
-          return $request->ajax()
-              ? response()->json(['errors' => $validator->errors()], 422)
-              : redirect()->back()->withErrors($validator)->withInput();
-      }
+      // if($validator->fails()) {
+      //     return $request->ajax()
+      //         ? response()->json(['errors' => $validator->errors()], 422)
+      //         : redirect()->back()->withErrors($validator)->withInput();
+      // }
   
       DB::beginTransaction();
       try {
-          $answers = $request->answers;
-  
+
+          $answers = $request->answers ?? [];
+          $comment = $request->comment ?? [];
           foreach($answers as $key => $value) {
-              DB::select("
+              DB::statement("
                   UPDATE adm_tran_student_examination AS se
                   JOIN adm_tran_question_option AS qo 
                     ON qo.question_id = se.question_id 
                    AND qo.course_survey_answer_id = ?
-                  SET se.ans1 = qo.question_option_id
+                  SET se.ans1 = qo.question_option_id,
+                  se.desc_ans1 = ?
+                  WHERE se.student_examination_id = ?
+              ", [$value,$comment[$key] ?? null, $key]);
+          }
+          foreach($comment as $key => $value) {
+            if(!isset($answers[$key]))
+            {
+                DB::statement("
+                  UPDATE adm_tran_student_examination AS se
+                  
+                  SET 
+                  se.desc_ans1 = ?
                   WHERE se.student_examination_id = ?
               ", [$value, $key]);
+            }
+              
           }
   
           $currentTime = now();
@@ -699,9 +826,11 @@ class CourseContentController extends Controller
           // Fetch questions with answers
           $questions = AssignExamStudentModel::leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'adm_tran_assign_exam_student.assign_exam_student_id')
               ->leftJoin('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+              ->leftJoin('adm_tran_course_survey_question as csq', 'csq.course_survey_question_id', '=', 'q.course_survey_question_id')
               ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', '=', 'eq.ans1')
               ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
-              ->select('eq.student_examination_id', 'q.question_txt', 'qo.course_survey_answer_id')
+              ->select('eq.student_examination_id', 'q.question_txt', 'qo.course_survey_answer_id','csq.is_option',
+                'csq.is_comment')
               ->get();
   
           // Fetch answer options

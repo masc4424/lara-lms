@@ -450,12 +450,17 @@ class AdminController extends Controller
                 'ec.configuration_name', 
                 'ec.end_date',
                 'elps.start_time', 
+                
                 'elps.end_time AS end_at' 
             )
             ->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
             ->groupBy('e.examination_id')
-            ->orderBy('ec.end_date','desc')
+
+            
             ->orderBy('elps.end_time','desc')
+
+            ->orderBy('e.examination_id','DESC')
+
             ->skip(0)
             ->take(3)
             ->get();
