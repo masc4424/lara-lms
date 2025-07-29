@@ -71,7 +71,8 @@ class SheetMatrixController extends Controller
 
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.'
-        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id;';
+        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
+        ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC;';
 
 
     $result =  DB::select($sql);
@@ -185,7 +186,8 @@ class SheetMatrixController extends Controller
     LEFT JOIN adm_tran_examination_schedule_slot as slot 
     ON
     `esd`.`examination_schedule_details_id` = `slot`.`examination_schedule_details_id`
-    join courses as c on c.id = esd.courses_id 
+
+    join courses as c on c.mst_courses_id = esd.mst_courses_id 
     join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
 
     WHERE

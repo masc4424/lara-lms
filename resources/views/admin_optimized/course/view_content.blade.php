@@ -188,6 +188,7 @@
                 <source
                   src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
                   type="video/mp4" />
+                  <!-- <track src="{{AWS_PATH_SHOW}}/course_content/sample.vtt" kind="subtitles" srclang="en" label="English" default> -->
                   Your browser does not support the video tag.
               </video>
             </div>

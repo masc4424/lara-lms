@@ -308,14 +308,28 @@ $(function () {
     
   });
 
-
-
-
-
-
-  
-
-
-
-
+	$(document).on('change', '.student_answer_sheet', function () {
+    const file = this.files[0];
+    if (file) {
+      const maxSizeMB = 10; // Max file size in MB
+      const fileSizeMB = file.size / (1024 * 1024); // Convert bytes to MB
+      const fileName = file.name;
+      if (fileSizeMB > maxSizeMB) {
+        Swal.fire({
+          title: 'File Too Large',
+          html: (
+            'Selected file: <strong>' + fileName + '</strong><br />' +
+            'Size: <strong>' + fileSizeMB.toFixed(2) + ' MB</strong><br />' +
+            'Maximum allowed size: <strong>' + maxSizeMB + ' MB</strong>'
+          ),
+          icon: 'warning',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+      });
+        this.value = ''; // Clear the file input
+      }
+    }
+  });
 });

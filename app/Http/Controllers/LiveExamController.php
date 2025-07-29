@@ -39,6 +39,11 @@ class LiveExamController extends Controller
         {
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
+
+        $currentDateTime = Carbon::now('Asia/Kolkata');
+        $currentDate = Carbon::today('Asia/Kolkata');
+
+        // dd($currentDateTime);
         
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -82,8 +87,11 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
         }
 
-        $costom_condition .= " AND CURDATE() BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
-        $costom_condition .= " AND now() < elps.end_time ";
+        // $costom_condition .= " AND CURDATE() BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
+        // $costom_condition .= " AND now() < elps.end_time ";
+
+        $costom_condition .= " AND '".$currentDate->format('Y-m-d')."' BETWEEN DATE(elps.start_time) AND DATE(elps.end_time) ";
+        $costom_condition .= " AND '".$currentDateTime->format('Y-m-d H:i:s')."' < elps.end_time ";
 
         $this->data['running_exam_list'] = DB::Select("
             SELECT t1.*
@@ -99,9 +107,9 @@ class LiveExamController extends Controller
                 elps.start_time,
                 elps.end_time as end_at,
                 case
-                    when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-                    when now() <= elps.start_time then 'Upcoming'
-                    when now() >= elps.end_time then 'Completed'
+                    when '".$currentDateTime->format('Y-m-d H:i:s')."' BETWEEN elps.start_time AND elps.end_time then 'Running'
+                    when '".$currentDateTime->format('Y-m-d H:i:s')."' <= elps.start_time then 'Upcoming'
+                    when '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time then 'Completed'
                     else 'no'
                 end as status,
                 c.name,
@@ -142,6 +150,9 @@ class LiveExamController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
+        $currentDateTime = Carbon::now('Asia/Kolkata');
+        $currentDate = Carbon::today('Asia/Kolkata');
       
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -196,7 +207,8 @@ class LiveExamController extends Controller
 
         }
         //$costom_condition .= " AND now() <= elps.start_time ";
-        $costom_condition .= " AND CURDATE() < DATE(elps.start_time)";
+        // $costom_condition .= " AND CURDATE() < DATE(elps.start_time)";
+        $costom_condition .= " AND '".$currentDate->format('Y-m-d')."' < DATE(elps.start_time)";
 
 
 
@@ -215,9 +227,9 @@ class LiveExamController extends Controller
             elps.start_time,
             elps.end_time as end_at,
             case
-                when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-                when now() <= elps.start_time then 'Upcoming'
-                when now() >= elps.end_time then 'Completed'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' BETWEEN elps.start_time AND elps.end_time then 'Running'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' <= elps.start_time then 'Upcoming'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time then 'Completed'
                 else 'no'
             end as status,
             c.name,
@@ -255,6 +267,9 @@ class LiveExamController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
+
+        $currentDateTime = Carbon::now('Asia/Kolkata');
+        $currentDate = Carbon::today('Asia/Kolkata');
       
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
@@ -313,7 +328,8 @@ class LiveExamController extends Controller
             $costom_condition .= " AND c.examination_name_id ='".$request->input('exam_type_id')."' ";
 
         }
-        $costom_condition .= " AND now() >= elps.end_time ";
+        // $costom_condition .= " AND now() >= elps.end_time ";
+        $costom_condition .= " AND '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time ";
 
 
 
@@ -332,9 +348,9 @@ class LiveExamController extends Controller
             elps.start_time,
             elps.end_time as end_at,
             case
-                when NOW() BETWEEN elps.start_time AND elps.end_time then 'Running'
-                when now() <= elps.start_time then 'Upcoming'
-                when now() >= elps.end_time then 'Completed'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' BETWEEN elps.start_time AND elps.end_time then 'Running'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' <= elps.start_time then 'Upcoming'
+                when '".$currentDateTime->format('Y-m-d H:i:s')."' >= elps.end_time then 'Completed'
                 else 'no'
             end as status,
             c.name,
@@ -375,32 +391,211 @@ class LiveExamController extends Controller
         return view(theme_admin.'.live_exam.expired', $this->data);
     }
 
+    // public function attendence_exam(Request $request, $examination_id)
+    // {
+    //     if(!permissionCheck(['live_exam_attendance','All Permission']))
+    //     {
+    //         return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    //     }
+    
+    //     $this->data['title'] = "Student Attendance Log";
+    //     $this->data['examination_id'] = $examination_id;
+     
+    //     $custom_condition = '';
+     
+    //     // Mobile filter
+    //     if ($request->input('mobile')) {
+    //         $mobile = $request->input('mobile');
+    //         $custom_condition .= " AND u.mobile LIKE '%" . $mobile . "%'";
+    //     }
+     
+    //     // Name filter
+    //     if ($request->input('name')) {
+    //         $name = $request->input('name');
+    //         $custom_condition .= " AND u.full_name LIKE '%" . $name . "%'";
+    //     }
+     
+    //     // Status filter
+    //     if ($request->input('status')) {
+    //         $status = $request->input('status');
+    //         if ($status == 'a') {
+    //             $custom_condition .= " AND aes.start_time IS NULL";
+    //         } elseif ($status == 'c') {
+    //             $custom_condition .= " AND aes.start_time IS NOT NULL";
+    //         }
+    //     }
+     
+    //     $this->data['running_exam_list'] = DB::select("
+    //         SELECT DISTINCT
+    //             main_data.*,
+    //             invigilator_data.invigilator_names AS `Invigilator Name`,
+    //             invigilator_data.invigilator_emails AS `Invigilator Email`
+    //         FROM (
+    //             SELECT DISTINCT
+    //                 e.name AS `Exam Name`,
+    //                 up.name AS program,
+    //                 p.name AS semester,
+    //                 u.full_name AS `Student Name`,
+    //                 u.email AS `Email`,
+    //                 u.identification_number AS `Student ID`,
+    //                 IF(aes.all_question_one_file_upload,'Yes','No') AS `Upload Answer Sheet`,
+    //                 IF(aes.start_time,'Present','Absent') AS `Attemp Exam`,
+    //                 aes.start_time AS `Student Start`,
+    //                 aes.end_at AS `Student End Time`,
+    //                 aes.is_answer_sheet_upload AS `Student Answer Sheet Upload`,
+    //                 aes.is_apply_for_reupload_answersheet AS `Student Answer Sheet Reupload`,
+    //                 aes.assign_exam_student_id AS assign_exam_student_id,
+    //                 aes.is_excalate AS is_excalate,
+    //                 aes.updated_at AS updated_at,
+    //                 aes.is_photo_verification_required AS is_photo_verification_required,
+    //                 aes.is_live_streaming_required AS is_live_streaming_required,
+    //                 tc_al.paper_checking_status AS is_active,
+    //                 e.duration AS `Duration`,
+    //                 elps.start_time AS `Exam Shedule From`,
+    //                 elps.end_time AS `Exam Shedule End At`,
+    //                 IF(elps.end_time < NOW(), 'y', 'n') AS `is_exam_schedule_ended`,
+    //                 -- Get the sum of pass_marks and questions per exam (not per student)
+    //                 exam_config.pass_marks as pass_marks,
+    //                 exam_config.total_marks as total_marks,
+    //                 exam_config.max_attempt_question as max_attempt_question,
+    //                 exam_config.total_number_question as total_number_question,
+    //                 CASE
+    //                     WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN
+    //                         IF(aes.start_time, IF(aes.end_at, 'c', 'on_going'), 'na')
+    //                     WHEN elps.end_time < NOW() THEN
+    //                         IF(aes.start_time, IF(aes.end_at, 'c', 'In_com'), 'a')
+    //                     ELSE 'N_start'
+    //                 END AS exam_status,
+    //                 aes.examination_id
+    //             FROM
+    //                 `adm_tran_assign_exam_student` AS aes
+    //             JOIN adm_tran_assign_exam_teacher_student as tc_al
+    //                 ON tc_al.assign_exam_student_id = aes.assign_exam_student_id
+    //             JOIN adm_tran_examination AS e
+    //                 ON e.examination_id = aes.examination_id
+    //             JOIN adm_mst_examination_configuration as ec 
+    //                 ON ec.examination_configuration_id = e.exam_configuration_id
+    //             JOIN users AS u
+    //                 ON u.id = aes.student_id AND u.user_type = 's'
+    //             JOIN adm_tran_program_student AS ps
+    //                 ON ps.user_id = aes.student_id AND ps.is_active = 'y'
+    //             JOIN adm_mst_university_program AS up
+    //                 ON up.university_program_id = ps.university_program_id
+    //             JOIN adm_mst_program AS p
+    //                 ON p.program_id = ps.program_id
+    //             JOIN adm_tran_examination_lesson_plan_schedule AS elps
+    //                 ON elps.examination_id = aes.examination_id
+    //             -- Separate subquery for exam configuration to avoid duplication
+    //             JOIN (
+    //                 SELECT 
+    //                     ec.examination_configuration_id,
+    //                     ec.total_marks,
+    //                     SUM(cd.pass_marks) as pass_marks,
+    //                     SUM(cd.max_attempt_question) as max_attempt_question,
+    //                     SUM(cd.total_number_question) as total_number_question
+    //                 FROM adm_mst_examination_configuration as ec
+    //                 JOIN adm_mst_examination_configuration_details as cd 
+    //                     ON cd.examination_configuration_id = ec.examination_configuration_id
+    //                 GROUP BY ec.examination_configuration_id, ec.total_marks
+    //             ) as exam_config ON exam_config.examination_configuration_id = ec.examination_configuration_id
+    //             WHERE
+    //                 aes.examination_id = ? " . $custom_condition . "
+    //         ) as main_data
+    //         LEFT JOIN (
+    //             -- Get teachers assigned to specific students
+    //             SELECT 
+    //                 tc_al.assign_exam_student_id,
+    //                 GROUP_CONCAT(DISTINCT u_.full_name SEPARATOR ', ') AS invigilator_names,
+    //                 GROUP_CONCAT(DISTINCT u_.email SEPARATOR ', ') AS invigilator_emails
+    //             FROM adm_tran_assign_exam_teacher_student as tc_al
+    //             JOIN adm_tran_assign_exam_teacher AS aet ON aet.assign_exam_teacher_id = tc_al.assign_exam_teacher__id
+    //             LEFT JOIN users AS u_ ON u_.id = aet.teacher_id
+    //             GROUP BY tc_al.assign_exam_student_id
+    //         ) as invigilator_data ON invigilator_data.assign_exam_student_id = main_data.assign_exam_student_id
+    //         ORDER BY
+    //             main_data.`Student Name` ASC
+    //     ", [$examination_id]);
+    
+    //     $this->data['exam_name'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Name"} : 'N/A';
+    //     $this->data['conducted_on'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Shedule From"} : 'N/A';
+    //     $this->data['total_marks'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->total_marks : 'N/A';
+    //     $this->data['total_number_question'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->total_number_question : 'N/A';
+    //     $this->data['duration'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Duration"} : 'N/A';
+    //     $this->data['pass_marks'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->pass_marks : 'N/A';
+     
+    //     return view(theme_admin . '.live_exam.attendence_exam', $this->data);
+    // }
+
     public function attendence_exam(Request $request, $examination_id)
     {
         if(!permissionCheck(['live_exam_attendance','All Permission']))
         {
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
-    
+
         $this->data['title'] = "Student Attendance Log";
         $this->data['examination_id'] = $examination_id;
-     
+
+        // Debug: Check if examination_id exists
+        $exam_exists = DB::selectOne("SELECT COUNT(*) as count FROM adm_tran_examination WHERE examination_id = ?", [$examination_id]);
+        if ($exam_exists->count == 0) {
+            // Log or handle the case where examination doesn't exist
+            $this->data['debug_message'] = "Examination ID {$examination_id} not found";
+        }
+
+        // Get exam details separately
+        $examination_details = DB::selectOne("
+            SELECT 
+                e.name AS exam_name,
+                e.duration AS duration,
+                elps.start_time AS conducted_on,
+                ec.total_marks AS total_marks,
+                exam_config.pass_marks as pass_marks,
+                exam_config.total_number_question as total_number_question
+            FROM adm_tran_examination AS e
+            JOIN adm_mst_examination_configuration as ec 
+                ON ec.examination_configuration_id = e.exam_configuration_id
+            JOIN adm_tran_examination_lesson_plan_schedule AS elps
+                ON elps.examination_id = e.examination_id
+            JOIN (
+                SELECT 
+                    ec.examination_configuration_id,
+                    SUM(cd.pass_marks) as pass_marks,
+                    SUM(cd.total_number_question) as total_number_question
+                FROM adm_mst_examination_configuration as ec
+                JOIN adm_mst_examination_configuration_details as cd 
+                    ON cd.examination_configuration_id = ec.examination_configuration_id
+                GROUP BY ec.examination_configuration_id
+            ) as exam_config ON exam_config.examination_configuration_id = ec.examination_configuration_id
+            WHERE e.examination_id = ?
+        ", [$examination_id]);
+
+        // Set exam details data
+        $this->data['exam_name'] = $examination_details ? $examination_details->exam_name : 'N/A';
+        $this->data['conducted_on'] = $examination_details ? $examination_details->conducted_on : 'N/A';
+        $this->data['total_marks'] = $examination_details ? $examination_details->total_marks : 'N/A';
+        $this->data['total_number_question'] = $examination_details ? $examination_details->total_number_question : 'N/A';
+        $this->data['duration'] = $examination_details ? $examination_details->duration : 'N/A';
+        $this->data['pass_marks'] = $examination_details ? $examination_details->pass_marks : 'N/A';
+
+        // Build custom conditions with proper escaping
         $custom_condition = '';
-     
+        $binding_params = [$examination_id];
+
         // Mobile filter
-        if ($request->input('mobile')) {
-            $mobile = $request->input('mobile');
-            $custom_condition .= " AND u.mobile LIKE '%" . $mobile . "%'";
+        if ($request->filled('mobile')) {
+            $custom_condition .= " AND u.mobile LIKE ?";
+            $binding_params[] = '%' . $request->input('mobile') . '%';
         }
-     
+
         // Name filter
-        if ($request->input('name')) {
-            $name = $request->input('name');
-            $custom_condition .= " AND u.full_name LIKE '%" . $name . "%'";
+        if ($request->filled('name')) {
+            $custom_condition .= " AND u.full_name LIKE ?";
+            $binding_params[] = '%' . $request->input('name') . '%';
         }
-     
+
         // Status filter
-        if ($request->input('status')) {
+        if ($request->filled('status')) {
             $status = $request->input('status');
             if ($status == 'a') {
                 $custom_condition .= " AND aes.start_time IS NULL";
@@ -408,104 +603,108 @@ class LiveExamController extends Controller
                 $custom_condition .= " AND aes.start_time IS NOT NULL";
             }
         }
-     
+
+        // Debug: Check base student assignments
+        $base_count = DB::selectOne("
+            SELECT COUNT(*) as count 
+            FROM adm_tran_assign_exam_student AS aes 
+            WHERE aes.examination_id = ?
+        ", [$examination_id]);
+        
+        $this->data['debug_base_count'] = $base_count ? $base_count->count : 0;
+
+        // Simplified query to check data step by step
+        $basic_student_data = DB::select("
+            SELECT 
+                aes.assign_exam_student_id,
+                u.full_name AS student_name,
+                u.email,
+                u.identification_number
+            FROM adm_tran_assign_exam_student AS aes
+            JOIN users AS u ON u.id = aes.student_id AND u.user_type = 's'
+            WHERE aes.examination_id = ?
+            LIMIT 5
+        ", [$examination_id]);
+        
+        $this->data['debug_basic_data'] = $basic_student_data;
+
+        // Get running exam list (student data) - Fixed query
         $this->data['running_exam_list'] = DB::select("
             SELECT DISTINCT
                 main_data.*,
-                invigilator_data.invigilator_names AS `Invigilator Name`,
-                invigilator_data.invigilator_emails AS `Invigilator Email`
+                COALESCE(invigilator_data.invigilator_names, 'Not Assigned') AS `Invigilator Name`,
+                COALESCE(invigilator_data.invigilator_emails, 'N/A') AS `Invigilator Email`
             FROM (
                 SELECT DISTINCT
-                    e.name AS `Exam Name`,
-                    up.name AS program,
-                    p.name AS semester,
                     u.full_name AS `Student Name`,
                     u.email AS `Email`,
                     u.identification_number AS `Student ID`,
-                    IF(aes.all_question_one_file_upload,'Yes','No') AS `Upload Answer Sheet`,
-                    IF(aes.start_time,'Present','Absent') AS `Attemp Exam`,
+                    IF(aes.all_question_one_file_upload = 1, 'Yes', 'No') AS `Upload Answer Sheet`,
+                    IF(aes.start_time IS NOT NULL, 'Present', 'Absent') AS `Attemp Exam`,
                     aes.start_time AS `Student Start`,
                     aes.end_at AS `Student End Time`,
-                    aes.is_answer_sheet_upload AS `Student Answer Sheet Upload`,
-                    aes.is_apply_for_reupload_answersheet AS `Student Answer Sheet Reupload`,
+                    COALESCE(aes.is_answer_sheet_upload, 'n') AS `Student Answer Sheet Upload`,
+                    COALESCE(aes.is_apply_for_reupload_answersheet, 'n') AS `Student Answer Sheet Reupload`,
                     aes.assign_exam_student_id AS assign_exam_student_id,
-                    aes.is_excalate AS is_excalate,
-                    aes.is_photo_verification_required AS is_photo_verification_required,
-                    aes.is_live_streaming_required AS is_live_streaming_required,
-                    tc_al.paper_checking_status AS is_active,
-                    e.duration AS `Duration`,
+                    COALESCE(aes.is_excalate, 'n') AS is_excalate,
+                    aes.updated_at AS updated_at,
+                    COALESCE(aes.is_photo_verification_required, 'n') AS is_photo_verification_required,
+                    COALESCE(aes.is_live_streaming_required, 'n') AS is_live_streaming_required,
+                    COALESCE(tc_al.paper_checking_status, 'n') AS is_active,
                     elps.start_time AS `Exam Shedule From`,
                     elps.end_time AS `Exam Shedule End At`,
                     IF(elps.end_time < NOW(), 'y', 'n') AS `is_exam_schedule_ended`,
-                    -- Get the sum of pass_marks and questions per exam (not per student)
-                    exam_config.pass_marks as pass_marks,
-                    exam_config.total_marks as total_marks,
-                    exam_config.max_attempt_question as max_attempt_question,
-                    exam_config.total_number_question as total_number_question,
                     CASE
                         WHEN NOW() BETWEEN elps.start_time AND elps.end_time THEN
-                            IF(aes.start_time, IF(aes.end_at, 'c', 'on_going'), 'na')
+                            IF(aes.start_time IS NOT NULL, IF(aes.end_at IS NOT NULL, 'c', 'on_going'), 'na')
                         WHEN elps.end_time < NOW() THEN
-                            IF(aes.start_time, IF(aes.end_at, 'c', 'In_com'), 'a')
+                            IF(aes.start_time IS NOT NULL, IF(aes.end_at IS NOT NULL, 'c', 'In_com'), 'a')
                         ELSE 'N_start'
                     END AS exam_status,
                     aes.examination_id
-                FROM
-                    `adm_tran_assign_exam_student` AS aes
-                JOIN adm_tran_assign_exam_teacher_student as tc_al
+                FROM adm_tran_assign_exam_student AS aes
+                LEFT JOIN adm_tran_assign_exam_teacher_student as tc_al
                     ON tc_al.assign_exam_student_id = aes.assign_exam_student_id
                 JOIN adm_tran_examination AS e
                     ON e.examination_id = aes.examination_id
-                JOIN adm_mst_examination_configuration as ec 
-                    ON ec.examination_configuration_id = e.exam_configuration_id
                 JOIN users AS u
                     ON u.id = aes.student_id AND u.user_type = 's'
-                JOIN adm_tran_program_student AS ps
+                LEFT JOIN adm_tran_program_student AS ps
                     ON ps.user_id = aes.student_id AND ps.is_active = 'y'
-                JOIN adm_mst_university_program AS up
+                LEFT JOIN adm_mst_university_program AS up
                     ON up.university_program_id = ps.university_program_id
-                JOIN adm_mst_program AS p
+                LEFT JOIN adm_mst_program AS p
                     ON p.program_id = ps.program_id
-                JOIN adm_tran_examination_lesson_plan_schedule AS elps
+                LEFT JOIN adm_tran_examination_lesson_plan_schedule AS elps
                     ON elps.examination_id = aes.examination_id
-                -- Separate subquery for exam configuration to avoid duplication
-                JOIN (
-                    SELECT 
-                        ec.examination_configuration_id,
-                        ec.total_marks,
-                        SUM(cd.pass_marks) as pass_marks,
-                        SUM(cd.max_attempt_question) as max_attempt_question,
-                        SUM(cd.total_number_question) as total_number_question
-                    FROM adm_mst_examination_configuration as ec
-                    JOIN adm_mst_examination_configuration_details as cd 
-                        ON cd.examination_configuration_id = ec.examination_configuration_id
-                    GROUP BY ec.examination_configuration_id, ec.total_marks
-                ) as exam_config ON exam_config.examination_configuration_id = ec.examination_configuration_id
-                WHERE
-                    aes.examination_id = ? " . $custom_condition . "
+                WHERE aes.examination_id = ? " . $custom_condition . "
             ) as main_data
             LEFT JOIN (
-                -- Get teachers assigned to specific students
                 SELECT 
                     tc_al.assign_exam_student_id,
                     GROUP_CONCAT(DISTINCT u_.full_name SEPARATOR ', ') AS invigilator_names,
                     GROUP_CONCAT(DISTINCT u_.email SEPARATOR ', ') AS invigilator_emails
                 FROM adm_tran_assign_exam_teacher_student as tc_al
-                JOIN adm_tran_assign_exam_teacher AS aet ON aet.assign_exam_teacher_id = tc_al.assign_exam_teacher__id
-                LEFT JOIN users AS u_ ON u_.id = aet.teacher_id
+                LEFT JOIN adm_tran_assign_exam_teacher AS aet 
+                    ON aet.assign_exam_teacher_id = tc_al.assign_exam_teacher__id
+                LEFT JOIN users AS u_ 
+                    ON u_.id = aet.teacher_id
                 GROUP BY tc_al.assign_exam_student_id
             ) as invigilator_data ON invigilator_data.assign_exam_student_id = main_data.assign_exam_student_id
-            ORDER BY
-                main_data.`Student Name` ASC
-        ", [$examination_id]);
-    
-        $this->data['exam_name'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Name"} : 'N/A';
-        $this->data['conducted_on'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Exam Shedule From"} : 'N/A';
-        $this->data['total_marks'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->total_marks : 'N/A';
-        $this->data['total_number_question'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->total_number_question : 'N/A';
-        $this->data['duration'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->{"Duration"} : 'N/A';
-        $this->data['pass_marks'] = count($this->data['running_exam_list']) > 0 ? $this->data['running_exam_list'][0]->pass_marks : 'N/A';
-     
+            ORDER BY main_data.`Student Name` ASC
+        ", $binding_params);
+
+        // Debug: Count final results
+        $this->data['debug_final_count'] = count($this->data['running_exam_list']);
+
+        // Debug: Add raw query for troubleshooting
+        if (config('app.debug')) {
+            $this->data['debug_query'] = "
+                Examination ID: {$examination_id}
+                Custom Condition: {$custom_condition}
+                Binding Parameters: " . json_encode($binding_params);
+        }
+
         return view(theme_admin . '.live_exam.attendence_exam', $this->data);
     }
 

@@ -79,12 +79,12 @@
         <div class="row">
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Select Paper <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">Select Paper {{-- <span class="text-danger">*</span> --}} </label>
                 <select id="select_paper" name="select_paper" class="form-select select2" multiple>
                   
                   @if(isset($paper))
                   @foreach ($paper as $s)
-                  <option value="{{ $s->examination_schedule_details_id}}">{{ $s->title}}</option>
+                  <option value="{{ $s->examination_schedule_details_id}}" selected="">{{ $s->title}}</option>
                   @endforeach
                   @endif
 
@@ -94,8 +94,7 @@
             <div class="col-md-6">
               <div class="form-group mt-2">
                 <div class="form-check form-check-inline mt-4">
-                  <input class="form-check-input selectModule" type="checkbox" id="for_all_course" value="y" >
-                  <label class="form-check-label" for="copy_element">For All Courses</label>
+                  
                 </div>
               </div>
             </div>

@@ -144,6 +144,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/examAuth', 'StudentExaminationController@examAuth')->name('myexams.examAuth');
     Route::post('/verify-webcam-image', 'StudentExaminationController@verifyWebcamImage')->name('verify.webcam.image');
     Route::get('/zoom_meeting','StudentExaminationController@showProcMeeting')->name('myexams.showProcMeeting');
+    Route::any('/zoom_proctor_leave', 'StudentExaminationController@zoom_proctor_leave')->name('myexams.zoom_proctor_leave');
     Route::get('/clear-zoom-session', 'StudentExaminationController@clearZoomSession')->name('myexams.clearsession');
     Route::any('/examination-enrolment','ExamEnrolmentController@index')->name('examenrolment.show');
     Route::any('/examination-enrolment-form/{id?}','ExamEnrolmentController@examEnrolmentForm')->name('examenrolment.examEnrolmentForm');
@@ -231,6 +232,12 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/new/{examination_schedule_id}', 'ExamEnrollmentController@new_enrollment')->name('student.exam-enrollment.new_enrollment');
     Route::any('/details', 'ExamEnrollmentController@student_details')->name('student.exam-enrollment.student_details');
     Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('student.exam-enrollment.submit');
+    Route::any('/review/{examination_schedule_id}', 'ExamEnrollmentController@reviewSelectedCourses')->name('student.exam-enrollment.review');
+    Route::any('/payment/{examination_schedule_id}', 'ExamEnrollmentController@payment')->name('student.exam-enrollment.payment');
+    Route::any('/pay-now/{examination_schedule_id}', 'ExamEnrollmentController@pay_now')->name('student.exam-enrollment.pay_now');
+    Route::any('/schedule-info/{examination_schedule_id}', 'ExamEnrollmentController@schedule_info')->name('student.exam-enrollment.schedule_info');
+    Route::any('/rejection-reason/{examination_schedule_id}', 'ExamEnrollmentController@rejection_reason')->name('student.exam-enrollment.rejection_reason');
+    Route::post('/final-submit',  'ExamEnrollmentController@finalSubmitApplication')->name('student.exam-enrollment.final_submit');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('student.exam-enrollment.delete');
   });
 

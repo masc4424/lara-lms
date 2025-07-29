@@ -294,6 +294,9 @@ class LessonplanController extends BaseController
       $teacherLessonPlanCourseSessionId = $routineLessonPlanSession->teacher_lesson_plan_course_session_id;
       $courseId = $routineLessonPlanSession->course_id;
       $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($userType,$examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId);
+      if(!$getAllLessonPlan) {
+        $getAllLessonPlan = LessonPlanModel::getLessonPlanReviewDetails($userType,$examinationLessonPlanId,$teacherLessonPlanCourseSessionId,$courseId,'LEFT JOIN');
+      }
       return $this->sendResponse($getAllLessonPlan,'', 'object');
     }
   }

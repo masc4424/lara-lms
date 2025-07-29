@@ -37,6 +37,7 @@ class ExaminationMarkingController extends Controller
       $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
         $query->select(
           'us.full_name as student_name',
+          'us.user_img as student_img',
           'c.name as course_title',
           'e.examination_id',
           'e.exam_configuration_id',
@@ -44,7 +45,10 @@ class ExaminationMarkingController extends Controller
           'e.name as examination_name',
           'e.exam_type',
           'e.result_process_status',
+          'ec.exam_template_type',
           'ec.total_marks',
+          'ec.question_type',
+          'ec.answer_sheet',
           'aes.assign_exam_student_id',
           'aes.is_upload_one_pdf',
           'aes.is_process_image_to_pdf',
@@ -151,6 +155,7 @@ class ExaminationMarkingController extends Controller
                 'e.exam_type',
                 'e.result_process_status',
                 'e.exam_configuration_id',
+                'ec.exam_template_type',
                 'qps.name AS question_paper_set',
                 'ec.total_marks',
                 DB::raw('SUM(IF(rd.result_details_id, 1, 0)) AS total_checked'),
@@ -166,7 +171,7 @@ class ExaminationMarkingController extends Controller
             ->groupBy('e.examination_id');
           }, 't1')
           ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
-          ->join('courses AS c', 'c.id', '=', 'ecd.course_id')
+          ->leftjoin('courses AS c', 'c.id', '=', 'ecd.course_id')
           ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 't1.examination_schedule_details_id')
           ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
           ->join('adm_mst_examination_name AS en', 'en.examination_name_id', '=', 'es.examination_name_id')
@@ -180,7 +185,8 @@ class ExaminationMarkingController extends Controller
               DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name'),
               'es.schedule_title',
               'en.name AS examination_name',
-              'ess.full_name AS student_name'
+              'ess.full_name AS student_name',
+              'ess.student_img AS student_img'
           )
           ->first();
 
@@ -273,6 +279,7 @@ class ExaminationMarkingController extends Controller
         ->select(
             'e.name as exam_name',
             'u.full_name',
+            'u.user_img',
             'c.title',
             'elps.start_time',
             'e.duration',
@@ -459,6 +466,7 @@ class ExaminationMarkingController extends Controller
     }
     else
     {
+      //dd($this->data);
       return view('evaluation.marking',$this->data);
     }
   }

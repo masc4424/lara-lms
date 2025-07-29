@@ -88,6 +88,7 @@ class QuestionAnalysisModel extends Model
                     JOIN adm_tran_assign_exam_student AS aes_
                     ON
                         aes_.examination_id = e_.examination_id
+                        JOIN users u ON u.id = aes_.student_id AND u.user_type = 's'
                     WHERE e_.examination_id = ?
                 ) AS t_student
                 ON
@@ -269,6 +270,9 @@ class QuestionAnalysisModel extends Model
                 JOIN adm_tran_assign_exam_student AS aes
                 ON
                     aes.examination_id = eq.examination_id
+                JOIN users u
+                ON 
+                    u.id = aes.student_id AND u.user_type = 's'
                 LEFT JOIN adm_tran_result_details AS rd
                 ON
                     rd.assign_exam_student_id = aes.assign_exam_student_id AND eq.question_id = rd.question_id
@@ -298,6 +302,9 @@ class QuestionAnalysisModel extends Model
                     COUNT(aes.assign_exam_student_id) AS assign_num_student
                 FROM
                     adm_tran_assign_exam_student AS aes
+                JOIN users u
+                ON 
+                    u.id = aes.student_id AND u.user_type = 's'
                 WHERE
                     aes.examination_id = ?
             ) AS aes_
@@ -312,6 +319,7 @@ class QuestionAnalysisModel extends Model
             t1.assign_exam_student_id
         ) AS t3";
         
+        // dd($query);
         // Execute the query with the assessment ID parameter
         $results = DB::select($query, [$assessmentId, $assessmentId, $assessmentId]);
         
@@ -335,8 +343,10 @@ class QuestionAnalysisModel extends Model
         $averagePerformance = 0;
         if ($fullMarks > 0) {
             $averagePerformance = round(($earnedMarks / $totalStudents));
+            $averagePerformancePercentage = round(($averagePerformance / $fullMarks) * 100, 2);
         }
         
+        // dd($earnedMarks . '/' . $totalStudents);
         // Get the full marks from the first result
         // Format the data for return
 
@@ -351,11 +361,14 @@ class QuestionAnalysisModel extends Model
             'pass_count' => (int)$passStudents,
             'fail_count' => (int)$failStudents
         ];
+        // dd($passFailData);
         
         $performanceData = [
             'actual' => (int)$averagePerformance,
-            'total' => (int)$fullMarks
+            'total' => (int)$fullMarks,
+            'percentage' => (float)$averagePerformancePercentage
         ];
+        // dd($performanceData);
         
         return [
             'pass_fail' => $passFailData,

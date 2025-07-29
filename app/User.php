@@ -24,6 +24,8 @@ use GuzzleHttp;
 use Laravel\Passport\Client;
 use Illuminate\Support\Facades\Log;
 use App\Helpers\ImageHelper;
+use App\AcademicStructModel;
+use App\CommonModel;
 
 
 
@@ -224,31 +226,35 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function getStaff($client_id)
     {
-                $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
-                $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','!=','y')
-                ->where('student_specific','!=','y');
-                })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        ->join('roles as r',function($join){
+        $join->on('r.id','mhr.role_id')
+        ->where('is_teacher_spacific','!=','y')
+        ->where('student_specific','!=','y');
+        })
+        ->join('adm_trn_academic_structure_user_role as asur',function($join){
+        $join->on('asur.user_id','users.id')
+        ->on('r.id','asur.role_id');
+        })
 
-                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                    ->where('users.is_deleted','n')
-                    ->where('users.client_id',$client_id)
-                    ->where('users.user_type','!=','c')
-                    ->where(function($con){
-                    $con->where('users.suppot_user_type','<>','c')
-                        ->orWhereNull('users.suppot_user_type');
-                    });
-                  
-        
-            $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
-        
-        $users =$users->groupBy('users.id')->get();
-        return $users;
+            ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+            ->where('users.is_deleted','n')
+            ->where('users.client_id',$client_id)
+            ->where('users.user_type','!=','c')
+            ->where(function($con){
+            $con->where('users.suppot_user_type','<>','c')
+                ->orWhereNull('users.suppot_user_type');
+        });
+            
+  
+      //$users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct); // commented As discussed with Satya
+      if(!empty($parentChildAccount)){
+        $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+      }
+      
+      $users =$users->groupBy('users.id')->get();
+      return $users;
     }
 
     public static function getClientUser($client_id)
@@ -441,53 +447,139 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     
-    public static function syncUser(array $data, $lmsClientId=NULL)
+    public static function syncUser($user_id, $lmsClientId=NULL)
     {
       if(empty($lmsClientId)) {
         $lmsClientId = Auth::user()->client_id;
       }
+
+      $lmsClient = DB::table('adm_mst_client')->where('client_id', $lmsClientId)->first();
+
+      if (!$lmsClient || empty($lmsClient->parent_domain)) {
+          return false;
+      }
+
+      $central_domain = $lmsClient->parent_domain;
       
       $client = new GuzzleHttp\Client();
 
-      $auth_client = Client::where('lms_client_id', $lmsClientId)
-                      ->where('type', 'r')
-                      ->where('reciever', 'central')
-                      ->where('app_type', 'rest_api')
-                      ->first();
+      $auth_client = Client::where('lms_client_id', $lmsClientId)->where('type', 'r')->where('reciever', 'central')->where('app_type', 'rest_api')->first();
 
-        if (!$auth_client || empty($auth_client->reciver_secret)) {
-            return null;
+      if (!$auth_client || empty($auth_client->reciver_secret)) {
+        return false;
+      } 
+      try {
+        $user = DB::table('users')->whereId($user_id)->first();
+
+        $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
+          'headers' => [
+            'Accept' => 'application/json',
+            'Content-Type' => 'application/json',
+            'x-api-key' => $auth_client->reciver_secret,
+            'receiver-code' => CENTRAL_DOMAIN_CODE
+          ],
+          'json' => [
+            [
+              'fname' => $user->fname,
+              'mname' => $user->mname,
+              'lname' => $user->lname,
+              'full_name' => $user->full_name,
+              'dob' => $user->dob,
+              'email' => $user->email,
+              'password' => $user->password,
+              'mobile' => $user->mobile,
+              'user_type' => $user->user_type,
+              'academic_struct_id' => $user->academic_struct_id,
+              'gender_id' => $user->gender_id,
+              'status' => 0,
+              'verified' => 0,
+              'availability' => $user->availability,
+              'identification_number' => $user->identification_number,
+              'employee_id' => $user->employee_id,
+              'erp_id' => $user->id
+            ]
+          ],
+        ]);
+
+        $response = json_decode((string) $response->getBody(), true);
+        
+        if(isset($response['status']) && $response['status']=='200') {
+          if(count($response['processed'])>0) return true;
         }
 
-      $response = $client->post(CENTRAL_DOMAIN . '/api/arivoo-app/syncUserDataToCentralDomain', [
+        return false;
+
+      } catch (Exception $e) {
+        return false;
+      }
+      
+    }
+
+    public static function syncBulkUser($user_type='s', $lmsClientId=NULL)
+    {
+      $processed = [];
+      $errors = [];
+      
+      if(empty($lmsClientId)) {
+        $lmsClientId = Auth::user()->client_id;
+      }
+      $lmsClient = DB::table('adm_mst_client')->where('client_id', $lmsClientId)->first();
+      if (!$lmsClient || empty($lmsClient->parent_domain)) {
+        return ['status'=> 'error', 'message' => 'No Central domain found'];
+      }
+
+      $central_domain = $lmsClient->parent_domain;
+
+      $client = new GuzzleHttp\Client();
+
+      $auth_client = Client::where('lms_client_id', $lmsClientId)->where('type', 'r')->where('reciever', 'central')->where('app_type', 'rest_api')->first();
+
+      if (!$auth_client || empty($auth_client->reciver_secret)) {
+        return ['status'=> 'failure', 'message' => 'Central domain authendication error'];
+      }
+      $max_sync_users_onetime = checkMailConfiguration('max_sync_users_onetime');
+      
+      $users = DB::table('users')->where('client_id',$lmsClientId)->where('user_type', $user_type)->where('sync_to_parent', 'n')->limit($max_sync_users_onetime)->get();
+
+      $data = [];
+
+      foreach($users as $user)
+      {
+        $data[] = [
+          'fname' => $user->fname,
+          'mname' => $user->mname,
+          'lname' => $user->lname,
+          'full_name' => $user->full_name,
+          'dob' => $user->dob,
+          'email' => $user->email,
+          'password' => $user->password,
+          'mobile' => $user->mobile,
+          'user_type' => $user->user_type,
+          'academic_struct_id' => $user->academic_struct_id,
+          'gender_id' => $user->gender_id,
+          'status' => 0,
+          'verified' => 0,
+          'availability' => $user->availability,
+          'identification_number' => $user->identification_number,
+          'employee_id' => $user->employee_id,
+          'erp_id' => $user->id
+        ];
+      }
+
+      $response = $client->post($central_domain . '/api/arivoo-app/syncUserDataToCentralDomain', [
         'headers' => [
           'Accept' => 'application/json',
           'Content-Type' => 'application/json',
           'x-api-key' => $auth_client->reciver_secret,
           'receiver-code' => CENTRAL_DOMAIN_CODE
         ],
-        'json' => [
-          'fname' => $data['fname'],
-          'mname' => $data['mname'],
-          'lname' => $data['lname'],
-          'full_name' => $data['full_name'],
-          'dob' => $data['dob'],
-          'email' => $data['email'],
-          'mobile' => $data['mobile'],
-          'user_type' => $data['user_type'],
-          'academic_struct_id' => $data['academic_struct_id'] ?? null,
-          'gender_id' => $data['gender_id'],
-          'status' => 0,//$data['status'],
-          'verified' => 0, //$data['verified'],
-          'detail' => $data['detail'],
-          'availability' => $data['availability'] ?? null,
-          'identification_number' => $data['identification_number'] ?? null,
-          'employee_id' => $data['employee_id'] ?? null,
-        ],
+        'json' => $data,
       ]);
 
-      return json_decode((string) $response->getBody(), true);
-    } 
+      $response = json_decode((string) $response->getBody(), true);
+
+      return $response;
+    }
 
     public static function compareWebcamImageWithProfileImage($base64WebCamImage)
     {
@@ -617,5 +709,370 @@ class User extends Authenticatable implements MustVerifyEmail
             'error' => $errorMessage
         ];
     }
+
+    public function getProfileImageUrlAttribute()
+    {
+        if ($this->user_img && \App\Helpers\ImageHelper::file_exists_check('profile_img/' . $this->user_img)) {
+            return AWS_PATH_SHOW . '/profile_img/' . $this->user_img;
+        }
+        return \Avatar::create($this->short_name)->toBase64();
+    }
+
+    public static function getStudentByIdentification($identification_number, $client_id)
+    {
+      $student = User::where('users.user_type', 's')
+          ->where('users.client_id', $client_id)
+          ->where('users.identification_number', $identification_number)
+          ->select('users.id')
+          ->first();
+
+      return $student ? $student->id : null;
+    }
+
+
+    public static function getReportUserCount($city_id=null,$state_id=null,$country_id=null)
+    {
+
+
+        
+        if($city_id==null && $state_id==null && $country_id==null)
+        {
+            $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
+
+            ->where('academic_type_id', 9)
+            ->orderBy('name','asc')
+            ->first()->academic_struct_id;
+        }
+     
+        
+        if($city_id)
+        {
+          if($state_id==null)
+          {
+            $state_id = AcademicStructModel::where('academic_struct_id',$city_id)->first()->parent_academic_struct_id;
+          } 
+          
+          if($country_id==null)
+          {
+            $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+          }
+        }
+
+        if($state_id)
+        {
+           
+          if($country_id==null)
+          {
+            $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+          }
+          if($city_id==null)
+          {
+            $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+        }
+
+        if($country_id)
+        {
+        
+          if($state_id==null)
+          {
+            $state_id = AcademicStructModel::where('parent_academic_struct_id',$country_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+          if($city_id==null)
+          {
+            $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+          }
+        }
+
+       
+
+    /*country*/    
+
+    $obj_1 = $country_list_sql =AcademicStructModel::where('client_id', Auth::user()->client_id)
+
+    ->where('academic_type_id', 9);
+   
+
+    $country_list_sql = $country_list_sql->orderBy('name','asc')
+    ->select([
+    'academic_struct_id',
+    'code',
+    'name',
+    'details',
+    'academic_type_id',
+    'parent_academic_struct_id'
+    ]);
+    
+  
+    $country_list = $country_list_sql->get();
+
+    if($country_id)
+    {
+      $obj_1 = $obj_1->where('academic_struct_id',$country_id);  
+    }
+    $first_country = $obj_1->first();
+
+
+    $result = array();
+
+    $child_accademic_structure_id = CommonModel::childAccountStructure($first_country->academic_struct_id);
+
+    $child_accademic_structure_id = !empty($child_accademic_structure_id) ? $child_accademic_structure_id : [0=>-1];
+
+    //dd($child_accademic_structure_id);
+        $country_user_count = DB::select("
+        SELECT
+        r.id AS role_id,
+        cr.role_name,
+        t1.academic_struct_id,
+        t1.user_id,
+        COALESCE(t1.role_count_user, 0) AS number_role_user
+        FROM
+        roles AS r
+        JOIN adm_trn_client_role AS cr
+        ON
+        cr.spatie_unique_name = r.name
+        LEFT JOIN(
+        SELECT
+        asur.academic_struct_id,
+        asur.user_id,
+        asur.role_id,
+        r.id,
+        COUNT(asur.academic_struct_id) AS role_count_user
+        FROM
+        roles AS r
+        JOIN `adm_trn_academic_structure_user_role` AS asur
+        ON
+        r.id = asur.role_id
+        JOIN adm_tran_academic_struct AS acs
+        ON
+        acs.academic_struct_id = asur.academic_struct_id
+        JOIN users AS u
+        ON
+        u.id = asur.user_id AND u.suppot_user_type IS NULL
+        WHERE
+        asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
+
+        )
+        GROUP BY
+        r.id
+        ) AS t1
+        ON
+        t1.id = r.id
+        WHERE
+        r.client_id = ".Auth::User()->client_id." order By number_role_user desc;
+
+        ");
+
+   
+    $result['country']['count']=$country_user_count;
+    $result['country']['info']=$first_country;
+
+    /*state*/
+    $state_list_sql =AcademicStructModel::where('client_id', Auth::user()->client_id)
+    ->where('academic_type_id', 10)
+    ->where('parent_academic_struct_id',$country_id);
+
+   
+
+    $state_list_sql = $state_list_sql->orderBy('name','asc')
+    ->select([
+    'academic_struct_id',
+    'code',
+    'name',
+    'details',
+    'academic_type_id',
+    'parent_academic_struct_id'
+    ]);
+  
+    $state_list = $state_list_sql->get();
+
+    $state_user_count_array=array();
+
+    foreach($state_list as $key=>$value)
+    {
+    
+
+        /*Indivitual state user count*/
+
+
+        $child_accademic_structure_id= CommonModel::childAccountStructure($value->academic_struct_id);
+
+        $child_accademic_structure_id = !empty($child_accademic_structure_id) ? $child_accademic_structure_id : [0=>-1];
+
+        //dd($child_accademic_structure_id);
+        $state_user_count_array[$value->name]['count'] = DB::select("
+        SELECT
+        r.id AS role_id,
+        cr.role_name,
+        t1.academic_struct_id,
+        t1.user_id,
+        COALESCE(t1.role_count_user, 0) AS number_role_user
+        FROM
+        roles AS r
+        JOIN adm_trn_client_role AS cr
+        ON
+        cr.spatie_unique_name = r.name
+        LEFT JOIN(
+        SELECT
+        asur.academic_struct_id,
+        asur.user_id,
+        asur.role_id,
+        r.id,
+        COUNT(asur.academic_struct_id) AS role_count_user
+        FROM
+        roles AS r
+        JOIN `adm_trn_academic_structure_user_role` AS asur
+        ON
+        r.id = asur.role_id
+        JOIN adm_tran_academic_struct AS acs
+        ON
+        acs.academic_struct_id = asur.academic_struct_id
+        JOIN users AS u
+        ON
+        u.id = asur.user_id AND u.suppot_user_type IS NULL
+        WHERE
+        asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
+
+        )
+        GROUP BY
+        r.id
+        ) AS t1
+        ON
+        t1.id = r.id
+        WHERE
+        r.client_id = ".Auth::User()->client_id." order By number_role_user desc;
+
+        ");
+
+
+            $city_list_sql =DB::table('adm_tran_academic_struct as acs')->join('adm_tran_academic_struct as acs_1','acs.parent_academic_struct_id','acs_1.academic_struct_id')
+        ->join('adm_tran_academic_struct as acs_2','acs_1.parent_academic_struct_id','acs_2.academic_struct_id')
+
+        ->where('acs.client_id', Auth::user()->client_id)
+
+
+        ->where('acs.academic_type_id', 11)
+        ->where('acs_1.academic_struct_id',$value->academic_struct_id);
+       
+
+        $city_list_sql = $city_list_sql->orderBy('acs.name','asc')
+        ->select([
+        'acs.academic_struct_id',
+        'acs.code',
+        'acs.name',
+        'acs.details',
+        'acs.academic_type_id',
+        'acs.parent_academic_struct_id'
+        ]);
+      
+        $state_user_count_array[$value->name]['city_list'] = $city_list_sql->get();
+    }
+
+
+      $result['state']=$state_user_count_array;
+
+
+    /*city college details*/
+    $result['center_details'] = DB::select("
+
+            SELECT
+            t2.center_name,
+            t2.academic_struct_id,
+            SUM(CASE WHEN t2.role_name = 'Program Manager' THEN t2.number_role_user ELSE 0 END) AS `pm`,
+            SUM(CASE WHEN t2.role_name = 'Admin' THEN t2.number_role_user ELSE 0 END) AS `Admin`,
+            SUM(CASE WHEN t2.role_name = 'Teacher' THEN t2.number_role_user ELSE 0 END) AS `Teacher`,
+            SUM(CASE WHEN t2.role_name = 'Student' THEN t2.number_role_user ELSE 0 END) AS `Student`
+            FROM
+            (
+
+            SELECT
+            t1.center_name,
+            r.id AS role_id,
+            cr.role_name,
+            t1.academic_struct_id,
+            t1.user_id,
+            COALESCE(t1.role_count_user, 0) AS number_role_user
+            FROM
+            roles AS r
+            JOIN adm_trn_client_role AS cr
+            ON
+            cr.spatie_unique_name = r.name
+
+            LEFT JOIN ( SELECT
+            acs.name as center_name,
+            asur.academic_struct_id,
+            asur.user_id,
+            asur.role_id,
+
+            r.id,
+            count(asur.academic_structure_user_role_id) as role_count_user
+            FROM
+            roles AS r
+            JOIN `adm_trn_academic_structure_user_role` AS asur
+            ON
+            r.id = asur.role_id
+            JOIN adm_tran_academic_struct AS acs
+            ON
+            acs.academic_struct_id = asur.academic_struct_id
+
+            JOIN users AS u
+            ON
+            u.id = asur.user_id AND u.suppot_user_type IS NULL
+            WHERE acs.parent_academic_struct_id =".$city_id." 
+            GROUP BY acs.academic_struct_id,asur.role_id ORDER BY acs.academic_struct_id
+            ) AS t1
+            ON
+            t1.id = r.id
+            WHERE
+            r.client_id = ".Auth::User()->client_id." ORDER BY t1.academic_struct_id
+            ) as t2
+            GROUP BY
+            t2.center_name,
+            t2.academic_struct_id
+            HAVING t2.center_name is not null
+            ORDER BY
+            t2.center_name;
+
+
+            ");  
+
+
+    return $result;  
+    }
+    public static function getCityWithInstituteCount($city_id)
+    {
+      $city_details =    [
+                          'city_name' => 'Bangalore1',
+                          'institute_count' => '11'
+                        ];
+      return (object)$city_details;
+    }
+    public static function getInstituteByCity()
+    {
+      $city_data = [                              
+                      [
+                        'institute_id' => 1,
+                        'institute_name' => 'BNM',
+                        'student_count' => 400,
+                        'teacher_count'  => 100,
+                        'pm_count' => 20,
+                        'admin_count' => 4
+                      ],
+                      [
+                        'institute_id' => 2,
+                        'institute_name' => 'MS',
+                        'student_count' => 500,
+                        'teacher_count'  => 200,
+                        'pm_count' => 30,
+                        'admin_count' => 5
+                      ]                                   
+                  ];
+      return $city_data;
+    }
+
+
 
 }

@@ -375,6 +375,25 @@ class ApiConfigurationController extends Controller
             'c70' => 'Percentage Diploma'
           );
       }
+
+      elseif(($slug == 'routine_api'))
+      {
+        $field_name = array(
+            'c1' => 'Term',
+            'c2' => 'Course',
+            'c3' => 'Teacher',
+            'c4' => 'Start Date',
+            'c5' => 'End Date',
+            'c6' => 'Start Time',          
+            'c7' => 'Duration',
+            'c8' => 'Routine Category',
+            'c9' => 'Semester',
+            'c10' => 'Routine Mode',
+            'c11' => 'Routine Platform',
+            'c12' => 'Routine Custom Join Link',
+            'c13' => 'Venue'
+        );
+      }
       
 
      
@@ -2003,39 +2022,69 @@ class ApiConfigurationController extends Controller
   }
   public function edit_routine(Request $request ,$id )
   {
+    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
-        $user = Bulkimportdetail::where('api_import_details_id', $id)->first();
-     
+        /*Validation*/
         $data = [
-         // 'c1' => 'required'
+          'termErpId'=>'required',
+          'courseErpId' => 'required',
+          //'section_id'=>'required_if:allow_for_all_sections,n',
+          'teacherEmail'=>'required',
+          'class_mode' => 'required',
+          'startDate'=>'required',
+          'endDate'=>'required',
+          'startTime'=>'required',
+          'duration'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
           return back()->withErrors($validator)->withInput();
         }
-        DB::beginTransaction();
+        //DB::beginTransaction();
         try {
-          $input = $request->all();
-          $insertData['c1'] = $request->c1;
-          $insertData['c2'] = $request->c2;
-          $insertData['c3'] = date('Y-m-d', strtotime($request->c3));
-          $insertData['c4'] = date('Y-m-d', strtotime($request->c4));
-          $insertData['c5'] = $request->c5;
-          $insertData['c6'] = $request->c6;
-         /* $insertData['c7'] = $request->c7;
-          $insertData['c8'] = $request->c8;*/
+          $value = $request->all();
+          $import_details = [
+            'api_import_header_id'=> $user->api_import_header_id,
+            'c1'                  => $value['termErpId'],
+            'c2'                  => $value['courseErpId'],
+            'c3'                  => $value['teacherEmail'],
+            'c4'                  => $value['startDate'],
+            'c5'                  => $value['endDate'],
+            'c6'                  => $value['startTime'],
+            'c7'                  => $value['duration'],
+            'c8'                  => NULL,
+            'c9'                  => NULL,
+            'c10'                 => $value['class_mode'] ? $value['class_mode'] : 'off',
+            'c11'                 => $value['online_platform'],
+            'c12'                 => $value['class_joining_link'],
+            'c13'                 => $value['venueErpId'],
+            'c14'                 => $request->input('sun') == 'y' ? 'sun' : NULL,
+            'c15'                 => $request->input('mon') == 'y' ? 'mon' : NULL,
+            'c16'                 => $request->input('tue') == 'y' ? 'tue' : NULL,
+            'c17'                 => $request->input('wed') == 'y' ? 'wed' : NULL,
+            'c18'                 => $request->input('thu') == 'y' ? 'thu' : NULL,
+            'c19'                 => $request->input('fri') == 'y' ? 'fri' : NULL,
+            'c20'                 => $request->input('sat') == 'y' ? 'sat' : NULL,
+            'updated_by'          => Auth::User()->id,
+          ];
 
+          $sectionErpIdStart = 0;
+          for($i=21; $i<=46;$i++)
+          {
+            $import_details['c'.$i] = (isset($value['sectionErpId'][$sectionErpIdStart]) && $value['sectionErpId'][$sectionErpIdStart] ? $value['sectionErpId'][$sectionErpIdStart] : NULL);
+            $sectionErpIdStart++;
+          }
        
-          $insertData['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = $user->where('api_import_details_id',$id)->update($insertData);
+          $import_details['updated_at'] = date('Y-m-d H:i:s');
+          $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
 
           if($isUpdate)
           {
             DB::commit();
-            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Holiday')]));
-            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
-            $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
-            return redirect()->route('development_mode.viewLogdata', ['holiday', $user->api_import_header_id]);
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Routine')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Routine')]));
+            $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+            return redirect()->route('development_mode.showimportlogdata', ['routine_api', $user->api_import_header_id]);
           }
           else
           {
@@ -2074,7 +2123,7 @@ class ApiConfigurationController extends Controller
         $this->data['term_list'] = Terms::getClientTerms();
         $this->data['courses'] = Course::getClientCourse();
         $this->data['sections'] = SectionModel::getClientSection();
-        $this->data['users'] = User::getUser(Auth::User()->client_id);
+        $this->data['users'] = User::getTeacher(Auth::User()->client_id);
         $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
         $startDate = Carbon::createFromFormat('d-m-Y',$this->data['row']->c4)->format('Y-m-d');
         $endDate = Carbon::createFromFormat('d-m-Y',$this->data['row']->c5)->format('Y-m-d');
@@ -2111,11 +2160,14 @@ class ApiConfigurationController extends Controller
         for($i=21; $i<=46; $i++) {
           $field = 'c'.$i;
           if($this->data['row']->$field) {
-            $sections[] = $this->data['row']->$field;
+            $sections[] = array(
+              'erp_id' => $this->data['row']->$field,
+              'section_name' => SectionModel::getSectionNameByErpId($this->data['row']->$field,Auth::User()->client_id)
+            );
           }
         }
-        $this->data['sections'] = implode(',',$sections);
-
+        $this->data['selected_sections'] = $sections;
+        //dd($this->data['selected_sections']);
         $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
         $this->data['title'] = 'Update Routine';
         $this->data['parent_title'] = __('adminstaticword.Routine');
@@ -2812,7 +2864,7 @@ class ApiConfigurationController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editProgram', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
-              elseif($row->slug == 'routine')
+              elseif($row->slug == 'routine_api')
               {
                 $btn.= '<a href="'.route('development_mode.editRoutine', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
@@ -2881,7 +2933,7 @@ class ApiConfigurationController extends Controller
       {
         return view(theme_admin.'.api_configuration.uploaded_data_log_student_profile_data',$this->data);
       }
-      elseif($slug=='routine')
+      elseif($slug=='routine_api')
       {
         return view(theme_admin.'.api_configuration.uploaded_api_data_log_routine',$this->data);
       }
@@ -3138,6 +3190,26 @@ class ApiConfigurationController extends Controller
             'c69' => 'Percentage Class 12',
             'c70' => 'Percentage Diploma'
           );
+      }
+
+      elseif(($slug == 'routine_api'))
+      {
+        $field_name = array(
+            'c1' => 'Term',
+            'c2' => 'Course',
+            'c3' => 'Teacher',
+            'c4' => 'Start Date',
+            'c5' => 'End Date',
+            'c6' => 'Start Time',          
+            'c7' => 'Duration',
+            'c8' => 'Routine Category',
+            'c9' => 'Semester',
+            'c10' => 'Routine Mode',
+            'c11' => 'Routine Platform',
+            'c12' => 'Routine Custom Join Link',
+            'c13' => 'Venue'
+        );
+
       }
       
 
@@ -3446,6 +3518,27 @@ class ApiConfigurationController extends Controller
             'c70' => 'Percentage Diploma'
           );
       }
+
+      elseif(($slug == 'routine_api'))
+      {
+        $field_name = array(
+            'c1' => 'Term',
+            'c2' => 'Course',
+            'c3' => 'Teacher',
+            'c4' => 'Start Date',
+            'c5' => 'End Date',
+            'c6' => 'Start Time',          
+            'c7' => 'Duration',
+            'c8' => 'Routine Category',
+            'c9' => 'Semester',
+            'c10' => 'Routine Mode',
+            'c11' => 'Routine Platform',
+            'c12' => 'Routine Custom Join Link',
+            'c13' => 'Venue'
+        );
+      }
+
+
       
     return $field_name;
   }

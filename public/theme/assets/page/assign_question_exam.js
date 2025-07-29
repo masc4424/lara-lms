@@ -11,7 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'question_id', width: '10%'},
+        {data: 'examination_question_id', width: '10%'},
         
         {data: 'question', name: 'question', width: '25%'},
         {data: 'type', name: 'type', width: '25%'},
@@ -26,7 +26,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="question_id["'+full.question_id+'"]" value="'+full.question_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="examination_question_id["'+full.examination_question_id+'"]" value="'+full.examination_question_id+'">';
           },
           checkboxes: {
             selectRow: false,
@@ -336,7 +336,63 @@ $(function () {
     }
   });
 
+  function toggleBulkDeleteBtn() {
+    const checkedCount = $('.datatables-ajax-1 .dt-checkboxes:checked').length;
+    $('#bulk-delete-btn').toggleClass('d-none', checkedCount === 0);
+  }
 
+  $(document).on('change', '.datatables-ajax-1 .dt-checkboxes, .datatables-ajax-1 thead .form-check-input', toggleBulkDeleteBtn);
+
+  $('.datatables-ajax-1').on('draw.dt', function () {
+    toggleBulkDeleteBtn();
+  });
+
+  // Bulk delete functionality
+  $('#bulk-delete-btn').on('click', function () {
+    let selectedIds = [];
+    $('.dt-checkboxes:checked').each(function () {
+      selectedIds.push($(this).val());
+    });
+
+    if (selectedIds.length === 0) return;
+
+    Swal.fire({
+      title: 'Are you sure?',
+      title: 'Are you sure you want to delete selected question?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: bulkdelete,
+          type: 'POST',
+          data: {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            ids: selectedIds
+          },
+          success: function (response) {
+            if (response.success) {
+              toastr.success(response.success);
+              $('#bulk-delete-btn').addClass('d-none');
+              location.reload();
+            } else {
+              toastr.error(response.error || 'Deletion failed.');
+            }
+          },
+          error: function () {
+            toastr.error("Something went wrong!");
+          }
+        });
+      }
+    });
+  });
 });
 
 

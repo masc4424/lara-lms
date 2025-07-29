@@ -134,8 +134,8 @@
         <tr>
           <td><div class="ms-4">Routine</div></td>
           <td class="text-center">
-            <a href="{{route('development_mode.view_log','routine')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
-            <a href="{{route('development_mode.configuration','routine')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            <a href="{{route('development_mode.view_log','routine_api')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            <a href="{{route('development_mode.configuration','routine_api')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
           </td>
           <td><b>Routine</b></td>
         </tr>

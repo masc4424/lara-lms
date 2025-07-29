@@ -187,6 +187,15 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/getRubricRowTemplate/{id}','CourseMarkingSchemeController@getRubricRowTemplate')->name('teacher.course.getRubricRowTemplate'); 
 			Route::any('/scheme-rubric-details-info/{msc_id}', 'CourseMarkingSchemeController@rubricDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-rubric-details-info');    
 			Route::any('/scheme-details-info/{id?}', 'CourseMarkingSchemeController@schemeDetailsInfo')->name('teacher.grading-certificate.marking-scheme.scheme-details-info');     
+
+			Route::any('/create-rubrics/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@create_rubric_marks')->name('teacher.course.create_rubrics');
+			Route::get('/rubric/add-evaluation-criteria-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addPerformanceRow')->name('teacher.course.add_performance_row');
+			Route::any('/rubric-performance-indicators/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_performance_indicators')->name('teacher.course.rubric_performance_indicators');
+			Route::get('/rubric/add-indicator-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addIndicatorRow')->name('teacher.course.add_indicator_row');
+			Route::any('/rubric-score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_score_mapping')->name('teacher.course.rubric_score_mapping');
+			Route::any('/rubric-review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_review_save')->name('teacher.course.rubric_review_save');
+			Route::any('/fetch-cos/{cid}/{msid}','CourseMarkingSchemeController@fetch_co')->name('teacher.course.marking_scheme.fetch_co');
+
     });
 
         Route::prefix('gradebook')->group(function () {
@@ -275,14 +284,34 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	});
 
   Route::get('check-individual-paper/{exam_type}/{id}/{elps_id?}','StudentSummaryController@checkIndividualPaper')->name('teacher.checkIndividualPaper');
+  Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorController@checkIndividualPaper')->name('teacher.checkIndividualPaper.live');
+
   Route::any('update-escalation-status','StudentSummaryController@updateEscalationStatus')->name('teacher.update_escalation_status');
+  Route::any('update-escalation-status-live','StudentSummaryInvigilatorController@updateEscalationStatus')->name('teacher.update_escalation_status.live');
+
   Route::get('check-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkBulkPapers')->name('teacher.checkBulkPapers');
+  Route::get('check-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorController@checkBulkPapers')->name('teacher.checkBulkPapers.live');
+
   Route::get('check-edit-bulk-papers/{exam_type}/{id}','StudentSummaryController@checkEditBulkPapers')->name('teacher.checkEditBulkPapers');
+  Route::get('check-edit-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorController@checkEditBulkPapers')->name('teacher.checkEditBulkPapers.live');
+
   Route::post('save-bulk-papers/{exam_type}/{id}','StudentSummaryController@saveBulkPapers')->name('teacher.saveBulkPapers');
+  Route::post('save-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorController@saveBulkPapers')->name('teacher.saveBulkPapers.live');
+
   Route::get('proctoring-exam/{id}','ProctoringExamController@join_online_class')->name('teacher.proctoring.exam');
   Route::post('/photo-verification-status', 'StudentSummaryController@change_photo_verification_status')->name('teacher.change_photo_verification_status');
+  Route::post('/photo-verification-status-live', 'StudentSummaryInvigilatorController@change_photo_verification_status')->name('teacher.change_photo_verification_status.live');
+
   Route::post('/live-streaming-status', 'StudentSummaryController@change_live_streaming_status')->name('teacher.change_live_streaming_status');
+  Route::post('/live-streaming-status-live', 'StudentSummaryInvigilatorController@change_live_streaming_status')->name('teacher.change_live_streaming_status.live');
+
   Route::any('/reupload_answersheet_approve/{assign_exam_student_id}','StudentSummaryController@change_status')->name('answer_sheet.reupload_answersheet_approve');
+  Route::any('/reupload_answersheet_approve_live/{assign_exam_student_id}','StudentSummaryInvigilatorController@change_status')->name('answer_sheet.reupload_answersheet_approve.live');
+
+	// Route::any('/marks-edit','StudentSummaryController@marksEdit')->name('teacher.marks_edit');
+	Route::get('/marks-edit/{student_id?}', 'StudentSummaryController@marksEdit')->name('teacher.marks_edit');
+	Route::any('/save-marks-edit','StudentSummaryController@save_marks_edit')->name('examination.save_marks_edit');
+
 
   /* Assignment */
   Route::prefix('assignments')->group(function () {
@@ -305,17 +334,31 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/','ExaminationContoller@index')->name('teacher.examination.index');
 		Route::get('/evaluation','ExaminationEvaluationController@index')->name('teacher.examination.evaluation');
 		Route::get('/evaluation-details/{id}','ExaminationEvaluationController@evaluation_details')->name('teacher.examination.evaluation_details');
+
+		Route::any('/live-exam','LiveExamController@indexLiveExam')->name('teacher.examination.index.live.exam');
     Route::get('/confirm-paper-checked/{id}','ExaminationContoller@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked');
+	Route::get('/confirm-paper-checked-live/{id}','LiveExamController@confirm_paper_checked')->name('teacher.examination.confirm_paper_checked.live');
+	Route::any('/exam_infornation_side','LiveExamController@exam_information')->name('teacher.examination.exam_information');
     Route::post('/result-process/{id}/{elp_schedule_id?}','ExaminationContoller@result_process')->name('teacher.examination.result_process');
+	Route::post('/result-process-live/{id}/{elp_schedule_id?}','LiveExamController@result_process')->name('teacher.examination.result_process.live');
+
 		Route::get('/upcoming','UpcomingExamController@index')->name('teacher.upcoming.index');
 		Route::get('/completed','ExamReportController@index')->name('teacher.completed.index');
 		Route::get('/exam_report','ExamSeriesController@exam_report')->name('teacher.student_exam_report');
     Route::get('/student_summary/{id}','ExaminationContoller@studentSummary')->name('teacher.examination.student_summary');
+	Route::get('/student_summary_live/{id}','LiveExamController@studentSummary')->name('teacher.examination.student_summary.live');
+
+	Route::any('/create-zoom-meeting', 'LiveExamController@createZoomMeeting')->name('teacher.create.zoom.meeting');
+	Route::get('/teacher/check-zoom-meeting', 'LiveExamController@checkZoomMeeting')->name('teacher.check.zoom.meeting');
+	Route::any('/exam/meeting-details/invigilator', 'LiveExamController@getExamMeetingDetailsByInvigilator')->name('myexams.meet.invigilator.get');
+
 		//Route::get('/student_summary/{id}','AssignmentExamController@studentSummary')->name('teacher.assignments.student_summary');
 	});
 
 
 	Route::get('/student_summary_from_mytask/{id}','ExaminationContoller@studentSummary_from_mytask')->name('teacher.examination.student_summary_from_mytask');
+	Route::get('/student_summary_from_mytask_live/{id}','LiveExamController@studentSummary_from_mytask')->name('teacher.examination.student_summary_from_mytask.live');
+
 
 
 	Route::get('/holiday','HolidayContoller@index')->name('teacher.holiday.index');
@@ -493,8 +536,27 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
 			Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('teacher.survey.survey_view_response');
 			Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('teacher.survey.survey_preview');
-						
+			Route::get('/survey/question-row', 'SurveyController@getQuestionRow')->name('teacher.survey.question.row');		
 	});
+
+
+	Route::prefix('answer_sheet')->group(function () {
+		Route::any('/answer-sheet_login/{exam_id}', 'AnswerSheetUploadTeacherController@answersheet_login')->name('teacher.answer_sheet.login');
+		Route::any('/answersheet_view_teacher/{assign_exam_student_id}','AnswerSheetUploadTeacherController@answersheet_view')->name('teacher.answer_sheet.answersheet_view');
+		Route::any('/getResultViewRow_new', 'AnswerSheetUploadTeacherController@getResultViewRow')->name('teacher.answer_sheet.answersheetGetResultViewRow');
+		Route::post('/answer_sheet_timer_save/{assign_exam_student_id}', 'AnswerSheetUploadTeacherController@answerSheetTimerSave')->name('teacher.answer_sheet.answerSheetTimerSave');
+
+
+		Route::any('/answer_sheet_final_view/{assign_exam_student_id}','AnswerSheetUploadTeacherController@answersheet_final_view')->name('teacher.answer_sheet.answersheet_final_view');
+
+		Route::any('/answer_sheet_final_submit','AnswerSheetUploadTeacherController@answersheet_final_submit')->name('teacher.answer_sheet.answersheet_final_submit');
+
+		Route::any('/process-image-To-pdf_','AnswerSheetUploadTeacherController@process_image_to_pdf')->name('teacher.answer_sheet.process_image_to_pdf');
+		Route::any('/answer_sheet_paper/{assign_exam_student_id}','AnswerSheetTeacherViewController@answersheet_paper')->name('teacher.answer_sheet.answersheet_paper');
+    	Route::any('/answer_sheet/download/{assign_exam_student_id}/{section_id}', 'AnswerSheetTeacherViewController@download_answer_sheet')->name('teacher.answersheet.download');
+
+	});
+	 
 
 	/* Bulk import */
 	Route::prefix('bulk-import')->group(function (){
@@ -638,6 +700,13 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::prefix('custom-marks')->group(function () {
 		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
 		Route::any('/assesment_student/{cid}/{mshid}/{msid}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
+		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
+		Route::any('/fetch-data/{cid}/{mshid}/{msid}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
+
+		Route::any('/rubric-details/{cid}/{mshid}/{msid}','CustomMarksController@rubric_indicator_details')->name('teacher.rubric_details');
+		Route::any('/fetch-cos/{cid}/{mshid}/{msid}','CustomMarksController@fetch_co')->name('teacher.fetch_co');
+
 		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
 	});
@@ -706,8 +775,6 @@ Route::get('teacher/assessment/{id}','TeacherController@assessment')->name('teac
 Route::any('teacher/assessment/add_feedback/{assign_exam_teacher_student_id}/{id}','TeacherController@addFeedback')->name('teacher.add_feedback');
 Route::any('teacher/assessment-store/{id}','TeacherController@assessmentStore')->name('teacher.assessment-store');
 Route::get('teacher/reports-analytics', 'TeacherController@reports_analytics')->name('teacher.reportsandanalytics');
-
-
 
 
 

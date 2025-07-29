@@ -484,6 +484,20 @@
                 </div>
               </div>
             </div>
+            <div class="modal fade" data-id="reqresModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+              <div class="modal-dialog modal-lg modal-dialog-centered">
+                <form class="modal-content">
+                  {{ csrf_field() }}
+                  <div class="modal-header justify-content-center">
+                    <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    
+                  </div>
+                </form>
+              </div>
+            </div>
             <!-- / Content -->
             <!-- Footer -->
             <footer class="content-footer footer bg-footer-theme">
@@ -493,11 +507,17 @@
                   <div>
                     {{$cpy_txt}}
                   </div>
-                 {{-- <div class="d-none d-lg-inline-block app-brand-img footer">
-                    <a href="https://arivoo.in/" target="__blank">
-                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
-                    </a>
-                  </div> --}}
+                  @php
+                      $footerLogoPath = public_path('images/logo/' . $gsetting->footer_logo_inside_login);
+                  @endphp
+
+                  @if(file_exists($footerLogoPath) && !empty($gsetting->footer_logo_inside_login) && $gsetting->is_footer_logo_inside == 'y')
+                    <div class="d-none d-lg-inline-block app-brand-img footer">
+                      <a href="https://arivoo.in/" target="__blank">
+                        <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo_inside_login) }}" alt="{{ $project_title }}" />
+                      </a>
+                    </div> 
+                  @endif
                 </div>
               </div>
             </footer>
@@ -552,7 +572,7 @@
     <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.min.js")}}'></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-MML-AM_CHTML"></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
     <!-- Main JS -->
     <script>

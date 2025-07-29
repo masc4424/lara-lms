@@ -68,15 +68,20 @@
           <th>Program</th>
           <th>Semester</th>
           <th>Exam Name</th>
+          @if($exam_type != 'a' && $exam_type != 'q')
           <th>Duration</th>
+          @endif
           <th>Exam Schedule From</th>
           <th>Exam Schedule End</th>
           <th>Student Start Time</th>
           <th>Student End Time</th>
           <th>Upload Answer Sheet</th>
           <th>Attempt Status</th>
+          <th>Marks</th>
+          @if($exam_type != 'a' && $exam_type != 'q')
+          <th>Evaluator Name</th>
           <th>Invigilator Name</th>
-          <th>Invigilator Email</th>
+          @endif
         </tr>
       </thead>
       <tbody>
@@ -88,7 +93,9 @@
           <td>{{ $value->program }}</td>
           <td>{{ $value->semester }}</td>
           <td>{{ $value->{'Exam Name'} }}</td>
+          @if($exam_type != 'a' && $exam_type != 'q')
           <td>{{ $value->{'Duration'} }} mins</td>
+          @endif
           <td>{{ $value->{'Exam Shedule From'} ? date('Y-m-d H:i:s', strtotime($value->{'Exam Shedule From'})) : '--' }}</td>
           <td>{{ $value->{'Exam Shedule End At'} ? date('Y-m-d H:i:s', strtotime($value->{'Exam Shedule End At'})) : '--' }}</td>
           <td>{{ $value->{'Student Start'} ? date('Y-m-d H:i:s', strtotime($value->{'Student Start'})) : '--' }}</td>
@@ -98,19 +105,35 @@
                   data-export-value="{{ $value->{'Upload Answer Sheet'} }}">
               {{ $value->{'Upload Answer Sheet'} }}
             </span>
-            <!-- Hidden span for export -->
-            <span class="d-none export-text">{{ $value->{'Upload Answer Sheet'} }}</span>
           </td>
           <td>
             <span class="badge {{ $value->{'Attemp Exam'} == 'Present' ? 'bg-label-success' : 'bg-label-danger' }}" 
                   data-export-value="{{ $value->{'Attemp Exam'} }}">
               {{ $value->{'Attemp Exam'} }}
             </span>
-            <!-- Hidden span for export -->
-            <span class="d-none export-text">{{ $value->{'Attemp Exam'} }}</span>
           </td>
-          <td>{{ $value->{'Invigilator Name'} }}</td>
-          <td>{{ $value->{'Invigilator Email'} }}</td>
+          <td>
+            @php
+                $parts = explode('/', $value->{'Marks Display'});
+                $formatted = collect($parts)->map(function($part) {
+                    return strpos($part, '.') !== false
+                        ? rtrim(rtrim(number_format((float)$part, 2, '.', ''), '0'), '.')
+                        : $part;
+                })->implode('/');
+            @endphp
+
+            @if($value->{'Attemp Exam'} == 'Absent')
+              <span data-export-value="-">-</span>
+            @elseif($value->{'Student Marks'} > 0)
+              <span data-export-value="{{ $formatted }}">{{ $formatted }}</span>
+            @else
+              <span class="badge bg-label-warning" data-export-value="Unmarked">Unmarked</span>
+            @endif
+          </td>
+          @if($exam_type != 'a' && $exam_type != 'q')
+            <td>{{ $value->{'Evaluator Name'} ?? '-' }}</td>
+            <td>{{ $value->{'Invigilator Name'} ?? '-' }}</td>
+          @endif
         </tr>
         @endforeach 
       </tbody>
@@ -123,7 +146,7 @@
 @section('scripts')
 <script>
   var title = '{{$title}}';
-  var columns = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14];
+  var columns = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]; // Updated to include new column
 </script>
 <script src='{{asset(theme."assets/page/reports.js?v=".time())}}'></script>
 @endsection

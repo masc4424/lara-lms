@@ -504,6 +504,19 @@
                 </div>
               </div>
 
+              <div class="modal fade" data-id="reqresModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                  </form>
+                </div>
+              </div>
 
               <div class="offcanvas offcanvas-end side_modal w-50" data-id="common_sideModal" tabindex="-1" id="offcanvasEnd" aria-labelledby="offcanvasEndLabel" aria-modal="true" role="dialog">
                 <div class="side_modal_body" style="max-height: 100vh; overflow-y: auto;">
@@ -522,11 +535,17 @@
                   <div>
                     {{$cpy_txt}}
                   </div>
-                  {{-- <div class="d-none d-lg-inline-block app-brand-img footer">
-                    <a href="https://arivoo.in/" target="__blank">
-                      <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo) }}" alt="{{ $project_title }}" />
-                    </a>
-                  </div> --}}
+                  @php
+                      $footerLogoPath = public_path('images/logo/' . $gsetting->footer_logo_inside_login);
+                  @endphp
+
+                  @if(file_exists($footerLogoPath) && !empty($gsetting->footer_logo_inside_login) && $gsetting->is_footer_logo_inside == 'y')
+                    <div class="d-none d-lg-inline-block app-brand-img footer">
+                      <a href="https://arivoo.in/" target="__blank">
+                        <img title="{{ $project_title }}" src="{{ url('images/logo/'.$gsetting->footer_logo_inside_login) }}" alt="{{ $project_title }}" />
+                      </a>
+                    </div>
+                  @endif
                 </div>
               </div>
             </footer>

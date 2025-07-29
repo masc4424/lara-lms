@@ -60,8 +60,9 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
-      <h5 class="card-header">{{__('adminstaticword.Assign')}} {{__('adminstaticword.User')}}</h5>
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center  flex-md-row flex-column mb-2">
+      <a class="btn" href="{{route('exam_setup')}}"><i class="ti ti-arrow-left"></i></a>
+      <h5 class="card-header m-lg-2 mb-2">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Evaluator')}}</h5>
     </div>
   </div>
 </div>
@@ -82,7 +83,7 @@
                 data-table="1"
                 aria-controls="navs-justified-home"
                 aria-selected="true">
-                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.User')}}
+                {{ __('adminstaticword.Assigned')}} {{ __('adminstaticword.Evaluator')}}
               </button>
             </li>
 
@@ -96,7 +97,7 @@
                 data-table="2"
                 aria-controls="navs-justified-profile"
                 aria-selected="false">
-                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.User') }}
+                {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Evaluator') }}
               </button>
             </li>
           </ul>
@@ -107,17 +108,19 @@
                   <div class="card shadow-none bg-transparent border mb-3">
                     <div class="card-body">
                       
-                      <h5 class="card-title">How do you prefer to assign student to the teacher ? </h5>
-                      <div class="form-group mb-3" id="exam_config_type_container">
-                        <div class="form-check form-check-inline">
-                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
-                          <label class="form-check-label" for="inlineRadio1">Manually</label>
+                      <h5 class="card-title">How do you prefer to assign student to the Evaluator ? </h5>
+                      @if($is_schedule_finished)
+                        <div class="form-group mb-3" id="exam_config_type_container">
+                          <div class="form-check form-check-inline">
+                            <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio1" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Manually" checked>
+                            <label class="form-check-label" for="inlineRadio1">Manually</label>
+                          </div>
+                          <div class="form-check form-check-inline">
+                            <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
+                            <label class="form-check-label" for="inlineRadio2">Automatic</label>
+                          </div>
                         </div>
-                        <div class="form-check form-check-inline">
-                          <input class="form-check-input calculate_process" type="radio" name="season" id="inlineRadio2" mata-student="{{$count_student}}" mata-teacher="{{count($teacher_info)}}"  value="Automatic">
-                          <label class="form-check-label" for="inlineRadio2">Automatic</label>
-                        </div>
-                      </div>
+                      @endif
 
 
                       <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignExamTeacherStudent',$per_info->examination_id)}}">
@@ -127,7 +130,9 @@
                             <thead>
                               <tr>
                                 <th>User Name</th>
-                                <th>No. OF STUDENT</th>
+                                @if($is_schedule_finished)
+                                  <th>No. OF STUDENT</th>
+                                @endif
                                 <th>Action</th>
                               </tr>
                             </thead>
@@ -140,16 +145,24 @@
                                   <strong>Email:</strong> <small>{{$value->email}}</small>  <br>
                                   <strong>Role:</strong> <small>{{$value->role_name}}</small>
                                 </td>
+                                @if($is_schedule_finished)
                                 <td><input type="text" name="assigned_teacher_student[{{$value->assign_exam_teacher_id}}]"  value="{{$value->student_count}}" class="form-control assigned_student_amount w-75"></td>
+                                @endif
                                 <td>
                                   <div class="dropdown">
                                     <a href="javascript:void(0);" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
                                       <i class="ti ti-dots-vertical"></i>
                                     </a>
                                     <div class="dropdown-menu">
+                                      @if(\DB::table('adm_tran_assign_exam_teacher_student')->where('assign_exam_teacher__id', $value->assign_exam_teacher_id)->exists())
                                       <a class="dropdown-item" href="{{route('exam_setup.assignTeacherExamDetails',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-pencil me-1"></i> Edit</a
                                       >
+                                      @else
+                                          <a class="dropdown-item disabled" href="javascript:void(0);">
+                                              <i class="ti ti-pencil me-1"></i> Edit
+                                          </a>
+                                      @endif
                                       <a class="dropdown-item"  href="{{route('exam_setup.assignTeacherExamDelete',$value->assign_exam_teacher_id)}}"
                                         ><i class="ti ti-trash me-1"></i> Delete</a
                                       >
@@ -186,22 +199,25 @@
               <form id="exam_configuration_form" method="post" action="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}">
                 {{csrf_field()}}
                 <div class="row mb-3">
-                  <div class="col-md-6">
-                    <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}" style="width:100%">
-                      <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}</option>
+                  <div class="col-md-4">
+                    <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}" style="width:100%">
+                      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
                       @foreach($accounts as $account)
                       <option value="{{$account->academic_struct_id}}">{{$account->struct_name}}</option>
                       @endforeach
                     </select>
                   </div>
-                  <div class="col-md-6">
+                  {{--<div class="col-md-4">
                     <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Role') }}" style="width:100%">
                       <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Role') }}</option>
                       @foreach($role_list as $role)
                       <option value="{{$role->id}}">{{$role->role_name}}</option>
                       @endforeach
                     </select>
-                  </div>
+                  </div>!--}}
+                  <div class="col-md-4 mt-0">
+                    <label  name="search" id="search" class="btn btn-primary waves-effect waves-light m-0">Search</label>
+                  </div> 
                 </div>
 
                 <div class="card-datatable table-responsive border">
@@ -227,11 +243,11 @@
                         @endforeach
                       @endif
                     </select>
-                  </div> --}}
+                  </div> !--}}
                 
 
 
-                  <div class="col-md-8 text-end">
+                  <div class="col-md-12 text-end mt-2">
                     <a href="{{route('exam_setup.assignTeacherExam',$per_info->examination_id)}}"  class="btn btn-outline-primary waves-effect">
                       Clear All
                     </a>

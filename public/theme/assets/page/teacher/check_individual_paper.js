@@ -2,53 +2,331 @@
 
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
-  if ($(dt_ajax_table).length>0) {
+  var dataTable; // Store DataTable instance
+  
+  if ($(dt_ajax_table).length > 0) {
     var config = {
-      url: ajaxUrl,
+      ajax: {
+        url: ajaxUrl,
+        type: 'GET',
+        data: function(d) {
+          // Add custom filter data
+          d.sort_by = $('#sort_by').val();
+          d.section = $('#section').val();
+          d.status = $('#status').val();
+          d.datatable = true;
+        }
+      },
+      searchDelay: 500,
       language: {
         searchPlaceholder: "Search student here",
       },
       columns: [
+        {data: 'student_id', name: 'u.identification_number', width: '12%'},
         {data: 'name', name: 'u.fname', width: '20%'},
+        {data: 'email', name: 'u.email', width: '18%', visible: false}, // Hidden column
+        {data: 'program_name', name: 'up.name', width: '20%'},
         {data: 'is_active', width: '10%'},
-        // {data: 'marks', width: '10%'},
-        // {data: 'live_streaming', width: '10%', orderable: false, searchable: false},
-        // {data: 'photo_verification', width: '10%', orderable: false, searchable: false}, 
-        {data: 'apply_answersheet_upload', name: 'apply_answersheet_upload', width: '10%'},
-        {data: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'evaluation_time', width: '15%', visible: false},
+        {data: 'marks', width: '10%'},
+        {data: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
-        rowCallback: function (row, data, index) {
-            if(data.is_excalate === "y") {
-                $(row).addClass('table-danger');
-            }
-        },
-      columnDefs  : [
+      columnDefs: [
         {
-          targets: 2,
+          targets: 5, // evaluation_time column
           render: function (data, type, full, meta) {
             return (data) ? data : '-'
           }
         },
-       
         { 
-        targets: [2, 3], 
-        orderable:  false,
+          targets: 6, // marks column
+          orderable: false,
         }
       ],
       order: [],
-      pageLength: 20
+      dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      buttons: [
+        {
+          extend: 'collection',
+          className: 'btn btn-label-primary dropdown-toggle',
+          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
+          buttons: [
+            {
+              extend: 'csv',
+              text: '<i class="ti ti-file-text me-1"></i>Csv',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: [0, 1, 2, 3, 4, 5, 6], // Export all columns including hidden email
+                format: {
+                  body: function (data, row, column, node) {
+                    // Handle empty data
+                    if (!data || data.length <= 0) return '';
+                    
+                    // If data is already plain text, return it
+                    if (typeof data === 'string' && data.indexOf('<') === -1) {
+                      return data.trim();
+                    }
+                    
+                    var result = '';
+                    
+                    try {
+                      // Create a temporary div to parse HTML
+                      var tempDiv = document.createElement('div');
+                      tempDiv.innerHTML = data;
+                      
+                      // Check if it contains emp_name class (for name column)
+                      var empNameEl = tempDiv.querySelector('.emp_name');
+                      if (empNameEl) {
+                        result = empNameEl.textContent || empNameEl.innerText || '';
+                      } else {
+                        // Use textContent to get clean text without HTML
+                        result = tempDiv.textContent || tempDiv.innerText || '';
+                      }
+                    } catch (e) {
+                      console.error('Error parsing HTML in CSV export:', e);
+                      // Fallback: strip HTML tags manually
+                      result = data.replace(/<[^>]*>/g, '');
+                    }
+                    
+                    // Clean up the result
+                    result = result
+                      .replace(/&amp;/g, '&')
+                      .replace(/&lt;/g, '<')
+                      .replace(/&gt;/g, '>')
+                      .replace(/&quot;/g, '"')
+                      .replace(/&#039;/g, "'")
+                      .replace(/&nbsp;/g, ' ')
+                      .replace(/\s+/g, ' ') // Normalize whitespace
+                      .trim();
+                    
+                    return result || '';
+                  }
+                }
+              }
+            },
+            {
+              extend: 'excel',
+              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: [0, 1, 2, 3, 4, 5, 6], // Export all columns including hidden email
+                format: {
+                  body: function (data, row, column, node) {
+                    // Handle empty data
+                    if (!data || data.length <= 0) return '';
+                    
+                    // If data is already plain text, return it
+                    if (typeof data === 'string' && data.indexOf('<') === -1) {
+                      return data.trim();
+                    }
+                    
+                    var result = '';
+                    
+                    try {
+                      // Create a temporary div to parse HTML
+                      var tempDiv = document.createElement('div');
+                      tempDiv.innerHTML = data;
+                      
+                      // Handle emp_name class specifically (for name column)
+                      var empNameEl = tempDiv.querySelector('.emp_name');
+                      if (empNameEl) {
+                        result = empNameEl.textContent || empNameEl.innerText || '';
+                      } else {
+                        // Use textContent to get clean text without HTML
+                        result = tempDiv.textContent || tempDiv.innerText || '';
+                      }
+                    } catch (e) {
+                      console.error('Error parsing HTML in Excel export:', e);
+                      // Fallback: strip HTML tags manually
+                      result = data.replace(/<[^>]*>/g, '');
+                    }
+                    
+                    // Clean up the result
+                    result = result
+                      .replace(/&amp;/g, '&')
+                      .replace(/&lt;/g, '<')
+                      .replace(/&gt;/g, '>')
+                      .replace(/&quot;/g, '"')
+                      .replace(/&#039;/g, "'")
+                      .replace(/&nbsp;/g, ' ')
+                      .replace(/\s+/g, ' ') // Normalize whitespace
+                      .trim();
+                    
+                    return result || '';
+                  }
+                }
+              }
+            },
+            {
+              extend: 'pdf',
+              text: '<i class="ti ti-file-description me-1"></i>Pdf',
+              className: 'dropdown-item',
+              exportOptions: {
+                columns: [0, 1, 2, 3, 4, 6], // Export visible columns (excluding hidden email and evaluation_time)
+                format: {
+                  body: function (data, row, column, node) {
+                    // Handle empty or null data
+                    if (!data || data === null || data === undefined) {
+                      return '';
+                    }
+                    
+                    // Convert to string if not already
+                    data = String(data);
+                    
+                    // If data is already plain text, return it
+                    if (data.indexOf('<') === -1) {
+                      return data.trim();
+                    }
+                    
+                    var result = '';
+                    
+                    try {
+                      // Create a temporary div to parse HTML
+                      var tempDiv = document.createElement('div');
+                      tempDiv.innerHTML = data;
+                      
+                      // Check if it contains emp_name class
+                      var empNameEl = tempDiv.querySelector('.emp_name');
+                      if (empNameEl) {
+                        result = empNameEl.textContent || empNameEl.innerText || '';
+                      } else {
+                        // Extract all text content
+                        result = tempDiv.textContent || tempDiv.innerText || '';
+                      }
+                      
+                      // Clean the result for PDF export
+                      result = result
+                        .replace(/&amp;/g, '&')
+                        .replace(/&lt;/g, '<')
+                        .replace(/&gt;/g, '>')
+                        .replace(/&quot;/g, '"')
+                        .replace(/&#039;/g, "'")
+                        .replace(/&nbsp;/g, ' ')
+                        .replace(/[\u0000-\u001F\u007F-\u009F]/g, '') // Remove control characters
+                        .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, '') // Keep only safe printable characters
+                        .replace(/\s+/g, ' '); // Normalize whitespace
+                      
+                      return result.trim();
+                    } catch (e) {
+                      console.error('Error parsing HTML in PDF export:', e);
+                      // Fallback: strip HTML tags manually
+                      result = data.replace(/<[^>]*>/g, '').trim();
+                      return result || '';
+                    }
+                  }
+                }
+              },
+              customize: function (doc) {
+                // Page setup
+                doc.pageOrientation = 'landscape';
+                doc.pageSize = 'A4';
+                doc.defaultStyle.fontSize = 9;
+                
+                // Header styles
+                doc.styles.tableHeader = {
+                  fontSize: 11,
+                  alignment: 'center',
+                  fillColor: '#2c3e50',
+                  color: '#ffffff'
+                };
+
+                // Set column widths for 6 columns (Student ID, Name, Email, Program, Status, Marks)
+                doc.content[1].table.widths = [
+                  '15%',  // Student ID
+                  '25%',  // Name
+                  '20%',  // Email  
+                  '20%',  // Program
+                  '10%',  // Status
+                  '10%'   // Marks
+                ];
+
+                // Process table rows
+                doc.content[1].table.body.forEach(function (row, rowIndex) {
+                  if (!Array.isArray(row)) return;
+
+                  row.forEach(function (cell, cellIndex) {
+                    if (typeof cell !== 'object' || cell === null) {
+                      row[cellIndex] = { text: String(cell || '') };
+                      cell = row[cellIndex];
+                    }
+
+                    // Apply header styling to first row
+                    if (rowIndex === 0) {
+                      cell.fillColor = '#2c3e50';
+                      cell.color = '#ffffff';
+                      cell.bold = true;
+                    }
+                    
+                    if (!cell.hasOwnProperty('text')) {
+                      cell.text = '';
+                    }
+                    
+                    // Clean text content
+                    if (cell.text) {
+                      var cleanText = String(cell.text)
+                        .replace(/&amp;/g, '&')
+                        .replace(/&lt;/g, '<')
+                        .replace(/&gt;/g, '>')
+                        .replace(/&quot;/g, '"')
+                        .replace(/&#039;/g, "'")
+                        .replace(/&nbsp;/g, ' ')
+                        .replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
+                        .replace(/[^\x20-\x7E\u00A0-\u024F\u1E00-\u1EFF]/g, '')
+                        .replace(/\s+/g, ' ');
+                      
+                      cell.text = cleanText.trim();
+                    }
+                    
+                    // Set alignment based on column
+                    if (cellIndex === 0 || cellIndex === 1) {
+                      cell.alignment = 'left';   // Student ID and Name
+                    } else {
+                      cell.alignment = 'center'; // Other columns
+                    }
+                  });
+                });
+
+                // Add title
+                doc.content.splice(0, 0, {
+                  text: 'Student Examination Results',
+                  style: 'header',
+                  alignment: 'center',
+                  margin: [0, 0, 0, 20]
+                });
+
+                doc.styles.header = {
+                  fontSize: 16,
+                  alignment: 'center',
+                  color: '#2c3e50'
+                };
+              }
+            }
+          ]
+        }
+      ]
     };
-    loadDT(dt_ajax_table, config);
+
+    // Initialize DataTable directly
+    dataTable = $(dt_ajax_table).DataTable(config);
+    
     loadSelect2();
-  } 
+  }
 
   loadSelect2();
 
-  // on key up from input field
-  $('input.dt-input').on('keyup', function () {
-    filterColumn($(this).attr('data-column'), $(this).val());
-  });
+  // Function to filter specific column
+  function filterColumn(columnIndex, searchValue) {
+    if (dataTable) {
+      dataTable.column(columnIndex).search(searchValue).draw();
+    }
+  }
 
+  // on key up from input field
+  // $('input.dt-input').on('keyup', function () {
+  //   if (dataTable) {
+  //     dataTable.search($(this).val()).draw();
+  //   }
+  // });
   // Filter form control to default size
   // ? setTimeout used for multilingual table initialization
   setTimeout(() => {
@@ -56,238 +334,11 @@ $(function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
 
+  // Handle filter changes
   $(document).on('change', '.search-data', function() {
-    config.data = {
-      sort_by : $('#sort_by').val(),
-      section : $('#section').val(),
-      status : $('#status').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
+    if (dataTable) {
+      // Reload the DataTable with new parameters
+      dataTable.ajax.reload();
+    }
   });
-
-function resetButtonState(button, isEscalated) {
-    button.prop('disabled', false);
-    if (isEscalated === 'y') {
-        button.html('De Escalate');
-    } else {
-        button.html('Escalate');
-    }
-}
-
-
-$(document).on('change', '.change_photo_verification_status', function(e) {
-    const checkbox = $(this);
-    const id = checkbox.data('id');
-    const ajaxUpdateStatusUrl = checkbox.data('action');
-    
-    // Fix: When checked = required ('y'), when unchecked = not required ('n')
-    const newStatus = checkbox.is(':checked') ? 'y' : 'n';
-    const statusText = newStatus === 'y' ? 'enable' : 'disable';
-    
-    Swal.fire({
-        title: 'Update Photo Verification Status',
-        text: `Are you sure you want to ${statusText} photo verification for this student?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, Update',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            checkbox.prop('disabled', true);
-            
-            $.ajax({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                type: "post",
-                url: ajaxUpdateStatusUrl,
-                dataType: "json",
-                data: { 
-                    id: id, 
-                    status: newStatus 
-                },
-                success: function(response) {
-                    if (response.error) {
-                        Swal.fire('Error!', response.error, 'error');
-                        // Revert checkbox state
-                        checkbox.prop('checked', !checkbox.is(':checked'));
-                    } else {
-                        Swal.fire('Success!', response.success, 'success')
-                            .then(() => {
-                                $(dt_ajax_table).DataTable().ajax.reload(null, false);
-                            });
-                    }
-                },
-                error: function() {
-                    Swal.fire('Error!', 'Something went wrong! Please try again', 'error');
-                    // Revert checkbox state
-                    checkbox.prop('checked', !checkbox.is(':checked'));
-                },
-                complete: function() {
-                    checkbox.prop('disabled', false);
-                }
-            });
-        } else {
-            // User cancelled - revert checkbox state
-            checkbox.prop('checked', !checkbox.is(':checked'));
-        }
-    });
-});
-
-$(document).on('change', '.change_live_streaming_status', function(e) {
-    const checkbox = $(this);
-    const id = checkbox.data('id');
-    const ajaxUpdateStatusUrl = checkbox.data('action');
-    const newStatus = checkbox.is(':checked') ? 'y' : 'n';
-    const statusText = newStatus === 'y' ? 'enable' : 'disable';
-    
-    Swal.fire({
-        title: 'Update Live Streaming Status',
-        text: `Are you sure you want to ${statusText} live streaming for this student?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, Update',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            checkbox.prop('disabled', true);
-            
-            $.ajax({
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                },
-                type: "post",
-                url: ajaxUpdateStatusUrl,
-                dataType: "json",
-                data: { 
-                    id: id, 
-                    status: newStatus 
-                },
-                success: function(response) {
-                    if (response.error) {
-                        Swal.fire('Error!', response.error, 'error');
-                        checkbox.prop('checked', !checkbox.is(':checked'));
-                    } else {
-                        Swal.fire('Success!', response.success, 'success')
-                            .then(() => {
-                                $(dt_ajax_table).DataTable().ajax.reload(null, false);
-                            });
-                    }
-                },
-                error: function() {
-                    Swal.fire('Error!', 'Something went wrong! Please try again', 'error');
-                    checkbox.prop('checked', !checkbox.is(':checked'));
-                },
-                complete: function() {
-                    checkbox.prop('disabled', false);
-                }
-            });
-        } else {
-            checkbox.prop('checked', !checkbox.is(':checked'));
-        }
-    });
-});
-
-// Escalate Toggle
-$(document).on('change', '.escalate-toggle', function(e) {
-    const checkbox = $(this);
-    const studentId = checkbox.data('student-id');
-    const studentName = checkbox.data('student-name');
-    const newStatus = checkbox.is(':checked') ? 'y' : 'n';
-    
-    let title, text;
-    if (newStatus === 'y') {
-        title = 'Escalate Student';
-        text = `Escalating ${studentName} from runtime exam. Are you sure?`;
-    } else {
-        title = 'De-escalate Student';
-        text = `Are you sure you want to de-escalate ${studentName} from runtime exam?`;
-    }
-    
-    Swal.fire({
-        title: title,
-        text: text,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#3085d6',
-        cancelButtonColor: '#d33',
-        confirmButtonText: 'Yes',
-        cancelButtonText: 'No'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            checkbox.prop('disabled', true);
-            
-            $.ajax({
-                url: updateEscalationUrl,
-                method: 'POST',
-                data: {
-                    assign_exam_student_id: studentId,
-                    is_excalate: newStatus,
-                    _token: $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire('Success!', response.message, 'success')
-                            .then(() => {
-                                $(dt_ajax_table).DataTable().ajax.reload(null, false);
-                            });
-                    } else {
-                        Swal.fire('Error!', response.message || 'Something went wrong!', 'error');
-                        checkbox.prop('checked', !checkbox.is(':checked'));
-                    }
-                },
-                error: function(xhr, status, error) {
-                    Swal.fire('Error!', 'Failed to update escalation status. Please try again.', 'error');
-                    checkbox.prop('checked', !checkbox.is(':checked'));
-                },
-                complete: function() {
-                    checkbox.prop('disabled', false);
-                }
-            });
-        } else {
-            checkbox.prop('checked', !checkbox.is(':checked'));
-        }
-    });
-});
-$(document).on('click', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    return false;
-});
-
-$(document).on('change', '.escalate-toggle:disabled, .change_photo_verification_status:disabled, .change_live_streaming_status:disabled', function(e) {
-    e.preventDefault();
-    e.stopPropagation();
-    return false;
-});
-
-    $(document).on('click', '.change-reupload-answersheet-approve-status', function() {
-        var id = $(this).data('id'),
-            status = $(this).data('inverse-status'),
-            ajaxUpdateStatusUrl = $(this).data('action');
-        if(id && status)
-        {
-        $.ajax({
-            headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            type:"post",
-            url: ajaxUpdateStatusUrl,
-            dataType : "json",
-            data: {id:id,status:status},
-            success:function(response){
-            if(response.error) {
-                toastr.error(response.error);
-            } else { 
-                toastr.success(response.success);
-                loadDT(dt_ajax_table, config);
-            }
-            },
-            error: function(XMLHttpRequest, textStatus, errorThrown) {
-            toastr.error("Something went wrong! Please try again");
-            }
-        });
-        }   
-    })
 });

@@ -17,7 +17,7 @@
   @endif
   
   @if(permissionCheck(['teacher_custom_marks_list','All Permission']))
-  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student']) }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student', 'teacher.custom-marks.rubric_assessment_student', 'teacher.custom-marks.after_submit_fetch_data']) }}">
     <a href="{{route('teacher.custom-marks.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-list-numbers" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.custommarks') }}">{{ __('adminstaticword.custommarks') }}</div>
@@ -45,7 +45,7 @@
 
   @if(permissionCheck(['question.index','teacher_exam_management','teacher_exam_evaluation','All Permission']))
   <!-- User -->
-  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}  {{ Nav::isResource('check-individual-paper/e') ? 'active open' : '' }}  {{ Nav::isResource('check-bulk-papers/e') ? 'active open' : '' }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','exam_template','examination','exam_setup'], 2, 'active open') }}  {{ Nav::isResource('check-individual-paper/e') ? 'active open' : '' }}  {{ Nav::isResource('check-bulk-papers/e') ? 'active open' : '' }} {{ Nav::isRoute('teacher.examination.index.live.exam') ? 'active open' : '' }} {{ Nav::isRoute('teacher.examination.student_summary.live' ? 'active open' : '') }} {{ Nav::isRoute('teacher.assessment' ? 'active open' : '') }}  {{ Nav::hasSegment('check-individual-paper-live', 2, 'active open') }}  {{ Nav::isResource('check-bulk-papers-live/e' ? 'active open' : '') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -64,10 +64,17 @@
       <li class="menu-item {{ Nav::isRoute('teacher.examination.index') }} {{ Nav::isRoute('teacher.examination.student_summary') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper/e') }} {{ Nav::isResource('check-bulk-papers/e') }}">
         <a href="{{route('teacher.examination.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-clipboard-check" aria-hidden="true"></i>
-          <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+          <div data-i18n="Online Examination">Online Examination</div>
         </a>
       </li>
     @endif
+    @if(permissionCheck(['live_exam','All Permission'])) 
+      <li class="menu-item {{ Nav::isRoute('teacher.examination.index.live.exam') }} {{ Nav::isRoute('teacher.examination.student_summary.live') }} {{ Nav::isRoute('teacher.assessment') }}  {{ Nav::isResource('check-individual-paper-live/e') }} {{ Nav::isResource('check-bulk-papers-live/e') }}">
+        <a href="{{route('teacher.examination.index.live.exam')}}" class="menu-link">
+          <div data-i18n="Live exam">Online Proctor</div>
+        </a>
+      </li>
+    @endif 
     @if(permissionCheck(['teacher_exam_evaluation','All Permission']))
       <li class="menu-item {{ Nav::isRoute('teacher.examination.evaluation') }} {{ Nav::isRoute('teacher.examination.evaluation_details') }}">
         <a href="{{route('teacher.examination.evaluation')}}" class="menu-link">
@@ -89,7 +96,7 @@
     </li>
   @endif
 
-  @if(permissionCheck(['routine','All Permission']))
+  @if(permissionCheck(['teacher_assignments_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('assignments', 2, 'active open') }} {{ Nav::isResource('check-individual-paper/a') }}  {{ Nav::isResource('check-bulk-papers/a') }}">
     <a href="{{route('teacher.assignments')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-writing" aria-hidden="true"></i>
@@ -98,7 +105,7 @@
   </li>
   @endif
 
-  @if(permissionCheck(['teacher_assignments_list','All Permission']))
+  @if(permissionCheck(['routine','All Permission']))
   <li class="menu-item {{ Nav::isRoute('teacher.routine.index') }}">
     <a href="{{route('teacher.routine.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar-stats" aria-hidden="true"></i>

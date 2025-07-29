@@ -38,9 +38,9 @@
 @endif
 @if($header_code == "master_setup_section")
 <div class="col-md-12 mb-3">
-  <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} </label>
+  <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
   <div class="form-group">
-    <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+    <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}" required>
       <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
       @if(isset($academic_structure) && !empty($academic_structure))
         @foreach($academic_structure as $strc)
@@ -186,4 +186,12 @@
       <label class="form-check-label" for="is_active">Active</label>
   </div>
   
+@endif
+@if($header_code == "master_setup_semester_nature")
+<div class="col-md-12 mb-3">
+  <label for="duration_unit_in_months" class="form-label">Duration (in months) <span class="text-danger">*</span></label>
+  <input type="number" id="duration_unit_in_months" name="duration_unit_in_months" class="form-control" 
+         placeholder="Enter duration in minutes" min="1"
+         value="{{ isset($row) ? $row->duration_unit_in_months : '' }}" required>
+</div>
 @endif

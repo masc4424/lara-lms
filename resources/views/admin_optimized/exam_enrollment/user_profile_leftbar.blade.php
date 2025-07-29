@@ -62,10 +62,35 @@
             <span class="fw-medium me-2 text-secondary">End Date</span>
             <span>{{$firstCourse->end_date}}</span>
           </li>
-          <li class="mb-3">
+          {{-- <li class="mb-3">
             <span class="fw-medium me-2 text-secondary">Status</span>
             <span class="badge bg-label-info">In Progress</span>
+          </li> --}}
+          @php
+            $badgeClass = match (strtolower($application_status)) {
+                'p' => 'secondary', // Incomplete
+                'sa' => 'warning',  // Approval Pending
+                'wp'=> 'info',      // Approved
+                'c' => 'success',   // Payment Success
+                'r' => 'danger',    //Rejected
+                default => 'secondary',
+            };
+
+            $statusName = match (strtolower($application_status)) {
+                'p' => 'Incomplete',
+                'sa' => 'Approval Pending',
+                'wp'=> 'Approved',
+                'c' => 'Payment Success',
+                'r' => 'Rejected',
+                default => 'Incomplete',
+            };
+          @endphp
+
+          <li class="mb-3">
+            <span class="fw-medium me-2 text-secondary">Status</span>
+            <span class="badge bg-label-{{ $badgeClass }}">{{ $statusName }}</span>
           </li>
+
         </ul>
       @endif
     </div>

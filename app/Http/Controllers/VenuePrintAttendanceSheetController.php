@@ -71,7 +71,8 @@ class VenuePrintAttendanceSheetController extends Controller
 
       WHERE
           `es`.`client_id` = '.Auth::user()->client_id.'
-          GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id;';
+          GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
+          ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC;';
 
       $result =  DB::select($sql);
       
@@ -82,7 +83,7 @@ class VenuePrintAttendanceSheetController extends Controller
       ->addIndexColumn()
 
       ->addColumn('action', function($row){
-              $btn = '<a href="'.route('attendance_sheet_print.print',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Print</a>
+              $btn = '<a href="'.route('attendance_sheet_print.print',[$row->exam_schedule_foil_id]).'" class="btn btn-primary btn-sm" data-title="Student Attendance" target="_blank">Print</a>
 
               ';
           return $btn;

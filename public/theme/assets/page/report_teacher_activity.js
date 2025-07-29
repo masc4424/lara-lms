@@ -180,7 +180,7 @@ $(function () {
     $('#teacher_id').change(function () {
       var teacher_id = $(this).val();
 
-      if (teacher_id) {
+      if (teacher_id && typeof lessonPlanVars != 'undefined') {
           $.ajax({
             url: lessonPlanVars.fetchUrl,
             type: "GET",

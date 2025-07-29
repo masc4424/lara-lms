@@ -36,19 +36,25 @@ $(function () {
         // },
         {
           targets: 5,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
+            render: function (data, type, full, meta) {
+              var isActive = full['is_active'];
+              var isFinalised = full['is_enrollment_finalise'];
+
+              if (isActive === 'y' && isFinalised === 'y') {
+                return '<span class="badge bg-label-info">Exam Enrollment Finalised</span>';
+              }
+
+              var $status = {
+                'y': { title: 'Active', class: ' bg-label-success' },
+                'n': { title: 'Inactive', class: ' bg-label-danger' },
+              };
+              
+              if (typeof $status[isActive] === 'undefined') {
+                return data;
+              }
+
+              return '<span class="badge' + $status[isActive].class + '">' + $status[isActive].title + '</span>';
             }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
-          }
         },
         { 
           targets: 6, 

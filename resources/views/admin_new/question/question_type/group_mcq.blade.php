@@ -28,6 +28,13 @@
 				</div>
 			</div>
 		</div>
+
+		@if(isset($question_header->question_img) && $question_header->question_img != null)
+		<div class="d-flex justify-content-between mb-3 m-3 float-end">
+			<audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/question_file/' . $question_header->question_img}}"></audio>
+		</div>
+		@endif
+		
 	</div>
 </div>
 

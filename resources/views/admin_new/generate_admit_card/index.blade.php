@@ -119,7 +119,7 @@
           <td>{{$value->numberof_print}}</td>
           <td>
             <div class="d-inline-block">
-              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
               <div class="dropdown-menu dropdown-menu-end m-0">
                 <a href="{{route('generate_admit_card.admit_card_assign_student',$value->examination_schedule_id)}}" class="dropdown-item change-status">View</a>                
@@ -143,6 +143,30 @@
 
 @section('scripts')
 <script>
+
+  $('#validation-form').validate({
+    rules: {
+      schedule_id: {
+        required: true,
+      }
+    },
+    messages: {
+      schedule_id: {
+        required: "Please select a schedule",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),

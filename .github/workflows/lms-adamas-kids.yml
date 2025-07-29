@@ -1,30 +1,37 @@
 name: lms-adamas-kids
 
-
-# Trigger deployment only on push to master branch
 on:
   push:
     branches:
-       adamas-kids-lms-v1
-
+      - adamas-kids-lms-v1
 
 jobs:
   deploy:
-    name: Deploy to EC2 on adamas-kids-lms-v1 branch push
+    name: Deploy to EC2
     runs-on: self-hosted
 
     steps:
       - name: Checkout the files
         uses: actions/checkout@v4
 
-      - name: Verify VPN Connection
-        run: ip a  # List network interfaces to verify VPN is connected
+      - name: Set up SSH key
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY_KIDS }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
 
       - name: Deploy to EC2
         uses: easingthemes/ssh-deploy@main
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_KIDS }}
           REMOTE_HOST: ${{ secrets.EC2_HOST_KIDS }}
-          REMOTE_USER: ${{ secrets.EC2_USERNAME_KIDS }}
+          REMOTE_USER: ${{ secrets.EC2_USERNAME }}
           TARGET: ${{ secrets.TARGET_DIR_CLIENT_KIDS }}
+
+      - name: Fix Laravel permissions
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST_KIDS }} << 'EOF'
+            sudo chown -R ubuntu:www-data ${{ secrets.TARGET_DIR_CLIENT_KIDS }}
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_KIDS }}/storage
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_KIDS }}/bootstrap
+          EOF
 

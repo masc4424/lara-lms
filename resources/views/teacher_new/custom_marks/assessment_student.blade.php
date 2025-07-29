@@ -33,7 +33,6 @@
       </div>
     </div>
     <div class="d-flex gap-3">
-      @if(permissionCheck(['under_development','All Permission']))
         <div>
           <select id="section_id" name="section_id" class="form-select select2 filter_data" 
                   data-allow-clear="true" 
@@ -48,7 +47,6 @@
               @endforeach
           </select>
         </div>
-      @endif
       @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
         <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
       @endif
@@ -70,32 +68,25 @@
       </thead>
       <tbody>
         @if(isset($gd_student_list) && !empty($gd_student_list))
-          @foreach ($gd_student_list as $students)
+            @foreach ($gd_student_list as $student)
             <tr>
-              @foreach ($students as $value)
-                @if ($value->nevigate_type == 'stu')
-                  @php
-                    $studen_info = explode('|', $value->igd_get_score);
-                  @endphp
-                  <td>{{$studen_info[0]}}</td>
-                @endif
-
-                @if($value->nevigate_type == 'c' && $value->tran_gc_marking_scheme_id == $marking_scheme->tran_gc_marking_scheme_id)
+                <td>{{$student->student_name}}</td>
                 <td>
-
-                  <div class="input-group" >
-                    <input type="number" name="custom_score[{{$value->user_id}}][{{$value->tran_gc_marking_scheme_id}}][]" class="form-control" value="{{$value->igd_get_score}}" placeholder="0"  min="0" max="{{$value->weightage}}" oninput="this.value = this.value.replace(/^0+/, '0').replace(/[^0-9]/g, '');" required/>
-                    <span class="input-group-text">/{{$value->weightage}}</span> 
-                  </div>
-                  
+                    <div class="input-group">
+                        <input type="number" 
+                              name="custom_score[{{$student->id}}][{{$marking_scheme->tran_gc_marking_scheme_id}}][]" 
+                              class="form-control" 
+                              value="{{$student->get_score ?? 0}}" 
+                              placeholder="0" 
+                              min="0" 
+                              max="{{$marking_scheme->weightage}}" 
+                              oninput="this.value = this.value.replace(/^0+/, '0').replace(/[^0-9]/g, '');" 
+                              />
+                        <span class="input-group-text">/{{$marking_scheme->weightage}}</span>
+                    </div>
                 </td>
-                @endif
-
-
-              @endforeach
-              
             </tr>
-          @endforeach
+            @endforeach
         @endif
       </tbody>
     </table>

@@ -56,15 +56,66 @@
             </button>
           </form>
         @endif
+
+                        <button
+                          type="button"
+                          class="btn btn-label-primary  waves-effect dropdown-toggle"
+                          data-bs-toggle="dropdown"
+                          aria-expanded="false">
+                          <i class="ti ti-copy ti-sm"></i> Bulk Action
+                        </button>
+                        <ul class="dropdown-menu mt-2">
+                          @if($bulk_import)
+                          <li>
+                            <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{route('bulkimport.index')}}">
+                              <i class="ti ti-upload ti-sm"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}
+                            </a>
+                          </li>
+                          @endif
+                          @if(permissionCheck(['view_pending_request','All Permission']))
+                          <li>
+                            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-request', $user_type) }}">
+                              <i class="ti ti-info-circle me-1"></i> View Pending Request
+                            </a>
+                          </li>
+                          @endif
+                          @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
+                          <li>
+                            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
+                              <i class="ti ti-refresh me-1"></i> Sync to Central Server
+                            </a>
+                          </li>
+                          @endif
+                          @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
+                            @if((!$is_staff) && (!$is_teacher))
+                              <li>
+                                <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
+                                  <i class="ti ti-info-circle me-1"></i> 
+                                  @if($update_password_settings == 'dob')
+                                    Update Password by DOB(DDMMYYYY)
+                                  @elseif($update_password_settings == 'id')
+                                    Change password to SID
+                                  @endif
+                                </a>
+                              </li>
+                            @endif
+                          @endif
+                        </ul>
+
+
         @if($route_export != null)
           <button type="button" class="btn btn-label-primary waves-effect form-export" data-title="Export {{ $title }} as xls file" data-action="{{$route_export}}"><i class="ti ti-file-export me-1"></i> Export {{ $title }}</button>
         @endif
-        @if($bulk_import)
+{{--        @if($bulk_import)
         <a href="{{route('bulkimport.index')}}" class="btn btn-label-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} {{ __('adminstaticword.Upload') }}</a>
         @endif
         @if(permissionCheck(['view_pending_request','All Permission'])) 
           <a href="{{ route('user.user-pending-request', $user_type) }}" class="btn btn-label-warning waves-effect waves-light"><i class="ti ti-info-circle me-1"></i>View Pending Request</a>
         @endif
+!--}}
+
+
+
         @if($route_create != null)
           <a href="{{ $route_create }}" class="btn btn-primary waves-effect waves-light" 
             data-bs-toggle="popover"

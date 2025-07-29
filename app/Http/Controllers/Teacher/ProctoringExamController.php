@@ -119,16 +119,21 @@ class ProctoringExamController extends Controller
     public function join_online_class(Request $request, $examination_id)
     {
         $user_id = Auth::user()->id;
+        $assign_teacher_id = $request->input('assign_teacher_id');
         
         DB::beginTransaction();
         try 
         {
             $existing_meeting = OMPExaminationModel::leftJoin('adm_tran_omp_details as od', 'od.omp_details_id', '=', 'adm_tran_omp_examination.omp_details_id')
-            ->where('adm_tran_omp_examination.examination_id', $examination_id)
-            ->select('adm_tran_omp_examination.*', 'od.sdk_key', 'od.sdk_secret_key', 'od.omp_id', 'od.zoom_account_id', 'od.zoom_client_id', 'od.zoom_client_secret', 'od.zoom_user_id', 'od.omp_details_id')
+            ->where('adm_tran_omp_examination.examination_id', $examination_id);
+
+            if (!empty($assign_teacher_id)) {
+                $existing_meeting->where('adm_tran_omp_examination.assign_exam_teacher_id', $assign_teacher_id);
+            }
+            $existing_meeting = $existing_meeting->select('adm_tran_omp_examination.*', 'od.sdk_key', 'od.sdk_secret_key', 'od.omp_id', 'od.zoom_account_id', 'od.zoom_client_id', 'od.zoom_client_secret', 'od.zoom_user_id', 'od.omp_details_id')
             ->first();
             
-            
+            // dd($existing_meeting);
 
 
             if (!$existing_meeting) {

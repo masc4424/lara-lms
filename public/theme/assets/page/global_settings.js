@@ -2,27 +2,24 @@ loadDateTimePicker();
 
 $(document).ready(function() {
     
-    // Function to parse dimensions from string (e.g., "320x90" -> {width: 320, height: 90})
     function parseDimensions(dimensionString) {
         if (!dimensionString || dimensionString.trim() === '') {
-            return { width: 200, height: 200 }; // Default fallback
+            return { width: 200, height: 200 }; 
         }
         
-        const parts = dimensionString.split('x');
+        const parts = dimensionString.split(/[xX]/);
         if (parts.length === 2) {
             const width = parseInt(parts[0]) || 200;
             const height = parseInt(parts[1]) || 200;
             return { width, height };
         }
         
-        return { width: 200, height: 200 }; // Default fallback
+        return { width: 200, height: 200 }; 
     }
 
-    // Generate cropper configs dynamically from database dimensions
     function generateCropperConfigs() {
         const configs = {};
         
-        // Default configs with titles
         const defaultConfigs = {
             logo: { 
                 title: 'Crop Logo Image',
@@ -39,10 +36,13 @@ $(document).ready(function() {
             favicon: { 
                 title: 'Crop Favicon',
                 info: 'Crop favicon to recommended size (Square)'
-            }
+            },
+            footer_logo_inside_login: { 
+                title: 'Crop Footer Logo Inside Login',
+                info: 'Crop footer logo inside login to recommended size'
+            },
         };
 
-        // Generate configs using database dimensions
         Object.keys(defaultConfigs).forEach(fieldName => {
             const dimensions = parseDimensions(window.imageDimensions[fieldName]);
             
@@ -57,19 +57,19 @@ $(document).ready(function() {
         return configs;
     }
 
-    // Generate dynamic cropper configs
     const cropperConfigs = generateCropperConfigs();
 
     let currentCropper = null;
     let currentFieldName = null;
     let currentConfig = null;
+    let originalFile = null
 
     function initImageCropper() {
         if (!$('#imageCropModal').length) {
             createCropperModal();
         }
 
-        $('input[type="file"][name="logo"], input[type="file"][name="bg_banner"], input[type="file"][name="footer_logo"], input[type="file"][name="favicon"]').on('change', function(e) {
+        $('input[type="file"][name="logo"], input[type="file"][name="bg_banner"], input[type="file"][name="footer_logo"], input[type="file"][name="favicon"], input[type="file"][name="footer_logo_inside_login"]').on('change', function(e) {
             handleImageSelection(e);
         });
     }
@@ -166,6 +166,7 @@ $(document).ready(function() {
 
         currentFieldName = fieldName;
         currentConfig = cropperConfigs[fieldName];
+        originalFile = file;
 
         if (!currentConfig) {
             console.error('No cropper configuration found for field:', fieldName);
@@ -177,6 +178,24 @@ $(document).ready(function() {
             openCropperModal(e.target.result);
         };
         reader.readAsDataURL(file);
+    }
+    function getFileExtension(filename) {
+        return filename.slice((filename.lastIndexOf(".") - 1 >>> 0) + 2);
+    }
+
+    function getFileNameWithoutExtension(filename) {
+        return filename.slice(0, filename.lastIndexOf("."));
+    }
+
+    function getMimeTypeFromExtension(extension) {
+        const mimeTypes = {
+            'jpg': 'image/jpeg',
+            'jpeg': 'image/jpeg',
+            'png': 'image/png',
+            'gif': 'image/gif',
+            'ico': 'image/x-icon'
+        };
+        return mimeTypes[extension.toLowerCase()] || 'image/jpeg';
     }
 
     function openCropperModal(imageSrc) {
@@ -285,65 +304,165 @@ $(document).ready(function() {
     }
 
     function applyCrop() {
-        if (!currentCropper || !currentFieldName) return;
+        if (!currentCropper || !currentFieldName || !originalFile) return;  
 
-        const canvas = currentCropper.getCroppedCanvas({
+        const originalExtension = getFileExtension(originalFile.name);
+        const originalName = getFileNameWithoutExtension(originalFile.name);
+        const mimeType = getMimeTypeFromExtension(originalExtension);
+        
+        const needsTransparency = ['png', 'gif'].includes(originalExtension.toLowerCase());
+
+        const canvasOptions = {
             width: currentConfig.width,
             height: currentConfig.height,
             minWidth: currentConfig.width,
             minHeight: currentConfig.height,
             maxWidth: currentConfig.width,
             maxHeight: currentConfig.height,
-            fillColor: '#fff',
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high'
-        });
+        };
+
+        if (!needsTransparency) {
+            canvasOptions.fillColor = '#fff';
+        }
+
+        const canvas = currentCropper.getCroppedCanvas(canvasOptions);
 
         if (canvas) {
             canvas.toBlob(function(blob) {
-                const formData = new FormData();
-                const fileName = currentFieldName + '_cropped_' + Date.now() + '.jpg';
-                formData.append(currentFieldName, blob, fileName);
-
                 const input = $('input[name="' + currentFieldName + '"]')[0];
+                
+                const fileName = originalName + '.' + originalExtension;
+                
                 input.croppedBlob = blob;
-                input.croppedDataURL = canvas.toDataURL('image/jpeg', 0.9);
+                input.croppedFileName = fileName;  
+                input.croppedDataURL = canvas.toDataURL(mimeType, 0.9);  
 
                 $('#imageCropModal').modal('hide');
 
-            }, 'image/jpeg', 0.9);
+            }, mimeType, 0.9); 
         }
     }
 
-    function showAlert(message, type = 'info') {
-        if (typeof toastr !== 'undefined') {
-            toastr[type](message);
+    // function showAlert(message, type = 'info') {
+    //     if (typeof toastr !== 'undefined') {
+    //         toastr[type](message);
+    //     } else if (typeof Swal !== 'undefined') {
+    //         Swal.fire({
+    //             icon: type === 'error' ? 'error' : type === 'success' ? 'success' : 'info',
+    //             text: message,
+    //             timer: 3000,
+    //             showConfirmButton: false
+    //         });
+    //     } else {
+    //         alert(message);
+    //     }
+    // }
+
+    // function handleFormSubmission() {
+    //     const form = $('#validation-form-1');
+        
+    //     form.on('submit', function(e) {
+    //         const formData = new FormData(this);
+            
+    //         ['logo', 'bg_banner', 'footer_logo', 'favicon'].forEach(fieldName => {
+    //             const input = $('input[name="' + fieldName + '"]')[0];
+    //             if (input && input.croppedBlob) {
+    //                 formData.delete(fieldName);
+    //                 formData.append(fieldName, input.croppedBlob, fieldName + '_cropped.jpg');
+    //             }
+    //         });
+    //     });
+    // }
+
+   function handleFormSubmission() {
+        const form = $('#validation-form-1');
+        form.on('submit', function(e) {
+            e.preventDefault(); 
+            
+            const formData = new FormData(this);
+            
+            ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login'].forEach(fieldName => {
+                const input = $('input[name="' + fieldName + '"]')[0];
+                if (input && input.croppedBlob) {
+                    formData.delete(fieldName);
+                    const fileName = input.croppedFileName || (fieldName + '_cropped_' + Date.now() + '.jpg');
+                    formData.append(fieldName, input.croppedBlob, fileName);
+                    console.log(`Replaced ${fieldName} with cropped version:`, fileName);
+                }
+            });
+
+            const submitBtn = form.find('button[type="submit"]');
+            const originalText = submitBtn.html();
+            submitBtn.prop('disabled', true).html('<i class="ti ti-loader"></i> Saving...');
+
+            $.ajax({
+                url: form.attr('action') || window.location.href,
+                method: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                dataType: 'json', 
+                success: function(response) {
+                    console.log('Success response:', response); 
+                    
+                    if (response && response.success) {
+                        showAlert('Settings saved successfully!', 'success');
+                        setTimeout(() => window.location.reload(), 2000);
+                    } else if (response && response.message) {
+                        showAlert(response.message, response.success ? 'success' : 'warning');
+                        setTimeout(() => window.location.reload(), 2000);
+                    } else {
+                        showAlert('Settings saved successfully!', 'success');
+                        setTimeout(() => window.location.reload(), 2000);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Form submission error:', error);
+                    console.log('XHR Response:', xhr.responseText); // Debug log
+                    
+                    if (xhr.status === 422) {
+                        const errors = xhr.responseJSON?.errors;
+                        if (errors) {
+                            let errorMessage = 'Validation errors:\n';
+                            Object.keys(errors).forEach(key => {
+                                errorMessage += `- ${errors[key].join(', ')}\n`;
+                            });
+                            showAlert(errorMessage, 'error');
+                        } else {
+                            showAlert('Validation failed', 'error');
+                        }
+                    } else if (xhr.status === 200) {
+                        console.log('Success response in error handler');
+                        showAlert('Settings saved successfully!', 'success');
+                        setTimeout(() => window.location.reload(), 2000);
+                    } else {
+                        showAlert('Error saving settings. Please try again.', 'error');
+                    }
+                },
+                complete: function() {
+                    submitBtn.prop('disabled', false).html(originalText);
+                }
+            });
+        });
+    }
+
+    function showAlert(message, type) {
+        if (typeof window.showAlert === 'function') {
+            window.showAlert(message, type);
+        } else if (typeof showToast === 'function') {
+            showToast(message, type);
         } else if (typeof Swal !== 'undefined') {
             Swal.fire({
-                icon: type === 'error' ? 'error' : type === 'success' ? 'success' : 'info',
+                title: type === 'success' ? 'Success!' : type === 'error' ? 'Error!' : 'Warning!',
                 text: message,
-                timer: 3000,
-                showConfirmButton: false
+                icon: type === 'error' ? 'error' : type === 'success' ? 'success' : 'warning',
+                confirmButtonText: 'OK'
             });
         } else {
             alert(message);
         }
-    }
-
-    function handleFormSubmission() {
-        const form = $('#validation-form-1');
-        
-        form.on('submit', function(e) {
-            const formData = new FormData(this);
-            
-            ['logo', 'bg_banner', 'footer_logo', 'favicon'].forEach(fieldName => {
-                const input = $('input[name="' + fieldName + '"]')[0];
-                if (input && input.croppedBlob) {
-                    formData.delete(fieldName);
-                    formData.append(fieldName, input.croppedBlob, fieldName + '_cropped.jpg');
-                }
-            });
-        });
     }
 
     initImageCropper();

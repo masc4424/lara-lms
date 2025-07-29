@@ -1,5 +1,5 @@
 @extends(theme_admin.'/layouts.master')
-@section('title', 'Live Examinations')
+@section('title', 'Exam Details')
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Examinations')
 @section('stylesheets')
@@ -34,7 +34,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Live Examinations</h5>
+      <h5 class="card-header">Exam Details</h5>
     </div>
   </div>
 </div>

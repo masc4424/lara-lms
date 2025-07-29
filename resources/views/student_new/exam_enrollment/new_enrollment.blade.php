@@ -85,43 +85,31 @@
                         <div class="card">
                           <div class="card-body">
                             <div class="row">
-                              <div class="col-md-3">
+                              <div class="col-md-4">
                                 <small class="text-secondary">Course Name</small>
                                 <div>
                                   <h6>{{ $course->course_name }}</h6>
                                 </div>
                               </div>
-                              <div class="col-md-3">
+                              <div class="col-md-4">
                                 <small class="text-secondary">Course Code</small>
                                 <div>
                                   <h6>{{ $course->course_code }}</h6>
                                 </div>
                               </div>
-                              <div class="col-md-2">
-                                <small class="text-secondary">Exam Credit</small>
-                                <div>
-                                  <h6>{{ $course->course_credits }}</h6>
-                                </div>
-                              </div>
-                              <div class="col-md-2">
-                                <small class="text-secondary">Attendance</small>
-                                <div>
-                                  <h6>75%</h6>
-                                </div>
-                              </div>
-                              <div class="col-md-2">
-                                @if($course->selected)
+                              <div class="col-md-4">
+                                {{-- @if($course->selected)
                                   <button class="btn btn-primary" disabled>Selected</button>
                                   @if ($course->is_approved == 'n')
                                     <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
                                       <i class="ti ti-trash"></i>
                                     </a>
                                   @endif
-                                @else
+                                @else --}}
                                   <button type="button" class="btn btn-outline-primary select-btn {{ $course->is_approved == 'y' ? 'disabled' : '' }}" data-id="{{ $course->mst_courses_id }}">
                                     Select
                                   </button>
-                                @endif
+                                {{-- @endif --}}
                               </div>
                             </div>
                           </div>

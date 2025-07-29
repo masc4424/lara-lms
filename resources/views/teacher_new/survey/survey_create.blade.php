@@ -124,10 +124,12 @@
                                     <div class="col-md-9 mb-3">
                                         <label for="option{{ $index + 1 }}" class="form-label">Option {{ $index + 1 }}</label>
                                         <input type="text" class="form-control" name="options[]" id="option{{ $index + 1 }}" value="{{ $answer->answer }}">
+                                        <div class="invalid-feedback"></div>
                                     </div>
                                     <div class="col-md-2 mb-3">
                                         <label for="marks{{ $index + 1 }}" class="form-label">Marks</label>
-                                        <input type="number" class="form-control" name="marks[]" id="marks{{ $index + 1 }}" value="{{ $answer->weightage }}">
+                                        <input type="number" min=0 class="form-control" name="marks[]" id="marks{{ $index + 1 }}" value="{{ $answer->weightage }}">
+                                        <div class="invalid-feedback"></div>
                                     </div>
                                     <div class="col-auto">
                                         @if($index >= 2)
@@ -144,10 +146,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option1" class="form-label">Option 1</label>
                                     <input type="text" class="form-control" name="options[]" id="option1" value="Unsure">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks1" class="form-label">Marks</label>
-                                    <input type="number" class="form-control" name="marks[]" id="marks1" value="1">
+                                    <input type="number" min=0 class="form-control" name="marks[]" id="marks1" value="1">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -162,7 +166,8 @@
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks2" class="form-label">Marks</label>
-                                    <input type="number" class="form-control" name="marks[]" id="marks2" value="2">
+                                    <input type="number" min=0 class="form-control" name="marks[]" id="marks2" value="2">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -174,10 +179,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option3" class="form-label">Option 3</label>
                                     <input type="text" class="form-control" name="options[]" id="option3" value="Weak">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks3" class="form-label">Marks</label>
-                                    <input type="number" class="form-control" name="marks[]" id="marks3" value="3">
+                                    <input type="number" min=0 class="form-control" name="marks[]" id="marks3" value="3">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -189,10 +196,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option4" class="form-label">Option 4</label>
                                     <input type="text" class="form-control" name="options[]" id="option4" value="Strong">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks4" class="form-label">Marks</label>
-                                    <input type="number" class="form-control" name="marks[]" id="marks4" value="4">
+                                    <input type="number" min=0 class="form-control" name="marks[]" id="marks4" value="4">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -204,10 +213,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option5" class="form-label">Option 5</label>
                                     <input type="text" class="form-control" name="options[]" id="option5" value="Very Strong">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks5" class="form-label">Marks</label>
-                                    <input type="number" class="form-control" name="marks[]" id="marks5" value="5">
+                                    <input type="number" min=0 class="form-control" name="marks[]" id="marks5" value="5">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">

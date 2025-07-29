@@ -102,12 +102,12 @@
 															</div>
 														</div>
 														<div class="row question-navigation">
-															@foreach($examination_question_group->examination_questions as $question)
-															<div class="col-sm-2">
-																<button type="button" data-question-btn-id="{{$sn}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$sn}}</button>
-															</div>
-															@php $sn++; @endphp
-															@endforeach
+																@foreach($examination_question_group->examination_questions as $question)
+																<div class="col-sm-2">
+																		<button type="button" data-question-btn-id="{{$sn}}" data-question-section="{{$examination_question_group->examination_configuration_details_id}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$sn}}</button>
+																</div>
+																@php $sn++; @endphp
+																@endforeach
 														</div>
 														{{-- @endif --}}   
 													</div>
@@ -126,12 +126,34 @@
 													</div>
 													<div class="clearfix"></div>
 												</div>
-												@foreach($examination_question_group->examination_questions as $question)
+											{{--	@foreach($examination_question_group->examination_questions as $question)
 												<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}" data-question-group-name="{!! strip_tags($examination_question_group->group_name) !!}">
 													@include('front.exam_paper_question', [$question, $sequence_number, $nagative_marks])
 												</div>
 												@php $sequence_number++; @endphp
-												@endforeach
+												@endforeach --}}
+												
+												
+												
+												@php
+														$answerType = $exam_config_details->answer_sheet ?? null;
+														$global_sequence = 1;
+												@endphp
+												@if(in_array($answerType, ['ue', 'bo']))
+														@foreach($examination_question_group->examination_questions as $question)
+																<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
+																		@include('front.exam_paper_question_ais', ['question' => $question, 'sequence_number' => $sequence_number, 'nagative_marks' => $nagative_marks])
+																</div>
+																@php $sequence_number++; @endphp
+														@endforeach
+												@else
+														@foreach($examination_question_group->examination_questions as $question)
+																<div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
+																		@include('front.exam_paper_question_ais_without_ck_editor', ['question' => $question, 'sequence_number' => $sequence_number, 'nagative_marks' => $nagative_marks])
+																</div>
+																@php $sequence_number++; @endphp
+														@endforeach
+												@endif
 											</div>
 										</div>
 									</div>
@@ -145,7 +167,6 @@
 			</div>
 		</div>
 	</div>
-	<div class="" id ="zoom_exam_div" style="left: 100%;position: absolute;></div>
 </section>
 
 <!-- Modal -->

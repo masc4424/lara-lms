@@ -53,7 +53,7 @@
                 const signature = generateSignature(sdkKey, sdkSecret, meetingNumber, role);
 
                 ZoomMtg.init({
-                    leaveUrl: "/dashboard",
+                    leaveUrl: "/student/zoom_proctor_leave",
                     isSupportAV: true,
                     disableInvite: true,
                     disableCallOut: true,
@@ -75,7 +75,7 @@
                             userName: userName,
                             success: function(res) {
                                 console.log("Join success", res);
-                                document.getElementById('zoomMeetingContainer').style.display = 'none';
+                                // document.getElementById('zoomMeetingContainer').style.display = 'none';
                                 
                                 // Auto-enable camera and microphone
                                 setTimeout(function() {

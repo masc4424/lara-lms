@@ -11,28 +11,31 @@ $(function () {
 	function validateMarksCalculation() {
 		var isValid = true;
 		var errorMessages = [];
-		
+
 		// Get total marks value
 		var totalMarks = parseFloat($('input[name="total_marks"]').val()) || 0;
 		var totalCalculatedMarks = 0;
 		var sectionDetails = [];
-		
-		// Check each section - handle both data-index and array-based naming
-		$('.total-number-question').each(function() {
+
+		// Use max-attempt-question for calculation
+		$('.max-attempt-question').each(function () {
 			var index = $(this).attr('data-index');
-			var totalQuestions = parseFloat($(this).val()) || 0;
-			
+			var maxAttempt = parseFloat($(this).val()) || 0;
+
+			// Get total_number_question (display purpose only)
+			var totalQuestion = 0;
+			if (index !== undefined) {
+				totalQuestion = parseFloat($('input[name="total_number_question[' + index + ']"]').val()) || 0;
+			}
+
 			// Handle different naming patterns for have_same_marks
 			var haveSameMarks;
 			if (index !== undefined) {
-				// For sections with data-index attribute
 				haveSameMarks = $('input[name="have_same_marks[' + index + ']"]:checked').val();
 			} else {
-				// For dynamically generated sections, find the closest section container
 				var sectionContainer = $(this).closest('.card-body');
 				haveSameMarks = sectionContainer.find('input[name^="have_same_marks"]:checked').val();
-				
-				// Extract index from the input name if available
+
 				var nameAttr = $(this).attr('name');
 				if (nameAttr) {
 					var match = nameAttr.match(/\[(\d+)\]/);
@@ -41,55 +44,56 @@ $(function () {
 					}
 				}
 			}
-			
+
 			if (haveSameMarks === 'on') {
 				var marksPerQuestion;
 				if (index !== undefined) {
 					marksPerQuestion = parseFloat($('input[name="question_marks[' + index + ']"]').val()) || 0;
 				} else {
-					// Find question_marks input in the same section
 					var sectionContainer = $(this).closest('.card-body');
 					marksPerQuestion = parseFloat(sectionContainer.find('input[name^="question_marks"]').val()) || 0;
 				}
-				
-				var calculatedMarks = totalQuestions * marksPerQuestion;
+
+				var calculatedMarks = maxAttempt * marksPerQuestion;
 				totalCalculatedMarks += calculatedMarks;
-				
+
 				var sectionName = index !== undefined ? 'Section ' + (parseInt(index) + 1) : 'Section';
 				sectionDetails.push({
 					name: sectionName,
-					questions: totalQuestions,
+					questions: maxAttempt,
+					totalQuestion: totalQuestion,
 					marksPerQuestion: marksPerQuestion,
 					totalMarks: calculatedMarks,
 					index: index
 				});
 			}
 		});
-		
-		// Additional validation for all sections regardless of class
-		$('input[name^="total_number_question"]').each(function() {
+
+		// Extra validation to avoid duplicates
+		$('input[name^="max_attempt_question"]').each(function () {
 			var nameAttr = $(this).attr('name');
 			var match = nameAttr.match(/\[(\d+)\]/);
 			if (match) {
 				var index = match[1];
-				var totalQuestions = parseFloat($(this).val()) || 0;
+				var maxAttempt = parseFloat($(this).val()) || 0;
+				var totalQuestion = parseFloat($('input[name="total_number_question[' + index + ']"]').val()) || 0;
 				var haveSameMarks = $('input[name="have_same_marks[' + index + ']"]:checked').val();
-				
+
 				if (haveSameMarks === 'on') {
 					var marksPerQuestion = parseFloat($('input[name="question_marks[' + index + ']"]').val()) || 0;
-					var calculatedMarks = totalQuestions * marksPerQuestion;
-					
-					// Check if this section is already processed
+					var calculatedMarks = maxAttempt * marksPerQuestion;
+
 					var sectionName = 'Section ' + (parseInt(index) + 1);
-					var alreadyProcessed = sectionDetails.some(function(section) {
+					var alreadyProcessed = sectionDetails.some(function (section) {
 						return section.name === sectionName;
 					});
-					
+
 					if (!alreadyProcessed) {
 						totalCalculatedMarks += calculatedMarks;
 						sectionDetails.push({
 							name: sectionName,
-							questions: totalQuestions,
+							questions: maxAttempt,
+							totalQuestion: totalQuestion,
 							marksPerQuestion: marksPerQuestion,
 							totalMarks: calculatedMarks,
 							index: index
@@ -98,38 +102,40 @@ $(function () {
 				}
 			}
 		});
-		
-		// Check if total calculated marks exceed the exam total marks
-		if (totalCalculatedMarks > totalMarks) {
+
+		// Modified validation - check if calculated marks don't equal total marks
+		if (totalCalculatedMarks !== totalMarks) {
 			isValid = false;
-			
-			// Create detailed error message
-			var detailsHtml = '<strong>Total calculated marks (' + totalCalculatedMarks + ') exceed exam total marks (' + totalMarks + ')</strong><br><br>';
+
+			var detailsHtml = '<strong>Total calculated marks (' + totalCalculatedMarks + ') must equal exam total marks (' + totalMarks + ')</strong><br><br>';
 			detailsHtml += '<strong>Section breakdown:</strong><ul style="text-align: left; margin: 10px 0;">';
-			
-			sectionDetails.forEach(function(section) {
-				detailsHtml += '<li>' + section.name + ': ' + section.questions + ' questions × ' + section.marksPerQuestion + ' marks = ' + section.totalMarks + ' marks</li>';
-				
-				// Add visual indicator to all sections
+
+			sectionDetails.forEach(function (section) {
+				detailsHtml += '<li>' + section.name + ': ' + section.questions + ' questions × ' + section.marksPerQuestion + ' marks = ' + section.totalMarks + ' marks'
+					+ ' (Total: ' + section.totalQuestion + ', Max Attempts: ' + section.questions + ')</li>';
+
 				if (section.index !== undefined) {
 					$('input[name="question_marks[' + section.index + ']"]').addClass('is-invalid');
 				}
 			});
-			
+
 			detailsHtml += '</ul>';
-			detailsHtml += '<strong>Total: ' + totalCalculatedMarks + ' marks (Exceeds by ' + (totalCalculatedMarks - totalMarks) + ' marks)</strong>';
 			
+			if (totalCalculatedMarks > totalMarks) {
+				detailsHtml += '<strong>Total: ' + totalCalculatedMarks + ' marks (Exceeds by ' + (totalCalculatedMarks - totalMarks) + ' marks)</strong>';
+			} else {
+				detailsHtml += '<strong>Total: ' + totalCalculatedMarks + ' marks (Short by ' + (totalMarks - totalCalculatedMarks) + ' marks)</strong>';
+			}
+
 			errorMessages.push(detailsHtml);
 		} else {
-			// Remove visual indicators if valid
-			sectionDetails.forEach(function(section) {
+			sectionDetails.forEach(function (section) {
 				if (section.index !== undefined) {
 					$('input[name="question_marks[' + section.index + ']"]').removeClass('is-invalid');
 				}
 			});
 		}
-		
-		// Show error if validation fails
+
 		if (!isValid) {
 			Swal.fire({
 				title: 'Marks Calculation Error',
@@ -140,12 +146,11 @@ $(function () {
 				},
 				buttonsStyling: false,
 				width: '600px'
-			}).then(function() {
-				// Re-enable the submit button after SweetAlert is closed
+			}).then(function () {
 				$('button[type="submit"]').prop('disabled', false);
 			});
 		}
-		
+
 		return isValid;
 	}
 	// validation

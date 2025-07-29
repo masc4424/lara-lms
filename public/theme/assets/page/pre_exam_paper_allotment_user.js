@@ -16,7 +16,7 @@ $(function () {
         {data: 'user_id', name: 'user_id', width: '5%'},
         {data: 'name', name: 'name', width: '30%'},
         {data: 'email', name: 'email', width: '40%'},
-        {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
+        // {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
@@ -33,7 +33,7 @@ $(function () {
           }
         },
         { 
-          targets: 3, 
+          targets: 2, 
           orderable:  false,
         }
       ],

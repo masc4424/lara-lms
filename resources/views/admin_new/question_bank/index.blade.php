@@ -4,7 +4,15 @@
 
 @section('title',  __('adminstaticword.Question').' '. __('adminstaticword.Bank'))
 @section('body')
-
+@section('stylesheets')
+<style>
+#backDropModal img
+{
+  max-width: 100%;
+  height: auto !important;
+}
+</style>
+@endsection
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">

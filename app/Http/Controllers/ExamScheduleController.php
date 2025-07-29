@@ -48,7 +48,8 @@ class ExamScheduleController extends Controller
                                            ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                            ->where('term.is_active', 'y')
-                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree');
+                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
+                                           ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
 
         if($request->input('name'))
         {
@@ -89,8 +90,10 @@ class ExamScheduleController extends Controller
                                           '.csrf_field().'
                                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
-                                    }
-                            $btn.= '</div>
+                                $btn .= '<div class="dropdown-divider"></div>';
+                              }
+                              $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
+                              $btn.= '</div>
                           </div>';
                 if(permissionCheck(['exam_schedule','All Permission'])){
                   $btn.= '<a href="'.route('exam_schedule.details',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
@@ -151,6 +154,8 @@ class ExamScheduleController extends Controller
             'schedule_title' => $request->schedule_title,
             'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
+            'application_end_date' => Carbon::createFromFormat('d-m-Y',$request->application_end_date)->format('Y-m-d'),
+            'is_rejected_application_completion_allow' =>  $request->is_rejected_application_completion_allow,
             'term_id' => $request->term_id,
             'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
             'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),
@@ -368,6 +373,28 @@ class ExamScheduleController extends Controller
       }
   }
 
+  public function finaliseStudent(Request $request, $examination_schedule_id)
+  {
+      try {
+          DB::beginTransaction();
+
+          DB::statement("call sheduleStudentIntrigration(?)", [$examination_schedule_id]);
+
+          $schedule = ExamScheduleModel::find($examination_schedule_id);
+          if ($schedule) {
+              $schedule->is_enrollment_finalise = 'y';
+              $schedule->save();
+          }
+
+          DB::commit();
+
+          return redirect()->back()->with('success', 'Student successfully freezed for exam enrollment');
+      } catch (\Exception $e) {
+          DB::rollBack();
+          Log::error('Finalise Error: ' . $e->getMessage());
+          return redirect()->back()->with('error', 'Finalisation failed.');
+      }
+  }
 
 
   /**

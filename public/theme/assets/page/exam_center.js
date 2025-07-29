@@ -464,8 +464,82 @@ $(function () {
     });    
   });
 
+  $(document).on('click', '.form-open-slot', function() {
+    var id = $(this).data('id'),
+        title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      data:{id:id},
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action',data.action)
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadDatePicker();
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
 });
 $(document).ready(function() {
 $('#sort_by').select2();
 $('#status').select2();
+});
+
+$(document).ready(function() {
+    $(document).on('change', '#end_date', function() {
+        var selectedDate = $(this).val();
+        console.log('Date selected:', selectedDate);
+        
+        if (selectedDate) {
+            $.ajax({
+                url: slotByDate,
+                type: 'GET',
+                data: {
+                    date: selectedDate,
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                beforeSend: function() {
+                    console.log('Sending AJAX request...');
+                },
+                success: function(response) {
+                    console.log('Success response:', response);
+                    let $slotSelect = $('#exam_slot_id');
+                    $slotSelect.empty().append('<option value="">Select Slot</option>');
+                    
+                    if(response.success && response.slots.length > 0){
+                        $.each(response.slots, function(index, slot) {
+                            $slotSelect.append('<option value="' + slot.id + '">' + slot.display + '</option>');
+                        });
+                    } else {
+                        $slotSelect.append('<option value="">No slots available</option>');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log('AJAX Error:', {xhr: xhr, status: status, error: error});
+                    console.log('Response Text:', xhr.responseText);
+                }
+            });
+        }
+    });
 });

@@ -90,7 +90,7 @@
 						<div class="row justify-content-center1">
 
 						
-							<div class="col-md-3">
+							<div class="col-md-4">
 								<select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
 									<option value="">Sort By</option>
 									<option value="id_desc">Relevance</option>
@@ -99,16 +99,16 @@
 								</select>
 								</div>
 
-								<div class="col-md-3">
+								{{-- <div class="col-md-3">
 								<select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
 								
 									<option value="">All Status</option>
 									<option value="on">Generate</option>
 									<option value="off">In Progress</option>
 								</select>
-								</div>
+								</div> --}}
 
-								<div class="col-3">
+								<div class="col-4">
 			            <div>
 			                <select id="schedule_id" class="form-select select2 filter_data" name="schedule_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
 			                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
@@ -121,7 +121,7 @@
 
 					
 
-						<div class="col-md-3 mb-3">
+						<div class="col-md-4 mb-3">
 							<input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
 						</div>
 

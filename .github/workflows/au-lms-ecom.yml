@@ -1,0 +1,37 @@
+name: au_lms_ecom
+
+on:
+  push:
+    branches:
+      - au_lms_ecom_10-07-25
+
+jobs:
+  deploy:
+    name: Deploy to EC2
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout the files
+        uses: actions/checkout@v4
+
+      - name: Set up SSH key
+        run: |
+          echo "${{ secrets.SSH_PRIVATE_KEY_AU_ECOM }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+      - name: Deploy to EC2
+        uses: easingthemes/ssh-deploy@main
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_AU_ECOM }}
+          REMOTE_HOST: ${{ secrets.EC2_HOST_AU_ECOM }}
+          REMOTE_USER: ${{ secrets.EC2_USERNAME }}
+          TARGET: ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}
+
+      - name: Fix Laravel permissions
+        run: |
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa ${{ secrets.EC2_USERNAME }}@${{ secrets.EC2_HOST_AU_ECOM }} << 'EOF'
+            sudo chown -R ubuntu:www-data ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}/storage
+            sudo chmod -R 777 ${{ secrets.TARGET_DIR_CLIENT_AU_ECOM }}/bootstrap
+          EOF
+

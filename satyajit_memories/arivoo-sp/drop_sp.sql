@@ -74,3 +74,13 @@ DROP PROCEDURE prepare_exam_through_course_survey;
 
 DROP PROCEDURE lessonplan_routine_assign_teacher_student;
 
+DROP PROCEDURE ApiValidation;
+
+DROP PROCEDURE exam_paper_alocation_exam_id;
+
+DROP PROCEDURE lessonplan_routine_assign_teacher_student;	
+
+DROP PROCEDURE prepare_exam_through_course_survey;
+
+DROP PROCEDURE rubric_indicator_value_to_real_value;
+

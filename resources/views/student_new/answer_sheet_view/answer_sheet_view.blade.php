@@ -172,17 +172,16 @@
     </div>
     <hr>
     <div class="pdf-viewer-container">
-      <iframe src="{{ $consolidated_file_data['download_url'] }}" 
-              width="100%" 
-              height="600px" 
-              style="border: 1px solid #dee2e6; border-radius: 0.375rem;">
-        <p class="text-center text-muted p-4">
-          Your browser does not support PDF viewing. 
-          <a href="{{ $consolidated_file_data['download_url'] }}" target="_blank" class="text-primary">
-            Click here to view the PDF in a new tab
-          </a>
-        </p>
-      </iframe>
+        <object data="{{ $consolidated_file_data['download_url'] }}" 
+                type="application/pdf" 
+                width="100%" 
+                height="600px">
+            <embed src="{{ $consolidated_file_data['download_url'] }}" 
+                  type="application/pdf" 
+                  width="100%" 
+                  height="600px" />
+            <p>PDF cannot be displayed. <a href="{{ $consolidated_file_data['download_url'] }}" target="_blank">Download instead</a></p>
+        </object>
     </div>
   </div>
   @else

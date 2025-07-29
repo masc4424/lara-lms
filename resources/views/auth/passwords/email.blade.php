@@ -100,10 +100,26 @@ $met = App\Setting::first();
               <div class="card">
                 <div class="card-body">
                   <!-- Logo -->
-                  <div class="justify-content-center text-center">
-                    <a href="{{ route('admin.index') }}" class="gap-2">
-                      <img title="{{ $project_title }}" class="{{$gsetting->logo_class}}" src="{{ url('images/logo/'.$gsetting->logo) }}" alt="{{ $project_title }}"/>
-                      <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
+                  <div class="d-flex justify-content-center text-center">
+                    <a href="{{ route('admin.index') }}" class="text-decoration-none">
+                      <div class="d-flex flex-column align-items-center">
+                        <div class="rounded overflow-hidden mx-auto" style="width: 320px; height: 104px;">
+                          @php
+                            $footerLogoPath = public_path('images/logo/' . $gsetting->logo);
+                          @endphp
+
+                          @if(file_exists($footerLogoPath) && !empty($gsetting->logo))
+                          <img 
+                            title="{{ $project_title }}" 
+                            src="{{ url('images/logo/'.$gsetting->logo) }}" 
+                            alt="{{ $project_title }}"
+                            class="w-100 h-100"
+                            style="object-fit: contain;"
+                          />
+                          @endif
+                        </div>
+                        <div class="text-lms fw-bold mt-2">{{ $project_title }}</div>
+                      </div>
                     </a>
                   </div>
     							<h5 class="mb-3 pt-2 text-center">{{ __('frontstaticword.ForgotPassword') }} 🔒</h5>
@@ -157,7 +173,13 @@ $met = App\Setting::first();
 
               <div class="d-flex mt-5">
                 <div class="col-4 a-lms-logo">
-                  <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
+                  @php
+                    $footerLogoPath = public_path('images/logo/' . $gsetting->footer_logo);
+                  @endphp
+
+                  @if(file_exists($footerLogoPath) && !empty($gsetting->footer_logo))
+                    <img src="{{ url('images/logo/'.$gsetting->footer_logo) }}" />
+                  @endif
                 </div>
                 <div class="col-1 border-righti-left"></div>
                 <div class="col-7">

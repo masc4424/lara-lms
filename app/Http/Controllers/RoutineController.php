@@ -209,9 +209,11 @@ class RoutineController extends Controller
         if($calendar_event->routine_categories=='exam') {
           $calendar_event->downloadRecordingLink = NULL;
           $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
+          $calendar_event->attandenceLink = '#';
         } else {
           $calendar_event->downloadRecordingLink = route('admin.zoom.fetchZoomMeetingDetails', $calendar_event->id);
-          $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id); 
+          $calendar_event->joinLink = route('routine.join_online_class',$calendar_event->id);
+          $calendar_event->attandenceLink = route('routine.attandance', $calendar_event->id);
         }
         return $calendar_event;
       });
@@ -292,6 +294,7 @@ class RoutineController extends Controller
           'routine_type'=>$request->class_mode,
           'online_platform' => $request->online_platform,
           'category_id' => $request->category_id,
+          'program_id' => $request->program_id,
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
@@ -420,6 +423,9 @@ class RoutineController extends Controller
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
     // $this->data['venues'] = VenueModel::all();
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
+
+    $this->data['back_log_routine_enabled_data'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
+//dd($this->data['back_log_routine_enabled_data']);
     //return view('admin.routine.create',$this->data);
   
     return view(theme_admin.'.routine.form',$this->data);
@@ -747,6 +753,7 @@ class RoutineController extends Controller
          // if ($request->input('search.value')) {              
             $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')
             ->whereNotNull('tr.routine_header_id')
+            ->orderByDesc('adm_tran_routine_header.routine_header_id')
             ->get();
          // }
       return DataTables::of($shedule_list)

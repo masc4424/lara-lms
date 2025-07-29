@@ -260,8 +260,8 @@
                 <a class="btn btn-label-primary" href="{{route('scorm.preview', [$encrypted_url])}}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
             </div>
             <div class="clearfix"></div>
-            <div class="card academy-content shadow-none border p-2">
-            <div id="scormContainer" style="display: none;">
+            <div class="card academy-content shadow-none">
+            <div id="scormContainer" style="display: none;" class="mb-n2">
                 <!-- Iframe will be inserted here dynamically -->
             </div>
             </div>
@@ -306,6 +306,24 @@
                     saveScormProgress();
                 }
             });
+             document.addEventListener('visibilitychange', function () {
+                const iframe = document.getElementById('scormFrame');
+
+                if (!iframe) return;
+
+                if (document.hidden) {
+                    // When user leaves tab, pause and remove iframe src to freeze
+                    iframeWasFocused = true;
+                    iframe.dataset.src = iframe.src;
+                    iframe.src = ''; // Clear to freeze
+                } else {
+                    // When user returns to tab, restore iframe src (does not autoplay)
+                    if (iframeWasFocused && iframe.dataset.src) {
+                        iframe.src = iframe.dataset.src;
+                        iframeWasFocused = false;
+                    }
+                }
+    });
         });
         
         function createScormIframe() {

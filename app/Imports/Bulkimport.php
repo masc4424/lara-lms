@@ -694,7 +694,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c14'=> trim($row['mobile']),
             'c15'=> trim($row['email']),
             'c16'=> trim($row['classrollyear']),
-            'c17'=> trim($row['dob']),
+            'c17'=> trim(date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['dob']),'d-m-Y')),
             'c18'=> trim($row['fathersname']),
             'c19'=> trim($row['fathersoccupation']),
             'c20'=> trim($row['mothersname']),

@@ -1670,8 +1670,20 @@ class BulkImportContoller extends Controller
             }
 
             DB::commit();
+
+            $validation_result = DB::select("CALL file_validation_bulk_upload($bulk_import_header_id)");
+
+            if ($slug === 'student') {
+              if ($validation_result[0]->is_correct_va != 1) {
+                return response()->json(['status' => 'error', 'message' => $validation_result[0]->is_correct_va]);
+              }else {
+                DB::select('call bullkUploadDataInTable('.$rand_number.')');
+              }
+            } else {
+                $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
+            }
             
-            $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
+            // $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
             if(ucfirst($slug) == 'Staff' || ucfirst($slug) == 'Teacher' || ucfirst($slug) == 'Student')
             {
               $bcc_recipients = DB::table('adm_tran_bulk_import_details as bid')
