@@ -272,6 +272,9 @@ class StudentController extends Controller
       $this->data['program_id'] = $program_id;
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
+      $updatePasswordSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+      $this->data['update_password_settings'] = $updatePasswordSetting->password_format;
+
 
 
       return view(theme_admin.'.user.index',$this->data);
@@ -322,7 +325,27 @@ class StudentController extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $password = str_replace('-','',$request->dob);
+
+
+          $updatePasswordSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+          $update_password_settings = $updatePasswordSetting->password_format;
+
+
+          if($update_password_settings == 'dob')
+          {
+            $formattedDob = Carbon::parse($request->dob)->format('d-m-Y');
+            $password = $this->ChangePassword(str_replace('-','',$formattedDob));           
+          }
+          elseif($update_password_settings == 'id')
+          {
+            $password = $this->ChangePassword($request->identification_number);
+          }
+          else
+          {
+            $password = $this->ChangePassword();
+          }
+
+
           $insertData['fname'] = $request->fname;
           $insertData['mname'] = $request->mname;
           $insertData['lname'] = $request->lname;
@@ -342,7 +365,7 @@ class StudentController extends Controller
           $insertData['rstate_id'] = $request->rstate_id;
           $insertData['rcity_id'] = $request->rcity_id;
           $insertData['rpin_code'] = $request->rpin_code;
-          $insertData['password'] = Hash::make($password);
+          $insertData['password'] = $password;
           //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 's'; 
@@ -1460,7 +1483,9 @@ class StudentController extends Controller
 
     public function procedurePasswordChange(Request $request,$lock_id=null)
     {
-      //dd('133');
+      $updatePasswordSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+      $update_password_settings = $updatePasswordSetting->password_format;
+
       $limit = 100;
       $list_data = DB::table('users');
       if($lock_id)
@@ -1469,38 +1494,38 @@ class StudentController extends Controller
       }
       $list_data = $list_data->where('is_default_password_update','n');
       $list_data = $list_data->where('user_type','s');
-      $list_data = $list_data->whereNotNull('dob');
+      if($update_password_settings == 'dob')
+      {
+        $list_data = $list_data->whereNotNull('dob');
+      }      
       $list_data = $list_data->limit($limit);
       $list_data = $list_data->get();
+
+
+
       DB::beginTransaction();
       try {
-
         foreach($list_data as $key=>$value)
-        {
-
-          if(!$value->dob) {
-            continue;
+        {          
+          if($update_password_settings == 'dob')
+          {           
+            // Format the DOB to ddmmyyyy (e.g., 14072005)
+            $formattedDob = Carbon::parse($value->dob)->format('d-m-Y');
+            $password = $this->ChangePassword(str_replace('-', '', $formattedDob));
           }
-
-        // Format the DOB to ddmmyyyy (e.g., 14072005)
-        $formattedDob = Carbon::parse($value->dob)->format('d-m-Y');
-        $password = Hash::make(str_replace('-', '', $formattedDob));
-
-          //print_r(Carbon::createFromFormat('Y-m-d',$value->dob)->format('d-m-Y'));
-
-          //print_r($password);
-
-          //DB::commit();
-
-
+          elseif($update_password_settings == 'id')
+          {
+            $password = $this->ChangePassword($value->identification_number);
+          }
+          else
+          {
+            $password = $this->ChangePassword();
+          }        
           User::where('id',$value->id)->update(['password'=>$password,'is_default_password_update'=>'y', 'sync_to_parent' => 'n']);
-          //dd($value->email);
         }
 
         DB::commit();
-
-        //dd(123);
-        return redirect()->route('user.bulk_reset_password_student')->with('success','Password updated successfully for up to '.$limit. ' student.');
+        return redirect()->route('user.bulk_reset_password_student')->with('success','Password updated successfully.');
       }
       catch(Exception $e) {
         dd($e);
@@ -2087,6 +2112,18 @@ class StudentController extends Controller
             DB::rollback(); 
             return back();
         }
+      }
+    }
+
+    public function ChangePassword($password_string = null)
+    {      
+      if($password_string)
+      {
+        return $password = Hash::make($password_string);
+      }
+      else
+      {
+        return $password = Hash::make('Test@123');
       }
     } 
 
