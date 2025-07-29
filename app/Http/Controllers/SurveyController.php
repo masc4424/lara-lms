@@ -345,6 +345,7 @@ class SurveyController extends Controller
                 }
             }
             catch (\Throwable $e) {
+                dd($e);
                 DB::rollBack();
 
                 return redirect()->back()
