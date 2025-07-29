@@ -1389,18 +1389,22 @@ function loadDateTimePicker()
   }
 }
 
+
 function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
 {
+  const startDateTimeNew = flatpickr.parseDate(startDateTime, 'd-m-Y H:i');
   $(enddatetimepicker).find('input[type="text"]').val('');
   $(enddatetimepicker).flatpickr({
     monthSelectorType: 'static',
     enableTime: true,
     dateFormat: 'd-m-Y H:i',
+    minDate: startDateTimeNew,
+    maxDate: '01-01-2070 11:59',
     wrap: true,
     enable: [
       {
         //from: startDate,
-        from: startDateTime,
+        from: startDateTimeNew,
         to: "01-01-2070 11:59" // 7 days from now
       }
     ],
