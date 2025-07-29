@@ -30,6 +30,7 @@ use App\PoAccountModel;
 use App\DegreeTypeModel;
 use App\FileFormat;
 use App\CustomLinkModel;
+use App\ClientSettingsValueModel;
 
 class MasterSetupController extends Controller
 {
@@ -140,7 +141,8 @@ class MasterSetupController extends Controller
       
       $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
       $this->data['group_code'] = $selected_group_code;
-  
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
+
       return view(theme_admin.'.master_setup.index',$this->data);
   }
 
@@ -239,6 +241,9 @@ class MasterSetupController extends Controller
 
       $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
       $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : ($this->data['group_headers'][0]->group_code ?? '');
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
+  
+      // dd($this->data['client_setting']);
 
       return view(theme_admin.'.master_setup.index',$this->data);
   }
@@ -695,7 +700,8 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
-            
+            $input['manual_order'] = $request->manual_order;
+
             $section_name = $request->name;
 
             $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)->exists();
@@ -704,7 +710,7 @@ class MasterSetupController extends Controller
               return \Response::json([
                 'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
               ]);
-            }
+            }    
           }
           if($request->header_code == 'master_setup_semester_type')
           {
@@ -749,6 +755,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
@@ -806,6 +813,7 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            $input['manual_order'] = $request->manual_order;
             
             $section_name = $request->name;
 
@@ -854,6 +862,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}

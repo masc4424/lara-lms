@@ -246,8 +246,37 @@
               </button>
             </li>
             @endif
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
+            
+            
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link "
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#navs-justified-home1"
+                data-table="3"
+                aria-controls="navs-justified-home1"
+                aria-selected="ture">
+                Assigned course Masters ({{$assignedMstcoursescount}})  
+              </button>
+            </li>
+            
+            <li class="nav-item">
+              <button
+                type="button"
+                class="nav-link "
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#navs-justified-profile1"
+                data-table="4"
+                aria-controls="navs-justified-profile1"
+                aria-selected="false">
+                Select New Course Masters
+              </button>
+            </li>
+
+
             <li class="nav-item"></li>
             <li class="nav-item"></li>
             <li class="nav-item"></li>
@@ -258,14 +287,15 @@
             <li class="nav-item"></li>
           </ul>
           <div class="tab-content px-0">
+
             <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
-                  <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
+                  <form id="delete-mst-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.mst_course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
                       @csrf
                       @if(permissionCheck(['marking_scheme_remove_course','All Permission']))
                         <div class="d-flex mt-2 mb-2">
-                            <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
+                            <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_mstcoursebtn" disabled>
                                 <i class="ti ti-trash"></i>
                                 {{ __("adminstaticword.remove") }}
                             </button>
@@ -291,6 +321,7 @@
               
               </div>
             </div>
+
             <div class="tab-pane fade  {{$active == 'new' ?  'show active' : ''}}" id="navs-justified-profile" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
@@ -346,10 +377,7 @@
                       </div>
                     </div>
                   </div>
-                  {{-- <div class="d-flex flex-column align-items-center justify-content-center vh-50 mb-xxl-n5 mt-4">
-                    <p>Search again! No Courses Found.</p>
-                    <img src="{{ asset('images/default/no_slot.png') }}" alt="No exam series assigned" class="img-fluid w-20 mb-5">
-                  </div> --}}
+                  
                   <div class="mt-3" id="results-container" style="display: none;">
                     <form action="{{route('grading-certificate.marking-scheme.assign_course', $mch_id) }}" method="POST" id="newfrom" enctype="multipart/form-data">
                       {{ csrf_field() }}
@@ -376,6 +404,120 @@
                 </div>
               </div>
             </div>
+
+            <!-- ======================== -->
+
+            <div class="tab-pane fade  " id="navs-justified-home1" role="tabpanel">
+              <div class="row g-2 mb-2 mt-2">
+                <div class="col">
+                  <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
+                      @csrf
+                      @if(permissionCheck(['marking_scheme_remove_course','All Permission']))
+                        <div class="d-flex mt-2 mb-2">
+                            <button type="submit" class="btn btn-label-danger waves-effect waves-light float-end action-button" id="remove_coursebtn" disabled>
+                                <i class="ti ti-trash"></i>
+                                {{ __("adminstaticword.remove") }}
+                            </button>
+                        </div>
+                      @endif
+                      <div class="mt-3">
+                          <div class="card-datatable table-responsive border">
+                              <table class="datatables-ajax-3 table">
+                                  <thead>
+                                      <tr>
+                                          <th></th>
+                                          <th>{{ __('adminstaticword.Code') }}</th>
+                                          <th>{{ __('adminstaticword.Course') }}</th>
+                                      </tr>
+                                  </thead>
+                              </table>
+                          </div>
+                      </div>
+                  </form>
+                </div>
+              
+              </div>
+            </div>
+
+            <div class="tab-pane fade  " id="navs-justified-profile1" role="tabpanel">
+              <div class="row g-2 mb-2 mt-2">
+                <div class="col">
+                  <!-- <div class="accordion" id="accordionExample">
+                    <div class="accordion-item border">
+                      <h6 class="accordion-header" id="headingTwo2">
+                        <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo3" aria-expanded="true" aria-controls="accordionTwo">
+                          <span id="accordionHeaderText">Select the following to get the list of course Masters</span>
+                        </button>
+                      </h6>
+                      <div id="accordionTwo3" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                          <form name="searchFrm" id="searchFrm">
+                            <div class="row justify-content-center">
+                              
+                              <div class="col-md-4 mb-2">
+                                  <label for="university_program_id">Program </label>
+                                  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
+                                      <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                                      @foreach($university_programs as $program)
+                                      <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                                      @endforeach
+                                  </select>
+                              </div>
+                              <div class="col-md-4 mb-2">
+                                <div class="form-group mb-3">
+                                  <label for="program_id">{{ __('adminstaticword.Semesters') }}</label>
+                                  <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                                    <option value="">All {{ __('adminstaticword.Semesters') }}</option>
+                                    @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
+                                    @if($semester)
+                                      @foreach($semester as $value)
+                                      <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                                      @endforeach
+                                    @endif
+                                  </select>
+                                </div>
+                              </div>  
+
+
+                            </div>
+                            <div class="justify-content-center mt-3 text-center">
+                              <button type="reset" id="reset" class="btn btn-label-primary waves-effect">Reset</button>
+                              <button type="button" id="get_courses" name="get_courses" class="btn btn-primary waves-effect waves-light text-white m-1">Get Courses</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div> -->
+                  
+                  <div class="mt-3" id="results-container" >
+                    <form action="{{route('grading-certificate.marking-scheme.assign_course_master', $mch_id) }}" method="POST" id="newfrom" enctype="multipart/form-data">
+                      {{ csrf_field() }}
+                      <input type="hidden" name="gc_marking_scheme_header_id" value="{{$mch_id}}">
+                      <div class="card-datatable table-responsive">
+                        <table class="datatables-ajax-4 table border">
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>{{ __('adminstaticword.Code') }}</th>
+                              <th>{{ __('adminstaticword.Course') }}</th>
+                            </tr>
+                          </thead>
+                        </table>
+                      </div>
+                      <div class="d-flex gap-3 justify-content-end mb-3 mt-2 me-2">
+                        <button type="reset" class="btn btn-outline-primary waves-effect">Clear All</button>
+                        <button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect action-button" disabled>Apply</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ======================== -->
+            
+            
           </div>
         </div>
       </div>
@@ -410,6 +552,10 @@
   var page = "Courses",
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
+
+    ajaxUrlMstCourse = "{!! $dt_ajax_urlMstcourse !!}",
+    ajaxUrlMstCourse2 = "{!! $dt_ajax_url_mstCourse_new !!}",
+
     tab_name = "{!! $active !!}",
     type = "{!! $active !!}"
     ajaxUpdateStatusUrl = "";

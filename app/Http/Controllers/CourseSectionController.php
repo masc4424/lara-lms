@@ -331,7 +331,7 @@ class CourseSectionController extends Controller
  
   public function create_section(Request $request, $id)
   {
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     
     $this->data['id'] = $id;
     $this->data['row'] = $request->row;
