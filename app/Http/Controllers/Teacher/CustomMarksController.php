@@ -240,6 +240,7 @@ class CustomMarksController extends Controller
         ->where('cs.client_id', Auth::User()->client_id)
         ->where('cs.course_id', $cid)
         ->where('cs.section_id',$selectedSectionId)
+        ->where('u.status',1)
         ->groupBy('cs.user_id')
         ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id', 'icsv.get_score'])
         ->selectRaw("u.full_name AS student_name")
@@ -517,6 +518,7 @@ class CustomMarksController extends Controller
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $cid)
               ->where('cs.section_id',$selectedSectionId)
+              ->where('u.status',1)
               ->groupBy('cs.user_id')
               ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id'
                 ])
@@ -613,6 +615,7 @@ class CustomMarksController extends Controller
                     ->where('cs.client_id', Auth::User()->client_id)
                     ->where('cs.course_id', $cid)
                     ->where('cs.section_id',$selectedSectionId)
+                    ->where('u.status',1)
                     ->groupBy('cs.user_id')
                     ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id'
                         ])
@@ -776,6 +779,7 @@ class CustomMarksController extends Controller
             ->where('cs.client_id', Auth::User()->client_id)
             ->where('cs.course_id', $cid)
             ->where('cs.section_id', $selectedSectionId)
+            ->where('u.status',1)
             ->groupBy('cs.user_id')
             ->select(['cs.user_id'])
             ->get();
@@ -904,6 +908,7 @@ class CustomMarksController extends Controller
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $cid)
               ->where('cs.section_id',$selectedSectionId)
+              ->where('u.status',1)
               ->groupBy('cs.user_id')
               ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id', 'scmsv.get_score'
                 ])
