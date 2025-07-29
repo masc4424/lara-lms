@@ -256,6 +256,16 @@ $(function () {
           }
           return d;
         },
+        dataSrc: function(json) {
+          // Conditionally show/hide Bulk Approve button
+          if (json.is_enrollment_finalise === 'n') {
+            $('.bulk-approve-btn').show(); 
+          } else {
+            $('.bulk-approve-btn').hide();
+          }
+      
+          return json.data;
+        },
         error: function(xhr, error, thrown) {
           console.error('DataTables error:', error);
           
@@ -338,7 +348,7 @@ $(function () {
         },
         {
           text: '</i><span class="d-none d-sm-inline-block">Bulk Approve</span>',
-          className: 'btn btn-primary me-2',
+          className: 'btn btn-primary me-2 bulk-approve-btn',
           action: function () {
             var selectedIds = [];
             $('input[name="application_ids[]"]:checked').each(function() {

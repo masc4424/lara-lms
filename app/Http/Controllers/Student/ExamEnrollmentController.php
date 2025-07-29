@@ -645,7 +645,7 @@ public function finalSubmitApplication(Request $request)
         DB::commit();
         
         return redirect()
-            ->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id])
+            ->route('student.exam-enrollment.index')
             ->with('success', 'Application submitted successfully.');
             
     } catch (\Exception $e) {
