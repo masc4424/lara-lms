@@ -497,6 +497,11 @@ Route::prefix('question')->group(function (){
 
                 Route::any('bulk_reset_password_student','UserController@bulk_reset_password_student')->name('user.bulk_reset_password_student');
 
+                Route::any('bulk_reset_verification_student','UserController@bulk_reset_verification_student')->name('user.bulk_reset_verification_student');
+
+                Route::any('submit_bulk_reset_verification_student','UserController@submit_bulk_reset_verification_student')->name('user.submit_bulk_reset_verification_student');
+
+
                 Route::post('send-user-to-central-domain','UserController@send_user_to_central_domain')->name('user.send_user_to_central_domain');
 
                 Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');

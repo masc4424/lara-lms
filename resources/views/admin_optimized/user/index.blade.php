@@ -100,6 +100,11 @@
                               </li>
                             @endif
                           @endif
+                          <li>
+                            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.bulk_reset_verification_student') }}">
+                              <i class="ti ti-shield-check text-warning me-1"></i> Student Verify
+                            </a>
+                          </li>
                         </ul>
 
 
