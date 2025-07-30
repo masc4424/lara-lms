@@ -64,8 +64,6 @@ class MyCTOController extends Controller
 {
   public function index(Request $request)
   {
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-      
       if ($request->ajax()) {
           try {
               sleep(1);
@@ -93,11 +91,6 @@ class MyCTOController extends Controller
                       // Filter to show only users who are CTOs for the logged-in user
                       ->where('users.my_cto', Auth::User()->id)
                       ->orderBy('users.id', 'desc');
-              
-              // Apply parent-child account filtering if exists
-              if(!empty($parentChildAccount)){
-                  $ctos = $ctos->whereIn('asur.academic_struct_id', $parentChildAccount);
-              }
               
               // Apply filters based on request parameters
               if($request->account) {

@@ -76,10 +76,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
-       <h4 class="card-header">
-          <a href="{{ route('grading-certificate.certificates.template') }}"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>
-          {{$template->name}}
-        </h4>
+        <a href="{{ route('grading-certificate.certificates.template') }}" class="text-black">
+          <h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>{{$template->name}}</h4>
+        </a>
       </div>
     </div>
   </div>
@@ -123,9 +122,9 @@
               <form method="post" id="form-validation">
                 {{csrf_field()}}
                 <textarea name="preview" id="preview" class="d-none"></textarea>
-                <button class="btn btn-label-primary btn-md waves-effect me-1" id="undo" type="button"><i class="ti ti-arrow-back-up"></i> Undo</a>
-                <button class="btn btn-label-primary btn-md waves-effect waves-light" id="preview_submit" type="button" data-title="{{$template->name}}" data-action="{{route('grading-certificate.certificates.preview',$template->certificate_header_id)}}"><i class="ti ti-eyeglass-2"></i> Preview</button>
-                <button class="btn btn-primary btn-md waves-effect waves-light" type="submit" id="save_publish"><i class="ti ti-device-floppy"></i> Save & Publish</button>
+                <button class="btn btn-label-primary btn-sm btn-md waves-effect me-1" id="undo" type="button"><i class="ti ti-arrow-back-up"></i> Undo</a>
+                <button class="btn btn-label-primary btn-sm btn-md waves-effect waves-light" id="preview_submit" type="button" data-title="{{$template->name}}" data-action="{{route('grading-certificate.certificates.preview',$template->certificate_header_id)}}"><i class="ti ti-eyeglass-2"></i> Preview</button>
+                <button class="btn btn-primary btn-sm btn-md waves-effect waves-light" type="submit" id="save_publish"><i class="ti ti-device-floppy"></i> Save & Publish</button>
               </form>
             </div>
           </div>
