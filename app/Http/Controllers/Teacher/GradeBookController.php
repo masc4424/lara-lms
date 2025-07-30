@@ -224,6 +224,7 @@ class GradeBookController extends Controller
             // will delete this code //
 
             if($grading_porcess == "m"){
+                dd(2234324);
                 $grade_data = array();
                 if(isset($grade) && !empty($grade)){
                     foreach($grade as $key => $gd){

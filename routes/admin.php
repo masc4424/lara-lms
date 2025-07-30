@@ -321,6 +321,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
 
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
+                        Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
                         
                     });
                     /*==== Configuration Checklist ===*/
@@ -1136,6 +1137,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/set_schedule_exam_paper/{exam_id}/{status}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
 
                     Route::any('/assign-questionSelection-offline/{id}/{cofig_dtail_id?}/{sl_id?}/{leble_id?}/{type?}','ScheduleExamSetupController@assignQuestionSelectionOffline')->name('schedule_exam_setup.assignQuestionSelectionOffline');
+
+                    Route::post('/create-schedule-paper-automatically', 'ScheduleExamSetupController@createSchedulePaperAutomatically')->name('create.schedule.paper.automatically');
 
                 });
 
@@ -2078,6 +2081,7 @@ Route::prefix('question')->group(function (){
                     Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');
                     Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
                     Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
+                    Route::post('/process-automation', 'ExamScheduleController@processAutomation')->name('exam_schedule.process_automation');
 
                 });
 
