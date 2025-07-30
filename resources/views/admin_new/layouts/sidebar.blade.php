@@ -195,7 +195,7 @@
      @endif  
 
   <!-- Users -->
-  @if(permissionCheck(['staff_list','teacher_list','student_list','role_list','All Permission']))
+  @if(permissionCheck(['staff_list','teacher_list','student_list','employee_list','cto_list','role_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student','role','user-pending-request','user-pending-sync-central', 'user-employee', 'user-cto'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-users"></i>
@@ -216,16 +216,20 @@
         </a>
       </li>
       @endif
+      @if(permissionCheck(['employee_list','All Permission'])) 
       <li class="menu-item {{ Nav::hasSegment('user-employee') }} {{ Nav::hasSegment('employee', 2, 'active open') }}">
         <a href="{{route('employee.index')}}" class="menu-link">
           <div data-i18n="Employee">Employee</div>
         </a>
       </li>
+      @endif
+      @if(permissionCheck(['cto_list','All Permission'])) 
       <li class="menu-item {{ Nav::hasSegment('user-cto') }} {{ Nav::hasSegment('my_cto', 2, 'active open') }}">
         <a href="{{route('cto.index')}}" class="menu-link">
           <div data-i18n="My CTO">My CTO</div>
         </a>
       </li>
+      @endif
       @if(permissionCheck(['student_list','All Permission']))
         <li class="menu-item {{ Nav::hasSegment('user-student') }} {{ Nav::hasSegment('student', 2, 'active open') }}">
           <a href="{{route('student.index')}}" class="menu-link">

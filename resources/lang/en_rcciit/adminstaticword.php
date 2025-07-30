@@ -1410,7 +1410,7 @@ return [
     'notification_mail' => 'Notification Mail',
     'has_manual_submit' => 'Manual Submit Required in Exam Center',
 
-    'Staffs' => 'Staffs',
+    'Staffs' => 'Employees',
     'Subjects' => 'Subjects',
     'exam' => 'exam',
     'Venues' => 'Venues',
