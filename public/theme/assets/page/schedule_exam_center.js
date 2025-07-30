@@ -247,7 +247,7 @@ $(function () {
   });
 
   $(document).on('click', '.auto-paper-generate', function (e) {
-      e.preventDefault(); // 🔥 This prevents the form submission (page refresh)
+      e.preventDefault(); 
 
       var scheduleId = $(this).data('schedule-id');
 
