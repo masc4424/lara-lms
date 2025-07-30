@@ -522,6 +522,23 @@ Route::prefix('question')->group(function (){
                 Route::any('/export','UserController@export')->name('user.export');
                 });
 
+                /*Employee*/
+                Route::prefix('user-employee')->group(function (){
+                    Route::get('/','EmployeeController@index')->name('employee.index');
+                    Route::any('/create','EmployeeController@create')->name('employee.create');
+                    Route::any('update/{id}','EmployeeController@edit')->name('employee.edit');
+                    Route::post('delete/{id}','EmployeeController@delete')->name('employee.delete');
+                    Route::post('delete-all','EmployeeController@delete_all')->name('employee.delete_all');
+                });
+
+                /*My CTO*/
+                Route::prefix('user-cto')->group(function (){
+                    Route::get('/','MyCTOController@index')->name('cto.index');
+                    Route::any('update/{id}','MyCTOController@edit')->name('cto.edit');
+                    Route::post('delete/{id}','MyCTOController@delete')->name('cto.delete');
+                    Route::post('delete-all','MyCTOController@delete_all')->name('cto.delete_all');
+                });
+
                 /*Student*/
                 Route::prefix('user-student')->group(function (){
                 Route::get('/','StudentController@index')->name('student.index');

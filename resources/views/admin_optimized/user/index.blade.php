@@ -87,11 +87,18 @@
                           </li>
                           @endif
                           @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
-                          <li>
-                            <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
-                              <i class="ti ti-info-circle me-1"></i> Update Password by DOB(DDMMYYYY)
-                            </a>
-                          </li>
+                            @if((!$is_staff) && (!$is_teacher))
+                              <li>
+                                <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
+                                  <i class="ti ti-info-circle me-1"></i> 
+                                  @if($update_password_settings == 'dob')
+                                    Update Password by DOB(DDMMYYYY)
+                                  @elseif($update_password_settings == 'id')
+                                    Change password to SID
+                                  @endif
+                                </a>
+                              </li>
+                            @endif
                           @endif
                         </ul>
 

@@ -1395,6 +1395,7 @@ class ClientController extends Controller
           'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
           'exam_screen_name' => $request->exam_screen_name,
           'section_create_method' => $request->section_create_method,
+          'is_section_order' => $request->is_section_order,
           'student_assign_course_section' => $request->student_assign_course_section,
           'password_format' => $request->password_format,
           'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
