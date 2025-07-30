@@ -1,3 +1,4 @@
+
 $(document).ready(function() {
     $('.select2').select2();
     
@@ -54,39 +55,52 @@ $(document).ready(function() {
     // }
    
     $('#questionForm').validate({
-        ignore: [], 
-        rules: {
-            'questions[]': {
-                required: true
-            }
-        },
-        messages: {
-            'questions[]': {
-                required: "Please enter question"
-            }
-        },
+        ignore: [],
         errorElement: 'span',
         errorPlacement: function(error, element) {
             error.addClass('invalid-feedback');
-            if (element.hasClass('select2') || element.hasClass('co-select')) {
-                // Place error below the Select2 container
-                var parent = element.closest('.mb-3');
-                error.appendTo(parent);
-            } else {
-                element.closest('.mb-3').append(error);
-            }
+            element.closest('.mb-3').append(error);
         },
         highlight: function(element, errorClass, validClass) {
             $(element).addClass('is-invalid');
-            if ($(element).hasClass('select2') || $(element).hasClass('co-select')) {
-                $(element).next('.select2-container').addClass('is-invalid');
-            }
         },
         unhighlight: function(element, errorClass, validClass) {
             $(element).removeClass('is-invalid');
-            if ($(element).hasClass('select2') || $(element).hasClass('co-select')) {
-                $(element).next('.select2-container').removeClass('is-invalid');
+        },
+        submitHandler: function(form) {
+            var valid = true;
+            $('input[name="questions[]"]').each(function() {
+                if ($(this).val().trim() === '') {
+                    $(this).addClass('is-invalid');
+                    if (!$(this).next('.invalid-feedback').length) {
+                        $(this).after('<span class="invalid-feedback">Please enter question</span>');
+                    }
+                    valid = false;
+                } else {
+                    $(this).removeClass('is-invalid');
+                    $(this).next('.invalid-feedback').remove();
+                }
+            });
+            
+            if (valid) {
+                form.submit();
+            } else {
+                $('button[type="submit"]').prop('disabled', false);
             }
+        }
+
+
+
+    });
+    $(document).on('input blur', 'input[name="questions[]"]', function() {
+        if ($(this).val().trim() === '') {
+            $(this).addClass('is-invalid');
+            if (!$(this).next('.invalid-feedback').length) {
+                $(this).after('<span class="invalid-feedback">Please enter question</span>');
+            }
+        } else {
+            $(this).removeClass('is-invalid');
+            $(this).next('.invalid-feedback').remove();
         }
     });
     
@@ -114,3 +128,4 @@ $(document).ready(function() {
         });
     });
 });
+

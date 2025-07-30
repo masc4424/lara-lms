@@ -96,11 +96,11 @@ class UserController extends Controller
                   ->orWhereNull('users.suppot_user_type');
                 })
                 ->orderBy('users.id', 'desc');
-                    
-        
-        if(!empty($parentChildAccount)){
-          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
-        }
+        //As instructed by Amit           
+        $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        // if(!empty($parentChildAccount)){
+        //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+        // }
         if($request->account)
         {
           $users = $users->where('asur.academic_struct_id',$request->account);
