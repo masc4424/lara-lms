@@ -12,11 +12,12 @@ $(function () {
       },
       columns: [
         {data: 'venue_id', width: '5%'},
-         {data: 'center', name: 'center', width: '20%'},
+        {data: 'center', name: 'center', width: '20%'},
         {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
         {data: 'total_capacity', name: 'total_capacity', width: '20%'},
         {data: 'actual_capacity', name: 'actual_capacity', width: '20%'},
+        {data: 'default_status', name: 'default_status', width: '10%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -60,6 +61,52 @@ $(function () {
       datatable:true
     };
     loadDT(dt_ajax_table, config);
+  });
+
+  $(document).on('click', '.change-default-status', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('status');
+    var action = $(this).data('action');
+    var actionText = action === 'set' ? 'set as default' : 'remove default status';
+    
+    if(id && status) {
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'Do you want to ' + actionText + ' for this venue?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+      }).then(function (result) {
+        if (result.value) {
+          $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type:"post",
+            url: ajaxChangeDefaultStatusUrl,
+            dataType : "json",
+            data: {id:id, status:status},
+            success:function(response){
+              if(response.error) {
+                toastr.error(response.error);
+              } else { 
+                toastr.success(response.success);
+                loadDT(dt_ajax_table, config);
+              }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+              toastr.error("Something went wrong! Please try again");
+            }
+          });
+        }
+      });
+    }   
   });
 
   // Change Status

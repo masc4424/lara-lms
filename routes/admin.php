@@ -321,6 +321,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
 
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
+                        Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
                         
                     });
                     /*==== Configuration Checklist ===*/
@@ -1136,6 +1137,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/set_schedule_exam_paper/{exam_id}/{status}','ScheduleExamSetupController@set_schedule_exam_paper')->name('schedule_exam_setup.set_schedule_exam_paper');
 
                     Route::any('/assign-questionSelection-offline/{id}/{cofig_dtail_id?}/{sl_id?}/{leble_id?}/{type?}','ScheduleExamSetupController@assignQuestionSelectionOffline')->name('schedule_exam_setup.assignQuestionSelectionOffline');
+
+                    Route::post('/create-schedule-paper-automatically', 'ScheduleExamSetupController@createSchedulePaperAutomatically')->name('create.schedule.paper.automatically');
 
                 });
 
@@ -2078,6 +2081,7 @@ Route::prefix('question')->group(function (){
                     Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');
                     Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
                     Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
+                    Route::post('/process-automation', 'ExamScheduleController@processAutomation')->name('exam_schedule.process_automation');
 
                 });
 
@@ -2475,6 +2479,21 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::any('/alert', 'ExamEnrollmentController@alert')->name('exam-enrollment.alert');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('exam-enrollment.delete');
     Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@afterApprovalInfo')->name('exam-enrollment.after-approval-info');
+});
+
+/*==== Review Exam Enrollment ===*/
+Route::prefix('review-exam-enrollment')->group(function () {
+    Route::any('/', 'ExamReviewEnrollmentController@index')->name('review-exam-enrollment.index');
+    Route::get('/student-details/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@student_details')->name('review-exam-enrollment.student_details');
+    Route::any('/payment/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@payment')->name('review-exam-enrollment.payment');
+    Route::any('/pay-now/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@pay_now')->name('review-exam-enrollment.pay_now');
+    Route::post('/submit',  'ExamReviewEnrollmentController@submitSelectedCourses')->name('review-exam-enrollment.submit');
+    Route::any('/bulk-approve', 'ExamReviewEnrollmentController@bulkApprove')->name('review-exam-enrollment.bulk-approve');
+    Route::any('/approve', 'ExamReviewEnrollmentController@approve')->name('review-exam-enrollment.approve');
+    Route::any('/reject-form', 'ExamReviewEnrollmentController@rejectForm')->name('review-exam-enrollment.reject-form');
+    Route::any('/reject', 'ExamReviewEnrollmentController@reject')->name('review-exam-enrollment.reject');
+    Route::any('/delete/{id}','ExamReviewEnrollmentController@delete')->name('review-exam-enrollment.delete');
+    Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@afterApprovalInfo')->name('review-exam-enrollment.after-approval-info');
 });
 
 

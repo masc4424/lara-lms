@@ -123,5 +123,8 @@
 @endsection
 
 @section('scripts')
+<script>
+  var examprocssautomate = "{{route('exam_schedule.process_automation')}}";
+</script>
 <script src='{{asset(theme."assets/page/exam_schedule.js?v=".time())}}'></script>
 @endsection

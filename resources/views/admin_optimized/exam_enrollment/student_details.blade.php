@@ -1,10 +1,13 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam</a>
+  <a href="javascript:void(0);" class="text-black">Examinations</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam Form</a>
+  <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Exam Enrollment</a>
 </li>
 @endsection
 @section('title',  'Student Details')
@@ -82,13 +85,13 @@
           @if(isset($application_id))
             <input type="hidden" id="application_id" value="{{ $application_id }}">
           @endif              
-          <div class="accordion" id="accordionExample">
+          <div class="accordion" id="accordionExample" class="">
             <div class="card accordion-item">
               <h6 class="accordion-header" id="headingTwo">
                 <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
                   <div>
                     <div>
-                      <h5 id="accordionHeaderText">Course Subjects ({{$count}})</h5>
+                      <h5 id="accordionHeaderText">Courses ({{$count}})</h5>
                     </div>
                     {{-- <div>
                       <span class="text-secondary">You have to select All Subjects</span>
@@ -160,13 +163,13 @@
             </div>
           </div>
           @if ($backlogcourses_count > 0)
-          <div class="accordion" id="accordionExample">
+          <div class="accordion mt-2" id="accordionExample">
             <div class="card accordion-item">
               <h6 class="accordion-header" id="headingTwo">
                 <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
                   <div>
                     <div>
-                      <h5 id="accordionHeaderText">Backlog Subjects ({{$backlogcourses_count}})</h5>
+                      <h5 id="accordionHeaderText">Backlog Courses ({{$backlogcourses_count}})</h5>
                     </div>
                     {{-- <div>
                       <span class="text-secondary">You have to select All Subjects</span>

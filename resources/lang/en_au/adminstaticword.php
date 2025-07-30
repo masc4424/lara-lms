@@ -1419,7 +1419,9 @@ return [
     'width' => 'Width',
     'enrollment' => 'enrollment',
     'admission' => 'Admission',
-    'student_program_change' => 'Onboard Student to Other Program'
+    'student_program_change' => 'Onboard Student to Other Program',
+    'Automatically' => 'Automatically',
+    'AUTOMATICALLY' => 'AUTOMATICALLY',
 
 
 

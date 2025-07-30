@@ -125,7 +125,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                                       'input_name' => 'course_default_image',
                                                       'accept_types' => 'image/png, image/jpeg',
                                                       'reset_text' => 'Reset',
-                                                      'height' => '200px',
+                                                      'height' => '300px',
                                                       'width' => '300px',
                                                       'input_class' => 'account-file-input',
                                                       'reset_class' => 'account-image-reset'
@@ -152,7 +152,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                                       'input_name' => 'user_profile_default_image',
                                                       'accept_types' => 'image/png, image/jpeg',
                                                       'reset_text' => 'Reset',
-                                                      'height' => '200px',
+                                                      'height' => '300px',
                                                       'width' => '300px',
                                                       'input_class' => 'account-file-input',
                                                       'reset_class' => 'account-image-reset'
@@ -259,7 +259,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   data-bs-target="#accordionTwo10"
                                   aria-expanded="true"
                                   aria-controls="accordionTwo10">
-                                  Exam Screen Type                             
+                                  Exam                             
                                 </button>
                               </h2>
                               <div
@@ -271,13 +271,35 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   <div class="row justify-content-center1">
                                     <div class="demo-inline-spacing mt-1">
                                       <div class="demo-inline-spacing mt-1">
-                                        <div class="list-group">
-                                          <select id="exam_screen_name" name="exam_screen_name" class="form-select select2" data-allow-clear="true" data-placeholder="Select Exam Screen Name" >
-                                            <option value="">Select Exam Screen Name</option>
-                                            <option value="soe" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soe')) ? 'selected="selected"' : ''}}> Simple Online Exam</option>
-                                            <option value="soa" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soa')) ? 'selected="selected"' : ''}}> Simple Online Assessment</option>
-                                            <option value="zoom_livestream_exam" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='zoom_livestream_exam')) ? 'selected="selected"' : ''}}> Zoom Livestream Exam</option>
-                                          </select>
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="exam_screen_name">Exam Screen Type</label>
+                                            <div class="list-group">
+                                              <select id="exam_screen_name" name="exam_screen_name" class="form-select select2" data-allow-clear="true" data-placeholder="Select Exam Screen Name" >
+                                                <option value="">Select Exam Screen Name</option>
+                                                <option value="soe" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soe')) ? 'selected="selected"' : ''}}> Simple Online Exam</option>
+                                                <option value="soa" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='soa')) ? 'selected="selected"' : ''}}> Simple Online Assessment</option>
+                                                <option value="zoom_livestream_exam" {{(isset($settings->exam_screen_name) && ($settings->exam_screen_name=='zoom_livestream_exam')) ? 'selected="selected"' : ''}}> Zoom Livestream Exam</option>
+                                              </select>
+                                            </div>
+                                          </div>
+                                          <div class="col-md-6">
+                                            <label for="examination_max_time">Exam Maximum Time</label>
+                                            <div class="list-group">
+                                              <input name="examination_max_time" type="number" class="form-control" value="{{ old('examination_max_time', $settings->examination_max_time ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Exam Maximum Time"/>
+                                            </div>
+                                          </div>
+                                        </div>    
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="minimise_exam_implementation">Exam Implementation </label>
+                                            <div class="list-group">
+                                              <label class="list-group-item">
+                                                <input class="form-check-input me-1" type="checkbox" name="minimise_exam_implementation" value="1" @if(isset($settings->minimise_exam_implementation) && ($settings->minimise_exam_implementation =='y')) checked @endif>
+                                                Minimise Exam Implementation
+                                              </label>
+                                            </div>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
@@ -287,7 +309,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                             </div>
                           </div>
 
-                          <div class="accordion mt-2 mb-2" id="accordionExample">
+                          {{-- <div class="accordion mt-2 mb-2" id="accordionExample">
                             <div class="card accordion-item">
                               <h2 class="accordion-header" id="headingTwo">
                                 <button
@@ -318,7 +340,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                 </div>
                               </div>
                             </div>
-                          </div>
+                          </div> --}}
 
                           <div class="accordion mt-2 mb-2" id="accordionExample">
                             <div class="card accordion-item">
@@ -542,7 +564,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                         <div class="row">
 
                                           <div class="col-md-6">
-                                            <label for="">Mail Sent Configuration</label>
+                                            <label for="single_user_onboarding_mail">Mail Sent Configuration</label>
                                             <div class="list-group">
                                               <label class="list-group-item">
                                                 <input class="form-check-input me-1" type="checkbox" name="single_user_onboarding_mail" value="1" @if(isset($settings->single_user_onboarding_mail) && ($settings->single_user_onboarding_mail =='y')) checked @endif>
@@ -564,7 +586,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                           </div>
 
                                           <div class="col-md-6">
-                                            <label for="">AI Synchronization</label>
+                                            <label for="user_img_sync_with_ai">AI Synchronization</label>
                                             <div class="list-group">
                                               <label class="list-group-item">
                                                 <input class="form-check-input me-1" type="checkbox" name="user_img_sync_with_ai" value="1" @if(isset($settings->user_img_sync_with_ai) && ($settings->user_img_sync_with_ai =='y')) checked @endif>
@@ -645,7 +667,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   <div class="row justify-content-center1">
                                     <div class="demo-inline-spacing mt-1">
                                       <div class="demo-inline-spacing mt-1">
-                                        <label for="">Default Password Format</label>
+                                        <label for="password_format">Default Password Format</label>
                                         <div class="list-group">
                                           <select id="password_format" name="password_format" class="form-select select2" data-allow-clear="true" data-placeholder="Select Password Format" >
                                             <option value="">Select Password Format</option>

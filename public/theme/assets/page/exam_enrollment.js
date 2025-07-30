@@ -83,10 +83,11 @@ $(function () {
                 if (response.success) {
                   toastr.success(response.message);
                   $('.modal[data-id="commonModal"]').modal('hide');
-                  // Reload page or update UI as needed
                   location.reload();
+                } else if (response.error) {
+                  toastr.error(response.error.join(', '));
                 } else {
-                  toastr.error(response.message);
+                  toastr.error(response.message || "Something went wrong!");
                 }
               },
               error: function(xhr) {
