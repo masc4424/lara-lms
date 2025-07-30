@@ -1389,27 +1389,60 @@ function loadDateTimePicker()
   }
 }
 
+function loadDateTimePickerEnd(startDateTimeStr, endDateTimePickerSelector) {
+  const startDateTime = flatpickr.parseDate(startDateTimeStr, 'd-m-Y H:i');
+  const startDateStr = flatpickr.formatDate(startDateTime, 'd-m-Y');
+  $(endDateTimePickerSelector).find('input[type="text"]').val('');
 
-function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
-{
-  const startDateTimeNew = flatpickr.parseDate(startDateTime, 'd-m-Y H:i');
-  $(enddatetimepicker).find('input[type="text"]').val('');
-  $(enddatetimepicker).flatpickr({
+  $(endDateTimePickerSelector).flatpickr({
     monthSelectorType: 'static',
     enableTime: true,
     dateFormat: 'd-m-Y H:i',
-    minDate: startDateTimeNew,
-    maxDate: '01-01-2070 11:59',
     wrap: true,
-    enable: [
-      {
-        //from: startDate,
-        from: startDateTimeNew,
-        to: "01-01-2070 11:59" // 7 days from now
+    minDate: startDateTime,
+    onChange: function (selectedDates, dateStr, instance) {
+      const selected = selectedDates[0];
+      const selectedDateStr = flatpickr.formatDate(selected, 'd-m-Y');
+
+      if (selectedDateStr === startDateStr) {
+        // Same date — set minTime based on startDateTime
+        instance.set('minTime', flatpickr.formatDate(startDateTime, 'H:i'));
+      } else {
+        // Different date — reset minTime
+        instance.set('minTime', '00:00');
       }
-    ],
+    },
+    onOpen: function (selectedDates, dateStr, instance) {
+      const selected = selectedDates[0] || startDateTime;
+      const selectedDateStr = flatpickr.formatDate(selected, 'd-m-Y');
+
+      if (selectedDateStr === startDateStr) {
+        instance.set('minTime', flatpickr.formatDate(startDateTime, 'H:i'));
+      } else {
+        instance.set('minTime', '00:00');
+      }
+    }
   });
 }
+
+
+// function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
+// {
+//   $(enddatetimepicker).find('input[type="text"]').val('');
+//   $(enddatetimepicker).flatpickr({
+//     monthSelectorType: 'static',
+//     enableTime: true,
+//     dateFormat: 'd-m-Y H:i',
+//     wrap: true,
+//     enable: [
+//       {
+//         //from: startDate,
+//         from: startDateTime,
+//         to: "01-01-2070 11:59" // 7 days from now
+//       }
+//     ],
+//   });
+// }
 
 function loadDateTimePickerDisablePreviousDay()
 {
