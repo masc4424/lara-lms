@@ -155,14 +155,14 @@ class EmployeeController extends Controller
                 })
                 ->addColumn('action', function($row){
                 $btn = '';
-                if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])) {
+                if(permissionCheck(['employee_update','employee_delete','send_onboarding_mail','All Permission'])) {
                     $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-                            if(permissionCheck(['staff_update','All Permission'])) {
+                            if(permissionCheck(['employee_update','All Permission'])) {
                                 $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                             }
-                            if(permissionCheck(['staff_update','All Permission']) && permissionCheck(['staff_delete','All Permission'])) {
+                            if(permissionCheck(['employee_update','All Permission']) && permissionCheck(['employee_delete','All Permission'])) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                             }
                             if(permissionCheck(['send_onboarding_mail','All Permission'])) {
@@ -175,7 +175,7 @@ class EmployeeController extends Controller
                                 </form>
                                 <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['staff_delete','All Permission'])) {
+                            if(permissionCheck(['employee_delete','All Permission'])) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("employee.delete",$row->id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -184,7 +184,7 @@ class EmployeeController extends Controller
                     $btn.=    '</div>
                             </div>';
                     }
-                    if(permissionCheck(['staff_update','All Permission'])) {
+                    if(permissionCheck(['employee_update','All Permission'])) {
                     $btn.= '<a href="'.route('employee.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                     return $btn;
@@ -199,20 +199,20 @@ class EmployeeController extends Controller
             }     
         } else {
 
-            if(!permissionCheck(['staff_list','All Permission'])) {
+            if(!permissionCheck(['employee_list','All Permission'])) {
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
             }
             $this->data['title'] = 'Employee';
             $this->data['user_type'] = 'employee';
             $this->data['route_list'] = route('employee.index');
 
-            if(permissionCheck(['staff_create','All Permission'])){
+            if(permissionCheck(['employee_create','All Permission'])){
             $this->data['route_create'] = route('employee.create');
             } else {
             $this->data['route_create'] = null;
             }
 
-            if(permissionCheck(['staff_delete','All Permission'])){
+            if(permissionCheck(['employee_delete','All Permission'])){
             $this->data['route_delete'] = route('employee.delete_all');
             } else {
             $this->data['route_delete'] = null;
@@ -224,13 +224,13 @@ class EmployeeController extends Controller
             $this->data['bulk_import'] = false;
             }
 
-            if(permissionCheck(['staff_export','All Permission'])){
+            if(permissionCheck(['employee_export','All Permission'])){
             $this->data['route_export'] = route('user.export_criteria');
             } else {
             $this->data['route_export'] = null;
             }
             
-            if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])){
+            if(permissionCheck(['employee_update','employee_delete','send_onboarding_mail','All Permission'])){
             $this->data['action_column'] = true;
             } else{
             $this->data['action_column'] = false;
@@ -251,7 +251,7 @@ class EmployeeController extends Controller
 
     public function create(Request $request)
     {
-        if(!permissionCheck(['staff_create','All Permission'])) {
+        if(!permissionCheck(['employee_create','All Permission'])) {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
 
@@ -447,7 +447,7 @@ class EmployeeController extends Controller
 
     public function edit(Request $request, $id)
     {
-        if(!permissionCheck(['staff_update','All Permission'])) {
+        if(!permissionCheck(['employee_update','All Permission'])) {
             return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
         
@@ -661,7 +661,7 @@ class EmployeeController extends Controller
 
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff_update','All Permission'])) {
+      if(!permissionCheck(['employee_update','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {
@@ -698,7 +698,7 @@ class EmployeeController extends Controller
 
     public function delete_all(Request $request)
     {
-      if(!permissionCheck(['staff_delete','teacher_delete','student_delete','All Permission']))
+      if(!permissionCheck(['employee_delete','All Permission']))
       {
         return response()->json(['error' => trans('flash.NoPermission')]);
       }
