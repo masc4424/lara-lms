@@ -414,7 +414,18 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                               <option value="">Select Section Create Method</option>
                                               <option value="by_program_name" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_program_name')) ? 'selected="selected"' : ''}}> By Program Name</option>
                                               <option value="by_account_name" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_account_name')) ? 'selected="selected"' : ''}}> By Account Name</option>
+                                              <option value="by_program_with_section" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_program_with_section')) ? 'selected="selected"' : ''}}>By Program With Section</option>
                                               <option value="custom" {{(isset($settings->section_create_method) && ($settings->section_create_method=='custom')) ? 'selected="selected"' : ''}}> Custom</option>
+                                            </select>
+                                          </div>
+                                        </div>
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="is_section_order">Section Type</label>
+                                            <select id="is_section_order" name="is_section_order" class="form-select select2" data-allow-clear="true" data-placeholder="Select Section Type" >
+                                              <option value="">Select Section Type</option>
+                                              <option value="section_without_order" {{(isset($settings->is_section_order) && ($settings->is_section_order=='section_without_order')) ? 'selected="selected"' : ''}}> Section Without Order</option>
+                                              <option value="section_with_order" {{(isset($settings->is_section_order) && ($settings->is_section_order=='section_with_order')) ? 'selected="selected"' : ''}}> Section With Order</option>
                                             </select>
                                           </div>
                                         </div>   
@@ -622,7 +633,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   data-bs-target="#accordionTwo18"
                                   aria-expanded="true"
                                   aria-controls="accordionTwo18">
-                                  Student Default Password Format                             
+                                  Student                             
                                 </button>
                               </h2>
                               <div
@@ -634,6 +645,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                   <div class="row justify-content-center1">
                                     <div class="demo-inline-spacing mt-1">
                                       <div class="demo-inline-spacing mt-1">
+                                        <label for="">Default Password Format</label>
                                         <div class="list-group">
                                           <select id="password_format" name="password_format" class="form-select select2" data-allow-clear="true" data-placeholder="Select Password Format" >
                                             <option value="">Select Password Format</option>

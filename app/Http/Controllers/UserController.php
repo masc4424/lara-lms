@@ -324,6 +324,10 @@ class UserController extends Controller
                                       ->orWhereNull('users.suppot_user_type');
                         });
                   break;
+              case 'employee':
+                  // Apply the custom query for staff
+                  $query->whereIn('users.user_type', ['op', 't']);
+                  break;
               case 'teacher':
                   $query->where('users.user_type', 't');
                   break;
@@ -997,7 +1001,7 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff_update','All Permission'])) {
+      if(!permissionCheck(['staff_delete','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {

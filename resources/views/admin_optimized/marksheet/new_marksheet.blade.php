@@ -1,4 +1,9 @@
 @extends(theme_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{__('adminstaticword.Results')}}</span>
+</li>
+@endsection
 @section('title', __('adminstaticword.SemesterGradeCard'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />

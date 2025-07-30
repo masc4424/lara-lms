@@ -217,7 +217,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date and Time <span class="text-danger">*</span></label>
 									<!-- <input type="text" name="publish_date" id="publish_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
-									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past"  id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
 										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
@@ -228,7 +228,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">Expiry Date and Time <span class="text-danger">*</span></label>
 									<!-- <input type="text" name="end_date" value="" class="form-control datepicker-disable-past" placeholder=""> -->
-									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past"  id="dateTimePickerEnd"  data-enddatepicker=".end-datepicker">
 										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>

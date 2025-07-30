@@ -220,28 +220,21 @@ class AdminController extends Controller
             $upcoming_task = $upcoming_task->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
                 $join->on('elps.examination_id', '=', 'aet.examination_id')
                      ->orOn('elps.course_structure_content_session_id', '=', 'aet.course_structure_content_session_id')
-                     ->orOn('elps.routine_lesson_plan_session_id', '=', 'aet.routine_lesson_plan_session_id');
-                   
+                     ->orOn('elps.routine_lesson_plan_session_id', '=', 'aet.routine_lesson_plan_session_id');                   
             });
             $upcoming_task = $upcoming_task->join('adm_trn_term as t', function($join){
               $join->on('t.term_id', 'c.term_id')
               ->where('t.is_active','y');
             });
-
-
             $upcoming_task = $upcoming_task->select('e.exam_type','e.exam_method','e.name','e.duration','e.pop_quiz_duration','e.result_publish_type','e.result_process_status','e.status','e.off_line_examination_paper_status','e.approver_status','e.sms_gate_data_approve_status','e.is_proctoring_exam','elps.start_time','elps.end_time','ec.configuration_name','ec.end_date')
             ->selectRaw('GROUP_CONCAT( c.title, " ;") as title')
             ->where('aet.teacher_id',Auth::User()->id)
             ->where('e.is_active','y')
-           // ->whereDate('e.start_time', '=', now()->format('Y-m-d')) // Filter for today's date or later
-           // ->where('e.start_time','>=',date('Y-m-d H:m:d'))
             ->groupBy('e.examination_id')
-            ->orderBy('e.examination_id','DESC')
-
-
+            ->orderBy('ec.end_date','desc')
+            ->orderBy('elps.end_time','desc')
             ->skip(0)
-            ->take(3)
-            
+            ->take(3)            
             ->get();
 
 
@@ -457,11 +450,17 @@ class AdminController extends Controller
                 'ec.configuration_name', 
                 'ec.end_date',
                 'elps.start_time', 
+                
                 'elps.end_time AS end_at' 
             )
             ->selectRaw('GROUP_CONCAT(c.title, " ;") as title')
             ->groupBy('e.examination_id')
+
+            
+            ->orderBy('elps.end_time','desc')
+
             ->orderBy('e.examination_id','DESC')
+
             ->skip(0)
             ->take(3)
             ->get();
