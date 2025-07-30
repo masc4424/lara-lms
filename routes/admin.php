@@ -2477,6 +2477,21 @@ Route::prefix('exam-enrollment')->group(function () {
     Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'ExamEnrollmentController@afterApprovalInfo')->name('exam-enrollment.after-approval-info');
 });
 
+/*==== Review Exam Enrollment ===*/
+Route::prefix('review-exam-enrollment')->group(function () {
+    Route::any('/', 'ExamReviewEnrollmentController@index')->name('review-exam-enrollment.index');
+    Route::get('/student-details/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@student_details')->name('review-exam-enrollment.student_details');
+    Route::any('/payment/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@payment')->name('review-exam-enrollment.payment');
+    Route::any('/pay-now/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@pay_now')->name('review-exam-enrollment.pay_now');
+    Route::post('/submit',  'ExamReviewEnrollmentController@submitSelectedCourses')->name('review-exam-enrollment.submit');
+    Route::any('/bulk-approve', 'ExamReviewEnrollmentController@bulkApprove')->name('review-exam-enrollment.bulk-approve');
+    Route::any('/approve', 'ExamReviewEnrollmentController@approve')->name('review-exam-enrollment.approve');
+    Route::any('/reject-form', 'ExamReviewEnrollmentController@rejectForm')->name('review-exam-enrollment.reject-form');
+    Route::any('/reject', 'ExamReviewEnrollmentController@reject')->name('review-exam-enrollment.reject');
+    Route::any('/delete/{id}','ExamReviewEnrollmentController@delete')->name('review-exam-enrollment.delete');
+    Route::get('/after-approval-info/{student_id}/{examination_schedule_id}', 'ExamReviewEnrollmentController@afterApprovalInfo')->name('review-exam-enrollment.after-approval-info');
+});
+
 
 /*==== Start Answer Sheet Upload ===*/
 Route::prefix('answer_sheet')->group(function () {
