@@ -97,8 +97,10 @@ class UserController extends Controller
                 })
                 ->orderBy('users.id', 'desc');
                     
-        //As instructed by Amit           
-        $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        //As instructed by Amit
+        if(Auth::User()->last_login_auth_struct) {
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        }
         // if(!empty($parentChildAccount)){
         //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         // }
@@ -1584,6 +1586,8 @@ class UserController extends Controller
           if($duplicateCheck){
             return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
           } else {
+            $user = User::findOrFail($id);
+            $academic_struct_id = $user->academic_struct_id;
             $input = array(
               'academic_group_id' 	=> $request->academic_group_id,
               'academic_struct_id' 	=> $request->academic_struct_id,
@@ -1608,7 +1612,20 @@ class UserController extends Controller
               $Roledata = ModelHasRolesModel::insert($input_role);
               ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
             } 
-
+            $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($id)->pluck('academic_struct_id')->all();
+            if(!in_array($academic_struct_id,$academic_struct_ids)) {
+              $new_academic_struct_id = NULL;
+              if($academic_struct_ids) {
+                $new_academic_struct_id = $academic_struct_ids[0];
+              }
+              $update_data = [
+                'academic_struct_id' => $new_academic_struct_id,
+                'last_login_auth_struct' => NULL,
+                'access_to_academic_struct_id' => NULL,
+                'updated_by' => Auth::User()->id
+              ];
+              User::where('id',$id)->update($update_data);
+            }
             DB::commit();
           }
           
@@ -1738,7 +1755,8 @@ class UserController extends Controller
     try {
 
       $data = AcademicStructureUserRoleModel::findOrFail($id);
-
+      $user = User::findOrFail($data->user_id);
+      $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
 
       if($checkRoleOtherAccount <= 0) {
@@ -1748,6 +1766,20 @@ class UserController extends Controller
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
       ActivityLog::create_activity_log('delete', 'Academic Structure User Role', $request->id);          
       DB::commit();
+      $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($data->user_id)->pluck('academic_struct_id')->all();
+      if(!in_array($academic_struct_id,$academic_struct_ids)) {
+        $new_academic_struct_id = NULL;
+        if($academic_struct_ids) {
+          $new_academic_struct_id = $academic_struct_ids[0];
+        }
+        $update_data = [
+          'academic_struct_id' => $new_academic_struct_id,
+          'last_login_auth_struct' => NULL,
+          'access_to_academic_struct_id' => NULL,
+          'updated_by' => Auth::User()->id
+        ];
+        User::where('id',$user->id)->update($update_data);
+      }
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
     catch(Exception $e) {   
