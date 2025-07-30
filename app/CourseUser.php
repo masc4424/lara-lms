@@ -10,9 +10,9 @@ class CourseUser extends Model
 
   protected $table = 'adm_trn_course_user';
   protected $primaryKey = 'course_user_id';
-  protected $fillable = ['client_id','course_id', 'section_id', 'term_id', 'user_id', 'is_active', 'created_by', 'updated_by'];
+  protected $fillable = ['client_id','course_id', 'section_id', 'term_id', 'user_id', 'university_program_id', 'is_active', 'created_by', 'updated_by'];
 
-  public static function upsertCourseSectionUser($lmsClientUserId,$lmsClientId,$courseId,$sectionId,$userId=NULL)
+  public static function upsertCourseSectionUser($lmsClientUserId,$lmsClientId,$courseId,$sectionId,$userId=NULL,$programId=NULL)
   {
     $course = Course::find($courseId);
     $insertData = [];
