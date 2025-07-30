@@ -1010,21 +1010,31 @@ class AdminTeacherController extends Controller
   {
     DB::beginTransaction();
     try {
-
       $data = AcademicStructureUserRoleModel::findOrFail($id);
-
+      $user = User::findOrFail($data->user_id);
+      $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
-
       if($checkRoleOtherAccount <= 0) {
         $RoledataDelete = ModelHasRolesModel::where('model_id', $data->user_id)->where('role_id', $data->role_id)->delete();
       }
       ActivityLog::create_activity_log('delete', 'Mode Has Roles', $data->role_id);
-
-      
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
       ActivityLog::create_activity_log('delete role', 'Users', $request->id);
-
       DB::commit();
+      $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($data->user_id)->pluck('academic_struct_id')->all();
+      if(!in_array($academic_struct_id,$academic_struct_ids)) {
+        $new_academic_struct_id = NULL;
+        if($academic_struct_ids) {
+          $new_academic_struct_id = $academic_struct_ids[0];
+        }
+        $update_data = [
+          'academic_struct_id' => $new_academic_struct_id,
+          'last_login_auth_struct' => NULL,
+          'access_to_academic_struct_id' => NULL,
+          'updated_by' => Auth::User()->id
+        ];
+        User::where('id',$user->id)->update($update_data);
+      }
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
     catch(Exception $e) {   

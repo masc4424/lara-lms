@@ -1109,6 +1109,7 @@ class MarkingSchemeController extends Controller
 
 public function delete_courses(Request $request, $mch_id)
 {
+  
     // Validate the incoming request
     $validator = Validator::make($request->all(), [
         'gc_marking_scheme_course_id' => 'required|array|min:1',
@@ -1131,10 +1132,17 @@ public function delete_courses(Request $request, $mch_id)
         // Perform the deletion
         //$deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)->delete();
         $deleted = DB::table('adm_gc_marking_scheme_course AS g')
-          ->leftJoin('adm_tran_active_course_student_grade AS a', 'a.course_id', '=', 'g.course_id')
-          ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'g.course_id')
+          ->leftJoin('courses AS c', 'c.id', '=', 'g.course_id')
+          //->leftJoin('adm_tran_active_course_student_grade AS a', 'c.mst_courses_id', '=', 'a.mst_course_id')          
+          
+          ->leftJoin('adm_tran_active_course_student_grade AS a', function($join) {
+            $join->on('a.gc_marking_scheme_header_id', 'g.gc_marking_scheme_header_id')
+            ->on('c.mst_courses_id', '=', 'a.mst_course_id');
+          })
+          ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'c.id')
+
           ->whereIn('g.gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) // Handle multiple values
-          ->whereNull('a.course_id')
+          ->whereNull('a.mst_course_id')
           ->whereNull('b.course_id')
           ->delete();
 
@@ -1178,17 +1186,11 @@ public function mst_course_delete(Request $request, $mch_id)
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
         }
         // Perform the deletion
-        //$deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)->delete();
-        $deleted = DB::table('adm_gc_marking_scheme_course AS g')
-          ->leftJoin('adm_tran_active_course_student_grade AS a', 'a.course_id', '=', 'g.course_id')
-          ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'g.course_id')
-          ->whereIn('g.gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) // Handle multiple values
-          ->whereNull('a.course_id')
-          ->whereNull('b.course_id')
+        $deleted = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) // Handle multiple values
           ->delete();
 
         if ($deleted) {
-          ActivityLog::create_activity_log('delete', 'Marking Scheme Course', '-100'); // Said by satyajit array replace with (-100)
+          ActivityLog::create_activity_log('delete', 'Marking Scheme Master Course', '-100'); // Said by satyajit array replace with (-100)
             DB::commit();
             Session::flash('success', 'Selected courses deleted successfully.');
             return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));

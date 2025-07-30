@@ -97,8 +97,10 @@ class UserController extends Controller
                 })
                 ->orderBy('users.id', 'desc');
                     
-        //As instructed by Amit           
-        $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        //As instructed by Amit
+        if(Auth::User()->last_login_auth_struct) {
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        }
         // if(!empty($parentChildAccount)){
         //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         // }
