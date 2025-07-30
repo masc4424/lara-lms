@@ -216,12 +216,14 @@ class CustomMarksController extends Controller
     
     $this->data['selectedSectionId'] = $selectedSectionId;
 
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    //dd($parentChildAccount);
     $students = DB::table('adm_tran_course_student as cs')
         ->join('courses as c', 'c.id', 'cs.course_id')
         ->join('users as u', 'u.id', 'cs.user_id')
         ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
             $join->on('cs.section_id','sec.section_id');
+            
             if(!empty($parentChildAccount)) {
                 $join->where(function($con) use($parentChildAccount){
                     $con->whereIn('sec.academic_struct_id',$parentChildAccount)
@@ -240,7 +242,7 @@ class CustomMarksController extends Controller
         ->where('cs.client_id', Auth::User()->client_id)
         ->where('cs.course_id', $cid)
         ->where('cs.section_id',$selectedSectionId)
-        ->where('u.status',1)
+        ->where('u.status', 1)
         ->groupBy('cs.user_id')
         ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id', 'icsv.get_score'])
         ->selectRaw("u.full_name AS student_name")

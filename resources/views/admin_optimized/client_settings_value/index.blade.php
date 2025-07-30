@@ -109,7 +109,7 @@
                                             'input_name' => 'course_default_image',
                                             'accept_types' => 'image/png, image/jpeg',
                                             'reset_text' => 'Reset',
-                                            'height' => '200px',
+                                            'height' => '300px',
                                             'width' => '300px',
                                             'input_class' => 'account-file-input',
                                             'reset_class' => 'account-image-reset'
@@ -136,7 +136,7 @@
                                             'input_name' => 'user_profile_default_image',
                                             'accept_types' => 'image/png, image/jpeg',
                                             'reset_text' => 'Reset',
-                                            'height' => '200px',
+                                            'height' => '300px',
                                             'width' => '300px',
                                             'input_class' => 'account-file-input',
                                             'reset_class' => 'account-image-reset'
