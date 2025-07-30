@@ -220,10 +220,35 @@ class ScheduleExamSetupController extends Controller
         $this->data['courses'] = Course::getClientCourse();
 
         $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
+        $this->data['latest_schedule'] = ExamScheduleModel::where('client_id', Auth::User()->client_id)
+          ->orderByDesc('examination_schedule_id')
+          ->first();
+        // dd($this->data['latest_schedule']);
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
 	  }
+  
+  public function createSchedulePaperAutomatically(Request $request)
+  {
+      try {
+          $scheduleId = $request->examination_schedule_id;
+          
+          // Call the stored procedure
+          DB::statement('CALL Create_Schedule_Paper_Automatically(?)', [$scheduleId]);
+          
+          return response()->json([
+              'success' => true,
+              'message' => 'Paper created automatically successfully'
+          ]);
+          
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false,
+              'error' => 'Failed to create paper automatically: ' . $e->getMessage()
+          ], 500);
+      }
+  }
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {

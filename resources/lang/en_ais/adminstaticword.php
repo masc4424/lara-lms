@@ -1362,4 +1362,6 @@ return [
     'width' => 'Width',
     'enrollment' => 'enrollment',
     'admission' => 'Admission',
+    'Automatically' => 'Automatically',
+    'AUTOMATICALLY' => 'AUTOMATICALLY',
 ];

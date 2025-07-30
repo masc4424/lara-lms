@@ -1393,6 +1393,7 @@ class ClientController extends Controller
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'examination_max_time' => $request->examination_max_time,
           'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
+          'minimise_exam_implementation' => isset($request->minimise_exam_implementation) ? 'y' : 'n',
           'exam_screen_name' => $request->exam_screen_name,
           'section_create_method' => $request->section_create_method,
           'is_section_order' => $request->is_section_order,
