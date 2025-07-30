@@ -852,6 +852,8 @@ class AdminTeacherController extends Controller
           if($duplicateCheck){
             return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
           } else {
+            $user = User::findOrFail($id);
+            $academic_struct_id = $user->academic_struct_id;
             $input = array(
               'academic_group_id' 	=> $request->academic_group_id,
               'academic_struct_id' 	=> $request->academic_struct_id,
@@ -877,8 +879,21 @@ class AdminTeacherController extends Controller
               ActivityLog::create_activity_log('create', 'Model Has Roles', $id);
 
             } 
-
             DB::commit();
+            $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($id)->pluck('academic_struct_id')->all();
+            if(!in_array($academic_struct_id,$academic_struct_ids)) {
+              $new_academic_struct_id = NULL;
+              if($academic_struct_ids) {
+                $new_academic_struct_id = $academic_struct_ids[0];
+              }
+              $update_data = [
+                'academic_struct_id' => $new_academic_struct_id,
+                'last_login_auth_struct' => NULL,
+                'access_to_academic_struct_id' => NULL,
+                'updated_by' => Auth::User()->id
+              ];
+              User::where('id',$id)->update($update_data);
+            }
           }
           
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.RoleAssignedSuccess')]);
