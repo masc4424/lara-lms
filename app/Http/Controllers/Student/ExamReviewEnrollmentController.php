@@ -607,8 +607,8 @@ class ExamReviewEnrollmentController extends Controller
 
         $selectedBacklogCourses = DB::table('adm_tran_examination_schedule_review_applicnt_course as esrac')
             ->join('adm_tran_examination_schedule_review_application as esra', 'esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
-            ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
-            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+            ->join('adm_mst_courses as mc', 'esrac.mst_courses_id', '=', 'mc.mst_courses_id')    
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esrac.mst_courses_id')
             ->where('acsg.is_active','=','y')
             ->where(function ($query) {
                 $query->where('acsg.name', '=', 'F')

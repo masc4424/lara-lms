@@ -342,8 +342,8 @@ class ExamReviewEnrollmentController extends Controller
         $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['review_application_id'] = $review_application_id;
         $this->data['is_enrollment_finalise'] = $examinationSchedule->is_enrollment_finalise; 
-        $this->data['profile_leftbar'] = view(theme_admin.'.exam_enrollment.user_profile_leftbar', $this->data)->render();
-        return view(theme_admin . '.exam_enrollment.student_details', $this->data);     
+        $this->data['profile_leftbar'] = view(theme_admin.'.review_exam_enrollment.user_profile_leftbar', $this->data)->render();
+        return view(theme_admin . '.review_exam_enrollment.student_details', $this->data);     
     }
 
     public function submitSelectedCourses(Request $request)
