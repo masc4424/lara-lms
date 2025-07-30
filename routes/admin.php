@@ -421,6 +421,8 @@ Route::prefix('question')->group(function (){
                         Route::any('/update-course-criteria/{program_id}/{semester_id}','DepartmentController@updateCourseCriteria')->name('department.updateCourseCriteria');
                         Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('department.AssignNewCourse');
                         Route::any('/course/assign-course/assign-course-program','DepartmentController@assignCourseToProgram')->name('universityprogram.assignCourseToProgram');
+                        Route::any('/section-edit/{upc_id}','DepartmentController@updateSectionNumber')->name('department.updateSectionNumber');
+                        Route::any('/section-add/{program_id}/{sem_id}','DepartmentController@addSectionNumber')->name('department.addSectionNumber');
                     });
 
                     
@@ -518,6 +520,23 @@ Route::prefix('question')->group(function (){
                 Route::post('delete-role/{id}','UserController@deleteRole')->name('user.deleteRole');
                 Route::any('/export-criteria','UserController@export_criteria')->name('user.export_criteria');
                 Route::any('/export','UserController@export')->name('user.export');
+                });
+
+                /*Employee*/
+                Route::prefix('user-employee')->group(function (){
+                    Route::get('/','EmployeeController@index')->name('employee.index');
+                    Route::any('/create','EmployeeController@create')->name('employee.create');
+                    Route::any('update/{id}','EmployeeController@edit')->name('employee.edit');
+                    Route::post('delete/{id}','EmployeeController@delete')->name('employee.delete');
+                    Route::post('delete-all','EmployeeController@delete_all')->name('employee.delete_all');
+                });
+
+                /*My CTO*/
+                Route::prefix('user-cto')->group(function (){
+                    Route::get('/','MyCTOController@index')->name('cto.index');
+                    Route::any('update/{id}','MyCTOController@edit')->name('cto.edit');
+                    Route::post('delete/{id}','MyCTOController@delete')->name('cto.delete');
+                    Route::post('delete-all','MyCTOController@delete_all')->name('cto.delete_all');
                 });
 
                 /*Student*/
@@ -2264,9 +2283,12 @@ Route::prefix('question')->group(function (){
                     Route::any('/create/{id?}', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
                     //Route::any('/edit/{id}', 'MarkingSchemeController@create')->name('grading-certificate.marking-scheme.create');
                     Route::any('/apply_course/{mch_id}/{type?}', 'MarkingSchemeController@course_apply')->name('grading-certificate.marking-scheme.course_apply');
+                    Route::any('/apply_course_master/{mch_id}/{type?}', 'MarkingSchemeController@course_master_apply')->name('grading-certificate.marking-scheme.course_master_apply');
                     Route::any('/new_course', 'MarkingSchemeController@new_course')->name('grading-certificate.marking-scheme.new_course');
                     Route::any('/assign_course/{id}', 'MarkingSchemeController@assign_course')->name('grading-certificate.marking-scheme.assign_course');
+                    Route::any('/assign_course_master/{id}', 'MarkingSchemeController@assign_course_master')->name('grading-certificate.marking-scheme.assign_course_master');
                     Route::any('/delete_course/{id}', 'MarkingSchemeController@delete_courses')->name('grading-certificate.marking-scheme.course_delete');
+                    Route::any('/delete_course_mst/{id}', 'MarkingSchemeController@mst_course_delete')->name('grading-certificate.marking-scheme.mst_course_delete');
                     Route::any('/remove_course/{id}', 'MarkingSchemeController@remove_course')->name('grading-certificate.marking-scheme.course_remove');
                     Route::any('/delete_scheme', 'MarkingSchemeController@delete_scheme')->name('grading-certificate.marking-scheme.delete_scheme');
 

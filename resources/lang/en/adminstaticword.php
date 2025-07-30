@@ -1660,5 +1660,6 @@ return [
     'enrollment' => 'enrollment',
     'admission' => 'Admission',
     'BackLogRoutine' => 'Backlog Routine',
-
+    'Ordering' => 'Ordering',
+    'Preview' => 'Preview',
 ];

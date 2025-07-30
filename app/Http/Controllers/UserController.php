@@ -97,10 +97,11 @@ class UserController extends Controller
                 })
                 ->orderBy('users.id', 'desc');
                     
-        
-        if(!empty($parentChildAccount)){
-          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
-        }
+        //As instructed by Amit           
+        $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        // if(!empty($parentChildAccount)){
+        //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+        // }
         if($request->account)
         {
           $users = $users->where('asur.academic_struct_id',$request->account);
@@ -320,6 +321,10 @@ class UserController extends Controller
                             $subQuery->where('users.suppot_user_type', '<>', 'c')
                                       ->orWhereNull('users.suppot_user_type');
                         });
+                  break;
+              case 'employee':
+                  // Apply the custom query for staff
+                  $query->whereIn('users.user_type', ['op', 't']);
                   break;
               case 'teacher':
                   $query->where('users.user_type', 't');
@@ -994,7 +999,7 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff_update','All Permission'])) {
+      if(!permissionCheck(['staff_delete','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {

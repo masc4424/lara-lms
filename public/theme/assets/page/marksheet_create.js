@@ -218,11 +218,9 @@ document.addEventListener('DOMContentLoaded', function() {
       let status = $('#status').val();
       
       if (status === 'generated') {
-        elements.generateBtn.addClass('disabled btn-secondary').removeClass('btn-success').hide();
-        // Don't show the print button yet - it will be shown when checkboxes are selected
+        $(elements.generateBtn).addClass('disabled btn-secondary').removeClass('btn-success').hide();
       } else {
-        elements.generateBtn.removeClass('disabled').addClass('btn-secondary').show();
-        // elements.printBtn.addClass('d-none');
+        $(elements.generateBtn).removeClass('disabled').addClass('btn-secondary').show();
       }
     },
 
