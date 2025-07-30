@@ -1138,6 +1138,8 @@ Route::prefix('question')->group(function (){
 
                     Route::any('/assign-questionSelection-offline/{id}/{cofig_dtail_id?}/{sl_id?}/{leble_id?}/{type?}','ScheduleExamSetupController@assignQuestionSelectionOffline')->name('schedule_exam_setup.assignQuestionSelectionOffline');
 
+                    Route::post('/create-schedule-paper-automatically', 'ScheduleExamSetupController@createSchedulePaperAutomatically')->name('create.schedule.paper.automatically');
+
                 });
 
                 Route::prefix('assign_hod')->group(function (){
@@ -2079,6 +2081,7 @@ Route::prefix('question')->group(function (){
                     Route::delete('/{schedule_id}/course/{course_id}', 'ExamScheduleController@deleteCourseFromSchedule');
                     Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
                     Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
+                    Route::post('/process-automation', 'ExamScheduleController@processAutomation')->name('exam_schedule.process_automation');
 
                 });
 

@@ -245,4 +245,49 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  $(document).on('click', '.auto-paper-generate', function (e) {
+      e.preventDefault(); // 🔥 This prevents the form submission (page refresh)
+
+      var scheduleId = $(this).data('schedule-id');
+
+      Swal.fire({
+          title: 'Are you sure?',
+          text: 'If this paper is created automatically, you can only put segregated marks, not detailed marks.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No'
+      }).then((result) => {
+          if (result.isConfirmed) {
+              $.ajax({
+                  headers: {
+                      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                  },
+                  type: "POST",
+                  url: autopapergenerate,
+                  data: {
+                      examination_schedule_id: scheduleId
+                  },
+                  dataType: "json",
+                  beforeSend: function () {
+                      $('.auto-paper-generate').prop('disabled', true);
+                  },
+                  success: function (response) {
+                      if (response.success) {
+                          toastr.success(response.message);
+                      } else {
+                          toastr.error(response.error);
+                      }
+                      $('.auto-paper-generate').prop('disabled', false);
+                  },
+                  error: function () {
+                      toastr.error("Something went wrong! Please try again");
+                      $('.auto-paper-generate').prop('disabled', false);
+                  }
+              });
+          }
+      });
+  });
+
 });

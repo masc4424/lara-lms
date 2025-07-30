@@ -1662,4 +1662,6 @@ return [
     'BackLogRoutine' => 'Backlog Routine',
     'Ordering' => 'Ordering',
     'Preview' => 'Preview',
+    'Automatically' => 'Automatically',
+    'AUTOMATICALLY' => 'AUTOMATICALLY',
 ];
