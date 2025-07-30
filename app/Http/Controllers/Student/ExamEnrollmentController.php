@@ -175,7 +175,6 @@ class ExamEnrollmentController extends Controller
                         }
                     } 
                     else{                        
-                        // Only show "Enrollment Form" if enrollment is not finalized
                         if (strtolower($row['final']) == 'n') {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                         Enrollment Form
