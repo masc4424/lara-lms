@@ -1389,21 +1389,12 @@ function loadDateTimePicker()
   }
 }
 
-<<<<<<< HEAD
-
-function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
-{
-  const startDateTimeNew = flatpickr.parseDate(startDateTime, 'd-m-Y H:i');
-  $(enddatetimepicker).find('input[type="text"]').val('');
-  $(enddatetimepicker).flatpickr({
-=======
 function loadDateTimePickerEnd(startDateTimeStr, endDateTimePickerSelector) {
   const startDateTime = flatpickr.parseDate(startDateTimeStr, 'd-m-Y H:i');
   const startDateStr = flatpickr.formatDate(startDateTime, 'd-m-Y');
   $(endDateTimePickerSelector).find('input[type="text"]').val('');
 
   $(endDateTimePickerSelector).flatpickr({
->>>>>>> js_bugfix_rcc_20250728
     monthSelectorType: 'static',
     enableTime: true,
     dateFormat: 'd-m-Y H:i',
