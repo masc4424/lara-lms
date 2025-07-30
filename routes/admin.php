@@ -2044,6 +2044,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('survey.survey_view_response');
                     Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('survey.survey_preview');
                     Route::get('/survey/question-row', 'SurveyController@getQuestionRow')->name('survey.question.row');
+                    Route::any('/survey_comment/{id}/{cid}/{sid}','SurveyController@surveyContentSideModal')->name('survey.survey_comment_side_modal');
 
                                 
                 });
