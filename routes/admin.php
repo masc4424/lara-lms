@@ -321,6 +321,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
 
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
+                        Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
                         
                     });
                     /*==== Configuration Checklist ===*/
