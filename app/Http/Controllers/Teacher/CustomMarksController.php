@@ -499,7 +499,7 @@ class CustomMarksController extends Controller
 
 
       
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
@@ -596,7 +596,7 @@ class CustomMarksController extends Controller
 
 
             
-                $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+                $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
                 $students = DB::table('adm_tran_course_student as cs')
                     ->join('courses as c', 'c.id', 'cs.course_id')
                     ->join('users as u', 'u.id', 'cs.user_id')
@@ -764,7 +764,7 @@ class CustomMarksController extends Controller
         }
         $this->data['selectedSectionId'] = $selectedSectionId;
 
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $students = DB::table('adm_tran_course_student as cs')
             ->join('courses as c', 'c.id', 'cs.course_id')
@@ -884,7 +884,7 @@ class CustomMarksController extends Controller
         $this->data['mshid'] = $mshid;
         $this->data['msid'] = $msid;
         $this->data['marking_scheme'] = $marking_scheme;
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')

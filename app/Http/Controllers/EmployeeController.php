@@ -63,7 +63,7 @@ class EmployeeController extends Controller
 {
     public function index(Request $request)
     {
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         if ($request->ajax()) {
             try {
             sleep(1);
@@ -377,7 +377,7 @@ class EmployeeController extends Controller
             return back();
         }
         } else {
-            $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
             $ctoQuery = User::join('model_has_roles as mhr', 'mhr.model_id', 'users.id')
                 ->join('roles as r', function($join){
                     $join->on('r.id', 'mhr.role_id')
@@ -601,7 +601,7 @@ class EmployeeController extends Controller
             }        
             $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
             
-            $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
             $ctoQuery = User::join('model_has_roles as mhr', 'mhr.model_id', 'users.id')
                 ->join('roles as r', function($join){
