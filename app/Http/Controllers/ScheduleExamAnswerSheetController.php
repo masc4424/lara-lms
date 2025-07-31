@@ -128,7 +128,7 @@ class ScheduleExamAnswerSheetController extends Controller
     
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
-      $sql = 'SELECT
+      $sql = 'SELECT DISTINCT
       adm_tran_exam_schedule_foil.exam_schedule_foil_id
       
       ,v.name as venue_name
@@ -171,6 +171,7 @@ class ScheduleExamAnswerSheetController extends Controller
 
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "p" )
+    GROUP BY aes.assign_exam_student_id, frqp.foil_registration_question_papper_id
         ;';
 
     $result =  DB::select($sql);
