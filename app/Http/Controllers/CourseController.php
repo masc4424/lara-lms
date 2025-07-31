@@ -1418,7 +1418,7 @@ class CourseController extends Controller
             ->make(true);
       }
     } else {
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['row'] = Course::find($id);
      /* $course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
