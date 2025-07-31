@@ -1109,7 +1109,7 @@ class CourseController extends Controller
   {
 
   
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['row'] = Course::find($id);
     
 
