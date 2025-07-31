@@ -1344,7 +1344,7 @@ Route::prefix('question')->group(function (){
 
                     Route::prefix('students')->group(function (){
                         Route::any('/{id}','CourseController@student')->name('course.student')->where('id', '[0-9]+');
-                        Route::any('/{id}/assign-student/{sid}','CourseController@assign_students_by_section')->name('course.assign_students_by_section');
+                        Route::any('/{id}/assign-student/{sid}/{up_id?}','CourseController@assign_students_by_section')->name('course.assign_students_by_section');
                         Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('course.remove_students_by_section');
                         Route::any('/{id}/delete-student/{sid}','CourseController@delete_student')->name('course.delete_student');
 

@@ -14,7 +14,8 @@
       
       @if($active_section->section_id==$course_user->section_id && $active_section->university_program_id == $course_user->university_program_id) 
         selected      
-      @endif>{{$course_user->name}} ({{(int)$course_user->total_student}})</option>
+      @endif
+      >{{$course_user->name}} ({{(int)$course_user->total_student}})</option>
 
       @endforeach
     </select>

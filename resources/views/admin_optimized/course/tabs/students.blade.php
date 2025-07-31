@@ -42,7 +42,7 @@
         @endif
       @endif
       @if(permissionCheck(['student_enroll','All Permission']))
-        <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-label-primary waves-effect waves-light">
+        <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id, $active_section->university_program_id ])}}" class="btn btn-label-primary waves-effect waves-light">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
         </a>
       @endif
