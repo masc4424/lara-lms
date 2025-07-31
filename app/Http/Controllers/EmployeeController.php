@@ -76,7 +76,7 @@ class EmployeeController extends Controller
                     $join->on('asur.user_id','users.id')
                     ->on('r.id','asur.role_id');
                     })
-                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.access_to_academic_struct_id')
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->where('users.is_deleted','n')
                     ->where('users.client_id',Auth::User()->client_id)
@@ -90,11 +90,11 @@ class EmployeeController extends Controller
                         
             
             if(!empty($parentChildAccount)){
-                $users = $users->whereIn('users.academic_struct_id',$parentChildAccount);
+                $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
             }
             if($request->account)
             {
-                $users = $users->where('users.academic_struct_id',$request->account);
+                $users = $users->where('asur.academic_struct_id',$request->account);
             }
                         
             if($request->mobile_no)
