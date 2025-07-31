@@ -1109,7 +1109,7 @@ class CourseController extends Controller
   {
 
   
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['row'] = Course::find($id);
     
 
@@ -1362,7 +1362,7 @@ class CourseController extends Controller
       {
 
         //dd($sid);
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
