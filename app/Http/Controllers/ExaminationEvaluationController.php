@@ -108,15 +108,9 @@ class ExaminationEvaluationController extends Controller
         ->on('aets.assign_exam_student_id','=', 'aes.assign_exam_student_id');
       })
 
-      // previous logic writte by amit shree
-      // ->leftjoin('adm_tran_assign_exam_teacher as aet', function($join){
-      //   $join->on('aet.examination_id','=', 'aets.examination_id')
-      //   ->on('aet.assign_exam_teacher_id','=', 'aets.assign_exam_teacher__id');
-      // })
-
-      ->join('adm_tran_assign_exam_teacher as aet', function($join) use ($teacherId) {
-        $join->on('aet.examination_id','=', 'es.examination_schedule_id')
-        ->where('aet.teacher_id', '=', $teacherId);
+      ->leftjoin('adm_tran_assign_exam_teacher as aet', function($join){
+        $join->on('aet.examination_id','=', 'aets.examination_id')
+        ->on('aet.assign_exam_teacher_id','=', 'aets.assign_exam_teacher__id');
       })
 
       ->where('es.client_id', '=', Auth::user()->client_id)
