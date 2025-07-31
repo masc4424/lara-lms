@@ -2052,7 +2052,7 @@ class AjaxController extends Controller
 
     public function getSectionListByCourse(Request $request)
     {
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $course_id = $request['course_id'];
       $section = DB::table('adm_trn_course_user as cu');
       $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
@@ -2073,7 +2073,7 @@ class AjaxController extends Controller
 
     public function getErpSectionListByCourse(Request $request)
     {
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $course_id = $request['course_id'];
       $section = DB::table('adm_trn_course_user as cu')
                    ->join('courses as c','c.id','cu.course_id')
