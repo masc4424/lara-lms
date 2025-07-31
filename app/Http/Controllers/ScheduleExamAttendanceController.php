@@ -38,77 +38,80 @@ class ScheduleExamAttendanceController extends Controller
 	* @return \Illuminate\Http\Response
 	*/
 
-  public function index(Request $request)
-  {
-      if ($request->ajax()) {
-          $current_datetime = date('Y-m-d H:i:s');
-          $sql = 'SELECT
-              adm_tran_exam_schedule_foil.exam_schedule_foil_id,
-              COUNT(DISTINCT ess.exam_schedule_student_id) as total_foil_student,
-              COUNT(DISTINCT CASE WHEN aes.attendence_status = "p" THEN aes.assign_exam_student_id END) as present_student,
-              v.name as venue_name,
-              c.title as course_name,
-              adm_tran_exam_schedule_foil.foil_no,
-              es.schedule_title
-          FROM
-              `adm_tran_exam_schedule_foil`
-              
-          JOIN `adm_tran_examination_schedule_details` AS `esd`
-          ON `esd`.`examination_schedule_details_id` = `adm_tran_exam_schedule_foil`.`examination_schedule_details_id`
-          
-          JOIN `adm_tran_examination_schedule` AS `es`
-          ON `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
+	public function index(Request $request)
+	{
+    
+    if ($request->ajax()) {
+      $current_datetime = date('Y-m-d H:i:s');
+      $sql = 'SELECT
+    adm_tran_exam_schedule_foil.exam_schedule_foil_id
+    ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
+    ,count(aes.assign_exam_student_id) as present_student
+    ,v.name as venue_name
+    ,c.title as course_name
+    ,adm_tran_exam_schedule_foil.foil_no
+    ,es.schedule_title
+    
+    FROM
+        `adm_tran_exam_schedule_foil`
+        
+    JOIN `adm_tran_examination_schedule_details` AS `esd`
+    ON
+        `esd`.`examination_schedule_details_id` = `adm_tran_exam_schedule_foil`.`examination_schedule_details_id`
+    JOIN `adm_tran_examination_schedule` AS `es`
+    ON
+        `es`.`examination_schedule_id` = `esd`.`examination_schedule_id`
 
-          JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
-          ON `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
-          
-          JOIN adm_tran_exam_schedule_student as ess 
-          ON ess.registration_no = frqp.registration_no 
-          AND es.examination_schedule_id = ess.examination_schedule_id 
+    JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
+    ON
+        `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
+        
+        JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
 
-          JOIN courses as c 
-          ON c.mst_courses_id = esd.mst_courses_id 
-          AND c.term_id = es.term_id 
-          
-          JOIN adm_tran_venue as v 
-          ON v.venue_id = adm_tran_exam_schedule_foil.venue_id     
-              
-          LEFT JOIN adm_tran_assign_exam_student as aes 
-          ON aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+    join courses as c on c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id 
+    join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id     
+        
+    LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
 
-          WHERE
-              `es`.`client_id` = '.Auth::user()->client_id.'
-          GROUP BY 
-              adm_tran_exam_schedule_foil.exam_schedule_foil_id,
-              v.name,
-              c.title,
-              adm_tran_exam_schedule_foil.foil_no,
-              es.schedule_title
-          ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
+   
 
-          $result = DB::select($sql);
-          
-          return DataTables::of($result)
-              ->addIndexColumn()
-              ->addColumn('action', function($row){
-                  if(permissionCheck(['studentAttendance', 'All Permission'])){
-                      $btn = '<a href="'.route('schedule_exam_setup.studentAttendance',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
-                      return $btn;
-                  }
-              })
-              ->addColumn('student', function($row){
-                  $btn = $row->present_student.'/'.$row->total_foil_student;
-                  return $btn;
-              })
-              ->rawColumns(['action'])
-              ->make(true);
+    WHERE
+        `es`.`client_id` = '.Auth::user()->client_id.'
+        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
+        ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
+
+    $result =  DB::select($sql);
+      
+
+    
+    //dd($result);
+    return DataTables::of($result)
+      ->addIndexColumn()
+
+      ->addColumn('action', function($row){
+          if(permissionCheck(['studentAttendance', 'All Permission'])){
+              $btn = '<a href="'.route('schedule_exam_setup.studentAttendance',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
+          return $btn;
+          }
+        })
+
+        ->addColumn('student', function($row){
+              $btn = $row->present_student.'/'.$row->total_foil_student;
+          return $btn;
+        })
+      
+      
+      ->rawColumns(['action'])
+      ->make(true);
 
       } else {
-          $this->data['order'] = 0;
-          return view(view_admin.'.schedule_exam_attendance.index',$this->data);
+        $this->data['order'] =  0;
+
+        return view(view_admin.'.schedule_exam_attendance.index',$this->data);
+
       }
-  }
-  
+		
+	  }
 
 
 
