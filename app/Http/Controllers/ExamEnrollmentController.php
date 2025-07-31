@@ -297,6 +297,10 @@ class ExamEnrollmentController extends Controller
             ->orderBy('mst_courses_id')
             ->get();
 
+            $courses = $courses->sortByDesc(function ($course) {
+                return $course->selected ? 1 : 0;
+            })->values(); 
+
             $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -336,6 +340,10 @@ class ExamEnrollmentController extends Controller
             ])
             ->orderBy('mst_courses_id')
             ->get();
+
+            $backlogcourses = $backlogcourses->sortByDesc(function ($backlogcourse) {
+                return $backlogcourse->selected ? 1 : 0;
+            })->values();
             
             $status = $courses->first()?->application_status ?? null;
             $this->data['application_status'] = $status;
@@ -578,7 +586,6 @@ class ExamEnrollmentController extends Controller
                     }
                 }
 
-                // Update application status and add rejection reason
                 $saveData = [
                     'application_status' => 'r',
                     'is_approved' => 'n',
@@ -590,7 +597,6 @@ class ExamEnrollmentController extends Controller
                 $updateResult = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)
                                                             ->update($saveData);
 
-                // Delete all selected courses for this application
                 $deleteCoursesResult = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application_id)->delete();
 
                 if($updateResult) {

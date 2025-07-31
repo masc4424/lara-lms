@@ -45,27 +45,29 @@ class ExamScheduleController extends Controller
       try
       {
         $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
-                                           ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
-                                           ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
-                                           ->where('term.is_active', 'y')
-                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
-                                           ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
+                                          ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                          ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
+                                          ->where('term.is_active', 'y')
+                                          ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
+                                          ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
 
         if($request->input('name'))
         {
-
           $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
         }
         if($request->input('status'))
         {
-
           $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.is_active',$request->input('status'));
         }
 
+        if($request->input('search.value')){
+          $exam_schedules = $exam_schedules->get();
+        }
 
-                                           if($request->input('search.value')){
-                                            $exam_schedules = $exam_schedules->get();
-                                          }
+        // Get the minimise_exam_implementation setting for the current client
+        $minimiseExamSetting = DB::table('adm_client_settings_value')
+                                ->where('client_id', Auth::User()->client_id)
+                                ->value('minimise_exam_implementation');
 
         return DataTables::of($exam_schedules)
               ->addIndexColumn()
@@ -80,8 +82,8 @@ class ExamScheduleController extends Controller
               ->addColumn('degree_type_id', function($row) {
                 return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
               })
-              ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
+              ->addColumn('action', function($row) use ($minimiseExamSetting){
+                  $btn = '<div class="d-inline-block dropstart position-static">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
@@ -92,6 +94,13 @@ class ExamScheduleController extends Controller
                                         </form>';
                                 $btn .= '<div class="dropdown-divider"></div>';
                               }
+                              
+                              // Add Process Pre/Post Exam Automatically button conditionally
+                              if($minimiseExamSetting === 'y') {
+                                $btn.= '<a href="javascript:void(0);" class="dropdown-item process-exam-auto" data-schedule-id="'.$row->examination_schedule_id.'">Process Pre/Post Exam Automatically</a>';
+                                $btn .= '<div class="dropdown-divider"></div>';
+                              }
+                              
                               $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
                               $btn.= '</div>
                           </div>';
@@ -114,6 +123,77 @@ class ExamScheduleController extends Controller
       }
       return view(view_admin.'.exam_schedule.index');
     }
+  }
+
+  /**
+ * Process Pre/Post Exam Automation
+ * Calls the Pre_Exam_Automation stored procedure
+ */
+  public function processAutomation(Request $request)
+  {
+      try {
+          // Validate the request
+          $request->validate([
+              'examination_schedule_id' => 'required|integer|exists:adm_tran_examination_schedule,examination_schedule_id'
+          ]);
+
+          $examinationScheduleId = $request->input('examination_schedule_id');
+          
+          // Check if user has permission
+          if(!permissionCheck(['exam_schedule', 'All Permission'])) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'You do not have permission to perform this action.'
+              ], 403);
+          }
+
+          // Verify the schedule belongs to the current client
+          $schedule = ExamScheduleModel::where('examination_schedule_id', $examinationScheduleId)
+                                    ->where('client_id', Auth::User()->client_id)
+                                    ->first();
+
+          if (!$schedule) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Examination schedule not found or access denied.'
+              ], 404);
+          }
+
+          // Call the stored procedure
+          DB::statement('CALL Pre_Exam_Automation(?)', [$examinationScheduleId]);
+
+          // Log the action (optional)
+          \Log::info('Pre_Exam_Automation called', [
+              'examination_schedule_id' => $examinationScheduleId,
+              'user_id' => Auth::User()->id,
+              'client_id' => Auth::User()->client_id
+          ]);
+
+          return response()->json([
+              'success' => true,
+              'message' => 'Pre/Post exam automation processed successfully for schedule: ' . $schedule->schedule_title
+          ]);
+
+      } catch (\Illuminate\Validation\ValidationException $e) {
+          return response()->json([
+              'success' => false,
+              'message' => 'Invalid data provided.',
+              'errors' => $e->errors()
+          ], 422);
+          
+      } catch (\Exception $e) {
+          // Log the actual error for debugging
+          \Log::error('Pre_Exam_Automation failed', [
+              'examination_schedule_id' => $request->input('examination_schedule_id'),
+              'error' => $e->getMessage(),
+              'trace' => $e->getTraceAsString()
+          ]);
+
+          return response()->json([
+              'success' => false,
+              'message' => 'Failed to process automation. Please try again or contact support.'
+          ], 500);
+      }
   }
 
   /**

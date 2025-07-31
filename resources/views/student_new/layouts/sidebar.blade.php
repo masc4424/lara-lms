@@ -66,7 +66,7 @@
   @endif
 
   {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
-  @if(permissionCheck(['student_exam_enrollment_action_button','All Permission']))
+  @if(permissionCheck(['student_exam_enrollment','All Permission']))
     <li class="menu-item {{ Nav::isRoute('student.exam-enrollment.index') }}">
       {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
         <a href="{{route('student.exam-enrollment.index')}}" class="menu-link">
@@ -74,6 +74,16 @@
         <div data-i18n="{{ __('adminstaticword.Examination_Enrollment') }}">{{ __('adminstaticword.Examination_Enrollment') }}</div>
       </a>
     </li>
+  @endif
+
+  @if(permissionCheck(['student_review_exam_enrollment','All Permission']))
+  <li class="menu-item {{ Nav::isRoute('student.review-exam-enrollment.index') }}">
+    {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
+      <a href="{{route('student.review-exam-enrollment.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti ti-clock" aria-hidden="true"></i>
+      <div data-i18n="Review {{ __('adminstaticword.Examination_Enrollment') }}">Review {{ __('adminstaticword.Examination_Enrollment') }}</div>
+    </a>
+  </li>
   @endif
 
   <!-- <li class="menu-item {{ Nav::isRoute('student.routine.index') }}">

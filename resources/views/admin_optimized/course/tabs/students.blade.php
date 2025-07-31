@@ -20,7 +20,15 @@
           $activeSectionTotalStudent = (int)$course_user->total_student;
         }
         @endphp
-        <option value="{{route('course.section_student',[$row->id, $course_user->section_id])}}" @if($active_section->section_id==$course_user->section_id) selected @endif>{{$course_user->name}} ({{(int)$course_user->total_student}})</option>
+        <option 
+        value="{{route('course.section_student',[$row->id, $course_user->section_id, $course_user->university_program_id])}}" 
+        
+       @if($active_section->section_id==$course_user->section_id && $active_section->university_program_id == $course_user->university_program_id) 
+        selected      
+      @endif
+        
+        >
+        {{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})</option>
         @endforeach
       </select>
       @endif
@@ -46,7 +54,7 @@
     </div>
   </div>
   <div class="card">
-    <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
+    <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id, $active_section->university_program_id])}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>

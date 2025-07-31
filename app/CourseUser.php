@@ -4,15 +4,16 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Course;
+use Auth;
 
 class CourseUser extends Model
 {
 
   protected $table = 'adm_trn_course_user';
   protected $primaryKey = 'course_user_id';
-  protected $fillable = ['client_id','course_id', 'section_id', 'term_id', 'user_id', 'is_active', 'created_by', 'updated_by'];
+  protected $fillable = ['client_id','course_id', 'section_id', 'term_id', 'user_id', 'university_program_id', 'is_active', 'created_by', 'updated_by'];
 
-  public static function upsertCourseSectionUser($lmsClientUserId,$lmsClientId,$courseId,$sectionId,$userId=NULL)
+  public static function upsertCourseSectionUser($lmsClientUserId,$lmsClientId,$courseId,$sectionId,$userId=NULL,$programId=NULL)
   {
     $course = Course::find($courseId);
     $insertData = [];
@@ -55,6 +56,18 @@ class CourseUser extends Model
     );
     CourseUser::insert($insertData);
     return '1';
+  }
+
+  public static function availableTeachersBySectionProgram($courseId,$sectionId,$programId=NULL)
+  {
+    return CourseUser::where('client_id', Auth::user()->client_id)
+                                      ->where('course_id', $courseId)
+                                      ->where('section_id', $sectionId)
+                                      ->when($programId, function ($q) use ($programId) {
+                                        return $q->where('university_program_id', $programId);
+                                      })
+                                      ->pluck('user_id')
+                                      ->toArray();
   }
 }
 
