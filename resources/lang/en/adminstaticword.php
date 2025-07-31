@@ -1664,4 +1664,6 @@ return [
     'Preview' => 'Preview',
     'Automatically' => 'Automatically',
     'AUTOMATICALLY' => 'AUTOMATICALLY',
+    'verify' => 'verify',
+
 ];
