@@ -1376,6 +1376,7 @@ Route::prefix('question')->group(function (){
                     Route::prefix('sections')->group(function (){
                         Route::any('/{id}','CourseSectionController@section')->name('course.section');
                         Route::any('/create/{id}','CourseSectionController@create_section')->name('course.create_section');
+                        Route::any('/update/{id}/{csid}','CourseSectionController@update_section')->name('course.update_section');
                         Route::any('/delete/{id}','CourseSectionController@delete_section')->name('course.delete_section');
                     });
 
