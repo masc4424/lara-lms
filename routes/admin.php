@@ -1348,7 +1348,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('course.remove_students_by_section');
                         Route::any('/{id}/delete-student/{sid}','CourseController@delete_student')->name('course.delete_student');
 
-                        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('course.section_student');
+                        Route::any('/{id}/section/{sid}/{up_id?}','CourseController@section_student')->name('course.section_student');
 
                         Route::any('/{id}/bulk-assign-student/{sid}','CourseController@bulk_upload_by_section')->name('course.bulk_upload_by_section');
                     });
