@@ -1111,27 +1111,60 @@ class CourseController extends Controller
   
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['row'] = Course::find($id);
+    
+
     $course_sections = DB::table('adm_trn_course_user as cu')
-                          ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
-                            $join->on('cu.section_id','sec.section_id');
-                            if(!empty($parentChildAccount))
-                            {
-                              $join->where(function($con) use($parentChildAccount){
-                                $con->whereIn('sec.academic_struct_id',$parentChildAccount)
-                                    ->orWhereNull('sec.academic_struct_id');
-                              });
-                            }  
-                          })
-                         ->leftJoin('users','users.id','cu.user_id')
-                          ->where('cu.client_id',Auth::user()->client_id)
-                          ->where('cu.course_id',$id)
-                          ->where(function($con){
-                            $con->where('users.status',1)
-                            ->orWhereNull('cu.user_id');
-                          })
-                          ->groupBy('cu.section_id')
-                          ->select(['cu.course_user_id','cu.section_id','sec.name','users.role'])
-                          ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs JOIN users ON users.id = cs.user_id WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+        ->select([
+            'up.university_program_id',
+            'up.name',
+            'cu.course_user_id',
+            'cu.section_id',
+            'sec.name as section_name',
+            'users.role',
+            DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
+            't1.total_student',
+        ])
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+            $join->on('cu.section_id', '=', 'sec.section_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('sec.academic_struct_id');
+                });
+              } 
+        })
+        ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        ->leftJoin(DB::raw("(
+            SELECT
+                cs.course_id,
+                cs.section_id,
+                cs.university_program_id,
+                COUNT(cs.course_student_id) AS total_student
+            FROM adm_tran_course_student AS cs
+            JOIN users ON users.id = cs.user_id
+            GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+        ) AS t1"), function($join) {
+            $join->on('t1.section_id', '=', 'cu.section_id')
+                ->on('t1.course_id', '=', 'cu.course_id')
+                ->where(function($q) {
+                    $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                      ->orWhereNull('t1.university_program_id');
+                });
+        })
+        ->where('cu.client_id', Auth::user()->client_id)
+        ->where('cu.course_id', $id)
+        ->where(function($q) {
+            $q->where('users.status', 1)
+              ->orWhereNull('cu.user_id');
+        })
+        ->groupBy('cu.section_id', 'cu.university_program_id');
+        //->get();
+
+      //dd($course_sections);
+
     $section_count = $course_sections->count();
 
     //dd($section_count);
@@ -1140,6 +1173,7 @@ class CourseController extends Controller
     if($section_count) {
       $this->data['active_section'] = $course_sections->first();
     }
+    //dd($this->data['active_section']);
 
     $this->data['program_list'] = UniversityProgramModel::getClientProgram();
     $this->data['section_list'] = SectionModel::getClientSection();
@@ -1249,14 +1283,14 @@ class CourseController extends Controller
     }
   }
 
-  public function section_student(Request $request, $id, $sid)
+  public function section_student(Request $request, $id, $sid, $up_id)
   {
 
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
 
-
+        //dd($sid);
         $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
@@ -1277,10 +1311,15 @@ class CourseController extends Controller
               })
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $id)
-              ->where('cs.section_id',$sid)
-              ->groupBy('cs.user_id')
+              ->where('cs.section_id',$sid);
+              if($up_id){
+                $students->where('cs.university_program_id',$up_id);
+              }
+              $students->groupBy('cs.user_id')
               ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
               ->selectRaw("u.full_name AS student_name");
+
+
         return DataTables::of($students)
         ->addIndexColumn()
         ->addColumn('action', function($row) {
@@ -1381,7 +1420,7 @@ class CourseController extends Controller
     } else {
       $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['row'] = Course::find($id);
-      $course_sections = DB::table('adm_trn_course_user as cu')
+     /* $course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
                                       $join->on('cu.section_id','sec.section_id');
                                         if(!empty($parentChildAccount))
@@ -1398,9 +1437,72 @@ class CourseController extends Controller
                                       ->groupBy('cu.section_id')
                                       ->select(['cu.course_user_id','cu.section_id','sec.name'])
                                       ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+     */
+    
+    $course_sections = DB::table('adm_trn_course_user as cu')
+        ->select([
+            'up.university_program_id',
+            'up.name',
+            'cu.course_user_id',
+            'cu.section_id',
+            'sec.name as section_name',
+            'users.role',
+            DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
+            't1.total_student',
+        ])
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+            $join->on('cu.section_id', '=', 'sec.section_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('sec.academic_struct_id');
+                });
+              } 
+        })
+        ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        ->leftJoin(DB::raw("(
+            SELECT
+                cs.course_id,
+                cs.section_id,
+                cs.university_program_id,
+                COUNT(cs.course_student_id) AS total_student
+            FROM adm_tran_course_student AS cs
+            JOIN users ON users.id = cs.user_id
+            GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+        ) AS t1"), function($join) {
+            $join->on('t1.section_id', '=', 'cu.section_id')
+                ->on('t1.course_id', '=', 'cu.course_id')
+                ->where(function($q) {
+                    $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                      ->orWhereNull('t1.university_program_id');
+                });
+        })
+        ->where('cu.client_id', Auth::user()->client_id)
+        ->where('cu.course_id', $id)
+        ->where(function($q) {
+            $q->where('users.status', 1)
+              ->orWhereNull('cu.user_id');
+        })
+        ->groupBy('cu.section_id', 'cu.university_program_id');
+      
+      
+      
+      
       $this->data['course_sections'] = $course_sections->get();
+      
+      if($up_id){ 
+        $active_section = $course_sections->where(['cu.section_id' => $sid, 'cu.university_program_id' => $up_id]); 
+      } else {
+        $active_section = $course_sections->where(['cu.section_id' => $sid]); 
+      }
+      $active_section = $active_section->first();
+
      
-      $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+      $this->data['active_section'] = $active_section;
+      //dd($this->data['active_section']);
       $this->data['sid'] = $sid;
       $this->data['title'] = __('adminstaticword.Students');
       $this->data['custom_js'] = 'course_students.js';

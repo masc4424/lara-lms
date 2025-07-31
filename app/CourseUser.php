@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Course;
+use Auth;
 
 class CourseUser extends Model
 {
@@ -55,6 +56,18 @@ class CourseUser extends Model
     );
     CourseUser::insert($insertData);
     return '1';
+  }
+
+  public static function availableTeachersBySectionProgram($courseId,$sectionId,$programId=NULL)
+  {
+    return CourseUser::where('client_id', Auth::user()->client_id)
+                                      ->where('course_id', $courseId)
+                                      ->where('section_id', $sectionId)
+                                      ->when($programId, function ($q) use ($programId) {
+                                        return $q->where('university_program_id', $programId);
+                                      })
+                                      ->pluck('user_id')
+                                      ->toArray();
   }
 }
 

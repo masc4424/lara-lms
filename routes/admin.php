@@ -500,6 +500,11 @@ Route::prefix('question')->group(function (){
 
                 Route::any('bulk_reset_password_student','UserController@bulk_reset_password_student')->name('user.bulk_reset_password_student');
 
+                Route::any('bulk_reset_verification_student','UserController@bulk_reset_verification_student')->name('user.bulk_reset_verification_student');
+
+                Route::any('submit_bulk_reset_verification_student','UserController@submit_bulk_reset_verification_student')->name('user.submit_bulk_reset_verification_student');
+
+
                 Route::post('send-user-to-central-domain','UserController@send_user_to_central_domain')->name('user.send_user_to_central_domain');
 
                 Route::post('send-onboarding-mail','UserController@send_onboarding_mail')->name('user.send_onboarding_mail');
@@ -1343,7 +1348,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('course.remove_students_by_section');
                         Route::any('/{id}/delete-student/{sid}','CourseController@delete_student')->name('course.delete_student');
 
-                        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('course.section_student');
+                        Route::any('/{id}/section/{sid}/{up_id?}','CourseController@section_student')->name('course.section_student');
 
                         Route::any('/{id}/bulk-assign-student/{sid}','CourseController@bulk_upload_by_section')->name('course.bulk_upload_by_section');
                     });
@@ -1371,6 +1376,7 @@ Route::prefix('question')->group(function (){
                     Route::prefix('sections')->group(function (){
                         Route::any('/{id}','CourseSectionController@section')->name('course.section');
                         Route::any('/create/{id}','CourseSectionController@create_section')->name('course.create_section');
+                        Route::any('/update/{id}/{csid}','CourseSectionController@update_section')->name('course.update_section');
                         Route::any('/delete/{id}','CourseSectionController@delete_section')->name('course.delete_section');
                     });
 

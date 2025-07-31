@@ -1398,8 +1398,6 @@ function loadDateTimePickerEnd(startDateTimeStr, endDateTimePickerSelector) {
     monthSelectorType: 'static',
     enableTime: true,
     dateFormat: 'd-m-Y H:i',
-    minDate: startDateTimeNew,
-    maxDate: '01-01-2070 11:59',
     wrap: true,
     minDate: startDateTime,
     onChange: function (selectedDates, dateStr, instance) {
