@@ -540,7 +540,7 @@
             </a>
           </li>
           @endif
-          @if(permissionCheck(['exam_enrollment','All Permission']))
+          @if(permissionCheck(['review_exam_enrollment','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('review-exam-enrollment') }}">
             <a href="{{route('review-exam-enrollment.index')}}" class="menu-link">
               <div data-i18n="Review {{ __('adminstaticword.Exam') }} Enrollment">Review {{ __('adminstaticword.Exam') }} Enrollment</div>

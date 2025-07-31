@@ -66,7 +66,7 @@
   @endif
 
   {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
-  @if(permissionCheck(['student_exam_enrollment_action_button','All Permission']))
+  @if(permissionCheck(['student_exam_enrollment','All Permission']))
     <li class="menu-item {{ Nav::isRoute('student.exam-enrollment.index') }}">
       {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
         <a href="{{route('student.exam-enrollment.index')}}" class="menu-link">
@@ -76,7 +76,7 @@
     </li>
   @endif
 
-  @if(permissionCheck(['student_exam_enrollment_action_button','All Permission']))
+  @if(permissionCheck(['student_review_exam_enrollment','All Permission']))
   <li class="menu-item {{ Nav::isRoute('student.review-exam-enrollment.index') }}">
     {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
       <a href="{{route('student.review-exam-enrollment.index')}}" class="menu-link">
