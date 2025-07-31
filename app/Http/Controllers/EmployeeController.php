@@ -76,9 +76,9 @@ class EmployeeController extends Controller
                     $join->on('asur.user_id','users.id')
                     ->on('r.id','asur.role_id');
                     })
-                    ->leftJoin('adm_tran_academic_struct as ast', function($join) {
-                        $join->on('ast.academic_struct_id', '=', DB::raw('COALESCE(users.access_to_academic_struct_id, users.academic_struct_id)'));
-                    })
+                    ->leftJoin('adm_tran_academic_struct as ast', 'ast.academic_struct_id', '=', 
+                        DB::raw('(SELECT asur.academic_struct_id FROM adm_trn_academic_structure_user_role asur WHERE asur.user_id = users.id LIMIT 1)')
+                    )
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->where('users.is_deleted','n')
                     ->where('users.client_id',Auth::User()->client_id)
