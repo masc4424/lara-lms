@@ -43,7 +43,8 @@ class CustomMarksController extends Controller
             'courses.title',
             'courses.course_code',
             'msc.gc_marking_scheme_course_id',
-            'msc.gc_marking_scheme_header_id'
+            'msc.gc_marking_scheme_header_id',
+            'cu.is_marking_scheme_final_submit'
         )
         ->where('cu.user_id',Auth::User()->id)
         ->where('courses.client_id', '=' , Auth::User()->client_id);
@@ -76,14 +77,25 @@ class CustomMarksController extends Controller
         ->addColumn('course_name', function ($row) {
             return $row->title;
         })
+        ->addColumn('marking_submit_status', function ($row) {
+            if ($row->is_marking_scheme_final_submit === 'y') {
+                return '<span class="badge bg-label-success">Yes</span>';
+            } else {
+                return '<span class="badge bg-label-danger">No</span>';
+            }
+        })
+
         ->addColumn('action', function ($row) {
           $btn = '';
           if(permissionCheck(['teacher_custom_marks_view','All Permission'])){ 
-            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary">View</a>';
+            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary btn-sm me-2">View</a>';
           }
-          return $btn;
+            if ($row->is_marking_scheme_final_submit !== 'y') {
+                $btn .= '<button type="button" class="btn btn-primary btn-sm marks-submit-btn" data-course-id="' . $row->course_id . '">Marks Submit</button>';
+            }
+          return '<div class="d-flex">' . $btn . '</div>';
         })
-        ->rawColumns(['action'])
+        ->rawColumns(['action', 'marking_submit_status'])
         ->make(true);
     } 
     else 
@@ -249,6 +261,16 @@ class CustomMarksController extends Controller
         ->get();
 
 
+    $courseInfo = DB::table('courses')
+        ->join('adm_trn_course_user as cu', function ($join) use ($cid, $teacherid) {
+            $join->on('cu.course_id', '=', 'courses.id')
+                ->where('cu.user_id', '=', $teacherid);
+        })
+        ->where('courses.id', $cid)
+        ->select('courses.title', 'cu.is_marking_scheme_final_submit')
+        ->first();
+
+    $this->data['is_marking_scheme_final_submit'] = $courseInfo->is_marking_scheme_final_submit;
 
     $this->data['gd_student_list'] = $students;
     $this->data['course_title'] = $course->title;
@@ -1027,6 +1049,39 @@ class CustomMarksController extends Controller
 			return \Response::json(['html'=>$formHtml, 'action'=>route('teacher.fetch_co', [$cid, $mshid, $msid])]);
 		}
 	}
+
+    public function submitFinalMarks(Request $request)
+    {
+        if ($request->isMethod('post')) {
+            try {
+                $courseId = $request->course_id;
+               
+
+                DB::table('adm_trn_course_user')
+                    ->where('course_id', $courseId)
+                    ->where('user_id', Auth::id())
+                    ->update(['is_marking_scheme_final_submit' => 'y']);
+
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Marks successfully submitted!',
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Something went wrong while submitting marks.',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Invalid request method.',
+            ], 405);
+        }
+    }
+
+
 
 
   

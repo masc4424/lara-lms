@@ -711,6 +711,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
+
+		Route::post('/marks/submit', 'CustomMarksController@submitFinalMarks')->name('teacher.custom-marks.submit');
+
 	});
 
 	Route::prefix('marksheet')->group(function () {
