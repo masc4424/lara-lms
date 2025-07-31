@@ -8,6 +8,7 @@ $(function () {
         ajaxUrl = $('.card-datatable').data('ajax-url'),
         hideColumns = $('.card-datatable').data('hide-columns');
     let hideColumnsArray = String(hideColumns).split(',').map(r => r.trim());
+    console.log(hideColumnsArray)
     var config = {
       url: ajaxUrl,
       language: {
@@ -22,7 +23,7 @@ $(function () {
       columnDefs: [
         {
           targets: 1,
-          visible:(hideColumnsArray.includes(1)) ? false : true
+          visible:(hideColumnsArray.includes('1')) ? false : true
         },
         {
           targets: 2,
@@ -98,7 +99,7 @@ $(function () {
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
           if(response.errors) {
-            toastr.error(response.errors);
+            toastr.error(ajaxError(response.errors));
           } else {
             loadDT(dt_ajax_table, config);
             Swal.fire({
@@ -146,27 +147,50 @@ $(function () {
     }
   });
 
-});
+  $(document).on('submit', '.form-delete', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are you sure you want to delete '+termText+' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.errors) {
+              toastr.error(response.errors);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
 
-
-
-$(document).on('click', '.delete-section', function(event) {
-  var form = '#form_delete_'+$(this).data('key');
-  var swalText = $(this).data('title');
-  Swal.fire({
-    title: 'Are you sure you want to delete '+swalText+' ?',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'Yes',
-    cancelButtonText: 'No',
-    customClass: {
-      confirmButton: 'btn btn-primary me-3',
-      cancelButton: 'btn btn-label-secondary'
-    },
-    buttonsStyling: false
-  }).then(function (result) {
-    if (result.value) {
-      $(form).submit();
-    }
-  });    
 });
