@@ -837,7 +837,7 @@ class TermsController extends Controller
 
   public function createTermActiveCourse(Request $request, $term_id = null){
     $this->data['term_id'] = $term_id;
-
+    
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     if($request->isMethod('post')) {
 

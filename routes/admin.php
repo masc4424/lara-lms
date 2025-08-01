@@ -2203,6 +2203,11 @@ Route::prefix('question')->group(function (){
                 Route::prefix('evaluation')->group(function (){
                     Route::get('/','ExaminationEvaluationController@index')->name('examination.evaluation');
                     Route::get('/details/{id}','ExaminationEvaluationController@evaluation_details')->name('examination.evaluation_details');
+                    Route::get('check-bulk-papers/{exam_type}/{examination_id}','ExaminationEvaluationController@checkBulkPapers')->name('examination.segregate_details');
+                    Route::get('segrigation/{exam_type}/{examination_id}','ExaminationSegrigationController@checkBulkPapers')->name('examination.segregate_marks');
+                    Route::get('/marks-edit/{student_id?}', 'ExaminationEvaluationController@marksEdit')->name('examination.marks_edit');
+                    Route::any('/save-marks','ExaminationEvaluationController@save_marks_edit')->name('examination.save_marks');
+                    Route::post('/segrigated-marks-entry/{exam_type}/{id}', 'ExaminationSegrigationController@saveBulkMarks')->name('examination.segrigatedMarksEntry');
                 });
 
                 Route::prefix('result_process')->group(function (){
@@ -2430,6 +2435,15 @@ Route::prefix('question')->group(function (){
 
 
         Route::any('aisPasswordChange','StudentController@aisPasswordChange')->name('student.aisPasswordChange');
+
+        /* ================== semester subject application ========================= */
+        Route::prefix('semester_subject_application')->group(function () {
+            Route::any('/','SemesterSubjectApplicationController@index')->name('semester_subject_application.index');
+            Route::any('/show','SemesterSubjectApplicationController@show')->name('semester_subject_application.show');
+            Route::any('/view-application/{user_id}','SemesterSubjectApplicationController@view_application')->name('semester_subject_application.view_application');
+            Route::any('/application-approve/{id}', 'SemesterSubjectApplicationController@approve')->name('semester_subject_application.application.approve');
+            Route::any('/application-reject/{id}', 'SemesterSubjectApplicationController@reject')->name('semester_subject_application.application.reject');
+        });
 
 
 });

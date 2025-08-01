@@ -210,6 +210,7 @@ class ExamScheduleController extends Controller
         'schedule_title' => 'required',
         'start_date' => 'required',
         'end_date' => 'required',
+        'application_end_date' => 'required',
         'term_id' => 'required'
       ]);
       if($validator->fails()) {

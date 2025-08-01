@@ -62,10 +62,6 @@
             <span class="fw-medium me-2 text-secondary">End Date</span>
             <span>{{ \Carbon\Carbon::parse($firstCourse->end_date)->format('d-m-Y') }}</span>
           </li>
-          {{-- <li class="mb-3">
-            <span class="fw-medium me-2 text-secondary">Status</span>
-            <span class="badge bg-label-info">In Progress</span>
-          </li> --}}
           @php
             $badgeClass = match (strtolower($application_status)) {
                 'p' => 'secondary', // Incomplete

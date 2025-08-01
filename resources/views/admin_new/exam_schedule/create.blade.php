@@ -78,33 +78,81 @@
                 <input type="text" id="schedule_title" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}" name="schedule_title" />
               </div>
             </div>
-            <div class="col-md-4">
-              <label for="start_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.StartsOn') }} <span class="text-danger">*</span></label>
-              <div class="form-group mb-3">
-                <div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
-                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label for="end_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.EndsOn') }} <span class="text-danger">*</span></label>
-              <div class="form-group mb-3">
-                <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
-                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label for="application_end_date" class="form-label">Application End Date <span class="text-danger">*</span></label>
-              <div class="form-group mb-3">
-                <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-                  <input type="text" id="application_end_date" name="application_end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
-                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
-                </div>
-              </div>
-            </div>
+            <!-- 1. Student Application End Date -->
+            {{-- Application End Date --}}
+<div class="col-md-4">
+  <label for="application_end_date" class="form-label">
+    Student Application End Date <span class="text-danger">*</span>
+  </label>
+  <div class="form-group mb-3">
+    <div class="input-group datepicker datepicker-disable-past has-end-datepicker"
+         id="datepickerApplication"
+         data-enddatepicker="#datepickerStart">
+      <input type="text"
+             id="application_end_date"
+             name="application_end_date"
+             class="form-control"
+             placeholder="DD-MM-YYYY"
+             value="{{ old('application_end_date') }}"
+             autocomplete="off"
+             data-input>
+      <span class="input-group-text cursor-pointer" data-toggle>
+        <i class="ti ti-calendar ti-sm"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+{{-- Start Date --}}
+<div class="col-md-4">
+  <label for="start_date" class="form-label">
+    Schedule Starts On <span class="text-danger">*</span>
+  </label>
+  <div class="form-group mb-3">
+    <div class="input-group datepicker has-end-datepicker"
+         id="datepickerStart"
+         data-startafter="#application_end_date"
+         data-enddatepicker="#datepickerEnd">
+      <input type="text"
+             id="start_date"
+             name="start_date"
+             class="form-control"
+             placeholder="DD-MM-YYYY"
+             value="{{ old('start_date') }}"
+             autocomplete="off"
+             data-input>
+      <span class="input-group-text cursor-pointer" data-toggle>
+        <i class="ti ti-calendar ti-sm"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+{{-- End Date --}}
+<div class="col-md-4">
+  <label for="end_date" class="form-label">
+    Schedule Ends On <span class="text-danger">*</span>
+  </label>
+  <div class="form-group mb-3">
+    <div class="input-group datepicker"
+         id="datepickerEnd"
+         data-startafter="#start_date">
+      <input type="text"
+             id="end_date"
+             name="end_date"
+             class="form-control"
+             placeholder="DD-MM-YYYY"
+             value="{{ old('end_date') }}"
+             autocomplete="off"
+             data-input>
+      <span class="input-group-text cursor-pointer" data-toggle>
+        <i class="ti ti-calendar ti-sm"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+            
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">

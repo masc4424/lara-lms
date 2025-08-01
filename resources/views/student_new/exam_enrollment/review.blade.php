@@ -17,6 +17,34 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body')
+@if ($errors->any())
+  <div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+  </div>
+@endif
+@if(Session::has('success'))
+  <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+    <span class="alert-icon alert-icon-lg text-success me-2">
+      <i class="ti ti-check ti-sm"></i>
+    </span>
+    <div class="d-flex flex-column ps-1">
+      <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+      @if(Session::has('success_details'))
+      <p class="mb-0 text-black-50">
+        {{Session::get('success_details')}}
+      </p>
+      @php Session::forget('success_details'); @endphp
+      @endif
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+@php Session::forget('success'); @endphp
+@endif
 @php
 $firstCourse = $selectedCourses->first();
 $firstBacklogCourse = $selectedBacklogCourses->first();
@@ -28,7 +56,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
         </a>
         <h4 class="card-header">Review Exam Enrollment</h4>
       </div>
-      @if($is_enrollment_finalise == 'n')
+      @if($is_enrollment_finalise == 'n' && \Carbon\Carbon::parse($application_end_date)->isFuture())
         {{-- @if ($firstCourse && $firstCourse->is_approved == 'n') --}}
         <div class="float-end">
           <a href="{{ route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]) }}"
@@ -111,9 +139,9 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
                                 </div>
                                 <div class="col-md-4">
                                   <button class="btn btn-primary" disabled>Selected</button>
-                                  @if($is_enrollment_finalise == 'n')
+                                  @if($is_enrollment_finalise == 'n' && \Carbon\Carbon::parse($application_end_date)->isFuture())
                                     @if ($firstCourse && $firstCourse->is_approved == 'n')
-                                    <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $firstCourse->examination_schedule_applicnt_course_id }}">
+                                    <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $selectedCourse->examination_schedule_applicnt_course_id }}">
                                         <i class="ti ti-trash"></i>
                                       </a>
                                     @endif
@@ -177,9 +205,9 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
                                   </div>
                                   <div class="col-md-4">
                                     <button class="btn btn-primary" disabled>Selected</button>
-                                    @if($is_enrollment_finalise == 'n')
+                                    @if($is_enrollment_finalise == 'n' && \Carbon\Carbon::parse($application_end_date)->isFuture())
                                       @if ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n')
-                                      <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $firstBacklogCourse->examination_schedule_applicnt_course_id }}">
+                                      <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $selectedBacklogCourse->examination_schedule_applicnt_course_id }}">
                                           <i class="ti ti-trash"></i>
                                         </a>
                                       @endif
@@ -192,11 +220,11 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
                       @endforeach
                     </div>
                   @else
-                      <div class="text-center py-4">
-                          <i class="ti ti-book-off text-muted" style="font-size: 3rem;"></i>
-                          <h5 class="text-muted mt-2">No courses selected</h5>
-                          <p class="text-muted">Please go back and select courses for your examination.</p>
-                      </div>
+                    <div class="text-center py-4">
+                        <i class="ti ti-book-off text-muted" style="font-size: 3rem;"></i>
+                        <h5 class="text-muted mt-2">No courses selected</h5>
+                        <p class="text-muted">Please go back and select courses for your examination.</p>
+                    </div>
                   @endif
                 </div>
               </div>
@@ -212,7 +240,7 @@ $firstBacklogCourse = $selectedBacklogCourses->first();
             <strong>Important:</strong> Once you click "Submit Application", your course selection will be finalized and submitted for approval. Make sure you have selected all the courses you want to enroll for.
         </div>
     @endif --}}
-    @if($is_enrollment_finalise == 'n')
+    @if($is_enrollment_finalise == 'n' && \Carbon\Carbon::parse($application_end_date)->isFuture())
       @if (($firstCourse && $firstCourse->is_approved == 'n') || ($firstBacklogCourse && $firstBacklogCourse->is_approved == 'n'))
         <div class="d-flex float-end mt-2">
           @if($selectedCourses->count() > 0)
