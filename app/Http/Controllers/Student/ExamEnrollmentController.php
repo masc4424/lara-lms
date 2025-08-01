@@ -32,8 +32,8 @@ use App\DegreeTypeModel;
 
 class ExamEnrollmentController extends Controller
 {
-  public function index(Request $request)
-  {
+    public function index(Request $request)
+    {
       $client_id = Auth::user()->client_id;
       $user_id = Auth::user()->id;
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -65,10 +65,11 @@ class ExamEnrollmentController extends Controller
                     'es.start_date as start_date',
                     'es.end_date as end_date',
                     'esa.application_status as status',
-                    'es.is_enrollment_finalise as final' 
+                    'es.is_enrollment_finalise as final',
+                    'es.application_end_date as application_end_date' 
                 ]);
         
-              return DataTables::of($courses)
+                return DataTables::of($courses)
                   ->addIndexColumn()
                   ->addColumn('exam_type', fn($row) => $row['exam_type'])
                   ->addColumn('term', fn($row) => $row['term'])
@@ -104,7 +105,7 @@ class ExamEnrollmentController extends Controller
                 
                     if (strtolower($row['status']) == 'p') {
                         
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', parameters: ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-warning">
                                         Incomplete Form
                                      </a>';
@@ -126,7 +127,7 @@ class ExamEnrollmentController extends Controller
                         }      
                     }                      
                     elseif (strtolower($row['status']) == 'wp') {
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
                             $btn .= '<a href="' . route('student.exam-enrollment.payment', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="btn btn-sm btn-success">
                                         Pay Now
                                     </a>';
@@ -158,8 +159,7 @@ class ExamEnrollmentController extends Controller
                     }
                     elseif (strtolower($row['status']) == 'r') {
                         
-                        // Only show "Re-fill Form" if enrollment is not finalized
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-danger">
                                         Re-fill Form
                                      </a>';
@@ -175,7 +175,7 @@ class ExamEnrollmentController extends Controller
                         }
                     } 
                     else{                        
-                        if (strtolower($row['final']) == 'n') {
+                        if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                         Enrollment Form
                                      </a>';
@@ -207,7 +207,7 @@ class ExamEnrollmentController extends Controller
       } catch (Exception $e) {
           return null;
       }    
-  }
+    }
 
     // public function create(Request $request)
     // {
@@ -259,21 +259,17 @@ class ExamEnrollmentController extends Controller
                 ->first();
 
             if ($existingApplication) {
-                // Check if there are any courses submitted for this application
                 $submittedCourses = DB::table('adm_tran_examination_schedule_applicnt_course')
                     ->where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
                     ->count();
 
                 if ($submittedCourses > 0) {
-                    // If courses are submitted, redirect to review page
                     return redirect()->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id]);
                 } else {
-                    // If no courses submitted, redirect to new enrollment page
                     return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
                 }
             }
 
-            // Create new application if doesn't exist
             DB::table('adm_tran_examination_schedule_application')->insert([
                 'examination_schedule_id' => $examination_schedule_id,
                 'student_id' => $user->id,
@@ -470,7 +466,7 @@ class ExamEnrollmentController extends Controller
                 if($request->ajax())
                 {
                     return response()->json([
-                        'error' => $errorMessage,
+                        'error' => $e->getMessage(),
                         'debug_info' => config('app.debug') ? [
                             'file' => $e->getFile(),
                             'line' => $e->getLine(),
@@ -480,7 +476,7 @@ class ExamEnrollmentController extends Controller
                 }
                 else
                 {
-                    Session::flash('error', $errorMessage);
+                    Session::flash('error', $e->getMessage());
                     return back();
                 }
             }
@@ -541,7 +537,7 @@ class ExamEnrollmentController extends Controller
                                                                          ->toArray();
 
         $this->data['title'] = __('adminstaticword.Schedule');
-        $this->data['row'] = $schedule; // The main schedule data
+        $this->data['row'] = $schedule; 
         $this->data['selected_awards'] = $selected_awards;
         $this->data['selected_programs'] = $selected_programs;
         $this->data['selected_university_programs'] = $selected_university_programs;
@@ -666,6 +662,7 @@ class ExamEnrollmentController extends Controller
         $this->data['selectedBacklogCourses'] = $selectedBacklogCourses;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['is_enrollment_finalise'] = $examinationSchedule->is_enrollment_finalise; 
+        $this->data['application_end_date'] = $examinationSchedule->application_end_date;
         
         return view(view_student . '.exam_enrollment.review', $this->data);     
     }
@@ -687,6 +684,7 @@ class ExamEnrollmentController extends Controller
         
         return view(view_student . '.exam_enrollment.pay_now', $this->data);     
     }
+    
     public function pay_now(Request $request)
     {
         $student_id = Auth::user()->id;

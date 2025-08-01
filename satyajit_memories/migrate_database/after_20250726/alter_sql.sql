@@ -35,4 +35,10 @@ INSERT INTO `adm_mst_examination_configuration_details` (`examination_configurat
 
 ALTER TABLE `adm_trn_course_user`
 ADD COLUMN `is_marking_scheme_final_submit` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `university_program_id`;
+
+ALTER TABLE `adm_trn_course_user`
+ADD COLUMN `is_marking_scheme_approve_by_admin` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_marking_scheme_final_submit`;
+
+ALTER TABLE `adm_client_settings_value`
+ ADD COLUMN `is_marking_scheme_publish_by_teacher` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `minimise_exam_implementation`;
  

@@ -100,3 +100,7 @@ TRUNCATE `adm_tran_course_student`;
 TRUNCATE `adm_tran_program_student`;
 TRUNCATE `adm_tran_program_student_back`;
 TRUNCATE `adm_trn_student_attendence`;
+
+TRUNCATE `courses`;
+TRUNCATE `adm_trn_term`;
+DELETE FROM `users` WHERE `user_type` = 's';
