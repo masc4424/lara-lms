@@ -668,7 +668,7 @@ class RoutineController extends Controller
       try
       {
         sleep(1);
-        $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
