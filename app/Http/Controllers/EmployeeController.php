@@ -63,7 +63,7 @@ class EmployeeController extends Controller
 {
     public function index(Request $request)
     {
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         if ($request->ajax()) {
             try {
             sleep(1);
@@ -76,7 +76,9 @@ class EmployeeController extends Controller
                     $join->on('asur.user_id','users.id')
                     ->on('r.id','asur.role_id');
                     })
-                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    ->leftJoin('adm_tran_academic_struct as ast', 'ast.academic_struct_id', '=', 
+                        DB::raw('(SELECT asur.academic_struct_id FROM adm_trn_academic_structure_user_role asur WHERE asur.user_id = users.id LIMIT 1)')
+                    )
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->where('users.is_deleted','n')
                     ->where('users.client_id',Auth::User()->client_id)
@@ -375,7 +377,7 @@ class EmployeeController extends Controller
             return back();
         }
         } else {
-            $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
             $ctoQuery = User::join('model_has_roles as mhr', 'mhr.model_id', 'users.id')
                 ->join('roles as r', function($join){
                     $join->on('r.id', 'mhr.role_id')
@@ -599,7 +601,7 @@ class EmployeeController extends Controller
             }        
             $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
             
-            $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
             $ctoQuery = User::join('model_has_roles as mhr', 'mhr.model_id', 'users.id')
                 ->join('roles as r', function($join){

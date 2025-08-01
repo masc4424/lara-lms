@@ -146,7 +146,7 @@ class MstCourse extends Model
     public static function teacherSpacificCoursemaste(){
 
         
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
    
