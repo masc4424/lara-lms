@@ -2203,6 +2203,11 @@ Route::prefix('question')->group(function (){
                 Route::prefix('evaluation')->group(function (){
                     Route::get('/','ExaminationEvaluationController@index')->name('examination.evaluation');
                     Route::get('/details/{id}','ExaminationEvaluationController@evaluation_details')->name('examination.evaluation_details');
+                    Route::get('check-bulk-papers/{exam_type}/{examination_id}','ExaminationEvaluationController@checkBulkPapers')->name('examination.segregate_details');
+                    Route::get('segrigation/{exam_type}/{examination_id}','ExaminationSegrigationController@checkBulkPapers')->name('examination.segregate_marks');
+                    Route::get('/marks-edit/{student_id?}', 'ExaminationEvaluationController@marksEdit')->name('examination.marks_edit');
+                    Route::any('/save-marks','ExaminationEvaluationController@save_marks_edit')->name('examination.save_marks');
+                    Route::post('/segrigated-marks-entry/{exam_type}/{id}', 'ExaminationSegrigationController@saveBulkMarks')->name('examination.segrigatedMarksEntry');
                 });
 
                 Route::prefix('result_process')->group(function (){
