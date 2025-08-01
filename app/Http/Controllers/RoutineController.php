@@ -60,7 +60,7 @@ class RoutineController extends Controller
   {
     
 
-    $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     $class_event = DB::table('adm_tran_routine as routine')

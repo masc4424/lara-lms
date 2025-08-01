@@ -803,12 +803,14 @@
   </li>
   @endif
 
+  @if(permissionCheck(['semester_subject_application_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('semester_subject_application', 1, 'active open') }}">
     <a href="{{route('semester_subject_application.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-list" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.semester_subject_application') }}">{{ __('adminstaticword.semester_subject_application') }}</div>
     </a>
   </li>
+  @endif
 
   <!-- Report -->
   @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))

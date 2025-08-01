@@ -27,8 +27,11 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
-      <div>
-        <h5 class="card-header">{{$exam_details->name}}</h5>
+      <div class="d-flex align-items-center gap-3">
+        <a href="{{ route('examination.evaluation') }}" class="btn">
+          <i class="ti ti-arrow-left me-1"></i>
+        </a>
+        <h5 class="card-header mb-0">{{$exam_details->name}}</h5>
       </div>
     </div>
   </div>
