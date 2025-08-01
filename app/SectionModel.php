@@ -21,7 +21,7 @@ class SectionModel extends Model
     {
         $client_id = Auth::User()->client_id;
 
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $result = SectionModel::where('client_id',$client_id)->where('is_active','y');
 
@@ -80,7 +80,7 @@ class SectionModel extends Model
     }
 
     public static function getSectionListByCourse($course_id = null){
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $section = DB::table('adm_trn_course_user as cu');
         $section = $section->join('adm_mst_section', 'cu.section_id','adm_mst_section.section_id');

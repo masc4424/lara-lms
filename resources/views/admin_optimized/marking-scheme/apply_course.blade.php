@@ -291,7 +291,7 @@
             <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
-                  <form id="delete-mst-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.mst_course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
+                  <form id="delete-mst-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
                       @csrf
                       @if(permissionCheck(['marking_scheme_remove_course','All Permission']))
                         <div class="d-flex mt-2 mb-2">
@@ -410,7 +410,7 @@
             <div class="tab-pane fade  " id="navs-justified-home1" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
-                  <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
+                  <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.mst_course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
                       @csrf
                       @if(permissionCheck(['marking_scheme_remove_course','All Permission']))
                         <div class="d-flex mt-2 mb-2">

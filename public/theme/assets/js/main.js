@@ -1101,10 +1101,10 @@ function loadDT(table_id, config)
   dtTable = $(table_id).dataTable({
     ajax: {
       url: config.url,
-      cache: true,
+      cache: false,
       data:config.data,
       headers: {
-        "Cache-Control": "max-age=300"
+        "Cache-Control": "no-cache"
       }
     },
     lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],

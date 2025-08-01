@@ -241,6 +241,22 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('student.exam-enrollment.delete');
   });
 
+    /*==== Review Exam Enrollment ===*/
+    Route::prefix('review-exam-enrollment')->group(function () {
+      Route::any('/', 'ExamReviewEnrollmentController@index')->name('student.review-exam-enrollment.index');
+      Route::any('/create/{examination_schedule_id}', 'ExamReviewEnrollmentController@create')->name('student.review-exam-enrollment.create');
+      Route::any('/new/{examination_schedule_id}', 'ExamReviewEnrollmentController@new_enrollment')->name('student.review-exam-enrollment.new_enrollment');
+      Route::any('/details', 'ExamReviewEnrollmentController@student_details')->name('student.review-exam-enrollment.student_details');
+      Route::post('/submit',  'ExamReviewEnrollmentController@submitSelectedCourses')->name('student.review-exam-enrollment.submit');
+      Route::any('/review/{examination_schedule_id}', 'ExamReviewEnrollmentController@reviewSelectedCourses')->name('student.review-exam-enrollment.review');
+      Route::any('/payment/{examination_schedule_id}', 'ExamReviewEnrollmentController@payment')->name('student.review-exam-enrollment.payment');
+      Route::any('/pay-now/{examination_schedule_id}', 'ExamReviewEnrollmentController@pay_now')->name('student.review-exam-enrollment.pay_now');
+      Route::any('/schedule-info/{examination_schedule_id}', 'ExamReviewEnrollmentController@schedule_info')->name('student.review-exam-enrollment.schedule_info');
+      Route::any('/rejection-reason/{examination_schedule_id}', 'ExamReviewEnrollmentController@rejection_reason')->name('student.review-exam-enrollment.rejection_reason');
+      Route::post('/final-submit',  'ExamReviewEnrollmentController@finalSubmitApplication')->name('student.review-exam-enrollment.final_submit');
+      Route::any('/delete/{id}','ExamReviewEnrollmentController@delete')->name('student.review-exam-enrollment.delete');
+    });
+
   Route::any('/exam-result-view', 'ExaminationResultViewController@result_view')->name('myexams.exam_result_view');
   Route::any('/getResultViewRow', 'ExaminationResultViewController@getResultViewRow')->name('ajax.getResultViewRow');
 

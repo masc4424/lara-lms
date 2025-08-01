@@ -160,7 +160,7 @@ class MyCTOController extends Controller
                   })
                   ->addColumn('action', function($row){
                       $btn = '';
-                      if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])) {
+                      if(permissionCheck(['cto_update','cto_delete','send_onboarding_mail','All Permission'])) {
                           $btn = '<div class="d-inline-block">
                                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" 
                                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -168,7 +168,7 @@ class MyCTOController extends Controller
                                   </a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">';
                           
-                          if(permissionCheck(['staff_update','All Permission'])) {
+                          if(permissionCheck(['cto_update','All Permission'])) {
                               $btn.= '<a href="javascript:;" class="dropdown-item change-status" 
                                         data-id="'.$row->id.'" 
                                         data-inverse-status="'.($row->status=='1' ? "0" : "1").'">
@@ -176,7 +176,7 @@ class MyCTOController extends Controller
                                     </a>';
                           }
                           
-                          if(permissionCheck(['staff_update','All Permission']) && permissionCheck(['staff_delete','All Permission'])) {
+                          if(permissionCheck(['cto_update','All Permission']) && permissionCheck(['cto_delete','All Permission'])) {
                               $btn.= '<div class="dropdown-divider"></div>';
                           }
                           
@@ -195,7 +195,7 @@ class MyCTOController extends Controller
                                       <div class="dropdown-divider"></div>';
                           }
                           
-                          if(permissionCheck(['staff_delete','All Permission'])) {
+                          if(permissionCheck(['cto_delete','All Permission'])) {
                               $btn.= '<form class="form-delete" 
                                             id="form_delete_'.$row->id.'" 
                                             data-title="'.$row->name.'" 
@@ -209,7 +209,7 @@ class MyCTOController extends Controller
                           $btn.= '</div></div>';
                       }
                       
-                      if(permissionCheck(['staff_update','All Permission'])) {
+                      if(permissionCheck(['cto_update','All Permission'])) {
                           $btn.= '<a href="'.route('cto.edit',$row->id).'" 
                                     class="btn btn-sm btn-icon item-edit">
                                     <i class="text-primary ti ti-pencil"></i>
@@ -228,7 +228,7 @@ class MyCTOController extends Controller
           
       } else {
           // Non-AJAX request - show the view
-          if(!permissionCheck(['staff_list','All Permission'])) {
+          if(!permissionCheck(['cto_list','All Permission'])) {
               return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }
           
@@ -236,7 +236,7 @@ class MyCTOController extends Controller
           $this->data['user_type'] = 'cto';
           $this->data['route_list'] = route('cto.index'); // You'll need to define this route
           
-          if(permissionCheck(['staff_delete','All Permission'])){
+          if(permissionCheck(['cto_delete','All Permission'])){
               $this->data['route_delete'] = route('cto.delete_all');
           } else {
               $this->data['route_delete'] = null;
@@ -248,13 +248,13 @@ class MyCTOController extends Controller
               $this->data['bulk_import'] = false;
           }
           
-          if(permissionCheck(['staff_export','All Permission'])){
+          if(permissionCheck(['cto_export','All Permission'])){
               $this->data['route_export'] = route('user.export_criteria');
           } else {
               $this->data['route_export'] = null;
           }
           
-          if(permissionCheck(['staff_update','staff_delete','send_onboarding_mail','All Permission'])){
+          if(permissionCheck(['cto_update','cto_delete','send_onboarding_mail','All Permission'])){
               $this->data['action_column'] = true;
           } else{
               $this->data['action_column'] = false;
@@ -276,7 +276,7 @@ class MyCTOController extends Controller
 
   public function edit(Request $request, $id)
   {
-      if(!permissionCheck(['staff_update','All Permission'])) {
+      if(!permissionCheck(['cto_update','All Permission'])) {
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
       
@@ -515,7 +515,7 @@ class MyCTOController extends Controller
 
   public function delete(Request $request, $id)
   {
-      if(!permissionCheck(['staff_update','All Permission'])) {
+      if(!permissionCheck(['cto_delete','All Permission'])) {
           if ($request->ajax()) {
               return response()->json(['error' => trans('flash.NoPermission')]);
           } else {
@@ -562,7 +562,7 @@ class MyCTOController extends Controller
 
   public function delete_all(Request $request)
   {
-      if(!permissionCheck(['staff_delete','teacher_delete','student_delete','All Permission']))
+      if(!permissionCheck(['cto_delete','All Permission']))
       {
           return response()->json(['error' => trans('flash.NoPermission')]);
       }

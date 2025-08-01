@@ -97,8 +97,10 @@ class UserController extends Controller
                 })
                 ->orderBy('users.id', 'desc');
                     
-        //As instructed by Amit           
-        $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        //As instructed by Amit
+        if(Auth::User()->last_login_auth_struct) {
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        }
         // if(!empty($parentChildAccount)){
         //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         // }
@@ -999,7 +1001,7 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff_update','All Permission'])) {
+      if(!permissionCheck(['staff_delete','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {
@@ -1584,6 +1586,8 @@ class UserController extends Controller
           if($duplicateCheck){
             return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
           } else {
+            $user = User::findOrFail($id);
+            $academic_struct_id = $user->academic_struct_id;
             $input = array(
               'academic_group_id' 	=> $request->academic_group_id,
               'academic_struct_id' 	=> $request->academic_struct_id,
@@ -1608,7 +1612,20 @@ class UserController extends Controller
               $Roledata = ModelHasRolesModel::insert($input_role);
               ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
             } 
-
+            $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($id)->pluck('academic_struct_id')->all();
+            if(!in_array($academic_struct_id,$academic_struct_ids)) {
+              $new_academic_struct_id = NULL;
+              if($academic_struct_ids) {
+                $new_academic_struct_id = $academic_struct_ids[0];
+              }
+              $update_data = [
+                'academic_struct_id' => $new_academic_struct_id,
+                'last_login_auth_struct' => NULL,
+                'access_to_academic_struct_id' => NULL,
+                'updated_by' => Auth::User()->id
+              ];
+              User::where('id',$id)->update($update_data);
+            }
             DB::commit();
           }
           
@@ -1738,7 +1755,8 @@ class UserController extends Controller
     try {
 
       $data = AcademicStructureUserRoleModel::findOrFail($id);
-
+      $user = User::findOrFail($data->user_id);
+      $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
 
       if($checkRoleOtherAccount <= 0) {
@@ -1748,6 +1766,20 @@ class UserController extends Controller
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
       ActivityLog::create_activity_log('delete', 'Academic Structure User Role', $request->id);          
       DB::commit();
+      $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($data->user_id)->pluck('academic_struct_id')->all();
+      if(!in_array($academic_struct_id,$academic_struct_ids)) {
+        $new_academic_struct_id = NULL;
+        if($academic_struct_ids) {
+          $new_academic_struct_id = $academic_struct_ids[0];
+        }
+        $update_data = [
+          'academic_struct_id' => $new_academic_struct_id,
+          'last_login_auth_struct' => NULL,
+          'access_to_academic_struct_id' => NULL,
+          'updated_by' => Auth::User()->id
+        ];
+        User::where('id',$user->id)->update($update_data);
+      }
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
     catch(Exception $e) {   
@@ -2447,6 +2479,187 @@ class UserController extends Controller
 
 
       return view(theme_admin.'.user.bulk_reset_password_student',$this->data);
+    }
+  }
+
+  public function bulk_reset_verification_student(Request $request)
+  {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+    if ($request->ajax()) {
+      try
+      {
+        sleep(1);
+        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                     ->join('roles as r','r.id','mhr.role_id')
+                     ->join('adm_tran_program_student as ps',function($join) {
+                        $join->on('ps.user_id','users.id')
+                             ->where('ps.is_active','y');
+                      })
+                      ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
+                      ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      ->where('users.is_deleted','n')
+                      ->where('users.verified','n')
+                      ->where('users.client_id',Auth::User()->client_id);
+        $users = $users->select('users.*')
+                       ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
+                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      // ->limit(10)                       
+                       ->groupBy('users.id');
+       
+        return DataTables::of($users)
+          ->addIndexColumn()
+          ->addColumn('full_name', function($row){
+            return '<div class="d-flex justify-content-start align-items-center user-name">
+                      <div class="d-flex flex-column">
+                        <a href="'.route('student.course_details',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+                      </div>
+                    </div>';
+          })
+          ->addColumn('email', function($row){
+            return '<a href="'.route('student.profile',$row->id).'">'.$row->email.'</a>';
+          })
+          // ->addColumn('dob', function($row){
+          //   return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
+          // })
+          ->addColumn('action', function($row){
+            $btn = '';
+            if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])) {
+              $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        if(permissionCheck(['student_update','All Permission'])) {
+                          $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
+                        }
+                        if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
+                          $btn.= '<div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                          $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
+                                '.csrf_field().'
+                                <input type="hidden" name="email[]" value="'.$row->email.'"/>
+                                <input type="hidden" name="user_type" value="student"/>
+                                <input type="hidden" name="action" value="single"/>
+                                <button type="submit" class="dropdown-item">Send Activation Email</button>
+                              </form>
+                              <div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['student_enroll','All Permission'])) {
+                          $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                          $btn.= '<div class="dropdown-divider"></div>';
+                        }
+                        if(permissionCheck(['student_delete','All Permission'])) {
+                        $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
+                            '.csrf_field().'
+                            <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>';
+                        }
+              $btn.=    '</div>
+                      </div>';
+              }
+              if(permissionCheck(['student_update','All Permission'])) {
+                $btn.= '<a href="'.route('student.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
+              return $btn;
+            })
+              ->rawColumns(['full_name','email','action'])
+              ->make(true);
+
+
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+
+      if(!permissionCheck(['student_list','All Permission'])) {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+      }
+      
+      $this->data['title'] = __('adminstaticword.Student') . ' ' . __('adminstaticword.verify');
+      $this->data['user_type'] = 'student';
+      $this->data['route_list'] = route('user.bulk_reset_verification_student');
+
+      if(permissionCheck(['student_create','All Permission'])){
+        $this->data['route_create'] = route('student.create');
+      } else {
+        $this->data['route_create'] = null;
+      }
+
+      if(permissionCheck(['student_delete','All Permission'])){
+        $this->data['route_delete'] = route('user.delete_all');
+      } else {
+        $this->data['route_delete'] = null;
+      }
+      
+      if(permissionCheck(['bulkimport','All Permission'])){
+        $this->data['bulk_import'] = true;
+      } else {
+        $this->data['bulk_import'] = false;
+      }
+
+      if(permissionCheck(['student_export','All Permission'])){
+      $this->data['route_export'] = route('student.export_criteria');
+      } else{
+        $this->data['route_export'] = null;
+      }
+
+      if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])){
+        $this->data['action_column'] = true;
+      } else{
+        $this->data['action_column'] = false;
+      }
+
+      $this->data['route_change_status'] = route('student.change_status');      
+      $this->data['is_student'] = true;
+      $this->data['is_teacher'] = false;
+      $this->data['is_staff'] = false;
+      $this->data['required_role'] = false;
+
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+      //$this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['terms'] = Terms::getClientTerms();
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+
+
+
+      return view(theme_admin.'.user.bulk_reset_verification_student',$this->data);
+    }
+  }
+
+  public function submit_bulk_reset_verification_student(Request $request)
+  {
+      if($request->isMethod('post')) {
+      $rule  =  array(
+        'user_id' => 'required|array',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          $term_id = 1;
+          foreach($request->user_id as $user_id)
+          {
+            User::where('id',$user_id)->update(['verified' => 1]);
+          }
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Student')]), 'success_details'=> 'Student verified successfully.']);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
     }
   }
 

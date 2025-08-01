@@ -120,7 +120,7 @@ class courseMasterExport implements FromCollection,WithHeadings,WithEvents
             ['columns_name'=>'D','options'=>$course_template_arr],
             ['columns_name'=>'E','options'=>$award_arr],
             ['columns_name'=>'F','options'=>'CourseTypeList'],
-            ['columns_name'=>'G','options'=>array('Yes')],
+            ['columns_name'=>'G','options'=>array('Yes','No')],
             ['columns_name'=>'K','options'=>'AccountList'],
             ['columns_name'=>'L','options'=>'DepartmentList'],
           

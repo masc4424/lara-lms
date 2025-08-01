@@ -1672,4 +1672,8 @@ return [
     'Rejected' => 'Rejected',
     'Applied' => 'Applied',
     'Approved' => 'Approved',
+    'Automatically' => 'Automatically',
+    'AUTOMATICALLY' => 'AUTOMATICALLY',
+    'verify' => 'verify',
+
 ];

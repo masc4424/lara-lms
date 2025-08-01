@@ -226,7 +226,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function getStaff($client_id)
     {
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
         ->join('roles as r',function($join){
         $join->on('r.id','mhr.role_id')
@@ -247,8 +247,9 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->orWhereNull('users.suppot_user_type');
         });
             
-  
-      $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct); // commented As discussed with Satya
+        if(Auth::User()->last_login_auth_struct) {
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        } // commented As discussed with Satya
       // if(!empty($parentChildAccount)){
       //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
       // }
