@@ -127,12 +127,14 @@
   </li>
   @endif
 
+  @if(permissionCheck(['student_semester_subject_application_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('semester_subject_application', 2, 'active open') }}">
     <a href="{{route('student.semester_subject_application.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-clipboard-list" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.semester_subject_application') }}">{{ __('adminstaticword.semester_subject_application') }}</div>
     </a>
   </li>
+  @endif
 
   @if(permissionCheck(['student_announcement_list','All Permission']))
   <li class="menu-item {{ Nav::isRoute('student.announcement.index') }}">
