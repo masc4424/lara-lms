@@ -77,13 +77,13 @@ class SectionModel extends Model
             // DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
             // 't1.total_student',
         ])
-        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccountwithnull) {
             $join->on('cu.section_id', '=', 'sec.section_id');
 
-              if(!empty($parentChildAccount))
+              if(!empty($parentChildAccountwithnull))
               {
-                $join->where(function($con) use($parentChildAccount){
-                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                $join->where(function($con) use($parentChildAccountwithnull){
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccountwithnull)
                       ->orWhereNull('sec.academic_struct_id');
                 });
               } 
