@@ -14,7 +14,7 @@ $(function () {
       columns: [
          { data: 'code', name: 'code', width: '25%' },
         { data: 'course_name', name: 'course_name', width: '25%' },
-        { data: 'marking_submit_status', name: 'marking_submit_status', width: '30%' }, // 👈 New column
+        // { data: 'marking_submit_status', name: 'marking_submit_status', width: '30%' }, 
         { data: 'action', name: 'action', width: '20%' },
       ],
       columnDefs: [],
