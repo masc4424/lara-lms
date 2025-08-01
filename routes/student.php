@@ -265,6 +265,13 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/answersheet/download/{assign_exam_student_id}/{section_id}', 'AnswerSheetViewController@download_answer_sheet')->name('answersheet.download');
   });
 
+  /* ================== semester subject application ========================= */
+  Route::prefix('semester_subject_application')->group(function () {
+    Route::any('/','SemesterSubjectApplicationController@index')->name('student.semester_subject_application.index');
+    Route::any('/show','SemesterSubjectApplicationController@show')->name('student.semester_subject_application.show');
+    Route::any('/apply-course','SemesterSubjectApplicationController@apply_course')->name('student.semester_subject_application.apply_course');
+  });
+
 
 });
 });

@@ -12,9 +12,10 @@ $(function () {
         searchPlaceholder: "Search course here",
       },
       columns: [
-        {data: 'code', name: 'code', width: '25%'},
-        {data: 'course_name', name: 'course_name', width: '25%'},
-        {data: 'action', name: 'action', width: '5%'},
+         { data: 'code', name: 'code', width: '25%' },
+        { data: 'course_name', name: 'course_name', width: '25%' },
+        { data: 'marking_submit_status', name: 'marking_submit_status', width: '30%' }, // 👈 New column
+        { data: 'action', name: 'action', width: '20%' },
       ],
       columnDefs: [],
       order: []
@@ -161,5 +162,36 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   });
+
+  $(document).on('click', '.marks-submit-btn', function () {
+      const courseId = $(this).data('course-id');
+
+      Swal.fire({
+          title: 'Are you sure?',
+          text: 'You want to submit the final marks for this course?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+      }).then((result) => {
+          if (result.isConfirmed) {
+              $.ajax({
+                  url: markSubmit,
+                  method: 'POST',
+                  data: {
+                      _token: $('meta[name="csrf-token"]').attr('content'),
+                      course_id: courseId,
+                  },
+                  success: function (response) {
+                      Swal.fire('Success!', response.message, 'success');
+                      loadDT(dt_ajax_table, config);
+                  },
+                  error: function (xhr) {
+                      Swal.fire('Error!', 'Something went wrong.', 'error');
+                  }
+              });
+          }
+      });
+  });
+
 
 });

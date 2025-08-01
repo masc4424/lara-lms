@@ -276,7 +276,7 @@ class RoutineController extends Controller
       //dd($request->input());
       $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
 
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
       DB::beginTransaction();
       try {
