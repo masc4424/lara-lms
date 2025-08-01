@@ -2613,7 +2613,7 @@ class UserController extends Controller
           $term_id = 1;
           foreach($request->user_id as $user_id)
           {
-            User::where('id',$user_id)->update(['verified' => 1]);
+            User::where('id',$user_id)->update(['verified' => 1,'email_verified_at'=> \Carbon\Carbon::now()->toDateTimeString()]);
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Student')]), 'success_details'=> 'Student verified successfully.']);
