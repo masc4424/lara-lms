@@ -95,7 +95,7 @@ class CourseMasterController extends Controller
         $sl = 1;  
 
 //dd($courses->get());
-        $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
         return DataTables::of($courses)
