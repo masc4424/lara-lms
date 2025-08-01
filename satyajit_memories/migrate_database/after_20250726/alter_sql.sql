@@ -41,4 +41,14 @@ ADD COLUMN `is_marking_scheme_approve_by_admin` ENUM('y','n') NOT NULL DEFAULT '
 
 ALTER TABLE `adm_client_settings_value`
  ADD COLUMN `is_marking_scheme_publish_by_teacher` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `minimise_exam_implementation`;
- 
+
+ALTER TABLE `adm_trn_course_user`
+ADD COLUMN `is_marking_scheme_approve_by_admin` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_marking_scheme_final_submit`;
+
+ALTER TABLE `adm_tran_examination_schedule_details`
+ADD COLUMN `is_result_process` ENUM('y','n','p') NOT NULL DEFAULT 'n' AFTER `examination_schedule_details_pdf`;
+
+ALTER TABLE `adm_tran_examination_schedule`
+ADD COLUMN `is_result_process` ENUM('y','n','p') NOT NULL DEFAULT 'n' AFTER `academic_struct_id`;
+
+ALTER TABLE `adm_tran_routine_header_section` ADD `university_program_id` INT NULL DEFAULT NULL AFTER `section_id`;

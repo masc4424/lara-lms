@@ -146,6 +146,9 @@ $(function () {
       schedule_title: {
         required: true,
       },
+      application_end_date: {
+        required: true,
+      },
       start_date: {
         required: true,
       },
@@ -170,6 +173,9 @@ $(function () {
       },
       schedule_title: {
         required: "Please enter schedule title",
+      },
+      application_end_date: {
+        required: "Please choose a student application end date",
       },
       start_date: {
         required: "Please choose a start date",

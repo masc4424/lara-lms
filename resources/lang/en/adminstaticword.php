@@ -1675,5 +1675,5 @@ return [
     'Automatically' => 'Automatically',
     'AUTOMATICALLY' => 'AUTOMATICALLY',
     'verify' => 'verify',
-
+    'student_program_change' => 'Onboard Student to Other Program',
 ];
