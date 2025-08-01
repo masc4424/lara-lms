@@ -67,8 +67,19 @@ class ExaminationEvaluationController extends Controller
       $results = DB::table('adm_tran_exam_schedule_foil')
       ->select('aet.teacher_id',
           'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
-          DB::raw('count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student'),
-          DB::raw('count(aes.assign_exam_student_id) as present_student'),
+          DB::raw('(SELECT COUNT(ates.assign_exam_student_id) 
+              FROM adm_tran_examination ate
+              JOIN adm_mst_examination_configuration amec ON ate.exam_configuration_id = amec.examination_configuration_id
+              JOIN adm_tran_assign_exam_student ates ON amec.examination_schedule_details_id = ates.examination_schedule_details_id
+              WHERE amec.examination_schedule_details_id = esd.examination_schedule_details_id
+              AND ates.examination_id = ate.examination_id) as total_foil_student'),
+          DB::raw('(SELECT COUNT(DISTINCT ates.assign_exam_student_id) 
+              FROM adm_tran_examination ate
+              JOIN adm_mst_examination_configuration amec ON ate.exam_configuration_id = amec.examination_configuration_id
+              JOIN adm_tran_assign_exam_student ates ON amec.examination_schedule_details_id = ates.examination_schedule_details_id
+              WHERE amec.examination_schedule_details_id = esd.examination_schedule_details_id
+              AND ates.examination_id = ate.examination_id
+              AND ates.attendence_status = "p") as present_student'),
           'v.name as venue_name',
           'c.title as course_name',
           'adm_tran_exam_schedule_foil.foil_no',
@@ -253,7 +264,12 @@ class ExaminationEvaluationController extends Controller
       ->where('es.client_id', Auth::user()->client_id)
       ->where('frqp.exam_schedule_foil_id', $foilId)
       ->where('aes.attendence_status', 'p')
-      ->whereNotNull('aes.all_question_one_file_upload');
+      ->whereNotNull('aes.all_question_one_file_upload')
+      ->groupBy(
+          'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
+          'aes.assign_exam_student_id',
+          'frqp.foil_registration_question_papper_id'
+      );
 
       $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
       
