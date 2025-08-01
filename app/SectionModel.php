@@ -115,22 +115,22 @@ class SectionModel extends Model
         }
         if($teacher_id)
         {
-          $course_section = $course_section->where('cu.user_id',$teacher_id); 
+          $course_sections = $course_sections->where('cu.user_id',$teacher_id); 
         }
         else
         {
-          $course_section = $course_section->where(function($q) {
+          $course_sections = $course_sections->where(function($q) {
             $q->where('users.status', 1)
               ->orWhereNull('cu.user_id');
           });
         }
 
         
-        $course_section = $course_section->groupBy('cu.section_id', 'cu.university_program_id')
+        $course_sections = $course_sections->groupBy('cu.section_id', 'cu.university_program_id')
         ->orderBy('cu.section_id')
         ->get();
 
-        return  $course_section;
+        return  $course_sections;
 
 
 
