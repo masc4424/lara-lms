@@ -2420,6 +2420,15 @@ Route::prefix('question')->group(function (){
 
         Route::any('aisPasswordChange','StudentController@aisPasswordChange')->name('student.aisPasswordChange');
 
+        /* ================== semester subject application ========================= */
+        Route::prefix('semester_subject_application')->group(function () {
+            Route::any('/','SemesterSubjectApplicationController@index')->name('semester_subject_application.index');
+            Route::any('/show','SemesterSubjectApplicationController@show')->name('semester_subject_application.show');
+            Route::any('/view-application/{user_id}','SemesterSubjectApplicationController@view_application')->name('semester_subject_application.view_application');
+            Route::any('/application-approve/{id}', 'SemesterSubjectApplicationController@approve')->name('semester_subject_application.application.approve');
+            Route::any('/application-reject/{id}', 'SemesterSubjectApplicationController@reject')->name('semester_subject_application.application.reject');
+        });
+
 
 });
 
