@@ -50,13 +50,15 @@ class RoutineController extends Controller
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     $this->data['courses'] = Course::getClientCourse();
-    $this->data['sections'] = SectionModel::getClientSection();
+    $this->data['sections'] = SectionModel::programSectionConCatData();
+    //dd($this->data['sections']);
     return view(theme_admin.'.routine.index',$this->data);
 
   }
 
   public function fetch_events(Request $request)
   {
+    
 
     $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -113,8 +115,15 @@ class RoutineController extends Controller
                           }
                           if($request->section)
                           {
-                           
-                            $class_event =  $class_event->where('rhs.section_id',$request->section);
+                            $sec_up = explode(',',$request->section);
+
+                            if(isset($sec_up) && !empty($sec_up['0'])){ //  Section 
+                              $class_event =  $class_event->where('rhs.section_id',$sec_up['0']);
+                            }
+                            if(isset($sec_up) && !empty($sec_up['1'])){ // University program
+                              $class_event =  $class_event->where('rhs.university_program_id',$sec_up['1']);
+                            }
+                            
 
                           }
                           // if(Auth::User()->user_type == 'c')
@@ -340,34 +349,90 @@ class RoutineController extends Controller
         {
           ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);          
 
-          if($request->allow_for_all_sections == 'y') {
-            
+          if($request->allow_for_all_sections == 'y') {            
 
             $course_id = $request->course_id;
-            $sections = DB::table('adm_trn_course_user as cu');
+
+            /*$sections = DB::table('adm_trn_course_user as cu');
             $sections = $sections->join('adm_mst_section',function($join) use($parentChildAccount){
                 $join->on('cu.section_id','adm_mst_section.section_id');
                   
             });
             $sections = $sections->where('cu.course_id', $course_id);
             $sections = $sections->groupBy('adm_mst_section.section_id');
-            $sections = $sections->pluck('adm_mst_section.section_id')->all();
+            $sections = $sections->pluck('adm_mst_section.section_id')->all();*/
+
+            $course_sections = DB::table('adm_trn_course_user as cu')
+              ->select([
+                  'up.university_program_id',
+                  'cu.course_user_id',
+                  'cu.section_id',
+                  DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_id"),
+              ])
+              ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+                  $join->on('cu.section_id', '=', 'sec.section_id');
+
+                    if(!empty($parentChildAccount))
+                    {
+                      $join->where(function($con) use($parentChildAccount){
+                        $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                            ->orWhereNull('sec.academic_struct_id');
+                      });
+                    } 
+              })
+              ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+              ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+              ->leftJoin(DB::raw("(
+                  SELECT
+                      cs.course_id,
+                      cs.section_id,
+                      cs.university_program_id,
+                      COUNT(cs.course_student_id) AS total_student
+                  FROM adm_tran_course_student AS cs
+                  JOIN users ON users.id = cs.user_id
+                  GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+              ) AS t1"), function($join) {
+                  $join->on('t1.section_id', '=', 'cu.section_id')
+                      ->on('t1.course_id', '=', 'cu.course_id')
+                      ->where(function($q) {
+                          $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                            ->orWhereNull('t1.university_program_id');
+                      });
+              })
+              ->where('cu.client_id', Auth::user()->client_id);
+
+              if($course_id)
+              {
+                $course_sections = $course_sections->where('cu.course_id', $course_id);
+              }
+              
+              $course_sections = $course_sections->where(function($q) {
+              $q->where('users.status', 1)
+                  ->orWhereNull('cu.user_id');
+              });
+
+              $sections = $course_sections->groupBy('cu.section_id', 'cu.university_program_id'); //->get();
+              $sections = $sections->pluck('section_id')->all();
+
           } else {
             $sections = isset($request->section_id) ?  $request->section_id : [];
           }
           $input_data = [];
-      
+          
+          //dd($sections);
           
           foreach($sections as $section_id) 
           {
+            $sec_id = explode(',', $section_id);
             $input_data[] = array(
               'routine_header_id' => $routineInsertId,
-              'section_id'        => $section_id,
+              'section_id'        => $sec_id[0],
+              'university_program_id'        => isset($sec_id[1]) && !empty($sec_id[1]) ? $sec_id[1] : null,
               'created_by'        => Auth::User()->id
             );
           }
           if(!empty($input_data)) {
-           
+            //dd($input_data);
             DB::table('adm_tran_routine_header_section')->insert($input_data);
 
           }
