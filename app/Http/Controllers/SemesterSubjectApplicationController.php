@@ -206,8 +206,7 @@ class SemesterSubjectApplicationController extends Controller
                     $query->select('section_id')
                         ->from('adm_trn_course_user')
                         ->where('course_id', $courseId)
-                        ->whereNotNull('section_id')
-                        ->distinct();
+                        ->whereNotNull('section_id');
                 })
                 ->get();
 
