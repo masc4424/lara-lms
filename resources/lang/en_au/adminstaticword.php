@@ -1422,6 +1422,17 @@ return [
     'student_program_change' => 'Onboard Student to Other Program',
     'Automatically' => 'Automatically',
     'AUTOMATICALLY' => 'AUTOMATICALLY',
+    'verify' => 'verify',
+    'semester_subject_application' => 'Semester Subject Application',
+    'Apply' => 'Apply',
+    'application_status' => 'Application Status',
+    'semester' => 'Semester',
+    'countofsubject' => 'Selected optional subject',
+    'approve' => 'Approve',
+    'Application' => 'Application',
+    'Rejected' => 'Rejected',
+    'Applied' => 'Applied',
+    'Approved' => 'Approved',
 
 
 
