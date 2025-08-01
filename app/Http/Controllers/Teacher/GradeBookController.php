@@ -221,10 +221,10 @@ class GradeBookController extends Controller
                     }
                 }
             }
-            // will delete this code //
+            // will delete this code after confirmation with Satyajit //
 
             if($grading_porcess == "m"){
-                dd(2234324);
+                //dd(2234324);
                 $grade_data = array();
                 if(isset($grade) && !empty($grade)){
                     foreach($grade as $key => $gd){

@@ -729,7 +729,6 @@ class ExamEnrollmentController extends Controller
                 return back()->with('error', 'Application not found.');
             }
             
-            // Check if courses are selected
             $courseCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
                 ->count();
             
@@ -737,7 +736,6 @@ class ExamEnrollmentController extends Controller
                 return back()->with('error', 'No courses selected for this application.');
             }
             
-            // Now change the application status to submitted
             $application->application_status = 'sa';
             $application->save();
             
