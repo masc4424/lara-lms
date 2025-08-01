@@ -53,13 +53,15 @@ class ExaminationEvaluationController extends Controller
               ON
                   `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
               JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
-              LEFT JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
+              JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
+              JOIN adm_tran_assign_exam_teacher as aet on aet.examination_id = aes.examination_id and aet.teacher_id = '.$teacherId.'
               JOIN courses AS c
               ON c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id
 
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
+      // dd($sql);
       $results = DB::select($sql);
       return DataTables::of($results)
         ->addIndexColumn()
@@ -122,7 +124,8 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               JOIN adm_tran_examination as e on e.examination_id = aes.examination_id
               JOIN adm_mst_question_paper_set as qps on e.set_name_id = qps.question_paper_set_id
-              WHERE `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foilId.' AND (aes.attendence_status = "p" )';
+              WHERE `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foilId.' AND (aes.attendence_status = "p" )
+              GROUP BY aes.assign_exam_student_id';
       $results =  DB::select($sql);
       return DataTables::of($results)
         ->addIndexColumn()
