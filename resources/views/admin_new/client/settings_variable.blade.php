@@ -459,6 +459,47 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                             </div>
                           </div>
 
+                          <div class="accordion mt-2 mb-2" id="accordionExample">
+                            <div class="card accordion-item">
+                              <h2 class="accordion-header" id="headingTwo">
+                                <button
+                                  type="button"
+                                  class="accordion-button collapsed"
+                                  data-bs-toggle="collapse"
+                                  data-bs-target="#accordionTwo19"
+                                  aria-expanded="true"
+                                  aria-controls="accordionTwo19">
+                                  Marking Scheme                           
+                                </button>
+                              </h2>
+                              <div
+                                id="accordionTwo19"
+                                class="accordion-collapse collapse"
+                                aria-labelledby="headingTwo"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                  <div class="row justify-content-center1">
+                                    <div class="demo-inline-spacing mt-1">
+                                      <div class="demo-inline-spacing mt-1">
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="is_marking_scheme_publish_by_teacher">Marking Scheme Publish By Teacher</label>
+                                            <div class="list-group">
+                                              <label class="list-group-item"> 
+                                                <input class="form-check-input me-1" type="checkbox" name="is_marking_scheme_publish_by_teacher" value="1" @if(isset($settings->is_marking_scheme_publish_by_teacher) && ($settings->is_marking_scheme_publish_by_teacher =='y')) checked @endif>
+                                                Enable Marking Scheme Publish By Teacher
+                                              </label>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
                            <div class="accordion mt-2 mb-2" id="accordionExample">
                             <div class="card accordion-item">
                               <h2 class="accordion-header" id="headingTwo">
