@@ -1668,4 +1668,5 @@ return [
     'Approved' => 'Approved',
     'Employee' => 'Employee',
     'CTO' => 'CTO',
+    'assignment' => 'assignment',
 ];

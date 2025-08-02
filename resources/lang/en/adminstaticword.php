@@ -1678,4 +1678,5 @@ return [
     'student_program_change' => 'Onboard Student to Other Program',
     'Employee' => 'Employee',
     'CTO' => 'CTO',
+    'assignment' => 'assignment',
 ];
