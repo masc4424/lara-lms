@@ -783,122 +783,199 @@ class ExaminationEvaluationController extends Controller
       return response()->json(['error' => 'Invalid request']);
   }
 
-  public function save_marks_edit(Request $request)
-  {
-      $teacherId = Auth::User()->id;
-      $assign_exam_student_id = $request->assign_exam_student_id;
-      $examination_id = $request->examination_id;
-      $exam_configuration_id = $request->exam_configuration_id;
-      $examination_schedule_details_id = $request->examination_schedule_details_id;
-      $registration_no = $request->registration_no;
-      $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-      
-      try {
-          foreach($request->questions as $question)
-          {
-              if((int)$question['question_marks']<=0) {
-                  $answer_status = 'i';
-              } else if($question['question_marks']<$question['weightage']) {
-                  $answer_status = 'p';
-              } else {
-                  $answer_status = 'c';
-              }
-              
-              $insert_inputs = [
-                  'assign_exam_student_id' => $assign_exam_student_id,
-                  'examination_id' => $examination_id,
-                  'exam_configuration_id' => $exam_configuration_id,
-                  'examination_configuration_details_id' => $question['examination_configuration_details_id'],
-                  'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
-                  'question_id' => $question['question_id'],
-                  'question_type_id' => $question['question_type'],
-                  'answer_status' => $answer_status,
-                  'weightage' => $question['question_marks'],
-                  'created_by' => $teacherId
-              ];
-              
-              $update_inputs = [
-                  'weightage' => $question['question_marks'],
-                  'answer_status' => $answer_status,
-                  'updated_by' => $teacherId
-              ];
-              
-              $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
-              
-              if($result_object->exists())
-              {
-                  $updateId = $result_object->first()->result_details_id;
-                  $result_object->update($update_inputs);
-                  ActivityLog::create_activity_log('update', 'Result Details', $updateId);
-              }
-              else
-              {
-                  $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
-                  ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
-              }
-          }
-          
-          /*update status :  p = Partial Complete, c = Complete*/
-          AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
-          
-          $total_marks = DB::table('adm_tran_result_details')
-                          ->select(DB::raw('SUM(weightage) AS total_marks'))
-                          ->where('assign_exam_student_id',$assign_exam_student_id)->first('total_marks')->total_marks;
-          
-          if($total_marks)
-          {
-              $result_final_object = DB::table('adm_tran_tab2')
-                                      ->where('examination_schedule_details_id',$examination_schedule_details_id)
-                                      ->where('registration_no',$registration_no);
-              
-              $insert_tab2_inputs = [
-                  'examination_schedule_details_id' => $examination_schedule_details_id,
-                  'registration_no' => $registration_no,
-                  'marks_type' => 't',
-                  'marks' => $total_marks,
-                  'client_id' => Auth::User()->client_id,
-                  'created_by' => $teacherId
-              ];
-              
-              $update_tab2_inputs = [
-                  'marks' => $total_marks,
-                  'updated_by' => $teacherId
-              ];
-              
-              if($result_final_object->exists())
-              {
-                  $result_final_object->update($update_tab2_inputs);
-                  ActivityLog::create_activity_log('update', 'Tab2 Details', '-100');
-              }
-              else if($examination_schedule_details_id > 0)
-              {
-                  $insertId = DB::table('adm_tran_tab2')->insertGetId($insert_tab2_inputs);
-                  ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId); 
-              }
-          }        
-          
-          // Always return JSON response for modal
-          if($request->ajax()) 
-          {
-              $data['success'] = 1;
-              $data['message'] = 'Marks Updated Successfully';
-              $data['reload'] = true; // Flag to reload the page or refresh data
-              return Response::json($data);
-          }
-          else
-          {
-              Session::flash('success',trans('flash.Done',['module'=>'Marks Edit']));
-              Session::flash('success_details',trans('flash.CompletedSuccessfully',['title'=> 'Marks Edit']));
-              return redirect()->back();
-          }
-      }
-      catch(Exception $e)
-      {
-          if($request->ajax()) 
-          {
-              return Response::json(['success' => 0, 'message' => 'Error occurred while saving marks']);
-          }
-          return redirect()->back()->with('error', 'Error occurred while saving marks');
-      }
-  }
+    public function save_marks_edit(Request $request)
+    {
+        $teacherId = Auth::User()->id;
+        $assign_exam_student_id = $request->assign_exam_student_id;
+        $examination_id = $request->examination_id;
+        $exam_configuration_id = $request->exam_configuration_id;
+        $examination_schedule_details_id = $request->examination_schedule_details_id;
+        $registration_no = $request->registration_no;
+        $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
+        
+        // Add debugging logs
+        \Log::info('Tab2 Debug - Input Values:', [
+            'examination_schedule_details_id' => $examination_schedule_details_id,
+            'registration_no' => $registration_no,
+            'assign_exam_student_id' => $assign_exam_student_id
+        ]);
+        
+        try {
+            foreach($request->questions as $question)
+            {
+                if((int)$question['question_marks']<=0) {
+                    $answer_status = 'i';
+                } else if($question['question_marks']<$question['weightage']) {
+                    $answer_status = 'p';
+                } else {
+                    $answer_status = 'c';
+                }
+                
+                $insert_inputs = [
+                    'assign_exam_student_id' => $assign_exam_student_id,
+                    'examination_id' => $examination_id,
+                    'exam_configuration_id' => $exam_configuration_id,
+                    'examination_configuration_details_id' => $question['examination_configuration_details_id'],
+                    'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
+                    'question_id' => $question['question_id'],
+                    'question_type_id' => $question['question_type'],
+                    'answer_status' => $answer_status,
+                    'weightage' => $question['question_marks'],
+                    'created_by' => $teacherId
+                ];
+                
+                $update_inputs = [
+                    'weightage' => $question['question_marks'],
+                    'answer_status' => $answer_status,
+                    'updated_by' => $teacherId
+                ];
+                
+                $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
+                
+                if($result_object->exists())
+                {
+                    $updateId = $result_object->first()->result_details_id;
+                    $result_object->update($update_inputs);
+                    ActivityLog::create_activity_log('update', 'Result Details', $updateId);
+                }
+                else
+                {
+                    $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+                    ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
+                }
+            }
+            
+            /*update status :  p = Partial Complete, c = Complete*/
+            AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
+            
+            // Debug: Check if marks are being calculated correctly
+            $total_marks_result = DB::table('adm_tran_result_details')
+                            ->select(DB::raw('SUM(weightage) AS total_marks'))
+                            ->where('assign_exam_student_id',$assign_exam_student_id)
+                            ->first();
+            
+            $total_marks = $total_marks_result ? $total_marks_result->total_marks : 0;
+            
+            \Log::info('Tab2 Debug - Total Marks:', [
+                'total_marks' => $total_marks,
+                'total_marks_result' => $total_marks_result
+            ]);
+            
+            // ISSUE 1: Check if $total_marks is null or 0
+            if($total_marks && $total_marks > 0) // Added > 0 condition
+            {
+                // ISSUE 2: Check if examination_schedule_details_id is valid
+                if(!$examination_schedule_details_id || $examination_schedule_details_id <= 0) {
+                    \Log::error('Tab2 Debug - Invalid examination_schedule_details_id:', [
+                        'examination_schedule_details_id' => $examination_schedule_details_id
+                    ]);
+                    
+                    // Try to get examination_schedule_details_id from assign_exam_student table
+                    $examination_schedule_details_id = $assign_exam_student->examination_schedule_details_id ?? null;
+                    
+                    \Log::info('Tab2 Debug - Retrieved from assign_exam_student:', [
+                        'examination_schedule_details_id' => $examination_schedule_details_id
+                    ]);
+                }
+                
+                // ISSUE 3: Check if registration_no is valid
+                if(!$registration_no) {
+                    \Log::error('Tab2 Debug - Missing registration_no');
+                    
+                    // Try to get registration_no from foil_registration_question_papper
+                    if($assign_exam_student->foil_registration_question_papper_id) {
+                        $foil_data = DB::table('adm_tran_foil_registration_question_papper')
+                                    ->where('foil_registration_question_papper_id', $assign_exam_student->foil_registration_question_papper_id)
+                                    ->first(['registration_no']);
+                        $registration_no = $foil_data->registration_no ?? null;
+                        
+                        \Log::info('Tab2 Debug - Retrieved registration_no from foil:', [
+                            'registration_no' => $registration_no
+                        ]);
+                    }
+                }
+                
+                // Check if we have valid data before proceeding
+                if($examination_schedule_details_id && $examination_schedule_details_id > 0 && $registration_no) {
+                    $result_final_object = DB::table('adm_tran_tab2')
+                                            ->where('examination_schedule_details_id',$examination_schedule_details_id)
+                                            ->where('registration_no',$registration_no);
+                    
+                    \Log::info('Tab2 Debug - Checking existing record:', [
+                        'exists' => $result_final_object->exists(),
+                        'examination_schedule_details_id' => $examination_schedule_details_id,
+                        'registration_no' => $registration_no
+                    ]);
+                    
+                    $insert_tab2_inputs = [
+                        'examination_schedule_details_id' => $examination_schedule_details_id,
+                        'registration_no' => $registration_no,
+                        'marks_type' => 't',
+                        'marks' => $total_marks,
+                        'client_id' => Auth::User()->client_id,
+                        'created_by' => $teacherId,
+                        'created_at' => now(), // Add timestamps
+                        'updated_at' => now()
+                    ];
+                    
+                    $update_tab2_inputs = [
+                        'marks' => $total_marks,
+                        'updated_by' => $teacherId,
+                        'updated_at' => now()
+                    ];
+                    
+                    if($result_final_object->exists())
+                    {
+                        $result_final_object->update($update_tab2_inputs);
+                        ActivityLog::create_activity_log('update', 'Tab2 Details', '-100');
+                        \Log::info('Tab2 Debug - Updated existing record');
+                    }
+                    else
+                    {
+                        $insertId = DB::table('adm_tran_tab2')->insertGetId($insert_tab2_inputs);
+                        ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId);
+                        \Log::info('Tab2 Debug - Inserted new record:', ['insertId' => $insertId]);
+                    }
+                } else {
+                    \Log::error('Tab2 Debug - Missing required data:', [
+                        'examination_schedule_details_id' => $examination_schedule_details_id,
+                        'registration_no' => $registration_no
+                    ]);
+                }
+            } else {
+                \Log::error('Tab2 Debug - Total marks is 0 or null:', [
+                    'total_marks' => $total_marks
+                ]);
+            }
+            
+            // Always return JSON response for modal
+            if($request->ajax()) 
+            {
+                $data['success'] = 1;
+                $data['message'] = 'Marks Updated Successfully';
+                $data['reload'] = true; // Flag to reload the page or refresh data
+                return Response::json($data);
+            }
+            else
+            {
+                Session::flash('success',trans('flash.Done',['module'=>'Marks Edit']));
+                Session::flash('success_details',trans('flash.CompletedSuccessfully',['title'=> 'Marks Edit']));
+                return redirect()->back();
+            }
+        }
+        catch(Exception $e)
+        {
+            \Log::error('Tab2 Debug - Exception:', [
+                'message' => $e->getMessage(),
+                'line' => $e->getLine(),
+                'file' => $e->getFile()
+            ]);
+            
+            if($request->ajax()) 
+            {
+                return Response::json(['success' => 0, 'message' => 'Error occurred while saving marks: ' . $e->getMessage()]);
+            }
+            return redirect()->back()->with('error', 'Error occurred while saving marks: ' . $e->getMessage());
+        }
+    }
 }
