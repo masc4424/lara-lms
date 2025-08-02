@@ -58,6 +58,7 @@
         <tr>
           <th>Assessment</th>
           <th>Status</th>
+         {{-- <th>Marks Submission</th> --}}
           <th>{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -66,5 +67,8 @@
 </div>
 @endsection
 @section('scripts')
+<script>
+  var marksSubmit = "{{ route('teacher.custom-marks.submit_marks') }}";
+</script>
 <script src='{{asset(theme."assets/page/teacher/custom_marks_assessments.js")}}'></script>
 @endsection

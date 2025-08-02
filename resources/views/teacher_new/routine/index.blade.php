@@ -71,7 +71,10 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
 
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">
+        {{--<select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">--}}
+        
+        <select id="course_id" name="course_id" class="form-select filter_multi select2"  data-next-id="section" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-next-value="{{old('section')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Course') }}">
+
         <option value="">Course</option>
         @foreach($courses as $course)
         <option value="{{$course->id}}">{{$course->title}}</option>
