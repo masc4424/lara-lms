@@ -1,5 +1,7 @@
 @extends(view_admin.'/layouts.master')
-
+@section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'Reports & Analytics')
+@section('title', 'Teacher Activity')
 @section('body')
 
 @if(Session::has('success'))
