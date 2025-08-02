@@ -47,25 +47,30 @@ class GradeBookController extends Controller
         
         $this->data['sections'] = SectionModel::courseSection($course_id, $instructor_id);
         
-        if(isset($request->section_id)){
-            $this->data['section_id'] = $section_id = $request->section_id;
-        } else {
-            if(isset($this->data['sections']) && !empty($this->data['sections'])){
-                $this->data['section_id']= $section_id = $this->data['sections'][0]->section_id;
-            } else {
-                $this->data['section_id']= $section_id = null;
-            }
-        }
+        // if(isset($request->section_id)){
+        //     $this->data['section_id'] = $section_id = $request->section_id;
+        // } else {
+        //     if(isset($this->data['sections']) && !empty($this->data['sections'])){
+        //         $this->data['section_id']= $section_id = $this->data['sections'][0]->section_id;
+        //     } else {
+        //         $this->data['section_id']= $section_id = null;
+        //     }
+        // }
+
+        $this->data['section_id'] = $section_id = $request->section_id;
 
         $this->data['header_indexes'] = [];
 
         $this->data['term_id'] = $request->input('term_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['course_id'] = $request->input('course_id');
-        $this->data['section_id'] = $request->input('section_id');
+        $this->data['section_id'] = 182;//$request->input('section_id');
+        
 
         if($request->post())
         {
+            $up_sec = explode(',', $section_id);
+            //dd($up_sec);
             $course_id = $request->input('course_id');
 
             $this->data['applied_course_count'] = MarkingSchemeCourse::where('course_id', $course_id)->count();
@@ -75,7 +80,7 @@ class GradeBookController extends Controller
             $this->data['instructors'] = DB::table('adm_trn_course_user')
                 ->join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
                 ->where('adm_trn_course_user.course_id', $course_id)
-                ->where('adm_trn_course_user.section_id', $section_id)
+                ->where('adm_trn_course_user.section_id', $up_sec[0])
                 ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*')
                 ->groupBy('adm_trn_course_user.user_id')
                 ->get();
@@ -84,14 +89,14 @@ class GradeBookController extends Controller
                 
             if ($course_id) {
                 // $this->data['header_data'] = DB::select('call active_course_grade_book_info(?)', [$course_id]);
-                $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$course_id.','.$section_id.')');
+                $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$course_id.','.$up_sec[0].')');
 
                 //dd($this->data['header_data']);
                 $hdata = collect($this->data['header_data']);
                 $this->data['header_indexes'] = $hdata->keys()->toArray();
 
 
-                $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.',0,'.$section_id.')');
+                $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.',0,'.$up_sec[0].')');
 
                 $groupedData = array();
                 if (isset($grade_student_data) && !empty($grade_student_data)) {
