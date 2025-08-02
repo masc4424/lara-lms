@@ -5,8 +5,8 @@
       <ul class="nav nav-tabs" role="tablist">
         @foreach($course_sections as $key => $course_user)
         <li class="nav-item" role="presentation">
-          <a href="{{route('teacher.course.section_student',[$row->id, $course_user->section_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
-            {{$course_user->name}} ({{(int)$course_user->total_student}})
+          <a href="{{route('teacher.course.section_student',[$row->id, $course_user->section_id, $course_user->university_program_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
+            {{$course_user->name}} : {{$course_user->section_name}} ({{(int)$course_user->total_student}})
           </a>
         </li>
         @endforeach
@@ -21,7 +21,7 @@
     </a>
   </div>
   <div class="card">
-    <div class="card-datatable table" data-action="{{route('teacher.course.section_student',[$row->id, $active_section->section_id])}}">
+    <div class="card-datatable table" data-action="{{route('teacher.course.section_student',[$row->id, $active_section->section_id,$active_section->university_program_id])}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>

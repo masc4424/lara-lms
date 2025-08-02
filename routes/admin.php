@@ -535,6 +535,8 @@ Route::prefix('question')->group(function (){
                     Route::any('update/{id}','EmployeeController@edit')->name('employee.edit');
                     Route::post('delete/{id}','EmployeeController@delete')->name('employee.delete');
                     Route::post('delete-all','EmployeeController@delete_all')->name('employee.delete_all');
+                    Route::any('/export-criteria','EmployeeController@export_criteria')->name('employee.export_criteria');
+                    Route::any('/export','EmployeeController@export')->name('employee.export');
                 });
 
                 /*My CTO*/

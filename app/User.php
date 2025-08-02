@@ -195,6 +195,75 @@ class User extends Authenticatable implements MustVerifyEmail
         return $result;
     }
 
+    public static function getEmployee($client_id,$parentChildAccount=[])
+    {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                      ->join('roles as r',function($join){
+                        $join->on('r.id','mhr.role_id')
+                        ->where('student_specific','!=','y');
+                    })
+                      ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                        $join->on('asur.user_id','users.id')
+                        ->on('r.id','asur.role_id');
+                    })
+
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      
+                      ->where('users.is_deleted','n')
+                      ->where('users.client_id', Auth::User()->client_id)
+                      ->where('users.id', '!=', Auth::User()->id);
+
+                        if(!empty($parentChildAccount))
+                        {
+                          $result = $result->whereIn('asur.academic_struct_id',$parentChildAccount);
+                        } 
+
+                      $result= $result->select('users.*')
+                      //->selectRaw("r.name as role_name")
+                      ->groupBy('users.id')
+                        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      ->get();
+        return $result;
+    }
+
+    public static function getCTO($client_id,$parentChildAccount=[])
+    {
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                    ->join('roles as r', function($join){
+                        $join->on('r.id','mhr.role_id')
+                            ->where('student_specific','!=','y');
+                    })
+                    ->join('adm_trn_academic_structure_user_role as asur', function($join){
+                        $join->on('asur.user_id','users.id')
+                            ->on('r.id','asur.role_id');
+                    })
+                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                    ->where('users.is_deleted','n')
+                    ->where('users.client_id', Auth::User()->client_id)
+                    ->whereIn('users.user_type',['op','t'])
+                    ->where('users.status', 1) // Only active CTOs
+                    ->where(function($con){
+                        $con->where('users.suppot_user_type','<>','c')
+                            ->orWhereNull('users.suppot_user_type');
+                    })
+                    // Filter to show only users who are CTOs for the logged-in user
+                    ->where('users.my_cto', Auth::User()->id);
+
+                      // if(!empty($parentChildAccount))
+                      // {
+                      //   $result = $result->whereIn('asur.academic_struct_id',$parentChildAccount);
+                      // } 
+
+                    $result= $result->select('users.*')
+                    //->selectRaw("r.name as role_name")
+                    ->groupBy('users.id')
+                      ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                    ->get();
+      return $result;
+    }
 
     public static function getUser($client_id)
     {
