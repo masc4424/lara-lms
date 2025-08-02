@@ -144,7 +144,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');
 	        Route::any('/{id}/assign-student/{sid}','CourseController@assign_students_by_section')->name('teacher.course.assign_students_by_section');
 	        Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('teacher.course.remove_students_by_section');
-	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
+	        Route::any('/{id}/section/{sid}/{up_id?}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 			Route::prefix('lesson-plan')->group(function (){
 				Route::any('/{id}','CourseLessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
