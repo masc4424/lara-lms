@@ -535,6 +535,8 @@ Route::prefix('question')->group(function (){
                     Route::any('update/{id}','EmployeeController@edit')->name('employee.edit');
                     Route::post('delete/{id}','EmployeeController@delete')->name('employee.delete');
                     Route::post('delete-all','EmployeeController@delete_all')->name('employee.delete_all');
+                    Route::any('/export-criteria','EmployeeController@export_criteria')->name('employee.export_criteria');
+                    Route::any('/export','EmployeeController@export')->name('employee.export');
                 });
 
                 /*My CTO*/
@@ -2213,6 +2215,10 @@ Route::prefix('question')->group(function (){
                 Route::prefix('result_process')->group(function (){
                     Route::any('/','ResultProcessController@index')->name('result_process.index');
                     Route::any('/process/{var_examination_schedule_id}','ResultProcessController@process')->name('result_process.process');
+                    Route::any('/paper-result-process/{var_examination_schedule_id}','ResultProcessController@paperSpecificResultpage')->name('result_process-paper');
+                    Route::any('/schedule-result-process}','ResultProcessController@scheduleSpecificResultProcess')->name('result_process-schedule-specific');
+                    Route::any('/paper-specific-result-process}','ResultProcessController@paperSpecificResultProcess')->name('result_process-paper-specific');
+
                 });
 
 

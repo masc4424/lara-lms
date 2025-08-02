@@ -104,6 +104,46 @@ use Carbon\Carbon;
         </div>
       </div>
       @endif
+      <!-- Employee -->
+      @if(permissionCheck(['employee_list','All Permission']))
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
+          <div class="card-body">
+            <a href="{{route('employee.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$employee}}</h4>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Employee') }}</p>
+              </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-sm ti ti-users"></i>
+                </span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+      @endif
+      <!-- CTO -->
+      @if(permissionCheck(['cto_list','All Permission']))
+      <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
+        <div class="card">
+          <div class="card-body">
+            <a href="{{route('cto.index')}}" class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+              <div>
+                <h4 class="mb-2">{{$cto}}</h4>
+                <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.CTO') }}</p>
+              </div>
+              <span class="avatar">
+                <span class="avatar-initial bg-label-primary rounded-pill">
+                  <i class="ti-sm ti ti-users"></i>
+                </span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+      @endif
       @if(permissionCheck(['dashboard_program_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">

@@ -53,6 +53,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
+use App\Exports\EmployeeListExport;
 use App\Models\ActivityLog;
 use GuzzleHttp;
 use Laravel\Passport\Client;
@@ -132,7 +133,7 @@ class EmployeeController extends Controller
             $users =$users->groupBy('users.id')
             ->select('users.*')
             ->selectRaw("ast.name as account_name")
-            ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
+            ->selectRaw("GROUP_CONCAT(DISTINCT cr.role_name SEPARATOR ', ') as role_name");
             //->get();
             //dd($users);
             
@@ -227,7 +228,7 @@ class EmployeeController extends Controller
             }
 
             if(permissionCheck(['employee_export','All Permission'])){
-            $this->data['route_export'] = route('user.export_criteria');
+            $this->data['route_export'] = route('employee.export_criteria');
             } else {
             $this->data['route_export'] = null;
             }
@@ -243,7 +244,7 @@ class EmployeeController extends Controller
             $this->data['is_teacher'] = false;
             $this->data['is_staff'] = true;
             $this->data['required_role'] = true;
-            $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+            $this->data['role'] = RoleModel::getNonStudentRoles(Auth::User()->client_id);
             $this->data['ajaxUrlAccountRole'] = "";
             $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
 
@@ -731,5 +732,30 @@ class EmployeeController extends Controller
           DB::rollback(); 
           return back();
       }
+    }
+
+    public function export_criteria(Request $request)
+    {
+        $this->data['columns'] = [
+        'user_name'             => 'Name',
+        'identification_number' => 'Employee ID',
+        'email'                 => 'Email',
+        'dob'                   => 'DOB',
+        'mobile'                => 'Mobile',
+        'account'               => 'Account',
+        'roles'                 => 'Roles',
+        'verification_status'   => 'Verification Status',
+        'profile_status'        => 'Profile Status'
+        ];
+        $formHtml = view(theme_admin.'.employee.export_criteria', $this->data)->render();
+        return \Response::json(['html'=>$formHtml, 'action'=>route('employee.export')]);
+    }
+
+    public function export(Request $request)
+    {
+        $file_name="staff_report_".time().".xls";
+        ob_end_clean();
+        ob_start();
+        return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 }

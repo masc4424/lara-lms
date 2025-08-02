@@ -94,7 +94,7 @@
         <tr>
           <th>{{ __('adminstaticword.code') }}</th>
           <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.name') }}</th>   
-          <th>Marks Submission</th>       
+          {{-- <th>Marks Submission</th>  --}}     
           <th>{{ __('adminstaticword.Action') }}</th>
         
         </tr>
