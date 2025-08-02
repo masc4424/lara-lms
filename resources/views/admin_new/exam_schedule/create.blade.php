@@ -62,6 +62,17 @@
           </div>
           <div class="row">
             <div class="col-md-4">
+              <label class="form-label" for="is_graded">Is Graded <span class="text-danger">*</span></label>
+              <div class="form-group mt-1 mb-3">
+                <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_yes" value="y" checked>
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_yes">{{ __('adminstaticword.Yes') }}</label>
+                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_no" value="n">
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_no">{{ __('adminstaticword.No') }}</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Examination') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}" >
