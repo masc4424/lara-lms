@@ -132,9 +132,16 @@ class VenueFoilController extends Controller
                 $join->on('ess.registration_no', '=', 'rqp.registration_no')
                      ->on('ess.examination_schedule_id', '=', 'esd.examination_schedule_id');
             })
-            ->where('esf.exam_schedule_foil_id', '=', $id);
+            ->where('esf.exam_schedule_foil_id', '=', $id)
             //->select('rqp.*')
             //->get();
+            ->select([
+                'ess.registration_no',
+                'ess.full_name',
+                'ess.pincode',
+                'rqp.foil_registration_question_papper_id'
+            ])
+            ->groupBy('ess.registration_no', 'ess.full_name', 'ess.pincode', 'rqp.foil_registration_question_papper_id');
 
             if ($request->input('search.value')) {              
             $student = $student->get();
