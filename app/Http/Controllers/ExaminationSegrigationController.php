@@ -86,7 +86,7 @@ class ExaminationSegrigationController extends Controller
                 ->where('es.client_id', Auth::user()->client_id)
                 ->where('aes.examination_id', $id)
                 ->exists();
-
+            // dd($has_foils);
             if ($has_foils) {
                 // For foil-based offline exams, fetch with marks from adm_tran_tab2
                 $students_given_exam_query = collect(DB::select("
@@ -128,7 +128,7 @@ class ExaminationSegrigationController extends Controller
                     JOIN adm_tran_examination AS e ON e.examination_id = aes.examination_id
                     JOIN adm_mst_examination_configuration AS ec ON ec.examination_configuration_id = e.exam_configuration_id
                     JOIN adm_mst_question_paper_set AS qps ON e.set_name_id = qps.question_paper_set_id
-                    JOIN adm_tran_examination_question AS eq ON eq.examination_id = aes.examination_id
+                    LEFT JOIN adm_tran_examination_question AS eq ON eq.examination_id = aes.examination_id
                     LEFT JOIN adm_tran_tab2 AS tab2 ON tab2.examination_schedule_details_id = esd.examination_schedule_details_id
                         AND tab2.registration_no = ess.registration_no
                         AND tab2.client_id = :client_id

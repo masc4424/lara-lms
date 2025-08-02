@@ -41,7 +41,7 @@ $(function () {
     let config = {
       url: ajaxUrl,
       data: {
-        section_id: sectionId // 🆕 send section_id in request
+        section_id: sectionId 
       },
       columns: [
         {data: 'assessment_name', name: 'assessment_name', width: '25%'},
@@ -194,9 +194,18 @@ $(function () {
                     mshid: mshid
                 },
                 success: function (response) {
-                    Swal.fire('Success', response.message, 'success');
-                     loadDT(dt_ajax_table, config);
+                  Swal.fire('Success', response.message, 'success');
+                  
+                  // ✅ Re-fetch current section_id
+                  const currentSectionId = $('#section_id').val();
+
+                  // ✅ Update config with section_id and reload DT
+                  config.data = {
+                    section_id: currentSectionId
+                  };
+                  loadDT(dt_ajax_table, config);
                 },
+
                 error: function (xhr) {
                     Swal.fire('Error', xhr.responseJSON.message || 'Something went wrong', 'error');
                 }
