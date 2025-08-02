@@ -235,7 +235,8 @@ class CourseMarkingSchemeController extends Controller
               'rubrics' => collect([]),
               'course' => $course_details,
               'course_id' => $course_id,
-              'marking_scheme_id' => $marking_scheme_id
+              'marking_scheme_id' => $marking_scheme_id,
+              'co_count' => $co_count 
           ])->render();
         } else {
           $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
