@@ -79,10 +79,25 @@ class RoutineController extends Controller
                             {
                               $class_event =  $class_event->where('routine.course_id',$request->course);
                             }
+
                             if($request->section)
                             {
-                              $class_event =  $class_event->where('routine.section_id',$request->section);
+                              $sec_up = explode(',',$request->section);
+
+                              if(isset($sec_up) && !empty($sec_up['0'])){ //  Section 
+                                $class_event =  $class_event->where('rhs.section_id',$sec_up['0']);
+                              }
+                              if(isset($sec_up) && !empty($sec_up['1'])){ // University program
+                                $class_event =  $class_event->where('rhs.university_program_id',$sec_up['1']);
+                              }                              
+
                             }
+                            // if($request->section)
+                            // {
+                            //   $class_event =  $class_event->where('routine.section_id',$request->section);
+                            // }
+
+
                             if(Auth::User()->user_type != 'c')
                             {
                               $class_event =  $class_event->where('routine.user_id',Auth::User()->id);

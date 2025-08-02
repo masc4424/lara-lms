@@ -14,7 +14,8 @@ $(function () {
       columns: [
         {data: 'assessment_name', name: 'assessment_name', width: '25%'},
         {data: 'status', name: 'status', width: '20%'}, 
-        {data: 'action', name: 'action', width: '5%'},
+        // {data: 'marking_submit_status', name: 'marking_submit_status', width: '20%'},
+        {data: 'action', name: 'action', width: '30%'},
       ],
       columnDefs: [
         
@@ -168,4 +169,40 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+  $(document).on('click', '.submit-marks-btn', function () {
+    let btn = $(this);
+    let course_id = btn.data('course');
+    let msid = btn.data('msid');
+    let mshid = btn.data('mshid');
+
+    Swal.fire({
+        title: 'Are you sure?',
+        text: 'Do you want to submit the marks?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: marksSubmit,
+                type: "POST",
+                data: {
+                   _token: $('meta[name="csrf-token"]').attr('content'),
+                    course_id: course_id,
+                    msid: msid,
+                    mshid: mshid
+                },
+                success: function (response) {
+                    Swal.fire('Success', response.message, 'success');
+                     loadDT(dt_ajax_table, config);
+                },
+                error: function (xhr) {
+                    Swal.fire('Error', xhr.responseJSON.message || 'Something went wrong', 'error');
+                }
+            });
+        }
+    });
+});
+
 });

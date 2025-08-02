@@ -20,6 +20,7 @@ $(function () {
         // {data: 'prcess_student', name: 'prcess_student', width: '10%'},
         // {data: 'in_process_student', name: 'in_process_student', width: '10%'},
         // {data: 'process_for_faild', name: 'process_for_faild', width: '10%'},
+         {data: 'paper_result', name: 'paper_result', width: '10%'},
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -234,4 +235,39 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  $(document).on('click', '.result-process-btn', function () {
+    let btn = $(this);
+    let schedule_id = btn.data('schedule_id');
+  
+
+    Swal.fire({
+        title: 'Are you sure?',
+        text: 'You want to perform schedule specific result process?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: scheduleProcess,
+                type: "POST",
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    schedule_id: schedule_id,
+                   
+                },
+                success: function (response) {
+                    Swal.fire('Success', response.message, 'success');
+                    loadDT(dt_ajax_table, config);
+                },
+                error: function (xhr) {
+                    Swal.fire('Error', xhr.responseJSON.message || 'Something went wrong.', 'error');
+                }
+            });
+        }
+    });
+});
+
 });

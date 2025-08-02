@@ -195,8 +195,9 @@
                 <th>In-{{ __('adminstaticword.Processed') }} {{ __('adminstaticword.Student') }}s </th>
 
                 <th>{{ __('adminstaticword.Processed') }} For Failed {{ __('adminstaticword.Student') }}s </th> --}}
+                <th>{{ __('adminstaticword.paper') }} Specific {{ __('adminstaticword.Result') }} {{ __('adminstaticword.Process') }}</th>
 
-                <th >{{ __('adminstaticword.Action') }}</th>
+                <th >{{ __('adminstaticword.schedule') }} Specific {{ __('adminstaticword.Result') }} {{ __('adminstaticword.Process') }}</th>
               </tr>
             </thead>
           </table>
@@ -209,6 +210,9 @@
 
 @endsection
 @section('scripts')
+<script>
+  var scheduleProcess = "{{ route('result_process-schedule-specific') }}";
+</script>
 <script src='{{asset(theme."assets/page/result_process.js?v=".time())}}'></script>
 @endsection  
 
