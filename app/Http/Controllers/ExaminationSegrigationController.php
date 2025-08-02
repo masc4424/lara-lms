@@ -78,14 +78,6 @@ class ExaminationSegrigationController extends Controller
                 ->get(['ecd.examination_configuration_details_id','ecd.group_name','ecd.max_attempt_question','ecd.total_number_question']);
 
             // Check if this is a foil-based examination
-            // $has_foils = DB::table('adm_tran_exam_schedule_foil as esf')
-            //     ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
-            //     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-            //     ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
-            //     ->join('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
-            //     ->where('es.client_id', Auth::user()->client_id)
-            //     ->where('aes.examination_id', $id)
-            //     ->exists();
             $has_foils = DB::table('adm_tran_exam_schedule_foil as esf')
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -93,9 +85,8 @@ class ExaminationSegrigationController extends Controller
                 ->join('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
                 ->where('es.client_id', Auth::user()->client_id)
                 ->where('aes.examination_id', $id)
-                ->select(DB::raw('1'))
-                ->first(); 
-
+                ->exists();
+            // dd($has_foils);
             if ($has_foils) {
                 // For foil-based offline exams, fetch with marks from adm_tran_tab2
                 $students_given_exam_query = collect(DB::select("
@@ -137,7 +128,7 @@ class ExaminationSegrigationController extends Controller
                     JOIN adm_tran_examination AS e ON e.examination_id = aes.examination_id
                     JOIN adm_mst_examination_configuration AS ec ON ec.examination_configuration_id = e.exam_configuration_id
                     JOIN adm_mst_question_paper_set AS qps ON e.set_name_id = qps.question_paper_set_id
-                    JOIN adm_tran_examination_question AS eq ON eq.examination_id = aes.examination_id
+                    LEFT JOIN adm_tran_examination_question AS eq ON eq.examination_id = aes.examination_id
                     LEFT JOIN adm_tran_tab2 AS tab2 ON tab2.examination_schedule_details_id = esd.examination_schedule_details_id
                         AND tab2.registration_no = ess.registration_no
                         AND tab2.client_id = :client_id
