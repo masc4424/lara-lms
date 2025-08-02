@@ -78,6 +78,14 @@ class ExaminationSegrigationController extends Controller
                 ->get(['ecd.examination_configuration_details_id','ecd.group_name','ecd.max_attempt_question','ecd.total_number_question']);
 
             // Check if this is a foil-based examination
+            // $has_foils = DB::table('adm_tran_exam_schedule_foil as esf')
+            //     ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+            //     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+            //     ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
+            //     ->join('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
+            //     ->where('es.client_id', Auth::user()->client_id)
+            //     ->where('aes.examination_id', $id)
+            //     ->exists();
             $has_foils = DB::table('adm_tran_exam_schedule_foil as esf')
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -85,7 +93,8 @@ class ExaminationSegrigationController extends Controller
                 ->join('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
                 ->where('es.client_id', Auth::user()->client_id)
                 ->where('aes.examination_id', $id)
-                ->exists();
+                ->select(DB::raw('1'))
+                ->first(); 
 
             if ($has_foils) {
                 // For foil-based offline exams, fetch with marks from adm_tran_tab2
