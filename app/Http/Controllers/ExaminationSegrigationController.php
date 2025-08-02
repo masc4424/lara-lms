@@ -135,7 +135,6 @@ class ExaminationSegrigationController extends Controller
                     WHERE es.client_id = :client_id
                         AND aes.examination_id = :exam_id
                         AND aes.attendence_status = 'p'
-                        AND aes.all_question_one_file_upload IS NOT NULL
                     GROUP BY
                         aes.assign_exam_student_id,
                         ess.full_name,
