@@ -254,8 +254,13 @@ class SectionModel extends Model
         }
         
         $course_sections = $course_sections->where(function($q) {
-        $q->where('users.status', 1)
-            ->orWhereNull('cu.user_id');
+            $q = $q->where('users.status', 1);
+            if(Auth::user()->user_type == 't'){
+              $q->where('cu.user_id', Auth::user()->id);
+            } else {
+              $q->orWhereNull('cu.user_id');
+            }
+              
         });
 
         

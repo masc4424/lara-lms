@@ -64,12 +64,13 @@ class GradeBookController extends Controller
         $this->data['term_id'] = $request->input('term_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['course_id'] = $request->input('course_id');
-        $this->data['section_id'] = 182;//$request->input('section_id');
+        $this->data['section_id'] = $request->input('section_id');
         
 
         if($request->post())
         {
             $up_sec = explode(',', $section_id);
+            
             //dd($up_sec);
             $course_id = $request->input('course_id');
 
