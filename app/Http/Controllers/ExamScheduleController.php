@@ -211,7 +211,8 @@ class ExamScheduleController extends Controller
         'start_date' => 'required',
         'end_date' => 'required',
         'application_end_date' => 'required',
-        'term_id' => 'required'
+        'term_id' => 'required',
+        'is_graded' => 'required'
       ]);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -232,6 +233,7 @@ class ExamScheduleController extends Controller
           }
           $input = [
             'examination_name_id' => $request->examination_name_id,
+            'is_graded_exam' => $request->is_graded,
             'schedule_title' => $request->schedule_title,
             'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),

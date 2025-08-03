@@ -371,6 +371,10 @@ class UserController extends Controller
     if(checkMailConfiguration('sync_central_domain_enable') == 'n') {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
+    if(!permissionCheck(['sync_central_domain_enable','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     if ($request->ajax()) {
@@ -2484,6 +2488,10 @@ class UserController extends Controller
 
   public function bulk_reset_verification_student(Request $request)
   {
+    if(!permissionCheck(['student_verify','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     if ($request->ajax()) {

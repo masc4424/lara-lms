@@ -113,15 +113,22 @@ class ExamEnrollmentController extends Controller
                                 'examination_schedule_id' => $examination_schedule_id
                             ]);
                         
+                            $isDisabled = strtolower($row['status']) === 'p';
+                        
+                            $nameHtml = $isDisabled
+                                ? '<span class="text-muted fw-medium">' . $row['name'] . '</span>'
+                                : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
+                        
                             return '<div class="d-flex align-items-center">
                                         <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
                                             ' . $imagePath . '
                                         </div>
                                         <div class="ms-2 text-primary">
-                                            <div><a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a></div>
+                                            <div>' . $nameHtml . '</div>
                                         </div>
                                     </div>';
                         })
+                        
                         ->addColumn('student_id', fn($row) => $row['student_id'])
                         ->addColumn('email', fn($row) => $row['email'])
                         ->addColumn('phone', fn($row) => $row['phone'])
@@ -191,8 +198,11 @@ class ExamEnrollmentController extends Controller
                                         ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                                         break;
                                     case 'p':
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-primary individual-alert-btn" data-id="' . $row['id'] . '">Send Alert</a>';
+                                        $btn .= '<a href="javascript:void(0);" class="disabled" title="" aria-disabled="true">
+                                                    N/A
+                                                </a>';
                                         break;
+
                                 }
                             }
                         
