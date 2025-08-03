@@ -79,7 +79,7 @@
                             </a>
                           </li>
                           @endif
-                          @if(permissionCheck(['sync_central_domain_enable','All Permission'])) !
+                          @if(permissionCheck(['sync_central_domain_enable','All Permission']))
                             @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
                             <li>
                               <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
