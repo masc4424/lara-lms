@@ -130,10 +130,10 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
             })
             ->join('adm_tran_course_student as cs', 'cs.course_id', 'msc.course_id')
             ->join('users as u', 'u.id', 'cs.user_id')
-            ->leftjoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function($join) {
+            ->leftjoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function($join) use($cid) {
                 $join->on('scmsv.tran_gc_marking_scheme_id', 'adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
-                     ->on('u.id', 'scmsv.student_id')
-                      ->where('scmsv.course_id', $cid); 
+                    ->on('u.id', 'scmsv.student_id')
+                    ->where('scmsv.course_id', $cid); 
             })
             ->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id', $mshid)
             ->where('adm_tran_gc_marking_scheme.nevigate_type', 'c')
