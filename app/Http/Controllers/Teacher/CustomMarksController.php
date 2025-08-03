@@ -44,7 +44,9 @@ class CustomMarksController extends Controller
             'courses.course_code',
             'msc.gc_marking_scheme_course_id',
             'msc.gc_marking_scheme_header_id',
-            'cu.is_marking_scheme_final_submit'
+            'cu.is_marking_scheme_final_submit',
+            'cu.university_program_id',
+            'cu.section_id'
         )
         ->where('cu.user_id',Auth::User()->id)
         ->where('courses.client_id', '=' , Auth::User()->client_id);
@@ -88,7 +90,13 @@ class CustomMarksController extends Controller
         ->addColumn('action', function ($row) {
           $btn = '';
           if(permissionCheck(['teacher_custom_marks_view','All Permission'])){ 
-            $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary btn-sm me-2">View</a>';
+            // $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary btn-sm me-2">View</a>';
+             $btn = '<a href="'.route('teacher.custom-marks.assessment', [
+                        'cid' => $row->course_id, 
+                        'mshid' => $row->gc_marking_scheme_header_id,
+                        'sid' => $row->section_id,
+                        'up_id' => $row->university_program_id
+                    ]).'" class="btn btn-primary btn-sm me-2">View</a>';
           }
         //     if ($row->is_marking_scheme_final_submit !== 'y') {
         //         $btn .= '<button type="button" class="btn btn-primary btn-sm marks-submit-btn" data-course-id="' . $row->course_id . '">Marks Submit</button>';
@@ -108,201 +116,354 @@ class CustomMarksController extends Controller
     }
   }
 
-  public function assessment(Request $request, $cid=Null, $mshid=Null)
-  {
-
-    if ($request->ajax()) 
-    {
-       $section_id = $request->get('section_id');
-
-      $courses = MarkingScheme::join('adm_gc_marking_scheme_course as msc',function($join) use($cid){
-        $join->on('msc.gc_marking_scheme_header_id','adm_tran_gc_marking_scheme.gc_marking_scheme_header_id')
-        ->where('msc.course_id',$cid);
-        })
-        ->join('adm_tran_course_student as cs','cs.course_id','msc.course_id')
-
-        ->join('users as u','u.id','cs.user_id')
-        ->leftjoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv',function($join){
-            $join->on('scmsv.tran_gc_marking_scheme_id','adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
-            ->on('u.id','scmsv.student_id');
-        })
-
-        ->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id', $mshid)
-        ->where('adm_tran_gc_marking_scheme.nevigate_type', 'c')
 
 
+public function assessment(Request $request, $cid = null, $mshid = null, $sid = null, $up_id = null)
+{
+    if ($request->ajax()) {
+        $section_id = $sid; 
+        $university_program_id = $up_id; 
 
-        
-        ->where('u.status',1)
-        ->where('adm_tran_gc_marking_scheme.is_active','y')
-        ->when($section_id, function ($query) use ($section_id) {
-            return $query->where('cs.section_id', $section_id);
-        })
-
-        ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
-        ->select('adm_tran_gc_marking_scheme.*')
-        ->selectRaw('count(u.id) as num_user,count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
-
-        ->get();
+        $courses = MarkingScheme::join('adm_gc_marking_scheme_course as msc', function($join) use($cid) {
+                $join->on('msc.gc_marking_scheme_header_id', 'adm_tran_gc_marking_scheme.gc_marking_scheme_header_id')
+                     ->where('msc.course_id', $cid);
+            })
+            ->join('adm_tran_course_student as cs', 'cs.course_id', 'msc.course_id')
+            ->join('users as u', 'u.id', 'cs.user_id')
+            ->leftjoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function($join) {
+                $join->on('scmsv.tran_gc_marking_scheme_id', 'adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
+                     ->on('u.id', 'scmsv.student_id');
+            })
+            ->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id', $mshid)
+            ->where('adm_tran_gc_marking_scheme.nevigate_type', 'c')
+            ->where('u.status', 1)
+            ->where('adm_tran_gc_marking_scheme.is_active', 'y')
+            ->when($section_id, function ($query) use ($section_id) {
+                return $query->where('cs.section_id', $section_id);
+            })
+            ->when($university_program_id, function ($query) use ($university_program_id) {
+                return $query->where('cs.university_program_id', $university_program_id);
+            })
+            ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
+            ->select('adm_tran_gc_marking_scheme.*')
+            ->selectRaw('count(u.id) as num_user, count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
+            ->get();
       
         return DataTables::of($courses)
-        ->addIndexColumn()
-        ->addColumn('assessment_name', function ($row) {
-            return $row->custom_name;
-        })
-        ->addColumn('status', function ($row) {
-            return $row->num_give_mark.'/'.$row->num_user;
-        })
-        // ->addColumn('marking_submit_status', function ($row) {
-        //     if ($row->is_marking_scheme_final_submit === 'y') {
-        //         return '<span class="badge bg-label-success">Yes</span>';
-        //     } else {
-        //         return '<span class="badge bg-label-danger">No</span>';
-        //     }
-        // })
+            ->addIndexColumn()
+            ->addColumn('assessment_name', function ($row) {
+                return $row->custom_name;
+            })
+            ->addColumn('status', function ($row) {
+                return $row->num_give_mark . '/' . $row->num_user;
+            })
+            ->addColumn('action', function ($row) use ($cid, $mshid, $sid, $up_id) {
+                $btn = '';
+                if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
+                    $rubricExists = DB::table('adm_tran_rubric')
+                        ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
+                        ->exists();
 
-        ->addColumn('action', function ($row) use ($cid, $mshid) {
-            $btn = '';
-            if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
+                    $customMarkExists = DB::table('adm_mst_ind_student_custom_marking_scheme_val')
+                        ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
+                        ->exists();
 
-                $rubricExists = DB::table('adm_tran_rubric')
-                    ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
-                    ->exists();
+                    if ($rubricExists && $customMarkExists) {
+                        $routeName = 'teacher.custom-marks.after_submit_fetch_data';
+                    } elseif ($rubricExists) {
+                        $routeName = 'teacher.custom-marks.rubric_assessment_student';
+                    } else {
+                        $routeName = 'teacher.custom-marks.assesment_student';
+                    }
 
-                $customMarkExists = DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-                    ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
-                    ->exists();
+                    $viewBtn = '<a href="'.route($routeName, [
+                        'cid' => $cid, 
+                        'mshid' => $mshid, 
+                        'msid' => $row->tran_gc_marking_scheme_id,
+                        'sid' => $sid,
+                        'up_id' => $up_id
+                        
+                    ]).'" class="btn btn-primary btn-sm me-2">View</a>';
 
-                if ($rubricExists && $customMarkExists) {
-                    $routeName = 'teacher.custom-marks.after_submit_fetch_data';
-                } elseif ($rubricExists) {
-                    $routeName = 'teacher.custom-marks.rubric_assessment_student';
-                } else {
-                    $routeName = 'teacher.custom-marks.assesment_student';
+                    $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
+                        data-course="'.$cid.'"
+                        data-msid="'.$row->tran_gc_marking_scheme_id.'"
+                        data-mshid="'.$mshid.'"
+                    >Marks Submit</button>';
+
+                    $btn = '<div class="d-flex gap-1">' . $viewBtn . $submitBtn . '</div>';
                 }
+                return $btn;
+            })
+            ->rawColumns(['action', 'status'])
+            ->make(true);
+    } else {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $course = Course::find($cid);
+        $this->data['cid'] = $cid;
+        $this->data['mshid'] = $mshid;
+        $this->data['sid'] = $sid;
+        $this->data['up_id'] = $up_id;
+        $this->data['course_title'] = $course->title;
+        $teacherid = Auth::user()->id;
 
-                $viewBtn = '<a href="'.route($routeName, [
-                    'cid' => $cid, 
-                    'mshid' => $mshid, 
-                    'msid' => $row->tran_gc_marking_scheme_id
-                ]).'" class="btn btn-primary btn-sm me-2">View</a>';
+        $course_sections = DB::table('adm_trn_course_user as cu')
+            ->select([
+                'up.university_program_id',
+                'up.name',
+                'cu.course_user_id',
+                'cu.section_id',
+                'sec.name as section_name',
+                'users.role',
+                DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
+                't1.total_student',
+            ])
+            ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+                $join->on('cu.section_id', '=', 'sec.section_id');
+                if(!empty($parentChildAccount)) {
+                    $join->where(function($con) use($parentChildAccount) {
+                        $con->whereIn('sec.academic_struct_id', $parentChildAccount)
+                            ->orWhereNull('sec.academic_struct_id');
+                    });
+                }
+            })
+            ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+            ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+            ->leftJoin(DB::raw("(
+                SELECT
+                    cs.course_id,
+                    cs.section_id,
+                    cs.university_program_id,
+                    COUNT(cs.course_student_id) AS total_student
+                FROM adm_tran_course_student AS cs
+                JOIN users ON users.id = cs.user_id
+                GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+            ) AS t1"), function($join) {
+                $join->on('t1.section_id', '=', 'cu.section_id')
+                     ->on('t1.course_id', '=', 'cu.course_id')
+                     ->where(function($q) {
+                         $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                           ->orWhereNull('t1.university_program_id');
+                     });
+            })
+            ->where('cu.client_id', Auth::user()->client_id)
+            ->where('cu.course_id', $cid)
+            ->where(function($q) {
+                $q->where('users.status', 1)
+                  ->orWhereNull('cu.user_id');
+            })
+            ->groupBy('cu.section_id', 'cu.university_program_id')
+            ->get();
 
-                $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
-                    data-course="'.$cid.'"
-                    data-msid="'.$row->tran_gc_marking_scheme_id.'"
-                    data-mshid="'.$mshid.'"
-                >Marks Submit</button>';
+        $this->data['course_sections'] = $course_sections;
 
-                $btn = '<div class="d-flex gap-1">'
-                            . $viewBtn .
-                            $submitBtn .
-                        '</div>';
-            }
-            return $btn;
-        })
+        $selectedSectionId = $sid;
+        $selectedUniversityProgramId = $up_id;
 
-        ->rawColumns(['action', 'status'])
-        ->make(true);
-    
-    }
-    else 
-    {
-      $course = Course::find($cid);
-      $this->data['cid'] = $cid;
-      $this->data['mshid'] = $mshid;
-      $this->data['course_title'] = $course->title;
-      $teacherid = Auth::user()->id;
-      $sections = SectionModel::courseSection($cid);
-      $selectedSectionId = $request->input('section_id', 0);
-        if (!$selectedSectionId && !empty($sections)) {
-            $selectedSectionId = $sections[0]->section_id ?? 0;
+        if (!$selectedSectionId && !empty($course_sections)) {
+            $firstSection = $course_sections->first();
+            $selectedSectionId = $firstSection->section_id ?? 0;
+            $selectedUniversityProgramId = $firstSection->university_program_id ?? null;
         }
-      $this->data['selectedSectionId'] = $selectedSectionId;
-      $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
 
-      return view(view_teacher.'.custom_marks.assessment', $this->data);
+        if ($selectedUniversityProgramId) {
+            $active_section = $course_sections->where('section_id', $selectedSectionId)
+                                            ->where('university_program_id', $selectedUniversityProgramId)
+                                            ->first();
+        } else {
+            $active_section = $course_sections->where('section_id', $selectedSectionId)->first();
+        }
+
+        $this->data['active_section'] = $active_section;
+        $this->data['selectedSectionId'] = $selectedSectionId;
+        $this->data['selectedUniversityProgramId'] = $selectedUniversityProgramId;
+
+        return view(view_teacher.'.custom_marks.assessment', $this->data);
     }
-  }
+}
 
-  public function assessment_student(Request $request, $cid=Null, $mshid=Null, $msid=Null)
-  {
+
+
+public function assessment_student(Request $request, $cid = null, $mshid = null, $msid = null, $sid = null, $up_id = null)
+{
+    if (!$sid || !$up_id) {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        
+        $firstSection = DB::table('adm_trn_course_user as cu')
+            ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+                $join->on('cu.section_id', '=', 'sec.section_id');
+                if(!empty($parentChildAccount)) {
+                    $join->where(function($con) use($parentChildAccount) {
+                        $con->whereIn('sec.academic_struct_id', $parentChildAccount)
+                            ->orWhereNull('sec.academic_struct_id');
+                    });
+                }
+            })
+            ->where('cu.client_id', Auth::user()->client_id)
+            ->where('cu.course_id', $cid)
+            ->whereNotNull('cu.university_program_id')
+            ->whereNotNull('cu.section_id')
+            ->first();
+
+        if ($firstSection) {
+            return redirect()->route('teacher.custom-marks.assesment_student', [
+                'cid' => $cid,
+                'mshid' => $mshid,
+                'msid' => $msid,
+                'sid' => $sid ?: $firstSection->section_id,
+                'up_id' => $up_id ?: $firstSection->university_program_id
+            ]);
+        }
+    }
+
     $teacherid = Auth::user()->id;
-    // dd($teacherid);
     $course = Course::find($cid);
     $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-      ->where('tran_gc_marking_scheme_id', $msid)
-      ->first();
+        ->where('tran_gc_marking_scheme_id', $msid)
+        ->first();
 
     $this->data['cid'] = $cid;
     $this->data['mshid'] = $mshid;
     $this->data['msid'] = $msid;
+    $this->data['sid'] = $sid;
+    $this->data['up_id'] = $up_id;
     $this->data['marking_scheme'] = $marking_scheme;
 
-    $sections = SectionModel::courseSection($cid);
-    
-    $selectedSectionId = $request->input('section_id', 0);
-    
-    if (!$selectedSectionId && !empty($sections) && count($sections) > 0) {
-        $selectedSectionId = $sections[0]->section_id ?? 0;
-    }
-    
-    $this->data['selectedSectionId'] = $selectedSectionId;
-
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-    //dd($parentChildAccount);
+
+    $course_sections = DB::table('adm_trn_course_user as cu')
+        ->select([
+            'up.university_program_id',
+            'up.name',
+            'cu.course_user_id',
+            'cu.section_id',
+            'sec.name as section_name',
+            'users.role',
+            DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
+            't1.total_student',
+        ])
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+            $join->on('cu.section_id', '=', 'sec.section_id');
+            if(!empty($parentChildAccount)) {
+                $join->where(function($con) use($parentChildAccount) {
+                    $con->whereIn('sec.academic_struct_id', $parentChildAccount)
+                        ->orWhereNull('sec.academic_struct_id');
+                });
+            }
+        })
+        ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        ->leftJoin(DB::raw("(
+            SELECT
+                cs.course_id,
+                cs.section_id,
+                cs.university_program_id,
+                COUNT(cs.course_student_id) AS total_student
+            FROM adm_tran_course_student AS cs
+            JOIN users ON users.id = cs.user_id
+            GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+        ) AS t1"), function($join) {
+            $join->on('t1.section_id', '=', 'cu.section_id')
+                 ->on('t1.course_id', '=', 'cu.course_id')
+                 ->where(function($q) {
+                     $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                       ->orWhereNull('t1.university_program_id');
+                 });
+        })
+        ->where('cu.client_id', Auth::user()->client_id)
+        ->where('cu.course_id', $cid)
+        ->where(function($q) {
+            $q->where('users.status', 1)
+              ->orWhereNull('cu.user_id');
+        })
+        ->groupBy('cu.section_id', 'cu.university_program_id')
+        ->get();
+
+    $this->data['course_sections'] = $course_sections;
+
+    if ($up_id) {
+        $active_section = $course_sections->where('section_id', $sid)
+                                        ->where('university_program_id', $up_id)
+                                        ->first();
+    } else {
+        $active_section = $course_sections->where('section_id', $sid)->first();
+    }
+
+    $this->data['active_section'] = $active_section;
+    $this->data['selectedSectionId'] = $sid;
+    $this->data['selectedUniversityProgramId'] = $up_id;
+
     $students = DB::table('adm_tran_course_student as cs')
         ->join('courses as c', 'c.id', 'cs.course_id')
         ->join('users as u', 'u.id', 'cs.user_id')
-        ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
-            $join->on('cs.section_id','sec.section_id');
-            
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+            $join->on('cs.section_id', 'sec.section_id');
             if(!empty($parentChildAccount)) {
-                $join->where(function($con) use($parentChildAccount){
-                    $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                $join->where(function($con) use($parentChildAccount) {
+                    $con->whereIn('sec.academic_struct_id', $parentChildAccount)
                         ->orWhereNull('sec.academic_struct_id');
                 });
             }
         })
         ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
             $join->on('icsv.student_id', 'cs.user_id')
-                ->where('icsv.tran_gc_marking_scheme_id', $msid);
+                 ->where('icsv.tran_gc_marking_scheme_id', $msid);
         })
         ->leftJoin('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', 'cs.user_id')
-                ->on('c.term_id', 'ps.term_id');
+                 ->on('c.term_id', 'ps.term_id');
         })
         ->where('cs.client_id', Auth::User()->client_id)
         ->where('cs.course_id', $cid)
-        ->where('cs.section_id',$selectedSectionId)
+        ->where('cs.section_id', $sid) // Use route parameter
+        ->when($up_id, function ($query) use ($up_id) { // Filter by university program if provided
+            return $query->where('cs.university_program_id', $up_id);
+        })
         ->where('u.status', 1)
         ->groupBy('cs.user_id')
         ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number', 'u.id', 'icsv.get_score'])
         ->selectRaw("u.full_name AS student_name")
         ->get();
 
-
-
     $this->data['gd_student_list'] = $students;
     $this->data['course_title'] = $course->title;
     $this->data['custom_name'] = $marking_scheme->custom_name;
-    $this->data['sections'] = SectionModel::courseSection($cid, $teacherid);
 
     return view(view_teacher.'.custom_marks.assessment_student', $this->data);
-  }
+}
+
+
 
   public function individualMarksUpdate(Request $request){
     try { 
         if($request->isMethod('post'))
         { 
-            DB::beginTransaction();
-             
             $custom_score = $request->custom_score;
             $course_id = $request->course_id;
             $gc_marking_scheme_header_id = $request->gc_marking_scheme_header_id;
-            $client_id = Auth::user()->client_id; $user_id = Auth::user()->id;
+            
+            $sid = $request->section_id;
+            $up_id = $request->university_program_id;
+            
+            $client_id = Auth::user()->client_id; 
+            $user_id = Auth::user()->id;
+            $hasValidData = false;
 
-            $gd_data_set = array();
             if(isset($custom_score) && !empty($custom_score)){
+                foreach($custom_score as $key => $value){
+                    foreach($value as $key1 => $val){
+                        if(isset($val[0]) && $val[0] !== null && $val[0] !== '' && $val[0] !== '0') {
+                            $hasValidData = true;
+                            break 2; 
+                        }
+                    }
+                }
+            }
+
+            if($hasValidData) {
+                DB::beginTransaction();
+                
+                $gd_data_set = array();
                 foreach($custom_score as $key => $value){
                     $student_id = $key;
                     foreach($value as $key1 => $val){
@@ -327,7 +488,7 @@ class CustomMarksController extends Controller
                                 'course_id' => $course_id
                             ])->exists();
 
-                        if($checkDuplicate) { // update
+                        if($checkDuplicate) {
                             DB::table('adm_mst_ind_student_custom_marking_scheme_val')
                                 ->where([
                                     'student_id' => $student_id, 
@@ -339,27 +500,38 @@ class CustomMarksController extends Controller
                                     'updated_by' => $user_id,
                                     'updated_at' => now()
                                 ]);
-                        } else { // insert
+                        } else { 
                             $gd_data_set['updated_by'] = null;
                             $gd_data_set['updated_at'] = null;
                             DB::table('adm_mst_ind_student_custom_marking_scheme_val')->insert($gd_data_set);
                         }
-
                     }
                 }
+                
+                DB::commit();
             }
-
-            DB::commit();
             
-            return \Response::json(['status' => 'true', 'redirect_url' => route('teacher.custom-marks.assessment',['cid' => $course_id, 'mshid'=>$gc_marking_scheme_header_id]), 'success'=> trans('flash.Updated',['module'=>'Marks']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Marks'])]);
+            return \Response::json([
+                'status' => 'true', 
+                'redirect_url' => route('teacher.custom-marks.assessment', [
+                    'cid' => $course_id, 
+                    'mshid' => $gc_marking_scheme_header_id, 
+                    'sid' => $sid, 
+                    'up_id' => $up_id
+                ]), 
+                'success' => trans('flash.Updated', ['module' => 'Marks']), 
+                'success_details' => trans('flash.UpdatedSuccessfully', ['title' => 'Marks'])
+            ]);
         } 
 
-        } catch (\Throwable $e) {   
-            dd($e);
-            DB::rollBack(); 
-            return response()->json(['errors' => "Some error occurred!"]);
+    } catch (\Throwable $e) {   
+        if (DB::transactionLevel() > 0) {
+            DB::rollBack();
         }
-  }
+        dd($e);
+        return response()->json(['errors' => "Some error occurred!"]);
+    }
+}
 
  
 
