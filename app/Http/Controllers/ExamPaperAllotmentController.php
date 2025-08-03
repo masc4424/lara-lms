@@ -1750,15 +1750,8 @@ class ExamPaperAllotmentController extends Controller
   public function assignTeacherExam(Request $request,$examination_id)
   {
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
-    // $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
-    $this->data['count_student'] = AssignExamStudentModel::leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_student.student_id')
-                                                    ->where('adm_tran_assign_exam_student.examination_id', $examination_id)
-                                                    ->where(function($query) {
-                                                        $query->whereNull('adm_tran_assign_exam_student.student_id')  // Include null student_id
-                                                              ->orWhere('users.user_type', '=', 's');  // Include only user_type = 's'
-                                                    })
-                                                    ->count();
-    $this->data['teacher_info'] = AssignExamTeacherModel::getPostExamAssignedUserCount($examination_id);
+    $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
+    $this->data['teacher_info'] = AssignExamTeacherModel::getPostExamAssignedStudentCount($examination_id);
 
 
     if($request->isMethod('post')) {
