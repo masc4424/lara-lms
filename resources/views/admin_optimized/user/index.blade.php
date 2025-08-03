@@ -79,12 +79,14 @@
                             </a>
                           </li>
                           @endif
-                          @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
-                          <li>
-                            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
-                              <i class="ti ti-refresh me-1"></i> Sync to Central Server
-                            </a>
-                          </li>
+                          @if(permissionCheck(['sync_central_domain_enable','All Permission'])) !
+                            @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
+                            <li>
+                              <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
+                                <i class="ti ti-refresh me-1"></i> Sync to Central Server
+                              </a>
+                            </li>
+                            @endif
                           @endif
                           @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
                             @if((!$is_staff) && (!$is_teacher))
@@ -100,7 +102,7 @@
                               </li>
                             @endif
                           @endif
-                        {{--   @if(permissionCheck(['bulk_reset_password_by_dob','All Permission'])) !--}}
+                          @if(permissionCheck(['student_verify','All Permission'])) !
                             @if((!$is_staff) && (!$is_teacher))
                             <li>
                               <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.bulk_reset_verification_student') }}">
@@ -108,7 +110,7 @@
                               </a>
                             </li>
                             @endif
-                          {{--   @endif !--}}
+                          @endif 
                         </ul>
 
 
