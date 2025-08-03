@@ -45,8 +45,8 @@ class ScheduleExamAttendanceController extends Controller
       $current_datetime = date('Y-m-d H:i:s');
       $sql = 'SELECT
     adm_tran_exam_schedule_foil.exam_schedule_foil_id
-    ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
-    ,count(aes.assign_exam_student_id) as present_student
+    ,COUNT(DISTINCT frqp.foil_registration_question_papper_id) as total_foil_student
+    ,COUNT(DISTINCT aes.assign_exam_student_id) as present_student
     ,v.name as venue_name
     ,c.title as course_name
     ,adm_tran_exam_schedule_foil.foil_no
