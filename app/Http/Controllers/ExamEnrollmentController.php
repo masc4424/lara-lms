@@ -198,8 +198,8 @@ class ExamEnrollmentController extends Controller
                                         ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                                         break;
                                     case 'p':
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon disabled" title="View" aria-disabled="true">
-                                                    <i class="ti ti-eye"></i>
+                                        $btn .= '<a href="javascript:void(0);" class="disabled" title="" aria-disabled="true">
+                                                    N/A
                                                 </a>';
                                         break;
 
