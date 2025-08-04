@@ -4,10 +4,10 @@
 	<a href="javascript:void(0);">{{__('adminstaticword.Curriculum')}}</a>
 </li>
 <li class="breadcrumb-item">
-	<a href="javascript:void(0);">{{'Course Master'}}</a>
+	<a href="javascript:void(0);">{{__('adminstaticword.course_master')}}</a>
 </li>
 <li class="breadcrumb-item">
-	<a href="javascript:void(0);">{{'course_name'}}</a>
+	<a href="javascript:void(0);">{{$course->course_name}}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.CourseOutcomes'))

@@ -209,6 +209,7 @@ use Carbon\Carbon;
         <div class="card-header d-flex justify-content-between">
           <div>
             <h5 class="card-title mb-0">{{ __('adminstaticword.Student_Engagement_in_LMS') }}</h5>
+            <small>(*Range up to 30 days can be selected)</small>
           </div>
           <div class="d-sm-flex d-none align-items-center">
             <div class="col-md-12 col-12 mb-4">
