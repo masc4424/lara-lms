@@ -803,7 +803,7 @@ class EmployeeController extends Controller
       return view(theme_admin.'.employee.profile',$this->data);
     }
 
-        public function security(Request $request, $id)
+    public function security(Request $request, $id)
     {
       if($request->isMethod('post')) 
       {

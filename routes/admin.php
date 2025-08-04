@@ -547,6 +547,8 @@ Route::prefix('question')->group(function (){
                     Route::any('update/{id}','MyCTOController@edit')->name('cto.edit');
                     Route::post('delete/{id}','MyCTOController@delete')->name('cto.delete');
                     Route::post('delete-all','MyCTOController@delete_all')->name('cto.delete_all');
+                    Route::any('profile/{id?}','MyCTOController@profile')->name('cto.profile');
+                    Route::any('security/{id}','MyCTOController@security')->name('cto.security');
                 });
 
                 /*Student*/
