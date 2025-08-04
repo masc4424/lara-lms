@@ -1,5 +1,5 @@
 <div class="">
-    <h6 class="text-center fw-bold mb-3">VIVA</h6>
+    <h6 class="text-center fw-bold mb-3">{{ $co_title }}</h6>
 
     <div class="accordion" id="coAccordion">
         @foreach ($co_list as $index => $co)

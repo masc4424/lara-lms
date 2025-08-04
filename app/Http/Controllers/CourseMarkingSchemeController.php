@@ -1156,6 +1156,11 @@ class CourseMarkingSchemeController extends Controller
                     CONCAT('CO', co.co_order) as co_name
                 ")
                 ->get();
+            $markingScheme = DB::table('adm_tran_gc_marking_scheme')
+                ->where('tran_gc_marking_scheme_id', $msid)
+                ->first();
+
+            $this->data['co_title'] = $markingScheme?->custom_name;
 			$formHtml = view(theme_admin.'.marking-scheme.add_co_marking_scheme', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('course.marking_scheme.fetch_co', [$cid,  $msid])]);
 		}

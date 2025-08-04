@@ -478,7 +478,7 @@ class DepartmentController extends Controller
           'client_id'						      => Auth::User()->client_id
         );
         if($course_criteria->exists()) {
-          $criteria_id = $course_criteria->first()->id;
+          $criteria_id = $course_criteria->first()->course_criteria_id;
           $input['updated_by'] = Auth::User()->id;
           $course_criteria->update($input);
           ActivityLog::create_activity_log('update', 'Course Criteria', $criteria_id); 
