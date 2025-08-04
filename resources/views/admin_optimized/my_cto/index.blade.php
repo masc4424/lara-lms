@@ -237,7 +237,7 @@
           <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Role') }}</th>
-          @if(($is_staff) || ($is_teacher))
+          @if(($is_staff) || ($is_teacher) || ($is_cto))
           <th>{{ __('adminstaticword.Account') }}</th>
           @else
           <th>{{ __('adminstaticword.Program') }}</th>
