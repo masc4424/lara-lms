@@ -534,7 +534,6 @@ class DiscussionController extends Controller
                     'redirect' => Route('discussion_forum.index')
                 ]);
             } catch (\Throwable $e) {
-                dd($e);
                 DB::rollBack();
     
                 return response()->json([
@@ -668,7 +667,6 @@ class DiscussionController extends Controller
                 ]);
     
             } catch (\Throwable $e) {
-                dd($e);
                 DB::rollBack();
     
                 return response()->json([
@@ -902,7 +900,6 @@ class DiscussionController extends Controller
     
             return redirect()->back()->with('success', 'Comment added successfully!');
         } catch (\Exception $e) {
-            dd($e);
             DB::rollBack();
             \Log::error('Error storing comment: ' . $e->getMessage());
             return response()->json(['error' => 'Something went wrong.'], 500);
