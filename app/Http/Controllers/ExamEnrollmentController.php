@@ -46,15 +46,15 @@ class ExamEnrollmentController extends Controller
         $this->data['term_id'] = $request->input('term_id');
         $this->data['examination_schedule_id'] = $request->input('examination_schedule_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
-        $this->data['program_id'] = $request->input('program_id');
+        //$this->data['program_id'] = $request->input('program_id');
         
         try {
             if($request->filled('term_id') && $request->filled('examination_schedule_id') && 
-            $request->filled('university_program_id') && $request->filled('program_id')) {                
+            $request->filled('university_program_id')) {                
                 $term_id = $request->input('term_id');
                 $examination_schedule_id = $request->input('examination_schedule_id');
                 $university_program_id = $request->input('university_program_id');
-                $program_id = $request->input('program_id');
+                //$program_id = $request->input('program_id');
                 
                 if($request->ajax()) {                
                     $data = ExaminationScheduleApplicantCourse::join('adm_tran_examination_schedule_application as esa','esa.examination_schedule_application_id','=','adm_tran_examination_schedule_applicnt_course.examination_schedule_application_id')
@@ -67,7 +67,7 @@ class ExamEnrollmentController extends Controller
                         ->where('es.term_id','=', $term_id)
                         ->where('esa.examination_schedule_id','=', $examination_schedule_id)
                         ->where('adm_tran_examination_schedule_applicnt_course.university_program_id','=', $university_program_id)
-                        ->where('adm_tran_examination_schedule_applicnt_course.program_id','=', $program_id)
+                       // ->where('adm_tran_examination_schedule_applicnt_course.program_id','=', $program_id)
                         ->select(
                             'esa.examination_schedule_application_id as id',
                             'u.id as student_primary_id',
@@ -79,8 +79,11 @@ class ExamEnrollmentController extends Controller
                             'sa.send_application_alert_id as alert_id',
                             'es.is_enrollment_finalise as final'
                         );
-                        $firstRow = $data->first();
-                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
+                        $firstRow = (clone $data)->first();
+                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');
+
+                        // $firstRow = $data->first();
+                        // $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
                     return DataTables::of($data)
                         ->filter(function ($query) use ($request) {
                             if ($request->has('search') && $request->input('search.value') != '') {
@@ -113,15 +116,22 @@ class ExamEnrollmentController extends Controller
                                 'examination_schedule_id' => $examination_schedule_id
                             ]);
                         
+                            $isDisabled = strtolower($row['status']) === 'p';
+                        
+                            $nameHtml = $isDisabled
+                                ? '<span class="text-muted fw-medium">' . $row['name'] . '</span>'
+                                : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
+                        
                             return '<div class="d-flex align-items-center">
                                         <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
                                             ' . $imagePath . '
                                         </div>
                                         <div class="ms-2 text-primary">
-                                            <div><a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a></div>
+                                            <div>' . $nameHtml . '</div>
                                         </div>
                                     </div>';
                         })
+                        
                         ->addColumn('student_id', fn($row) => $row['student_id'])
                         ->addColumn('email', fn($row) => $row['email'])
                         ->addColumn('phone', fn($row) => $row['phone'])
@@ -191,8 +201,11 @@ class ExamEnrollmentController extends Controller
                                         ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                                         break;
                                     case 'p':
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-primary individual-alert-btn" data-id="' . $row['id'] . '">Send Alert</a>';
+                                        $btn .= '<a href="javascript:void(0);" class="disabled" title="" aria-disabled="true">
+                                                    N/A
+                                                </a>';
                                         break;
+
                                 }
                             }
                         

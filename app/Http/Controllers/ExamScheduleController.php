@@ -55,9 +55,21 @@ class ExamScheduleController extends Controller
         {
           $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
         }
-        if($request->input('status'))
-        {
-          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.is_active',$request->input('status'));
+        if ($request->input('status')) {
+          $status = $request->input('status');
+      
+          if ($status === 'finalised') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'y');
+          } elseif ($status === 'y') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'n');
+          } elseif ($status === 'n') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'n');
+          }
         }
 
         if($request->input('search.value')){
@@ -211,7 +223,8 @@ class ExamScheduleController extends Controller
         'start_date' => 'required',
         'end_date' => 'required',
         'application_end_date' => 'required',
-        'term_id' => 'required'
+        'term_id' => 'required',
+        'is_graded' => 'required'
       ]);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -232,6 +245,7 @@ class ExamScheduleController extends Controller
           }
           $input = [
             'examination_name_id' => $request->examination_name_id,
+            'is_graded_exam' => $request->is_graded,
             'schedule_title' => $request->schedule_title,
             'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
