@@ -348,7 +348,7 @@ class ExamSetupController extends Controller
 
                   $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
+                  <div class="dropdown-menu dropdown-menu-end m-0 overflow-auto" style="max-height: 200px;">
                   ';
 
                   if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
@@ -457,7 +457,7 @@ class ExamSetupController extends Controller
 
                 	$btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
+                            <div class="dropdown-menu dropdown-menu-end m-0 overflow-auto" style="max-height: 200px;">
                               <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                                 '.csrf_field().'
                                 <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
