@@ -54,3 +54,9 @@ ADD COLUMN `is_result_process` ENUM('y','n','p') NOT NULL DEFAULT 'n' AFTER `aca
 ALTER TABLE `adm_tran_routine_header_section` ADD `university_program_id` INT NULL DEFAULT NULL AFTER `section_id`;
 
 ALTER TABLE `adm_tran_examination_schedule` ADD `is_graded_exam` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `examination_name_id`;
+
+INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (22, 'master_setup_highest_education_values', 'Highest Education Values', 'Highest Education Values', ' ', ' ', 'general', 'HighestEducationValuesModel', 'n', 18, 'y', '2025-07-13 15:30:03', NULL);
+
+INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (23, 'master_setup_profession', 'Profession', 'Profession', ' ', ' ', 'general', 'ProfessionModel', 'n', 19, 'y', '2025-07-13 15:30:03', NULL);
+
+INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (24, 'master_setup_file_format', 'Consider File Format', 'Define a tag for File Format', ' ', ' ', 'general', 'FileFormat', 'n', 17, 'y', '2025-04-08 10:51:10', '2025-04-08 10:51:40');
