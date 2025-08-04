@@ -2648,6 +2648,9 @@ class AjaxController extends Controller
                                         ->join('adm_mst_university_program as up','up.university_program_id','=','upc.university_program_id')
                                         ->where('adm_tran_examination_schedule_details.examination_schedule_id',$examination_schedule_id)
                                         ->where('adm_tran_examination_schedule_details.client_id',Auth::User()->client_id)
+                                        ->when(!empty($parentChildAccount), function ($query) use ($parentChildAccount) {
+                                            $query->whereIn('up.academic_struct_id', $parentChildAccount);
+                                        })
                                         ->groupBy('up.university_program_id')
                                         ->pluck('up.name', 'up.university_program_id');
 
