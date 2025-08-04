@@ -537,6 +537,8 @@ Route::prefix('question')->group(function (){
                     Route::post('delete-all','EmployeeController@delete_all')->name('employee.delete_all');
                     Route::any('/export-criteria','EmployeeController@export_criteria')->name('employee.export_criteria');
                     Route::any('/export','EmployeeController@export')->name('employee.export');
+                    Route::any('profile/{id?}','EmployeeController@profile')->name('employee.profile');
+                    Route::any('security/{id}','EmployeeController@security')->name('employee.security');
                 });
 
                 /*My CTO*/
@@ -545,6 +547,8 @@ Route::prefix('question')->group(function (){
                     Route::any('update/{id}','MyCTOController@edit')->name('cto.edit');
                     Route::post('delete/{id}','MyCTOController@delete')->name('cto.delete');
                     Route::post('delete-all','MyCTOController@delete_all')->name('cto.delete_all');
+                    Route::any('profile/{id?}','MyCTOController@profile')->name('cto.profile');
+                    Route::any('security/{id}','MyCTOController@security')->name('cto.security');
                 });
 
                 /*Student*/

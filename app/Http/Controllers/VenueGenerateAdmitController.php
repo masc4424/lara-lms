@@ -71,7 +71,16 @@ class VenueGenerateAdmitController extends Controller
     // print_r($this->data['schedule_list']);
     // echo "</pre>";dd();
 
+    // Get all examination_schedule_ids used in admit cards
+    $usedScheduleIds = DB::table('adm_tran_schedule_admit_card')
+        ->pluck('examination_schedule_id')
+        ->toArray();
 
+    // Check if any schedule is not yet used
+    $this->data['has_new_schedule'] = ExamScheduleModel::where('client_id', Auth::user()->client_id)
+        ->where('is_active', 'y')
+        ->whereNotIn('examination_schedule_id', $usedScheduleIds)
+        ->exists();
 
     $this->data['schedule'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 

@@ -15,9 +15,9 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'section_name', name: 'section_name', width: '10%'},
+        {data: 'section_name', name: 'section_name', width: '20%'},
         {data: 'university_program_names', name: 'university_program_names', width: '30%'},
-        {data: 'teacher_names', name: 'teacher_names', width: '25%'},
+        {data: 'teacher_names', name: 'teacher_names', width: '30%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [

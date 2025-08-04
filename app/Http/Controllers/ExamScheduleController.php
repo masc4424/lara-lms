@@ -55,9 +55,21 @@ class ExamScheduleController extends Controller
         {
           $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
         }
-        if($request->input('status'))
-        {
-          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.is_active',$request->input('status'));
+        if ($request->input('status')) {
+          $status = $request->input('status');
+      
+          if ($status === 'finalised') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'y');
+          } elseif ($status === 'y') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'n');
+          } elseif ($status === 'n') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'n');
+          }
         }
 
         if($request->input('search.value')){
