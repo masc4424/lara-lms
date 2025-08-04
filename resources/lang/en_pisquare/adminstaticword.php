@@ -1674,6 +1674,6 @@ return [
     'Applied' => 'Applied',
     'Approved' => 'Approved',
     'Employee' => 'Employee',
-    'CTO' => 'CTO',
+    'CTO' => 'My CTO',
     'assignment' => 'assignment',
 ];

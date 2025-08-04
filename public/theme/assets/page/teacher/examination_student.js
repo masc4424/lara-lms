@@ -25,7 +25,7 @@ $(function () {
             var $status_number = full['is_active'];
             var $status = {
               'n': { title: 'Not Checking', class: 'bg-label-success' },
-              'p': { title: 'Pertial', class: 'bg-label-success' },
+              'p': { title: 'Partial', class: 'bg-label-success' },
               'c': { title: 'Complete', class: 'bg-label-success' }
             };
             if (typeof $status[$status_number] === 'undefined') {

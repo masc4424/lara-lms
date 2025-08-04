@@ -46,7 +46,8 @@ class CourseSectionController extends Controller
                               ->leftJoin('users as u','u.id','cu.user_id')
                               ->leftJoin('adm_mst_university_program as up','up.university_program_id','cu.university_program_id')
                               ->where('cu.course_id',$id)
-                              ->groupBy('cu.section_id','cu.university_program_id')
+                              ->groupBy('cu.university_program_id','cu.section_id')
+                              ->orderBy('university_program_names')
                               ->get();
         return DataTables::of($course_sections)
           ->addIndexColumn()
