@@ -870,7 +870,7 @@ class CourseController extends Controller
     {
 
       // Add the line to fetch academic structure data
-      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['academic_structure'] = AcademicStructModel::get_course_acccount_structure();
 
       $this->data['ChildAccount'] = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['ParentAccount'] = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
