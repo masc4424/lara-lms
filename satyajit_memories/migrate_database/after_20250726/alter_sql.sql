@@ -52,3 +52,5 @@ ALTER TABLE `adm_tran_examination_schedule`
 ADD COLUMN `is_result_process` ENUM('y','n','p') NOT NULL DEFAULT 'n' AFTER `academic_struct_id`;
 
 ALTER TABLE `adm_tran_routine_header_section` ADD `university_program_id` INT NULL DEFAULT NULL AFTER `section_id`;
+
+ALTER TABLE `adm_tran_examination_schedule` ADD `is_graded_exam` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `examination_name_id`;
