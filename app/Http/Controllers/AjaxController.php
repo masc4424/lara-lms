@@ -2126,6 +2126,10 @@ class AjaxController extends Controller
         ->where(function($con){
           $con->WhereNotNull('up.university_program_id');
           $con->orWhereNull('cu.university_program_id');
+        })
+        ->where(function($con){
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
         });
         if($course_id)
         {
