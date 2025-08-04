@@ -924,6 +924,10 @@ class ProgramController extends Controller
   }
 
   public function promoteStudent(Request $request, $id = null){
+    if(!permissionCheck(['semester_promote_students','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['id'] = $id;
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
