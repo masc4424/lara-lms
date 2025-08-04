@@ -280,10 +280,10 @@
 
                                   <div class="col-md-3 question">
                                     
-                                    <input type="text" name="marks" id="marks" value="" placeholder="marks" class="form-control" maxlength="30">
+                                    <input type="text" name="marks" id="marks" value="" placeholder="Marks" class="form-control" maxlength="30">
                                   </div>
 
-                                  <div class="col-md-3 question">
+                                  {{-- <div class="col-md-3 question">
                                     <select name="remark_search_key_id" id="remark_search_key_id" class="select2 form-select" data-allow-clear="true"  data-placeholder="Your Remark Word">
                                       <option value=""> 
                                       Select Your Remark Word
@@ -292,11 +292,11 @@
                                       <option value="{{$value->remark_search_key_id}}">{{$value->key_word}}</option>
                                       @endforeach
                                     </select>
-                                  </div>
+                                  </div> --}}
 
-                                 <div class="col-md-3 question mt-3">
-                                    <select name="co_id" id="co_id" class="select2 form-select" data-allow-clear="true"  data-placeholder="All CO">
-                                      <option value=""> All CO</option>
+                                 <div class="col-md-3 question ">
+                                    <select name="co_id" id="co_id" class="select2 form-select" data-allow-clear="true"  data-placeholder="CO">
+                                      <option value="">CO</option>
                                       @foreach($co_list as $key=>$value)
                                       <option value="{{$value->co_id}}">{{$value->co_name}}</option>
                                       @endforeach
@@ -304,8 +304,8 @@
                                   </div>
 
                                   <div class="col-md-3 question mt-3">
-                                    <select name="blooms_taxonomy_level_id" id="blooms_taxonomy_level_id" class="select2 form-select" data-allow-clear="true"  data-placeholder="All Blooms Taxonomy">
-                                      <option value=""> All Blooms Taxonomy</option>
+                                    <select name="blooms_taxonomy_level_id" id="blooms_taxonomy_level_id" class="select2 form-select" data-allow-clear="true"  data-placeholder="Blooms Taxonomy">
+                                      <option value="">Blooms Taxonomy</option>
                                       @foreach($btl_list as $key=>$value)
                                       <option value="{{$value->blooms_taxonomy_level_id}}">{{$value->btl_name}}</option>
                                       @endforeach
