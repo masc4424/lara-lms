@@ -34,6 +34,10 @@ class ExamEnrollmentController extends Controller
 {
     public function index(Request $request)
     {
+        if(!permissionCheck(['exam_enrollment','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
