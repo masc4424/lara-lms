@@ -12,7 +12,7 @@
         <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="All">
           <option value="">Select a section</option>
           @foreach($course_sections as $section)
-          <option value="{{$section->section_id}}" {{(isset($row) && $row->section_id == $section->section_id) ? 'selected' : ''}}>{{$section->name}}</option>
+          <option value="{{$section->section_id}},{{$section->university_program_id}}" {{(isset($row) && $row->section_id == $section->section_id) ? 'selected' : ''}}>{{$section->name}} : {{$section->section_name}}</option>
           @endforeach
         </select>
       </div>
