@@ -5,7 +5,7 @@
       <ul class="nav nav-tabs" role="tablist">
         @foreach($course_sections as $key => $course_user)
         <li class="nav-item" role="presentation">
-          <a href="{{route('teacher.course.section_student',[$row->id, $course_user->section_id, $course_user->university_program_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id) active @endif" role="tab">
+          <a href="{{route('teacher.course.section_student',[$row->id, $course_user->section_id, $course_user->university_program_id])}}" class="nav-link @if($active_section->section_id==$course_user->section_id && $course_user->university_program_id == $active_section->university_program_id) active @endif" role="tab">
             {{$course_user->name}} : {{$course_user->section_name}} ({{(int)$course_user->total_student}})
           </a>
         </li>

@@ -897,7 +897,7 @@ class CourseController extends Controller
                                     ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student")->get();*/
 
     $course_sections = SectionModel::programSection($id);
-
+    //dd($course_sections);
     $section_count = $course_sections->count();
     $this->data['course_sections'] = $course_sections;
     $this->data['active_section'] = [];
@@ -948,16 +948,19 @@ class CourseController extends Controller
       }
     } else {
       $this->data['row'] = Course::find($id);
-        $course_sections = DB::table('adm_trn_course_user as cu')
+        /*$course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
                                       ->where('cu.course_id',$id)
                                       ->groupBy('cu.section_id')
                                       ->select(['cu.course_user_id','cu.section_id','sec.name'])
-                                      ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
-        $this->data['course_sections'] = $course_sections->get();
-        $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+                                      ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");*/
+        $course_sections = SectionModel::programSection($id);
+
+        //dd($course_sections);
+        $this->data['course_sections'] = $course_sections;
+        $this->data['active_section'] = $course_sections->where('section_id',$sid)->first();
         $this->data['sid'] = $sid;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
         $this->data['custom_js'] = 'course_assign_students.js';
@@ -1073,9 +1076,11 @@ class CourseController extends Controller
                                     ->select(['cu.course_user_id','cu.section_id','sec.name'])
                                     ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");*/
       $course_sections = SectionModel::programSection($id);
+      //dd($course_sections);
       $this->data['course_sections'] = $course_sections;
-      $this->data['active_section'] = $course_sections->where('section_id',$sid)->first();
+      $this->data['active_section'] = $course_sections->where('section_id',$sid)->where('university_program_id', $up_id)->first();
       $this->data['sid'] = $sid;
+      $this->data['up_id'] = $up_id;
       $this->data['title'] = __('adminstaticword.Students');
       $this->data['custom_js'] = 'course_students.js';
       $this->data['tab_content'] = view(view_teacher.'.course.tabs.students', $this->data)->render();
