@@ -93,9 +93,10 @@ class ProgramController extends Controller
                             <div class="dropdown-divider"></div>';
                             }
 
+                            if(permissionCheck(['semester_promote_students','All Permission'])){
                             $btn.= '<a href="'.route('courseprogram.promoteStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.promoteStudent',$row->program_id).'" data-title="Promote Student">Promote Student</a>
                             <div class="dropdown-divider"></div>';
-
+                            }
                           
                             
                             if(permissionCheck(['semester_delete','All Permission'])){
