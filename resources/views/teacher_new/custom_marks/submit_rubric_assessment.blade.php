@@ -20,43 +20,45 @@
 @php Session::forget('success'); @endphp
 @endif
 <div>
-  <div class="d-flex justify-content-between gap-4 mb-3">
-    <div>
-      <div class="d-flex justify-content-start gap-2">
-        <a href="{{route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid])}}">
-          <i class="fa fa-arrow-left my-2 text-muted"></i> 
-        </a>
-        <div class="">
-          <h4 class="mb-0">{{ $custom_name }}</h4>
-          <small class="text-muted">{{$course_title}}</small>
+  <div class="row g-2 mb-2">
+    <div class="d-flex justify-content-between">
+        <div class="d-flex justify-content-start gap-2">
+          <a href="{{route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid, 'sid' => $sid, 'up_id' => $up_id])}}">
+            <i class="fa fa-arrow-left my-2 text-muted"></i> 
+          </a>
+          <div class="">
+            <h4 class="mb-0">{{ $custom_name }}</h4>
+            <small class="text-muted">{{$course_title}}</small>
+          </div>
         </div>
-      </div>
-    </div>
-    <div class="d-flex gap-3">
+
         <div>
-          <select id="section_id" name="section_id" class="form-select select2 filter_data" 
-                  data-allow-clear="true" 
-                  data-placeholder="Select a section" 
-                  data-next-url="{{route('ajax.getStudentBySection')}}" 
-                  data-next-id="student_id">
-              <option value="">Select a section</option>
-              @foreach($sections as $section)
-                  <option value="{{$section->section_id}}" {{ $selectedSectionId == $section->section_id ? 'selected' : '' }}>
-                      {{$section->name}}
-                  </option>
-              @endforeach
+          @if(!empty($active_section->section_id))
+          <select id="course_section" class="form-select select2" data-allow-clear="false" data-placeholder="">
+            @foreach($course_sections as $key => $course_user)
+            <option 
+              value="{{route('teacher.custom-marks.after_submit_fetch_data', [$cid, $mshid, $msid, $course_user->section_id, $course_user->university_program_id])}}" 
+              @if($active_section->section_id == $course_user->section_id && $active_section->university_program_id == $course_user->university_program_id) 
+                selected      
+              @endif>
+              {{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})
+            </option>
+            @endforeach
           </select>
+          @endif
         </div>
-      @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
-        <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
-      @endif
     </div>
+  </div>
+
+  <div class="d-flex justify-content-end mb-3">
+    @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
+      <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
+    @endif
   </div>
 </div>
 
 <div class="card">
     <div class="card-body">
-        
         <div class="table-responsive border">
             <table class="table text-center align-middle datatables-basic" id="customTable2">
                 <thead class="text-center">
@@ -80,11 +82,9 @@
                 </thead>
                  <tbody>
                     @foreach($gd_student_list as $user_id => $student_group)
-                   
                     <tr>
                         <td>{{ $student_group->student_name }}</td>
                         @foreach($rubrics as $rubric)
-                        
                         <td>
                           @if(isset($student_rubric_selections[$student_group->id][$rubric->rubric_id]))
                               {{formatNumber($student_rubric_selections[$student_group->id][$rubric->rubric_id]->points)}}
@@ -97,13 +97,14 @@
                 </tbody>
             </table>
         </div>
-        
     </div>
 </div>
 
 <form action="" method="POST" id="rubric-fetch-data-form">
   @csrf
   <input type="hidden" name="form_type" id="form_type" value="submit">
+  <input type="hidden" name="section_id" value="{{$sid}}">
+  <input type="hidden" name="university_program_id" value="{{$up_id}}">
 
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>

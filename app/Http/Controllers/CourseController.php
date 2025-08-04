@@ -870,7 +870,7 @@ class CourseController extends Controller
     {
 
       // Add the line to fetch academic structure data
-      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['academic_structure'] = AcademicStructModel::get_course_acccount_structure();
 
       $this->data['ChildAccount'] = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['ParentAccount'] = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
@@ -1136,7 +1136,23 @@ class CourseController extends Controller
               } 
         })
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+
+        ->join('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('up.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('up.academic_struct_id');
+                });
+              } 
+        })
+
+
+        //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+
+
         ->leftJoin(DB::raw("(
             SELECT
                 cs.course_id,
@@ -1270,7 +1286,20 @@ class CourseController extends Controller
               } 
         })
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+
+        ->join('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('up.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('up.academic_struct_id');
+                });
+              } 
+        })
+
         ->leftJoin(DB::raw("(
             SELECT
                 cs.course_id,
@@ -1511,7 +1540,18 @@ class CourseController extends Controller
               } 
         })
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        ->join('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('up.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('up.academic_struct_id');
+                });
+              } 
+        })
         ->leftJoin(DB::raw("(
             SELECT
                 cs.course_id,
