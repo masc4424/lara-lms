@@ -101,7 +101,7 @@
               <td>{{$value->term_name}}</td>
               <td>{{$value->expires_on}}</td>
               <td>{{$value->semester_type}}</td>
-              <td>
+              <td class="text-center">
                 <a href="{{ route('terms_details.terms_wise_program_details',$value->term_id) }}" class="btn-info"><i class="ti ti-eye me-1"></i></a>
               </td>
             </tr>

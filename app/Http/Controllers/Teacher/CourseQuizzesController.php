@@ -116,7 +116,7 @@ class CourseQuizzesController extends Controller
 
                     </div>
                     </div>';
-            $btn.= '<a href="'.route('course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
+            $btn.= '<a href="'.route('teacher.course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
 
             return $btn;
         })
