@@ -89,7 +89,16 @@ class SectionModel extends Model
               } 
         })
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+       // ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+       
+      ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->whereIn('up.academic_struct_id',$parentChildAccount);
+              } 
+        })
         ->leftJoin(DB::raw("(
             SELECT
                 cs.course_id,
@@ -107,7 +116,12 @@ class SectionModel extends Model
                       ->orWhereNull('t1.university_program_id');
                 });
         })
-        ->where('cu.client_id', Auth::user()->client_id);
+        ->where('cu.client_id', Auth::user()->client_id)
+
+        ->where(function($con){
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        });
 
         if($course_id)
         {
@@ -230,16 +244,13 @@ class SectionModel extends Model
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
         //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
 
-        ->join('adm_mst_university_program as up', function($join) use($parentChildAccount) {
-            $join->on('up.university_program_id', '=', 'cu.university_program_id');
-
-              if(!empty($parentChildAccount))
-              {
-                $join->where(function($con) use($parentChildAccount){
-                  $con->whereIn('up.academic_struct_id',$parentChildAccount)
-                      ->orWhereNull('up.academic_struct_id');
-                });
-              } 
+                
+        ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+          $join->on('up.university_program_id', '=', 'cu.university_program_id');
+            if(!empty($parentChildAccount))
+            {
+              $join->whereIn('up.academic_struct_id',$parentChildAccount);
+            } 
         })
 
         ->leftJoin(DB::raw("(
@@ -265,6 +276,12 @@ class SectionModel extends Model
         {
           $course_sections = $course_sections->where('cu.course_id', $course_id);
         }
+
+        $course_sections = $course_sections->where(function($con){
+
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        });
         
         $course_sections = $course_sections->where(function($q) {
             $q = $q->where('users.status', 1);
@@ -314,15 +331,11 @@ class SectionModel extends Model
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
         //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
 
-        ->join('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+        ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
             $join->on('up.university_program_id', '=', 'cu.university_program_id');
-
               if(!empty($parentChildAccount))
               {
-                $join->where(function($con) use($parentChildAccount){
-                  $con->whereIn('up.academic_struct_id',$parentChildAccount)
-                      ->orWhereNull('up.academic_struct_id');
-                });
+                $join->whereIn('up.academic_struct_id',$parentChildAccount);
               } 
         })
 
@@ -349,6 +362,10 @@ class SectionModel extends Model
         {
           $course_sections = $course_sections->where('cu.course_id', $course_id);
         }
+        $course_sections = $course_sections->where(function($con){
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        });
         $course_sections = $course_sections->where(function($q) {
             $q = $q->where('users.status', 1);
             if(Auth::user()->user_type == 't'){
