@@ -268,7 +268,7 @@ class MyCTOController extends Controller
           $this->data['is_staff'] = false;
           $this->data['is_cto'] = true; // New flag for CTO view
           $this->data['required_role'] = true;
-          $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+          $this->data['role'] = RoleModel::getNonStudentRoles(Auth::User()->client_id);
           $this->data['ajaxUrlAccountRole'] = "";
           $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
           
