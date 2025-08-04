@@ -847,7 +847,7 @@ class UserController extends Controller
                                                   ->pluck('cr.role_name');
       $this->data['roles'] = 'N/A';
       if($account_role) {
-        $this->data['roles'] = implode(', ', $account_role->toArray());
+        $this->data['roles'] = implode(', ', array_unique($account_role->toArray()));
       }
       $this->data['course_details']=null;
       $this->data['title'] = $this->data['row']->full_name;
