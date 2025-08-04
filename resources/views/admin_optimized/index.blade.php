@@ -105,7 +105,7 @@ use Carbon\Carbon;
       </div>
       @endif
       <!-- Employee -->
-      @if(permissionCheck(['employee_list','All Permission']))
+      @if(permissionCheck(['dashboard_employee_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -125,7 +125,7 @@ use Carbon\Carbon;
       </div>
       @endif
       <!-- CTO -->
-      @if(permissionCheck(['cto_list','All Permission']))
+      @if(permissionCheck(['dashboard_cto_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
