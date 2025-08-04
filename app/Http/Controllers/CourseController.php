@@ -1137,7 +1137,7 @@ class CourseController extends Controller
         })
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
 
-        ->join('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+        ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
             $join->on('up.university_program_id', '=', 'cu.university_program_id');
 
               if(!empty($parentChildAccount))
