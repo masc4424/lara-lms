@@ -185,14 +185,7 @@
       </li>
       @endif
 
-     @if(permissionCheck(['terms_details','All Permission'])) 
-      <li class="menu-item {{ Nav::hasSegment(['terms_details'], 1, 'active open') }}">
-        <a href="{{route('terms_details.index')}}" class="menu-link">
-          <i class="menu-icon tf-icons ti ti-stack-2"></i>
-          <div data-i18n="{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}">{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}</div>
-        </a>
-      </li>
-     @endif  
+     
 
   <!-- Users -->
   @if(permissionCheck(['staff_list','teacher_list','student_list','employee_list','cto_list','role_list','All Permission']))
@@ -813,7 +806,7 @@
   @endif
 
   <!-- Report -->
-  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))
+  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers', 'terms_details', 'reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
@@ -880,6 +873,14 @@
           </a>
       </li>
       @endif
+      @if(permissionCheck(['terms_details','All Permission'])) 
+        <li class="menu-item {{ Nav::hasSegment(['terms_details'], 2, 'active open') }}">
+          <a href="{{route('terms_details.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}">{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}</div>
+          </a>
+        </li>
+      @endif   
 
     
      {{-- @if(permissionCheck(['reports.exam_export_list','All Permission']))

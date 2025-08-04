@@ -129,13 +129,10 @@
                     <table class="table datatables-ajax card-datatable" data-ajax-url="{{ $route_list }}" data-page="{{ $title }}">
                         <thead>
                             <tr>
-                                <th></th>
-                                <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.roll_no') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.SchoolType') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Section') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Stream') }}</th>
-                                <th class="text-truncate">{{ __('adminstaticword.Action') }}</th>
+                              <th></th>
+                              <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
+                              <th class="text-truncate">Semester</th>
+                              <th class="text-truncate">Enrolled On</th>
                             </tr>
                         </thead>
                     </table>
