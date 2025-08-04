@@ -220,6 +220,7 @@
                 <option value="0">{{ __('adminstaticword.Deactive') }}</option>
               </select>
             </div>
+            @if((!$is_student))
             <div class="col-md-3 mb-4">
               <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
                 <option value="">{{ __('adminstaticword.Role') }}</option>
@@ -228,6 +229,7 @@
                 @endforeach
               </select>
             </div>
+            @endif
             <div class="col-md-3 mb-4">
               <select id="verified" name="verified" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Verification') }}">
                 <option value="">{{ __('adminstaticword.Verification') }}</option>
