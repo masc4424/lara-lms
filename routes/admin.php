@@ -1590,6 +1590,22 @@ Route::prefix('question')->group(function (){
                 });
                 /* Report Management */
                 Route::prefix('report')->group(function (){
+                    Route::prefix('terms_details')->group(function (){
+                        Route::any('/','TermsDetailsController@index')->name('terms_details.index');
+                        Route::any('/terms_wise_program_details/{id}','TermsDetailsController@terms_wise_program_details')->name('terms_details.terms_wise_program_details');
+                        Route::any('/course_view_by_program/{program_id}/{term_id}','TermsDetailsController@course_view_by_program')->name('terms_details.course_view_by_program');
+                        Route::any('/student_view_by_program/{program_id}/{term_id}','TermsDetailsController@student_view_by_program')->name('terms_details.student_view_by_program');
+
+                        Route::any('/section_list_by_course/{program_id}/{course_id}','TermsDetailsController@section_list_by_course')->name('terms_details.section_list_by_course');
+
+
+                        Route::any('/getStudentsBySection/{id}/{sid}/{university_program_id?}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
+
+                        Route::any('/getStudentsByCourse/{course_id}/{program_id?}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
+
+                        Route::any('/getTeacherBySection/{id}/{sid}','TermsDetailsController@getTeacherBySection')->name('terms_details.getTeacherBySection');
+
+                    });
 
                     Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
@@ -2401,23 +2417,6 @@ Route::prefix('question')->group(function (){
 
             // ================== Application Course For Student Panel ================
 
-
-            Route::prefix('terms_details')->group(function (){
-                Route::any('/','TermsDetailsController@index')->name('terms_details.index');
-                Route::any('/terms_wise_program_details/{id}','TermsDetailsController@terms_wise_program_details')->name('terms_details.terms_wise_program_details');
-                Route::any('/course_view_by_program/{program_id}/{term_id}','TermsDetailsController@course_view_by_program')->name('terms_details.course_view_by_program');
-                Route::any('/student_view_by_program/{program_id}/{term_id}','TermsDetailsController@student_view_by_program')->name('terms_details.student_view_by_program');
-
-                Route::any('/section_list_by_course/{program_id}/{course_id}','TermsDetailsController@section_list_by_course')->name('terms_details.section_list_by_course');
-
-
-                Route::any('/getStudentsBySection/{id}/{sid}/{university_program_id?}','TermsDetailsController@getStudentsBySection')->name('terms_details.getStudentsBySection');
-
-                Route::any('/getStudentsByCourse/{course_id}/{program_id?}','TermsDetailsController@getStudentsByCourse')->name('terms_details.getStudentsByCourse');
-
-                Route::any('/getTeacherBySection/{id}/{sid}','TermsDetailsController@getTeacherBySection')->name('terms_details.getTeacherBySection');
-
-            });
 
             Route::get('/application_course','ApplyCourseController@index')->name('application_course.index');
             Route::get('/application_course/courselist','ApplyCourseController@courselist')->name('application_course.courselist');

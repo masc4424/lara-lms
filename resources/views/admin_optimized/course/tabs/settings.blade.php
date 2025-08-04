@@ -150,14 +150,18 @@
                   <div class="col-md-6 mb-2">
                   <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
                     <div class="form-group">
-                      <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}">
+                      <select id="academic_struct_id" class="form-select select2" disabled>
                         <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
                         @if(isset($academic_structure) && !empty($academic_structure))
                           @foreach($academic_structure as $strc)
-                          <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                            <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id == $row->academic_struct_id)) ? 'selected="selected"' : ''}}>
+                              {{$strc->name}}
+                            </option>
                           @endforeach
                         @endif
                       </select>
+                      
+                      <input type="hidden" name="academic_struct_id" value="{{ isset($row) ? $row->academic_struct_id : '' }}"> 
                     </div>
                   </div>
                 </div>
