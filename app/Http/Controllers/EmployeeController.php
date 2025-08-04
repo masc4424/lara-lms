@@ -142,13 +142,13 @@ class EmployeeController extends Controller
                 ->addColumn('full_name', function($row){
                 return '<div class="d-flex justify-content-start align-items-center user-name">
                             <div class="d-flex flex-column">
-                            <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                            <a href="'.route('employee.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
                             <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
                             </div>
                         </div>';
                 })
                 ->addColumn('email', function($row){
-                return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
+                return '<a href="'.route('employee.profile',$row->id).'">'.$row->email.'</a>';
                 })
                 ->addColumn('dob', function($row){
                 return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
@@ -564,7 +564,7 @@ class EmployeeController extends Controller
                     Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Staff')]));
                     Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->fname.' '.$request->lname]));
                     if(!$file_upload['status']) {
-                        return redirect()->route('user.edit', $id)->withErrors($file_upload['msg']);
+                        return redirect()->route('employee.edit', $id)->withErrors($file_upload['msg']);
                     }
                     return redirect()->route('employee.index');
                     
@@ -690,7 +690,7 @@ class EmployeeController extends Controller
         } else {
           Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Staff')]));
           Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$data->full_name]));
-          return redirect()->route('user.index');
+          return redirect()->route('employee.index');
         }
       }   
       catch(Exception $e) {   
@@ -757,5 +757,139 @@ class EmployeeController extends Controller
         ob_end_clean();
         ob_start();
         return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+    }
+
+    public function profile(Request $request, $id)
+    {
+      $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+              ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+              ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+              ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+              ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+              ->leftJoin('adm_trn_term as t',function($join){
+                  $join->on('t.term_id','=','ps.term_id')
+                        ->where('t.is_active','y');
+                })
+              ->where('users.id',$id);
+      if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      {
+        $user = $user->where('ps.is_active','y');
+      }  
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                    ->first();
+      $this->data['row'] = $user;
+
+      $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+      $this->data['roles'] = 'N/A';
+      if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+      }
+      $this->data['course_details']=null;
+      $this->data['title'] = $this->data['row']->full_name;
+      $this->data['parent_title'] = __('adminstaticword.Employee');
+      $this->data['route_list'] = route('employee.index');
+      $this->data['route_edit'] = route('employee.edit', $id);
+      $this->data['route_delete'] = route('employee.delete', $id);
+      $this->data['route_security'] = route('employee.security', $id);
+      $this->data['is_student'] = false;
+      $this->data['is_teacher'] = true;
+      $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      $this->data['ajaxUrlAccountRole'] = route('user.assignedRoleAjax', $id);
+      $this->data['account_role_url'] = route('user.assignNewRole', $id);
+      $this->data['profile_leftbar'] = view(theme_admin.'.employee.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.employee.profile',$this->data);
+    }
+
+        public function security(Request $request, $id)
+    {
+      if($request->isMethod('post')) 
+      {
+        $data = [
+          'new_password' => 'required|min:8',
+          'confirm_password'=>'required_with:new_password|same:new_password|min:8',
+        ];
+        $validator = Validator::make($request->all(),$data, []);
+        if($validator->fails()) { 
+          return back()->withErrors($validator)->withInput();
+        }
+        DB::beginTransaction();
+        try {
+          $user = User::where('id', $id)->first();
+          $input = array(
+            'password' => Hash::make($request->confirm_password),
+            'updated_by' => Auth::user()->id
+          );
+          $isUpdate = $user->update($input);
+          if($isUpdate)
+          {
+            ActivityLog::create_activity_log('password update', 'User', $id);          
+            DB::commit();
+            // API call to sync user data to central domain start
+            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+
+            if ($syncSetting) {
+              $response = User::syncUser($id);
+              if ($response) {
+                User::where('id', $id)->update(['sync_to_parent' => 'y','is_default_password_update' => 'y']);
+              }
+            }
+            // API call to sync user data to central domain end
+            Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Password')]));
+            Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$user->full_name]));
+            return redirect()->route('employee.security', $id);
+          }
+          else
+          {
+            Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+            DB::rollback();
+            return back()->withInput();
+          }
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      } else {
+        $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+              ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+              ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+              ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+              ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+              ->leftJoin('adm_trn_term as t',function($join){
+                $join->on('t.term_id','=','ps.term_id')
+                      ->where('t.is_active','y');
+                })
+              ->where('users.id',$id);
+      if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+      {
+        $user = $user->where('ps.is_active','y');
+      }  
+      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                    ->first();
+      $this->data['row'] = $user;
+
+      $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                  ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                  ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                  ->pluck('cr.role_name');
+      $this->data['roles'] = 'N/A';
+      if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+      }
+      $this->data['course_details']=null;
+      $this->data['title'] = $this->data['row']->full_name;
+      $this->data['parent_title'] = __('adminstaticword.Employee');
+      $this->data['route_list'] = route('employee.index');
+      $this->data['route_edit'] = route('employee.edit', $id);
+      $this->data['route_profile'] = route('employee.profile', $id);
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+      $this->data['ajaxUrlAccountRole'] = "";
+      $this->data['profile_leftbar'] = view(theme_admin.'.employee.user_profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.employee.security',$this->data);
+      }
     }
 }
