@@ -1142,17 +1142,20 @@ class CourseController extends Controller
 
               if(!empty($parentChildAccount))
               {
-                $join->where(function($con) use($parentChildAccount){
-                  $con->whereIn('up.academic_struct_id',$parentChildAccount)
-                      ->orWhereNull('up.academic_struct_id');
-                });
+
+                $join->whereIn('up.academic_struct_id',$parentChildAccount);
+
+                //$join->where(function($con) use($parentChildAccount){
+                  
+                      //->orWhereNull('cu.university_program_id');
+                //});
               } 
         })
 
 
-        //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        //->leftJoin('adm_mst_university_program as up2', 'up2.university_program_id', '=', 'cu.university_program_id')
 
-
+        
         ->leftJoin(DB::raw("(
             SELECT
                 cs.course_id,
@@ -1172,6 +1175,13 @@ class CourseController extends Controller
         })
         ->where('cu.client_id', Auth::user()->client_id)
         ->where('cu.course_id', $id)
+
+        //->WhereNull('cu.university_program_id')
+        ->where(function($con){
+
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        })
         ->where(function($q) {
             $q->where('users.status', 1)
               ->orWhereNull('cu.user_id');
