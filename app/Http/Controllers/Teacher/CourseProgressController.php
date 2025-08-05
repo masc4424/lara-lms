@@ -38,7 +38,8 @@ class CourseProgressController extends Controller
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.teacher');
     $this->data['custom_js'] = 'progress.js';
-    $this->data['sections'] = SectionModel::courseSection($id);
+    $this->data['sections'] = SectionModel::courseSection($id, Auth::user()->id);
+    //dd($this->data['sections']);
     $this->data['students'] = DB::table('adm_tran_course_student')
     ->join('users', 'adm_tran_course_student.user_id', '=', 'users.id')
     ->where('adm_tran_course_student.course_id', $id)

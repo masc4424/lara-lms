@@ -1714,7 +1714,7 @@ class LessonPlanController extends Controller
           }
           else
           {
-            Session::flash('success',trans('flash.AddedSuccessfully'));
+            Session::flash('success',"You have successfuly added a question");
             return redirect()->back()->with('error', trans('flash.AddErorr'));
           }
          

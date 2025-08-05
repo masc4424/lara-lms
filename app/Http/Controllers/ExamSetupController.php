@@ -348,7 +348,7 @@ class ExamSetupController extends Controller
 
                   $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
+                  <div class="dropdown-menu dropdown-menu-end m-0 overflow-auto" style="max-height: 200px;">
                   ';
 
                   if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
@@ -457,7 +457,7 @@ class ExamSetupController extends Controller
 
                 	$btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
+                            <div class="dropdown-menu dropdown-menu-end m-0 overflow-auto" style="max-height: 200px;">
                               <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                                 '.csrf_field().'
                                 <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
@@ -3273,185 +3273,220 @@ class ExamSetupController extends Controller
   }
 
 
-  public function newSssignStudentExamAjax(Request $request,$examination_id)
+  public function newSssignStudentExamAjax(Request $request, $examination_id)
   {
-
-
-  	if($request->ajax()) {
-
-
-      if($request->input('course_id'))
-      {
-
-      $questions = new ExaminationModel;
-
-      $questions = $questions->leftJoin('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id');
-
-      $questions = $questions->leftJoin('courses as c',function($join){
-        $join->on('c.id','ecd.course_id')
-        ->orWhereNull('ecd.course_id');
-      });
-      $questions = $questions->join('adm_tran_course_student as cst','cst.course_id','c.id');
-      $questions = $questions->join('users as u','u.id','cst.user_id');
-      $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
-        $join->on('aes.student_id','u.id')
-        ->where('aes.examination_id',$examination_id);
-      });
-
-
-      $questions = $questions->join('adm_tran_program_student as tps','tps.user_id','u.id');
-
-
-      $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
-
-      $questions = $questions->where('u.client_id',Auth::User()->client_id);
-
-      if($request->input('term_id'))
-      {
-        $questions = $questions->where('tps.term_id',$request->input('term_id'));
-      }
-
-      if($request->input('program_id'))
-      {
-        $questions = $questions->where('tps.program_id',$request->input('program_id'));
-      }
-      
-      if($request->input('university_program_id'))
-      {
-        $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
-      }
-
-      if($request->input('course_id'))
-      {
-        $questions = $questions->where('cst.course_id',$request->input('course_id'));
-      }
-      if($request->input('section_id'))
-      {
-        $questions = $questions->where('cst.section_id',$request->input('section_id'));
-      }
-
-
-
-          if($request->input('section_id2'))
-          {
-              $questions =  $questions->where('tps.section_id_2',$request->input('section_id2'));
-          }
-          if($request->input('section_id3'))
-          {
-              $questions =  $questions->where('tps.section_id_3',$request->input('section_id3'));
-          }
-
-
-
-
-      $questions = $questions->whereNull('aes.student_id');
-      $questions = $questions->groupBy('u.id');
-
-
-
-      $questions = $questions->where('u.user_type','s');
-
-
-
-      $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
-
-
-      }
-      else
-      {
-        $questions = DB::table('adm_tran_program_student as tps');        
-        
-        $questions = $questions->join('users as u','u.id','tps.user_id');
-        $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
-          $join->on('aes.student_id','u.id')
-          ->where('aes.examination_id',$examination_id);
-        });
-       
-
-        $questions = $questions->where('u.client_id',Auth::User()->client_id);
-
-        if($request->input('term_id'))
-        {
-          $questions = $questions->where('tps.term_id',$request->input('term_id'));
-        }
-
-        if($request->input('program_id'))
-        {
-          $questions = $questions->where('tps.program_id',$request->input('program_id'));
-        }
-        
-        if($request->input('university_program_id'))
-        {
-          $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
-        }
-
-        
-        if($request->input('section_id'))
-        {
-          $questions = $questions->where('tps.section_id',$request->input('section_id'));
-        }
-
-
-
-            if($request->input('section_id2'))
-            {
-                $questions =  $questions->where('tps.section_id_2',$request->input('section_id2'));
-            }
-            if($request->input('section_id3'))
-            {
-                $questions =  $questions->where('tps.section_id_3',$request->input('section_id3'));
-            }
-
-
-
-
-        $questions = $questions->whereNull('aes.student_id');
-        $questions = $questions->groupBy('u.id');
-
-
-
-        $questions = $questions->where('u.user_type','s');
-
-
-
-        $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile")->get();
-      }
-
-      
-
-      return DataTables::of($programs)
-              ->addIndexColumn()
-              ->addColumn('checkbox', function($row){
-                    $btn = '<input type="checkbox" class="form-check-input all_select" name="student_id[]" value="'.$row->user_id.'">';
-
-
-                    
-                    return $btn;
-                })
-              ->addColumn('action', function($row){
-                  $btn = '<div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->user_id.'" </a>
-                              <div class="dropdown-divider"></div>
-                              <form class="form-delete" id="form_delete_'.$row->user_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->user_id).'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger">Delete</button>
-                              </form>
-                            </div>
-                          </div>';
+      if($request->ajax()) {
+          try {
+              $loggedInUser = Auth::user();
+              
+              // Get user's accessible academic structure IDs
+              $accessibleStructIds = [];
+              if ($loggedInUser->access_to_academic_struct_id) {
+                  $userStructIds = explode(',', $loggedInUser->access_to_academic_struct_id);
                   
-                  return $btn;
-              })
-              ->rawColumns(['action','checkbox'])
-              ->make(true);
+                  // Get all child academic structures for each accessible structure
+                  foreach ($userStructIds as $structId) {
+                      if (!empty(trim($structId))) {
+                          $childIds = CommonModel::childAccountStructure(trim($structId));
+                          $accessibleStructIds = array_merge($accessibleStructIds, $childIds);
+                          $accessibleStructIds[] = trim($structId); // Include the parent structure itself
+                      }
+                  }
+                  
+                  // Remove duplicates and empty values
+                  $accessibleStructIds = array_unique($accessibleStructIds);
+                  $accessibleStructIds = array_filter($accessibleStructIds, function($value) {
+                      return !empty(trim($value));
+                  });
+              }
 
-      
+              if($request->input('course_id')) {
+                  // Course-based query (original logic)
+                  $questions = new ExaminationModel;
 
-      
+                  $questions = $questions->leftJoin('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id');
 
-     return response()->json($records);
-    }
+                  $questions = $questions->leftJoin('courses as c',function($join){
+                      $join->on('c.id','ecd.course_id')
+                      ->orWhereNull('ecd.course_id');
+                  });
+                  $questions = $questions->join('adm_tran_course_student as cst','cst.course_id','c.id');
+                  $questions = $questions->join('users as u','u.id','cst.user_id');
+                  $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
+                      $join->on('aes.student_id','u.id')
+                      ->where('aes.examination_id',$examination_id);
+                  });
+
+                  $questions = $questions->join('adm_tran_program_student as tps','tps.user_id','u.id');
+
+                  $questions = $questions->where('adm_tran_examination.examination_id',$examination_id);
+                  $questions = $questions->where('u.client_id',$loggedInUser->client_id);
+
+                  // Apply academic structure filtering - THIS IS THE KEY ADDITION
+                  if (!empty($accessibleStructIds)) {
+                      $questions = $questions->whereIn('u.academic_struct_id', $accessibleStructIds);
+                  } elseif ($loggedInUser->access_to_academic_struct_id) {
+                      // Direct structure access
+                      $directStructIds = array_filter(explode(',', $loggedInUser->access_to_academic_struct_id));
+                      if (!empty($directStructIds)) {
+                          $questions = $questions->whereIn('u.academic_struct_id', $directStructIds);
+                      } else {
+                          $questions = $questions->where('u.id', 0); // No access
+                      }
+                  } elseif ($loggedInUser->user_type !== 'admin' && $loggedInUser->user_type !== 'a') {
+                      // Non-admin without structure access sees nothing
+                      $questions = $questions->where('u.id', 0);
+                  }
+
+                  // Role-based filtering for teachers
+                  if ($loggedInUser->user_type === 'teacher' || $loggedInUser->user_type === 't') {
+                      $questions = $questions->join('adm_tran_course_teacher as ct', function($join) use($loggedInUser) {
+                          $join->on('ct.course_id', 'c.id')
+                              ->where('ct.teacher_id', $loggedInUser->id);
+                      });
+                  }
+
+                  // Apply request filters
+                  if($request->input('term_id')) {
+                      $questions = $questions->where('tps.term_id',$request->input('term_id'));
+                  }
+
+                  if($request->input('program_id')) {
+                      $questions = $questions->where('tps.program_id',$request->input('program_id'));
+                  }
+                  
+                  if($request->input('university_program_id')) {
+                      $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+                  }
+
+                  if($request->input('course_id')) {
+                      $questions = $questions->where('cst.course_id',$request->input('course_id'));
+                  }
+                  
+                  if($request->input('section_id')) {
+                      $questions = $questions->where('cst.section_id',$request->input('section_id'));
+                  }
+
+                  if($request->input('section_id2')) {
+                      $questions = $questions->where('tps.section_id_2',$request->input('section_id2'));
+                  }
+                  
+                  if($request->input('section_id3')) {
+                      $questions = $questions->where('tps.section_id_3',$request->input('section_id3'));
+                  }
+
+                  $questions = $questions->whereNull('aes.student_id');
+                  $questions = $questions->groupBy('u.id');
+                  $questions = $questions->where('u.user_type','s');
+
+                  $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile,u.academic_struct_id")->get();
+
+              } else {
+                  // Program-based query (original logic)
+                  $questions = DB::table('adm_tran_program_student as tps');        
+                  
+                  $questions = $questions->join('users as u','u.id','tps.user_id');
+                  $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
+                      $join->on('aes.student_id','u.id')
+                      ->where('aes.examination_id',$examination_id);
+                  });
+
+                  $questions = $questions->where('u.client_id',$loggedInUser->client_id);
+
+                  // Apply academic structure filtering - THIS IS THE KEY ADDITION
+                  if (!empty($accessibleStructIds)) {
+                      $questions = $questions->whereIn('u.academic_struct_id', $accessibleStructIds);
+                  } elseif ($loggedInUser->access_to_academic_struct_id) {
+                      // Direct structure access
+                      $directStructIds = array_filter(explode(',', $loggedInUser->access_to_academic_struct_id));
+                      if (!empty($directStructIds)) {
+                          $questions = $questions->whereIn('u.academic_struct_id', $directStructIds);
+                      } else {
+                          $questions = $questions->where('u.id', 0); // No access
+                      }
+                  } elseif ($loggedInUser->user_type !== 'admin' && $loggedInUser->user_type !== 'a') {
+                      // Non-admin without structure access sees nothing
+                      $questions = $questions->where('u.id', 0);
+                  }
+
+                  // Role-based filtering for teachers
+                  if ($loggedInUser->user_type === 'teacher' || $loggedInUser->user_type === 't') {
+                      // For teachers, join with course_teacher to limit to their courses
+                      $questions = $questions->join('adm_tran_course_student as cst', 'cst.user_id', 'u.id');
+                      $questions = $questions->join('adm_tran_course_teacher as ct', function($join) use($loggedInUser) {
+                          $join->on('ct.course_id', 'cst.course_id')
+                              ->where('ct.teacher_id', $loggedInUser->id);
+                      });
+                  }
+
+                  // Apply request filters
+                  if($request->input('term_id')) {
+                      $questions = $questions->where('tps.term_id',$request->input('term_id'));
+                  }
+
+                  if($request->input('program_id')) {
+                      $questions = $questions->where('tps.program_id',$request->input('program_id'));
+                  }
+                  
+                  if($request->input('university_program_id')) {
+                      $questions = $questions->where('tps.university_program_id',$request->input('university_program_id'));
+                  }
+                  
+                  if($request->input('section_id')) {
+                      $questions = $questions->where('tps.section_id',$request->input('section_id'));
+                  }
+
+                  if($request->input('section_id2')) {
+                      $questions = $questions->where('tps.section_id_2',$request->input('section_id2'));
+                  }
+                  
+                  if($request->input('section_id3')) {
+                      $questions = $questions->where('tps.section_id_3',$request->input('section_id3'));
+                  }
+
+                  $questions = $questions->whereNull('aes.student_id');
+                  $questions = $questions->groupBy('u.id');
+                  $questions = $questions->where('u.user_type','s');
+
+                  $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile,u.academic_struct_id")->get();
+              }
+
+              // Debug: Log the results
+              \Log::info('Filtered students count: ' . $programs->count());
+              \Log::info('User accessible structures: ', $accessibleStructIds);
+              \Log::info('Student academic structure IDs: ', $programs->pluck('academic_struct_id')->unique()->toArray());
+
+              return DataTables::of($programs)
+                  ->addIndexColumn()
+                  ->addColumn('checkbox', function($row){
+                      return '<input type="checkbox" class="form-check-input all_select" name="student_id[]" value="'.$row->user_id.'">';
+                  })
+                  ->addColumn('academic_structure', function($row) {
+                      return '<span class="badge bg-secondary">' . ($row->academic_struct_id ?? 'N/A') . '</span>';
+                  })
+                  ->addColumn('action', function($row){
+                      return '<div class="d-inline-block">
+                                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                      <i class="text-primary ti ti-dots-vertical"></i>
+                                  </a>
+                                  <div class="dropdown-menu dropdown-menu-end m-0">
+                                      <a href="javascript:;" class="dropdown-item view-student" data-id="'.$row->user_id.'">View Details</a>
+                                      <div class="dropdown-divider"></div>
+                                      <a href="javascript:;" class="dropdown-item assign-individual" data-id="'.$row->user_id.'">Assign to Exam</a>
+                                  </div>
+                              </div>';
+                  })
+                  ->rawColumns(['action','checkbox','academic_structure'])
+                  ->make(true);
+
+          } catch (\Exception $e) {
+              \Log::error('Error in newSssignStudentExamAjax: ' . $e->getMessage());
+              \Log::error('Stack trace: ' . $e->getTraceAsString());
+              return response()->json(['error' => 'An error occurred while fetching students'], 500);
+          }
+      }
+
+      return response()->json(['error' => 'Invalid request'], 400);
   }
 
   /* Assign Teacher to exam */

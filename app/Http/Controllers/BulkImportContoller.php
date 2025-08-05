@@ -2028,248 +2028,248 @@ class BulkImportContoller extends Controller
     
     if($slug == 'staff')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'staff_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Staff Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'teacher')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'teacher_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Teacher Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'student')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'student_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'program')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Program Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'gender')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gender Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'examination')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Examination Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_difficulty')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Difficulty Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_categories')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Categories Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'grading_scheme')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Grading Scheme Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'course_type')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Type Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'degree_type')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Degree Type Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'course_category')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Category Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'award')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Award Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'semester_nature')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Term Nature Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'holiday_type')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday Type Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'routine_categories')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Routine Category Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'camera')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Camera Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'rfid')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'RFID Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'section')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Section Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'term_type')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Term Type Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'course_master' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Master Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
 
     elseif($slug == 'active_course' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Active Course Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
 
     elseif($slug == 'out_side_data' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
 
        elseif($slug == 'holiday' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question' )
     {
-      return \Response::json(['status' => 'true','bulk_upload' => true, 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true','bulk_upload' => true, 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_wise_marks_entry' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question wise Marks Entry']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'overall_marks_entry' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Overall Marks Entry']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'exam_application' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Exam Application']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'schedule_student' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Schedule Student']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'exam_attendance_upload' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Exam Attendance Upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'answer_sheet_upload' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Answer sheet upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_paper_upload' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Paper upload']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
 
     elseif($slug == 'course_student' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Assign New Course']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
 
     elseif($slug == 'student_register' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Assign New Course']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'course_criteria')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Criteria Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'student_profile_image' )
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Profile Image']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'student_profile_data')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Student Profile Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'course_master_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Master Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'programs_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Program Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'gender_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Gender Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'examination_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Examination Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_difficulty_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Difficulty Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_categories_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Categories Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'grading_scheme_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Grading Scheme Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'course_type_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Type Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'degree_type_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Degree Type Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'course_category_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Course Category Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'award_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Award Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'semester_nature_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Term Nature Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'holiday_type_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Holiday Type Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'routine_categories_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Routine Category Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'camera_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Camera Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'rfid_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'RFID Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'section_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Section Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_type')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Type']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'question_type_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Question Type Bulk Data Modify']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
     elseif($slug == 'term_type_bulk_data_modify')
     {
-      return \Response::json(['status' => 'true', 'success'=> trans('flash.Successfully',['module'=>__('adminstaticword.BulkActionFilesUploaded')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>'Term Type Bulk Data']),'redirect'=>route('bulkimport.showimportfiles',$slug)]);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
   }
 

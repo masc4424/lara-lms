@@ -146,6 +146,9 @@ $(function () {
       schedule_title: {
         required: true,
       },
+      application_end_date: {
+        required: true,
+      },
       start_date: {
         required: true,
       },
@@ -170,6 +173,9 @@ $(function () {
       },
       schedule_title: {
         required: "Please enter schedule title",
+      },
+      application_end_date: {
+        required: "Please choose a student application end date",
       },
       start_date: {
         required: "Please choose a start date",
@@ -467,3 +473,88 @@ $(document).on('click', '.form-open', function() {
   });
 });
 
+// Process Pre/Post Exam Automatically
+$(document).on('click', '.process-exam-auto', function(e) {
+  e.preventDefault();
+  
+  var scheduleId = $(this).data('schedule-id');
+  var button = $(this);
+  
+  if(!scheduleId) {
+    toastr.error('Schedule ID not found');
+    return;
+  }
+
+  Swal.fire({
+    title: 'Are you sure?',
+    text: 'This will process the pre/post exam automation for this schedule.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, Process',
+    cancelButtonText: 'Cancel',
+    customClass: {
+      confirmButton: 'btn btn-primary me-3',
+      cancelButton: 'btn btn-label-secondary'
+    },
+    buttonsStyling: false
+  }).then(function (result) {
+    if (result.value) {
+      // Disable button and show loading state
+      button.prop('disabled', true).text('Processing...');
+      
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: 'POST',
+        url: '/exam-schedule/process-automation',
+        data: {
+          examination_schedule_id: scheduleId
+        },
+        dataType: 'json',
+        success: function(response) {
+          button.prop('disabled', false).text('Process Pre/Post Exam Automatically');
+          
+          if(response.success) {
+            Swal.fire({
+              title: 'Success!',
+              text: response.message || 'Pre/Post exam automation processed successfully',
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+            
+            // Optionally reload the datatable
+            if(typeof loadDT !== 'undefined' && dt_ajax_table && config) {
+              loadDT(dt_ajax_table, config);
+            }
+          } else {
+            toastr.error(response.message || 'Failed to process automation');
+          }
+        },
+        error: function(xhr, textStatus, errorThrown) {
+          button.prop('disabled', false).text('Process Pre/Post Exam Automatically');
+          
+          var errorMessage = 'Something went wrong! Please try again.';
+          
+          if(xhr.responseJSON && xhr.responseJSON.message) {
+            errorMessage = xhr.responseJSON.message;
+          } else if(xhr.responseText) {
+            try {
+              var errorResponse = JSON.parse(xhr.responseText);
+              if(errorResponse.message) {
+                errorMessage = errorResponse.message;
+              }
+            } catch(e) {
+              // Keep default error message
+            }
+          }
+          
+          toastr.error(errorMessage);
+        }
+      });
+    }
+  });
+});

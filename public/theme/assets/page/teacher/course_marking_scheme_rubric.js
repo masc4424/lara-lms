@@ -35,12 +35,50 @@ $(document).on('input change', '#rubric-form input, #rubric-form textarea', func
   $('#next-button').addClass('d-none');
   $('#save-button').removeClass('d-none');
 });
+ $('#rubric-form').validate({
+    rules: {
+      total_marks: {
+        required: true,
+      },
+      'criterion_name[]': {
+        required: true,
+      },
+      'criterion_point[]': {
+        required: true,
+      }
+    },
+    messages: {
+      total_marks: {
+        required: "Please enter total_marks",
+      },
+      'criterion_name[]': {
+        required: "Please enter Performance Title",
+      },
+      'criterion_point[]': {
+        required: "Please enter Performance Marks",
+      },
+    },
+    errorElement: 'span',
+      errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.after(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
 
 $(document).on('click', '#save-button', function (e) {
   e.preventDefault();
 
   let form = $('#rubric-form');
-
+  if (!form.valid()) {
+    return; 
+  }
   $.ajax({
     url: form.attr('action'),
     method: form.attr('method'),
@@ -87,7 +125,9 @@ $(document).on('click', '#save-indicator-btn', function (e) {
   e.preventDefault();
 
   let form = $('#indicator-form');
-
+  if (!form.valid()) {
+    return; 
+  }
   $.ajax({
     url: form.attr('action'),
     method: form.attr('method'),
@@ -122,6 +162,43 @@ $(document).on('click', '#save-indicator-btn', function (e) {
     }
   });
 });
+
+ $('#indicator-form').validate({
+    rules: {
+     
+      'indicator_title[]': {
+        required: true,
+      },
+      'indicator_description[]': {
+        required: true,
+      }
+    },
+    messages: {
+     
+      'indicator_title[]': {
+        required: "Please enter Indicator Name",
+      },
+      'indicator_description[]': {
+        required: "Please enter Description",
+      },
+    },
+    errorElement: 'span',
+      errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      if (element.closest('.form-group').length) {
+        element.closest('.form-group').append(error);
+      } else {
+        element.closest('.mb-2').append(error);
+      }
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+});
+
 
 $(document).on('input change', '#scoping-form input, #scoping-form textarea', function () {
   $('#next-score-button').addClass('d-none');

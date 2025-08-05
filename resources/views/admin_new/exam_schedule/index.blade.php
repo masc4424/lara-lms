@@ -81,10 +81,12 @@
             </div>
             <div class="col-md-6 mb-4">
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
-                <option value="">Status</option>
+                <option value="">All Statuses</option>
                 <option value="y">Active</option>
                 <option value="n">Inactive</option>
+                <option value="finalised">Exam Enrollment Finalised</option>
               </select>
+              
             </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
@@ -123,5 +125,8 @@
 @endsection
 
 @section('scripts')
+<script>
+  var examprocssautomate = "{{route('exam_schedule.process_automation')}}";
+</script>
 <script src='{{asset(theme."assets/page/exam_schedule.js?v=".time())}}'></script>
 @endsection

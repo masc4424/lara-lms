@@ -835,7 +835,7 @@ class ExamSeriesController extends Controller
       }
     }
     $this->data['is_new'] = AssignExamStudentModel::where('examination_id')->count() ? 'assing' : 'new';
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
       if(!empty($parentChildAccount))
       {
@@ -1482,7 +1482,7 @@ class ExamSeriesController extends Controller
       }
     }
     $this->data['is_new'] = AssignExamStudentModel::where('examination_id')->count() ? 'assing' : 'new';
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
       if(!empty($parentChildAccount))
       {
@@ -4484,7 +4484,7 @@ class ExamSeriesController extends Controller
       }
 
     } else {
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
       if(!empty($parentChildAccount))
@@ -4599,7 +4599,7 @@ class ExamSeriesController extends Controller
       }
 
     } else {
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
         if(!empty($parentChildAccount))

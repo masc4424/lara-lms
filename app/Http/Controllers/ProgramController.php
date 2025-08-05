@@ -93,9 +93,10 @@ class ProgramController extends Controller
                             <div class="dropdown-divider"></div>';
                             }
 
+                            if(permissionCheck(['semester_promote_students','All Permission'])){
                             $btn.= '<a href="'.route('courseprogram.promoteStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.promoteStudent',$row->program_id).'" data-title="Promote Student">Promote Student</a>
                             <div class="dropdown-divider"></div>';
-
+                            }
                           
                             
                             if(permissionCheck(['semester_delete','All Permission'])){
@@ -923,6 +924,10 @@ class ProgramController extends Controller
   }
 
   public function promoteStudent(Request $request, $id = null){
+    if(!permissionCheck(['semester_promote_students','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['id'] = $id;
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);

@@ -6,7 +6,7 @@
 
 
 {{-- @section('title', 'Online ' . __('adminstaticword.Examination')) --}}
-@section('title', __('adminstaticword.Examination') . ' Center')
+@section('title', __('adminstaticword.Examination') . ' Centre')
 @section('body')
 
 

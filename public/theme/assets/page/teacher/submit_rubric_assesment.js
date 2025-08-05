@@ -26,20 +26,27 @@ $(function () {
 
   loadSelect2();
 
-  $(document).on('change', '#section_id', function() {
-    const sectionId = $(this).val();
-    const currentUrl = window.location.href;
+  // $(document).on('change', '#section_id', function() {
+  //   const sectionId = $(this).val();
+  //   const currentUrl = window.location.href;
     
-    const url = new URL(currentUrl);
+  //   const url = new URL(currentUrl);
     
-    url.searchParams.delete('section_id');
+  //   url.searchParams.delete('section_id');
     
-    if (sectionId) {
-        url.searchParams.append('section_id', sectionId);
+  //   if (sectionId) {
+  //       url.searchParams.append('section_id', sectionId);
+  //   }
+    
+  //   window.location.href = url.toString();
+  // });
+
+$(document).on('change', '#course_section', function(e) {
+    var sectionRedirectUrl = $(this).val();
+    if (sectionRedirectUrl) {
+        window.location.href = sectionRedirectUrl; // Redirects to the selected route
     }
-    
-    window.location.href = url.toString();
-  });
+});
 
   $('#cancel-assessment-btn').on('click', function(e) {
       Swal.fire({

@@ -144,7 +144,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');
 	        Route::any('/{id}/assign-student/{sid}','CourseController@assign_students_by_section')->name('teacher.course.assign_students_by_section');
 	        Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('teacher.course.remove_students_by_section');
-	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
+	        Route::any('/{id}/section/{sid}/{up_id?}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 			Route::prefix('lesson-plan')->group(function (){
 				Route::any('/{id}','CourseLessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
@@ -536,7 +536,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
 			Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('teacher.survey.survey_view_response');
 			Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('teacher.survey.survey_preview');
-			Route::get('/survey/question-row', 'SurveyController@getQuestionRow')->name('teacher.survey.question.row');		
+			Route::get('/survey/question-row', 'SurveyController@getQuestionRow')->name('teacher.survey.question.row');	
+			Route::any('/survey_comment/{id}/{cid}/{sid}','SurveyController@surveyContentSideModal')->name('teacher.survey_comment_side_modal');
+	
 	});
 
 
@@ -699,16 +701,19 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::prefix('custom-marks')->group(function () {
 		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
-		Route::any('/assesment_student/{cid}/{mshid}/{msid}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
-		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
-		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
-		Route::any('/fetch-data/{cid}/{mshid}/{msid}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
+		Route::any('/assesment_student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
+		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
+		Route::any('/fetch-data/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
 
 		Route::any('/rubric-details/{cid}/{mshid}/{msid}','CustomMarksController@rubric_indicator_details')->name('teacher.rubric_details');
 		Route::any('/fetch-cos/{cid}/{mshid}/{msid}','CustomMarksController@fetch_co')->name('teacher.fetch_co');
 
-		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
+		Route::any('/assesment/{cid}/{mshid}/{sid}/{up_id}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
+		Route::any('/marks/submit', 'CustomMarksController@submitMarks')->name('teacher.custom-marks.submit_marks');
+		Route::any('/marks/final_submit', 'CustomMarksController@submitFinalMarks')->name('teacher.custom-marks.submit');
+
 	});
 
 	Route::prefix('marksheet')->group(function () {
