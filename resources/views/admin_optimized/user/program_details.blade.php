@@ -130,9 +130,9 @@
                         <thead>
                             <tr>
                               <th></th>
-                              <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
-                              <th class="text-truncate">Semester</th>
-                              <th class="text-truncate">Enrolled On</th>
+                              <th class="text-truncate">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Name') }}</th>
+                              <th class="text-truncate">{{ __('adminstaticword.Semester') }}</th>
+                              <th class="text-truncate">Student Enrolled Date</th>
                             </tr>
                         </thead>
                     </table>
