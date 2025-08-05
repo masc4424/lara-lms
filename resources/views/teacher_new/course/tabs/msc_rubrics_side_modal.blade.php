@@ -12,14 +12,14 @@
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
 
-<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3 ms-4">
+{{-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3 ms-4">
   <a href="javascript:void(0);" 
     class="btn bg-label-primary waves-effect waves-light form-open-co" 
     data-action="{{ route('teacher.course.marking_scheme.fetch_co', ['cid' => $course_id, 'msid' => $marking_scheme_id->tran_gc_marking_scheme_id]) }}" 
     data-title="{{ $co_count > 0 ? $co_count . ' COs' : __('adminstaticword.Add') . ' CO' }}">
     <i class="ti ti-plus me-1"></i> {{ $co_count > 0 ? $co_count . ' COs' : __('adminstaticword.Add') . ' CO' }}
   </a>
-</div>
+</div> --}}
 
 <div class="offcanvas-body mx-0 flex-grow-0">
   <p class="fs-tiny">RUBRIC DESCRIPTION</p> 

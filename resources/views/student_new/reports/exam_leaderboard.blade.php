@@ -69,20 +69,22 @@
   </div>
 </form>
 @if($course_id)
-<div class="card">
-  <div class="card-body pb-2">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <div class="d-flex justify-content-between align-items-start">
-        <div class="me-4">
-          <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Rank') }} <span class="badge bg-label-primary ms-1">{{$result_my->student_rank}}</span> </h5>
-        </div>
-        <div class="me-4">
-          <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{$result_my->weightage}}</span> </h5>
+  @if(!is_null($result_my))
+  <div class="card">
+    <div class="card-body pb-2">
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="me-4">
+            <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Rank') }} <span class="badge bg-label-primary ms-1">{{$result_my->student_rank}}</span> </h5>
+          </div>
+          <div class="me-4">
+            <h5 class="mb-0"> {{__('adminstaticword.My')}} {{ __('adminstaticword.Score') }} <span class="badge bg-label-primary ms-1">{{$result_my->weightage}}</span> </h5>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
+  @endif
 <div class="card mt-3">
   <div class="card-datatable table-responsive">
     <table class="datatables-basic table">

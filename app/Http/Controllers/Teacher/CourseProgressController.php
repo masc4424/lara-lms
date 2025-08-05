@@ -38,7 +38,8 @@ class CourseProgressController extends Controller
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.teacher');
     $this->data['custom_js'] = 'progress.js';
-    $this->data['sections'] = SectionModel::courseSection($id);
+    $this->data['sections'] = SectionModel::courseSection($id, Auth::user()->id);
+    //dd($this->data['sections']);
     $this->data['students'] = DB::table('adm_tran_course_student')
     ->join('users', 'adm_tran_course_student.user_id', '=', 'users.id')
     ->where('adm_tran_course_student.course_id', $id)
@@ -70,7 +71,7 @@ class CourseProgressController extends Controller
 
     $result = array();
 
-    // dd($course_id, $student_id, $section_id);
+    //dd($course_id, $student_id, $section_id);
 
     $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.', '.$section_id . ')');
     //dd($grade_student_data);
@@ -137,12 +138,17 @@ class CourseProgressController extends Controller
           $result[$val->mc_hader_name]['qaat']=$custom_actual_mrks;
           $result[$val->mc_hader_name]['qwdm']=$custom_wedg_marks;
         }
+
+        if($val->nevigate_type =='gre')
+        {
+          $this->data['grade'] = $val->igd_get_score;
+        }
       }
     }
 
     $this->data['grade_summary'] = $result;
     $this->data['grade_student_data'] = $grade_student_data;
-    //dd($this->data['grade_summary']);
+    //dd($this->data['grade_student_data']);
     $formHtml = view(view_teacher.'.course.tabs.std_progress_ajax', $this->data)->render();
     return \Response::json(['html'=>$formHtml]);
   }     
