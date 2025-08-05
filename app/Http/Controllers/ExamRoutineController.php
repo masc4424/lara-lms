@@ -19,6 +19,7 @@ use App\AcademicGroupModel;
 use App\Course;
 use App\SectionModel;
 use App\CommonModel;
+use App\UniversityProgramModel;
 use App\HolyDayCalendar;
 
 use Carbon\Carbon;
@@ -132,6 +133,12 @@ class ExamRoutineController extends Controller
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
+    $schedule_titles = DB::table('adm_tran_examination_schedule')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('is_active', 'y')
+      ->pluck('schedule_title', 'examination_schedule_id');
+    $this->data['schedule_titles'] = $schedule_titles;
+    $this->data['semester'] = ProgramModel::getClientProgram();
     if($request->isMethod('post')){
 
     
@@ -294,6 +301,17 @@ class ExamRoutineController extends Controller
           return back();
       } 
     }
+    $this->data['programs'] = UniversityProgramModel::join('adm_mst_university_program_course as upc','upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('courses','courses.mst_courses_id','upc.mst_courses_id')
+        ->Join('adm_trn_term as t','courses.term_id','t.term_id')
+        ->where('t.is_admission','y')
+        ->where('t.is_active','y')
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
+        ->where('adm_mst_university_program.is_active','y')
+        ->select('adm_mst_university_program.*')
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->orderBy("adm_mst_university_program.name")
+        ->get();
     $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Routine');
     $this->data['parent_title'] = __('adminstaticword.Routine');
     $this->data['route_list'] = route('routine.index');
