@@ -64,6 +64,7 @@ class CourseProgressController extends Controller
     $section_id = CourseStudentModel::where('course_id',$course_id)->where('user_id',$student_id)->first()->section_id;
 
     $result = array();
+    //dd($course_id, $student_id, $section_id);
 
     $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.','.$section_id.')');
     //dd($grade_student_data);
@@ -142,13 +143,18 @@ class CourseProgressController extends Controller
 
         }
 
+        if($val->nevigate_type =='gre')
+        {
+          $this->data['grade'] = $val->igd_get_score;
+        }
+
       }
 
     }
 
       $this->data['grade_summary'] = $result;
       $this->data['grade_student_data'] = $grade_student_data;
-      //dd($this->data['grade_summary']);
+      //dd($this->data['grade_student_data']);
 
     $formHtml = view(view_student.'.course.tabs.std_progress_ajax', $this->data)->render();
     return \Response::json(['html'=>$formHtml]);

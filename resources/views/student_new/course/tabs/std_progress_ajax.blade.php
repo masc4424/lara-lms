@@ -100,7 +100,7 @@
               <td class="fw-bold">Total</td>
               <td></td>
               <td style="width:12px"></td>
-              <td><b>{{ number_format($tot_wdg, 2) }}</b> (Grade NA)</td>
+              <td><b>{{ number_format($tot_wdg, 2) }}</b> (Grade {{ isset($grade) && $grade != null ? $grade : 'N/A'}})</td>
             </tbody>
           </table>
         </div>
