@@ -131,7 +131,7 @@
                             <tr>
                               <th></th>
                               <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
-                              <th class="text-truncate">Semester</th>
+                              <th class="text-truncate">Term Category</th>
                               <th class="text-truncate">Enrolled On</th>
                             </tr>
                         </thead>
