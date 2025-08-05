@@ -137,6 +137,9 @@ class CourseAnnouncementController extends Controller
                 else
                 {
                   $results = $results->where('a.section_id',$request->section_id);
+                  if($request->university_program_id) {
+                    $results = $results->where('a.university_program_id', $request->university_program_id);
+                  }
                 }
               }
 
@@ -231,7 +234,8 @@ class CourseAnnouncementController extends Controller
       //                   ->groupBy('cu.section_id')
       //                   ->select(['cu.course_user_id','cu.section_id','sec.name']);
       // $this->data['course_sections'] = $course_sections->get();
-      $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+      // $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+      $this->data['course_sections'] = SectionModel::programSection();
 
 
       $this->data['title'] = __('adminstaticword.Announcements');
