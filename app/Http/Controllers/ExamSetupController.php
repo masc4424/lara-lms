@@ -460,7 +460,7 @@ class ExamSetupController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0 overflow-auto" style="max-height: 200px;">
                               <form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                                 '.csrf_field().'
-                                <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
+                                <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam <i class="ti ti-eye"></i></button>
                               </form>';
 
                   
