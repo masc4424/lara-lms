@@ -141,7 +141,7 @@ class CourseAnnouncementController extends Controller
               }
 
               $results = $results->select('cu.course_user_id', 'a.*')
-                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','u.full_name as created_by',DB::raw("CONCAT_WS(': ', up.name, s.name) AS section_name")]);
+                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','u.full_name as created_by',DB::raw("CONCAT_WS(': ', up.name, s.name) AS section")]);
 
               if ($request->input('search.value')) {                
                 $results = $results->get();

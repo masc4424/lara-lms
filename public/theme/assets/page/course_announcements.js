@@ -14,7 +14,7 @@ $(function () {
         // {data: 'announcements_id', width: '5%'},
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '20%'},
-        {data: 'section_name', name: 'section_name', width: '20%'},
+        {data: 'section', name: 'section', width: '20%'},
         {data: 'publish_date', name: 'publish_date', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
