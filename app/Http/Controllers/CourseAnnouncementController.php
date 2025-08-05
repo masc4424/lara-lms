@@ -51,7 +51,7 @@ class CourseAnnouncementController extends Controller
                       ->where('ca.course_id', $id)
                       ->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description', 'ca.is_active', 's.name as section_name','ca.publish_on as publish_date'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
-                      ->selectRaw("CONCAT_WS(': ', up.name, s.name) AS section_name");
+                      ->selectRaw("CONCAT_WS(': ', up.name, s.name) AS section");
       if($request->sortby){
         if($request->sortby == 'date_asc') {
           $pages = $pages->orderBy('ca.publish_on', 'asc');
