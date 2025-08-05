@@ -2429,13 +2429,21 @@ class AjaxController extends Controller
 
     public function getStudentBySection(Request $request)
     {
-        $section_id = $request->input('section_id');
+        $up_sec = explode(',', $request->input('section_id'));
+        //dd($up_sec);
+
         $user = User::join('adm_tran_course_student as cs', 'cs.user_id', '=', 'users.id')
         ->where('cs.client_id', Auth::user()->client_id);
-        if($section_id){
-            $user = $user->where('cs.section_id', $section_id);
+        if(isset($up_sec[0]) && !empty($up_sec[0])){
+            $user = $user->where('cs.section_id', $up_sec[0]);
+        } 
+        if(isset($up_sec[1]) && !empty($up_sec[1])){
+            $user = $user->where('cs.university_program_id', $up_sec[1]);
         }
-
+        if(isset($up_sec[2]) && !empty($up_sec[2])){
+            $user = $user->where('cs.course_id', $up_sec[2]);
+        }
+        $user = $user->groupBy('cs.user_id');
         $user = $user->pluck('users.full_name', 'users.id')->all();
         return response()->json($user);
 

@@ -13,7 +13,7 @@ $(function () {
       columns: [
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '20%'},
-        {data: 'section_name', name: 'section_name', width: '20%'},
+        {data: 'section', name: 'section', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],

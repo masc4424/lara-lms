@@ -84,7 +84,7 @@ class SectionModel extends Model
               if(!empty($parentChildAccountwithnull))
               {
                 $join->where(function($con) use($parentChildAccount){
-                  $con->whereIn('sec.academic_struct_id',$parentChildAccountwithnull)
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
                       ->orWhereNull('sec.academic_struct_id');
                 });
               } 

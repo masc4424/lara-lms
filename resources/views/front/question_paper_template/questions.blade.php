@@ -8,7 +8,7 @@
 {{-- <small> ({{$question->question_type_name}})</small> !--}}
 <div class="row">
 	<div class="col-md-6">
-			<div class="question">{!! $question->question_txt !!}</div>
+			<div class="question" data-question-id="{{$question->question_id}}">{!! $question->question_txt !!}</div>
 	</div>
 	<div class="col-md-6">
 		<div class="question-marks float-right">[{{(int)$question->weightage}}]</div>
@@ -111,6 +111,25 @@
 			@endfor
 		</div>
 		@break
+	@case(6)
+		{{-- Subjective Question --}}
+		<div class="row">
+			<div class="col-md-12">
+				<div class="question-hint mb-3">
+					@if($question->question_hint_txt)
+						<small class="text-muted">
+							<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
+							<strong>Hint:</strong> <b>{!! $question->question_hint_txt !!}</p>
+						</small>
+					@else
+						<small class="text-muted">
+							<strong>No answer available</strong>
+						</small>
+					@endif
+				</div>
+			</div>
+		</div>
+	@break
 	@case(7)
 
 
