@@ -45,6 +45,10 @@ $(function () {
 
   $('#student_id').on('change', function(){
     var student_id = $(this).val();
+    var section_ids = $('#section_id').val();
+    section_ids = section_ids.split(',');
+    console.log(section_ids);
+    section_id = section_ids[0];
     if (student_id) {
       fetchStudentProgess(student_id, course_id);
     }

@@ -11,7 +11,7 @@
       <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a section" data-next-url="{{route('ajax.getStudentBySection')}}" data-next-id="student_id">
         <option value="">Select a section</option>
         @foreach($sections as $section)
-          <option value="{{$section->section_id}}">{{$section->name}}</option>
+          <option value="{{$section->section_id}}, {{$section->university_program_id}}, {{$cid}}">{{$section->university_name}} : {{$section->name}}</option>
         @endforeach
       </select>
     </div>
