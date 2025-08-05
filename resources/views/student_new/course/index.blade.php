@@ -49,7 +49,7 @@
         <div class="accordion-body">
           
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
-            <div class="col-md-2 mb-3">
+            {{-- <div class="col-md-2 mb-3">
               <div class="form-group">
                 <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}" name="course_code" id="course_code" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
@@ -58,7 +58,7 @@
               <div class="form-group">
                 <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
-            </div>
+            </div> --}}
             <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
