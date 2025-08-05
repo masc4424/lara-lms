@@ -73,13 +73,13 @@
           {{-- <form class="row g-2" method="get" action="#" enctype="multipart/form-data"> --}}
 
           <div class="row g-2">
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
                 <select id="university_program_id" 
                         name="university_program_id" 
                         class="form-select select2 filter_multi" 
                         data-next-id="program_id" 
-                        data-next-url="{{route('student.course.get_semester_by_program')}}">
+                        data-next-url="{{route('student.course.get_semester_by_program')}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}">
                   <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
                   @foreach ($university_program as $program)
                     <option value="{{ $program->university_program_id }}" 
@@ -93,18 +93,18 @@
             
             
 
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
-                <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-next-id="course_id" data-next-url="{{route('student.course.get_course_by_semester')}}" data-success-next-id="exam_id">
-                  <option value="">Select Semester</option>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-next-id="course_id" data-next-url="{{route('student.course.get_course_by_semester')}}" data-success-next-id="exam_id"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
                 </select>
               </div>
             </div>
 
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
-                <select id="course_id" name="course_id" class="form-select select2 filter_multi"data-placeholder="{{__('adminstaticword.Course')}}">
-                  <option value="">All Courses</option>
+                <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-placeholder="{{__('adminstaticword.Select')}}  {{__('adminstaticword.Course')}}">
+                  <option value="">{{__('adminstaticword.Select')}}  {{__('adminstaticword.Course')}}</option>
                 </select>
               </div>
             </div>
@@ -135,7 +135,7 @@
               </div>
             </div> -->
 
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
                 <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.Status') }}">
                   <option value="All {{ __('adminstaticword.Status') }}">All {{ __('adminstaticword.Status') }}</option>
