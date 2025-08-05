@@ -61,14 +61,26 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
+
+          @php
+            $onlyProgram = count($university_program) === 1 ? $university_program[0]->university_program_id : null;
+            $onlySemester = isset($semester_list) && count($semester_list) === 1 ? $semester_list[0]->program_id : null;
+            $onlyCourse = isset($course_list) && count($course_list) === 1 ? $course_list[0]->course_id : null;
+            $onlyExamType = isset($examTypes) && count($examTypes) === 1 ? $examTypes[0]->examination_name_id : null;
+          @endphp
           
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
             <div class="col-md-2 mb-3">
               <div class="form-group">
-                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('student.course.get_semester_by_program')}}">
-                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"
+                  data-next-id="program_id"
+                  data-next-url="{{ route('student.course.get_semester_by_program') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @foreach ($university_program as $program)
-                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                    <option value="{{ $program->university_program_id }}"
+                      {{ $onlyProgram == $program->university_program_id ? 'selected' : '' }}>
+                      {{ $program->name }}
+                    </option>
                   @endforeach
                 </select>
               </div>
@@ -225,6 +237,7 @@ var page = "{{__('adminstaticword.Examination')}}",
     getExamMeetingDetails = "{{route('myexams.meet')}}",
     zoomPage = "{{route('myexams.showProcMeeting')}}",
     clearZoomSession = "{{route('myexams.clearsession')}}";
+    $('#university_program_id').trigger('change');
 </script>
 <script src='{{asset(theme."assets/page/student/examination.js")}}'></script>
 @endsection
