@@ -4,7 +4,7 @@
 	<a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
 </li>
 <li class="breadcrumb-item">
-	<a href="{{route('exam_setup')}}">{{__('adminstaticword.Examination') . ' Center'}}</a>
+	<a href="{{route('exam_setup')}}">{{__('adminstaticword.Examination') . ' Centre'}}</a>
 </li>
 @endsection
 {{-- @section('parent_url', route('exam_setup'))

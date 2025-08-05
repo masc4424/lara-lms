@@ -60,7 +60,8 @@ class LibraryCourseModel extends Model
 		{
 			$sql = $sql->where('lcs.library_id',$library_id);
 		}
-		$sql = $sql->select('lcs.library_course_id','adm_mst_courses.*');
+		$sql = $sql->select('lcs.library_course_id','adm_mst_courses.*')
+		->groupBy('adm_mst_courses.mst_courses_id');
 
 		return $sql->get();
 
