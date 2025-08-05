@@ -4746,6 +4746,7 @@ class ExamSetupController extends Controller
         
           $courseSubject=[
             'is_examination_paper_generate'=>'on',
+            'examination_step_complete'=>'on',
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
