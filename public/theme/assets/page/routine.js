@@ -148,6 +148,9 @@ $(function () {
       },
       duration: {
         required: true
+      },
+      program_id:{
+        required:true
       }
     },
     messages: {
@@ -178,6 +181,9 @@ $(function () {
       duration: {
         required: "Please enter duration",
       },
+      program_id:{
+        required: "Please Select semester"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
