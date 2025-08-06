@@ -105,7 +105,7 @@ use Carbon\Carbon;
       </div>
       @endif
       <!-- Employee -->
-      @if(permissionCheck(['employee_list','All Permission']))
+      @if(permissionCheck(['dashboard_employee_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -125,7 +125,7 @@ use Carbon\Carbon;
       </div>
       @endif
       <!-- CTO -->
-      @if(permissionCheck(['cto_list','All Permission']))
+      @if(permissionCheck(['dashboard_cto_widget','All Permission']))
       <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12 mb-1">
         <div class="card">
           <div class="card-body">
@@ -209,6 +209,7 @@ use Carbon\Carbon;
         <div class="card-header d-flex justify-content-between">
           <div>
             <h5 class="card-title mb-0">{{ __('adminstaticword.Student_Engagement_in_LMS') }}</h5>
+            <small>(*Range up to 30 days can be selected)</small>
           </div>
           <div class="d-sm-flex d-none align-items-center">
             <div class="col-md-12 col-12 mb-4">

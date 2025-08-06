@@ -408,11 +408,13 @@ class StudentExaminationController extends Controller
                                 $examStudent->is_upload_one_pdf == 'y' && 
                                 $examStudent->is_answer_sheet_upload == 'y');
 
-                    // dd($row->exam_scheduled_status);
-                    if ($row->is_answer_sheet_upload == 'y' && $is_expired) {
-                        $status = 'Completed';
-                        $tooltip = 'Answer sheet uploaded and exam period is over';
+                    // PRIORITY 1: Check if result is processed and published
+                    if (($row->result_publish_type == 'i' || $row->result_process_status == 'c') && 
+                        $row->exam_scheduled_status == 'completed') {
+                        $status = 'Result Published';
+                        $tooltip = 'Exam completed and result is available';
                     }
+                    // PRIORITY 2: Check answer sheet upload status for completed exams
                     else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'y') {
                         // Check if student has requested re-upload
                         if ($row->is_apply_for_reupload_answersheet == 'y') {
@@ -428,21 +430,24 @@ class StudentExaminationController extends Controller
                             $tooltip = 'Answer sheet uploaded';
                         }
                     }
-                    else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n' && $is_expired) {
-                        $status = 'Expired';
-                        $tooltip = 'Exam completed but answer sheet not uploaded';
-                    }
+                    // PRIORITY 3: Check completed exam without answer sheet upload
                     else if ($row->exam_scheduled_status == 'completed' && $row->is_answer_sheet_upload == 'n') {
-                        $status = 'Submitted';
-                        
                         if ($row->answer_sheet == 'onf' || $row->answer_sheet == 'bo') {
-                            $badgeColor = 'warning';
-                            $tooltip = 'Exam completed but answer sheet not uploaded';
+                            // These exam types require answer sheet upload
+                            if ($is_expired) {
+                                $status = 'Expired';
+                                $tooltip = 'Exam completed but answer sheet not uploaded and time is over';
+                            } else {
+                                $status = 'Submitted';
+                                $tooltip = 'Exam completed but answer sheet not uploaded';
+                            }
                         } else {
-                            $badgeColor = 'success';
-                            $tooltip = 'Exam is submitted';
+                            // For other exam types (like 'ue' - your case)
+                            $status = 'Completed';
+                            $tooltip = 'Exam is completed successfully';
                         }
                     }
+                    // PRIORITY 4: Other statuses
                     else if ($row->exam_scheduled_status == 'resume_exam') {
                         $status = 'Attempted';
                         $tooltip = 'Exam was attempted but not submitted yet';
@@ -465,18 +470,16 @@ class StudentExaminationController extends Controller
                     }
 
                     // Determine badge color based on status
-                    if (!isset($badgeColor)) {
-                        $badgeColor = 'success'; // default
+                    $badgeColor = 'success'; // default
 
-                        if ($status == 'Escalated' || $status == 'Expired') {
-                            $badgeColor = 'danger';
-                        } else if ($status == 'Upcoming') {
-                            $badgeColor = 'info';
-                        } else if ($status == 'Submitted' || $status == 'File Processing' || $status == 'Re-upload') {
-                            $badgeColor = 'warning';
-                        } else if ($status == 'Completed' || $status == 'File Uploaded' || $status == 'Attempted' || $status == 'Not Started') {
-                            $badgeColor = 'success';
-                        }
+                    if ($status == 'Escalated' || $status == 'Expired') {
+                        $badgeColor = 'danger';
+                    } else if ($status == 'Upcoming') {
+                        $badgeColor = 'info';
+                    } else if ($status == 'Submitted' || $status == 'File Processing' || $status == 'Re-upload') {
+                        $badgeColor = 'warning';
+                    } else if ($status == 'Completed' || $status == 'File Uploaded' || $status == 'Attempted' || $status == 'Not Started' || $status == 'Result Published') {
+                        $badgeColor = 'success';
                     }
 
                     return '<span class="badge bg-label-' . $badgeColor . '" title="' . htmlspecialchars($tooltip) . '">' . $status . '</span>';
@@ -494,6 +497,55 @@ class StudentExaminationController extends Controller
                         return $action;
                     }
 
+                    // SECOND CHECK: If result is available, show result-focused actions
+                    if (($row->result_publish_type == 'i' || $row->result_process_status == 'c') && 
+                        $row->exam_scheduled_status == 'completed') {
+                        
+                        $action = '<div class="d-flex align-items-center justify-content-center">
+                            <div class="dropdown">
+                                <button class="btn p-0 dropdown-toggle hide-arrow show" type="button" data-bs-toggle="dropdown">
+                                    <i class="ti ti-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                        <i class="fa fa-id-card-o me-2"></i>View Result
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                        <i class="fas fa-question-circle me-2"></i>View Question Paper
+                                    </a></li>';
+                        
+                        // Add answer sheet link if uploaded
+                        if ($row->is_answer_sheet_upload == 'y') {
+                            // Check if PDF conversion is complete
+                            $examStudent = DB::table('adm_tran_assign_exam_student')
+                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                                ->first();
+                            
+                            $hasIndividualUploads = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
+                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                                ->exists();
+                            
+                            $isPdfReady = ($examStudent->all_question_one_file_upload != null && 
+                                        $examStudent->is_answer_sheet_upload == 'y');
+
+                            if ($hasIndividualUploads && !$isPdfReady) {
+                                $action .= '<li><a class="dropdown-item show-conversion-toast" href="javascript:void(0)" data-message="Your answer sheet is being processed. Please wait for the conversion to complete.">
+                                                <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                            </a></li>';
+                            } else {
+                                $action .= '<li><a class="dropdown-item" href="' . Route("studeanswer_sheet.answersheet_paper", $row->assign_exam_student_id) . '" target="_blank">
+                                                <i class="fas fa-file-alt me-2"></i>View Answer Sheet
+                                            </a></li>';
+                            }
+                        }
+                        
+                        $action .= '</ul>
+                            </div>
+                        </div>';
+                        
+                        return $action;
+                    }
+
                     // Start/Resume Exam Button Logic
                     if ($row->exam_scheduled_status == 'yet_to_start') {
                         $buttonClass = 'btn-primary';
@@ -505,11 +557,6 @@ class StudentExaminationController extends Controller
                         $effective_start_time = date('Y-m-d H:i:s', strtotime($row->start_time . ' -' . $instruction_time_minutes . ' minutes'));
 
                         // Check if exam time has started
-                        // if($current_time < $row->start_time) {
-                        //     $buttonClass = 'btn-secondary';
-                        //     $disabled = 'disabled';
-                        // }
-
                         if($current_time < $effective_start_time) {
                             $buttonClass = 'btn-secondary';
                             $disabled = 'disabled';
@@ -544,7 +591,7 @@ class StudentExaminationController extends Controller
                     else if ($row->exam_scheduled_status == 'completed') {
                         // Check if answer sheet is uploaded
                         if($row->is_answer_sheet_upload == 'y') {
-                            // NEW CHECK: Verify if PDF is ready or still in conversion process
+                            // Verify if PDF is ready or still in conversion process
                             $examStudent = DB::table('adm_tran_assign_exam_student')
                                 ->where('assign_exam_student_id', $row->assign_exam_student_id)
                                 ->first();
@@ -557,7 +604,7 @@ class StudentExaminationController extends Controller
                             $isPdfReady = ($examStudent->all_question_one_file_upload != null && 
                                         $examStudent->is_answer_sheet_upload == 'y');
 
-                            // Answer sheet uploaded - Show dropdown with view options only
+                            // Answer sheet uploaded - Show dropdown with view options
                             $action = '<div class="d-flex align-items-center justify-content-center">
                                 <div class="dropdown">
                                     <button class="btn p-0 dropdown-toggle hide-arrow show" type="button" data-bs-toggle="dropdown">
@@ -565,7 +612,7 @@ class StudentExaminationController extends Controller
                                     </button>
                                     <ul class="dropdown-menu">';
                             
-                            // Add result option if available - Show it FIRST in dropdown
+                            // Add result option if available - Show FIRST in dropdown
                             if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
                                 $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
                                             <i class="fa fa-id-card-o me-2"></i>View Result
@@ -600,25 +647,35 @@ class StudentExaminationController extends Controller
                             
                             $action .= '</ul>
                                 </div>
-                            </div>'; // Close the flex container
+                            </div>';
                         } else {
                             // Answer sheet not uploaded
                             if($is_expired) {
-                                // Exam is over/expired - Only show view options
+                                // Exam is over/expired - Show dropdown with available options
                                 $action = '<div class="d-flex align-items-center justify-content-center">
                                     <div class="dropdown">
-                                        <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
-                                            <i class="fas fa-ellipsis-v"></i>
+                                        <button class="btn p-0 dropdown-toggle hide-arrow show" type="button" data-bs-toggle="dropdown">
+                                            <i class="ti ti-dots-vertical"></i>
                                         </button>
-                                        <ul class="dropdown-menu">
-                                            <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                        <ul class="dropdown-menu">';
+                                
+                                // Add result option if available - Show FIRST
+                                if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                                    $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                                <i class="fa fa-id-card-o me-2"></i>View Result
+                                            </a></li>';
+                                }
+                                
+                                $action .= '<li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
                                                 <i class="fas fa-question-circle me-2"></i>View Question Paper
                                             </a></li>
                                         </ul>
                                     </div>
                                 </div>';
                             } else {
+                                // Exam not expired - check answer sheet requirements
                                 if ($row->answer_sheet == 'onf' || $row->answer_sheet == 'bo') {
+                                    // These types require answer sheet upload
                                     $action = '<div class="dropdown">
                                         <button class="btn btn-warning waves-effect waves-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                             Upload Answer
@@ -633,18 +690,34 @@ class StudentExaminationController extends Controller
                                             </a></li>
                                             <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
                                                 <i class="fas fa-question-circle me-2"></i>View Question Paper
-                                            </a></li>
-                                        </ul>
+                                            </a></li>';
+                                    
+                                    // Add result option if available
+                                    if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                                        $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                                    <i class="fa fa-id-card-o me-2"></i>View Result
+                                                </a></li>';
+                                    }
+                                    
+                                    $action .= '</ul>
                                     </div>';
                                 } else {
-                                    // Don't show upload button, just show view question paper
+                                    // Other exam types (like 'ue') - show dropdown with view options
                                     $action = '<div class="d-flex align-items-center justify-content-center">
                                         <div class="dropdown">
-                                            <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
-                                                <i class="fas fa-ellipsis-v"></i>
+                                            <button class="btn p-0 dropdown-toggle hide-arrow show" type="button" data-bs-toggle="dropdown">
+                                                <i class="ti ti-dots-vertical"></i>
                                             </button>
-                                            <ul class="dropdown-menu">
-                                                <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                            <ul class="dropdown-menu">';
+                                    
+                                    // Add result option if available - Show FIRST
+                                    if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                                        $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                                    <i class="fa fa-id-card-o me-2"></i>View Result
+                                                </a></li>';
+                                    }
+                                    
+                                    $action .= '<li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
                                                     <i class="fas fa-question-circle me-2"></i>View Question Paper
                                                 </a></li>
                                             </ul>
@@ -655,13 +728,22 @@ class StudentExaminationController extends Controller
                         }
                     }
                     else if ($is_expired) {
+                        // Exam expired but not completed - show dropdown with available options
                         $action = '<div class="d-flex align-items-center justify-content-center">
                             <div class="dropdown">
-                                <button class="btn btn-sm d-flex align-items-center justify-content-center" type="button" data-bs-toggle="dropdown" style="border: none; background: none; padding: 8px; min-width: 30px; height: 30px;">
-                                    <i class="fas fa-ellipsis-v"></i>
+                                <button class="btn p-0 dropdown-toggle hide-arrow show" type="button" data-bs-toggle="dropdown">
+                                    <i class="ti ti-dots-vertical"></i>
                                 </button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
+                                <ul class="dropdown-menu">';
+                        
+                        // Add result option if available
+                        if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
+                            $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                        <i class="fa fa-id-card-o me-2"></i>View Result
+                                    </a></li>';
+                        }
+                        
+                        $action .= '<li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
                                         <i class="fas fa-question-circle me-2"></i>View Question Paper
                                     </a></li>
                                 </ul>

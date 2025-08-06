@@ -53,39 +53,84 @@ $(function () {
 
     loadDT('.datatables-ajax', config);
   });
-    $('#section_id').trigger('change');
+    // $('#section_id').trigger('change');
 
   
 
   // Change Status
-  $(document).on('click', '.change-status', function() {
+  // $(document).on('click', '.change-status', function() {
+  //   var id = $(this).data('id');
+  //   var status = $(this).data('inverse-status');
+  //   var ajaxUpdateStatusUrl = $(this).data('action');
+  //   if(id && status)
+  //   {
+  //     $.ajax({
+  //       headers: {
+  //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  //       },
+  //       type:"post",
+  //       url: ajaxUpdateStatusUrl,
+  //       dataType : "json",
+  //       data: {id:id,status:status},
+  //       success:function(response){
+  //         if(response.error) {
+  //           toastr.error(response.error);
+  //         } else { 
+  //           toastr.success(response.success);
+  //           loadDT(dt_ajax_table, config);
+  //         }
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         toastr.error("Something went wrong! Please try again");
+  //       }
+  //     });
+  //   }   
+  // })
+
+  $(document).on('change', '#course_section', function(e) {
+    var sectionRedirectUrl = $(this).val();
+    if (sectionRedirectUrl) {
+        window.location.href = sectionRedirectUrl; // Redirects to the selected route
+    }
+});
+
+// Update DataTable configuration - no additional ajax data needed since it's in the route
+$(document).ready(function() {
+    // DataTable will automatically use the route with parameters
+    if (typeof dt_ajax_table !== 'undefined') {
+        dt_ajax_table.ajax.url($('.card-datatable').data('ajax-url')).load();
+    }
+});
+
+// Change Status
+$(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
     var status = $(this).data('inverse-status');
     var ajaxUpdateStatusUrl = $(this).data('action');
-    if(id && status)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl,
-        dataType : "json",
-        data: {id:id,status:status},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+    if(id && status) {
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "post",
+            url: ajaxUpdateStatusUrl,
+            dataType: "json",
+            data: {id: id, status: status},
+            success: function(response) {
+                if(response.error) {
+                    toastr.error(response.error);
+                } else { 
+                    toastr.success(response.success);
+                    loadDT(dt_ajax_table, config);
+                }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
     }   
-  })
+});
+
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

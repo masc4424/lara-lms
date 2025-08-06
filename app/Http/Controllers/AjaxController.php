@@ -2094,7 +2094,17 @@ class AjaxController extends Controller
               } 
         })
         ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+
+        
+        ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+            if(!empty($parentChildAccount))
+            {
+                $join->whereIn('up.academic_struct_id',$parentChildAccount);
+            } 
+        })
+
         ->leftJoin(DB::raw("(
             SELECT
                 cs.course_id,
@@ -2112,8 +2122,15 @@ class AjaxController extends Controller
                       ->orWhereNull('t1.university_program_id');
                 });
         })
-        ->where('cu.client_id', Auth::user()->client_id);
-
+        ->where('cu.client_id', Auth::user()->client_id)
+        ->where(function($con){
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        })
+        ->where(function($con){
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        });
         if($course_id)
         {
           $course_sections = $course_sections->where('cu.course_id', $course_id);
@@ -2412,13 +2429,21 @@ class AjaxController extends Controller
 
     public function getStudentBySection(Request $request)
     {
-        $section_id = $request->input('section_id');
+        $up_sec = explode(',', $request->input('section_id'));
+        //dd($up_sec);
+
         $user = User::join('adm_tran_course_student as cs', 'cs.user_id', '=', 'users.id')
         ->where('cs.client_id', Auth::user()->client_id);
-        if($section_id){
-            $user = $user->where('cs.section_id', $section_id);
+        if(isset($up_sec[0]) && !empty($up_sec[0])){
+            $user = $user->where('cs.section_id', $up_sec[0]);
+        } 
+        if(isset($up_sec[1]) && !empty($up_sec[1])){
+            $user = $user->where('cs.university_program_id', $up_sec[1]);
         }
-
+        if(isset($up_sec[2]) && !empty($up_sec[2])){
+            $user = $user->where('cs.course_id', $up_sec[2]);
+        }
+        $user = $user->groupBy('cs.user_id');
         $user = $user->pluck('users.full_name', 'users.id')->all();
         return response()->json($user);
 
@@ -2631,6 +2656,9 @@ class AjaxController extends Controller
                                         ->join('adm_mst_university_program as up','up.university_program_id','=','upc.university_program_id')
                                         ->where('adm_tran_examination_schedule_details.examination_schedule_id',$examination_schedule_id)
                                         ->where('adm_tran_examination_schedule_details.client_id',Auth::User()->client_id)
+                                        ->when(!empty($parentChildAccount), function ($query) use ($parentChildAccount) {
+                                            $query->whereIn('up.academic_struct_id', $parentChildAccount);
+                                        })
                                         ->groupBy('up.university_program_id')
                                         ->pluck('up.name', 'up.university_program_id');
 

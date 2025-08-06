@@ -47,15 +47,15 @@ class MarksheetCourseStudent extends Model
       $sql =  DB::table('adm_tran_marksheet_ind_student AS mis')
         ->join('adm_tran_program_student AS ps', 'ps.program_student_id', '=', 'mis.program_student_id')
         ->join('adm_tran_active_course_student_grade AS acsg', 'acsg.student_id', '=', 'ps.user_id')
+        ->join('courses AS c', function ($join) {
+            $join->on('c.mst_courses_id', '=', 'acsg.mst_course_id')
+                  ->on('ps.term_id', '=', 'c.term_id');
+        })
         ->join('adm_mst_result_formate_marks_divition as fmd', function ($join){ 
           
-          $join->on('fmd.course_id','acsg.course_id')
-           ->on('fmd.name', '=', 'acsg.name');
-          })
-
-        ->join('courses AS c', function ($join) {
-            $join->on('c.id', '=', 'acsg.course_id')
-                  ->on('ps.term_id', '=', 'c.term_id');
+          $join->on('fmd.course_id','c.id')
+           ->on('fmd.name', '=', 'acsg.name')
+           ->on('ps.term_id', '=', 'c.term_id');
         })
         ->leftJoin('adm_tran_marksheet_course_student AS mcs', function ($join) {
             $join->on('mcs.course_id', '=', 'c.id')

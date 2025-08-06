@@ -34,6 +34,7 @@ class CourseSectionController extends Controller
     if($request->ajax()) 
     {
       try {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $course_sections =  DB::table('adm_trn_course_user as cu')
                               ->select(
                                 'cu.course_user_id',
@@ -42,11 +43,38 @@ class CourseSectionController extends Controller
                                 DB::raw('GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname) SEPARATOR ",") AS teacher_names'),
                                 DB::raw('GROUP_CONCAT(DISTINCT up.name SEPARATOR ",") AS university_program_names')
                               )
-                              ->join('adm_mst_section as sec','cu.section_id','sec.section_id')
+                              ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+                                  $join->on('cu.section_id', '=', 'sec.section_id');
+                                    if(!empty($parentChildAccount))
+                                    {
+                                      $join->where(function($con) use($parentChildAccount){
+                                        $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                                            ->orWhereNull('sec.academic_struct_id');
+                                      });
+                                    } 
+                              })
                               ->leftJoin('users as u','u.id','cu.user_id')
-                              ->leftJoin('adm_mst_university_program as up','up.university_program_id','cu.university_program_id')
+                              ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+                                  $join->on('up.university_program_id', '=', 'cu.university_program_id');
+                      
+                                    if(!empty($parentChildAccount))
+                                    {
+                      
+                                      $join->whereIn('up.academic_struct_id',$parentChildAccount);
+                      
+                                      //$join->where(function($con) use($parentChildAccount){
+                                      
+                                            //->orWhereNull('cu.university_program_id');
+                                      //});
+                                    }
+                              })
                               ->where('cu.course_id',$id)
-                              ->groupBy('cu.section_id','cu.university_program_id')
+                              ->where(function($con){
+                                $con->WhereNotNull('up.university_program_id');
+                                $con->orWhereNull('cu.university_program_id');
+                              })
+                              ->groupBy('cu.university_program_id','cu.section_id')
+                              ->orderBy('university_program_names')
                               ->get();
         return DataTables::of($course_sections)
           ->addIndexColumn()

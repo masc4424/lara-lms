@@ -1311,6 +1311,10 @@ function loadDatePickerEnd(startDate,enddatepicker)
       }
     ],
     onChange: function(selectedDates, dateStr, instance){
+      if($(enddatepicker).hasClass('has-end-datepicker'))
+      {
+        loadDatePickerEnd(dateStr,$(enddatepicker).data('enddatepicker'));
+      }
       if (dateStr) instance.close();
     }
   });

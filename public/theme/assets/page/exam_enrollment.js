@@ -115,9 +115,9 @@ $(function () {
   
   $('#validation-form').validate({
     rules: {
-      program_id: {
-        required: true,
-      },
+      // program_id: {
+      //   required: true,
+      // },
       term_id: {
         required: true,
       },
@@ -129,9 +129,9 @@ $(function () {
       }
     },
     messages: {
-      program_id: {
-        required: "Please select a program",
-      },
+      // program_id: {
+      //   required: "Please select a program",
+      // },
       term_id: {
         required: "Please select a term",
       },
@@ -155,9 +155,10 @@ $(function () {
     }
   });
 
-  if ($('#program_id').val()) {
-    $('#program_id').change();
-  } else if ($('#term_id').val()) {
+  // if ($('#program_id').val()) {
+  //   $('#program_id').change();
+  // } else
+  if ($('#term_id').val()) {
     $('#term_id').change();
   }
 
@@ -727,7 +728,7 @@ $(function () {
   });
   
   var urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.has('term_id') && urlParams.has('program_id') && 
+  if (urlParams.has('term_id') &&  
       urlParams.has('examination_schedule_id') && urlParams.has('university_program_id')) {
     var formData = urlParams.toString();
     initializeDataTable(formData);
