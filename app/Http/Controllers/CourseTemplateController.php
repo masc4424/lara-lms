@@ -102,7 +102,7 @@ class CourseTemplateController extends Controller
     if(!permissionCheck(['course_template_create','All Permission'])) {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    if(isset($request->name) && $request->name)
+    if($request->filled('name'))
     {
       $row = [
         'name' => $request->name
