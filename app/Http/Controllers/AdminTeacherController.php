@@ -6,6 +6,7 @@ use App\User;
 use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
+use App\AvailabilityModel;
 use App\AcademicGroupModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -281,7 +282,7 @@ class AdminTeacherController extends Controller
          'email'=>'required|email|unique:users',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => 'required',
+         'employee_id' => 'required|unique:users',
          'academic_struct_id' => 'required',
          'role'=>'required',
        ];
@@ -423,7 +424,7 @@ class AdminTeacherController extends Controller
          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
        }
        $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+       $this->data['availability'] = AvailabilityModel::all();
        $this->data['gender_list'] = GenderModel::getClientGender();
        return view(view_admin.'.user.form',$this->data);
      }
@@ -449,7 +450,14 @@ class AdminTeacherController extends Controller
          'gender' => 'required',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => 'required',
+         'employee_id' => [
+              'required',
+              Rule::unique('users')
+                  ->ignore($id, 'id')
+                  ->where(function ($query) {
+                      return $query->where('client_id', Auth::user()->client_id);
+                  })
+          ],
        ];
        $validator = Validator::make($request->all(),$data, []);
        if($validator->fails()) {
@@ -594,7 +602,8 @@ class AdminTeacherController extends Controller
       $this->data['required_role'] = false;
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['availability'] = AvailabilityModel::all();
+      //dd($this->data['availability']);
       $this->data['is_edit'] = "y";
       $this->data['gender_list'] = GenderModel::getClientGender();
       return view(view_admin.'.user.form',$this->data);

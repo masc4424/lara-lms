@@ -4428,6 +4428,8 @@ class ExamSetupController extends Controller
 				                                  });
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+        $questions = $questions->where('qutype.name','!=','Survey');
+
 				if($request->input('marks'))
 				{
 				  $questions = $questions->where('tqt.marks',$request->input('marks'));
@@ -4593,6 +4595,7 @@ class ExamSetupController extends Controller
 			$questions = $questions->whereNotNull('eq.question_id');
 
 			$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
+      $questions = $questions->where('qutype.name','!=','Survey');
 
 
 			if($request->input('question_difficulty_id'))
@@ -5034,6 +5037,7 @@ class ExamSetupController extends Controller
 
 
             $questions = $questions->whereNull('eq.question_id');
+            $questions = $questions->where('qutype.name','!=','Survey');
 
             // if($examination_configuration_details->course_id)
             // {
@@ -5904,6 +5908,8 @@ class ExamSetupController extends Controller
           $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
           $questions = $questions->whereNull('eq.question_id');
+          $questions = $questions->where('qutype.name','!=','Survey');
+
           $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
           if($request->input('marks'))
           {
@@ -6025,6 +6031,8 @@ class ExamSetupController extends Controller
             $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
           $questions = $questions->whereNotNull('eq.question_id');
+          $questions = $questions->where('qutype.name','!=','Survey');
+
           $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
           //$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
