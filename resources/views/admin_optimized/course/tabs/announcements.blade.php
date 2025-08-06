@@ -23,7 +23,7 @@
               <select id="section_id" name="section_id" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Section" style="width:100%">
                 <option value="">Section</option>
                 @foreach($course_sections as $section)
-                <option value="{{$section->section_id}}">{{$section->name}}</option>
+                <option value="{{$section->section_id}}">{{$section->section_name}}</option>
                 @endforeach
               </select>
             </div>
