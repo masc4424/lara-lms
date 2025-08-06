@@ -340,8 +340,8 @@ class StudentExaminationController extends Controller
                 $search_param['examination_id'] = $request->examination_id;
             } 
             if(isset($request->exam_type) && !empty($request->exam_type)) {
-                $search_param['exam_type'] = $request->exam_type;
-            } 
+                $search_param['examination_name_id'] = $request->exam_type;
+            }
             if(isset($request->exam_status) && !empty($request->exam_status)) {
                 $search_param['exam_status'] = $request->exam_status;
             }

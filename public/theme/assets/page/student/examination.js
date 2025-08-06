@@ -8,9 +8,13 @@ $(function () {
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
     
-  function getCurrentTabFilter() {
-    return $('.tab-pane.active .card-datatable').data('filter') || 'today';
-  }
+      function getCurrentTabFilter() {
+        var activeTabPane = $('.tab-pane.active');
+        if (activeTabPane.length) {
+          return activeTabPane.find('.card-datatable').data('filter') || 'today';
+        }
+        return 'today'; // Default fallback
+      }
   
   if (dt_ajax_table.length) {
       var config = {
@@ -20,7 +24,9 @@ $(function () {
         },
         data: function(d) {
           // Add tab filter to request data
-          d.tab_filter = getCurrentTabFilter();
+          var currentTab = getCurrentTabFilter();
+          // d.activeTab = getCurrentTabFilter();
+          d.tab_filter = currentTab;
           d.examination_id = examination_id;
           d.exam_type = exam_type;
           d.exam_status = exam_status;
@@ -73,7 +79,7 @@ $(function () {
     exam_type = $('#exam_type').find(":selected").val();
     exam_status = $('#exam_status').find(":selected").val();
 
-    // Reload active tab's DataTable
+    // Reload active tab's DataTable - the data function will automatically include current tab_filter
     var activeTab = $('.tab-pane.active .datatables-ajax');
     if (activeTab.length && $.fn.DataTable.isDataTable(activeTab)) {
       activeTab.DataTable().ajax.reload();
@@ -124,28 +130,6 @@ $(function () {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);   
-
-
-  $(document).on('click','#filter', function(){
-    examination_id = $('#exam_id').find(":selected").val();
-    exam_type = $('#exam_type').find(":selected").val();
-    exam_status = $('#exam_status').find(":selected").val();
-    // program_id = $('#program_id').find(":selected").val();
-    // university_program_id = $('#university_program_id').find(":selected").val();
-    // course_id = $('#course_id').find(":selected").val();
-
-    config.data = {
-      examination_id: examination_id,
-      exam_type: exam_type,
-      exam_status:exam_status,
-      // university_program_id:university_program_id,
-      // program_id:program_id,
-      // course_id:course_id,
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
-
-  });
   
   // $(document).on('click', '#zoom_proc_exam', function(e) {
   //   e.preventDefault(); // Prevent form submission initially
