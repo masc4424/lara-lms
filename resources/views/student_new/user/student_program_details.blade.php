@@ -119,7 +119,7 @@
         <hr/>
         <div class="card-datatable pe-4 table-responsive" data-ajax-url="{{route('user.student_program_details')}}" data-page="{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Details') }}">
           <table class="datatables-ajax table card-datatable">
-            <thead>
+            {{-- <thead>
               <tr>
                 <th></th>
                 <th class="text-truncate">{{ __('adminstaticword.Programs') }}</th>
@@ -129,6 +129,14 @@
                 <th class="text-truncate">{{ __('adminstaticword.Stream') }}</th>
                 <th class="text-truncate">{{ __('adminstaticword.Action') }}</th>
               </tr>
+            </thead> --}}
+            <thead>
+                <tr>
+                  <th></th>
+                  <th class="text-truncate">{{ __('adminstaticword.Program') }} {{ __('adminstaticword.Name') }}</th>
+                  <th class="text-truncate">{{ __('adminstaticword.Semester') }}</th>
+                  <th class="text-truncate">Student Enrolled Date</th>
+                </tr>
             </thead>
           </table>
         </div>
