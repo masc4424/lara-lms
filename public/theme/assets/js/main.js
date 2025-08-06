@@ -439,7 +439,7 @@ if (document.getElementById('layout-menu')) {
   });
 
   window.setTimeout(function(){
-    $(".alert").fadeTo(300,0).slideUp(2000, function(){
+    $(".alert").fadeTo(300,0).slideUp(4000, function(){
       $(this).remove();
     });
   },5000);
