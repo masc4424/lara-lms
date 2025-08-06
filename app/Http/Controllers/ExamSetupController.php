@@ -1498,7 +1498,17 @@ class ExamSetupController extends Controller
       try {
         DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id', $examination_id)->delete();
 
-        $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+        $exam = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->first();
+        
+        $is_updated = true;
+
+        // $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+
+        if ($exam && $exam->exam_slot_id !== null) {
+          $updateResult = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+
+          $is_updated = $updateResult > 0;
+        }
 
         $assignExamStudentIds = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->pluck('assign_exam_student_id');
 
