@@ -81,11 +81,9 @@ use Carbon\Carbon;
                   <h4 class="mb-2">{{$attendance}}%</h4>
                   <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Attendance') }}</p>
                 </div>
-                <a href="{{route('student.reports.attendance')}}">
-                  <span class="badge bg-label-success rounded-circle p-2">
-                    <i class="ti ti-school ti-sm"></i>
-                  </span>
-                </a>
+                <span class="badge bg-label-success rounded-circle p-2">
+                  <i class="ti ti-school ti-sm"></i>
+                </span>
               </div>
             </a>
           </div>

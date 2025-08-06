@@ -1436,5 +1436,6 @@ return [
     'Employee' => 'Employee',
     'CTO' => 'My CTO',
     'assignment' => 'assignment',
-
+    'assignment' => 'assignment',
+    'sync_with_ERP_ID' => 'Sync With ERP-ID'
 ];
