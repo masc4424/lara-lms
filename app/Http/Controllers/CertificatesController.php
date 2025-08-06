@@ -78,6 +78,7 @@ class CertificatesController extends Controller
     }
   }
 
+  // SQL ERROR
   public function course_certificate(Request $request)
   { 
     $client_id = Auth::user()->client_id;
@@ -97,11 +98,16 @@ class CertificatesController extends Controller
 
       $this->data['students'] = DB::table('adm_tran_course_student as ats')
       ->Join('users as u', 'ats.user_id', '=', 'u.id')
-      ->Join('adm_tran_active_course_student_grade as acsg', function($join){
-          $join->on('acsg.course_id', 'ats.course_id')
-          ->on('ats.user_id' ,'acsg.student_id');
-        }
-      )
+      ->join('courses as c', 'c.id', '=', 'ats.course_id') 
+      // ->Join('adm_tran_active_course_student_grade as acsg', function($join){
+      //     $join->on('acsg.course_id', 'ats.course_id')
+      //     ->on('ats.user_id' ,'acsg.student_id');
+      //   }
+      // )
+      ->join('adm_tran_active_course_student_grade as acsg', function($join) {
+        $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
+             ->on('acsg.student_id', '=', 'ats.user_id');
+      })
       ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_student_id')
       ->where('ats.course_id', $course_id)
       ->whereNull('ams.course_student_id')
@@ -241,6 +247,7 @@ class CertificatesController extends Controller
       }
   }
 
+  // SQL ERROR
   public function view_course_students(Request $request, $course_id)
   { 
     $this->data['data'] = DB::table('adm_mst_ind_student_certification as isc')
@@ -249,7 +256,8 @@ class CertificatesController extends Controller
       ->join('courses as c', 'cs.course_id', '=', 'c.id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
       ->Join('adm_tran_active_course_student_grade as acsg', function($join){
-          $join->on('acsg.course_id', 'cs.course_id')
+          // $join->on('acsg.course_id', 'cs.course_id')
+          $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
           ->on('cs.user_id' ,'acsg.student_id');
         }
       )
@@ -302,18 +310,33 @@ class CertificatesController extends Controller
             return $row->name ? $row->name : 'N/A';
         })
         ->addColumn('action', function($row) {
-            return '<div class="d-flex justify-content-center align-items-center gap-2">
-                      <a href="'.route('grading-certificate.certificates.course_certificate_preview', ['ind_student_certification_id' => $row->ind_student_certification_id ]).'" class="btn btn-primary btn-sm me-2">View</a>
-                      <div class="d-inline-block">
-                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                          <i class="text-primary ti ti-dots-vertical"></i>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="#" class="dropdown-item" data-id="" data-action="">Terminate</a>
-                        </div>
-                      </div>
-                    </div>';
+            $viewUrl = route('grading-certificate.certificates.course_certificate_preview', [
+                'ind_student_certification_id' => $row->ind_student_certification_id
+            ]);
+
+            $viewButton = '<a href="' . $viewUrl . '" class="btn btn-primary btn-sm me-2">View</a>';
+
+            $dropdown = '';
+            if (permissionCheck(['under_development', 'All Permission'])) {
+              $dropdown = '
+                <div class="d-inline-block">
+                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="text-primary ti ti-dots-vertical"></i>
+                  </a>
+                  <div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="#" class="dropdown-item terminate-certificate" data-id="' . $row->ind_student_certification_id . '" data-action="' . route('certificate.terminate') . '">
+                      Terminate
+                    </a>
+                  </div>
+                </div>';
+            }
+            return '
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                  ' . $viewButton . '
+                  ' . $dropdown . '
+                </div>';
         })
+
         ->rawColumns(['full_name', 'action'])
         ->make(true);
     }
@@ -352,7 +375,7 @@ class CertificatesController extends Controller
                           END as default_value")
               )
               ->where('isc.ind_student_certification_id', $ind_student_certification_id)
-              ->where('cp.client_id', $client_id)
+              // ->where('cp.client_id', $client_id)
               ->where('cp.is_active', 'y')
               ->get();
 
@@ -377,7 +400,7 @@ class CertificatesController extends Controller
                       END as default_value")
           )
           ->where('isc.ind_student_certification_id', $ind_student_certification_id)
-          ->where('cp.client_id', $client_id)
+          // ->where('cp.client_id', $client_id)
           ->where('cp.is_active', 'y')
           ->get();
 
@@ -452,17 +475,24 @@ class CertificatesController extends Controller
               return '31.3%';
             })
             ->addColumn('action', function($row) {
-                return '<div class="d-flex justify-content-center align-items-center gap-2">
-                          <a href="' . route('grading-certificate.certificates.program_certificate_preview', ['ind_student_certification_id' => $row->ind_student_certification_id ]) . '" class="btn btn-primary btn-sm">View</a>
-                          <div class="d-inline-block">
-                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                              <i class="text-primary ti ti-dots-vertical"></i>
-                            </a>
-                            <div class="dropdown-menu dropdown-menu-end m-0">
-                              <a href="#" class="dropdown-item" data-id="" data-action="">Terminate</a>
-                            </div>
-                          </div>
-                        </div>';
+              $viewButton = '<a href="' . route('grading-certificate.certificates.program_certificate_preview', ['ind_student_certification_id' => $row->ind_student_certification_id]) . '" class="btn btn-primary btn-sm">View</a>';
+              $dropdown = '';
+              if (permissionCheck(['under_development', 'All Permission'])) {
+                $dropdown = '
+                  <div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="text-primary ti ti-dots-vertical"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                          <a href="#" class="dropdown-item" data-id="' . $row->ind_student_certification_id . '" data-action="terminate">Terminate</a>
+                      </div>
+                  </div>';
+              }
+              return '
+                <div class="d-flex justify-content-center align-items-center gap-2">
+                    ' . $viewButton . '
+                    ' . $dropdown . '
+                </div>';
             })
             ->rawColumns(['full_name', 'action'])
             ->make(true);
@@ -492,7 +522,7 @@ class CertificatesController extends Controller
             $certificate_parameters = DB::table('adm_mst_certificate_parameter as cp')
               ->join('adm_mst_ind_student_certification as isc', DB::raw('1'), DB::raw('1'))
               ->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'isc.program_student_id')
-              ->join('users as u', 'u.id', '=', 'cs.user_id')
+              ->join('users as u', 'u.id', '=', 'ps.user_id')
               ->select(
                   'cp.certificate_parameter_id',
                   'cp.name',
@@ -503,7 +533,7 @@ class CertificatesController extends Controller
                           END as default_value")
               )
               ->where('isc.ind_student_certification_id', $ind_student_certification_id)
-              ->where('cp.client_id', $client_id)
+              // ->where('cp.client_id', $client_id)
               ->where('cp.is_active', 'y')
               ->get();
 
@@ -516,8 +546,8 @@ class CertificatesController extends Controller
     } else {
         $certificate_parameters = DB::table('adm_mst_certificate_parameter as cp')
           ->join('adm_mst_ind_student_certification as isc', DB::raw('1'), DB::raw('1'))
-          ->join('adm_tran_program_student as cs', 'cs.program_student_id', '=', 'isc.program_student_id')
-          ->join('users as u', 'u.id', '=', 'cs.user_id')
+          ->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'isc.program_student_id')
+          ->join('users as u', 'u.id', '=', 'ps.user_id')
           ->select(
               'cp.certificate_parameter_id',
               'cp.name',
@@ -528,7 +558,7 @@ class CertificatesController extends Controller
                       END as default_value")
           )
           ->where('isc.ind_student_certification_id', $ind_student_certification_id)
-          ->where('cp.client_id', $client_id)
+          // ->where('cp.client_id', $client_id)
           ->where('cp.is_active', 'y')
           ->get();
 
@@ -1152,6 +1182,7 @@ class CertificatesController extends Controller
     return response()->json($programs);
   }
 
+  // SQL ERROR
   public function transcript(Request $request, $program_student_id)
   {
     $client_id = Auth::user()->client_id;
@@ -1163,14 +1194,23 @@ class CertificatesController extends Controller
         $join->on('ps_.university_program_id', '=', 'ps.university_program_id')
              ->on('ps_.user_id', '=', 'ps.user_id');
     })
-    ->join('adm_tran_active_course_student_grade as acsg', 'ps_.user_id', '=', 'acsg.student_id')
+    // ->join('adm_tran_course_student as cs', function ($join) {
+    //     $join->on('cs.course_id', '=', 'acsg.course_id')
+    //          ->on('acsg.student_id', '=', 'cs.user_id')
+    //          ->on('cs.term_id', '=', 'ps_.term_id');
+    // })
     ->join('adm_tran_course_student as cs', function ($join) {
-        $join->on('cs.course_id', '=', 'acsg.course_id')
-             ->on('acsg.student_id', '=', 'cs.user_id')
+        $join->on('cs.user_id', '=', 'ps_.user_id')
              ->on('cs.term_id', '=', 'ps_.term_id');
     })
     ->join('courses as c', 'c.id', '=', 'cs.course_id')
-    ->join('adm_mst_program as p', 'p.program_id', '=', 'ps_.program_id')
+    ->join('adm_tran_active_course_student_grade as acsg', 'ps_.user_id', '=', 'acsg.student_id')
+    // ->join('adm_mst_program as p', 'p.program_id', '=', 'ps_.program_id')
+    ->join('adm_mst_program as p', function($join) {
+        $join->on('p.program_id', '=', 'ps_.program_id')
+            ->on('acsg.mst_course_id', '=', 'c.mst_courses_id');
+    })
+
     ->join('adm_mst_result_formate_marks_divition as rfmd', function ($join) {
         $join->on('rfmd.course_id', '=', 'c.id')
              ->on('rfmd.name', '=', 'acsg.name');
@@ -1318,6 +1358,24 @@ class CertificatesController extends Controller
         }
       }
 
+      return response()->json([
+          'status' => 'error',
+          'message' => 'No certification records found to update status'
+      ], 400);
+
+    } catch (\Exception $e) {
+        return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+    }
+  }
+
+  public function coursecertificateChangeStatus(Request $request)
+  {
+    $validated = $request->validate([
+      'id' => 'required',
+      'status' => 'required',
+    ]);
+
+    try {
       $courseStudentIds = DB::table('adm_tran_course_student')
           ->where('course_id', $validated['id'])
           ->pluck('course_student_id');

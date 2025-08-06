@@ -75,7 +75,7 @@
 			</div>
 
 			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('schedule_exam_setup.schedule_details_wise_paper',[$examination_schedule_details_id])}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
+				<div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('schedule_exam_setup.schedule_details_wise_paper',[$examination_schedule_details_id])}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
 					<table class="datatables-ajax-e table">
 						<thead>
 							<tr>

@@ -49,7 +49,7 @@
         <div class="accordion-body">
           
           <form class="row g-2" method="get" action="#" enctype="multipart/form-data">
-            <div class="col-md-2 mb-3">
+            {{-- <div class="col-md-2 mb-3">
               <div class="form-group">
                 <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}" name="course_code" id="course_code" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
@@ -58,17 +58,20 @@
               <div class="form-group">
                 <input type="search" class="form-control" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" name="course_name" id="course_name" aria-controls="DataTables_Table_0" maxlength="30">
               </div>
+            </div> --}}
+          <div class="col-md-2 mb-3">
+            <div class="form-group">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{ route('student.course.getsemesterbyprogram') }}">
+                <option value="">Select Program</option>
+                @foreach ($programs as $program)
+                  <option value="{{ $program->university_program_id }}" 
+                    {{ count($programs) === 1 ? 'selected' : '' }}>
+                    {{ $program->name }}
+                  </option>
+                @endforeach
+              </select>
             </div>
-            <div class="col-md-2 mb-3">
-              <div class="form-group">
-                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
-                  <option value="">Select Program</option>
-                  @foreach ($programs as $program)
-                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
-                    @endforeach
-                </select>
-              </div>
-            </div>
+          </div>
             <div class="col-md-2 mb-3">
               <div class="form-group">
                 <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getcoursebysemester')}}">
@@ -148,7 +151,16 @@ var page = "{{__('adminstaticword.Course')}}",
     ajaxUpdateStatusUrl = "{{route('course.change_status')}}";
 
 
-
+$(document).ready(function() {
+  // Check if a program is auto-selected and trigger change event
+  var programSelect = $('#university_program_id');
+  if (programSelect.val() && programSelect.val() !== '') {
+    // Small delay to ensure DOM is fully loaded
+    setTimeout(function() {
+      programSelect.trigger('change');
+    }, 100);
+  }
+});
 
 </script>
 <script src='{{asset(theme."assets/page/student/course.js?v=".time())}}'></script>

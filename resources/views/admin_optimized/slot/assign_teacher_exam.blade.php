@@ -61,9 +61,9 @@
         <a class="btn" href="{{ route('slot') }}"><i class="ti ti-arrow-left"></i></a>
         <h5 class="mb-0 mx-xxl-n3">{{ __('adminstaticword.assign') }}</h5>
       </div>
-      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open mt-2 mt-md-0" data-action="{{ route('slot.create') }}" data-title="{{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}">
+      {{-- <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open mt-2 mt-md-0" data-action="{{ route('slot.create') }}" data-title="{{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}">
         <i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Create') }} {{ __('adminstaticword.slot') }}
-      </a>
+      </a> --}}
     </div>
   </div>
 </div>
