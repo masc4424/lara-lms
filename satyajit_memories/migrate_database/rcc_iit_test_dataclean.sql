@@ -103,4 +103,8 @@ TRUNCATE `adm_trn_student_attendence`;
 
 TRUNCATE `courses`;
 TRUNCATE `adm_trn_term`;
+TRUNCATE `adm_tran_foil_registration_question_papper`
+
+TRUNCATE `adm_tran_tab2`
+TRUNCATE `adm_mst_venue_selection`;
 DELETE FROM `users` WHERE `user_type` = 's';
