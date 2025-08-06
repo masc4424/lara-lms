@@ -2122,6 +2122,7 @@ class UserController extends Controller
         {
           $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
           ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
+          ->leftJoin('adm_mst_program as semester','semester.program_id', '=', 'adm_tran_program_student.program_id')
 
           ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id')
 
@@ -2129,7 +2130,7 @@ class UserController extends Controller
 
           ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
 
-          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
           ->where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
           ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
           ->get();
