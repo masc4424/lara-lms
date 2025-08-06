@@ -149,7 +149,7 @@ class MyClassController extends Controller
                           } else {
                               $output .= '<a class="btn btn-sm rounded-circle d-flex w-25 bg-label-secondary" 
                                               href="javascript:void(0);" 
-                                              style="float: right;" title="Details not available">
+                                              style="float: right;" title="Lesson plan not available">
                                               <i class="ti ti-subtask"></i></a>';
                           }
                         }
@@ -167,7 +167,7 @@ class MyClassController extends Controller
                                         style="float: right"><i class="ti ti-subtask"></i></a>'
                                 : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
                                         href="javascript:void(0);" 
-                                        style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                        style="float: right;" title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                         }
                     
                         $btn .= '</div>';
@@ -187,7 +187,7 @@ class MyClassController extends Controller
                                       style="float: right"><i class="ti ti-subtask"></i></a>'
                               : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
                                       href="javascript:void(0);" 
-                                      style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                      style="float: right;" title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                       }
                   
                       $html .= '</div>';
@@ -207,7 +207,7 @@ class MyClassController extends Controller
                             } else {
                                 $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
                                             href="javascript:void(0);" 
-                                            style="float: right; width: 40px; height: 40px;" title="Details not available">
+                                            style="float: right; width: 40px; height: 40px;" title="Lesson plan not available">
                                             <i class="ti ti-subtask"></i></a>';
                             }
                         }
@@ -363,7 +363,7 @@ class MyClassController extends Controller
                                 $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                          title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                        $btn .= '</div>';
@@ -386,7 +386,7 @@ class MyClassController extends Controller
                                 $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                          title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                       $btn .=  '</div>';
@@ -404,7 +404,7 @@ class MyClassController extends Controller
                                 $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                          title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                         $btn .='</div>';
