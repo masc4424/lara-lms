@@ -534,6 +534,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/create','EmployeeController@create')->name('employee.create');
                     Route::any('update/{id}','EmployeeController@edit')->name('employee.edit');
                     Route::post('delete/{id}','EmployeeController@delete')->name('employee.delete');
+                    Route::post('/change-status','EmployeeController@change_status')->name('employee.change_status');
                     Route::post('delete-all','EmployeeController@delete_all')->name('employee.delete_all');
                     Route::any('/export-criteria','EmployeeController@export_criteria')->name('employee.export_criteria');
                     Route::any('/export','EmployeeController@export')->name('employee.export');
@@ -549,6 +550,8 @@ Route::prefix('question')->group(function (){
                     Route::post('delete-all','MyCTOController@delete_all')->name('cto.delete_all');
                     Route::any('profile/{id?}','MyCTOController@profile')->name('cto.profile');
                     Route::any('security/{id}','MyCTOController@security')->name('cto.security');
+                    Route::any('/export-criteria','MyCTOController@export_criteria')->name('cto.export_criteria');
+                    Route::any('/export','MyCTOController@export')->name('cto.export');
                 });
 
                 /*Student*/
