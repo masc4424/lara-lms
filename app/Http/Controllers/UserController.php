@@ -142,7 +142,8 @@ class UserController extends Controller
         $users =$users->groupBy('users.id')
         ->select('users.*')
         ->selectRaw("ast.name as account_name")
-        ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
+        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+        // ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
         //->get();
         //dd($users);
        
