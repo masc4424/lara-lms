@@ -1017,18 +1017,29 @@ class MasterSetupController extends Controller
         // ]);
 
         // If there are foreign key references, prevent deletion
+        // if (!empty($foreignKeyReferences)) {
+        //     DB::rollback();
+            
+        //     // Build error message
+        //     $errorMessage = "Cannot delete this {$master_setup->name} because it is being used in:\n";
+        //     foreach ($foreignKeyReferences as $ref) {
+        //         $tableName = str_replace('_', ' ', $ref['table']);
+        //         $tableName = ucwords($tableName);
+        //         $errorMessage .= "• {$tableName} ({$ref['count']} record" . ($ref['count'] > 1 ? 's' : '') . ")\n";
+        //     }
+        //     $errorMessage .= "\nPlease remove or update these references before deleting.";
+            
+        //     return \Response::json([
+        //         'status' => 'false', 
+        //         'error' => $errorMessage,
+        //         'foreign_key_references' => $foreignKeyReferences
+        //     ]);
+        // }
         if (!empty($foreignKeyReferences)) {
             DB::rollback();
-            
-            // Build error message
-            $errorMessage = "Cannot delete this {$master_setup->name} because it is being used in:\n";
-            foreach ($foreignKeyReferences as $ref) {
-                $tableName = str_replace('_', ' ', $ref['table']);
-                $tableName = ucwords($tableName);
-                $errorMessage .= "• {$tableName} ({$ref['count']} record" . ($ref['count'] > 1 ? 's' : '') . ")\n";
-            }
-            $errorMessage .= "\nPlease remove or update these references before deleting.";
-            
+
+            $errorMessage = "Cannot delete this as it is being used in another table. Please remove or update these references before deleting.";
+
             return \Response::json([
                 'status' => 'false', 
                 'error' => $errorMessage,
