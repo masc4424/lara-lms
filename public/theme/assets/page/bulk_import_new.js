@@ -224,7 +224,7 @@ $(function () {
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
+          toastr.error("Something went wrong. Please check the data in your file — some entries may be missing or incorrectly formatted.");
         }
       });
     }
