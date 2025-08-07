@@ -88,13 +88,13 @@
                             </li>
                             @endif
                           @endif
-                          @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
+                          {{-- @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
                           <li>
                             <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
                               <i class="ti ti-info-circle me-1"></i> Update Password by DOB(DDMMYYYY)
                             </a>
                           </li>
-                          @endif
+                          @endif --}}
                         </ul>
 
 

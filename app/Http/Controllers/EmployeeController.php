@@ -239,7 +239,7 @@ class EmployeeController extends Controller
             $this->data['action_column'] = false;
             }
 
-            $this->data['route_change_status'] = route('user.change_status');
+            $this->data['route_change_status'] = route('employee.change_status');
             $this->data['is_student'] = false;
             $this->data['is_teacher'] = false;
             $this->data['is_staff'] = true;
@@ -423,7 +423,7 @@ class EmployeeController extends Controller
         $this->data['cities'] = AllCity::getAll();
         $this->data['states'] = AllState::getAll();
         $this->data['countries'] = AllCountry::getAll();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+        $this->data['role'] = RoleModel::getNonStudentRoles(Auth::User()->client_id);
         //dd($this->data['role']);
         $this->data['title'] = __('adminstaticword.Add') . ' Employee';
         $this->data['parent_title'] = 'Employee';
@@ -890,6 +890,37 @@ class EmployeeController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['profile_leftbar'] = view(theme_admin.'.employee.user_profile_leftbar', $this->data)->render();
       return view(theme_admin.'.employee.security',$this->data);
+      }
+    }
+
+    public function change_status(Request $request)
+    {
+      if(!permissionCheck(['employee_update','All Permission'])) {
+        return response()->json(['error' => trans('flash.NoPermission')]);
+      }
+      if($request->ajax()) {
+        $validator = Validator::make($request->all(), [
+            'id' => 'required',
+            'status' => 'required',
+        ]);
+        if($validator->fails()) {
+            return response()->json(['error' => trans('flash.UpdateError')]);
+        } else {
+            DB::beginTransaction();
+            try {
+                $data = User::findOrFail($request->id);
+                $data->status = $request->status;
+                $data->save();
+                ActivityLog::create_activity_log('change status', 'User', $request->id);          
+                DB::commit();
+                $status_change = ['module'=>__('adminstaticword.Employee'),'title'=>$data->full_name];
+                return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+            }   
+            catch(Exception $e) {   
+                DB::rollback(); 
+                return back();
+            }
+        }
       }
     }
 }
