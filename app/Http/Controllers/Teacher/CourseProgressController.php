@@ -71,7 +71,7 @@ class CourseProgressController extends Controller
 
     $result = array();
 
-    // dd($course_id, $student_id, $section_id);
+    //dd($course_id, $student_id, $section_id);
 
     $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.', '.$section_id . ')');
     //dd($grade_student_data);
@@ -138,12 +138,17 @@ class CourseProgressController extends Controller
           $result[$val->mc_hader_name]['qaat']=$custom_actual_mrks;
           $result[$val->mc_hader_name]['qwdm']=$custom_wedg_marks;
         }
+
+        if($val->nevigate_type =='gre')
+        {
+          $this->data['grade'] = $val->igd_get_score;
+        }
       }
     }
 
     $this->data['grade_summary'] = $result;
     $this->data['grade_student_data'] = $grade_student_data;
-    //dd($this->data['grade_summary']);
+    //dd($this->data['grade_student_data']);
     $formHtml = view(view_teacher.'.course.tabs.std_progress_ajax', $this->data)->render();
     return \Response::json(['html'=>$formHtml]);
   }     

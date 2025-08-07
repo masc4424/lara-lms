@@ -145,6 +145,7 @@ class ExamTemplateController extends Controller
         'exam_review_by_student' => 'required',
         'number_of_set' => 'required|numeric',              
         'number_of_suffle_set' => 'required|numeric',
+        'max_attempt_question.*' => 'required|integer|min:1',
       ]);
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','y')->count())

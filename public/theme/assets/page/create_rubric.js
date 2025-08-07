@@ -270,13 +270,13 @@ $(function () {
     },
     messages: {
       total_marks: {
-        required: "Please enter total_marks",
+        required: "Please enter total marks",
       },
       'criterion_name[]': {
-        required: "Please enter Performance Title",
+        required: "Please enter performance title",
       },
       'criterion_point[]': {
-        required: "Please enter Performance Marks",
+        required: "Please enter performance marks",
       },
     },
     errorElement: 'span',

@@ -76,6 +76,9 @@ class CourseAnnouncementController extends Controller
         else
         {
           $pages = $pages->where('ca.section_id',$request->section_id);
+          if($request->university_program_id) {
+            $pages = $pages->where('ca.university_program_id', $request->university_program_id);
+          }
         }
 
       }

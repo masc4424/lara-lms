@@ -1761,6 +1761,9 @@ Route::prefix('question')->group(function (){
 
                     Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
 
+                    Route::any('/bulkEdit_student_profile_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_student_profile_bulk_data_modify')->name('bulkimport.bulkEdit_student_profile_bulk_data_modify');
+                    
+
                     Route::any('/bulkEdit_gender/{id}', 'BulkImportContoller@bulkEdit_gender')->name('bulkimport.bulkEdit_gender');
 
                     Route::any('/bulkEdit_gender_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_gender_bulk_data_modify')->name('bulkimport.bulkEdit_gender_bulk_data_modify');
@@ -2395,7 +2398,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/template-delete/{id}', 'CertificatesController@template_delete')->name('certificate.template_delete');
                     Route::post('/change-status','CertificatesController@template_change_status')->name('certificate.template_change_status');
                     Route::post('/certificate-change-status', 'CertificatesController@certificateChangeStatus')->name('certificate.change_status');
-
+                    Route::post('/course-certificate-change-status', 'CertificatesController@coursecertificateChangeStatus')->name('certificate.course.change_status');
 
             });
 

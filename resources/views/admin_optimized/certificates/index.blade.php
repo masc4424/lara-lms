@@ -123,7 +123,7 @@
     </div>
   </div>
 </div> -->
-<div class="accordion mt-2" id="accordionExample">
+{{-- <div class="accordion mt-2" id="accordionExample">
   <div class="card accordion-item">
     <h2 class="accordion-header" id="headingTwo">
     <button
@@ -186,7 +186,7 @@
     </div>
     </div>
   </div>
-</div>
+</div> --}}
 @endif
 <div class="row d-flex mt-3">
   @foreach ($programs as $program)
@@ -268,7 +268,7 @@
                       href="javascript:void(0)" 
                       data-id="{{ $course->id }}" 
                       data-inverse-status="{{ $course->is_publish === 'y' ? 'n' : 'y' }}" 
-                      data-action="{{ route('certificate.change_status') }}">
+                      data-action="{{ route('certificate.course.change_status') }}">
                         {{ $course->is_publish === 'y' ? 'Unpublish' : 'Publish' }}
                     </a>
                 </li>
@@ -296,7 +296,7 @@
           @else
               <a href="javascript:void(0);" class="btn btn-primary btn-sm w-100 change-status mt-1"
                 data-id="{{ $course->id }}"
-                data-action="{{ route('certificate.change_status') }}"
+                data-action="{{ route('certificate.course.change_status') }}"
                 data-inverse-status="y">
                 Publish
               </a>
