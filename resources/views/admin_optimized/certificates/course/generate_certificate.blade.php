@@ -83,7 +83,9 @@
                   @endforeach
                 </select>
               </div> 
-              <button class="btn btn-label-primary h-100" style="margin-top: 21px;"><i class="ti ti-eye"></i></button>
+              @if(permissionCheck(['under_development','All Permission']))
+                <button class="btn btn-label-primary h-100" style="margin-top: 21px;"><i class="ti ti-eye"></i></button>
+              @endif
             </div>
             <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="{{route('grading-certificate.certificates.course_certificate.generate_certificate')}}">
               Generate Certificates

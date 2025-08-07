@@ -1437,6 +1437,5 @@ return [
     'CTO' => 'My CTO',
     'assignment' => 'assignment',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
-    'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
-
+    'sync_with_ERP_ID' => 'Sync With ERP-ID'
 ];

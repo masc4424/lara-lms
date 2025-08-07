@@ -286,7 +286,7 @@ class AdminController extends Controller
             $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
-            ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+            ->leftjoin('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
             ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
                 $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
                     ->whereNotNull('course_structure_content_sessions.course_content_id');

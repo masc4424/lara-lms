@@ -32,16 +32,18 @@
         </a>  
         {{__('adminstaticword.Transcripts')}}
       </h4>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        <select id="" name="selectedSection" class="form-select select2">
-          @foreach($program_users as $student)
-            <option value="{{ $student->program_student_id }}">
-              {{ $student->full_name }}
-            </option>   
-          @endforeach 
-        </select>
-        <button class="btn btn-primary waves-effect waves-light w-100"><i class="ti ti-printer me-1"></i> {{ __("adminstaticword.Print") }}</button>
-      </div>
+      @if(permissionCheck(['under_development','All Permission']))
+        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+          <select id="" name="selectedSection" class="form-select select2">
+            @foreach($program_users as $student)
+              <option value="{{ $student->program_student_id }}">
+                {{ $student->full_name }}
+              </option>   
+            @endforeach 
+          </select>
+          <button class="btn btn-primary waves-effect waves-light w-100"><i class="ti ti-printer me-1"></i> {{ __("adminstaticword.Print") }}</button>
+        </div>
+      @endif
     </div>
     <div class="mx-4">
       <span>{{ $program_details->term_name }}</span> &bull;

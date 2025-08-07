@@ -422,7 +422,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">{{__('adminstaticword.MaxAttemptQuestion')}}  <span class="text-danger">*</span> </label>
-									<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control partial-marks effect_on" placeholder="" required min="0" maxlength="60" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+									<input value="{{$max_attempt_question}}" name="max_attempt_question[{{$i}}]" type="number" class="form-control partial-marks effect_on" placeholder="" required min="1" maxlength="60" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								
 								</div>
 							</div>

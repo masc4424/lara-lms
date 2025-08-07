@@ -228,13 +228,13 @@
           @endif
         </div>
       </div>
-      <div class="card mt-2">
+      {{-- <div class="card mt-2">
         <div class="card-body">
           <div class="col-12">
             <h6 class="mt-2 mb-4">{{ $parent_title }} {{ __('adminstaticword.Role') }}</h6>
             <hr class="mt-2" />
           </div>
-          <div class="row">
+           <div class="row">
             <div class="col-md-6 mb-2">
               <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Account') }} <span class="text-danger">*</span></label>
               <div class="form-group">
@@ -262,7 +262,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </div> --}}
       @if($is_student && isset($is_edit) && $is_edit != "y")
       <div class="card mt-2">
         <div class="card-body">

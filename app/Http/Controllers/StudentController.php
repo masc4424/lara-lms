@@ -306,7 +306,7 @@ class StudentController extends Controller
           'email'=> 'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required',
-          'identification_number' => 'required',
+          'identification_number' => 'required|unique:users,identification_number',
           'academic_struct_id' => 'required',
           'university_program_id' => 'required',
           'program_id'=>'required',

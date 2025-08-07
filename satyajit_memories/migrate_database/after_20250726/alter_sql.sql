@@ -43,6 +43,7 @@ ADD COLUMN `is_marking_scheme_approve_by_admin` ENUM('y','n') NOT NULL DEFAULT '
 
 ALTER TABLE `adm_client_settings_value`
  ADD COLUMN `is_marking_scheme_publish_by_teacher` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `minimise_exam_implementation`;
+ 
 
 ALTER TABLE `adm_trn_course_user`
 ADD COLUMN `is_marking_scheme_approve_by_admin` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_marking_scheme_final_submit`;

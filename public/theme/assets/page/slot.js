@@ -98,6 +98,8 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
+      var $submitButton = $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]');
+      $submitButton.prop('disabled', true); 
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
@@ -122,6 +124,7 @@ $(function () {
               },
               buttonsStyling: false
             });
+            $submitButton.prop('disabled', false);
           } else if(response.error) {
               Swal.fire({
                 title: 'Error',
@@ -132,6 +135,7 @@ $(function () {
                 },
                 buttonsStyling: false
               });
+              $submitButton.prop('disabled', false);
             } else {
               // Show success message first
               $('.modal[data-id="commonModal"]').modal('hide');
@@ -155,6 +159,7 @@ $(function () {
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
+          $submitButton.prop('disabled', false);
         }
       });
     }
