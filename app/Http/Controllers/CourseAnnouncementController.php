@@ -140,6 +140,7 @@ class CourseAnnouncementController extends Controller
       // $this->data['course_sections'] = $course_sections->get();
 
       $this->data['course_sections'] = SectionModel::programSection();
+      //dd($this->data['course_sections']);
       // dd($this->data['course_sections']);
 
 

@@ -694,7 +694,7 @@ class StudentController extends Controller
           'gender'=> 'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required',
-          'identification_number' => 'required',
+          'identification_number' => 'required|unique:users',
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
