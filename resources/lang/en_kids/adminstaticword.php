@@ -1196,5 +1196,7 @@ return [
     'width' => 'Width',
     'enrollment' => 'enrollment',
     'admission' => 'Admission',
+    'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
+    'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
 
 ];
