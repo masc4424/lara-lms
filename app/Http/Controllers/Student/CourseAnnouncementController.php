@@ -37,25 +37,25 @@ class CourseAnnouncementController extends Controller
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       // Subquery for section
       $sectionSubquery = DB::table('adm_tran_announcements as a')
-        ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
-            $join->on('cu.course_id', '=', 'a.course_id')
-                ->on('cu.section_id', '=', 'a.section_id')
-                ->where('cu.user_id', '=', $user_id);
-        })
-        ->whereNotNull('a.section_id')
-        ->whereNull('cu.course_student_id')
-        ->select('a.announcements_id');
+          ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
+              $join->on('cu.course_id', '=', 'a.course_id')
+                  ->on('cu.section_id', '=', 'a.section_id')
+                  ->where('cu.user_id', '=', $user_id);
+          })
+          ->where('a.section_id', '>', 0)
+          ->whereNull('cu.course_student_id')
+          ->select('a.announcements_id');
 
       // Subquery for course
       $courseSubquery = DB::table('adm_tran_announcements as a')
-        ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
-            $join->on('cu.course_id', '=', 'a.course_id')
-                ->on('cu.section_id', '=', 'a.section_id')
-                ->where('cu.user_id', '=', $user_id);
-        })
-        ->whereNotNull('a.section_id')
-        ->whereNull('cu.course_student_id')
-        ->select('a.announcements_id');
+          ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
+              $join->on('cu.course_id', '=', 'a.course_id')
+                  ->on('cu.section_id', '=', 'a.section_id')
+                  ->where('cu.user_id', '=', $user_id);
+          })
+          ->where('a.section_id', '>', 0)
+          ->whereNull('cu.course_student_id')
+          ->select('a.announcements_id');
 
       // Subquery for program
       $programSubquery = DB::table('adm_tran_announcements as a')

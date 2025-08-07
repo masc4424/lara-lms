@@ -910,7 +910,8 @@ class User extends Authenticatable implements MustVerifyEmail
         asur.user_id,
         asur.role_id,
         r.id,
-        COUNT(asur.academic_struct_id) AS role_count_user
+        COUNT(DISTINCT asur.user_id) AS role_count_user
+        /*COUNT(asur.academic_struct_id) AS role_count_user*/
         FROM
         roles AS r
         JOIN `adm_trn_academic_structure_user_role` AS asur
@@ -991,7 +992,8 @@ class User extends Authenticatable implements MustVerifyEmail
         asur.user_id,
         asur.role_id,
         r.id,
-        COUNT(asur.academic_struct_id) AS role_count_user
+        COUNT(DISTINCT asur.user_id) AS role_count_user
+        /*COUNT(asur.academic_struct_id) AS role_count_user*/
         FROM
         roles AS r
         JOIN `adm_trn_academic_structure_user_role` AS asur
