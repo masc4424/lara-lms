@@ -73,7 +73,7 @@
             </div>
             <div class="col-md-4">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
                 <select id="program_id" name="program_id" class="form-select filter_multi select2" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{old('course_id')}}" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Semester') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>                  
                 </select>

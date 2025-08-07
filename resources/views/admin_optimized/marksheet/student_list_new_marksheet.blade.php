@@ -39,7 +39,7 @@
         {{ __('adminstaticword.Student') }} {{ __('adminstaticword.SemesterGradeCard') }}
       </h4>
       <div class="d-flex justify-content-end gap-2">
-        <a href="" class="btn btn-label-primary waves-effect waves-light">Regenerate</a>
+        {{-- <a href="" class="btn btn-label-primary waves-effect waves-light">Regenerate</a> --}}
         <a href="{{route('student_marksheet_print.bulk_marksheet_print', [$term_id, $university_program_id, $program_id])}}" id="print-all-btn" class="btn btn-primary waves-effect waves-light disabled">Print All</a>
       </div>
     </div>

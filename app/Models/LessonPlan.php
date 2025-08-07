@@ -62,7 +62,7 @@ class LessonPlan extends Model
         ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
         ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
         ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as bl', 'lp.lesson_plan_id', '=', 'bl.lesson_plan_id')
-        ->join('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+        ->leftjoin('adm_mst_blooms_taxonomy_level as btl', 'bl.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
         ->join('adm_mst_routine_lesson_plan_session as rlps', function ($join) use ($routine_id) {
             $join->on('rlps.teacher_lesson_plan_course_session_id', '=', 'cs.teacher_lesson_plan_course_session_id')
                 ->where('rlps.routine_id', '=', $routine_id)

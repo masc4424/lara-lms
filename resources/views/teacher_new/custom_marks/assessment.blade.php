@@ -29,30 +29,27 @@
       </div>
 
       <div>
-        <select id="section_id" name="section_id" class="form-select select2 filter_data" 
-                data-allow-clear="true" 
-                data-placeholder="Select a section" 
-                data-next-url="{{route('ajax.getStudentBySection')}}" 
-                data-next-id="student_id">
-            <option value="">Select a section</option>
-            @foreach($sections as $section)
-                <option value="{{$section->section_id}}" {{ $selectedSectionId == $section->section_id ? 'selected' : '' }}>
-                    {{$section->name}}
-                </option>
-            @endforeach
+        @if(!empty($active_section->section_id))
+        <select id="course_section" class="form-select select2" data-allow-clear="false" data-placeholder="">
+          @foreach($course_sections as $key => $course_user)
+          <option 
+            value="{{route('teacher.custom-marks.assessment', [$cid, $mshid, $course_user->section_id, $course_user->university_program_id])}}" 
+            @if($active_section->section_id == $course_user->section_id && $active_section->university_program_id == $course_user->university_program_id) 
+              selected      
+            @endif>
+            {{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})
+          </option>
+          @endforeach
         </select>
+        @endif
       </div>
   </div>
-  
-</div>
-<div>
-<div class="d-flex justify-content-between gap-4 mb-3">
-
-      
 </div>
 
 <div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{ route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid]) }}" data-page="{{__('adminstaticword.course')}}">
+  <div class="card-datatable table-responsive" 
+       data-ajax-url="{{ route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid, 'sid' => $sid, 'up_id' => $up_id]) }}" 
+       data-page="{{__('adminstaticword.course')}}">
     <table class="datatables-ajax table">
       <thead>
         <tr>
@@ -66,5 +63,8 @@
 </div>
 @endsection
 @section('scripts')
+<script>
+  var marksSubmit = "{{ route('teacher.custom-marks.submit_marks') }}";
+</script>
 <script src='{{asset(theme."assets/page/teacher/custom_marks_assessments.js")}}'></script>
 @endsection

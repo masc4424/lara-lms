@@ -87,6 +87,10 @@ class StudentExaminationModel extends Model
 			$sql_obj = $sql_obj->where('asgn_exm.examination_id', '=', $search_param['examination_id']);
 		}
 
+		if(isset($search_param['examination_name_id']) && !empty($search_param['examination_name_id'])) {
+				$sql_obj = $sql_obj->where('adm_tran_examination.examination_name_id', '=', $search_param['examination_name_id']);
+		}
+
 		if (isset($search_param['tab_filter']) && !empty($search_param['tab_filter'])) {
 				$current_date = date('Y-m-d');
 				$current_datetime = date('Y-m-d H:i:s');
@@ -143,10 +147,10 @@ class StudentExaminationModel extends Model
 						});
 				}
 		}
-		if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
-			$sql_obj = $sql_obj->where('adm_tran_examination.exam_type', '=', $search_param['exam_type']);
-		}
-		if(isset($search_param['exam_status']) && !empty($search_param['exam_status'])) {
+		// if(isset($search_param['exam_type']) && !empty($search_param['exam_type'])) {
+		// 	$sql_obj = $sql_obj->where('adm_tran_examination.exam_type', '=', $search_param['exam_type']);
+		// }
+		if(isset($search_param['exam_status']) && !empty($search_param['exam_status']) && !isset($search_param['tab_filter'])) {
 			if($search_param['exam_status'] == 'upcoming')
 			{
 				$sql_obj = $sql_obj->where('elps.start_time','>',$current_datetime);

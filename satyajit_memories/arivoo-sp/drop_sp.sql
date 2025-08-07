@@ -84,3 +84,4 @@ DROP PROCEDURE prepare_exam_through_course_survey;
 
 DROP PROCEDURE rubric_indicator_value_to_real_value;
 
+DROP PROCEDURE file_validation_bulk_upload

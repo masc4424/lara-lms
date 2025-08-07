@@ -286,7 +286,7 @@ class AdminController extends Controller
             $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
             $teacher_course = Course::join('adm_trn_term as t','t.term_id','courses.term_id')
             ->join('adm_tran_course_student as cs','cs.course_id','courses.id')
-            ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
+            ->leftjoin('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
             ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
                 $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
                     ->whereNotNull('course_structure_content_sessions.course_content_id');
@@ -556,6 +556,8 @@ class AdminController extends Controller
           $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
           $this->data['student'] = count(User::getStudent(Auth::User()->client_id,$parentChildAccount));
           $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id, $parentChildAccount));
+          $this->data['employee'] = count(User::getEmployee(Auth::User()->client_id, $parentChildAccount));
+          $this->data['cto'] = count(User::getCTO(Auth::User()->client_id));
           $this->data['admin'] = count(User::getStaff(Auth::User()->client_id));
           $this->data['active_programmes'] = count(UniversityProgramModel::getClientProgram($parentChildAccount));
           $this->data['active_courses'] = count(Course::getClientCourse());

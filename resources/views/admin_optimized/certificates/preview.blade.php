@@ -7,7 +7,7 @@
   <a href="javascript:void(0);" class="text-black">Templates</a>
 </li>
 @endsection
-@section('title', 'Preview')
+@section('title', __('adminstaticword.Preview'))
 <!-- Page CSS -->
 @section('stylesheets')
 <style>
@@ -58,9 +58,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
-        <h4 class="card-header">
-          <a href="{{route('grading-certificate.certificates.template')}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>  Preview
-        </h4>
+        <a href="{{ route('grading-certificate.certificates.template') }}" class="text-black">
+          <h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>{{__('adminstaticword.Preview')}}</h4>
+        </a>
       </div>
     </div>
   </div>

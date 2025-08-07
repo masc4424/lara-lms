@@ -44,6 +44,10 @@
       height:20px;
       width:22px;
   }
+.table-responsive {
+    overflow-x: hidden !important;
+
+}
 </style>
 
 <div class="row">

@@ -46,11 +46,13 @@
           </div>
           <div class="col-md-3">
             <span class="text-secondary">Start Date</span>
-            <span>{{$firstCourse->start_date}}</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->start_date)->format('d-m-Y') }}
+            </span>
           </div>
           <div class="col-md-3">
             <span class="text-secondary">End Date</span>
-            <span>{{$firstCourse->end_date}}</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->end_date)->format('d-m-Y') }}
+            </span>
           </div>
         </div>
       @endif
@@ -71,9 +73,9 @@
                 <div>
                   <h5 id="accordionHeaderText">Course Subjects ({{$count}})</h5>
                 </div>
-                <div>
+                {{-- <div>
                   <span class="text-secondary">You have to select All Subjects</span>
-                </div>
+                </div> --}}
               </div>
             </button>
           </h6>
@@ -123,6 +125,61 @@
       </div>
     </div>
   </div>
+  @if ($backlog_count > 0)
+  <div class="row g-2 mb-2">
+    <div class="col">
+      <div class="accordion" id="accordionExample">
+        <div class="card accordion-item">
+          <h6 class="accordion-header" id="headingTwo">
+            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
+              <div>
+                <div>
+                  <h5 id="accordionHeaderText">Backlog Subjects ({{$backlog_count}})</h5>
+                </div>
+                {{-- <div>
+                  <span class="text-secondary">You have to select All Subjects</span>
+                </div> --}}
+              </div>
+            </button>
+          </h6>
+          <div id="accordionTwo1" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+              <div class="accordion-body">
+                  <div class="row justify-content-center1">
+                    @foreach($backlogcourses as $backlogcourse)
+                      <div class="col-md-12 mb-2">
+                        <div class="card">
+                          <div class="card-body">
+                            <div class="row">
+                              <div class="col-md-4">
+                                <small class="text-secondary">Course Name</small>
+                                <div>
+                                  <h6>{{ $backlogcourse->course_name }}</h6>
+                                </div>
+                              </div>
+                              <div class="col-md-4">
+                                <small class="text-secondary">Course Code</small>
+                                <div>
+                                  <h6>{{ $backlogcourse->course_code }}</h6>
+                                </div>
+                              </div>
+                              <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-primary select-btn {{ $backlogcourse->is_approved == 'y' ? 'disabled' : '' }}" data-id="{{ $backlogcourse->mst_courses_id }}">
+                                  Select
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    @endforeach
+                  </div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  @endif
   <div id="selected-courses-container"></div>
   <div class="d-flex float-end mt-2">
     <button type="reset" class="btn btn-label-primary me-2">Clear All</button>

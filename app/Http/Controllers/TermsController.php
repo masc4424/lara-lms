@@ -549,7 +549,9 @@ class TermsController extends Controller
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $client_id = Auth::User()->client_id;
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
     if ($request->ajax())
     {
@@ -569,7 +571,11 @@ class TermsController extends Controller
           ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
           ->where('c.term_id', '=' , $term_id)
           ->groupBy('adm_mst_university_program.university_program_id');
-
+          
+          if(!empty($parentChildAccount))
+          {
+            $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+          }
           if($request->name)
           {
             $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
@@ -831,7 +837,7 @@ class TermsController extends Controller
 
   public function createTermActiveCourse(Request $request, $term_id = null){
     $this->data['term_id'] = $term_id;
-
+    
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     if($request->isMethod('post')) {
 

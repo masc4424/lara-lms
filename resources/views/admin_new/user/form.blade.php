@@ -163,9 +163,12 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Availability') }} </label>
                 <select id="availability" name="availability" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Availability') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Availability') }}</option>
-                  @php $selected_availability = isset($row->availability) ? $row->availability : old('availability'); @endphp
-                  @foreach($availability as $key=>$value)
-                  <option value="{{$value}}" {{ (!empty($selected_availability) && $selected_availability == $value) ? 'selected' : '' }}>{{$value}}</option>
+                  {{-- @php $selected_availability = isset($row->availability) ? $row->availability : old('availability'); @endphp
+                  @foreach($availability as $value)
+                  <option value="{{$value->availability_id}}" {{ (!empty($selected_availability) && $selected_availability == $value->availability_id) ? 'selected' : '' }}>{{$value->name}}</option>
+                  @endforeach --}}
+                  @foreach($availability as $value)
+                    <option value="{{$value->availability_id}}" {{(isset($row) && ($value->availability_id==$row->availability)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>

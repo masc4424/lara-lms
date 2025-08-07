@@ -318,7 +318,7 @@ class TermsDetailsController extends Controller
 
   public function getStudentsBySection(Request $request, $id, $sid,$university_program_id=null)
   {
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
@@ -352,7 +352,7 @@ class TermsDetailsController extends Controller
   }
   public function getTeacherBySection(Request $request, $id, $sid)
   {
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['teacher_list'] = DB::table('adm_trn_course_user as cu')->join('users as u', 'u.id', 'cu.user_id')
     ->select(
         'cu.course_user_id',
@@ -383,7 +383,7 @@ class TermsDetailsController extends Controller
   {
 
     $course_name = Course::find($course_id);
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $students = DB::table('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')

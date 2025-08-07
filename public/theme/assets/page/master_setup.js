@@ -181,7 +181,37 @@ $(function () {
           orderable:  false
         }
       ]
-    }    
+    }   
+    else if(header_code=='master_setup_section' && client_setting == 'section_with_order'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'manual_order', name: 'manual_order', width: '20%'},
+        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 3, 
+          orderable:  false
+        }
+      ]
+    } 
     else {
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -361,7 +391,37 @@ $(function () {
           orderable:  false
         }
       ]
-    }    
+    } 
+    else if(header_code=='master_setup_section' && client_setting == 'section_with_order'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'manual_order', name: 'manual_order', width: '20%'},
+        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 3, 
+          orderable:  false
+        }
+      ]
+    }   
     else{
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},

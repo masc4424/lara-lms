@@ -270,13 +270,49 @@ $(function () {
     },
     messages: {
       total_marks: {
-        required: "Please enter total_marks",
+        required: "Please enter total marks",
       },
       'criterion_name[]': {
-        required: "Please enter Performance Title",
+        required: "Please enter performance title",
       },
       'criterion_point[]': {
-        required: "Please enter Performance Marks",
+        required: "Please enter performance marks",
+      },
+    },
+    errorElement: 'span',
+      errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      if (element.closest('.form-group').length) {
+        element.closest('.form-group').append(error);
+      } else {
+        element.closest('.mb-2').append(error);
+      }
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+   $('#indicator-form').validate({
+    rules: {
+     
+      'indicator_title[]': {
+        required: true,
+      },
+      'indicator_description[]': {
+        required: true,
+      }
+    },
+    messages: {
+     
+      'indicator_title[]': {
+        required: "Please enter Indicator Name",
+      },
+      'indicator_description[]': {
+        required: "Please enter Description",
       },
     },
     errorElement: 'span',

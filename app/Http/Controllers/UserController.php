@@ -7,6 +7,7 @@ use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
 use App\AcademicGroupModel;
+use App\AvailabilityModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
@@ -96,8 +97,11 @@ class UserController extends Controller
                   ->orWhereNull('users.suppot_user_type');
                 })
                 ->orderBy('users.id', 'desc');
-        //As instructed by Amit           
-        $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+                    
+        //As instructed by Amit
+        if(Auth::User()->last_login_auth_struct) {
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        }
         // if(!empty($parentChildAccount)){
         //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         // }
@@ -139,7 +143,8 @@ class UserController extends Controller
         $users =$users->groupBy('users.id')
         ->select('users.*')
         ->selectRaw("ast.name as account_name")
-        ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
+        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name");
+        // ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
         //->get();
         //dd($users);
        
@@ -321,6 +326,10 @@ class UserController extends Controller
                                       ->orWhereNull('users.suppot_user_type');
                         });
                   break;
+              case 'employee':
+                  // Apply the custom query for staff
+                  $query->whereIn('users.user_type', ['op', 't']);
+                  break;
               case 'teacher':
                   $query->where('users.user_type', 't');
                   break;
@@ -362,6 +371,10 @@ class UserController extends Controller
   public function pending_sync_to_central_domain(Request $request, $user_type)
   {
     if(checkMailConfiguration('sync_central_domain_enable') == 'n') {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
+    if(!permissionCheck(['sync_central_domain_enable','All Permission']))
+    {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -472,7 +485,7 @@ class UserController extends Controller
         'mobile' => 'required|regex:/[0-9]{9}/',
         'role'=>'required',
         'dob'=>'required',
-        'employee_id' => 'required',
+        'employee_id' => 'required|unique:users',
         'academic_struct_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
@@ -601,7 +614,7 @@ class UserController extends Controller
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['availability'] = AvailabilityModel::all();
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "n";
       $this->data['gender_list'] = GenderModel::getClientGender();
@@ -630,7 +643,14 @@ class UserController extends Controller
         'gender' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required',
-        'employee_id' => 'required',
+        'employee_id' => [
+            'required',
+            Rule::unique('users')
+                ->ignore($id, 'id')
+                ->where(function ($query) {
+                    return $query->where('client_id', Auth::user()->client_id);
+                })
+        ],
       ];
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) { 
@@ -783,7 +803,7 @@ class UserController extends Controller
       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "y";
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['availability'] = AvailabilityModel::all();
       $this->data['gender_list'] = GenderModel::getClientGender();
 
       return view(view_admin.'.user.form',$this->data);
@@ -836,7 +856,7 @@ class UserController extends Controller
                                                   ->pluck('cr.role_name');
       $this->data['roles'] = 'N/A';
       if($account_role) {
-        $this->data['roles'] = implode(', ', $account_role->toArray());
+        $this->data['roles'] = implode(', ', array_unique($account_role->toArray()));
       }
       $this->data['course_details']=null;
       $this->data['title'] = $this->data['row']->full_name;
@@ -994,7 +1014,7 @@ class UserController extends Controller
      */
     public function delete(Request $request, $id)
     {
-      if(!permissionCheck(['staff_update','All Permission'])) {
+      if(!permissionCheck(['staff_delete','All Permission'])) {
         if ($request->ajax()) {
           return response()->json(['error' => trans('flash.NoPermission')]);
         } else {
@@ -1579,6 +1599,8 @@ class UserController extends Controller
           if($duplicateCheck){
             return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
           } else {
+            $user = User::findOrFail($id);
+            $academic_struct_id = $user->academic_struct_id;
             $input = array(
               'academic_group_id' 	=> $request->academic_group_id,
               'academic_struct_id' 	=> $request->academic_struct_id,
@@ -1603,7 +1625,20 @@ class UserController extends Controller
               $Roledata = ModelHasRolesModel::insert($input_role);
               ActivityLog::create_activity_log('create', 'Model Has Roles', '-100');          
             } 
-
+            $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($id)->pluck('academic_struct_id')->all();
+            if(!in_array($academic_struct_id,$academic_struct_ids)) {
+              $new_academic_struct_id = NULL;
+              if($academic_struct_ids) {
+                $new_academic_struct_id = $academic_struct_ids[0];
+              }
+              $update_data = [
+                'academic_struct_id' => $new_academic_struct_id,
+                'last_login_auth_struct' => NULL,
+                'access_to_academic_struct_id' => NULL,
+                'updated_by' => Auth::User()->id
+              ];
+              User::where('id',$id)->update($update_data);
+            }
             DB::commit();
           }
           
@@ -1733,7 +1768,8 @@ class UserController extends Controller
     try {
 
       $data = AcademicStructureUserRoleModel::findOrFail($id);
-
+      $user = User::findOrFail($data->user_id);
+      $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
 
       if($checkRoleOtherAccount <= 0) {
@@ -1743,6 +1779,20 @@ class UserController extends Controller
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
       ActivityLog::create_activity_log('delete', 'Academic Structure User Role', $request->id);          
       DB::commit();
+      $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($data->user_id)->pluck('academic_struct_id')->all();
+      if(!in_array($academic_struct_id,$academic_struct_ids)) {
+        $new_academic_struct_id = NULL;
+        if($academic_struct_ids) {
+          $new_academic_struct_id = $academic_struct_ids[0];
+        }
+        $update_data = [
+          'academic_struct_id' => $new_academic_struct_id,
+          'last_login_auth_struct' => NULL,
+          'access_to_academic_struct_id' => NULL,
+          'updated_by' => Auth::User()->id
+        ];
+        User::where('id',$user->id)->update($update_data);
+      }
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
     catch(Exception $e) {   
@@ -2081,6 +2131,7 @@ class UserController extends Controller
         {
           $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
           ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
+          ->leftJoin('adm_mst_program as semester','semester.program_id', '=', 'adm_tran_program_student.program_id')
 
           ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id')
 
@@ -2088,7 +2139,7 @@ class UserController extends Controller
 
           ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
 
-          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
           ->where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
           ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
           ->get();
@@ -2447,6 +2498,10 @@ class UserController extends Controller
 
   public function bulk_reset_verification_student(Request $request)
   {
+    if(!permissionCheck(['student_verify','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     if ($request->ajax()) {

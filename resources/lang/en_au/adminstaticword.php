@@ -1419,8 +1419,23 @@ return [
     'width' => 'Width',
     'enrollment' => 'enrollment',
     'admission' => 'Admission',
-    'student_program_change' => 'Onboard Student to Other Program'
-
-
-
+    'student_program_change' => 'Onboard Student to Other Program',
+    'Automatically' => 'Automatically',
+    'AUTOMATICALLY' => 'AUTOMATICALLY',
+    'verify' => 'verify',
+    'semester_subject_application' => 'Semester Subject Application',
+    'Apply' => 'Apply',
+    'application_status' => 'Application Status',
+    'semester' => 'Semester',
+    'countofsubject' => 'Selected optional subject',
+    'approve' => 'Approve',
+    'Application' => 'Application',
+    'Rejected' => 'Rejected',
+    'Applied' => 'Applied',
+    'Approved' => 'Approved',
+    'Employee' => 'Employee',
+    'CTO' => 'My CTO',
+    'assignment' => 'assignment',
+    'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
+    'sync_with_ERP_ID' => 'Sync With ERP-ID'
 ];

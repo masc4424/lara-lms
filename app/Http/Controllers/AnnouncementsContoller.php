@@ -277,7 +277,7 @@ class AnnouncementsContoller extends Controller
       $this->data['row'] = AnnouncementModel::findOrFail($id);
 
 
-      $ChildAccount = CommonModel::childAccountStructure($this->data['row']->academic_group_id);
+      $ChildAccount = CommonModel::parentChildAccountStructure($this->data['row']->academic_group_id);
       
       $university_program = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
       ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')
@@ -299,7 +299,7 @@ class AnnouncementsContoller extends Controller
       $this->data['university_program_course'] = $university_program_course->get();
 
 
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $course_id = $this->data['row']->course_id;
         $section = DB::table('adm_trn_course_user as cu');
@@ -447,7 +447,7 @@ class AnnouncementsContoller extends Controller
 
   public function getProgramByAcademicGroup(Request $request)
   {
-      $ChildAccount = CommonModel::childAccountStructure($request->academic_group_id_new);
+      $ChildAccount = CommonModel::parentChildAccountStructure($request->academic_group_id_new);
       // dd($parentChildAccount);
       $programs = UniversityProgramModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
       ->leftJoin('adm_mst_award as a', 'a.award_id', 'adm_mst_university_program.award_id')

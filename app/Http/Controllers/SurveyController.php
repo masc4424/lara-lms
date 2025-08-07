@@ -622,6 +622,14 @@ class SurveyController extends Controller
         
         $course = Course::find($cid);
         $structure = CourseStructureModel::find($sid);
+        $clientSettings = DB::table('adm_client_settings_value')
+            ->where('client_id', Auth::user()->client_id)
+            ->first();
+
+        $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+
+        $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
+
         
         // For tracking survey availability
         $this->data['show_exit_survey'] = false;
@@ -721,6 +729,49 @@ class SurveyController extends Controller
         $this->data['structure'] = $structure;
         
         return view(theme_admin. '.survey.survey_preview', $this->data);
+    }
+
+    public function surveyContentSideModal(Request $request, $id, $cid, $sid)
+    {
+        
+        $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
+        $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
+        
+        $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            ->orderBy('ordering', 'asc')
+            ->get();
+            
+        $questions = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            ->orderBy('ordering', 'asc')
+            ->get();
+            
+        foreach ($questions as $question) {
+            $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
+                ->pluck('co_id')
+                ->toArray();
+        }
+        
+        $course = Course::findOrFail($cid);
+        $structure = CourseStructureModel::where('course_structure_id', $sid)
+                                        ->where('course_id', $cid)
+                                        ->first();
+        
+        $this->data['course'] = $course;
+        $this->data['survey'] = $survey;
+        $this->data['answers'] = $answers;
+        $this->data['questions'] = $questions;
+        $this->data['course_survey_headerModel'] = $course_survey_headerModel;
+        $this->data['cid'] = $cid;
+        $this->data['sid'] = $sid;
+        $this->data['structure'] = $structure;
+        
+        $returnHTML = view(theme_admin . '.survey.survey_comment_side_modal', [
+            'id' => $course_survey_headerModel,
+            'cid' => $cid,
+            'sid' => $sid,
+        ])->render();
+
+        return response()->json(['success' => true, 'html' => $returnHTML]);
     }
 
      public function getQuestionRow(Request $request)

@@ -13,12 +13,11 @@ $(function () {
       },
       columns: [
         {data: 'program_student_id', width: '5%', searchable: false,visible: false,},
-        {data: 'program_name', name: 'program_name', width: '15%'},
-        {data: 'roll_no', name: 'roll_no', width: '15%'},
-        {data: 'school_type', name: 'school_type', width: '15%'},
-        {data: 'section_name', name: 'section_name', width: '10%'},
-        {data: 'stream_name', name: 'stream_name', width: '10%'},
-        {data: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'program_name', name: 'program_name', width: '50%'},
+        {data: 'semester_name', name: 'semester_name', width: '20%'},
+        // {data: 'section_name', name: 'section_name', width: '10%'},
+        {data: 'enrolled_on', name: 'enrolled_on', width: '25%'},
+        // {data: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
