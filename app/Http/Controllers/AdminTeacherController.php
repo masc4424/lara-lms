@@ -249,8 +249,7 @@ class AdminTeacherController extends Controller
       $this->data['is_teacher'] = true;
       $this->data['is_staff'] = false;
       $this->data['required_role'] = false;
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-      //$this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $user_id=null,$student_spacific=null,$teacher_spacific='y', $teacher_and_staff_spe = null);
       $this->data['terms'] = Terms::getClientTerms();
       $program_id = ProgramModel::getClientProgram();
       $this->data['program_id'] = $program_id;
