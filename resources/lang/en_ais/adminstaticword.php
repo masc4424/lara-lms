@@ -1376,4 +1376,6 @@ return [
     'Rejected' => 'Rejected',
     'Applied' => 'Applied',
     'Approved' => 'Approved',
+    'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
+    'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
 ];

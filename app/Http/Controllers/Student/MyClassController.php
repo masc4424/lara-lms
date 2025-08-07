@@ -123,94 +123,108 @@ class MyClassController extends Controller
                   $hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
 
                   if ($current_time > $start_time && $current_time < $end_time) {
-                    $lesson_plan_route = route('student.routine.live_lesson_plan', $row->routine_id);
+                      $lesson_plan_route = route('student.routine.live_lesson_plan', $row->routine_id);
                   } else {
                       $lesson_plan_route = route('student.routine.pre_lesson_plan', $row->routine_id);
                   }
 
                   if ($row->routine_type == 'on') {
 
-                    if(Carbon::parse($row->date)->isToday())
-                    {
-                      if (($current_time > $start_time) && ($current_time < $end_time)) {
-                        $disable_class = $row->is_conducted == 'y' ? "btn-danger" : "disabled btn-secondary";
-                        
-                        // Start with the Join button
-                        $output = '<button href="" class="btn ' . $disable_class . '" id="joinZoom" data-routine_id="' . $row->routine_id . '">
-                                      Join
-                                  </button>';
-                        
-                        // Append the <a> link if the permission check passes
-                        if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
-                          if ($hasLessonPlan) {
-                            $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-25" 
-                                            href="' . $lesson_plan_route . '" 
-                                            style="float: right"><i class="ti ti-subtask"></i></a>';
+                      if(Carbon::parse($row->date)->isToday()) {
+                          if (($current_time > $start_time) && ($current_time < $end_time)) {
+                              $disable_class = $row->is_conducted == 'y' ? "btn-danger" : "btn-secondary";
+                              $disable_attrs = $row->is_conducted == 'y' ? "" : 'disabled title="Class is Not started by teacher yet"';
+                              
+                              // Use consistent d-flex structure
+                              $output = '<div class="d-flex justify-content-between align-items-center gap-2">
+                                            <button href="" class="btn ' . $disable_class . '" id="joinZoom" data-routine_id="' . $row->routine_id . '" ' . $disable_attrs . '>
+                                                Join
+                                            </button>';
+                              
+                              if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+                                  if ($hasLessonPlan) {
+                                      $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex align-items-center justify-content-center" 
+                                                      href="' . $lesson_plan_route . '" 
+                                                      style="width: 40px; height: 40px;">
+                                                      <i class="ti ti-subtask"></i>
+                                                </a>';
+                                  } else {
+                                      $output .= '<a class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center bg-label-secondary" 
+                                                      href="javascript:void(0);" 
+                                                      style="width: 40px; height: 40px;" 
+                                                      title="Lesson plan not available">
+                                                      <i class="ti ti-subtask"></i>
+                                                </a>';
+                                  }
+                              }
+                              
+                              $output .= '</div>';
+                              return $output;
                           } else {
-                              $output .= '<a class="btn btn-sm rounded-circle d-flex w-25 bg-label-secondary" 
+                              $btn = '<div class="d-flex justify-content-between align-items-center gap-2">
+                                          <span class="btn btn-secondary disabled" title="Class is Not started by teacher yet">Join</span>';
+                          
+                              if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+                                  $btn .= $hasLessonPlan
+                                      ? '<a class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle bg-label-primary waves-effect" 
+                                              href="' . $lesson_plan_route . '" 
+                                              style="width: 40px; height: 40px;">
+                                              <i class="ti ti-subtask"></i>
+                                        </a>'
+                                      : '<a class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle bg-label-secondary" 
                                               href="javascript:void(0);" 
-                                              style="float: right;" title="Details not available">
-                                              <i class="ti ti-subtask"></i></a>';
+                                              style="width: 40px; height: 40px;" 
+                                              title="Lesson plan not available">
+                                              <i class="ti ti-subtask"></i>
+                                        </a>';
+                              }
+                          
+                              $btn .= '</div>';
+                              return $btn;
                           }
-                        }
-                    
-                        return $output; // Return the final concatenated string
-                      } 
-                      else {
-                        $btn = '<div class="d-flex">
-                                    <span class="btn btn-secondary me-2 disabled">Join</span>';
-                    
-                        if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
-                            $btn .= $hasLessonPlan
-                                ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
-                                        href="' . $lesson_plan_route . '" 
-                                        style="float: right"><i class="ti ti-subtask"></i></a>'
-                                : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
-                                        href="javascript:void(0);" 
-                                        style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>';
-                        }
-                    
-                        $btn .= '</div>';
-                    
-                        return $btn;
+                      } else {
+                          $html = '<div class="d-flex justify-content-between align-items-center gap-2">
+                                      <span class="btn btn-secondary disabled" title="Class is Not started by teacher yet">Join</span>';
+                      
+                          if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+                              $html .= $hasLessonPlan
+                                  ? '<a class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle bg-label-primary waves-effect" 
+                                          href="' . $lesson_plan_route . '" 
+                                          style="width: 40px; height: 40px;">
+                                          <i class="ti ti-subtask"></i>
+                                    </a>'
+                                  : '<a class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle bg-label-secondary" 
+                                          href="javascript:void(0);" 
+                                          style="width: 40px; height: 40px;" 
+                                          title="Lesson plan not available">
+                                          <i class="ti ti-subtask"></i>
+                                    </a>';
+                          }
+                      
+                          $html .= '</div>';
+                          return $html;
                       }
-                    
-                    } 
-                    else {
-                      $html = '<div class="d-flex">
-                                  <span class="btn btn-secondary me-2 disabled">Join</span>';
-                  
-                      if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
-                          $html .= $hasLessonPlan
-                              ? '<a class="align-items-center bg-label-primary btn btn-sm d-flex h-auto rounded-circle w-25 waves-effect" 
-                                      href="' . $lesson_plan_route . '" 
-                                      style="float: right"><i class="ti ti-subtask"></i></a>'
-                              : '<a class="align-items-center bg-label-secondary btn btn-sm d-flex h-auto rounded-circle w-25" 
-                                      href="javascript:void(0);" 
-                                      style="float: right;" title="Details not available"><i class="ti ti-subtask"></i></a>';
-                      }
-                  
-                      $html .= '</div>';
-                  
-                      return $html;
-                    }
-                  
 
                   } else {
-                      $btn = '<div class="d-flex justify-content-between gap-1">
-                        <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming" >Location</a>';
-                        if (permissionCheck(['student_view_lesson_plan','All Permission'])) {
+                      $btn = '<div class="d-flex justify-content-between align-items-center gap-2">
+                                <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
+                                
+                      if (permissionCheck(['student_view_lesson_plan','All Permission'])) {
                           if ($hasLessonPlan) {
-                            $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
-                                         href="' . $lesson_plan_route . '" 
-                                         style="float: right; width: 40px; height: 40px;"><i class="ti ti-subtask"></i></a>';
-                            } else {
-                                $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
-                                            href="javascript:void(0);" 
-                                            style="float: right; width: 40px; height: 40px;" title="Details not available">
-                                            <i class="ti ti-subtask"></i></a>';
-                            }
-                        }
+                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex align-items-center justify-content-center" 
+                                          href="' . $lesson_plan_route . '" 
+                                          style="width: 40px; height: 40px;">
+                                          <i class="ti ti-subtask"></i>
+                                      </a>';
+                          } else {
+                              $btn .= '<a class="btn btn-sm rounded-circle d-flex align-items-center justify-content-center bg-label-secondary" 
+                                          href="javascript:void(0);" 
+                                          style="width: 40px; height: 40px;" 
+                                          title="Lesson plan not available">
+                                          <i class="ti ti-subtask"></i>
+                                      </a>';
+                          }
+                      }
                       $btn .= '</div>';
 
                       return $btn;
@@ -363,7 +377,7 @@ class MyClassController extends Controller
                                 $btn .= '<a class="btn btn-sm rounded-circle d-flex bg-label-secondary" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                          title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                        $btn .= '</div>';
@@ -386,7 +400,7 @@ class MyClassController extends Controller
                                 $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                          title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                       $btn .=  '</div>';
@@ -404,7 +418,7 @@ class MyClassController extends Controller
                                 $btn .= '<a class="btn btn-sm rounded-circle bg-label-secondary d-flex" 
                                           href="javascript:void(0);" 
                                           style="float: right; width: 40px; height: 40px;" 
-                                          title="Details not available"><i class="ti ti-subtask"></i></a>';
+                                          title="Lesson plan not available"><i class="ti ti-subtask"></i></a>';
                             }
                           }
                         $btn .='</div>';

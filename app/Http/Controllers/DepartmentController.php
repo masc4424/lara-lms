@@ -72,6 +72,10 @@ class DepartmentController extends Controller
                 $name = '<a href="'.route('department.programList',$row->department_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->department_name.'</a>';
                 return $name;
               })
+              ->addColumn('erp_id', function($row){
+                $name = $row->erp_id ?? '<span class="badge bg-label-danger">N/A</span>';                
+                return $name;
+              })
               ->addColumn('action', function($row){
                 $btn = '';
                 if(permissionCheck(['program_list','All Permission'])){
@@ -79,7 +83,7 @@ class DepartmentController extends Controller
                 }
                 return $btn;
               })
-              ->rawColumns(['action','name'])
+              ->rawColumns(['action','name','erp_id'])
               ->make(true);
 
       }

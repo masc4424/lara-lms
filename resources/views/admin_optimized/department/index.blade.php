@@ -106,6 +106,7 @@
         <tr>
           <th>{{ __('adminstaticword.Department') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.sync_with_ERP_ID') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

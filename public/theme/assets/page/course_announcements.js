@@ -273,10 +273,12 @@ $(function () {
   });
 
   $(document).on('change', '.announcement_search', function() {
+    var selectedOption = $('#course_section option:selected');
     config.data = {
       sortby: $('#sort_by').val(),
-      section_id: $('#section_id').val(),
-      datatable:true
+      section_id: $('#course_section').val(),
+      university_program_id: selectedOption.data('program-id'),
+      datatable: true
     };
     loadDT(dt_ajax_table, config);
   })

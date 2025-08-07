@@ -423,7 +423,7 @@ class EmployeeController extends Controller
         $this->data['cities'] = AllCity::getAll();
         $this->data['states'] = AllState::getAll();
         $this->data['countries'] = AllCountry::getAll();
-        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
+        $this->data['role'] = RoleModel::getNonStudentRoles(Auth::User()->client_id);
         //dd($this->data['role']);
         $this->data['title'] = __('adminstaticword.Add') . ' Employee';
         $this->data['parent_title'] = 'Employee';

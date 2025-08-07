@@ -2359,11 +2359,11 @@ class AjaxController extends Controller
     public function getTeacherByCourse(Request $request)
     {
         $course = $request->input('course');
-    
+        $clientId = Auth::user()->client_id;
         // Check if user_type is 's'
         if (Auth::user()->user_type == 's') {
             $userId = Auth::user()->is_student_view == 'y' ? Auth::user()->student_view_id : Auth::user()->id;
-            $clientId = Auth::user()->client_id;
+            
     
             // Query to get the teacher's full names
             $teachers = DB::table('adm_tran_course_student as acs')
@@ -2377,6 +2377,12 @@ class AjaxController extends Controller
                 ->where('acu.client_id', $clientId);
             $teachers = $teachers->pluck('u.full_name', 'u.id');
     
+        } else {
+          // Query to get the teacher's full names
+          $teachers = DB::table('adm_trn_course_user as acu')
+                        ->join('users as u', 'acu.user_id', '=', 'u.id')
+                        ->where('acu.client_id', $clientId);
+          $teachers = $teachers->pluck('u.full_name', 'u.id');
         }
     
         return response()->json($teachers);
