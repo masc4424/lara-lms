@@ -63,3 +63,11 @@ INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_s
 INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (23, 'master_setup_profession', 'Profession', 'Profession', ' ', ' ', 'general', 'ProfessionModel', 'n', 19, 'y', '2025-07-13 15:30:03', NULL);
 
 INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (24, 'master_setup_file_format', 'Consider File Format', 'Define a tag for File Format', ' ', ' ', 'general', 'FileFormat', 'n', 17, 'y', '2025-04-08 10:51:10', '2025-04-08 10:51:40');
+
+ALTER TABLE `adm_mst_examination_configuration` ADD `is_course_specific_question` ENUM('y','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'y' AFTER `question_navigation`;
+
+ALTER TABLE `courses` ADD `course_category_id` INT NULL DEFAULT NULL AFTER `course_type_id`;
+
+ALTER TABLE `adm_mst_courses` ADD `course_category_id` INT NULL DEFAULT NULL AFTER `course_type_id`;
+
+ALTER TABLE `adm_mst_course_type` ADD `slag` VARCHAR(255) NULL DEFAULT NULL AFTER `name`;
