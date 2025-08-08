@@ -71,3 +71,5 @@ ALTER TABLE `courses` ADD `course_category_id` INT NULL DEFAULT NULL AFTER `cour
 ALTER TABLE `adm_mst_courses` ADD `course_category_id` INT NULL DEFAULT NULL AFTER `course_type_id`;
 
 ALTER TABLE `adm_mst_course_type` ADD `slag` VARCHAR(255) NULL DEFAULT NULL AFTER `name`;
+
+ALTER TABLE `adm_mst_courses` ADD `batch_year` VARCHAR(255) NULL DEFAULT NULL AFTER `erp_id`;
