@@ -34,6 +34,10 @@ class ExamEnrollmentController extends Controller
 {
     public function index(Request $request)
     {
+        if(!permissionCheck(['exam_enrollment','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -46,15 +50,15 @@ class ExamEnrollmentController extends Controller
         $this->data['term_id'] = $request->input('term_id');
         $this->data['examination_schedule_id'] = $request->input('examination_schedule_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
-        $this->data['program_id'] = $request->input('program_id');
+        //$this->data['program_id'] = $request->input('program_id');
         
         try {
             if($request->filled('term_id') && $request->filled('examination_schedule_id') && 
-            $request->filled('university_program_id') && $request->filled('program_id')) {                
+            $request->filled('university_program_id')) {                
                 $term_id = $request->input('term_id');
                 $examination_schedule_id = $request->input('examination_schedule_id');
                 $university_program_id = $request->input('university_program_id');
-                $program_id = $request->input('program_id');
+                //$program_id = $request->input('program_id');
                 
                 if($request->ajax()) {                
                     $data = ExaminationScheduleApplicantCourse::join('adm_tran_examination_schedule_application as esa','esa.examination_schedule_application_id','=','adm_tran_examination_schedule_applicnt_course.examination_schedule_application_id')
@@ -67,7 +71,7 @@ class ExamEnrollmentController extends Controller
                         ->where('es.term_id','=', $term_id)
                         ->where('esa.examination_schedule_id','=', $examination_schedule_id)
                         ->where('adm_tran_examination_schedule_applicnt_course.university_program_id','=', $university_program_id)
-                        ->where('adm_tran_examination_schedule_applicnt_course.program_id','=', $program_id)
+                       // ->where('adm_tran_examination_schedule_applicnt_course.program_id','=', $program_id)
                         ->select(
                             'esa.examination_schedule_application_id as id',
                             'u.id as student_primary_id',
@@ -79,8 +83,11 @@ class ExamEnrollmentController extends Controller
                             'sa.send_application_alert_id as alert_id',
                             'es.is_enrollment_finalise as final'
                         );
-                        $firstRow = $data->first();
-                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
+                        $firstRow = (clone $data)->first();
+                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');
+
+                        // $firstRow = $data->first();
+                        // $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
                     return DataTables::of($data)
                         ->filter(function ($query) use ($request) {
                             if ($request->has('search') && $request->input('search.value') != '') {
@@ -113,15 +120,22 @@ class ExamEnrollmentController extends Controller
                                 'examination_schedule_id' => $examination_schedule_id
                             ]);
                         
+                            $isDisabled = strtolower($row['status']) === 'p';
+                        
+                            $nameHtml = $isDisabled
+                                ? '<span class="text-muted fw-medium">' . $row['name'] . '</span>'
+                                : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
+                        
                             return '<div class="d-flex align-items-center">
                                         <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
                                             ' . $imagePath . '
                                         </div>
                                         <div class="ms-2 text-primary">
-                                            <div><a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a></div>
+                                            <div>' . $nameHtml . '</div>
                                         </div>
                                     </div>';
                         })
+                        
                         ->addColumn('student_id', fn($row) => $row['student_id'])
                         ->addColumn('email', fn($row) => $row['email'])
                         ->addColumn('phone', fn($row) => $row['phone'])
@@ -191,8 +205,11 @@ class ExamEnrollmentController extends Controller
                                         ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                                         break;
                                     case 'p':
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-primary individual-alert-btn" data-id="' . $row['id'] . '">Send Alert</a>';
+                                        $btn .= '<a href="javascript:void(0);" class="disabled" title="" aria-disabled="true">
+                                                    N/A
+                                                </a>';
                                         break;
+
                                 }
                             }
                         
@@ -256,6 +273,7 @@ class ExamEnrollmentController extends Controller
             ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
             ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
                 $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
                     ->where('esa.student_id', '=', $student_id);
@@ -266,6 +284,18 @@ class ExamEnrollmentController extends Controller
             })
             ->where('adm_tran_course_student.user_id', $student_id)
             ->where('es.examination_schedule_id', $examination_schedule_id)
+            ->where(function ($query) {
+                $query->where('acsg.is_active', '=', 'y')
+                      ->orWhereNull('acsg.is_active');
+            })
+            ->where(function ($query) {
+                $query->where('acsg.name', '!=', 'F')
+                      ->orWhereNull('acsg.name');
+            })
+            ->where(function ($query) {
+                $query->where('acsg.is_cencle_result', '!=', 'y')
+                      ->orWhereNull('acsg.is_cencle_result');
+            }) 
             ->select([
                 'mc.mst_courses_id as mst_courses_id',
                 'mc.course_name as course_name',
@@ -278,13 +308,67 @@ class ExamEnrollmentController extends Controller
                 'esac.examination_schedule_applicnt_course_id as selected',
                 'esa.application_status as application_status',
             ])
+            ->groupBy([
+                'mst_courses_id',
+            ])
+            ->orderBy('mst_courses_id')
             ->get();
+
+            $courses = $courses->sortByDesc(function ($course) {
+                return $course->selected ? 1 : 0;
+            })->values(); 
+
+            $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+            ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
+            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+            ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+            ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
+                $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+                    ->where('esa.student_id', '=', $student_id);
+            })
+            ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
+                $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+                    ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
+            })
+            ->where('adm_tran_course_student.user_id', $student_id)
+            ->where('es.examination_schedule_id', $examination_schedule_id)
+            ->where('acsg.is_active','=','y')
+            ->where(function ($query) {
+                $query->where('acsg.name', '=', 'F')
+                    ->orWhere('acsg.is_cencle_result', '=', 'y');
+            })
+            ->select([
+                'mc.mst_courses_id as mst_courses_id',
+                'mc.course_name as course_name',
+                'mc.course_code',
+                'mc.course_credits',
+                'en.name as exam_type',
+                't.term_name as term',
+                'es.start_date as start_date',
+                'es.end_date as end_date',
+                'esac.examination_schedule_applicnt_course_id as selected',
+                'esa.application_status as application_status',
+            ])
+            ->groupBy([
+                'mst_courses_id',
+            ])
+            ->orderBy('mst_courses_id')
+            ->get();
+
+            $backlogcourses = $backlogcourses->sortByDesc(function ($backlogcourse) {
+                return $backlogcourse->selected ? 1 : 0;
+            })->values();
             
             $status = $courses->first()?->application_status ?? null;
             $this->data['application_status'] = $status;
 
         $this->data['count'] = $courses->count();
         $this->data['courses'] = $courses;
+        $this->data['backlogcourses_count'] = $backlogcourses->count();
+        $this->data['backlogcourses'] = $backlogcourses;
         $this->data['user'] = $user;
         $this->data['student_id'] = $student_id;
         $this->data['examination_schedule_id'] = $examination_schedule_id;
@@ -337,7 +421,6 @@ class ExamEnrollmentController extends Controller
             }
         }
 
-        // ✅ Always update status if allowed above
         $application->is_approved = 'y';
         $application->application_status = 'wp';
         $application->save();
@@ -520,7 +603,6 @@ class ExamEnrollmentController extends Controller
                     }
                 }
 
-                // Update application status and add rejection reason
                 $saveData = [
                     'application_status' => 'r',
                     'is_approved' => 'n',
@@ -532,7 +614,6 @@ class ExamEnrollmentController extends Controller
                 $updateResult = ExaminationScheduleApplication::where('examination_schedule_application_id', $application_id)
                                                             ->update($saveData);
 
-                // Delete all selected courses for this application
                 $deleteCoursesResult = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application_id)->delete();
 
                 if($updateResult) {

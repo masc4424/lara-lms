@@ -205,7 +205,7 @@ $(function () {
             });
           } else {
             //loadDT(dt_ajax_table, config);
-            var newsuccessdetails = response.success_details  + '<br /><br /><span class="h6">Your file has been uploaded and is being processed. Please review the log to validate entries and correct any errors before the data is finalized in the system.</span>';
+            var newsuccessdetails = response.success_details  + '<span class="h6">Please review the log and validate the records before saving the data into the system.</span>';
             Swal.fire({
               title: response.success,
               html:  newsuccessdetails,
@@ -224,7 +224,7 @@ $(function () {
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
+          toastr.error("Something went wrong. Please check the data in your file — some entries may be missing or incorrectly formatted.");
         }
       });
     }

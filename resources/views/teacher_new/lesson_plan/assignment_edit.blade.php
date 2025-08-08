@@ -85,7 +85,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}}"> 
+								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{ __('adminstaticword.assignment')}}"> 
 							</div>
 						</div>
 

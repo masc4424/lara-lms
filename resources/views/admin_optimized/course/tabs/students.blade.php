@@ -20,7 +20,15 @@
           $activeSectionTotalStudent = (int)$course_user->total_student;
         }
         @endphp
-        <option value="{{route('course.section_student',[$row->id, $course_user->section_id])}}" @if($active_section->section_id==$course_user->section_id) selected @endif>{{$course_user->name}} ({{(int)$course_user->total_student}})</option>
+        <option 
+        value="{{route('course.section_student',[$row->id, $course_user->section_id, $course_user->university_program_id])}}" 
+        
+       @if($active_section->section_id==$course_user->section_id && $active_section->university_program_id == $course_user->university_program_id) 
+        selected      
+      @endif
+        
+        >
+        {{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})</option>
         @endforeach
       </select>
       @endif
@@ -34,7 +42,7 @@
         @endif
       @endif
       @if(permissionCheck(['student_enroll','All Permission']))
-        <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" class="btn btn-label-primary waves-effect waves-light">
+        <a href="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id, $active_section->university_program_id ])}}" class="btn btn-label-primary waves-effect waves-light">
           <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
         </a>
       @endif
@@ -46,7 +54,7 @@
     </div>
   </div>
   <div class="card">
-    <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
+    <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id, $active_section->university_program_id])}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>

@@ -144,99 +144,83 @@
 
 
           <div class="accordion">
-            @foreach($final_result as $key=>$dept_name)
+            @foreach($final_result as $dept_key=>$dept_name)
+            @php $dept_index = $loop->index; @endphp
             <div class="card accordion-item border">
               <h2 class="accordion-header d-flex align-items-center">
                 <i class="ti ti-circle ti-sm ms-2"></i>
-                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace(' ','',$key)}}" aria-expanded="false">{{$key}}</button>
-                <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
-                  <i class="ti ti-trash"></i>
-                </button> -->
+                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" 
+                        data-bs-toggle="collapse" 
+                        data-bs-target="#collapse_dept_{{$dept_index}}" 
+                        aria-expanded="false">{{$dept_key}}</button>
               </h2>
-              <div id="collapse_{{str_replace(' ','',$key)}}" class="accordion-collapse collapse" style="">
-
+              <div id="collapse_dept_{{$dept_index}}" class="accordion-collapse collapse">
                 <div class="accordion-body px-2">
-
-                  @foreach($dept_name as $key1=>$progam_name)
+                  
+                  @foreach($dept_name as $prog_key=>$program_name)
+                  @php $prog_index = $loop->parent->index . '_' . $loop->index; @endphp
                   <div class="card accordion-item border">
                     <h2 class="accordion-header d-flex align-items-center">
                       <i class="ti ti-circle ti-sm ms-2"></i>
-                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" aria-expanded="true">{{$key1}}</button>
-                      <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
-                        <i class="ti ti-trash"></i>
-                      </button> -->
+                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" 
+                              data-bs-toggle="collapse" 
+                              data-bs-target="#collapse_prog_{{$prog_index}}" 
+                              aria-expanded="true">{{$prog_key}}</button>
                     </h2>
-                    <div id="collapse_{{str_replace([' ','.','/','%','-','(',')','$','&','^','@','!'],['','','','','','','','','','','',''],$key1)}}" class="accordion-collapse collapse" style="">
-
+                    <div id="collapse_prog_{{$prog_index}}" class="accordion-collapse collapse">
                       <div class="accordion-body px-2">
-
                         <div class="col-12">
-
-                          @foreach($progam_name as $key2=>$semester)
-
-                          <div class="col-md-6">
-
-
-
-                             <div class="card accordion-item border">
-                    <h2 class="accordion-header d-flex align-items-center">
-                      <i class="ti ti-circle ti-sm ms-2"></i>
-                      <button type="button" class="accordion-button px-2 radio-course-structure collapsed" data-bs-toggle="collapse" data-bs-target="#collapse_{{str_replace([' ','.','/','%'],['','','/','%'],$key2)}}" aria-expanded="true">{{$key2}}</button>
-                      <!-- <button type="button" class="btn btn-label-danger waves-effect btn-sm me-2">
-                        <i class="ti ti-trash"></i>
-                      </button> -->
-                    </h2>
-                    <div id="collapse_{{str_replace([' ','.','/','%'],['','','','%'],$key2)}}" class="accordion-collapse collapse" style="">
-
-                      <div class="accordion-body px-2">
-
-                      @foreach($semester as $key4 => $course)
-    <div class="accordion mt-2 accordion-without-arrow">
-        <div class="card accordion-item border">
-            <h2 class="accordion-header d-flex align-items-center">
-                <i class="ti ti-stack-2 ti-sm ms-3"></i>
-                <button type="button" class="accordion-button px-2 collapsed" data-bs-toggle="collapse" data-bs-target="#collapse{{ $key4 }}" aria-expanded="true">
-                    {{ $course->course_name }}
-                </button>
-                <button type="button" 
-                      class="btn btn-label-danger waves-effect btn-sm me-2 delete-course" 
-                      data-schedule-id="{{ $schedule_id }}" data-course-id="{{ $course->course_id }}">
-                  <i class="ti ti-trash"></i>
-              </button>
-            </h2>
-        </div>
-    </div>
-@endforeach
-
-
-
-
-                      </div>
-
-                    </div>
-                  </div>
-                            
-
-
-                          </div>
-
                           
-
+                          @foreach($program_name as $sem_key=>$semester)
+                          @php $sem_index = $prog_index . '_' . $loop->index; @endphp
+                          <div class="col-md-6">
+                            <div class="card accordion-item border">
+                              <h2 class="accordion-header d-flex align-items-center">
+                                <i class="ti ti-circle ti-sm ms-2"></i>
+                                <button type="button" class="accordion-button px-2 radio-course-structure collapsed" 
+                                        data-bs-toggle="collapse" 
+                                        data-bs-target="#collapse_sem_{{$sem_index}}" 
+                                        aria-expanded="true">{{$sem_key}}</button>
+                              </h2>
+                              <div id="collapse_sem_{{$sem_index}}" class="accordion-collapse collapse">
+                                <div class="accordion-body px-2">
+                                  
+                                  @foreach($semester as $course_key => $course)
+                                  @php $course_index = $sem_index . '_' . $loop->index; @endphp
+                                  <div class="accordion mt-2 accordion-without-arrow">
+                                    <div class="card accordion-item border">
+                                      <h2 class="accordion-header d-flex align-items-center">
+                                        <i class="ti ti-stack-2 ti-sm ms-3"></i>
+                                        <button type="button" class="accordion-button px-2 collapsed" 
+                                                data-bs-toggle="collapse" 
+                                                data-bs-target="#collapse_course_{{$course_index}}" 
+                                                aria-expanded="true">
+                                          {{ $course->course_name }}
+                                        </button>
+                                        <button type="button" 
+                                                class="btn btn-label-danger waves-effect btn-sm me-2 delete-course" 
+                                                data-schedule-id="{{ $schedule_id }}" 
+                                                data-course-id="{{ $course->course_id }}">
+                                          <i class="ti ti-trash"></i>
+                                        </button>
+                                      </h2>
+                                    </div>
+                                  </div>
+                                  @endforeach
+                                  
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                           @endforeach
-
+                          
                         </div>
-                       
                       </div>
-
                     </div>
                   </div>
-
                   @endforeach
-
+                  
                 </div>
-
-
-
               </div>
             </div>
             @endforeach

@@ -50,7 +50,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'detail', 'braintree_id', 'fb_url', 'twitter_url', 'youtube_url', 'linkedin_url', 'email_verified_at', 'code', 
         'google_id', 'facebook_id', 'amazon_id', 'gitlab_id', 'linkedin_id', 'twitter_id', 'jwt_token', 'zoom_email', 
         'referred_by', 'affiliate_id', 'google2fa_secret', 'google2fa_enable','client_id','user_type','user_type_mobile','raddress',
-        'rcountry_id','rstate_id','rcity_id','rpin_code','username','last_login_auth_struct','last_login_role','academic_group_id','academic_struct_id','availability','id','suppot_user_type', 'employee_id'
+        'rcountry_id','rstate_id','rcity_id','rpin_code','username','last_login_auth_struct','last_login_role','academic_group_id','academic_struct_id','availability','id','suppot_user_type', 'employee_id', 'my_cto'
     ];
 
     
@@ -195,6 +195,75 @@ class User extends Authenticatable implements MustVerifyEmail
         return $result;
     }
 
+    public static function getEmployee($client_id,$parentChildAccount=[])
+    {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                      ->join('roles as r',function($join){
+                        $join->on('r.id','mhr.role_id')
+                        ->where('student_specific','!=','y');
+                    })
+                      ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                        $join->on('asur.user_id','users.id')
+                        ->on('r.id','asur.role_id');
+                    })
+
+                      ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                      
+                      ->where('users.is_deleted','n')
+                      ->where('users.client_id', Auth::User()->client_id)
+                      ->where('users.id', '!=', Auth::User()->id);
+
+                        if(!empty($parentChildAccount))
+                        {
+                          $result = $result->whereIn('asur.academic_struct_id',$parentChildAccount);
+                        } 
+
+                      $result= $result->select('users.*')
+                      //->selectRaw("r.name as role_name")
+                      ->groupBy('users.id')
+                        ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      ->get();
+        return $result;
+    }
+
+    public static function getCTO($client_id,$parentChildAccount=[])
+    {
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                    ->join('roles as r', function($join){
+                        $join->on('r.id','mhr.role_id')
+                            ->where('student_specific','!=','y');
+                    })
+                    ->join('adm_trn_academic_structure_user_role as asur', function($join){
+                        $join->on('asur.user_id','users.id')
+                            ->on('r.id','asur.role_id');
+                    })
+                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                    ->where('users.is_deleted','n')
+                    ->where('users.client_id', Auth::User()->client_id)
+                    ->whereIn('users.user_type',['op','t'])
+                    ->where('users.status', 1) // Only active CTOs
+                    ->where(function($con){
+                        $con->where('users.suppot_user_type','<>','c')
+                            ->orWhereNull('users.suppot_user_type');
+                    })
+                    // Filter to show only users who are CTOs for the logged-in user
+                    ->where('users.my_cto', Auth::User()->id);
+
+                      // if(!empty($parentChildAccount))
+                      // {
+                      //   $result = $result->whereIn('asur.academic_struct_id',$parentChildAccount);
+                      // } 
+
+                    $result= $result->select('users.*')
+                    //->selectRaw("r.name as role_name")
+                    ->groupBy('users.id')
+                      ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                    ->get();
+      return $result;
+    }
 
     public static function getUser($client_id)
     {
@@ -226,7 +295,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function getStaff($client_id)
     {
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
         ->join('roles as r',function($join){
         $join->on('r.id','mhr.role_id')
@@ -247,8 +316,9 @@ class User extends Authenticatable implements MustVerifyEmail
                 ->orWhereNull('users.suppot_user_type');
         });
             
-  
-      $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct); // commented As discussed with Satya
+        if(Auth::User()->last_login_auth_struct) {
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
+        } // commented As discussed with Satya
       // if(!empty($parentChildAccount)){
       //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
       // }
@@ -840,7 +910,8 @@ class User extends Authenticatable implements MustVerifyEmail
         asur.user_id,
         asur.role_id,
         r.id,
-        COUNT(asur.academic_struct_id) AS role_count_user
+        COUNT(DISTINCT asur.user_id) AS role_count_user
+        /*COUNT(asur.academic_struct_id) AS role_count_user*/
         FROM
         roles AS r
         JOIN `adm_trn_academic_structure_user_role` AS asur
@@ -921,7 +992,8 @@ class User extends Authenticatable implements MustVerifyEmail
         asur.user_id,
         asur.role_id,
         r.id,
-        COUNT(asur.academic_struct_id) AS role_count_user
+        COUNT(DISTINCT asur.user_id) AS role_count_user
+        /*COUNT(asur.academic_struct_id) AS role_count_user*/
         FROM
         roles AS r
         JOIN `adm_trn_academic_structure_user_role` AS asur

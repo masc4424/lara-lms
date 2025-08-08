@@ -251,116 +251,251 @@ class LibraryController extends Controller
     //return view('admin.library.create',$this->data);
   }
 
- 
-  public function edit(Request $request,$library_id)
+  public function edit(Request $request, $library_id)
   {
     $this->data['per_info'] = LibraryModel::getInfo($library_id);
-
     $this->data['course_subject'] = LibraryCourseModel::getInfo($library_id);
-    // $this->data['course_list'] = Course::getInfo();
     $this->data['course_list'] = MstCourse::getClientCourse();
 
-    if($request->isMethod('post')) {
-   
-      $validator = Validator::make($request->all(), [
-        'name' => ['required',Rule::unique('adm_mst_library')->ignore($library_id,'library_id')->where('client_id',Auth::User()->client_id)],
-        'courses_id.*'=>'required'
-      ]);
-      if ($validator->fails()) {
+    if ($request->isMethod('post')) {
+        $validator = Validator::make($request->all(), [
+            'name' => [
+                'required',
+                Rule::unique('adm_mst_library')
+                    ->ignore($library_id, 'library_id')
+                    ->where('client_id', Auth::user()->client_id)
+            ],
+            'courses_id.*' => 'required'
+        ]);
 
-        if($request->ajax())
-        {
-          return response()->json([
-
-            'error' => $validator->errors()->all()
-
-          ]);
+        if ($validator->fails()) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'error' => $validator->errors()->all()
+                ]);
+            } else {
+                return redirect()
+                    ->back()
+                    ->withErrors($validator)
+                    ->withInput();
+            }
         }
-        else
-        {
-          return redirect()
-          ->back()
-          ->withErrors($validator)
-          ->withInput();
-        }
-      }
 
-      DB::beginTransaction();
-      try {
+        DB::beginTransaction();
 
-        $saveData=[
-          'name'=>trim($request->name),
-          'description'=>trim($request->description),
-          
-          'updated_by'=>Auth::User()->id
-        ];
-        $insertId = LibraryModel::where('library_id',$library_id)->update($saveData);
-        ActivityLog::create_activity_log('update', 'Library', $library_id);
-
-
-        $courses_id_array = $request->input('courses_id');
-        $insertLibraryCourseSubject = false;
-
-        if(isset($courses_id_array) && !empty($courses_id_array)){
-
-          foreach ($courses_id_array as $key => $value) {
-            $courseSubject[]=[
-              'library_id'=>$library_id,
-              'courses_id'=>$value,
-            
-              'client_id'=>Auth::User()->client_id,
-              'created_by'=>Auth::User()->id
+        try {
+            $saveData = [
+                'name' => trim($request->name),
+                'description' => trim($request->description),
+                'updated_by' => Auth::user()->id
             ];
-          }
+
+            $updated = LibraryModel::where('library_id', $library_id)->update($saveData);
+            ActivityLog::create_activity_log('update', 'Library', $library_id);
+
+            $courses_id_array = is_array($request->courses_id) ? $request->courses_id : [];
+
+            LibraryCourseModel::where('client_id', Auth::user()->client_id)
+                ->where('library_id', $library_id)
+                ->whereNotIn('courses_id', $courses_id_array)
+                ->delete();
+
+            $existingCourseIds = LibraryCourseModel::where('library_id', $library_id)
+                ->pluck('courses_id')
+                ->toArray();
+
+            $newCourses = [];
+            foreach ($courses_id_array as $course_id) {
+                if (!in_array($course_id, $existingCourseIds)) {
+                    $newCourses[] = [
+                        'library_id' => $library_id,
+                        'courses_id' => $course_id,
+                        'client_id' => Auth::user()->client_id,
+                        'created_by' => Auth::user()->id
+                    ];
+                }
+            }
+
+            $inserted = false;
+            if (!empty($newCourses)) {
+                $inserted = LibraryCourseModel::insert($newCourses);
+                ActivityLog::create_activity_log('create', 'Library Course', '-100');
+            }
+
+            DB::commit();
+
+            if ($request->ajax()) {
+                return response()->json(['success' => true]);
+            } else {
+                Session::flash('success', trans('flash.UpdatedSuccessfully', ['title' => '']));
+                return redirect()->route('library');
+            }
+        } catch (\Throwable $e) {
+            DB::rollback();
+            Session::flash('error', trans('flash.AddErorr'));
+            return redirect()->route('library');
+        }
+    } else {
+        $formHtml = view(view_admin . '.library.edit_pop', $this->data)->render();
+        return response()->json([
+            'html' => $formHtml,
+            'action' => route('library.edit', $library_id)
+        ]);
+    }
+  }
+
+ 
+  // public function edit(Request $request,$library_id)
+  // {
+  //   $this->data['per_info'] = LibraryModel::getInfo($library_id);
+
+  //   $this->data['course_subject'] = LibraryCourseModel::getInfo($library_id);
+  //   // $this->data['course_list'] = Course::getInfo();
+  //   $this->data['course_list'] = MstCourse::getClientCourse();
+
+  //   if($request->isMethod('post')) {
+   
+  //     $validator = Validator::make($request->all(), [
+  //       'name' => ['required',Rule::unique('adm_mst_library')->ignore($library_id,'library_id')->where('client_id',Auth::User()->client_id)],
+  //       'courses_id.*'=>'required'
+  //     ]);
+  //     if ($validator->fails()) {
+
+  //       if($request->ajax())
+  //       {
+  //         return response()->json([
+
+  //           'error' => $validator->errors()->all()
+
+  //         ]);
+  //       }
+  //       else
+  //       {
+  //         return redirect()
+  //         ->back()
+  //         ->withErrors($validator)
+  //         ->withInput();
+  //       }
+  //     }
+
+  //     DB::beginTransaction();
+  //     try {
+
+  //       $saveData=[
+  //         'name'=>trim($request->name),
+  //         'description'=>trim($request->description),
           
-          $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
-          ActivityLog::create_activity_log('create', 'Library Course', '-100');
-
-        }else {
-          LibraryCourseModel::preRecodeDelete($library_id);
-          ActivityLog::create_activity_log('delete', 'Library Course', '-100');
-        }
+  //         'updated_by'=>Auth::User()->id
+  //       ];
+  //       $insertId = LibraryModel::where('library_id',$library_id)->update($saveData);
+  //       ActivityLog::create_activity_log('update', 'Library', $library_id);
 
 
-        if($insertId||$insertLibraryCourseSubject)
-        {
-          DB::commit();
+  //       // $courses_id_array = $request->input('courses_id');
+  //       $courses_id_array = !empty($request->courses_id) ? $request->courses_id : [];
+  //       $availableCourses = LibraryCourseModel::where('library_id', $library_id)
+  //       ->pluck('courses_id')  
+  //       ->toArray();
+  //       $insertLibraryCourseSubject = false;
 
-          if($request->ajax())
-          {
-            return true;
-          }
-          else
-          {
-            Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>'']));
-            return redirect(Route('library'));
-          }
-         
-        }
-        else
-        {
-          Session::flash('error',trans('flash.AddErorr'));
-          return redirect(Route('library'));
-        }
+  //       if(isset($courses_id_array) && !empty($courses_id_array)){
+  //         foreach($availableCourses as $availableCourse)
+  //         {
+  //           if(!in_array($availableCourse, $courses_id_array)) 
+  //           {
+  //             LibraryCourseModel::where('client_id', Auth::User()->client_id)
+  //                               ->where('library_id',$library_id)
+  //                               ->where('courses_id',$availableCourse)
+  //                               ->delete();
+  //           }
+  //         }
+  //       }
+  //       else
+  //       {
+  //         LibraryCourseModel::where('client_id', Auth::User()->client_id)
+  //                               ->where('library_id',$library_id)
+  //                               ->delete();
+  //           $courseSubject[]=[
+  //                 'library_id'=>$library_id,
+  //                 'courses_id'=>NULL,
+                
+  //                 'client_id'=>Auth::User()->client_id,
+  //                 'created_by'=>Auth::User()->id
+  //               ];
 
-      }
-      catch(\Throwable  $e){ 
-        DB::rollback(); 
+  //             // foreach ($courses_id_array as $key => $value) {
+  //             //   $courseSubject[]=[
+  //             //     'library_id'=>$library_id,
+  //             //     'courses_id'=>$value,
+                
+  //             //     'client_id'=>Auth::User()->client_id,
+  //             //     'created_by'=>Auth::User()->id
+  //             //   ];
+  //             // }
+  //             // $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+  //             // ActivityLog::create_activity_log('create', 'Library Course', '-100');
+  //       }
+  //       $availableCourses = LibraryCourseModel::where('library_id', $library_id)
+  //       ->pluck('courses_id')  
+  //       ->toArray();
+  //       if(isset($courses_id_array) && !empty($courses_id_array))
+  //       {
+  //         foreach($courses_id_array as $course)
+  //         {
+  //           if(!in_array($course, $availableCourses)) 
+  //           {
+  //             $courseSubject[]=[
+  //               'library_id'=>$library_id,
+  //               'courses_id'=>$course,
+  //               'client_id'=>Auth::User()->client_id,
+  //               'created_by'=>Auth::User()->id
+  //             ];
+  //           }
+  //         }
+  //       }
         
-        Session::flash('error',trans('flash.AddErorr'));
-        return redirect(Route('library'));
-      }
-    }
-    else {
+  //       if($courseSubject)
+  //       $insertLibraryCourseSubject = LibraryCourseModel::insert($courseSubject);
+
+  //       if($insertId||$insertLibraryCourseSubject)
+  //       {
+  //         DB::commit();
+
+  //         if($request->ajax())
+  //         {
+  //           return true;
+  //         }
+  //         else
+  //         {
+  //           Session::flash('success',trans('flash.UpdatedSuccessfully',['title'=>'']));
+  //           return redirect(Route('library'));
+  //         }
+         
+  //       }
+  //       else
+  //       {
+  //         Session::flash('error',trans('flash.AddErorr'));
+  //         return redirect(Route('library'));
+  //       }
+
+  //     }
+  //     catch(\Throwable  $e){ 
+  //       DB::rollback(); 
+        
+  //       Session::flash('error',trans('flash.AddErorr'));
+  //       return redirect(Route('library'));
+  //     }
+  //   }
+  //   else {
       
-      $formHtml = view(view_admin.'.library.edit_pop', $this->data)->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('library.edit',$library_id)]);
-    }
+  //     $formHtml = view(view_admin.'.library.edit_pop', $this->data)->render();
+  //     return \Response::json(['html'=>$formHtml, 'action'=>route('library.edit',$library_id)]);
+  //   }
 
 
   
-    //return view('admin.library.edit',$this->data);
-  }
+  //   //return view('admin.library.edit',$this->data);
+  // }
 
   /**
    * Change Status : Active / Inactive
@@ -780,6 +915,7 @@ class LibraryController extends Controller
         ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
         
       $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+      $questions = $questions->where('qutype.name','!=','Survey');
 
 
 

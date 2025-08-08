@@ -125,13 +125,13 @@
     <table class="datatables-basic table">
       <thead>
         <tr>
-          <th>Sl_No</th>
-          <th>ERP_Id</th>
-          <th>Student_Name</th>
+          <th>Sl No</th>
+          <th>ERP Id</th>
+          <th>Student Name</th>
           <th>Email</th>
-          <th>Date_of_birth (yyyy-mm-dd)</th>
+          <th>Date of birth (dd-mm-yyyy)</th>
           <th>Class</th>
-          <th>School_Type</th>
+          <th>School Type</th>
           <th>Section</th>
           <th>Stream</th>
         {{--  <th>Action</th> !--}}
@@ -151,8 +151,8 @@
             <td> {{ \Carbon\Carbon::parse($value->dob)->format('d-m-Y') }}</td>
             <td> {{$value->class}}</td>
             <td> {{$value->school_type}}</td>
-            <td> {{$value->section}}</td>
-            <td> {{$value->stream}}</td>
+            <td> {{$value->section ?? '-'}}</td>
+            <td> {{$value->stream ?? '-'}}</td>
             {{--  <td> </td> !--}}
           </tr>
         @endforeach

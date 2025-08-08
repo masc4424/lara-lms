@@ -55,15 +55,35 @@ class VenueController extends Controller
                 $name = ''.$row->academic_struct.'';
                 return $name;
               })
+          ->addColumn('default_status', function($row){
+              if ($row->is_default_venue === 'y') {
+                  return '<span class="badge bg-label-success">Yes</span>';
+              } else {
+                  return '<span class="badge bg-label-secondary">No</span>';
+              }
+          })
+          ->rawColumns(['default_status'])
           ->addColumn('action', function($row){
             $btn = '';
             if(permissionCheck(['venue_update','venue_delete','All Permission'])) {
-            $btn = '<div class="d-inline-block">
+            $btn = '<div class="d-inline-block dropstart position-static">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
                       if(permissionCheck(['venue_update','All Permission'])) {
                         $btn .= '<a href="'.route('venue.edit_venue',$row['venue_id']).'" class="dropdown-item change-status" data-action=>'."Edit Venue".'</a>
                         <div class="dropdown-divider"></div>';
+                        
+                        // Default venue actions
+                        if($row->is_default_venue == 'y') {
+                          $btn .= '<a class="dropdown-item change-default-status" href="javascript:void(0);" data-id="'.$row->venue_id.'" data-status="n" data-action="remove">
+                                    </i>Remove Default
+                                  </a>';
+                        } else {
+                          $btn .= '<a class="dropdown-item change-default-status" href="javascript:void(0);" data-id="'.$row->venue_id.'" data-status="y" data-action="set">
+                                    </i>Set as Default
+                                  </a>';
+                        }
+                        $btn .= '<div class="dropdown-divider"></div>';
                       }
                       if(permissionCheck(['venue_delete','All Permission'])) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row['venue_id'].'" data-title="'.$row->name.'" action="'.route("venue.delete",$row['venue_id']).'" method="post">
@@ -76,7 +96,7 @@ class VenueController extends Controller
             }
             return $btn;
           })
-          ->rawColumns(['action','center'])
+          ->rawColumns(['action','center','default_status'])
           ->make(true);
 
       }
@@ -91,6 +111,44 @@ class VenueController extends Controller
       return view(theme_admin.'.venue.index');
     }
   }
+
+  // Add this new method for changing default status
+  public function changeDefaultStatus(Request $request)
+  {
+    try {
+      $venueId = $request->id;
+      $status = $request->status;
+      
+      if($status == 'y') {
+        // First, remove default status from all other venues for this client
+        VenueModel::where('client_id', Auth::User()->client_id)
+                  ->update(['is_default_venue' => 'n']);
+      }
+      
+      // Update the selected venue
+      $venue = VenueModel::where('venue_id', $venueId)
+                        ->where('client_id', Auth::User()->client_id)
+                        ->first();
+      
+      if($venue) {
+        $venue->is_default_venue = $status;
+        $venue->save();
+        
+        $message = $status == 'y' ? 'Venue set as default successfully' : 'Default status removed successfully';
+        
+        return response()->json([
+          'success' => $message,
+          'success_details' => 'The venue default status has been updated.'
+        ]);
+      } else {
+        return response()->json(['error' => 'Venue not found']);
+      }
+      
+    } catch(Exception $e) {
+      return response()->json(['error' => 'Something went wrong! Please try again.']);
+    }
+  }
+
 
   /**
    * Delete

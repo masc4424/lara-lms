@@ -73,31 +73,38 @@
           {{-- <form class="row g-2" method="get" action="#" enctype="multipart/form-data"> --}}
 
           <div class="row g-2">
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
-                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('student.course.get_semester_by_program')}}">
+                <select id="university_program_id" 
+                        name="university_program_id" 
+                        class="form-select select2 filter_multi" 
+                        data-next-id="program_id" 
+                        data-next-url="{{route('student.course.get_semester_by_program')}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}">
                   <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
                   @foreach ($university_program as $program)
-                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
-                    @endforeach
+                    <option value="{{ $program->university_program_id }}" 
+                      {{ count($university_program) === 1 ? 'selected' : '' }}>
+                      {{ $program->name }}
+                    </option>
+                  @endforeach
                 </select>
               </div>
             </div>
             
             
 
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
-                <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-next-id="course_id" data-next-url="{{route('student.course.get_course_by_semester')}}" data-success-next-id="exam_id">
-                  <option value="">Select Semester</option>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-next-id="course_id" data-next-url="{{route('student.course.get_course_by_semester')}}" data-success-next-id="exam_id"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
                 </select>
               </div>
             </div>
 
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
-                <select id="course_id" name="course_id" class="form-select select2 filter_multi"data-placeholder="{{__('adminstaticword.Course')}}">
-                  <option value="">All Courses</option>
+                <select id="course_id" name="course_id" class="form-select select2 filter_multi" data-placeholder="{{__('adminstaticword.Select')}}  {{__('adminstaticword.Course')}}">
+                  <option value="">{{__('adminstaticword.Select')}}  {{__('adminstaticword.Course')}}</option>
                 </select>
               </div>
             </div>
@@ -128,13 +135,13 @@
               </div>
             </div> -->
 
-            <div class="col-md-2 mb-3">
+            <div class="col-md-3 mb-3">
               <div class="form-group">
                 <select id="exam_status" name="exam_status" class="form-select select2 filter_multi" data-placeholder="{{ __('adminstaticword.Status') }}">
                   <option value="All {{ __('adminstaticword.Status') }}">All {{ __('adminstaticword.Status') }}</option>
                   <option value="completed">{{ __('adminstaticword.Completed') }}</option>
                   <option value="upcoming">{{ __('adminstaticword.Upcoming') }}</option>
-                  <option value="expired">{{ __('adminstaticword.Expired') }}</option>
+                  <option value="expired">{{ __('adminstaticword.Not') }} {{ __('adminstaticword.Attempted') }}</option>
                   <option value="yet_to_start">{{ __('adminstaticword.Yettostart') }}</option>
                 </select>
               </div>
@@ -183,5 +190,17 @@
 @endsection
 
 @section('scripts')
+  <script>
+    $(document).ready(function() {
+    // Check if a program is auto-selected and trigger change event
+    var programSelect = $('#university_program_id');
+    if (programSelect.val() && programSelect.val() !== '') {
+      // Small delay to ensure DOM is fully loaded
+      setTimeout(function() {
+        programSelect.trigger('change');
+      }, 100);
+    }
+  });
+  </script>
   <script src='{{asset(theme."assets/page/student/assignments.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

@@ -131,7 +131,7 @@
                             <thead>
                               <tr>
                                 <th>Evaluator Name</th>
-                                 <th>No. OF Evaluator</th>
+                                 <th>No. OF Students</th>
                                 <!--<th>Action</th> -->
                               </tr>
                             </thead>

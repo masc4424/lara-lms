@@ -14,7 +14,8 @@ $(function () {
       columns: [
         {data: 'assessment_name', name: 'assessment_name', width: '25%'},
         {data: 'status', name: 'status', width: '20%'}, 
-        {data: 'action', name: 'action', width: '5%'},
+        // {data: 'marking_submit_status', name: 'marking_submit_status', width: '20%'},
+        {data: 'action', name: 'action', width: '30%'},
       ],
       columnDefs: [
         
@@ -40,7 +41,7 @@ $(function () {
     let config = {
       url: ajaxUrl,
       data: {
-        section_id: sectionId // 🆕 send section_id in request
+        section_id: sectionId 
       },
       columns: [
         {data: 'assessment_name', name: 'assessment_name', width: '25%'},
@@ -52,39 +53,84 @@ $(function () {
 
     loadDT('.datatables-ajax', config);
   });
-    $('#section_id').trigger('change');
+    // $('#section_id').trigger('change');
 
   
 
   // Change Status
-  $(document).on('click', '.change-status', function() {
+  // $(document).on('click', '.change-status', function() {
+  //   var id = $(this).data('id');
+  //   var status = $(this).data('inverse-status');
+  //   var ajaxUpdateStatusUrl = $(this).data('action');
+  //   if(id && status)
+  //   {
+  //     $.ajax({
+  //       headers: {
+  //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  //       },
+  //       type:"post",
+  //       url: ajaxUpdateStatusUrl,
+  //       dataType : "json",
+  //       data: {id:id,status:status},
+  //       success:function(response){
+  //         if(response.error) {
+  //           toastr.error(response.error);
+  //         } else { 
+  //           toastr.success(response.success);
+  //           loadDT(dt_ajax_table, config);
+  //         }
+  //       },
+  //       error: function(XMLHttpRequest, textStatus, errorThrown) {
+  //         toastr.error("Something went wrong! Please try again");
+  //       }
+  //     });
+  //   }   
+  // })
+
+  $(document).on('change', '#course_section', function(e) {
+    var sectionRedirectUrl = $(this).val();
+    if (sectionRedirectUrl) {
+        window.location.href = sectionRedirectUrl; // Redirects to the selected route
+    }
+});
+
+// Update DataTable configuration - no additional ajax data needed since it's in the route
+$(document).ready(function() {
+    // DataTable will automatically use the route with parameters
+    if (typeof dt_ajax_table !== 'undefined') {
+        dt_ajax_table.ajax.url($('.card-datatable').data('ajax-url')).load();
+    }
+});
+
+// Change Status
+$(document).on('click', '.change-status', function() {
     var id = $(this).data('id');
     var status = $(this).data('inverse-status');
     var ajaxUpdateStatusUrl = $(this).data('action');
-    if(id && status)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl,
-        dataType : "json",
-        data: {id:id,status:status},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+    if(id && status) {
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "post",
+            url: ajaxUpdateStatusUrl,
+            dataType: "json",
+            data: {id: id, status: status},
+            success: function(response) {
+                if(response.error) {
+                    toastr.error(response.error);
+                } else { 
+                    toastr.success(response.success);
+                    loadDT(dt_ajax_table, config);
+                }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
     }   
-  })
+});
+
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
@@ -168,4 +214,49 @@ $(function () {
       $(element).removeClass('is-invalid');
     }
   });
+  $(document).on('click', '.submit-marks-btn', function () {
+    let btn = $(this);
+    let course_id = btn.data('course');
+    let msid = btn.data('msid');
+    let mshid = btn.data('mshid');
+
+    Swal.fire({
+        title: 'Are you sure?',
+        text: 'Do you want to submit the marks?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: marksSubmit,
+                type: "POST",
+                data: {
+                   _token: $('meta[name="csrf-token"]').attr('content'),
+                    course_id: course_id,
+                    msid: msid,
+                    mshid: mshid
+                },
+                success: function (response) {
+                  Swal.fire('Success', response.message, 'success');
+                  
+                  // ✅ Re-fetch current section_id
+                  const currentSectionId = $('#section_id').val();
+
+                  // ✅ Update config with section_id and reload DT
+                  config.data = {
+                    section_id: currentSectionId
+                  };
+                  loadDT(dt_ajax_table, config);
+                },
+
+                error: function (xhr) {
+                    Swal.fire('Error', xhr.responseJSON.message || 'Something went wrong', 'error');
+                }
+            });
+        }
+    });
+});
+
 });

@@ -168,6 +168,14 @@ class AcademicStructModel extends Model
         return  DB::select($sql_obj);
     }
 
+    public Static function get_course_acccount_structure()
+    {
+        $ParentAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $maximum_depth = AcademicStructModel::where('client_id',Auth::User()->client_id)->whereIn('academic_struct_id', $ParentAccount);
+        
+        return $maximum_depth->get();
+    }
+
     // public static function getAccountIdByErpId($erp_id,$client_id)
     // {
     //   if(!empty($erp_id)) {

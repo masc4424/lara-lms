@@ -137,11 +137,14 @@ class CourseAnnouncementController extends Controller
                 else
                 {
                   $results = $results->where('a.section_id',$request->section_id);
+                  if($request->university_program_id) {
+                    $results = $results->where('a.university_program_id', $request->university_program_id);
+                  }
                 }
               }
 
               $results = $results->select('cu.course_user_id', 'a.*')
-                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','u.full_name as created_by']);
+                          ->select(['a.announcements_id', 'a.course_id', 'a.name as title', 'a.description', 'a.is_active', 's.name as section_name','u.full_name as created_by',DB::raw("CONCAT_WS(': ', up.name, s.name) AS section")]);
 
               if ($request->input('search.value')) {                
                 $results = $results->get();
@@ -231,7 +234,8 @@ class CourseAnnouncementController extends Controller
       //                   ->groupBy('cu.section_id')
       //                   ->select(['cu.course_user_id','cu.section_id','sec.name']);
       // $this->data['course_sections'] = $course_sections->get();
-      $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+      // $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+      $this->data['course_sections'] = SectionModel::programSection();
 
 
       $this->data['title'] = __('adminstaticword.Announcements');
@@ -258,7 +262,14 @@ class CourseAnnouncementController extends Controller
           $active_term = Terms::where('is_active','y')
                             ->where('client_id',Auth::User()->client_id)
                             ->where('term_type','a')->first();
-          $input = $request->all();
+          // $input = $request->all();
+          $sectionData = explode(',', $request->section_id);
+          $section_id = $sectionData[0];
+          $university_program_id = $sectionData[1] ?? null;
+
+          $input = $request->except('section_id');
+          $input['section_id'] = $section_id;
+          $input['university_program_id'] = $university_program_id;
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $input['client_id'] = Auth::User()->client_id;
           $input['term_id'] = !empty($active_term) ? $active_term->term_id : NULL;
@@ -292,7 +303,8 @@ class CourseAnnouncementController extends Controller
     } else {
       $this->data['id'] = $id;     
 
-       $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+      //  $this->data['course_sections'] = SectionModel::getSectionListByCourse($id);
+      $this->data['course_sections'] = SectionModel::programSection();
 
       $formHtml = view(view_teacher.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.create_announcement', $id)]);
@@ -315,7 +327,14 @@ class CourseAnnouncementController extends Controller
         try {
           $data = AnnouncementModel::findOrFail($pid);
           $announcement_file = $data->announcement_file;
-          $input = $request->all();
+          // $input = $request->all();
+          $sectionData = explode(',', $request->section_id);
+          $section_id = $sectionData[0];
+          $university_program_id = $sectionData[1] ?? null;
+
+          $input = $request->except('section_id');
+          $input['section_id'] = $section_id;
+          $input['university_program_id'] = $university_program_id;
           $input['publish_on'] = Carbon::createFromFormat('d-m-Y',$request->publish_on)->format('Y-m-d');
           $input['client_id'] = Auth::User()->client_id;
           $input['updated_by'] = Auth::User()->id;
@@ -345,14 +364,15 @@ class CourseAnnouncementController extends Controller
       }
     } else {
       $this->data['id'] = $id;
-      $course_sections = DB::table('adm_trn_course_user as cu')
-                                    ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                                    ->join('users','users.id','cu.user_id')
-                                    ->where('cu.client_id',Auth::user()->client_id)
-                                    ->where('cu.course_id',$id)
-                                    ->groupBy('cu.section_id')
-                                    ->select(['cu.course_user_id','cu.section_id','sec.name']);
-      $this->data['course_sections'] = $course_sections->get();
+      // $course_sections = DB::table('adm_trn_course_user as cu')
+      //                               ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
+      //                               ->join('users','users.id','cu.user_id')
+      //                               ->where('cu.client_id',Auth::user()->client_id)
+      //                               ->where('cu.course_id',$id)
+      //                               ->groupBy('cu.section_id')
+      //                               ->select(['cu.course_user_id','cu.section_id','sec.name']);
+      // $this->data['course_sections'] = $course_sections->get();
+      $this->data['course_sections'] = SectionModel::programSection();
       $this->data['row'] = AnnouncementModel::findOrFail($pid);
       $formHtml = view(view_teacher.'.course.tabs.form_announcement', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course.update_announcement', [$id, $pid])]);

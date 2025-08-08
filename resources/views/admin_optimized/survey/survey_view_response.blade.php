@@ -162,7 +162,23 @@
     @foreach($survey as $key => $survey_value)
     <div class="col-lg-4 col-12 mb-3 content-source">
         <div class="card" style="height: 100% !important;">
-        <h5 class="card-header">{{$survey_value['id']}}</h5>
+          <span class="d-flex justify-content-between">
+              <h5 class="card-header">{{$survey_value['id']}}</h5>
+              {{-- @if($enableFeedbackSurvey)
+                 <a href="javascript:void(0)"
+                    class="survey_comment mt-4 me-2 side_modal_open"
+                    data-id="{{ $course_survey_headerModel->course_survey_header_id }}"
+                    data-action="{{ route('survey.survey_comment_side_modal', ['id' => $course_survey_headerModel->course_survey_header_id, 'cid' => $cid, 'sid' => $sid]) }}"
+                    data-course-id="{{ $cid }}"
+                    data-structure-id="{{ $sid }}"
+                    data-course-title="{{ $course->title ?? '' }}">
+                    2 comments
+                  </a>
+
+
+              @endif --}}
+          </span>
+        
         <div class="card-body pt-0">
             <h6>{{ Str::limit($survey_value['title'], 30, '...') }}</h6>
             <div class="position-relative" >

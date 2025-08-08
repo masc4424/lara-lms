@@ -45,8 +45,8 @@ class ScheduleExamAttendanceController extends Controller
       $current_datetime = date('Y-m-d H:i:s');
       $sql = 'SELECT
     adm_tran_exam_schedule_foil.exam_schedule_foil_id
-    ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
-    ,count(aes.assign_exam_student_id) as present_student
+    ,COUNT(DISTINCT frqp.foil_registration_question_papper_id) as total_foil_student
+    ,COUNT(DISTINCT aes.assign_exam_student_id) as present_student
     ,v.name as venue_name
     ,c.title as course_name
     ,adm_tran_exam_schedule_foil.foil_no
@@ -119,7 +119,7 @@ class ScheduleExamAttendanceController extends Controller
 	{
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
-      $sql = 'SELECT
+      $sql = 'SELECT DISTINCT
       adm_tran_exam_schedule_foil.exam_schedule_foil_id
       
       ,v.name as venue_name
@@ -159,7 +159,8 @@ class ScheduleExamAttendanceController extends Controller
 
     WHERE
         `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "i" or aes.attendence_status is null)
-        ;';
+    GROUP BY ess.registration_no, frqp.foil_registration_question_papper_id
+    ORDER BY ess.registration_no;';
 
     $result =  DB::select($sql);
 

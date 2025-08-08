@@ -95,7 +95,7 @@
 
 											<label for="defaultFormControlInput" class="form-label">{{$exam_type_text}} {{ __('adminstaticword.Type') }}	</label>
 											<select class="form-control form-select select2" name="exam_template_type" id="exam_template_type" style="width: 100%;" required>
-												<option value="" selected>No value selected</option>
+												<option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Type') }}</option>
 												<option value="ns" >{{ __('adminstaticword.no_sectional') }}  {{$exam_type_text}}</option>
 												<option value="st">{{ __('adminstaticword.sectional_timed') }}  {{$exam_type_text}}</option>
 												<option value="snt">{{ __('adminstaticword.sectional_nontimed') }}  {{$exam_type_text}}</option>

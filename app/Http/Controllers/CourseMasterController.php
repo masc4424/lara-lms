@@ -82,7 +82,7 @@ class CourseMasterController extends Controller
         }
         if($request->course_type)
         {
-          $courses =$courses->where('adm_mst_courses.is_elective_course','like','%'.$request->course_type.'%');
+          $courses =$courses->where('adm_mst_courses.course_type_id',$request->course_type);
         }
         if($request->academic_struct_id)
         {
@@ -95,7 +95,7 @@ class CourseMasterController extends Controller
         $sl = 1;  
 
 //dd($courses->get());
-        $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
         return DataTables::of($courses)
@@ -363,6 +363,43 @@ class CourseMasterController extends Controller
       }
 
     $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+    if(!empty($childAccount)) {
+        $parentStructures = [];
+        $currentStruct = Auth::User()->last_login_auth_struct;
+        
+        // Walk up the hierarchy to get parent structures
+        while($currentStruct) {
+            $parent = DB::table('adm_tran_academic_struct')
+                ->where('academic_struct_id', $currentStruct)
+                ->where('client_id', Auth::user()->client_id)
+                ->where('is_active', 'y')
+                ->first();
+                
+            if($parent && $parent->parent_academic_struct_id != 0) {
+                $parentStructures[] = $parent->parent_academic_struct_id;
+                $currentStruct = $parent->parent_academic_struct_id;
+            } else {
+                break;
+            }
+        }
+        
+        // Merge parent structures with child account structures
+        $childAccount = array_unique(array_merge($childAccount, $parentStructures));
+    }
+
+        if(!empty($childAccount)) {
+            // Temporarily override the user's access for this query
+            $originalAccess = Auth::User()->access_to_academic_struct_id;
+            Auth::User()->access_to_academic_struct_id = implode(',', $childAccount);
+            
+            $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+            
+            // Restore original access
+            Auth::User()->access_to_academic_struct_id = $originalAccess;
+        } else {
+            $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+        }
 
       $departments = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
 

@@ -30,6 +30,8 @@ use App\PoAccountModel;
 use App\DegreeTypeModel;
 use App\FileFormat;
 use App\CustomLinkModel;
+use App\ClientSettingsValueModel;
+use App\Models\MasterSetupTableCheck;
 
 class MasterSetupController extends Controller
 {
@@ -140,7 +142,8 @@ class MasterSetupController extends Controller
       
       $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
       $this->data['group_code'] = $selected_group_code;
-  
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
+
       return view(theme_admin.'.master_setup.index',$this->data);
   }
 
@@ -239,6 +242,9 @@ class MasterSetupController extends Controller
 
       $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
       $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : ($this->data['group_headers'][0]->group_code ?? '');
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
+  
+      // dd($this->data['client_setting']);
 
       return view(theme_admin.'.master_setup.index',$this->data);
   }
@@ -695,7 +701,8 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
-            
+            $input['manual_order'] = $request->manual_order;
+
             $section_name = $request->name;
 
             $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)->exists();
@@ -704,7 +711,7 @@ class MasterSetupController extends Controller
               return \Response::json([
                 'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
               ]);
-            }
+            }    
           }
           if($request->header_code == 'master_setup_semester_type')
           {
@@ -749,6 +756,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
@@ -806,6 +814,7 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            $input['manual_order'] = $request->manual_order;
             
             $section_name = $request->name;
 
@@ -854,6 +863,7 @@ class MasterSetupController extends Controller
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
@@ -932,26 +942,174 @@ class MasterSetupController extends Controller
    * @param Request
    * @return JSON [success]
    */
+  // public function delete(Request $request, $id)
+  // {
+  //   if($request->ajax()) {
+  //     DB::beginTransaction();
+	// 		try {
+  //       $header_code = $request->header_code;
+  //       $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+  //       $model_name = $master_setup->model_name;
+  //       $data = app("App\\".$model_name)::findOrFail($request->id);
+  //       $old_data = $data;
+
+  //       $primaryKey = $data->getKeyName();
+  //       $primaryKeyValue = $data->getKey();
+
+  //       // Find all tables that have columns referencing this primary key
+  //       $foreignKeyReferences = [];
+        
+  //       // Get all tables with columns that might reference this record
+  //       $possibleForeignKeys = [];
+  //       if ($primaryKey === 'id') {
+  //           // For standard 'id' primary key, check for table_name_id pattern
+  //           $tableName = $data->getTable();
+  //           $possibleForeignKeys[] = rtrim($tableName, 's') . '_id'; // singular form + _id
+  //           $possibleForeignKeys[] = $tableName . '_id'; // table name + _id
+  //       }
+  //       $possibleForeignKeys[] = $primaryKey; // exact primary key name
+        
+  //       // Debug information - remove this dd() before deploying
+  //       $debugInfo = [
+  //           'primary_key' => $primaryKey,
+  //           'primary_key_value' => $primaryKeyValue,
+  //           'table_name' => $data->getTable(),
+  //           'possible_foreign_keys' => $possibleForeignKeys,
+  //           'tables_found' => []
+  //       ];
+        
+  //       // Check each possible foreign key column
+  //       foreach ($possibleForeignKeys as $fkColumn) {
+  //           // Find tables that have this column
+  //           $tablesWithColumn = DB::select("
+  //               SELECT TABLE_NAME 
+  //               FROM INFORMATION_SCHEMA.COLUMNS 
+  //               WHERE COLUMN_NAME = ? 
+  //               AND TABLE_SCHEMA = DATABASE()
+  //           ", [$fkColumn]);
+            
+  //           $debugInfo['tables_found'][$fkColumn] = array_column($tablesWithColumn, 'TABLE_NAME');
+            
+  //           foreach ($tablesWithColumn as $tableInfo) {
+  //               $tableName = $tableInfo->TABLE_NAME;
+                
+  //               // Skip the current table to avoid self-reference
+  //               if ($tableName === $data->getTable()) {
+  //                   continue;
+  //               }
+                
+  //               // Check if there are any records referencing this ID
+  //               $count = DB::table($tableName)->where($fkColumn, $primaryKeyValue)->count();
+                
+  //               if ($count > 0) {
+  //                   $foreignKeyReferences[] = [
+  //                       'table' => $tableName,
+  //                       'column' => $fkColumn,
+  //                       'count' => $count
+  //                   ];
+  //               }
+  //           }
+  //       }
+
+  //       // Debug dump - REMOVE THIS dd() BEFORE DEPLOYING TO PRODUCTION
+  //       // dd([
+  //       //     'debug_info' => $debugInfo,
+  //       //     'foreign_key_references_found' => $foreignKeyReferences
+  //       // ]);
+
+  //       // If there are foreign key references, prevent deletion
+  //       // if (!empty($foreignKeyReferences)) {
+  //       //     DB::rollback();
+            
+  //       //     // Build error message
+  //       //     $errorMessage = "Cannot delete this {$master_setup->name} because it is being used in:\n";
+  //       //     foreach ($foreignKeyReferences as $ref) {
+  //       //         $tableName = str_replace('_', ' ', $ref['table']);
+  //       //         $tableName = ucwords($tableName);
+  //       //         $errorMessage .= "• {$tableName} ({$ref['count']} record" . ($ref['count'] > 1 ? 's' : '') . ")\n";
+  //       //     }
+  //       //     $errorMessage .= "\nPlease remove or update these references before deleting.";
+            
+  //       //     return \Response::json([
+  //       //         'status' => 'false', 
+  //       //         'error' => $errorMessage,
+  //       //         'foreign_key_references' => $foreignKeyReferences
+  //       //     ]);
+  //       // }
+  //       if (!empty($foreignKeyReferences)) {
+  //           DB::rollback();
+
+  //           $errorMessage = "Cannot delete this as it is being used in another table. Please remove or update these references before deleting.";
+
+  //           return \Response::json([
+  //               'status' => 'false', 
+  //               'error' => $errorMessage,
+  //               'foreign_key_references' => $foreignKeyReferences
+  //           ]);
+  //       }
+
+  //       $data->delete();
+  //       DB::commit();
+  //       return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+	// 		}   
+	// 		catch(Exception $e) {   
+	// 				DB::rollback(); 
+	// 				return back();
+	// 		}
+  //   }
+  // } 
+
   public function delete(Request $request, $id)
   {
-    if($request->ajax()) {
-      DB::beginTransaction();
-			try {
-        $header_code = $request->header_code;
-        $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
-        $model_name = $master_setup->model_name;
-        $data = app("App\\".$model_name)::findOrFail($request->id);
-        $old_data = $data;
-        $data->delete();
-        DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
-    }
-  } 
+      if($request->ajax()) {
+          DB::beginTransaction();
+          try {
+              $header_code = $request->header_code;
+              $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+              $model_name = $master_setup->model_name;
+              $data = app("App\\".$model_name)::findOrFail($request->id);
+              $old_data = $data;
+
+              $primaryKey = $data->getKeyName();
+              $primaryKeyValue = $data->getKey();
+              $tableName = $data->getTable();
+
+              // Get possible foreign key column names
+              $possibleForeignKeys = [];
+              if ($primaryKey === 'id') {
+                  $possibleForeignKeys[] = rtrim($tableName, 's') . '_id'; // user_id
+                  $possibleForeignKeys[] = $tableName . '_id'; // users_id
+              }
+              $possibleForeignKeys[] = $primaryKey; // id
+
+              $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe($possibleForeignKeys, $primaryKeyValue, $tableName);
+              
+              // dd($foreignKeyReferences);
+
+              if (!empty($foreignKeyReferences)) {
+                  DB::rollback();
+                  $errorMessage = "Cannot delete this as it is being used in another table. Please remove or update these references before deleting.";
+                  return \Response::json([
+                      'status' => 'false', 
+                      'error' => $errorMessage,
+                      'foreign_key_references' => $foreignKeyReferences
+                  ]);
+              }
+
+              $data->delete();
+              DB::commit();
+              return \Response::json([
+                  'status' => 'true', 
+                  'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 
+                  'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])
+              ]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+  }
 
   public function create_po(Request $request)
   {

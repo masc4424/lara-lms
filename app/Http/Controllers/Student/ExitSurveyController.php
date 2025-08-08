@@ -70,6 +70,10 @@ class ExitSurveyController extends Controller
             ->where('student_id', $student_id)
             ->first();
 
+            if (!$assign_exam_student) {
+                return back()->with('error', 'You are not assigned to this examination');
+            }
+
             $assign_exam_student_id = $assign_exam_student->assign_exam_student_id;
                 
             if (!$assign_exam_student_id) {

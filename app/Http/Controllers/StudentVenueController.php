@@ -323,7 +323,8 @@ class StudentVenueController extends Controller
                     })
                     ->where('esa.examination_schedule_id','=', $examination_schedule_id)
                     ->whereNotNull('vs.venue_selection_id')
-                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']);
+                    ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','esac.examination_schedule_applicnt_course_id'])
+                    ->groupBy('esa.registration_no');
         return DataTables::of($result)
         ->addIndexColumn()
         ->make(true);

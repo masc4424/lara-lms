@@ -123,6 +123,7 @@ class MarksEntryController extends Controller
 
   public function presentStudentForMarksEntry(Request $request, $foil_id)
 	{
+        // dd(123);
 
       $current_datetime = date('Y-m-d H:i:s');
       $sql = 'SELECT t1.*,
@@ -242,7 +243,8 @@ t2.tab2_id,t2.theory_marks
                                         'marks' => $res,
                                         'ready_for_result' => 'y',
                                         'client_id' => Auth::user()->client_id,
-                                        'created_by' => Auth::user()->id
+                                        'created_by' => Auth::user()->id,
+                                        'is_active' => 'y',
                                     ]);
                                     $insertedId = $inserted->id;
                                 } catch (\Exception $e) {

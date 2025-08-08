@@ -20,6 +20,8 @@ use App\Models\MarkingSchemeHeader;
 use App\Models\MarkingSchemeCourse;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
+use App\Models\MarkingSchemeCourseMaster;
+use App\MstCourse;
 
 class MarkingSchemeController extends Controller
 {
@@ -149,6 +151,7 @@ class MarkingSchemeController extends Controller
   {
 
       $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
+      $assignedMstcoursescount = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)->count();
 
       if($request->ajax()) {
         if($type == 'new')
@@ -224,12 +227,17 @@ class MarkingSchemeController extends Controller
       $this->data['dt_ajax_url'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'assing']);
       $this->data['dt_ajax_url_new'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'new']);
 
+      $this->data['dt_ajax_urlMstcourse'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'assing']);
+      $this->data['dt_ajax_url_mstCourse_new'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'new']);
+
       $courseCount = DB::table('adm_gc_marking_scheme_course')
       ->where('is_active', 'y') // Filter for active courses
         ->count();
 
       $this->data['active'] = $courseCount ? 'assing' : 'new';
+
       $this->data['assignedcoursescount'] = $assignedcoursescount;
+      $this->data['assignedMstcoursescount'] = $assignedMstcoursescount;
       $this->data['semester'] = ProgramModel::getClientProgram();
       $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -244,6 +252,58 @@ class MarkingSchemeController extends Controller
       $this->data['markingSchemeName'] = $markingSchemeName;
 
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
+  }
+
+  public function course_master_apply(Request $request, $mch_id, $type=null)
+  {
+
+      $assignedcoursescount = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)->count();
+
+      if($request->ajax()) {
+        if($type == 'new')
+        {
+          $courses = new MstCourse;
+          
+          $courses = $courses->leftJoin('adm_gc_marking_scheme_mst_course as gmsmc','gmsmc.mst_course_id','adm_mst_courses.mst_courses_id')
+                    ->whereNull('gmsmc.gc_marking_scheme_header_id')
+                    ->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+                    ->groupBy('adm_mst_courses.mst_courses_id');
+            
+            
+            
+            $courses = $courses->selectRaw('adm_mst_courses.mst_courses_id as id, adm_mst_courses.course_code as code, adm_mst_courses.name');
+
+            if(isset($request->search['value']) && !empty($request->search['value'])){
+              $courses = $courses->get();
+            }
+            
+            return DataTables::of($courses)
+                  ->make(true);
+         }
+        else
+        {
+          
+          $assignedcourses = new MarkingSchemeCourseMaster;
+          
+          $assignedcourses = $assignedcourses->join('adm_mst_courses as mc','mc.mst_courses_id','adm_gc_marking_scheme_mst_course.mst_course_id')
+                            
+                            ->where('adm_gc_marking_scheme_mst_course.client_id', '=' , Auth::User()->client_id)
+                            ->where('adm_gc_marking_scheme_mst_course.gc_marking_scheme_header_id', '=' , $mch_id)
+                            ->groupBy('adm_gc_marking_scheme_mst_course.gc_marking_scheme_mst_course_id');
+            
+            $assignedcourses = $assignedcourses->selectRaw('adm_gc_marking_scheme_mst_course.gc_marking_scheme_mst_course_id as id, mc.course_code as code, mc.name');
+
+            if(isset($request->search['value']) && !empty($request->search['value'])){
+              $assignedcourses = $assignedcourses->get();
+            }
+            return DataTables::of($assignedcourses)
+                  ->make(true);
+        }        
+  
+        return response()->json($records);
+      }
+      
+      
   }
 
   public function view(Request $request, $mch_id, $type=null)
@@ -979,9 +1039,77 @@ class MarkingSchemeController extends Controller
     }
   }
 
+  public function assign_course_master(Request $request,$mch_id)
+  {
+    $this->data['mch'] = MarkingSchemeHeader::where('gc_marking_scheme_header_id',$mch_id)->first();
+    if($request->isMethod('post')) {
+     // dd($request->all());
+      $validator = Validator::make($request->all(), [
+        'gc_marking_scheme_header_id' => 'required',
+        'mst_courses_id' => 'required|array|min:1',
+      ]);
+
+      $courseIds = $request->mst_courses_id ?? [];
+
+      if ($validator->fails()) {
+        if($request->ajax())
+        {
+          return response()->json(['error' => $validator->errors()->all()]);
+        }
+        else
+        {
+          return redirect()->back()->withErrors($validator)->withInput();
+        }
+      }
+      DB::beginTransaction();
+      try {
+        $course_id_array = $request->input('mst_courses_id');
+        foreach ($course_id_array as $key => $value) {
+          $courseSubject[]=[
+            'gc_marking_scheme_header_id'=>$request->input('gc_marking_scheme_header_id'),
+            'mst_course_id'=>$value,
+            'client_id'=>Auth::User()->client_id,
+            'created_by'=>Auth::User()->id
+          ];
+        }
+        $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($courseSubject);
+        if($MarkingSchemeCourseId)
+        {
+          ActivityLog::create_activity_log('update', 'Marking Scheme Course Master', '-100');
+          DB::commit();
+          if($request->ajax()) {
+            return true;
+          }
+          else {
+            $text_course = count($course_id_array)>1 ? __('adminstaticword.Courses') : __('adminstaticword.Course');
+            Session::flash('success',trans('flash.Assigned',['module'=>'Course']));
+            Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>count($course_id_array).' '.$text_course]));
+            return redirect(Route('grading-certificate.marking-scheme.course_apply',[$mch_id]));
+          }
+        }
+        else
+        {
+          Session::flash('error',trans('flash.AddErorr'));
+          return redirect(Route('grading-certificate.marking-scheme.course_apply',[$mch_id]));
+        }
+      }
+      catch(\Throwable  $e){ 
+        DB::rollback(); 
+        Session::flash('error',trans('flash.AddErorr'));
+        return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+      }
+    }
+    else
+    {
+			return redirect()
+			->back();
+    }
+  }
+
 
 public function delete_courses(Request $request, $mch_id)
 {
+  
     // Validate the incoming request
     $validator = Validator::make($request->all(), [
         'gc_marking_scheme_course_id' => 'required|array|min:1',
@@ -1004,10 +1132,17 @@ public function delete_courses(Request $request, $mch_id)
         // Perform the deletion
         //$deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)->delete();
         $deleted = DB::table('adm_gc_marking_scheme_course AS g')
-          ->leftJoin('adm_tran_active_course_student_grade AS a', 'a.course_id', '=', 'g.course_id')
-          ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'g.course_id')
+          ->leftJoin('courses AS c', 'c.id', '=', 'g.course_id')
+          //->leftJoin('adm_tran_active_course_student_grade AS a', 'c.mst_courses_id', '=', 'a.mst_course_id')          
+          
+          ->leftJoin('adm_tran_active_course_student_grade AS a', function($join) {
+            $join->on('a.gc_marking_scheme_header_id', 'g.gc_marking_scheme_header_id')
+            ->on('c.mst_courses_id', '=', 'a.mst_course_id');
+          })
+          ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'c.id')
+
           ->whereIn('g.gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) // Handle multiple values
-          ->whereNull('a.course_id')
+          ->whereNull('a.mst_course_id')
           ->whereNull('b.course_id')
           ->delete();
 
@@ -1028,6 +1163,50 @@ public function delete_courses(Request $request, $mch_id)
         return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
       }
 }
+
+public function mst_course_delete(Request $request, $mch_id)
+{
+    // Validate the incoming request
+    $validator = Validator::make($request->all(), [
+        'gc_marking_scheme_mst_course_id' => 'required|array|min:1',
+    ]);
+
+    if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+    }
+
+    DB::beginTransaction();
+    try {
+
+        $coursesToDelete = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) 
+                          ->get();
+
+        if ($coursesToDelete->isEmpty()) {
+            Session::flash('error', 'No matching courses found to delete.');
+            return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+        }
+        // Perform the deletion
+        $deleted = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) // Handle multiple values
+          ->delete();
+
+        if ($deleted) {
+          ActivityLog::create_activity_log('delete', 'Marking Scheme Master Course', '-100'); // Said by satyajit array replace with (-100)
+            DB::commit();
+            Session::flash('success', 'Selected courses deleted successfully.');
+            return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+        } else {
+            DB::rollBack();
+            Session::flash('error', 'Failed to delete selected courses.');
+            return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+        }
+    } catch (\Throwable $e) {
+     // dd($e);
+        DB::rollBack();
+        Session::flash('error', 'An error occurred: ' . $e->getMessage());
+        return redirect(Route('grading-certificate.marking-scheme.course_apply', [$mch_id]));
+      }
+}
+
 
 
 public function schemeDetailsInfo(Request $request, $msc_id= null){

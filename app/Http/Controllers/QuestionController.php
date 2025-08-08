@@ -941,6 +941,7 @@ class QuestionController extends Controller
                               ->where('qbt.courses_id',$courses_id)
                               ->where('qbt.question_id',$question_id);
                           })
+                          ->where('btl.client_id',Auth::User()->client_id)
                           ->orderBy('btl.blooms_taxonomy_level_id')
                           ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->get();
 

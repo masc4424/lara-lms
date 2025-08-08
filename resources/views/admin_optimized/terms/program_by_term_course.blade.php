@@ -36,8 +36,8 @@
 </div>
 @endif
 <div class="row g-2 mb-2">
-  <div class="col-md-2 mb-2">
-    <h6 class="card-header">{{$university_program->name}}</h6>
+  <div class="mb-2">
+    <h4 class="card-header">{{$university_program->name}}</h4>
   </div>
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">

@@ -14,7 +14,7 @@ $(function () {
         // {data: 'announcements_id', width: '5%'},
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '20%'},
-        {data: 'section_name', name: 'section_name', width: '20%'},
+        {data: 'section', name: 'section', width: '20%'},
         {data: 'publish_date', name: 'publish_date', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '15%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
@@ -35,19 +35,28 @@ $(function () {
         {
           targets: 4,
           render: function (data, type, full, meta) {
+            const today = new Date().toISOString().split('T')[0]; 
+            const expires_on = full['expires_on']; 
+        
+            if (expires_on && expires_on <= today) {
+              return '<span class="badge bg-label-secondary">Expired</span>';
+            }
+        
             var $status_number = full['is_active'];
             var $status = {
               'y': { title: 'Active', class: ' bg-label-success' },
               'n': { title: 'Inactive', class: ' bg-label-danger' },
             };
+        
             if (typeof $status[$status_number] === 'undefined') {
               return data;
             }
+        
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
           }
-        },
+        },        
         { 
           targets: 5, 
           orderable:  false
@@ -273,10 +282,12 @@ $(function () {
   });
 
   $(document).on('change', '.announcement_search', function() {
+    var selectedOption = $('#course_section option:selected');
     config.data = {
       sortby: $('#sort_by').val(),
-      section_id: $('#section_id').val(),
-      datatable:true
+      section_id: $('#course_section').val(),
+      university_program_id: selectedOption.data('program-id'),
+      datatable: true
     };
     loadDT(dt_ajax_table, config);
   })

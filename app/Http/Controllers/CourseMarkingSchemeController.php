@@ -235,7 +235,8 @@ class CourseMarkingSchemeController extends Controller
               'rubrics' => collect([]),
               'course' => $course_details,
               'course_id' => $course_id,
-              'marking_scheme_id' => $marking_scheme_id
+              'marking_scheme_id' => $marking_scheme_id,
+              'co_count' => $co_count 
           ])->render();
         } else {
           $returnHTML = view(theme_admin.'.marking-scheme.msc_rubrics_side_modal', [
@@ -278,6 +279,31 @@ class CourseMarkingSchemeController extends Controller
           'criterion_point' => 'required', 
           'criterion_description' => 'required',
       ]);
+      $totalMarksInput = $request->total_marks;
+      $criterionPoints = $request->criterion_point;
+
+      $sumOfCriterionPoints = array_sum(array_map('floatval', $criterionPoints));
+
+      if ($sumOfCriterionPoints != $totalMarksInput) {
+          $errorMessage = 'Sum of all Performance Marks must be exactly equal to Total Marks.';
+
+          if ($sumOfCriterionPoints > $totalMarksInput) {
+              $errorMessage = 'Sum of all Performance Marks should not exceed Total Marks.';
+          } elseif ($sumOfCriterionPoints < $totalMarksInput) {
+              $errorMessage = 'Sum of all Performance Marks should not less than the Total Marks.';
+          }
+
+          if ($request->ajax()) {
+              return response()->json([
+                  'success' => false,
+                  'message' => $errorMessage
+              ]);
+          }
+
+          return redirect()->back()
+              ->withInput()
+              ->with('error', $errorMessage);
+      }
 
       try {
           $course = Course::findOrFail($course_id);
@@ -1130,6 +1156,11 @@ class CourseMarkingSchemeController extends Controller
                     CONCAT('CO', co.co_order) as co_name
                 ")
                 ->get();
+            $markingScheme = DB::table('adm_tran_gc_marking_scheme')
+                ->where('tran_gc_marking_scheme_id', $msid)
+                ->first();
+
+            $this->data['co_title'] = $markingScheme?->custom_name;
 			$formHtml = view(theme_admin.'.marking-scheme.add_co_marking_scheme', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('course.marking_scheme.fetch_co', [$cid,  $msid])]);
 		}

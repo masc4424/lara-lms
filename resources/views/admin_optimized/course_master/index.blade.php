@@ -77,7 +77,7 @@
               <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
             </div>
             <div class="col-md-3 mb-4">
-              <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
+              <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="Course Types" class="form-select select2">
                 <option value="">All Course Types</option>
                 <!-- <option value="y">Elective Course</option>
                 <option value="n">Major Course</option> -->
@@ -87,7 +87,7 @@
               </select>
             </div>
             <div class="col-md-3 mb-4">
-              <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="All Accounts" class="form-select select2">
+              <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="Accounts" class="form-select select2">
                 <option value="">All Accounts</option>
                 @if(isset($academic_structure) && !empty($academic_structure))
                   @foreach($academic_structure as $strc)

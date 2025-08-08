@@ -1751,7 +1751,7 @@ class ExamPaperAllotmentController extends Controller
   {
     $this->data['per_info'] = ExaminationModel::getInfo($examination_id);
     $this->data['count_student'] = AssignExamStudentModel::where('examination_id',$examination_id)->count();
-    $this->data['teacher_info'] = AssignExamTeacherModel::getPostExamAssignedUserCount($examination_id);
+    $this->data['teacher_info'] = AssignExamTeacherModel::getPostExamAssignedStudentCount($examination_id);
 
 
     if($request->isMethod('post')) {

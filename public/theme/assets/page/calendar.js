@@ -311,6 +311,8 @@ $( document ).ready(function() {
       var course = $('#course').val();
       var section = $('#section').val();
 
+      console.log(section);
+
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

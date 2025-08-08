@@ -2,10 +2,10 @@
   <div class="row">
     <div class="col-12">
       @foreach($course_sections as $key => $course_user)
-      @if($active_section->section_id==$course_user->section_id)
+      @if($active_section->section_id==$course_user->section_id && $active_section->university_program_id==$course_user->university_program_id)
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
         <div class="col-md-4">
-          <h5 class="card-header">{{$course_user->name}} ({{(int)$course_user->total_student}})</h5>
+          <h5 class="card-header">{{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})</h5>
         </div>
         <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('course.create_page', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
           <i class="ti ti-chevron-left me-1"></i>Back
@@ -25,6 +25,7 @@
   </div>
   <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
+    @if(!$up_id)
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
         <button
@@ -78,12 +79,13 @@
         </div>
       </div>
     </div>
+    @endif
   </div>
 </div>
-<form id="validation-form" class="g-3" method="post" action="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id])}}" success-url="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
+<form id="validation-form" class="g-3" method="post" action="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id, $active_section->university_program_id])}}" success-url="{{route('course.section_student',[$row->id, $active_section->section_id,$active_section->university_program_id])}}">
   {{ csrf_field() }}
   <div class="card">
-    <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id])}}">
+    <div class="card-datatable table" data-action="{{route('course.section_student',[$row->id, $active_section->section_id, $active_section->university_program_id ])}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>

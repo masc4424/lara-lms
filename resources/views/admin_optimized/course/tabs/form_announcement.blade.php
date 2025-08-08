@@ -12,7 +12,7 @@
         <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="All">
           <option value="">Select a section</option>
           @foreach($course_sections as $section)
-          <option value="{{$section->section_id}}" {{(isset($row) && $row->section_id == $section->section_id) ? 'selected' : ''}}>{{$section->name}}</option>
+          <option value="{{$section->section_id}},{{$section->university_program_id}}" {{(isset($row) && $row->section_id == $section->section_id) ? 'selected' : ''}}>{{$section->name}} : {{$section->section_name}}</option>
           @endforeach
         </select>
       </div>
@@ -23,21 +23,23 @@
   <div class="col-sm-4 mb-3">
     <div class="form-group">
       <label for="publish_on" class="form-label">Publish on <span class="text-danger">*</span></label>
-      <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-        <input type="text" id="publish_on" name="publish_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->publish_on)) :  date('d-m-Y')}}" autocomplete="off" data-input>
+      <div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="dateTimePickerStart" data-enddatepicker="#dateTimePickerEnd">
+        <input type="text" id="publish_on" name="publish_on" class="form-control" placeholder="DD-MM-YYYY" value="{{ isset($row) ? date('d-m-Y', strtotime($row->publish_on)) : date('d-m-Y') }}" autocomplete="off" data-input>
         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
       </div>
     </div>
   </div>
+  
   <div class="col-sm-4 mb-3">
     <div class="form-group">
       <label for="expires_on" class="form-label">Expires on <span class="text-danger">*</span></label>
-      <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-        <input type="text" id="expires_on" name="expires_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y', strtotime($row->expires_on)) : ''}}" autocomplete="off" data-input required>
+      <div class="input-group datepicker end-datepicker datepicker-disable-past" id="dateTimePickerEnd">
+        <input type="text" id="expires_on" name="expires_on" class="form-control" placeholder="DD-MM-YYYY" value="{{ isset($row) ? date('d-m-Y', strtotime($row->expires_on)) : '' }}" autocomplete="off" data-input required>
         <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
       </div>
     </div>
   </div>
+  
   <div class="col-sm-4 mb-3">
     <div class="form-group">
       <label for="publish_on" class="form-label">Upload File</label>

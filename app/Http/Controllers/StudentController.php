@@ -149,8 +149,9 @@ class StudentController extends Controller
                       }
         $users = $users->select('users.*')
                        ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
-                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-                       ->groupBy('users.id');
+                      //  ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      ->selectRaw("GROUP_CONCAT(DISTINCT IF(r.system_create='y', r.name, cr.role_name) SEPARATOR ',') as role_name")
+                      ->groupBy('users.id');
        
         return DataTables::of($users)
           ->addIndexColumn()
@@ -306,7 +307,7 @@ class StudentController extends Controller
           'email'=> 'required|email|unique:users',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required',
-          'identification_number' => 'required',
+          'identification_number' => 'required|unique:users,identification_number',
           'academic_struct_id' => 'required',
           'university_program_id' => 'required',
           'program_id'=>'required',
@@ -693,7 +694,7 @@ class StudentController extends Controller
           'gender'=> 'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required',
-          'identification_number' => 'required',
+          'identification_number' => 'required|unique:users',
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -1550,6 +1551,7 @@ class StudentController extends Controller
         {
           $program_details = ProgramStudentModel::Join('users as u','u.id','adm_tran_program_student.user_id')
           ->leftJoin('adm_mst_university_program as program','program.university_program_id','=','adm_tran_program_student.university_program_id')
+          ->leftJoin('adm_mst_program as semester','semester.program_id', '=', 'adm_tran_program_student.program_id')
 
           ->leftJoin('adm_mst_section as school','school.section_id','=','adm_tran_program_student.section_id_3')
 
@@ -1557,7 +1559,7 @@ class StudentController extends Controller
 
           ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_2')
 
-          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name')
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
           ->where('adm_tran_program_student.user_id', '=' , $id)
           ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
           ->get();

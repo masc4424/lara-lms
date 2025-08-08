@@ -54,7 +54,7 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Semester') }}">
+      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}">
         <option value="">{{ __('adminstaticword.Semester') }}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
@@ -64,7 +64,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Courses">
+      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Courses">
         <option value="">Course</option>
         @foreach($courses as $key=>$value)
         <option value="{{$value->id}}">{{$value->title}}</option>
@@ -74,7 +74,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Sections" >
+      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Sections" >
         <option value="">Section</option>
         @foreach($sections as $key=>$value)
         <option value="{{$value->section_id}}">{{$value->name}}</option>
@@ -84,7 +84,7 @@
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Teachers">
+      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Teachers">
         <option value="">Teacher</option>
         @foreach($teachers as $teacher)
         <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>

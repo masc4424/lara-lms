@@ -93,7 +93,8 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.code') }}</th>
-          <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.name') }}</th>          
+          <th>{{ __('adminstaticword.course') }} {{ __('adminstaticword.name') }}</th>   
+          {{-- <th>Marks Submission</th>  --}}     
           <th>{{ __('adminstaticword.Action') }}</th>
         
         </tr>
@@ -105,5 +106,9 @@
 @endsection
 
 @section('scripts')
+<script>
+  var markSubmit = "{{ route('teacher.custom-marks.submit') }}";
+
+</script>
 <script src='{{asset(theme."assets/page/teacher/custom_marks.js")}}'></script>
 @endsection
