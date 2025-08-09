@@ -149,8 +149,9 @@ class StudentController extends Controller
                       }
         $users = $users->select('users.*')
                        ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
-                       ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-                       ->groupBy('users.id');
+                      //  ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
+                      ->selectRaw("GROUP_CONCAT(DISTINCT IF(r.system_create='y', r.name, cr.role_name) SEPARATOR ',') as role_name")
+                      ->groupBy('users.id');
        
         return DataTables::of($users)
           ->addIndexColumn()
@@ -693,7 +694,7 @@ class StudentController extends Controller
           'gender'=> 'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required',
-          'identification_number' => 'required',
+          'identification_number' => 'required|unique:users',
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {

@@ -7,6 +7,7 @@ use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
 use App\AcademicGroupModel;
+use App\AvailabilityModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
@@ -484,7 +485,7 @@ class UserController extends Controller
         'mobile' => 'required|regex:/[0-9]{9}/',
         'role'=>'required',
         'dob'=>'required',
-        'employee_id' => 'required',
+        'employee_id' => 'required|unique:users',
         'academic_struct_id' => 'required',
       ];
       $validator = Validator::make($request->all(),$data, []);
@@ -613,7 +614,7 @@ class UserController extends Controller
         $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['availability'] = AvailabilityModel::all();
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "n";
       $this->data['gender_list'] = GenderModel::getClientGender();
@@ -642,7 +643,14 @@ class UserController extends Controller
         'gender' => 'required',
         'mobile' => 'required|regex:/[0-9]{9}/',
         'dob'=>'required',
-        'employee_id' => 'required',
+        'employee_id' => [
+            'required',
+            Rule::unique('users')
+                ->ignore($id, 'id')
+                ->where(function ($query) {
+                    return $query->where('client_id', Auth::user()->client_id);
+                })
+        ],
       ];
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) { 
@@ -795,7 +803,7 @@ class UserController extends Controller
       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
       $this->data['ajaxUrlAccountRole'] = "";
       $this->data['is_edit'] = "y";
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['availability'] = AvailabilityModel::all();
       $this->data['gender_list'] = GenderModel::getClientGender();
 
       return view(view_admin.'.user.form',$this->data);
@@ -2660,7 +2668,7 @@ class UserController extends Controller
           $term_id = 1;
           foreach($request->user_id as $user_id)
           {
-            User::where('id',$user_id)->update(['verified' => 1]);
+            User::where('id',$user_id)->update(['verified' => 1,'email_verified_at'=> \Carbon\Carbon::now()->toDateTimeString()]);
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Student')]), 'success_details'=> 'Student verified successfully.']);

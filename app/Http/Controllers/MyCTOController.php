@@ -251,7 +251,7 @@ class MyCTOController extends Controller
           }
           
           if(permissionCheck(['cto_export','All Permission'])){
-              $this->data['route_export'] = route('user.export_criteria');
+              $this->data['route_export'] = route('cto.export_criteria');
           } else {
               $this->data['route_export'] = null;
           }
@@ -677,5 +677,30 @@ class MyCTOController extends Controller
       $this->data['profile_leftbar'] = view(theme_admin.'.my_cto.user_profile_leftbar', $this->data)->render();
       return view(theme_admin.'.my_cto.security',$this->data);
       }
+    }
+
+    public function export_criteria(Request $request)
+    {
+      $this->data['columns'] = [
+        'user_name'             => 'Name',
+        'identification_number' => 'Employee ID',
+        'email'                 => 'Email',
+        'dob'                   => 'DOB',
+        'mobile'                => 'Mobile',
+        'account'               => 'Account',
+        'roles'                 => 'Roles',
+        'verification_status'   => 'Verification Status',
+        'profile_status'        => 'Profile Status'
+      ];
+      $formHtml = view(theme_admin.'.my_cto.export_criteria', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('cto.export')]);
+    }
+
+    public function export(Request $request)
+    {
+      $file_name="cto_report_".time().".xls";
+      ob_end_clean();
+      ob_start();
+      return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 }

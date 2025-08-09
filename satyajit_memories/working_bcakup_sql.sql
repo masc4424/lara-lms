@@ -1,19 +1,12 @@
 BEGIN
 
 
-<<<<<<< HEAD
-SET @var_gc_marking_scheme_header_id = (
-    SELECT gc_marking_scheme_header_id
-    FROM adm_gc_marking_scheme_course
-    WHERE course_id = var_course_id
-=======
 
 
 SET @var_gc_marking_scheme_header_id = (
     SELECT gc_marking_scheme_header_id
     FROM adm_gc_marking_scheme_course
     WHERE course_id = var_active_course_id
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
     LIMIT 1
 );
 
@@ -39,11 +32,7 @@ FROM
     JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
     
 WHERE
-<<<<<<< HEAD
-    msc.course_id = var_course_id;    
-=======
     msc.course_id = var_active_course_id;    
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 
  
     
@@ -79,11 +68,7 @@ JOIN adm_mst_examination_configuration AS ec
 ON
     ec.examination_configuration_id = e.exam_configuration_id AND ec.is_graded_exam ='y'
 WHERE
-<<<<<<< HEAD
-    c.id = var_course_id
-=======
     c.id = var_active_course_id
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 
 
 
@@ -101,11 +86,7 @@ FROM
     JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id =e.exam_configuration_id
  WHERE 
     ec.is_graded_exam = 'y'  and ec.examination_schedule_id is null and ec.examination_schedule_details_id is null
-<<<<<<< HEAD
-    and ec.integrated_course_id = var_course_id
-=======
     and ec.integrated_course_id = var_active_course_id
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 
 
 
@@ -135,11 +116,7 @@ ON
     en.examination_name_id = ec.examination_name_id
 WHERE
     ec.is_graded_exam = 'y' 
-<<<<<<< HEAD
-    AND c.id = var_course_id;
-=======
     AND c.id = var_active_course_id;
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 
 
   
@@ -197,11 +174,7 @@ temp_header_info.* from temp_header_info
 JOIN courses as c ON c.id = temp_header_info.course_id
 
 
-<<<<<<< HEAD
-JOIN adm_tran_course_student as cs on cs.course_id=var_course_id and 1=1
-=======
 JOIN adm_tran_course_student as cs on cs.course_id=var_active_course_id and 1=1
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 JOIN users as u on u.id = cs.user_id
 left JOIN adm_tran_ind_grade_book as igd on CASE temp_header_info.nevigate_type
 when 'c'  then temp_header_info.tran_gc_marking_scheme_id = igd.tran_gc_marking_scheme_id
@@ -255,11 +228,7 @@ JOIN adm_tran_active_course_student_grade as acsg
 
 on c.mst_courses_id = acsg.mst_course_id 
 and t2.user_id = acsg.student_id 
-<<<<<<< HEAD
-and acsg.is_active = 'y' and c.id = var_course_id;
-=======
 and acsg.is_active = 'y' and c.id = var_active_course_id;
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 
 -- select * from temp_basic_cal_data;
 
@@ -277,13 +246,9 @@ select t1.gc_marking_scheme_header_id
 ,t1.mst_courses_id
 ,t1.user_id
 ,t1.actual_get_score
-<<<<<<< HEAD
-,fmd.name,fmd.client_id,fmd.client_id as created_by  from( 
-=======
 ,fmd.name,fmd.client_id,fmd.client_id as created_by  
 
 from( 
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 select gc_marking_scheme_header_id
 ,mst_courses_id
 ,course_id
@@ -303,15 +268,10 @@ from temp_basic_cal_data
 JOIN courses as c on c.id = temp_basic_cal_data.course_id
 GROUP by tran_gc_marking_scheme_id,user_id) as t1 GROUP by user_id 
 ) as t1 
-<<<<<<< HEAD
-JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
-and t1.actual_get_score between fmd.marks_from and fmd.marks_to;
-=======
 
 JOIN adm_mst_result_formate_marks_divition as fmd on fmd.course_id=t1.course_id
 and t1.actual_get_score between fmd.marks_from and fmd.marks_to;
 
->>>>>>> e9f07e6d9e376ec26ce0575ca4bb94a032a42c70
 
 
 END

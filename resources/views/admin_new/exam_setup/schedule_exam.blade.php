@@ -25,13 +25,13 @@
   <div class="col md-6">
     <label for="max_instruction_page_time" class="form-label">Instruction Page Time </label>
     <div class="form-group">
-      <input type="number" id="max_instruction_page_time" name="max_instruction_page_time" class="form-control" placeholder="" value="{{isset($row) ? $row->max_instruction_page_time : ''}}" autocomplete="off" data-input>
+      <input type="number" id="max_instruction_page_time" min="0" name="max_instruction_page_time" class="form-control" placeholder="" value="{{isset($row) ? $row->max_instruction_page_time : ''}}" autocomplete="off" data-input>
     </div>
   </div>
   <div class="col md-6">
     <label for="max_answer_sheet_upload_time" class="form-label">Maximum Answer Sheet Upload Time </label>
     <div class="form-group">
-      <input type="number" id="max_answer_sheet_upload_time" name="max_answer_sheet_upload_time" class="form-control" placeholder="" value="{{isset($row) ? $row->max_answer_sheet_upload_time : ''}}" autocomplete="off" data-input>
+      <input type="number" id="max_answer_sheet_upload_time" min="0" name="max_answer_sheet_upload_time" class="form-control" placeholder="" value="{{isset($row) ? $row->max_answer_sheet_upload_time : ''}}" autocomplete="off" data-input>
     </div>
   </div>
 </div>
