@@ -61,10 +61,11 @@
           aria-controls="collapse-{{ $index }}">
           {{ $core_student['university_program_name'] ?? '' }} 
           ({{ $core_student['program_name'] ?? '' }})   
-
-          <a href="javascript:void(0);" class="form-open" data-action="{{ route('student.semester_subject_application.show') }}" data-title="{{ __('adminstaticword.New') }}">
-            <i class="ti ti-info-circle text-muted"></i>
-          </a>
+          @if(permissionCheck(['under_development','All Permission']))
+            <a href="javascript:void(0);" class="form-open" data-action="{{ route('student.semester_subject_application.show') }}" data-title="{{ __('adminstaticword.New') }}">
+              <i class="ti ti-info-circle text-muted"></i>
+            </a>
+          @endif
         </button>
       </h2>
       <div id="collapse-{{ $index }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}" aria-labelledby="heading-{{ $index }}" data-bs-parent="#accordionExample1">
@@ -121,13 +122,25 @@
                   @foreach ($core_student['elective_courses'] as $course)
                     <tr>
                       <td style="width: 5%;">
-                        <input type="checkbox" name="course_ids[]" class="course-checkbox-{{ $index }} course-checkbox" value="{{ $course['course_id'] }}" {{ !empty($course['application_id']) ? 'checked disabled' : '' }}>
+                        <input type="checkbox" 
+                              name="course_ids[]" 
+                              class="course-checkbox-{{ $index }} course-checkbox bg-primary" 
+                              value="{{ $course['course_id'] }}" 
+                              {{ $course['is_enrolled'] || !empty($course['application_id']) ? 'checked disabled' : '' }}>
                       </td>
                       <td style="width: 50%;">{{ $course['course_name'] }}</td>
                       <td style="width: 25%;">{{ $core_student['program_name'] }}</td>
                       <td style="width: 20%;">
-                        @if (!empty($course['course_student_id']))
+                        @if ($course['is_enrolled'])
                           <span class="badge bg-label-success">Assigned</span>
+                        @elseif (!empty($course['application_id']))
+                          @if($course['status'] == 'r')
+                            <span class="badge bg-label-danger">Rejected</span>
+                          @elseif($course['status'] == 'a')
+                            <span class="badge bg-label-warning">Applied</span>
+                          @else
+                            <span class="badge bg-label-success">Approved</span>
+                          @endif
                         @else
                           <span class="badge bg-label-warning">Not Assigned</span>
                         @endif
