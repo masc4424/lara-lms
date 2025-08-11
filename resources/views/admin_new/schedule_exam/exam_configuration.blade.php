@@ -8,6 +8,9 @@ $have_grace_time = $exam_info ? $exam_info->have_grace_time : 'off';
 $grace_time = $have_grace_time == 'off' ? 'off' : ($exam_info ? $exam_info->grace_time : 'off');
 $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : 'off';
 $exam_method = $exam_method;
+
+
+$is_course_specific_question = $exam_info ? $exam_info->is_course_specific_question : 'y';
 @endphp
 
 <div class="card mt-3 py-2 px-2 online_off_line">
@@ -27,6 +30,25 @@ $exam_method = $exam_method;
 				</div>
 			</div>
 		</div>
+
+		@if(permissionCheck(['is_course_specific_question','All Permission']))
+		<div class="col-md-4 col-xs-12">
+			<div class="card m-1">
+				<div class="card-body px-2 py-2">
+					<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+						<label class="form-label" for="is_course_specific_question">Is course specific question</label>
+						<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+							<input type="radio" class="btn-check" name="is_course_specific_question" id="is_course_specific_question1" value="y" {{$is_course_specific_question == 'y' ? 'checked' : ''}}>
+							<label class="btn btn-outline-primary btn-sm waves-effect" for="is_course_specific_question1">{{ __('adminstaticword.Yes') }}</label>
+							<input type="radio" class="btn-check" name="is_course_specific_question" id="is_course_specific_question2" value="n" {{$is_course_specific_question == 'n' ? 'checked' : ''}}>
+							<label class="btn btn-outline-primary btn-sm waves-effect" for="is_course_specific_question2">{{ __('adminstaticword.No') }}</label>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		@endif
+
 		<div class="col-md-4 col-xs-12">
 			<div class="card m-1">
 				<div class="card-body px-2 py-2">
