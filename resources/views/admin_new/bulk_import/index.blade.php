@@ -1206,7 +1206,7 @@
             @endif
 
             @if(permissionCheck(['bulkimport_bulk_data_modify','All Permission']))
-      <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_bulk_data_modify')}}" data-title="Bulk Import - Student bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button>
+   {{--   <button type="button" class="btn btn-label-dribbble btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','student_bulk_data_modify')}}" data-title="Bulk Import - Student bulkimport data modify"><i class="ti ti-download ti-sm"></i> Bulk data modify</button> !--}}
             @endif
 
             @if(permissionCheck(['bulkimport_view_data','All Permission']))
@@ -1227,11 +1227,11 @@
                   <i class="ti ti-upload ti-sm"></i> View Bulk Upload
                 </a>
               </li>
-            <li>
+           {{--   <li>
                 <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.showimportfiles','student_bulk_data_modify')}}">
                   <i class="ti ti-download ti-sm"></i> View Bulk data modify
                 </a>
-              </li>
+              </li> !--}}
             </ul>
 
             @endif
