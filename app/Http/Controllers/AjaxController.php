@@ -1633,7 +1633,7 @@ class AjaxController extends Controller
             }
 
 
-            $course = $course->pluck('courses.title','courses.id')->all();
+            $course = $course->pluck('courses.title','courses.mst_courses_id')->all();
         }
         return response()->json($course);
     }
