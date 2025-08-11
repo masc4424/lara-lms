@@ -435,7 +435,7 @@ class MyCTOController extends Controller
       }        
       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
       $this->data['title'] = $this->data['row']->full_name;
-      $this->data['parent_title'] = __('adminstaticword.Staff');
+      $this->data['parent_title'] = 'My CTO';
       $this->data['route_list'] = route('cto.index');
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
