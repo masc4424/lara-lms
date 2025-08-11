@@ -54,6 +54,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
+use App\Exports\MyCTOReportExport;
 use App\Models\ActivityLog;
 use GuzzleHttp;
 use Laravel\Passport\Client;
@@ -701,6 +702,6 @@ class MyCTOController extends Controller
       $file_name="cto_report_".time().".xls";
       ob_end_clean();
       ob_start();
-      return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+      return Excel::download(new MyCTOReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 }
