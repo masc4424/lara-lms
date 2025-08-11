@@ -58,7 +58,7 @@ class SemesterSubjectApplicationController extends Controller
                     )
                     ->where('ssa.client_id', $client_id)
                     ->whereNotIn('ssa.status', ['r', 'ap'])
-                    ->whereIn('u.academic_struct_id', $parentChildAccount)
+                    ->whereIn('up.academic_struct_id', $parentChildAccount)
                     ->groupBy(
                         'ssa.user_id',
                         'ssa.university_program_id',
@@ -256,10 +256,86 @@ class SemesterSubjectApplicationController extends Controller
         return redirect()->route('semester_subject_application.index')->with('success', 'Application rejected.');
     }
 
-
     public function show(Request $request)
     {
         $formHtml = view(theme_admin.'.semester_subject_application.form')->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('semester_subject_application.show')]);
+    }
+
+    public function bulkApprove(Request $request)
+    {
+        $request->validate([
+            'applications' => 'required|array',
+            'applications.*.application_id' => 'required',
+            'applications.*.section_id' => 'required',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $approvedCount = 0;
+            $errors = [];
+
+            foreach ($request->applications as $applicationData) {
+                $applicationId = $applicationData['application_id'];
+                $sectionId = $applicationData['section_id'];
+
+                $application = DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $applicationId)->first();
+
+                // Update adm_tran_student_semester_subject_application
+                DB::table('adm_tran_student_semester_subject_application')
+                    ->where('student_semester_subject_application_id', $applicationId)
+                    ->update([
+                        'status' => 'ap',
+                        'section_id' => $sectionId,
+                    ]);
+
+                // Insert into adm_tran_course_student
+                DB::table('adm_tran_course_student')->insert([
+                    'course_id' => $application->course_id,
+                    'section_id' => $sectionId,
+                    'user_id' => $application->user_id,
+                    'term_id' => $application->term_id,
+                    'client_id' => Auth::user()->client_id,
+                    'university_program_id' => $application->university_program_id,
+                    'erp_id' => $application->erp_id,
+                    'is_active' => $application->is_active,
+                    'created_by' => Auth::user()->id,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]);
+
+                // Delete the record from application table
+                DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $applicationId)->delete();
+
+                $approvedCount++;
+            }
+
+            DB::commit();
+
+            if ($approvedCount > 0) {
+                $message = $approvedCount === 1 ? 'Successfully approved 1 application.' : "Successfully approved {$approvedCount} applications.";
+
+                return response()->json([
+                    'status' => 'true',
+                    'success' => $message,
+                    'approved_count' => $approvedCount,
+                    'errors' => $errors,
+                    'redirect_url' => route('semester_subject_application.index')
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'false',
+                    'error' => 'No applications could be approved. ' . implode(', ', $errors)
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            
+            return response()->json([
+                'status' => 'false',
+                'error' => 'Something went wrong. Please try again.'
+            ]);
+        }
     }
 }

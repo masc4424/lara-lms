@@ -1,17 +1,17 @@
 'use strict';
 $(function () {
 
-  // To update "Select All" checkbox state
+  // To update "Select All" checkbox state and Apply button visibility
   function updateSelectAll(index) {
     const $selectAll = $(`#select-all-${index}`);
     const $allCheckboxes = $(`.course-checkbox-${index}`);
     const totalCheckboxes = $allCheckboxes.length;
     const checkedCheckboxes = $allCheckboxes.filter(':checked').length;
+    const totalDisabled = $allCheckboxes.filter(':disabled').length;
 
+    // Update Select All checkbox state
     if (totalCheckboxes > 0 && totalCheckboxes === checkedCheckboxes) {
       $selectAll.prop('checked', true);
-      
-      const totalDisabled = $allCheckboxes.filter(':disabled').length;
       if (totalDisabled === totalCheckboxes) {
         $selectAll.prop('disabled', true);
       } else {
@@ -19,6 +19,14 @@ $(function () {
       }
     } else {
       $selectAll.prop('checked', false).prop('disabled', false);
+    }
+
+    // Hide Apply button if all checkboxes are checked & disabled
+    const $applyButton = $selectAll.closest('form').find('button[type="submit"]');
+    if (totalCheckboxes > 0 && totalCheckboxes === totalDisabled) {
+      $applyButton.hide();
+    } else {
+      $applyButton.show();
     }
   }
 

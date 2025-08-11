@@ -1364,8 +1364,12 @@ class UserController extends Controller
                       ->where('adm_trn_academic_structure_user_role.user_id', $id)
                       ->pluck('cr.role_name');
           $this->data['roles'] = 'N/A';
+          // if($account_role) {
+          //   $this->data['roles'] = implode(', ', $account_role->toArray());
+          // }
+
           if($account_role) {
-            $this->data['roles'] = implode(', ', $account_role->toArray());
+            $this->data['roles'] = implode(', ', array_unique($account_role->toArray()));
           }
 
           //$this->data['row'] = User::findorfail($id);
