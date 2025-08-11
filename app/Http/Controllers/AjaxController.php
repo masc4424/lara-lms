@@ -1679,7 +1679,7 @@ class AjaxController extends Controller
 
             $course = $course->pluck('courses.title','courses.mst_courses_id')->all();
             */
-            
+
             $course = DB::table('courses as c')
             ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
@@ -1697,6 +1697,14 @@ class AjaxController extends Controller
             if($program_id) {
                 $course = $course->where('upcs.program_id', $program_id);
             }
+
+            if($term_id) {
+                //$course = $course->where('courses.program_id', $program_id);
+                $course = $course->where('c.term_id', $term_id);
+            }
+
+            $course = $course->where('c.client_id', Auth::User()->client_id)
+            ->where('c.is_active', 'y');
 
             $course = $course->groupBy('c.id');
 
