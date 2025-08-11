@@ -1,5 +1,27 @@
 'use strict';
 $(function () {
+
+  // To update "Select All" checkbox state
+  function updateSelectAll(index) {
+    const $selectAll = $(`#select-all-${index}`);
+    const $allCheckboxes = $(`.course-checkbox-${index}`);
+    const totalCheckboxes = $allCheckboxes.length;
+    const checkedCheckboxes = $allCheckboxes.filter(':checked').length;
+
+    if (totalCheckboxes > 0 && totalCheckboxes === checkedCheckboxes) {
+      $selectAll.prop('checked', true);
+      
+      const totalDisabled = $allCheckboxes.filter(':disabled').length;
+      if (totalDisabled === totalCheckboxes) {
+        $selectAll.prop('disabled', true);
+      } else {
+        $selectAll.prop('disabled', false);
+      }
+    } else {
+      $selectAll.prop('checked', false).prop('disabled', false);
+    }
+  }
+
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
@@ -33,7 +55,7 @@ $(function () {
         toastr.error("Something went wrong! Please try again");
       }
     });   
-  })
+  });
 
   // Handle 'Select All' click
   $(document).on('change', '.select-all-checkbox', function () {
@@ -45,9 +67,11 @@ $(function () {
         $(this).prop('checked', isChecked);
       }
     });
+
+    updateSelectAll(index);
   });
 
-  // Sync 'Select All' with individual checkboxes
+  // 'Select All' with individual checkboxes
   $(document).on('change', '.course-checkbox', function () {
     const $checkbox = $(this);
     const classes = $checkbox.attr('class').split(/\s+/);
@@ -55,14 +79,7 @@ $(function () {
     const index = checkboxClass?.split('-').pop();
 
     if (!index) return;
-
-    // Count how many are checked (excluding disabled)
-    const totalCheckboxes = $(`.course-checkbox-${index}`).not(':disabled').length;
-    const checkedCheckboxes = $(`.course-checkbox-${index}:checked`).not(':disabled').length;
-
-    const isAllChecked = totalCheckboxes === checkedCheckboxes;
-
-    $(`#select-all-${index}`).prop('checked', isAllChecked);
+    updateSelectAll(index);
   });
 
   // Prevent unchecking of checked+disabled checkboxes
@@ -71,5 +88,13 @@ $(function () {
       e.preventDefault();
       return false;
     }
+  });
+
+  // On page load, check initial state for all "Select All" checkboxes
+  $(document).ready(function () {
+    $('.select-all-checkbox').each(function () {
+      const index = $(this).data('index');
+      updateSelectAll(index);
+    });
   });
 });
