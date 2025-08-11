@@ -54,6 +54,15 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
         $courses = $courses->get();
         $this->courses=$courses;
 
+
+        $selects=[  //selects should have column_name and options
+         
+         ['columns_name'=>'O','options'=>array('Yes')],
+          
+        ];
+
+        $this->selects=$selects;
+
         // dd($courses);
 
         //$this->row_count=100;//number of rows that will have the dropdown
@@ -103,6 +112,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
             'Department',
             'erp_id',
             'Course Master Id',
+            'Delete',
         ];
     }
 
@@ -110,6 +120,9 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet->getDelegate();
+
                 // Auto-size columns
                 $column_count = 10;
                 for ($i = 1; $i <= $column_count; $i++) {
@@ -123,6 +136,24 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
                     ->getNumberFormat()->setFormatCode('dd-mm-yyyy');
                 $event->sheet->getStyle("{$dateColumn}2")
                     ->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+
+                // ================================
+                // Add dropdown to "Delete" column
+                // ================================
+                $deleteColumn = 'O'; // 15 column
+                $startRow = 2;
+                $endRow = count($this->courses) + 1; // +1 for header row
+
+                for ($row = $startRow; $row <= $endRow; $row++) {
+                    $validation = $sheet->getCell("{$deleteColumn}{$row}")->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_LIST);
+                    $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                    $validation->setAllowBlank(true);
+                    $validation->setShowInputMessage(true);
+                    $validation->setShowErrorMessage(true);
+                    $validation->setShowDropDown(true);
+                    $validation->setFormula1('"Yes"');
+                }
             },
         ];
     }

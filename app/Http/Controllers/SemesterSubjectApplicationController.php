@@ -57,6 +57,7 @@ class SemesterSubjectApplicationController extends Controller
                         DB::raw('COUNT(*) as total_subject')
                     )
                     ->where('ssa.client_id', $client_id)
+                    ->whereNotIn('ssa.status', ['r', 'ap'])
                     ->groupBy(
                         'ssa.user_id',
                         'ssa.university_program_id',
@@ -171,6 +172,20 @@ class SemesterSubjectApplicationController extends Controller
             // dd($core_program_student);
 
         $this->data['core_program_student'] = $core_program_student;
+        $sections = DB::table('adm_tran_program_student as ps')
+            ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+            ->join('adm_mst_section as s', 's.section_id', '=', 'ps.section_id')
+            ->where('ps.is_active', 'y')
+            ->where('ps.user_id', $user_id)
+            ->select(
+                'ps.university_program_id',
+                'ps.section_id',
+                DB::raw("CONCAT(up.name, ' : ', s.name) as display_name")
+            )
+            ->get();
+
+        $this->data['sections'] = $sections;
+
         return view(theme_admin . '.semester_subject_application.view_application', $this->data);     
     }
 
@@ -183,6 +198,12 @@ class SemesterSubjectApplicationController extends Controller
 
             DB::beginTransaction();
             try {
+                $application = DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->first();
+
+                if (!$application) {
+                    return response()->json(['error' => 'Application not found.']);
+                }
+
                 DB::table('adm_tran_student_semester_subject_application')
                     ->where('student_semester_subject_application_id', $id)
                     ->update([
@@ -190,10 +211,27 @@ class SemesterSubjectApplicationController extends Controller
                         'section_id' => $request->section_id
                     ]);
 
+                // Insert into adm_tran_course_student
+                DB::table('adm_tran_course_student')->insert([
+                    'course_id' => $application->course_id,
+                    'section_id' => $request->section_id,
+                    'user_id' => $application->user_id,
+                    'term_id' => $application->term_id,
+                    'client_id' => Auth::user()->client_id,
+                    'university_program_id' => $application->university_program_id,
+                    'erp_id' => $application->erp_id,
+                    'is_active' => $application->is_active,
+                    'created_by' => Auth::user()->id
+                ]);
+
+                // Delete the record from application table
+                DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->delete();
+
                 DB::commit();
                 return response()->json([
                     'status' => 'true',
                     'success' => trans('flash.Successfully', ['module' => 'Application Approved']),
+                    'redirect_url' => route('semester_subject_application.index')
                 ]);
             } catch (\Exception $e) {
                 DB::rollBack();
@@ -203,24 +241,9 @@ class SemesterSubjectApplicationController extends Controller
         } else {
             $application = StudentSemesterSubjectApplication::findOrFail($id);
             $courseId = $application->course_id;
-
-            $sections = SectionModel::where('client_id', Auth::user()->client_id)
-                ->where('is_active', 'y')
-                ->whereIn('section_id', function ($query) use ($courseId) {
-                    $query->select('section_id')
-                        ->from('adm_trn_course_user')
-                        ->where('course_id', $courseId)
-                        ->whereNotNull('section_id');
-                })
-                ->get();
-
             $this->data['application'] = $application;
-            $this->data['sections'] = $sections;
-
-            $formHtml = view(theme_admin . '.semester_subject_application.approve_form', $this->data)->render();
 
             return response()->json([
-                'html' => $formHtml,
                 'action' => route('semester_subject_application.application.approve', $id)
             ]);
         }
@@ -228,11 +251,8 @@ class SemesterSubjectApplicationController extends Controller
 
     public function reject($id)
     {
-        DB::table('adm_tran_student_semester_subject_application')
-            ->where('student_semester_subject_application_id', $id)
-            ->update(['status' => 'r']);
-
-        return back()->with('success', 'Application rejected.');
+        DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->update(['status' => 'r']);
+        return redirect()->route('semester_subject_application.index')->with('success', 'Application rejected.');
     }
 
 

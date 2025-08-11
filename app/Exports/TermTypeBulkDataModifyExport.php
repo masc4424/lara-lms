@@ -38,7 +38,13 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
 
 
 
-      $this->selects = [];
+        $selects=[  //selects should have column_name and options
+         
+            ['columns_name'=>'E','options'=>array('Yes')],
+          
+        ];
+
+        $this->selects=$selects;
 
       // $this->row_count = 100;
       // $this->column_count = 11;
@@ -66,6 +72,7 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
             'Name',
             'Term Category Nature',
             'Erp Id',
+            'Delete',
         ];
     }
 
@@ -73,6 +80,9 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet->getDelegate();
+
                 $row_count = $this->row_count;
                 $column_count = $this->column_count;
 
@@ -115,6 +125,24 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
                 for ($i = 1; $i <= $column_count; $i++) {
                     $column = Coordinate::stringFromColumnIndex($i);
                     $event->sheet->getColumnDimension($column)->setAutoSize(true);
+                }
+
+                // ================================
+                // Add dropdown to "Delete" column
+                // ================================
+                $deleteColumn = 'E'; // 5th column
+                $startRow = 2;
+                $endRow = count($this->semester_nature) + 1; // +1 for header row
+
+                for ($row = $startRow; $row <= $endRow; $row++) {
+                    $validation = $sheet->getCell("{$deleteColumn}{$row}")->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_LIST);
+                    $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                    $validation->setAllowBlank(true);
+                    $validation->setShowInputMessage(true);
+                    $validation->setShowErrorMessage(true);
+                    $validation->setShowDropDown(true);
+                    $validation->setFormula1('"Yes"');
                 }
             },
         ];

@@ -15,8 +15,8 @@ $(function () {
         {data: 'student_name', name: 'student_name', width: '20%'},
         {data: 'program_name', name: 'program_name', width: '20%'},
         {data: 'semester_name', name: 'semester_name', width: '10%'},
-        {data: 'term_name', name: 'term_name', width: '30%'},
-        {data: 'total_subject', name: 'total_subject', width: '5%'},
+        {data: 'term_name', name: 'term_name', width: '20%'},
+        {data: 'total_subject', name: 'total_subject', width: '20%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [

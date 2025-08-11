@@ -47,7 +47,13 @@ class QuestionTypeBulkDataModifyExport implements FromCollection, WithHeadings, 
         
        
 
-        $this->selects = [];
+        $selects=[  //selects should have column_name and options
+         
+            ['columns_name'=>'H','options'=>array('Yes')],
+          
+        ];
+
+        $this->selects=$selects;
 
         $this->row_count = 100;
         $this->column_count = 11;
@@ -81,6 +87,7 @@ class QuestionTypeBulkDataModifyExport implements FromCollection, WithHeadings, 
         'Hint Text',
         'Is Numeric or Single Word',
         'Erp Id',
+        'Delete',
       ];
     }
 
@@ -88,6 +95,9 @@ class QuestionTypeBulkDataModifyExport implements FromCollection, WithHeadings, 
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet->getDelegate();
+
                 $row_count = $this->row_count;
                 $column_count = $this->column_count;
 
@@ -131,6 +141,25 @@ class QuestionTypeBulkDataModifyExport implements FromCollection, WithHeadings, 
                     $column = Coordinate::stringFromColumnIndex($i);
                     $event->sheet->getColumnDimension($column)->setAutoSize(true);
                 }
+
+                // ================================
+                // Add dropdown to "Delete" column
+                // ================================
+                $deleteColumn = 'H'; // 8th column
+                $startRow = 2;
+                $endRow = count($this->mst_question_type) + 1; // +1 for header row
+
+                for ($row = $startRow; $row <= $endRow; $row++) {
+                    $validation = $sheet->getCell("{$deleteColumn}{$row}")->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_LIST);
+                    $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                    $validation->setAllowBlank(true);
+                    $validation->setShowInputMessage(true);
+                    $validation->setShowErrorMessage(true);
+                    $validation->setShowDropDown(true);
+                    $validation->setFormula1('"Yes"');
+                }
+
             },
         ];
     }
