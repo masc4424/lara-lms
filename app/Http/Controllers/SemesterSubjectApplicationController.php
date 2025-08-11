@@ -58,6 +58,7 @@ class SemesterSubjectApplicationController extends Controller
                     )
                     ->where('ssa.client_id', $client_id)
                     ->whereNotIn('ssa.status', ['r', 'ap'])
+                    ->whereIn('u.academic_struct_id', $parentChildAccount)
                     ->groupBy(
                         'ssa.user_id',
                         'ssa.university_program_id',
