@@ -52,11 +52,9 @@
         <a class="btn p-0" href="{{ route('semester_subject_application.index') }}"><i class="ti ti-arrow-left"></i></a>
         {{ __('adminstaticword.View') }} {{ __('adminstaticword.Application') }}
       </h4>
-      @if(permissionCheck(['under_development','All Permission']))
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light">
-          {{ __("adminstaticword.approve") }}
-        </a>
-      @endif
+      <a href="javascript:void(0);" id="bulk-approve-btn" class="btn btn-primary waves-effect waves-light d-none">
+        {{ __("adminstaticword.approve") }}
+      </a>
     </div>
   </div>
 </div>
@@ -234,5 +232,8 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var bulkApprove = "{{ route('semester_subject_application.bulk_approve') }}";
+</script>
 <script src='{{asset(theme."assets/page/semester_subject_application_view_list.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
