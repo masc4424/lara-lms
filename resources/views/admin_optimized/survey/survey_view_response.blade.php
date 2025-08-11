@@ -164,7 +164,7 @@
         <div class="card" style="height: 100% !important;">
           <span class="d-flex justify-content-between">
               <h5 class="card-header">{{$survey_value['id']}}</h5>
-              {{-- @if($enableFeedbackSurvey)
+              @if($enableFeedbackSurvey)
                  <a href="javascript:void(0)"
                     class="survey_comment mt-4 me-2 side_modal_open"
                     data-id="{{ $course_survey_headerModel->course_survey_header_id }}"
@@ -172,11 +172,11 @@
                     data-course-id="{{ $cid }}"
                     data-structure-id="{{ $sid }}"
                     data-course-title="{{ $course->title ?? '' }}">
-                    2 comments
+                    <i class="ti ti-message-2 me-1"></i>2 comments
                   </a>
 
 
-              @endif --}}
+              @endif 
           </span>
         
         <div class="card-body pt-0">
