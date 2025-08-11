@@ -425,6 +425,8 @@ $(document).on('click', '.form-open', function() {
                 var selectedSemester = $(this).val();
                 var nextUrl = $(this).data('next-url');
                 var courseSelect = $('#course_id');
+
+                var university_program_id = $('#university_program_id').val();
                 
                 // Clear and reset course dropdown
                 courseSelect.empty();
@@ -440,10 +442,17 @@ $(document).on('click', '.form-open', function() {
                         url: nextUrl,
                         data: {
                             program_id: selectedSemester,
+                            university_program_id: university_program_id,
                             term_id: $('input[name="term_id"]').val()
                         },
                         success: function(response) {
                             console.log('Course Response:', response);
+                            courseSelect.empty();
+                            courseSelect.empty().append(
+                                $('<option></option>')
+                                    .val('')
+                                    .text('-- Select Course --')
+                            );
                             if (response && Object.keys(response).length > 0) {
                                 $.each(response, function(id, title) {
                                     courseSelect.append(
