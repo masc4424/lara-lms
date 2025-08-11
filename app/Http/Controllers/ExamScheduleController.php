@@ -356,7 +356,7 @@ class ExamScheduleController extends Controller
     } else {
       $this->data['title'] = __('adminstaticword.Schedule');
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
