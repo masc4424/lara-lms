@@ -106,6 +106,7 @@ class SemesterSubjectApplicationController extends Controller
                         'course_id' => $course->course_id,
                         'application_id' => $course->application_id,
                         'status' => $course->status,
+                        'is_enrolled' => !empty($course->course_student_id),
                     ];
                 })->values()->all();
 

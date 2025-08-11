@@ -534,6 +534,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/create','EmployeeController@create')->name('employee.create');
                     Route::any('update/{id}','EmployeeController@edit')->name('employee.edit');
                     Route::post('delete/{id}','EmployeeController@delete')->name('employee.delete');
+                    Route::post('/change-status','EmployeeController@change_status')->name('employee.change_status');
                     Route::post('delete-all','EmployeeController@delete_all')->name('employee.delete_all');
                     Route::any('/export-criteria','EmployeeController@export_criteria')->name('employee.export_criteria');
                     Route::any('/export','EmployeeController@export')->name('employee.export');
@@ -549,6 +550,8 @@ Route::prefix('question')->group(function (){
                     Route::post('delete-all','MyCTOController@delete_all')->name('cto.delete_all');
                     Route::any('profile/{id?}','MyCTOController@profile')->name('cto.profile');
                     Route::any('security/{id}','MyCTOController@security')->name('cto.security');
+                    Route::any('/export-criteria','MyCTOController@export_criteria')->name('cto.export_criteria');
+                    Route::any('/export','MyCTOController@export')->name('cto.export');
                 });
 
                 /*Student*/
@@ -1761,6 +1764,9 @@ Route::prefix('question')->group(function (){
 
                     Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
 
+                    Route::any('/bulkEdit_student_profile_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_student_profile_bulk_data_modify')->name('bulkimport.bulkEdit_student_profile_bulk_data_modify');
+                    
+
                     Route::any('/bulkEdit_gender/{id}', 'BulkImportContoller@bulkEdit_gender')->name('bulkimport.bulkEdit_gender');
 
                     Route::any('/bulkEdit_gender_bulk_data_modify/{id}', 'BulkImportContoller@bulkEdit_gender_bulk_data_modify')->name('bulkimport.bulkEdit_gender_bulk_data_modify');
@@ -2395,7 +2401,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/template-delete/{id}', 'CertificatesController@template_delete')->name('certificate.template_delete');
                     Route::post('/change-status','CertificatesController@template_change_status')->name('certificate.template_change_status');
                     Route::post('/certificate-change-status', 'CertificatesController@certificateChangeStatus')->name('certificate.change_status');
-
+                    Route::post('/course-certificate-change-status', 'CertificatesController@coursecertificateChangeStatus')->name('certificate.course.change_status');
 
             });
 

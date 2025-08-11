@@ -72,13 +72,18 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-4">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Examination') }} <span class="text-danger">*</span></label>
+            <div class="col-md-4 position-relative z-3">
+              <label for="emailBackdrop" class="form-label">
+                {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span>
+              </label>
               <div class="form-group mb-3">
-                <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}" >
+                <select id="examination_name_id" name="examination_name_id"
+                  class="form-select select2"
+                  data-allow-clear="true"
+                  data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</option>
                   @foreach($schedule_names as $value)
-                  <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                    <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>

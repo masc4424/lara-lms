@@ -85,11 +85,11 @@ class MytaskController extends Controller
                               }
                               else if($row->exam_scheduled_status == 'expired')
                               {
-                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="dropdown-item">Expired</button></div></form>';
+                                $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#">'.csrf_field().'<div class="text-right mt-0"><span class="dropdown-item text-black disabled">Expired</span></div></form>';
                               }
                               else if($row->exam_scheduled_status == 'upcoming')
                               {
-                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><button type="button" name="processed_examination" class="dropdown-item">Upcoming</button></div></form>';
+                                  $action .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="#")">'.csrf_field().'<div class="text-right mt-0 "><span  name="processed_examination" class="dropdown-item text-black disabled">Upcoming</span></div></form>';
                               }
                               else if ($row->exam_scheduled_status == 'completed') {
                                 if ($row->result_publish_type == 'i' || $row->result_process_status == 'c') {

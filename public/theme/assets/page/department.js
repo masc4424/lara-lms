@@ -15,6 +15,7 @@ $(function () {
         // {data: 'department_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
         {data: 'is_active', name: 'is_active', width: '15%'},
+        {data: 'erp_id', name: 'erp_id', width: '15%'},
         {data: 'action', name: 'action', width: '25%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
