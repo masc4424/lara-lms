@@ -306,7 +306,10 @@ $(document).on("click", ".delete-course", function () {
                           },
                           buttonsStyling: false
                       }).then(() => {
-                          row.remove(); // Remove deleted course from UI
+                        //alert(row.data('row-course-id'));
+                         // row.data('row-course-id').remove(); // Remove deleted course from UI
+                          var courseId = row.data('row-course-id');
+                          $(`[data-row-course-id="${courseId}"]`).remove();
                       });
                   } else {
                       toastr.error(response.message);
