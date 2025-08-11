@@ -499,6 +499,10 @@ use App\Course;
 
 
         Route::get('/get-course-by-program-term-user','AjaxController@getCourseByProgramTermUser')->name('ajax.course_by_programterm_user');
+
+
+        Route::get('/get-course-by-program-term-exam-schedule','AjaxController@getCourseByProgramTermExamSchedule')->name('ajax.course_by_programterm_exam_schedule');
+
         Route::get('/get-erp-course-by-program-term','AjaxController@getErpCourseListByTermProgram')->name('ajax.getErpCourseListByTermProgram');
         Route::get('/get-exam-by-course','AjaxController@getExamByCourse')->name('ajax.exam_by_course');
 

@@ -1346,6 +1346,7 @@ class ClientController extends Controller
 
     if($request->isMethod('post'))
     {
+     
       $rules = [
         'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
         'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
@@ -1413,10 +1414,15 @@ class ClientController extends Controller
           $saveData['user_profile_default_image']=$filename2;
         }
         $checkolddata = ClientSettingsValueModel::where('client_id',$client_id)->count();
+        
         if(isset($checkolddata) && $checkolddata > 0)
         {
           $saveData['updated_by'] = Auth::User()->id;
+          
           $insertId = ClientSettingsValueModel::where('client_id',$client_id)->update($saveData);
+
+        
+
           $updateId = ClientSettingsValueModel::where('client_id',$client_id)->pluck('settings_value_id')->first();
           ActivityLog::create_activity_log('update', 'Client Settings Value', $updateId);
         }
@@ -1451,6 +1457,7 @@ class ClientController extends Controller
       }
       catch(\Throwable $e)
       {
+        dd($e);
         DB::rollback();
         Session::flash('error',trans('flash.AddError'));
         return redirect()->back();
