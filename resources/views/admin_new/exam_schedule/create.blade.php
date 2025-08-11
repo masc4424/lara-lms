@@ -258,6 +258,7 @@
           </div>
         </div>
       </div>
+      @if(permissionCheck(['exam_reschedule','All Permission']))
       <div class="card mt-2">
         <!-- <h5 class="card-header">FormValidation</h5> -->
         <div class="card-body">
@@ -304,6 +305,7 @@
           </div>
         </div>
       </div>
+      @endif
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           Next <i class="ti ti-arrow-right"></i>
