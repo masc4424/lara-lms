@@ -26,6 +26,8 @@ class UserExport implements FromCollection,WithHeadings,WithEvents
     public function __construct($role)
     {
         $this->academic_structure_arr = array();
+
+        
      
         $client_id=Auth::user()->client_id;
 

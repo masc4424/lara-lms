@@ -2934,7 +2934,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number',
           );
       }
       elseif($slug == 'program')
@@ -3600,7 +3601,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number'
           );
       }
       elseif($slug == 'program')
@@ -4500,11 +4502,12 @@ class BulkImportContoller extends Controller
         })
         ->where('roles.name','!=',$client_id)
         ->where('roles.student_specific','n')
-        ->where('roles.is_teacher_spacific','n')
+        //->where('roles.is_teacher_spacific','n')
         ->select('roles.id','roles.is_active','roles.system_create')
         ->selectRaw("cr.role_name as role_name")
         ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc')
         ->get();
+       
 
         $role_arr = array();
         foreach($roles as $roles_val)
@@ -10394,7 +10397,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number',
           );
       }
       elseif($slug == 'program')
