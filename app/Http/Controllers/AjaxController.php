@@ -2406,6 +2406,42 @@ class AjaxController extends Controller
         return response()->json($programs);
     }
 
+    public function getUniversityProgramByTermOrDepartmentTruncate(Request $request)
+    {
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $programs = UniversityProgramModel::Join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
+        ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id);
+        if(!empty($parentChildAccount))
+        {
+        $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+        }
+        if(!empty($term_id))
+        {
+        $programs = $programs->where('c.term_id', '=' , $term_id);
+        }
+        if(!empty($department_id))
+        {
+        $programs = $programs->where('as.academic_struct_id', '=' , $department_id);
+        }
+        
+        // Get the programs with both ID and name
+        $programsData = $programs->groupBy('adm_mst_university_program.university_program_id')
+        ->select('adm_mst_university_program.university_program_id', 'adm_mst_university_program.name')
+        ->get();
+        
+        // Truncate names to 30 characters and create the response array
+        $truncatedPrograms = [];
+        foreach ($programsData as $program) {
+            $truncatedPrograms[$program->university_program_id] = \Illuminate\Support\Str::limit($program->name, 30);
+        }
+        
+        return response()->json($truncatedPrograms);
+    }
+
     public function getCoursesByProgram(Request $request)
     {
         $program_id = $request->input('Program_id');
