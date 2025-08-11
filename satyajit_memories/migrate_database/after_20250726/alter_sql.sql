@@ -122,6 +122,6 @@ ADD COLUMN `application_end_date` DATETIME NULL AFTER `is_enrollment_finalise`;
 
 ALTER TABLE `adm_tran_examination_schedule_application` ADD COLUMN `rejection_reason` VARCHAR(255) NULL;
 
-
+ALTER TABLE `adm_client_settings_value` ADD COLUMN `examination_max_time` INT(11) NOT NULL DEFAULT '50' AFTER `max_sync_users_onetime`;
 
  
