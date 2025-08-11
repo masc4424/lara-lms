@@ -2934,7 +2934,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number',
           );
       }
       elseif($slug == 'program')
@@ -3600,7 +3601,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number'
           );
       }
       elseif($slug == 'program')
@@ -10395,7 +10397,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number',
           );
       }
       elseif($slug == 'program')
