@@ -158,6 +158,9 @@ $(function () {
       term_id: {
         required: true,
       },
+      publish_date: {
+        required: true,
+      },
       /*program_id: {
         required: true,
       },*/
@@ -188,6 +191,9 @@ $(function () {
       },
       program_id: {
         required: "Select a program",
+      },
+      publish_date :{
+        required: "Please Select a publish Date"
       },
       schedule_pdf: {
         required: "Please select a file",
