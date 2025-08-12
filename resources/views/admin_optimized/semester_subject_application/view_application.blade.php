@@ -164,7 +164,10 @@
                     <td style="width: 5%;">
                       <input type="checkbox" name="course_ids[]" class="course-checkbox-{{ $index }} course-checkbox" value="{{ $course['course_id'] }}">
                     </td>
-                    <td style="width: 30%;">{{ $course['course_name'] }}</td>
+                    <td style="width: 30%;">
+                      {{ $course['course_name'] }}<br>
+                      <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
+                    </td>
                     <td style="width: 15%;">{{ $core_student['program_name'] }}</td>
                     <td style="width: 45%;">
                       <select name="section_id[{{ $course['course_id'] }}]" 
