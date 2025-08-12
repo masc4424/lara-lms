@@ -1681,4 +1681,6 @@ return [
     'assignment' => 'assignment',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
     'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
+    'student_bulk_data_modify' => 'Student bulk data modify',
+    'ShowFilesstudent_bulk_data_modify' => 'Show files student bulk data modify'
 ];

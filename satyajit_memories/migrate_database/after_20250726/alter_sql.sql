@@ -124,4 +124,5 @@ ALTER TABLE `adm_tran_examination_schedule_application` ADD COLUMN `rejection_re
 
 ALTER TABLE `adm_client_settings_value` ADD COLUMN `examination_max_time` INT(11) NOT NULL DEFAULT '50' AFTER `max_sync_users_onetime`;
 
- 
+ALTER TABLE  adm_trn_term ADD COLUMN is_department_specific ENUM('y','n') DEFAULT 'n' AFTER is_admission;
+
