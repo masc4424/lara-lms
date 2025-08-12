@@ -544,6 +544,7 @@ use App\Course;
 
         Route::any('/getUniversityProgramByTerm','AjaxController@getUniversityProgramByTerm')->name('ajax.getUniversityProgramByTerm');
         Route::any('/getUniversityProgramByTermOrDepartment','AjaxController@getUniversityProgramByTermOrDepartment')->name('ajax.getUniversityProgramByTermOrDepartment');
+        Route::any('/getUniversityProgramByTermOrDepartmentTruncate','AjaxController@getUniversityProgramByTermOrDepartmentTruncate')->name('ajax.getUniversityProgramByTermOrDepartmentTruncate');
         Route::any('/getUserByRole','AjaxController@getUserByRole')->name('ajax.getUserByRole');
 
 
