@@ -126,3 +126,4 @@ ALTER TABLE `adm_client_settings_value` ADD COLUMN `examination_max_time` INT(11
 
 ALTER TABLE  adm_trn_term ADD COLUMN is_department_specific ENUM('y','n') DEFAULT 'n' AFTER is_admission;
 
+ALTER TABLE `adm_tran_student_semester_subject_application` ADD `program_student_id` int(11) NOT NULL AFTER `student_semester_subject_application_id`;
