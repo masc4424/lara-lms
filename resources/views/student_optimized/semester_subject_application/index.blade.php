@@ -106,69 +106,71 @@
             </table>
           </div> 
 
-          <h6>{{ __('adminstaticword.Elective') }} {{ __('adminstaticword.Course') }}</h6>
+          @if (!empty($core_student['elective_courses']) && count($core_student['elective_courses']) > 0)
+            <h6>{{ __('adminstaticword.Elective') }} {{ __('adminstaticword.Course') }}</h6>
 
-          <form action="{{ route('student.semester_subject_application.apply_course') }}" method="POST">
-            @csrf
-            <input type="hidden" name="university_program_id" value="{{ $core_student['university_program_id'] }}">            
-            <div class="card-datatable table-responsive">
-              <table class="datatables-basic border table display nowrap">
-                <thead>
-                  <tr>
-                    <th><input type="checkbox" id="select-all-{{ $index }}" class="select-all-checkbox" data-index="{{ $index }}"></th>
-                    <th style="width: 50%;">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-                    <th style="width: 25%;">{{ __('adminstaticword.semester') }}</th>
-                    <th style="width: 20%;">{{ __('adminstaticword.Status') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach ($core_student['elective_courses'] as $course)
+            <form action="{{ route('student.semester_subject_application.apply_course') }}" method="POST">
+              @csrf
+              <input type="hidden" name="university_program_id" value="{{ $core_student['university_program_id'] }}">            
+              <div class="card-datatable table-responsive">
+                <table class="datatables-basic border table display nowrap">
+                  <thead>
                     <tr>
-                      <td style="width: 5%;">
-                        <input type="checkbox" 
-                              name="course_ids[]" 
-                              class="course-checkbox-{{ $index }} course-checkbox bg-primary" 
-                              value="{{ $course['course_id'] }}" 
-                              {{ $course['is_enrolled'] || !empty($course['application_id']) ? 'checked disabled' : '' }}>
-                      </td>
-                      <td style="width: 50%;">
-                        {{ $course['course_name'] }}<br>
-                        <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
-                      </td>
-                      <td style="width: 25%;">{{ $core_student['program_name'] }}</td>
-                      <td style="width: 20%;">
-                        @if ($course['is_enrolled'])
-                          <span class="badge bg-label-success">Assigned</span>
-                        @elseif (!empty($course['application_id']))
-                          @if($course['status'] == 'r')
-                            <span class="badge bg-label-danger">Rejected</span>
-                          @elseif($course['status'] == 'a')
-                            <span class="badge bg-label-warning">Applied</span>
-                          @else
-                            <span class="badge bg-label-success">Approved</span>
-                          @endif
-                        @else
-                          <span class="badge bg-label-warning">Not Assigned</span>
-                        @endif
-                      </td>
+                      <th><input type="checkbox" id="select-all-{{ $index }}" class="select-all-checkbox" data-index="{{ $index }}"></th>
+                      <th style="width: 50%;">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+                      <th style="width: 25%;">{{ __('adminstaticword.semester') }}</th>
+                      <th style="width: 20%;">{{ __('adminstaticword.Status') }}</th>
                     </tr>
-                  @endforeach
-                </tbody>
-              </table>
-            </div>
-            <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-              <span>{{ __('adminstaticword.application_status') }} : 
-                @if($core_student['primary_status'] == 'r')
-                  <span class="badge bg-label-danger">{{ __('adminstaticword.Rejected') }}</span>
-                @elseif($core_student['primary_status'] == 'a')
-                    <span class="badge bg-label-warning">{{ __('adminstaticword.Applied') }}</span>
-                @else($core_student['primary_status'] == 'ap')
-                    <span class="badge bg-label-success">{{ __('adminstaticword.Approved') }}</span>
-                @endif
-              </span>
-              <button type="submit" class="btn btn-primary">{{ __('adminstaticword.Apply') }}</button>
-            </div> 
-          </form>
+                  </thead>
+                  <tbody>
+                    @foreach ($core_student['elective_courses'] as $course)
+                      <tr>
+                        <td style="width: 5%;">
+                          <input type="checkbox" 
+                                name="course_ids[]" 
+                                class="course-checkbox-{{ $index }} course-checkbox bg-primary" 
+                                value="{{ $course['course_id'] }}" 
+                                {{ $course['is_enrolled'] || !empty($course['application_id']) ? 'checked disabled' : '' }}>
+                        </td>
+                        <td style="width: 50%;">
+                          {{ $course['course_name'] }}<br>
+                          <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
+                        </td>
+                        <td style="width: 25%;">{{ $core_student['program_name'] }}</td>
+                        <td style="width: 20%;">
+                          @if ($course['is_enrolled'])
+                            <span class="badge bg-label-success">Assigned</span>
+                          @elseif (!empty($course['application_id']))
+                            @if($course['status'] == 'r')
+                              <span class="badge bg-label-danger">Rejected</span>
+                            @elseif($course['status'] == 'a')
+                              <span class="badge bg-label-warning">Applied</span>
+                            @else
+                              <span class="badge bg-label-success">Approved</span>
+                            @endif
+                          @else
+                            <span class="badge bg-label-warning">Not Assigned</span>
+                          @endif
+                        </td>
+                      </tr>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
+              <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+                <span>{{ __('adminstaticword.application_status') }} : 
+                  @if($core_student['primary_status'] == 'r')
+                    <span class="badge bg-label-danger">{{ __('adminstaticword.Rejected') }}</span>
+                  @elseif($core_student['primary_status'] == 'a')
+                      <span class="badge bg-label-warning">{{ __('adminstaticword.Applied') }}</span>
+                  @else($core_student['primary_status'] == 'ap')
+                      <span class="badge bg-label-success">{{ __('adminstaticword.Approved') }}</span>
+                  @endif
+                </span>
+                <button type="submit" class="btn btn-primary">{{ __('adminstaticword.Apply') }}</button>
+              </div> 
+            </form>
+          @endif
         </div>
       </div>
     </div>
