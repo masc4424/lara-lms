@@ -191,7 +191,8 @@ class TermsController extends Controller
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id,
-            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1
+            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1,
+            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n'
 					);
 					$insertId = Terms::insertGetId($input);
           ActivityLog::create_activity_log('create', 'Terms', $insertId);
@@ -275,6 +276,7 @@ class TermsController extends Controller
 						'semester_type_id'=>$request->semester_type_id,
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
+            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
 						'updated_by'					=> Auth::User()->id	
 					);
 					$data->update($input);
@@ -290,7 +292,11 @@ class TermsController extends Controller
 				}
 			}
 		} else {
-			$this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
+			// $this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
+      $this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')
+        ->select('adm_trn_term.*')
+        ->findOrFail($id);
+
 			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 

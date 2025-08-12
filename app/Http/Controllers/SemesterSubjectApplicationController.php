@@ -56,6 +56,7 @@ class SemesterSubjectApplicationController extends Controller
                         't.term_name',
                         't.start_date',
                         't.end_date',
+                        'ps.program_student_id',
                         'ps.program_id',
                         'p.name as semester_name',
                         DB::raw('GROUP_CONCAT(c.course_code ORDER BY c.course_code SEPARATOR ", ") as course_codes')
@@ -371,6 +372,27 @@ class SemesterSubjectApplicationController extends Controller
                 'status' => 'false',
                 'error' => 'Something went wrong. Please try again.'
             ]);
+        }
+    }
+
+    public function assignToCourse(Request $request)
+    {
+        $request->validate([
+            'program_student_ids' => 'required',
+        ]);
+
+        try {
+            $ids = $request->program_student_ids;
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Assigned to course successfully',
+                'selected_ids' => $ids
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Something went wrong: ' . $e->getMessage()
+            ], 500);
         }
     }
 }
