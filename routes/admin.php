@@ -2459,6 +2459,7 @@ Route::prefix('question')->group(function (){
             Route::any('/application-approve/{id}', 'SemesterSubjectApplicationController@approve')->name('semester_subject_application.application.approve');
             Route::any('/application-reject/{id}', 'SemesterSubjectApplicationController@reject')->name('semester_subject_application.application.reject');
             Route::post('/bulk-approve', 'SemesterSubjectApplicationController@bulkApprove')->name('semester_subject_application.bulk_approve');
+            Route::post('/semester-subject-application/assign-to-course', 'SemesterSubjectApplicationController@assignToCourse')->name('semester_subject_application.assign_to_course');
         });
 
 

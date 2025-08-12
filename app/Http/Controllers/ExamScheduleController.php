@@ -250,12 +250,16 @@ class ExamScheduleController extends Controller
             'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
             'application_end_date' => Carbon::createFromFormat('d-m-Y',$request->application_end_date)->format('Y-m-d'),
-            'is_rejected_application_completion_allow' =>  $request->is_rejected_application_completion_allow,
+            'is_rejected_application_completion_allow' => $request->has('is_rejected_application_completion_allow')
+                ? $request->is_rejected_application_completion_allow
+                : 'n',
             'term_id' => $request->term_id,
             'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
             'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),
             'publish_date' => (($request->publish_date) ? Carbon::createFromFormat('d-m-Y',$request->publish_date)->format('Y-m-d') : NULL),
-            'is_modified_schedule' => $request->is_modified_schedule,
+            'is_modified_schedule' => $request->has('is_modified_schedule')
+                ? $request->is_modified_schedule
+                : 'n',
             'modified_schedule_id' => ((isset($request->modified_schedule_id) && $request->is_modified_schedule == 'y') ? $request->modified_schedule_id : NULL),
             'academic_group_id' => $academic_group_id,
             'academic_struct_id' => $academic_struct_id,

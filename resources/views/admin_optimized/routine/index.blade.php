@@ -62,35 +62,42 @@
       </select>
     </div>
   </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Courses">
-        <option value="">Course</option>
-        @foreach($courses as $key=>$value)
-        <option value="{{$value->id}}">{{$value->title}}</option>
-        @endforeach
-      </select>
-    </div>
+<div class="col-md-2 mb-3">
+  <div class="form-group">
+    <select id="course" name="course" class="form-select select2 filter_multi" 
+           data-allow-clear="true" 
+           data-placeholder="All Courses"
+           data-id="course_id"
+           data-next-id="section"
+           data-next-url="{{ route('ajax.courseSectionFormatted') }}">
+      <option value="">Course</option>
+      @foreach($courses as $key=>$value)
+      <option value="{{$value->id}}">{{$value->title}}</option>
+      @endforeach
+    </select>
   </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="section" name="section" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Sections" >
-        <option value="">Section</option>
-        @foreach($sections as $key=>$value)
-        <option value="{{$value->section_id}}">{{$value->name}}</option>
-        @endforeach
-      </select>
-    </div>
+</div>
+
+<div class="col-md-2 mb-3">
+  <div class="form-group">
+    <select id="section" name="section" class="form-select select2 filter_multi" 
+           data-allow-clear="true" 
+           data-placeholder="All Sections"
+           data-id="section_id"
+           data-next-id="teacher"
+           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
+      <option value="">Section</option>
+    </select>
   </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="teacher" name="teacher" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="All Teachers">
-        <option value="">Teacher</option>
-        @foreach($teachers as $teacher)
-        <option value="{{$teacher->id}}">{{$teacher->full_name}}</option>
-        @endforeach
-      </select>
-    </div>
+</div>
+
+<div class="col-md-2 mb-3">
+  <div class="form-group">
+    <select id="teacher" name="teacher" class="form-select select2" 
+           data-allow-clear="true" 
+           data-placeholder="All Teachers">
+      <option value="">Teacher</option>
+    </select>
   </div>
 </div>
 <div class="card app-calendar-wrapper">
