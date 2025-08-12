@@ -20,10 +20,8 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="d-flex">
-            <div class="w-px-30"><a href="{{route('student.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
-            <div><h5>{{$course_structure_content_session->media_title}}
-             
-            </h5></div>
+            <div class="w-px-30"><a href="{{route('course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
+            <div><h5>{{$course_structure_content_session->media_title}}</h5></div>
           </div>
           <div style="width:160px; text-align:right">{!!$content_navigation!!}</div>
         </div>
@@ -33,58 +31,47 @@
             <div class="mt-4 card academy-content shadow-none border p-2">
               <iframe width="100%" height="380px" src="{{$embeddedURL}}"></iframe>
             </div>
-          @elseif($course_structure_content_session->code=='quiz'||$course_structure_content_session->code=='assignment')
+          @elseif($course_structure_content_session->code=='quiz' || $course_structure_content_session->code=='assignment')
           <div class="d-flex">
             @if(!$isExpired)
                 <span class="btn btn-label-primary btn-sm">{{ $expirationMessage }}</span>
-            @else
-              <span class="btn btn-label-secondary btn-sm">Expired</span>
-            @endif
-          </div>  
-          <div class="d-flex mt-5 justify-content-center">
-            @php
-            //dd($course_structure_content_session_id);
-              $exam_status = getexaminationStateForStudent($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id);
-              //dd($exam_status);
-            @endphp
-            @if($exam_status->exam_scheduled_status == 'yet_to_start')
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id,'custom_param' => $course_structure_content_session_id]) }}">
-              {{ csrf_field() }}
-              <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Start Exam') }}</button>
-            </form>
-            @elseif($exam_status->exam_scheduled_status == 'resume_exam')
-            <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.resume_exam", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id, 'custom_param' => $course_structure_content_session_id]) }}">
-              {{ csrf_field() }}
-              <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Resume Exam') }}</button>
-            </form>
-            @elseif($exam_status->exam_scheduled_status == 'expired')
-            <button type="button" name="processed_examination" class="btn btn-sm me-1 btn-label-danger">{{ __('Expired') }}</button>
-            @elseif($exam_status->exam_scheduled_status == 'upcoming')
-            <button type="button" name="processed_examination" class="btn btn-sm me-1 btn-label-info">{{ __('Upcoming') }}</button>
-            @elseif($exam_status->exam_scheduled_status == 'completed')
-              @if ($exam_status->result_publish_type == 'i' || $exam_status->result_process_status == 'c')
-                @if ($exam_status->exam_review_by_student == 'y')
-                  <a href="{{ route("myexams.view_exam_paper", $exam_status->assign_exam_student_id) }}" class="btn btn-sm me-1 btn-label-success" title="{{ __('View Solution') }}">
-                    <i class="fa fa-id-card-o"></i> {{ __('View Exam Paper') }}
-                  </a>
-                @endif
-                <a href="{{ route("myexams.result", $exam_status->assign_exam_student_id) }}" class="btn btn-sm me-1 btn-label-success" title="{{ __('Show Result') }}">
-                  <i class="fa fa-id-card-o"></i> {{ __('Show Result') }}
-                </a>
-                {{-- <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.reattempt_exam", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id]) }}">
-                  {{ csrf_field() }}
-                  <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Reattempt Exam') }}</button>
-                </form> --}}
               @else
-              <button type="button" class="btn btn-sm me-1 btn-label-warning">{{ __('Result Not Yet Published') }}</button>
+               <span class="btn btn-label-secondary btn-sm">Expired for students</span>
               @endif
-            @else
-              <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{ Route("myexams.preprocessing", ["slug" => str_slug($exam_status->name), "id" => $exam_status->examination_id, 'custom_param' => $course_structure_content_session_id]) }}">
-                {{ csrf_field() }}
-                <button type="submit" name="processed_examination" class="btn btn-sm me-1 btn-label-primary">{{ __('Start Exam') }}</button>
-              </form>
+          </div>  
+          <div class="d-flex mt-4 justify-content-center">
+            @php 
+            //dd($course_structure_content_session->media_content);
+            $exam_status = getexaminationState($course_structure_content_session->media_content,Auth::User()->id,$course_structure_content_session_id); 
+            //dd($exam_status);
+            @endphp
+            @if(isset($exam_status) && $exam_status)
+              @if($exam_status->exam_scheduled_status=='completed')
+
+                @if($exam_status->result_publish_type=='i' || $exam_status->result_process_status == 'c')
+                <button type="button" class="btn btn-sm me-1 btn-label-success">Result already Published</button>
+                @else
+                <button type="button" class="btn btn-sm me-1 btn-label-warning">{{ __('Result Not Yet Published') }}</button>
+                @endif
+
+              @elseif($exam_status->exam_scheduled_status=='expired')
+                <button type="button" name="processed_examination" class="btn btn-sm me-1 btn-label-danger">{{ __('Expired') }}</button>
+
+              @elseif($exam_status->exam_scheduled_status=='upcoming')
+                <button type="button" name="processed_examination" class="btn btn-sm me-1 btn-label-info">{{ __('Upcoming') }}</button>
+
+              @elseif($exam_status->exam_scheduled_status=='yet_to_start')
+                <form class="pre-process-examination" name="pre_process_examination" method="post" action="{{route('myexams.preprocessing',['slug' => str_slug($course_structure_content_session->media_title), 'id' => $course_structure_content_session->media_content])}}">{{csrf_field()}}<button type="submit" name="processed_examination" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect"><i class="ti ti-arrow-right ti-sm me-1"></i> Start {{ucfirst($course_structure_content_session->code)}}</button></form>
+
+              @endif
             @endif
-          </div>
+            </div>
+          @elseif($course_structure_content_session->code=='survey')
+              <div class="d-flex mt-5 justify-content-center">
+                <a href="{{ route('survey.survey_view_response', ['id' => $course_structure_content_session->media_content, 'cid' => $course, 'sid' => $course_structure_content_session->course_structure_id]) }}" class="btn btn-label-primary btn-sm me-1 d-inline-flex px-4 waves-effect">
+                  <i class="ti ti-hand-move ti-sm me-1"></i> View response
+                </a>
+              </div>
           @elseif($course_structure_content_session->code=='link')
             @php $embeddedURL = \App\Helpers\CourseStructureHelper::getYoutubeEmbedUrl($course_structure_content_session->media_content); @endphp
             <div class="mt-4 mb-2 float-end">
@@ -98,6 +85,10 @@
               <iframe width="100%" height="480px" src="{!!$course_structure_content_session->media_content!!}"></iframe>
               @endif
             </div>
+          @else
+            <div class="mt-4 card academy-content shadow-none border p-2">
+              {!!$course_structure_content_session->media_content!!}
+            </div>
           @endif
         @elseif(isset($course_structure_content_session->media_path) && $course_structure_content_session->media_path)
           @php
@@ -106,9 +97,9 @@
             $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
           @endphp
           @if(in_array($ext,['jpg','png','jpeg','jfif']))
-            <div class="mt-4 card academy-content shadow-none border p-2">
-              <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
-            </div>
+          <div class="mt-4 card academy-content shadow-none border p-2">
+            <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
+          </div>
           @elseif(in_array($ext,['pdf']))
             @if(!empty($course_structure_content_session->media_path) && App\Helpers\ImageHelper::file_exists_check('course_content/'.$course_structure_content_session->media_path))
             <div class="mt-4 mb-2 float-end">
@@ -181,7 +172,6 @@
           @elseif(in_array($ext,['xls','ppt','xlsm','doc','docx','xlsx']))
             @php        
             $filePath = AWS_PATH_SHOW.'/course_content/' . $course_structure_content_session->media_path;
-            //$filePath = public_path('lms_media'.$filePath);            
             @endphp
             <div class="light-style">
               <div class="light-style custom-option d-flex flex-column flex-md-row justify-content-md-between justify-content-start mb-0 mt-2 p-5">
@@ -190,31 +180,38 @@
             </div>
           @elseif(in_array($ext,['mp4']))
             <div class="mt-4 card academy-content shadow-none border p-2">
-            <video
-              class="w-100"
-              id="plyr-video-player"
-              playsinline
-              controls>
-              <source
-                src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
-                type="video/mp4" />
-                Your browser does not support the video tag.
-            </video>
+              <video
+                class="w-100"
+                id="plyr-video-player"
+                playsinline
+                controls>
+                <source
+                  src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
+                  type="video/mp4" />
+                  <!-- <track src="{{AWS_PATH_SHOW}}/course_content/sample.vtt" kind="subtitles" srclang="en" label="English" default> -->
+                  Your browser does not support the video tag.
+              </video>
             </div>
-            @elseif(empty($ext))
+             {{-- @elseif(empty($ext))
               <div class="mt-4 mb-2 float-end">
-                <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+                <a class="btn btn-label-primary" href="{{route('scorm.preview', [$encrypted_url])}}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
               </div>
               <div class="clearfix"></div>
               <div class="card academy-content shadow-none border p-2">
-              <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}"></iframe>
+                <div id="scormContainer" style="display: none;">
+                  <!-- Iframe will be inserted here dynamically -->
+                </div>
               </div>
-            @endif
-          
-        @else
-          <div class="mt-4 card academy-content shadow-none border p-2">
-            {!!$course_structure_content_session->media_content!!}
-          </div>
+            @endif --}}
+          @elseif(empty($ext))
+            <div class="mt-4 mb-2 float-end">
+              <a class="btn btn-label-primary" href="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}" target="_blank"><i class="ti ti-arrows-maximize"></i> Full-Screen</a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="card academy-content shadow-none border p-2">
+            <iframe width="100%" height="480px" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}"></iframe>
+            </div>
+          @endif
         @endif
       </div>
     </div>
