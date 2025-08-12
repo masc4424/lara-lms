@@ -11,7 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'student_semester_subject_application_id', name: 'student_semester_subject_application_id', width: '1%'},
+        {data: 'program_student_id', name: 'program_student_id', width: '1%'},
         {data: 'student_name', name: 'student_name', width: '20%'},
         {data: 'program_name', name: 'program_name', width: '20%'},
         {data: 'semester_name', name: 'semester_name', width: '10%'},
@@ -24,8 +24,8 @@ $(function () {
           targets: 0,
           searchable: false,
           orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_semester_subject_application_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          render: function (data) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input row-checkbox" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,
@@ -45,6 +45,52 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+  function toggleAssignButton() {
+    let selectedCount = $('.row-checkbox:checked').length;
+    if (selectedCount > 0) {
+      $('#assignToCourseBtn').removeClass('d-none');
+    } else {
+      $('#assignToCourseBtn').addClass('d-none');
+    }
+  }
+
+  $(document).on('change', '.row-checkbox', function () {
+    toggleAssignButton();
+  });
+
+  $(document).on('change', 'thead .dt-checkboxes-select-all input', function () {
+    toggleAssignButton();
+  });
+
+  $(document).on('click', '#assignToCourseBtn', function () {
+    let selectedIds = $('.row-checkbox:checked').map(function () {
+      return $(this).val();
+    }).get();
+
+    if (selectedIds.length === 0) {
+      toastr.warning("Please select at least one record");
+      return;
+    }
+
+    $.ajax({
+      url: assignTocourse,
+      method: 'POST',
+      data: {
+        _token: $('meta[name="csrf-token"]').attr('content'),
+        program_student_ids: selectedIds
+      },
+      success: function (response) {
+        toastr.success(response.message || "Assigned successfully");
+        $('.row-checkbox').prop('checked', false);
+        $('#assignToCourseBtn').addClass('d-none');
+        $(dt_ajax_table).DataTable().ajax.reload(null, false);
+      },
+      error: function () {
+        toastr.error("Something went wrong!");
+      }
+    });
+  });
 
   $(document).on('click', '#search', function() {
     config.data = {

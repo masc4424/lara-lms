@@ -139,7 +139,7 @@ class SemesterSubjectApplicationController extends Controller
         $request->validate([
             'course_ids' => 'required|array',
             'course_ids.*' => 'integer',
-            'university_program_id' => 'required|integer',
+            'university_program_id' => 'required',
         ]);
 
         $programStudent = DB::table('adm_tran_program_student')
@@ -156,6 +156,7 @@ class SemesterSubjectApplicationController extends Controller
         try {
             foreach ($request->course_ids as $courseId) { 
                 DB::table('adm_tran_student_semester_subject_application')->insert([
+                    'program_student_id'    => $programStudent->program_student_id,
                     'course_id'             => $courseId,
                     'user_id'               => $user_id,
                     'term_id'               => $programStudent->term_id,
