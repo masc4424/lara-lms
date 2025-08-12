@@ -47,6 +47,15 @@
       </li>
     </ul>
   </div>
+  <div class="col-md-6 mb-2 d-flex align-items-center">
+    <div class="form-check mt-4">
+      <input class="form-check-input" type="checkbox" id="is_department_specific" name="is_department_specific"
+            value="y" {{ isset($row) && $row->is_department_specific == 'y' ? 'checked' : '' }}>
+      <label class="form-check-label" for="is_department_specific">
+        Department Specific
+      </label>
+    </div>
+  </div>
 </div>
 <div class="row g-2">
   <div class="col mb-0">

@@ -153,12 +153,13 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c6' => trim($row['email']),
                 'c7' => trim($row['mobile']),
                 'c8' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
-                'c9' => trim($row['program']),
-                'c10' => trim($row['admission_term']),
-                'c11' => trim($row['semester']),
-                'c12' => trim($row['section']),
-                'c13'=> trim($row['identification_number']),
-                'c14' => trim($row['erp_id']),
+             //   'c9' => trim($row['program']),
+             //   'c10' => trim($row['admission_term']),
+             //   'c11' => trim($row['semester']),
+             //   'c12' => trim($row['section']),
+                'c9'=> trim($row['identification_number']),
+                'c10' => trim($row['erp_id']),
+                'c11'=> trim($row['delete']),
                 //'rand_upload_lock'=> rand()
                 // Add more columns as needed
             ]);

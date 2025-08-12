@@ -1458,6 +1458,25 @@ class AjaxController extends Controller
 
     }
 
+    public function courseSectionFormatted(Request $request)
+    {
+        $course_id = $request->input('course_id');
+        $sections = SectionModel::courseSection($course_id);
+        
+        // Transform array to key-value format for JavaScript
+        $result = [];
+        foreach($sections as $section) {
+            // Handle both array and object responses
+            if (is_array($section)) {
+                $result[$section['section_id']] = $section['name'];
+            } else {
+                $result[$section->section_id] = $section->name;
+            }
+        }
+        
+        return response()->json($result);
+    }
+
     public function sectionTeacher(Request $request)
     {
  
@@ -1466,6 +1485,26 @@ class AjaxController extends Controller
         $result = SectionModel::sectionTeacher($course_id,$section_id);
         return response()->json($result);
 
+    }
+
+    public function sectionTeacherFormatted(Request $request)
+    {
+        $course_id = $request->input('course_id');
+        $section_id = $request->input('section_id');
+        $teachers = SectionModel::sectionTeacher($course_id, $section_id);
+        
+        // Transform array to key-value format for JavaScript
+        $result = [];
+        foreach($teachers as $teacher) {
+            // Handle both array and object responses
+            if (is_array($teacher)) {
+                $result[$teacher['id']] = $teacher['full_name'];
+            } else {
+                $result[$teacher->id] = $teacher->full_name;
+            }
+        }
+        
+        return response()->json($result);
     }
 
     public function get_teacher_bysection(Request $request)
@@ -1565,6 +1604,25 @@ class AjaxController extends Controller
                                             ->pluck('courses.title','courses.id')->all();
         }
         return response()->json($course);
+    }
+
+    public function getCourseByUnivProgram(Request $request)
+    {
+        $courses = [];
+
+        if ($request->has('university_program')) {
+            $university_program_id = $request->input('university_program');
+
+            $courses = \DB::table('courses')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.id')
+                ->where('upc.university_program_id', $university_program_id)
+                ->where('courses.client_id', Auth::User()->client_id)
+                ->where('courses.is_active', 'y')
+                ->pluck('courses.title', 'courses.id')
+                ->all();
+        }
+
+        return response()->json($courses);
     }
 
     public function getNewAssignCourseByProgramTerm(Request $request)
@@ -2778,6 +2836,23 @@ class AjaxController extends Controller
                                         })
                                         ->groupBy('up.university_program_id')
                                         ->pluck('up.name', 'up.university_program_id');
+
+        return response()->json($university_programs);
+    }
+
+    public function getUnivProgrambyExamSchedule(Request $request)
+    {
+        $examination_schedule_id = $request->input('examination_schedule');
+        // dd(Auth::user()->client_id);
+
+        $university_programs = \DB::table('adm_tran_examination_schedule_details as d')
+            ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'd.mst_courses_id')
+            ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+            ->where('d.examination_schedule_id', $examination_schedule_id)
+            ->where('d.client_id', Auth::user()->client_id)
+            ->select('up.university_program_id', 'up.name')
+            ->groupBy('up.university_program_id', 'up.name')
+            ->pluck('up.name', 'up.university_program_id');
 
         return response()->json($university_programs);
     }
