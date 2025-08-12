@@ -688,14 +688,28 @@ class StudentController extends Controller
       }
       if($request->isMethod('post')) {
         $user = User::where('id', $id)->first();
+        $currentIdentificationNumber = $user->identification_number;
+
         $data = [
           'fname' => 'required',
           'lname' => 'required',
           'gender'=> 'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required',
-          'identification_number' => 'required|unique:users',
+          //'identification_number' => 'required|unique:users',
         ];
+        if ($request->identification_number !== $currentIdentificationNumber) {
+          $data['identification_number'] = [
+              'required',
+              Rule::unique('users')
+                  ->where(function ($query) {
+                      return $query->where('client_id', Auth::user()->client_id);
+                  })
+          ];
+        } else {
+            $data['identification_number'] = 'required';
+        }
+        
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
           return back()->withErrors($validator)->withInput();

@@ -443,21 +443,35 @@ class AdminTeacherController extends Controller
      }
      if($request->isMethod('post')) {
        $user = User::where('id', $id)->first();
+       $currentIdentificationNumber = $user->employee_id;
+
        $data = [
          'fname' => 'required',
          'lname' => 'required',
          'gender' => 'required',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => [
-              'required',
-              Rule::unique('users')
-                  ->ignore($id, 'id')
-                  ->where(function ($query) {
-                      return $query->where('client_id', Auth::user()->client_id);
-                  })
-          ],
+        //  'employee_id' => [
+        //       'required',
+        //       Rule::unique('users')
+        //           ->ignore($id, 'id')
+        //           ->where(function ($query) {
+        //               return $query->where('client_id', Auth::user()->client_id);
+        //           })
+        //   ],
        ];
+
+       if ($request->employee_id !== $currentIdentificationNumber) {
+        $data['employee_id'] = [
+            'required',
+            Rule::unique('users')
+                ->where(function ($query) {
+                    return $query->where('client_id', Auth::user()->client_id);
+                })
+        ];
+      } else {
+          $data['employee_id'] = 'required';
+      }
        $validator = Validator::make($request->all(),$data, []);
        if($validator->fails()) {
          return back()->withErrors($validator)->withInput();
