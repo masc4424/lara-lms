@@ -1458,6 +1458,25 @@ class AjaxController extends Controller
 
     }
 
+    public function courseSectionFormatted(Request $request)
+    {
+        $course_id = $request->input('course_id');
+        $sections = SectionModel::courseSection($course_id);
+        
+        // Transform array to key-value format for JavaScript
+        $result = [];
+        foreach($sections as $section) {
+            // Handle both array and object responses
+            if (is_array($section)) {
+                $result[$section['section_id']] = $section['name'];
+            } else {
+                $result[$section->section_id] = $section->name;
+            }
+        }
+        
+        return response()->json($result);
+    }
+
     public function sectionTeacher(Request $request)
     {
  
@@ -1466,6 +1485,26 @@ class AjaxController extends Controller
         $result = SectionModel::sectionTeacher($course_id,$section_id);
         return response()->json($result);
 
+    }
+
+    public function sectionTeacherFormatted(Request $request)
+    {
+        $course_id = $request->input('course_id');
+        $section_id = $request->input('section_id');
+        $teachers = SectionModel::sectionTeacher($course_id, $section_id);
+        
+        // Transform array to key-value format for JavaScript
+        $result = [];
+        foreach($teachers as $teacher) {
+            // Handle both array and object responses
+            if (is_array($teacher)) {
+                $result[$teacher['id']] = $teacher['full_name'];
+            } else {
+                $result[$teacher->id] = $teacher->full_name;
+            }
+        }
+        
+        return response()->json($result);
     }
 
     public function get_teacher_bysection(Request $request)

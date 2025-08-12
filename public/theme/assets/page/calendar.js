@@ -356,6 +356,41 @@ $( document ).ready(function() {
       // // }
     }
 
+    function refreshCalendar() {
+      if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
+        var info = {
+          start: calendar.view.activeStart, 
+          end: calendar.view.activeEnd
+        };
+        fetchEvents(info, function(events) {
+          calendar.removeAllEvents(); 
+          calendar.addEventSource(events);
+        });
+      }
+    }
+
+    // Debounce function to prevent multiple rapid calls
+    var calendarRefreshTimeout;
+    function debouncedRefreshCalendar() {
+      clearTimeout(calendarRefreshTimeout);
+      calendarRefreshTimeout = setTimeout(refreshCalendar, 300);
+    }
+
+    // SINGLE event listener - handles all dropdown changes
+    $(document).on('change select2:select select2:clear', '#program, #course, #section, #teacher', function() {
+      console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
+      debouncedRefreshCalendar();
+    });
+
+    // Only for cascading dropdowns that might not be covered above
+    $(document).on('change', 'select.filter_data, select.filter_multi', function() {
+      var id = $(this).attr('id');
+      if (['program', 'course', 'section', 'teacher'].includes(id)) {
+        console.log('Filter dropdown changed:', id, $(this).val());
+        debouncedRefreshCalendar();
+      }
+    });
+
     // Init FullCalendar
     // ------------------------------------------------
     let calendar = new Calendar(calendarEl, {
