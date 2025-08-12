@@ -88,7 +88,10 @@
                 @foreach ($core_student['core_courses'] as $course)
                   <tr>
                     <td style="width: 5%;"><input type="checkbox" checked disabled></td>
-                    <td style="width: 50%;">{{ $course['course_name'] }}</td>
+                    <td style="width: 50%;">
+                      {{ $course['course_name'] }}<br>
+                      <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
+                    </td>
                     <td style="width: 25%;">{{ $core_student['program_name'] }}</td>
                     <td style="width: 20%;">
                       @if (!empty($course['course_student_id']))
@@ -128,7 +131,10 @@
                               value="{{ $course['course_id'] }}" 
                               {{ $course['is_enrolled'] || !empty($course['application_id']) ? 'checked disabled' : '' }}>
                       </td>
-                      <td style="width: 50%;">{{ $course['course_name'] }}</td>
+                      <td style="width: 50%;">
+                        {{ $course['course_name'] }}<br>
+                        <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
+                      </td>
                       <td style="width: 25%;">{{ $core_student['program_name'] }}</td>
                       <td style="width: 20%;">
                         @if ($course['is_enrolled'])

@@ -16,7 +16,7 @@ $(function () {
         {data: 'program_name', name: 'program_name', width: '20%'},
         {data: 'semester_name', name: 'semester_name', width: '10%'},
         {data: 'term_name', name: 'term_name', width: '20%'},
-        {data: 'total_subject', name: 'total_subject', width: '20%'},
+        {data: 'course_codes', name: 'course_codes', width: '20%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -45,6 +45,18 @@ $(function () {
     };
     loadDT(dt_ajax_table, config);
   }
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      student_name : $('#student_name').val(),
+      code : $('#code').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
