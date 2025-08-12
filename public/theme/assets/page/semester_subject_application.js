@@ -78,7 +78,7 @@ $(function () {
       method: 'POST',
       data: {
         _token: $('meta[name="csrf-token"]').attr('content'),
-        program_student_ids: selectedIds
+        program_student_id: selectedIds
       },
       success: function (response) {
         toastr.success(response.message || "Assigned successfully");

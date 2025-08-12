@@ -20,7 +20,7 @@
                   
 
                   <div class="col-md-6 mb-2">
-                    <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
+                    <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id_student_modify" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
                       <option value="">Select Term</option>
                       @foreach($terms as $key=>$value)
                       <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
@@ -36,7 +36,7 @@
                     </select>
                   </div>
                   <div class="col-md-6 mb-2">
-                    <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">
+                    <select id="program_id_student_modify" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">
                       <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
                     </select>
                   </div>
