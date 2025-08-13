@@ -66,7 +66,8 @@ class SemesterSubjectApplicationController extends Controller
                     ->whereIn('up.academic_struct_id', $parentChildAccount);
 
                 if ($request->student_name) {
-                    $query->where('u.full_name', 'like', '%' . $request->student_name . '%');
+                    $search = preg_replace('/\s+/', ' ', trim($request->student_name));
+                    $query->whereRaw('REPLACE(REPLACE(CONCAT(u.fname, " ", u.lname), "  ", " "), "  ", " ") LIKE ?',['%' . $search . '%']);
                 }
 
                 if ($request->code) {
