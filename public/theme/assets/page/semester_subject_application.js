@@ -85,6 +85,7 @@ $(function () {
         $('.row-checkbox').prop('checked', false);
         $('#assignToCourseBtn').addClass('d-none');
         $(dt_ajax_table).DataTable().ajax.reload(null, false);
+        location.reload();
       },
       error: function () {
         toastr.error("Something went wrong!");

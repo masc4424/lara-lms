@@ -381,46 +381,73 @@ class SemesterSubjectApplicationController extends Controller
         $request->validate([
             'program_student_id' => 'required',
         ]);
- 
-
 
         $program_student_id = $request->program_student_id;
 
         if ($request->ajax()) {
-
-            DB::statement("
-                CREATE TEMPORARY TABLE IF NOT EXISTS temp_my_data (
-                    program_student_id VARCHAR(255)
-                )
-            ");
-                $temp_store_data = [];
-
-                foreach($program_student_id as $key=>$value)
-                {
-                    $temp_store_data[] = ['program_student_id'=>$value];
-                }
-
-
-                if(!empty($temp_store_data))
-                {
-                    DB::table('temp_my_data')->insert($temp_store_data);
-                }
-
-                
-
-            
-
-            dd(DB::table('temp_my_data')->get());
-
-            
-
             try {
-                $ids = $request->program_student_id;
+                DB::transaction(function () use ($program_student_id) {
+
+                    DB::statement("
+                        CREATE TEMPORARY TABLE IF NOT EXISTS temp_my_data (
+                            program_student_id VARCHAR(255)
+                        )
+                    ");
+
+                    $temp_store_data = [];
+                    foreach ($program_student_id as $key => $value) {
+                        $temp_store_data[] = ['program_student_id' => $value];
+                    }
+
+                    if (!empty($temp_store_data)) {
+                        DB::table('temp_my_data')->insert($temp_store_data);
+                    }
+
+                    DB::statement("
+                        INSERT INTO `adm_tran_course_student`(
+                            `course_id`,
+                            `section_id`,
+                            `user_id`,
+                            `term_id`,
+                            `client_id`,
+                            `university_program_id`,
+                            `created_by`
+                        )
+                        SELECT 
+                            sssa.`course_id`,
+                            ps.`section_id`,
+                            sssa.`user_id`,
+                            sssa.`term_id`,
+                            sssa.`client_id`,
+                            sssa.`university_program_id`,
+                            sssa.`client_id` as `created_by`
+                        FROM `adm_tran_student_semester_subject_application` as sssa
+                        join adm_tran_program_student as ps 
+                            on ps.program_student_id = sssa.program_student_id
+                        join adm_trn_course_user as cu 
+                            on ps.section_id = cu.section_id 
+                            and cu.course_id = sssa.course_id  
+                            and (if(cu.university_program_id is not null, cu.university_program_id = sssa.university_program_id, 1=1))
+                        join temp_my_data 
+                            on temp_my_data.program_student_id = sssa.program_student_id
+                        left join adm_tran_course_student as cs 
+                            on cs.course_id = sssa.course_id 
+                            and cs.section_id = cu.section_id 
+                            and cs.user_id = sssa.user_id
+                        where cs.course_id is null;
+
+                        DELETE t1.* 
+                        from adm_tran_student_semester_subject_application as t1 
+                        JOIN temp_my_data  
+                            on t1.program_student_id = temp_my_data.program_student_id;
+                    ");
+                });
+
                 return response()->json([
                     'status' => 'success',
-                    'message' => 'Assigned to course successfully',
-                    'selected_ids' => $ids
+                    'message' => 'Assigned to course successfully'
                 ]);
+
             } catch (\Exception $e) {
                 return response()->json([
                     'status' => 'error',
