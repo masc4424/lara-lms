@@ -142,7 +142,7 @@
 
       <div id="collapse-{{ $index }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}" aria-labelledby="heading-{{ $index }}" data-bs-parent="#accordionExample1">
         <div class="align-items-md-end d-flex justify-content-md-between mb-3 px-4">
-          <h6 class="mb-0">{{ __('adminstaticword.Elective') }} {{ __('adminstaticword.Subject') }}</h6>
+          <h6 class="mb-0">{{ __('adminstaticword.Elective') }} {{ __('adminstaticword.Course') }}</h6>
         </div>
         
         <div class="accordion-body">
@@ -151,7 +151,7 @@
               <thead>
                 <tr>
                   <th><input type="checkbox" id="select-all-{{ $index }}" class="select-all-checkbox" data-index="{{ $index }}"></th>
-                  <th style="width: 30%;">{{ __('adminstaticword.Subject') }} {{ __('adminstaticword.Name') }}</th>
+                  <th style="width: 30%;">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
                   <th style="width: 15%;">{{ __('adminstaticword.semester') }}</th>
                   <th style="width: 45%;">{{ __('adminstaticword.Section') }}</th>
                   <th style="width: 10%;">{{ __('adminstaticword.Status') }}</th>
