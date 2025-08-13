@@ -67,7 +67,7 @@ class SemesterSubjectApplicationController extends Controller
 
                 if ($request->student_name) {
                     $search = preg_replace('/\s+/', ' ', trim($request->student_name));
-                    $query->whereRaw('REPLACE(REPLACE(CONCAT(u.fname, " ", u.lname), "  ", " "), "  ", " ") LIKE ?',['%' . $search . '%']);
+                    $query->whereRaw('REPLACE(REPLACE(CONCAT(u.full_name), "  ", " "), "  ", " ") LIKE ?',['%' . $search . '%']);
                 }
 
                 if ($request->code) {
