@@ -540,6 +540,9 @@ Route::prefix('question')->group(function (){
                     Route::any('/export','EmployeeController@export')->name('employee.export');
                     Route::any('profile/{id?}','EmployeeController@profile')->name('employee.profile');
                     Route::any('security/{id}','EmployeeController@security')->name('employee.security');
+
+                    Route::any('teacher_profile_information/{id?}','EmployeeController@teacher_profile_information')->name('employee.teacher_profile_information');
+                    
                 });
 
                 /*My CTO*/
@@ -1758,6 +1761,10 @@ Route::prefix('question')->group(function (){
                     Route::any('/bulkEdit_course_master/{id}', 'BulkImportContoller@bulkEdit_course_master')->name('bulkimport.bulkEdit_course_master');
 
                     Route::any('/bulkEdit_course_student/{id}', 'BulkImportContoller@bulkEdit_course_student')->name('bulkimport.bulkEdit_course_student');
+
+
+                    Route::any('/bulkEdit_backlog_student_data_result_entry/{id}', 'BulkImportContoller@bulkEdit_backlog_student_data_result_entry')->name('bulkimport.bulkEdit_backlog_student_data_result_entry');
+                    
                     Route::any('/bulkEdit_student_register/{id}', 'BulkImportContoller@bulkEdit_student_register')->name('bulkimport.bulkEdit_student_register');
 
                     Route::any('/bulkEdit_active_course/{id}', 'BulkImportContoller@bulkEdit_active_course')->name('bulkimport.bulkEdit_active_course');

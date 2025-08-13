@@ -1093,6 +1093,17 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c5' => trim($row['delete'])
             ]);
         }
+        else if($per_info->module_name == 'backlog_student_data_result_entry')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['studentname']),
+                'c2' => trim($row['email']),
+                'c3' => trim($row['roll']),
+                'c4' => trim($row['course']),
+                'c5' => trim($row['marks'])
+            ]);
+        }
     }
 
    // To handle the multiple sheets
