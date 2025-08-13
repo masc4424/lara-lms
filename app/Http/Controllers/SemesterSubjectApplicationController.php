@@ -378,21 +378,56 @@ class SemesterSubjectApplicationController extends Controller
     public function assignToCourse(Request $request)
     {
         $request->validate([
-            'program_student_ids' => 'required',
+            'program_student_id' => 'required',
         ]);
+ 
 
-        try {
-            $ids = $request->program_student_ids;
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Assigned to course successfully',
-                'selected_ids' => $ids
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Something went wrong: ' . $e->getMessage()
-            ], 500);
+
+        $program_student_id = $request->program_student_id;
+
+        if ($request->ajax()) {
+
+            DB::statement("
+                CREATE TEMPORARY TABLE IF NOT EXISTS temp_my_data (
+                    program_student_id VARCHAR(255)
+                )
+            ");
+                $temp_store_data = [];
+
+                foreach($program_student_id as $key=>$value)
+                {
+                    $temp_store_data[] = ['program_student_id'=>$value];
+                }
+
+
+                if(!empty($temp_store_data))
+                {
+                    DB::table('temp_my_data')->insert($temp_store_data);
+                }
+
+                
+
+            
+
+            dd(DB::table('temp_my_data')->get());
+
+            
+
+            try {
+                $ids = $request->program_student_id;
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Assigned to course successfully',
+                    'selected_ids' => $ids
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Something went wrong: ' . $e->getMessage()
+                ], 500);
+            }
+        } else {
+            return view(theme_admin . '.semester_subject_application.index', $this->data);
         }
     }
 }

@@ -1663,7 +1663,7 @@ return [
     'AUTOMATICALLY' => 'AUTOMATICALLY',
     'verify' => 'verify',
     'student_program_change' => 'Onboard Student to Other Program',
-    'semester_subject_application' => 'Semester Subject Application',
+    'semester_subject_application' => 'Semester Course Application',
     'Apply' => 'Apply',
     'application_status' => 'Application Status',
     'semester' => 'Semester',
@@ -1678,6 +1678,7 @@ return [
     'assignment' => 'assignment',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
     'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
+    'Fundamental' => 'Fundamental',
     'student_bulk_data_modify' => 'Student bulk data modify',
     'ShowFilesstudent_bulk_data_modify' => 'Show files student bulk data modify',
     'backlog_student_data_result_entry' => 'Backlog student data result entry'

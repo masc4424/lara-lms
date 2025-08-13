@@ -116,6 +116,7 @@ class TermsController extends Controller
 							return $btn;
 						})
 						->rawColumns(['action','term_name'])
+            
 						->make(true);
 
 			}
