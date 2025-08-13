@@ -78,7 +78,14 @@
           <div class="col-3">
             <div class="mb-3">
               <label class="form-label" for="university_program">{{__('adminstaticword.Program')}}</label>
-                <select id="university_program" class="form-select select2 filter_data" name="university_program_id" data-next-id="examination_schedule_details" data-next-url="{{route('ajax.course_by_univ_programterm')}}" data-next-value="" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}">
+              <select id="university_program" class="form-select select2 filter_multi" 
+                      name="university_program_id" 
+                      data-next-id="examination_schedule_details" 
+                      data-next-url="{{route('ajax.course_by_univ_programterm')}}" 
+                      data-success-next-id="examination_schedule_venue"
+                      data-success-next-url="{{route('ajax.getVenueByUniversityProgram')}}"
+                      data-next-value="" 
+                      data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
               </select>
             </div>
@@ -155,6 +162,7 @@
                
               <input type="hidden"  id="examination_schedule_venue_add" name="examination_schedule_venue_add">
           
+              <input type="hidden" id="university_program_add" name="university_program_id_add">
       
 
 
@@ -213,6 +221,8 @@
               <input type="hidden" id="examination_schedule_details_remove" name="examination_schedule_details_id_remove">
                
               <input type="hidden"  id="examination_schedule_venue_remove" name="examination_schedule_venue_remove">
+
+              <input type="hidden" id="university_program_remove" name="university_program_id_remove">
 
 
               <div class="col-12">

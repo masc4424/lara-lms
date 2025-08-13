@@ -2373,8 +2373,27 @@ class AjaxController extends Controller
                               ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esv.examination_schedule_details_id')
                               ->join('adm_tran_venue as v','v.venue_id','esv.venue_id')
                               ->where('esv.examination_schedule_details_id',$schedule_details_id);
-        $schedule_venue = $schedule_venue->pluck('v.name as venue_name','esv.exam_schedule_venue_id')->all();
+        $schedule_venue = $schedule_venue->pluck('v.name as venue_name','esv.exam_schedule_venue_id', 'esv.venue_id')->all();
         return response()->json($schedule_venue);
+    }
+
+    public function getVenueByUniversityProgram(Request $request)
+    {
+        $university_program_id = $request->input('university_program');
+
+        $venues = DB::table('adm_tran_exam_schedule_venue as esv')
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esv.examination_schedule_details_id')
+            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+            ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'esd.mst_courses_id')
+            ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+            ->join('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
+            ->where('up.university_program_id', $university_program_id)
+            ->where('esd.client_id', Auth::user()->client_id)
+            ->select('v.venue_id', 'v.name as venue_name')
+            ->groupBy('v.venue_id', 'v.name')
+            ->pluck('venue_name', 'venue_id');
+
+        return response()->json($venues);
     }
 
 
