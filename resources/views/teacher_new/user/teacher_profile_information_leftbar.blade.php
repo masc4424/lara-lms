@@ -15,7 +15,7 @@
           </li>
 
           <li class="mb-3">
-            <span class="fw-medium me-2"><i class="ti ti-check me-1"></i> {{ ($row->user_type == 's') ? __('adminstaticword.rollNo') : __('adminstaticword.EmployeeId') }}:</span>
+            <span class="fw-medium me-2"><i class="ti ti-id me-1"></i> {{ ($row->user_type == 's') ? __('adminstaticword.rollNo') : __('adminstaticword.EmployeeId') }}:</span>
             <span>  
                 {{ ($row->employee_id ? $row->employee_id : 'N/A') }}</span>
           </li>
