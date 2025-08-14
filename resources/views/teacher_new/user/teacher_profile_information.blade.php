@@ -3,43 +3,11 @@
 @section('parent_title', $parent_title)
 @section('title', $title)
 @section('body')
+<link rel="stylesheet" href='{{asset(theme."assets/css/teacher_profile.css")}}'>
 <style type="text/css">
     nav.dashboard-hide {
     display: none;
-    }
-    .user-profile-header-banner img {
-    width: 100%;
-    object-fit: cover;
-    height: 250px;
-}
-html:not([dir=rtl]) .without-line .timeline-item {
-    border-left: none;
-}
-.accordion-button::after {
-    content: "-";
-    font-size: 1.45rem;
-    font-weight: bold;
-    color: #333;
-    margin-left: auto;
-    padding-left: 0.05rem;
-    position: relative;
-    top: -11px;
-    transition: transform 0.2s ease-in-out;
-    background-image: none !important;
-}
-
-.accordion-button:not(.collapsed)::after {
-    content: "+";
-    font-size: 1.25rem;
-    font-weight: bold;
-    color: #333;
-    margin-left: auto;
-    padding-left: 0.25rem;
-    position: relative;
-    top: -5px;
-    transition: transform 0.2s ease-in-out;
-    background-image: none !important;
-}
+    }    
   </style>
 @if ($errors->any())
 <div class="alert alert-danger">
@@ -131,13 +99,6 @@ html:not([dir=rtl]) .without-line .timeline-item {
             <a class="nav-link active" href="javascript:void(0);" aria-selected="true">
               <i class="tf-icons ti ti-briefcase ti-xs me-1"></i>
                 Overview
-            </a>
-          </li>
-
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" href="javascript:void(0);" aria-selected="true">
-              <i class="tf-icons ti ti-users ti-xs me-1"></i>
-                {{ __('adminstaticword.Account') }}
             </a>
           </li>
           <li class="nav-item" role="presentation">

@@ -1,0 +1,40 @@
+.user-profile-header-banner img {
+    width: 100%;
+    object-fit: cover;
+    height: 250px;
+}
+html:not([dir=rtl]) .without-line .timeline-item {
+    border-left: none;
+}
+.accordion-button::after {
+    content: "-";
+    font-size: 1.45rem;
+    font-weight: bold;
+    color: #333;
+    margin-left: auto;
+    padding-left: 0.05rem;
+    position: relative;
+    top: -13px;
+    background-image: none !important;
+}
+
+.accordion-button:not(.collapsed)::after {
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #333;
+    margin-left: auto;
+    padding-left: 0.25rem;
+    position: relative;
+    top: -5px;
+    background-image: none !important;
+}
+.accordion-button {
+    display: flex;
+    align-items: center; /* ensures vertical alignment stays stable */
+}
+
+.accordion-button,
+.accordion-button::after {
+    transition: none !important;
+}
