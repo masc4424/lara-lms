@@ -446,6 +446,7 @@ class CourseContentController extends Controller
   public function content_structure(Request $request, $id, $sid=NULL)
   {
     $this->data['id'] = $id;
+    $this->data['co_mapped'] = [];
     if($sid){
       $this->data['row'] = CourseStructureModel::findOrFail($sid);
       $this->data['co_mapped'] = DB::table('adm_tran_course_structure_co_mapping')
