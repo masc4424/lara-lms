@@ -189,6 +189,9 @@ class CourseStructureController extends Controller
           $course_structure_id = $input['course_structure_id'];
           $course_structure = CourseStructureModel::findOrFail($course_structure_id);
           $course_structure->update($input);
+          if(isset($input['co_id']) && $input['co_id']) {
+            $this->course_structure_co_mapping($input['co_id'],$course_structure_id);
+          }
           ActivityLog::create_activity_log('update', 'Course Structure', $course_structure_id);
 
           DB::commit();
@@ -200,6 +203,9 @@ class CourseStructureController extends Controller
           $data = CourseStructureModel::create($input);
           $data->save();
           $insertId = $data->course_structure_id;
+          if(isset($input['co_id']) && $input['co_id']) {
+            $this->course_structure_co_mapping($input['co_id'],$insertId);
+          }
           ActivityLog::create_activity_log('create', 'Course Structure', $insertId);
 
           DB::commit();
@@ -211,6 +217,24 @@ class CourseStructureController extends Controller
         return back();
       }
     }
+  }
+
+  protected function course_structure_co_mapping($co_inputs,$course_structure_id)
+  {
+    if(DB::table('adm_tran_course_structure_co_mapping')->where('client_id',Auth::User()->client_id)->where('course_structure_id',$course_structure_id)->exists())
+    {
+      DB::table('adm_tran_course_structure_co_mapping')->where('client_id',Auth::User()->client_id)->where('course_structure_id',$course_structure_id)->delete();
+    }
+    $inputs = [];
+    foreach($co_inputs as $co) {
+      $inputs[] = [
+        'course_structure_id' => $course_structure_id,
+        'co_id'               => $co,
+        'client_id'           => Auth::User()->client_id,
+        'created_by'          => Auth::User()->id
+      ];
+    }
+    if($inputs) DB::table('adm_tran_course_structure_co_mapping')->insert($inputs);
   }
 
   public function delete(Request $request)
@@ -444,6 +468,7 @@ class CourseStructureController extends Controller
         }
         
         $course_content->update($input_content);
+        CourseStructureContentSessionModel::updateFirstContent($request->course_structure_content_session_id);
         ActivityLog::create_activity_log('update', 'Course Content', $course_structure_content_session->course_content_id);
         
         if($course_content->course_content_id) {
@@ -504,6 +529,7 @@ class CourseStructureController extends Controller
         ];
         
         $course_structure_content_session_id = CourseStructureContentSessionModel::insertGetId($input_content_session);
+        CourseStructureContentSessionModel::updateFirstContent($course_structure_content_session_id);
         ActivityLog::create_activity_log('create', 'Course Structure Content Session', $course_structure_content_session_id);
 
         return \Response::json([

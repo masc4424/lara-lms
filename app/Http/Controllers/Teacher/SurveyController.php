@@ -45,7 +45,7 @@ class SurveyController extends Controller
     public function create(Request $request, $cid, $sid)
     {
         if(!permissionCheck(['teacher_create_exit_survey','All Permission'])){
-            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+            return redirect(Route('teacher.course.index'))->withErrors(trans('flash.NoPermission'));
         }
         
         $structure = CourseStructureModel::where('course_structure_id', $sid)
@@ -426,9 +426,9 @@ class SurveyController extends Controller
         $this->data['title'] = 'Create Survey';  
 
          if ($enableFeedbackSurvey) {
-            return view(theme_admin. '.survey.survey_feedback_add_question', $this->data);
+            return view(view_teacher. '.survey.survey_feedback_add_question', $this->data);
         } else {
-            return view(theme_admin. '.survey.survey_add_question', $this->data);
+            return view(view_teacher. '.survey.survey_add_question', $this->data);
         }
     }
 

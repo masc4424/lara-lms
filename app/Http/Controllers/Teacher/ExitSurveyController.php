@@ -529,5 +529,14 @@ public function preview(Request $request, $id)
 
     return view(view_teacher . '.course.exit_survey_preview', $this->data);
 }
+   public function getQuestionRow(Request $request)
+  {
+     $index = $request->get('index', 1);
+     $this->data['index'] = $index;
+
+     
+    return response()->view(view_teacher.'.course.exit_survey_question_row', $this->data);
+    
+  }
    
 }
