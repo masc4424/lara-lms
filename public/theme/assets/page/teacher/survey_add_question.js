@@ -109,7 +109,7 @@ $(document).ready(function() {
     $('select.co-select').on('change', function() {
         $(this).valid(); 
     });
-      $('#add-question-btn').on('click', function () {
+    $('#add-question-btn').on('click', function () {
         var wrapper = $('#questions-wrapper');
         var count = parseInt(wrapper.data('count')) + 1;
         wrapper.data('count', count);
