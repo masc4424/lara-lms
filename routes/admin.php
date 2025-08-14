@@ -1243,6 +1243,7 @@ Route::prefix('question')->group(function (){
                     Route::post('/delete/{id}','CourseTemplateController@delete')->name('coursetemplate.delete');
                     Route::post('/change-status','CourseTemplateController@change_status')->name('coursetemplate.change_status');
                     Route::get('/show-hierarchy/{id}','CourseTemplateController@showHeiarchy')->name('coursetemplate.show_heiarchy');
+                    Route::post('/coursetemplate/delete-structure', 'CourseTemplateController@deleteTemplateStructure')->name('coursetemplate.delete_structure');
                 });
                 
 
