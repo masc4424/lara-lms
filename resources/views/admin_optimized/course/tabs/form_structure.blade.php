@@ -11,3 +11,18 @@
     </div>
   </div>
 </div>
+@if($parent_template == 0)
+<div class="row">
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="title" class="form-label">CO</label>
+      <select id="co_id" name="co_id[]" class="form-select select2" data-allow-clear="true" data-placeholder="Select CO">
+        <option value="">Select CO</option>
+        @foreach($co_lists as $co)
+        <option value="{{$co->co_id}}" {{in_array($co->co_id,$co_mapped) ? 'selected' : ''}}>CO{{$co->co_order}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+</div>
+@endif
