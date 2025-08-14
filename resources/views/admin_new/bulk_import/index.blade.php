@@ -1598,7 +1598,30 @@
 
        
 
-        
+        @if(permissionCheck(['under_development','All Permission']))
+
+        <tr>
+          <td><div class="ms-4">Backlog Student Data</div></td>
+          <td class="text-center">
+            
+            @if(permissionCheck(['bulkimport_bulk_upload']))
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','backlog_student_data_result_entry')}}" data-title="Bulk Import - Backlog student data"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            @endif
+
+            @if(permissionCheck(['bulkimport_view_data']))
+
+            <a href="{{route('bulkimport.showimportfiles','backlog_student_data_result_entry')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>
+            @endif
+
+            @if(permissionCheck(['bulkimport_configatation']))
+            <a href="{{route('bulkimport.blukImportConfiguration','backlog_student_data_result_entry')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            @endif
+
+          </td>
+          <td><b>Course</b></td>
+        </tr>
+
+        @endif
 
 
         {{-- It not need ,after will see 

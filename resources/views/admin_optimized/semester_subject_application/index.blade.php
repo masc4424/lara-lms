@@ -44,11 +44,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h4 class="card-header">{{ __('adminstaticword.semester_subject_application') }}</h4>
-      @if(permissionCheck(['under_development','All Permission']))
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light d-none" id="assignToCourseBtn">
-          {{ __("adminstaticword.assigned") }} {{ __("adminstaticword.to") }} {{ __("adminstaticword.Course") }}
-        </a>
-      @endif
+      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light d-none" id="assignToCourseBtn">
+        {{ __("adminstaticword.assigned") }} {{ __("adminstaticword.to") }} {{ __("adminstaticword.Course") }}
+      </a>
     </div>
   </div>
 </div>
