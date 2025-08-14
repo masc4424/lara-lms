@@ -2677,4 +2677,234 @@ class UserController extends Controller
     }
   }
 
+  public function my_teacher_profile(Request $request)
+  {
+    $id = Auth::user()->id;
+    $this->data['user_type'] = Auth::User()->user_type;
+    $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                ->leftJoin('adm_trn_term as t',function($join){
+                    $join->on('t.term_id','=','ps.term_id')
+                        ->where('t.is_active','y');
+                  })
+                ->where('users.id',$id);
+    if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+    {
+      $user = $user->where('ps.is_active','y');
+    }  
+    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                  ->first();
+
+    $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                ->pluck('cr.role_name');
+    $this->data['roles'] = 'N/A';
+    if($account_role) {
+      $this->data['roles'] = implode(', ', $account_role->toArray());
+    }
+    
+    $this->data['row'] = $user;
+    $this->data['title'] = $user->full_name;
+    $this->data['is_student'] = ($this->data['row']->user_type == 's') ? true : false;
+    $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+    if($this->data['row']->user_type=='s') {
+      $this->data['route_list'] = route('user.my_profile');
+      $this->data['parent_title'] = __('adminstaticword.Student');
+      $this->data['profile_leftbar'] = view(view_student.'.user.profile_leftbar', $this->data)->render();
+      return view(view_student.'.user.my_profile',$this->data);
+    } else if($this->data['row']->user_type=='t') {
+      $this->data['parent_title'] = __('adminstaticword.Teacher');
+      $this->data['route_list'] = route('user.my_profile');
+      $this->data['parent_title'] = __('adminstaticword.Teacher');
+      $this->data['ajaxUrlAccountRole'] = "";
+      $this->data['profile_leftbar'] = view(view_teacher.'.user.teacher_profile_information_leftbar', $this->data)->render();
+
+
+
+      return view(view_teacher.'.user.teacher_profile_information',$this->data);
+    } else {
+
+
+      /////////////////////////////// Start Code for SWITCH ROLE ACCOUNT ///////////////////////////
+          $id = Auth::user()->id;
+          $user_type = Auth::user()->user_type;
+
+          $suppot_user_type = Auth::user()->suppot_user_type;
+
+          $client_id = Auth::user()->client_id;
+
+          if($user_type == "c" || $suppot_user_type == "c"){
+                 $sql = 'SELECT
+                      t1.*,
+                      `cr`.`role_name`,
+                      roles.id as role_id,
+                      `roles`.`name` AS `unique_role_name`
+                  FROM
+                      `roles`
+                  JOIN `adm_trn_client_role` AS `cr`
+                  ON
+                      `cr`.`client_role_id` = `roles`.`client_role_id`
+                      and cr.client_id = '.$client_id.'
+                  JOIN
+                  (
+                  SELECT
+                      as.academic_struct_id,
+                      `as`.`name` AS `account_name`,
+                      `at`.`type_name`,
+                      as.academic_group_id
+                      FROM
+                  `adm_tran_academic_struct` AS `as`
+                  
+                  JOIN `adm_mst_academic_type` AS `at`
+                  ON
+                      `at`.`academic_type_id` = `as`.`academic_type_id` and as.client_id = '.$client_id.' ) as t1 on 1=1
+                      ORDER BY `t1`.`type_name`';
+              } else {
+                $sql = 'SELECT
+                `asur`.`academic_struct_id`,
+                `asur`.`academic_group_id`,
+                `asur`.`role_id`,
+                `asur`.`user_id`,
+                `cr`.`role_name`,
+                `as`.`name` AS `account_name`,
+                `at`.`type_name`,
+                `roles`.`name` AS `unique_role_name`
+                FROM
+                    `adm_trn_academic_structure_user_role` AS `asur`
+                JOIN `roles` ON `roles`.`id` = `asur`.`role_id`
+                JOIN `adm_trn_client_role` AS `cr`
+                ON
+                    `cr`.`client_role_id` = `roles`.`client_role_id`
+                JOIN `adm_tran_academic_struct` AS `as`
+                ON
+                    `asur`.`academic_struct_id` = `as`.`academic_struct_id`
+                JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
+                where `asur`.`user_id` = '.$id;
+              }
+              
+
+          $result = DB::select($sql);
+          
+          $nestedArray = [];
+
+          foreach ($result as $item) {
+              $nestedArray[$item->academic_struct_id][] = [
+                  'academic_group_id' => $item->academic_group_id,
+                  'academic_struct_id' => $item->academic_struct_id,
+                  'role_id' => $item->role_id,
+                  'role_name' => $item->role_name,
+                  'account_name' => $item->account_name,
+                  'type_name' => $item->type_name,
+                  'unique_role_name' => $item->unique_role_name
+              ];
+          }
+
+          $this->data['account_role'] = $nestedArray;
+          //dd($this->data['account_role']);
+          $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                      ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+                      ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+                      ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                      ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                      ->leftJoin('adm_trn_term as t',function($join){
+                          $join->on('t.term_id','=','ps.term_id')
+                              ->where('t.is_active','y');
+                        })
+                      ->where('users.id',$id);
+          if(Auth::User()->user_type=='s' && Auth::User()->suppot_user_type!='c')
+          {
+            $user = $user->where('ps.is_active','y');
+          }  
+          $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+                      ->first();
+                      $this->data['row'] = $user;
+
+          $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                      ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                      ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                      ->pluck('cr.role_name');
+          $this->data['roles'] = 'N/A';
+          // if($account_role) {
+          //   $this->data['roles'] = implode(', ', $account_role->toArray());
+          // }
+
+          if($account_role) {
+            $this->data['roles'] = implode(', ', array_unique($account_role->toArray()));
+          }
+
+          //$this->data['row'] = User::findorfail($id);
+          $this->data['title'] = $this->data['row']->full_name;
+          
+          
+          $this->data['is_student'] = false;
+          $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
+
+          $this->data['switch_account_url'] = route('user.switchRoleAccount');
+          $this->data['route_list'] = route('user.switchRoleAccount');
+          $this->data['parent_title'] = __('adminstaticword.Admin');
+          $this->data['ajaxUrlAccountRole'] = "";
+          $this->data['account_change_url'] = route('user.switchRoleAccount');
+
+      /////////////////////////////// End Code for SWITCH ROLE ACCOUNT ///////////////////////////
+
+
+      $this->data['parent_title'] = __('adminstaticword.Admin');
+      $this->data['route_list'] = route('user.my_profile');
+      $this->data['ajaxUrlAccountRole'] = "";
+      $this->data['profile_leftbar'] = view(theme_admin.'.user.profile_leftbar', $this->data)->render();
+      return view(theme_admin.'.user.my_profile',$this->data);
+    }
+  }
+
+  public function edit_teacher_profile(Request $request)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'term_name' => 'required',
+        //'academic_group_id' => 'required',
+        'academic_struct_id' => 'required',
+        'start_date' => 'required',
+        'end_date' => 'required',
+        'semester_type_id'=>'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+          // $data = Terms::findOrFail($id);
+          // $input = array(
+          //   'term_name'           => $request->term_name,
+          //   'academic_group_id'   => AcademicStructModel::where('academic_struct_id',$request->academic_struct_id)->first()->academic_group_id,
+          //   'academic_struct_id'  => $request->academic_struct_id,
+          //   'semester_type_id'=>$request->semester_type_id,
+          //   'start_date'          => date('Y-m-d',strtotime($request->start_date)),
+          //   'end_date'            => date('Y-m-d',strtotime($request->end_date)),
+          //   'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
+          //   'updated_by'          => Auth::User()->id 
+          // );
+          //$data->update($input);
+          //ActivityLog::create_activity_log('update', 'Terms', $id);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Term')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->term_name])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+    } else {
+        $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $formHtml = view(view_teacher.'.teacher_profile.form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.edit_teacher_profile')]);
+    }
+  }
+
 }
