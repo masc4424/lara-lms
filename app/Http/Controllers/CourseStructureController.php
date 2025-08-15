@@ -181,7 +181,6 @@ class CourseStructureController extends Controller
       DB::beginTransaction();
       try {
         $input = $request->all();
-
         $template = CourseTemplateModel::where('course_template_id', '=' ,$request->course_template_id)->first();
         $course_template_name = $template->name;
         if($input['course_structure_id']) {
@@ -227,12 +226,16 @@ class CourseStructureController extends Controller
     }
     $inputs = [];
     foreach($co_inputs as $co) {
-      $inputs[] = [
-        'course_structure_id' => $course_structure_id,
-        'co_id'               => $co,
-        'client_id'           => Auth::User()->client_id,
-        'created_by'          => Auth::User()->id
-      ];
+      if($co)
+      {
+        $inputs[] = [
+          'course_structure_id' => $course_structure_id,
+          'co_id'               => $co,
+          'client_id'           => Auth::User()->client_id,
+          'created_by'          => Auth::User()->id
+        ];
+      }
+      
     }
     if($inputs) DB::table('adm_tran_course_structure_co_mapping')->insert($inputs);
   }
