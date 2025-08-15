@@ -11,7 +11,7 @@
     </div>
   </div>
 </div>
-@if($parent_template == 0)
+@if($parent_template == 0 && Auth::User()->user_type != 't' && Auth::User()->user_type != 's')
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">
