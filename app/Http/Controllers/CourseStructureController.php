@@ -189,7 +189,7 @@ class CourseStructureController extends Controller
           $course_structure_id = $input['course_structure_id'];
           $course_structure = CourseStructureModel::findOrFail($course_structure_id);
           $course_structure->update($input);
-          if(isset($input['co_id']) && $input['co_id']) {
+          if(isset($input['co_id']) && count($input['co_id'])>0) {
             $this->course_structure_co_mapping($input['co_id'],$course_structure_id);
           }
           ActivityLog::create_activity_log('update', 'Course Structure', $course_structure_id);
@@ -203,7 +203,7 @@ class CourseStructureController extends Controller
           $data = CourseStructureModel::create($input);
           $data->save();
           $insertId = $data->course_structure_id;
-          if(isset($input['co_id']) && $input['co_id']) {
+          if(isset($input['co_id']) && count($input['co_id'])>0) {
             $this->course_structure_co_mapping($input['co_id'],$insertId);
           }
           ActivityLog::create_activity_log('create', 'Course Structure', $insertId);
@@ -418,7 +418,7 @@ class CourseStructureController extends Controller
   // }
 
   public function store_content(Request $request, $id)
-{
+  {
     $course = Course::find($id);
     $current_session = 1;
     $media_type = MediaTypeModel::where('media_type_id', '=', $request->media_type_id)->first();
@@ -538,7 +538,7 @@ class CourseStructureController extends Controller
             'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->media_title])
         ]);
     }
-}
+  }
 
 
 }
