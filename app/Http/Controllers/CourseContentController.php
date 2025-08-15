@@ -446,6 +446,7 @@ class CourseContentController extends Controller
   public function content_structure(Request $request, $id, $sid=NULL)
   {
     $this->data['id'] = $id;
+    $course = Course::find($id);
     $this->data['co_mapped'] = [];
     if($sid){
       $this->data['row'] = CourseStructureModel::findOrFail($sid);
@@ -457,7 +458,7 @@ class CourseContentController extends Controller
     }
     $this->data['co_lists'] = DB::table('adm_mst_co AS co')
                           ->where('client_id', Auth::User()->client_id)
-                          ->where('mst_courses_id',$id)
+                          ->where('mst_courses_id',$course->mst_courses_id)
                           ->get();
     $this->data['parent_template'] = isset($request->parent_template) ? $request->parent_template : 0;
     //dd($this->data['co_mapped']);
