@@ -29,6 +29,24 @@ class Terms extends Model
     return $sql->get();      
   }
 
+  public static function getActiveTermsWithActiveCourses($client_id = null)
+  {
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $clientId = $client_id ?? Auth::User()->client_id;
+
+      $query = Terms::select('adm_trn_term.*')
+          ->join('courses', 'courses.term_id', '=', 'adm_trn_term.term_id')
+          ->where('adm_trn_term.client_id', $clientId)
+          ->where('adm_trn_term.is_active', 'y')
+          ->where('courses.is_active', 'y');
+
+      if (!empty($parentChildAccount)) {
+          $query->whereIn('adm_trn_term.academic_struct_id', $parentChildAccount);
+      }
+
+      return $query->distinct()->get();
+  }
+
   public static function getActiveCourseRelatedTerms()
   {
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);

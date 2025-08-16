@@ -96,6 +96,8 @@ use App\Exports\TermTypeBulkDataModifyExport;
 
 use App\Exports\StudentProfileDataModifyExport;
 
+use App\Exports\BacklogStudentDataResultExport;
+
 use Maatwebsite\Excel\Facades\Excel;
 
 use App\BulkImportDetailsModel;
@@ -724,6 +726,19 @@ class BulkImportContoller extends Controller
       $formHtml = view(theme_admin.'.bulk_import.import-question_type_bulk_data_modify', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','term_type')]);
     }
+    elseif($slug == 'backlog_student_data_result_entry')
+    {
+      $this->data['slug'] = 'backlog_student_data_result_entry';
+
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['course_list'] = Course::getClientCourse();
+
+
+      $formHtml = view(theme_admin.'.bulk_import.import-backlog_student_data_result_entry', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','backlog_student_data_result_entry')]);
+    }
   }
 
   public function showimportfiles(Request $request, $slug)
@@ -860,7 +875,7 @@ class BulkImportContoller extends Controller
       try 
       {
       
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image' || $slug=='student_profile_data' || $slug=='student_profile_bulk_data_modify' || $slug=='gender' || $slug=='course_master_bulk_data_modify' || $slug=='programs_bulk_data_modify' || $slug=='gender_bulk_data_modify' || $slug=='examination' || $slug=='examination_bulk_data_modify' || $slug=='question_difficulty' || $slug=='question_difficulty_bulk_data_modify' || $slug=='question_categories' || $slug=='question_categories_bulk_data_modify' || $slug=='grading_scheme' || $slug=='grading_scheme_bulk_data_modify' || $slug=='course_type' || $slug=='course_type_bulk_data_modify' || $slug=='degree_type' || $slug=='degree_type_bulk_data_modify' || $slug=='course_category' || $slug=='course_category_bulk_data_modify' || $slug=='award' || $slug=='award_bulk_data_modify' || $slug=='semester_nature' || $slug=='semester_nature_bulk_data_modify' || $slug=='holiday_type' || $slug=='holiday_type_bulk_data_modify' || $slug=='routine_categories' || $slug=='routine_categories_bulk_data_modify' || $slug=='camera' || $slug=='camera_bulk_data_modify' || $slug=='question_type' || $slug=='rfid' || $slug=='rfid_bulk_data_modify' || $slug=='section' || $slug=='section_bulk_data_modify' || $slug=='question_type_bulk_data_modify' || $slug=='term_type' || $slug=='term_type_bulk_data_modify' || $slug=='staff_bulk_data_modify' || $slug=='teacher_bulk_data_modify')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image' || $slug=='student_profile_data' || $slug=='student_profile_bulk_data_modify' || $slug=='gender' || $slug=='course_master_bulk_data_modify' || $slug=='programs_bulk_data_modify' || $slug=='gender_bulk_data_modify' || $slug=='examination' || $slug=='examination_bulk_data_modify' || $slug=='question_difficulty' || $slug=='question_difficulty_bulk_data_modify' || $slug=='question_categories' || $slug=='question_categories_bulk_data_modify' || $slug=='grading_scheme' || $slug=='grading_scheme_bulk_data_modify' || $slug=='course_type' || $slug=='course_type_bulk_data_modify' || $slug=='degree_type' || $slug=='degree_type_bulk_data_modify' || $slug=='course_category' || $slug=='course_category_bulk_data_modify' || $slug=='award' || $slug=='award_bulk_data_modify' || $slug=='semester_nature' || $slug=='semester_nature_bulk_data_modify' || $slug=='holiday_type' || $slug=='holiday_type_bulk_data_modify' || $slug=='routine_categories' || $slug=='routine_categories_bulk_data_modify' || $slug=='camera' || $slug=='camera_bulk_data_modify' || $slug=='question_type' || $slug=='rfid' || $slug=='rfid_bulk_data_modify' || $slug=='section' || $slug=='section_bulk_data_modify' || $slug=='question_type_bulk_data_modify' || $slug=='term_type' || $slug=='term_type_bulk_data_modify' || $slug=='staff_bulk_data_modify' || $slug=='teacher_bulk_data_modify' || $slug=='student_bulk_data_modify' || $slug=='backlog_student_data_result_entry')
         {
           $rs = DB::table('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -1183,6 +1198,11 @@ class BulkImportContoller extends Controller
             else if($row->slug == 'student_bulk_data_modify')
             {
               $btn.= '<a href="'.route('bulkimport.bulkEdit_student_bulk_data_modify', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+            }
+            elseif($row->slug == 'backlog_student_data_result_entry')
+            {
+              $btn.= '<a href="'.route('bulkimport.bulkEdit_backlog_student_data_result_entry', $row->bulk_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              //$btn.= '';
             }
             else
             {
@@ -1616,6 +1636,11 @@ class BulkImportContoller extends Controller
       {
         $this->data['title'] = __('adminstaticword.student_bulk_data_modify');
         return view(theme_admin.'.bulk_import.showuploadedData_student_bulk_data_modify',$this->data);
+      }
+      else if($slug== 'backlog_student_data_result_entry')
+      {
+        $this->data['title'] = __('adminstaticword.backlog_student_data_result_entry');
+        return view(theme_admin.'.bulk_import.showuploadedData_backlog_student_data_result_entry',$this->data);
       }
       else
       {
@@ -2302,6 +2327,10 @@ class BulkImportContoller extends Controller
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
+    elseif($slug == 'backlog_student_data_result_entry' )
+    {
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
+    }
   }
 
   public function bulkEdit_staff(Request $request ,$id )
@@ -2831,10 +2860,10 @@ class BulkImportContoller extends Controller
         $insertData['c6'] = $request->c6;
         $insertData['c7'] = $request->c7;
         $insertData['c8'] = Carbon::createFromFormat('d-m-Y',$request->c8)->format('Y-m-d');
-        $insertData['c9'] = $request->c9;
-        $insertData['c10'] = $request->c10;
-        $insertData['c11'] = $request->c11;
-        $insertData['c12'] = $request->c12;
+       // $insertData['c9'] = $request->c9;
+       // $insertData['c10'] = $request->c10;
+       // $insertData['c11'] = $request->c11;
+       // $insertData['c12'] = $request->c12;
 
       
         $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -2878,7 +2907,7 @@ class BulkImportContoller extends Controller
       $this->data['account'] = AcademicStructModel::get_acccount_structure();
 
       $this->data['title'] = $this->data['row']->c2;
-      $this->data['parent_title'] = __('adminstaticword.Student');
+      $this->data['parent_title'] = __('adminstaticword.student_bulk_data_modify');
       $this->data['route_list'] = route('bulkimport.showimportdata', ['type' => 'student_bulk_data_modify', 'id' => $this->data['row']->bulk_import_header_id]);
       $this->data['is_student'] = false;
       $this->data['required_role'] = false;
@@ -2934,7 +2963,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number',
           );
       }
       elseif($slug == 'program')
@@ -3600,7 +3630,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number'
           );
       }
       elseif($slug == 'program')
@@ -5140,13 +5171,19 @@ class BulkImportContoller extends Controller
       else if($slug=='student_bulk_data_modify')
       {
         
-        //dd($term_id);
-        // $academic_struct_id = $role;
+        $program_id = $role;
+        $term_id=$id1;
+        $university_program_id=$id2;
+
+
         $file_name="student_bulk_data_modify_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(
           [
             'name'=>$file_name,
             'parm_1'=>$slug,
+            'parm_2'=>$program_id,
+            'parm_3'=>$term_id,
+            'parm_4'=>$university_program_id
 
           ]);
 
@@ -5185,6 +5222,27 @@ class BulkImportContoller extends Controller
           ]);
 
         return Excel::download(new FaqExport($slug), $file_name);
+      }
+      else if($slug=='backlog_student_data_result_entry')
+      {
+        
+        $course_id = $id1;
+        //$section_id = $id2;
+
+
+        $file_name="backlog_student_data_result_entry_".rand()."--.xlsx";
+        DB::table('adm_mst_system_dowload_gn_file')->insert(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug,
+            'parm_2'=>$course_id,
+          //  'parm_3'=>$term_id,
+          //  'parm_4'=>$university_program_id
+
+          ]);
+
+
+        return Excel::download(new BacklogStudentDataResultExport($role, $course_id), $file_name);
       }
   }
 
@@ -5928,6 +5986,122 @@ class BulkImportContoller extends Controller
       $this->data['is_student'] = false;
       $this->data['required_role'] = false;
       return view(theme_admin.'.bulk_import.form_course_student',$this->data);
+    }
+  }
+
+   public function bulkEdit_backlog_student_data_result_entry(Request $request ,$id )
+  {
+    if($request->isMethod('post')) {
+      $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
+    
+      $data = [
+        // 'c1' => 'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      DB::beginTransaction();
+      try {
+        $input = $request->all();
+        //$insertData['c1'] = $request->c1;
+        //$insertData['c2'] = $request->c2;
+        //$insertData['c3'] = $request->c3;
+        //$insertData['c4'] = $request->c4;
+        $insertData['c5'] = $request->c5;
+       // $insertData['c6'] = $request->c6;
+       // $insertData['c7'] = $request->c7;
+      
+      
+        $insertData['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.backlog_student_data_result_entry')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1]));
+          $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
+          return redirect()->route('bulkimport.showimportdata', ['backlog_student_data_result_entry', $user->bulk_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      
+      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+      ->select('*')
+      ->where('atbid.bulk_import_details_id',$id)
+      ->first();
+      // dd($this->data['employeeDetails']);
+
+      // $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+
+      /*Acadamic Structure*/
+
+      $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+      ->select('t1.name','t1.academic_group_id')
+      ->where('t1.client_id',Auth::User()->client_id)
+      
+      ->where('t1.is_active','y')
+      ->get();
+
+      $this->data['academic_structure_group'] = $academic_structure_group;
+
+
+      //$this->data['templates'] = CourseTemplateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+
+      /*Template*/
+
+      $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+      ->select('t1.name')
+      ->where('t1.client_id',Auth::User()->client_id)
+      ->where('t1.is_active','y')
+      ->get();
+
+      /*Level*/
+
+      $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+      ->select('t1.name','t1.academic_group_id')
+      ->where('t1.client_id',Auth::User()->client_id)
+      ->where('t1.name',$this->data['row']->c4)
+      ->where('t1.is_active','y')
+      ->first();
+
+    
+
+      $academic_structure = DB::table('adm_tran_academic_struct as t1')
+      ->select('t1.name')
+      ->where('t1.client_id',Auth::User()->client_id)
+      // ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
+      ->where('t1.is_active','y')
+      ->get();
+
+      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
+      ->select('*')
+      ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+      ->first();
+
+      $this->data['academic_structure'] = $academic_structure;
+
+      $this->data['title'] = $this->data['row']->c1;
+      $this->data['parent_title'] = __('adminstaticword.backlog_student_data_result_entry');
+      $this->data['route_list'] = route('bulkimport.index');
+      $this->data['is_student'] = false;
+      $this->data['required_role'] = false;
+      return view(theme_admin.'.bulk_import.form_backlog_student_data_result_entry',$this->data);
     }
   }
 
@@ -10395,7 +10569,8 @@ class BulkImportContoller extends Controller
             'c8' => 'Program',
             'c9' => 'Admission Term',
             'c10' => 'Semester',
-            'c11' => 'Section'
+            'c11' => 'Section',
+            'c12' => 'Identification Number',
           );
       }
       elseif($slug == 'program')

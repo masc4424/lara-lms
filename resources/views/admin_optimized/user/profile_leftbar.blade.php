@@ -9,7 +9,8 @@
         @endif
         <div class="customer-info text-center">
           <h4 class="mb-1">{{$row->full_name}}</h4>
-          <small>{{ __('adminstaticword.EmployeeId') }} :  {{ $row->identification_number ? $row->identification_number : 'N/A' }}</small>
+          <small>{{ ($row->user_type == 's') ? __('adminstaticword.rollNo') : __('adminstaticword.EmployeeId') }} :  
+              {{ ($row->employee_id ? $row->employee_id : 'N/A') }}</small>
         </div>
       </div>
     </div>

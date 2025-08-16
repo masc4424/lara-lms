@@ -36,10 +36,8 @@ class ProfileImageController extends BaseController
         return response()->json(['error' => 'User not found'], 401);
     }
 
-
     DB::beginTransaction();
     try {
-      // Insert header
       $header_data = [
         "module_name" => "profile_image_api",
         "status"      => 1,
@@ -51,78 +49,75 @@ class ProfileImageController extends BaseController
 
       $import_details = [];
 
-      $identificationNumbers = $request->input('identification_number', []);
-      $files = $request->file('profile_image', []);
+      $identificationNumber = $request->input('identification_number');
+      $base64Image = $request->input('profile_image');
 
-      foreach ($identificationNumbers as $index => $identificationNumber) {
-        $file = $files[$index];
+      $userExists = User::where([
+        'client_id'             => $lmsClientId,
+        'identification_number' => $identificationNumber
+      ])->exists();
 
-        // Check if user exists for given client and identification number
-        $userExists = User::where([
-          'client_id'             => $lmsClientId,
-          'identification_number' => $identificationNumber
-        ])->exists();
-
-        if ($file && $file->isValid() && $userExists) {
-          $originalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-
-          if ($originalName === $identificationNumber) {
-            $filename = ImageHelper::file_upload_with_OriginalName($file, 'profile_img');
-
-            $import_details[] = [
-              'api_import_header_id' => $header_id,
-              'c1'                   => $identificationNumber,
-              'c2'                   => $filename,
-              'created_by'           => $lmsClientUserId,
-            ];
-          }
-        }
+      if ($base64Image && $userExists) {
+        $import_details[] = [
+          'api_import_header_id' => $header_id,
+          'c1'                   => $identificationNumber,
+          'c2'                   => $base64Image,
+          'created_by'           => $lmsClientUserId,
+        ];
       }
 
-      //Insert details data into adm_tran_api_import_details table
+      // Insert into adm_tran_api_import_details
       APIImportDetails::createAPIHeaderDetails($import_details);
 
-      //Validate API details data
-      $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+      // Validate API details
+      DB::select('call ApiValidation(0,'.$header_id.')');
 
-      //Generate Transaction ID
+      // Generate Transaction ID
       $transactionId = Str::uuid()->toString();
 
-      //Update Transaction ID to adm_tran_api_import_details Table
-      $update_id = APIImportDetails::updateTransactionId(['headerID' => $header_id, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
-      
-      //Return Success Data Set to be create/update on actual table
+      // Update Transaction ID
+      APIImportDetails::updateTransactionId([
+        'headerID' => $header_id,
+        'updated_by' => $lmsClientUserId,
+        'rand_no' => $transactionId
+      ]);
+
+      // Get Success Data
       $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
-      if(isset($getSuccessDataSet) && !empty($getSuccessDataSet)){
-        $insertData = [];
-        foreach($getSuccessDataSet as $val)
-        {
+      if (!empty($getSuccessDataSet)) {
+        foreach($getSuccessDataSet as $val) {
           $match = [
             'client_id'             => $lmsClientId,
             'identification_number' => $val->c1,
           ];
-          $exists = User::where($match)->exists();
-          if ($exists) {
-            // Perform update
-            $update_data = [
-              'user_img'            => $val->c2,
-              'updated_by'          => $lmsClientUserId
-            ];
-            //Update Records
-            User::where($match)->update($update_data);
+
+          if (User::where($match)->exists()) {
+            $filename = ImageHelper::base64convertTofile($val->c2, 'profile_img', $user->user_img ?? null);
+
+            User::where($match)->update([
+              'user_img'   => $filename,
+              'updated_by' => $lmsClientUserId
+            ]);
           }
         }
-        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
-      }
 
-      $response = APIImportDetails::responseSuccessFailure($transactionId);
-      DB::commit();
+        APIImportDetails::where('rand_upload_lock',$transactionId)
+          ->where('record_status','y')
+          ->update([
+              'updated_by'=>$lmsClientUserId,
+              'is_active' => 'n'
+          ]);
+        }
 
-      return $this->sendResponse($response, '', 'object');
+        $response = APIImportDetails::responseSuccessFailure($transactionId);
+        DB::commit();
+
+        return $this->sendResponse($response, '', 'object');
 
     } catch (Exception $e) {
         DB::rollBack();
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
   }
+
 }
