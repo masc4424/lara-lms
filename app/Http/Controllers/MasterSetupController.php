@@ -805,6 +805,10 @@ class MasterSetupController extends Controller
           if($header_code != 'master_setup_external_link') {
             $input['name'] = $request->name;
           }
+          if($request->header_code == 'master_setup_course_type')
+          {
+              $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          }
           if($request->header_code == 'master_setup_question_type')
           {
             $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;

@@ -256,7 +256,8 @@ $(function () {
   {
     var es = $('#examination_schedule').val(),
         esd = $('#examination_schedule_details').val(),
-        esv = $('#examination_schedule_venue').val();
+        esv = $('#examination_schedule_venue').val(),
+        up  = $('#university_program').val();
 
 
         $('#examination_schedule_add').val(es);
@@ -265,6 +266,8 @@ $(function () {
 
         $('#examination_schedule_venue_add').val(esv);
 
+        $('#university_program_add').val(up);
+
 
 
         $('#examination_schedule_remove').val(es);
@@ -272,6 +275,8 @@ $(function () {
         $('#examination_schedule_details_remove').val(esd);
 
         $('#examination_schedule_venue_remove').val(esv);
+
+        $('#university_program_remove').val(up);
 
 
 
@@ -285,6 +290,7 @@ $(function () {
         es:es,
         esd: esd,
         esv:esv,
+        up: up,
         datatable:true
       };
       loadDT(dt_ajax_table1, config1);
@@ -293,6 +299,7 @@ $(function () {
         es:es,
         esd: esd,
         esv:esv,
+        up: up,
         datatable:true
       };
       loadDT(dt_ajax_table2, config2);

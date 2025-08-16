@@ -69,6 +69,7 @@ class SemesterSubjectApplicationController extends Controller
                 'ps.term_id',
                 'upc.mst_courses_id',
                 'amc.name as course_name',
+                'amc.course_code as course_code',
                 'p.name as program_name',
                 'up.name as university_program_name',
                 'cs.course_student_id',
@@ -90,6 +91,7 @@ class SemesterSubjectApplicationController extends Controller
                     return [
                         'mst_courses_id' => $course->mst_courses_id,
                         'course_name' => $course->course_name,
+                        'course_code' => $course->course_code,
                         'course_student_id' => $course->course_student_id,
                         'course_id' => $course->course_id,
                         'application_id' => $course->application_id,
@@ -102,6 +104,7 @@ class SemesterSubjectApplicationController extends Controller
                     return [
                         'mst_courses_id' => $course->mst_courses_id,
                         'course_name' => $course->course_name,
+                        'course_code' => $course->course_code,
                         'course_student_id' => $course->course_student_id,
                         'course_id' => $course->course_id,
                         'application_id' => $course->application_id,
@@ -136,7 +139,7 @@ class SemesterSubjectApplicationController extends Controller
         $request->validate([
             'course_ids' => 'required|array',
             'course_ids.*' => 'integer',
-            'university_program_id' => 'required|integer',
+            'university_program_id' => 'required',
         ]);
 
         $programStudent = DB::table('adm_tran_program_student')
@@ -153,6 +156,7 @@ class SemesterSubjectApplicationController extends Controller
         try {
             foreach ($request->course_ids as $courseId) { 
                 DB::table('adm_tran_student_semester_subject_application')->insert([
+                    'program_student_id'    => $programStudent->program_student_id,
                     'course_id'             => $courseId,
                     'user_id'               => $user_id,
                     'term_id'               => $programStudent->term_id,

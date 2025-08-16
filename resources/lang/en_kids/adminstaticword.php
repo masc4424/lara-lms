@@ -1198,5 +1198,9 @@ return [
     'admission' => 'Admission',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
     'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
-
+    'Fundamental' => 'Fundamental',
+    'student_bulk_data_modify' => 'Student bulk data modify',
+    'ShowFilesstudent_bulk_data_modify' => 'Show files student bulk data modify',
+    'backlog_student_data_result_entry' => 'Backlog student data result entry',
+    'Enrollment' => 'Enrollment',
 ];
