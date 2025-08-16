@@ -75,7 +75,8 @@
               <span class="badge count-badge px-2 py-1"
                 id="group-count-{{ $group['university_program_semester_elective_group_id'] }}"
                 data-group-id="{{ $group['university_program_semester_elective_group_id'] }}"
-                data-max="{{ $group['number_of_selectrive_subject'] }}">
+                data-max="{{ $group['number_of_selectrive_subject'] }}"
+                data-preselected="{{ $group['preselected_count'] ?? 0 }}">
                 0 / {{ $group['number_of_selectrive_subject'] }} Selected
               </span>
             </div>
@@ -94,6 +95,31 @@
                     <div class="text-muted small">Credit</div>
                     <div class="fw-semibold">{{ $course['credits'] ?? 0 }}</div>
                   </div>
+                  <div class="col-md-1">
+                    <div class="text-muted small">Status</div>
+                    @php
+                      $status = $course['status'] ?? '-';
+                      $statusLabel = '-';
+                      $statusClass = 'bg-label-secondary';
+
+                      if ($status === 'assigned') {
+                        $statusLabel = 'Assigned';
+                        $statusClass = 'bg-label-success';
+                      } elseif ($status === 'a') {
+                          $statusLabel = 'Applied';
+                          $statusClass = 'bg-label-warning';
+                      } elseif ($status === 'ap') {
+                          $statusLabel = 'Approved';
+                          $statusClass = 'bg-label-success';
+                      } elseif ($status === 'r') {
+                          $statusLabel = 'Rejected';
+                          $statusClass = 'bg-label-danger';
+                      }
+                    @endphp
+
+                    <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span>
+                  </div>
+
                   <div class="col-md-2 text-end">
                     <input type="checkbox" name="course_ids[]" value="{{ $course['course_id'] }}" class="btn-check" id="course{{ $course['course_id'] }}" {{ $course['is_selected'] ? 'checked' : '' }} {{ $course['is_locked'] ? 'disabled' : '' }}>
                     <label class="btn btn-sm {{ $course['is_selected'] ? 'btn-primary' : 'btn-outline-primary' }} {{ $course['is_locked'] ? ' disabled' : '' }} select-course-btn"

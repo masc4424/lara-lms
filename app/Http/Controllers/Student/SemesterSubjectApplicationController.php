@@ -335,12 +335,19 @@ class SemesterSubjectApplicationController extends Controller
                         ->map(function($groupCourses, $groupId){
                             $first = $groupCourses->first();
                             $selectedCount = $groupCourses->where('application_id', '!=', null)->count();
-                            
+                            $assignedCount = $groupCourses->whereNotNull('course_student_id')->count(); 
                             return [
                                 "university_program_semester_elective_group_id" => $groupId,
                                 "group_name" => $first->group_name,
                                 "number_of_selectrive_subject" => $first->number_of_selectrive_subject ?? 0,
+                                "preselected_count" => $assignedCount,
                                 "courses" => $groupCourses->map(function($c){
+                                    $status = $c->status;
+                                    $statusLabel = null;
+
+                                    if ($c->course_student_id) {
+                                        $status = 'assigned';
+                                    }
                                     return [
                                         "mst_courses_id" => $c->mst_courses_id,
                                         "course_name" => $c->course_name,
@@ -350,7 +357,7 @@ class SemesterSubjectApplicationController extends Controller
                                         "course_id" => $c->course_id,
                                         "credits" => $c->credits,
                                         "application_id" => $c->application_id,
-                                        "status" => $c->status,
+                                        "status" => $status,
                                         "is_selected" => $c->application_id && in_array($c->status, ['a','ap']),
                                         "is_locked"   => $c->application_id && in_array($c->status, ['a','ap']),
                                     ];

@@ -24,15 +24,18 @@ function refreshSelectedCourses() {
     let $badge = $(this);
     let groupId = $badge.data('group-id');
     let max = parseInt($badge.data('max')) || 0;
+    let preselected = parseInt($badge.data('preselected')) || 0;
 
     let selectedInGroup = $(`.select-course-btn[data-group-id="${groupId}"]`)
       .filter(function () {
         return $('#' + $(this).attr('for')).is(':checked');
       }).length;
 
-    $badge.text(`${selectedInGroup} / ${max} Selected`);
+    let totalSelected = selectedInGroup + preselected;
 
-    if (selectedInGroup === max) {
+    $badge.text(`${totalSelected} / ${max} Selected`);
+
+    if (totalSelected === max) {
       $badge.removeClass('bg-label-danger').addClass('bg-label-success');
     } else {
       $badge.removeClass('bg-label-success').addClass('bg-label-danger');
