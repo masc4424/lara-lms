@@ -1,5 +1,64 @@
 'use strict';
 
+function deleteTemplateStructure(templateId, obj, e) {
+  $.ajax({
+    headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    },
+    type: "POST",
+    url: deleteTemplateStruct, // Use the actual route URL
+    dataType: "json",
+    data: {
+      course_template_id: templateId
+    },
+    beforeSend: function() {
+      // Show loading state
+      $(obj).find('.btn').prop('disabled', true).html('<i class="ti ti-loader ti-xs me-1"></i>Deleting...');
+    },
+    success: function(response) {
+      // This handles successful responses (200 status)
+      if (response.error) {
+        toastr.error(response.error);
+        // Re-enable button on error
+        $(obj).find('.btn').prop('disabled', false).html('<i class="ti ti-x ti-xs me-1"></i><span class="align-middle">Remove</span>');
+      } else {
+        toastr.success(response.success);
+        if (response.success_details) {
+          toastr.info(response.success_details);
+        }
+        
+        // Remove the element from DOM
+        var currentRow = $(obj).data('row');
+        if (currentRow && currentRow > 1) {
+          row = currentRow - 1;
+        }
+        $(obj).slideUp(e, function() {
+          $(this).remove();
+        });
+        $(obj).nextAll('.repeater').each(function() {
+          $(this).slideUp().remove();
+        });
+      }
+    },
+    error: function(XMLHttpRequest, textStatus, errorThrown) {
+      console.error('Error:', textStatus, errorThrown);
+      console.error('Response:', XMLHttpRequest.responseJSON); // Debug log
+      
+      // Handle error responses (400, 404, 500 status codes)
+      if (XMLHttpRequest.responseJSON && XMLHttpRequest.responseJSON.error) {
+        // Show the specific error message from your PHP response
+        toastr.error(XMLHttpRequest.responseJSON.error);
+      } else {
+        // Fallback error message
+        toastr.error("Something went wrong! Please try again");
+      }
+      
+      // Re-enable button on error
+      $(obj).find('.btn').prop('disabled', false).html('<i class="ti ti-x ti-xs me-1"></i><span class="align-middle">Remove</span>');
+    }
+  });
+}
+
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax',
@@ -13,24 +72,11 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        // {data: 'course_template_header_id', width: '5%'},
         {data: 'name', name: 'name', width: '40%'},
         {data: 'is_active', name: 'is_active', width: '30%'},
         {data: 'action', name: 'action', width: '30%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        // {
-        //   targets: 0,
-        //   searchable: false,
-        //   orderable: false,
-        //   render: function (data, type, full, meta) {
-        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.id+'">';
-        //   },
-        //   checkboxes: {
-        //     selectRow: true,
-        //     selectAllRender: '<input type="checkbox" class="form-check-input">'
-        //   }
-        // },
         {
           targets: 1,
           render: function (data, type, full, meta) {
@@ -61,11 +107,9 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
-
   $(document).on('click', '#search', function() {
     config.data = {
       name: $('#name').val(),
-    
       datatable:true
     };
     loadDT(dt_ajax_table, config);
@@ -107,7 +151,6 @@ $(function () {
   });
 
   // Filter form control to default size
-  // ? setTimeout used for multilingual table initialization
   setTimeout(() => {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
@@ -172,7 +215,6 @@ $(function () {
           loadModalSelect2();
           loadDatePicker();
         }
-
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
         toastr.error("Something went wrong! Please try again");
@@ -207,16 +249,6 @@ $(function () {
               toastr.error(response.error);
             } else {
               loadDT(dt_ajax_table, config);
-              // Swal.fire({
-              //   title: "Success",
-              //   text:  "Course Temple",
-              //   icon: 'success',
-              //   customClass: {
-              //     confirmButton: 'btn btn-primary'
-              //   },
-              //   buttonsStyling: false
-              // }); 
-
               Swal.fire({
                 title: response.success,
                 text:  response.success_details,
@@ -235,16 +267,12 @@ $(function () {
       }
     });    
   });
-
 });
 
 // bootstrap-maxlength & repeater (jquery)
 $(function () {
   var formRepeater = $('#validation-form');
-  // Form Repeater
-  // ! Using jQuery each loop to add dynamic id and class for inputs. You may need to improve it based on form fields.
-  // -----------------------------------------------------------------------------------------------------------------
-
+  
   if (formRepeater.length) {
     formRepeater.repeater({
       initEmpty: false,
@@ -254,18 +282,12 @@ $(function () {
         var formLabel = $(this).find('.form-label');
         var level = row+1;
 
-        // if(row > 5)
-        //   {
-        //     swal.close();
-        //   }
-
         fromControl.each(function (i) {
           var id = 'form-repeater-' + row;
           $(fromControl[i]).attr('id', id);
           $(formLabel[i]).attr('for', id);
           $(formLabel[i]).html('Tag for level '+level);
           $(formLabel[i]).parent().removeAttr('style').css("--depth", level);
-          //$(formLabel[i]).parent().removeClass('plft-'+row).addClass('plft-'+level);
           $(formLabel[i]).parents('.repeater').attr('data-row', level);
         });
         row++;
@@ -273,28 +295,58 @@ $(function () {
       },
       hide: function (e) {
         var obj = this;
-        console.log($(obj).data('row'));
-        Swal.fire({
-          title: 'Are you sure you want to remove?',
-          text: "All child levels will lost",
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Yes',
-          cancelButtonText: 'No',
-          customClass: {
-            confirmButton: 'btn btn-primary me-3',
-            cancelButton: 'btn btn-label-secondary'
-          },
-          buttonsStyling: false
-        }).then(function (result) {
-          if (result.value) {
-            row = $(obj).data('row')-1;
-            $(obj).slideUp(e).remove(e)
-            $(obj).nextAll('.repeater').each(function(en) {
-              $(this).slideUp(en).remove(en)
-            })
-          }
-        });
+        var templateId = $(obj).data('template-id');
+        
+        console.log('Template ID:', templateId); // Debug log
+        
+        // Check if this is an existing template level that needs API deletion
+        if (templateId && templateId !== '' && templateId !== undefined) {
+          Swal.fire({
+            title: 'Are you sure you want to remove this template?',
+            text: "This will permanently delete the template and all its child levels from the database",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete',
+            cancelButtonText: 'Cancel',
+            customClass: {
+              confirmButton: 'btn btn-danger me-3',
+              cancelButton: 'btn btn-label-secondary'
+            },
+            buttonsStyling: false
+          }).then(function (result) {
+            if (result.value) {
+              deleteTemplateStructure(templateId, obj, e);
+            }
+          });
+        } else {
+          // Handle new/unsaved levels (original logic)
+          Swal.fire({
+            title: 'Are you sure you want to remove?',
+            text: "All child levels will be lost",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            cancelButtonText: 'No',
+            customClass: {
+              confirmButton: 'btn btn-primary me-3',
+              cancelButton: 'btn btn-label-secondary'
+            },
+            buttonsStyling: false
+          }).then(function (result) {
+            if (result.value) {
+              var currentRow = $(obj).data('row');
+              if (currentRow && currentRow > 1) {
+                row = currentRow - 1;
+              }
+              $(obj).slideUp(e, function() {
+                $(this).remove();
+              });
+              $(obj).nextAll('.repeater').each(function() {
+                $(this).slideUp().remove();
+              });
+            }
+          });
+        }
       }
     });
   }

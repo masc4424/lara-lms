@@ -497,6 +497,12 @@ Route::prefix('question')->group(function (){
                 /*User*/
                 Route::any('edit-profile','UserController@edit_profile')->name('user.edit_profile');
                 Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
+
+                Route::any('my_teacher_profile','UserController@my_teacher_profile')->name('user.my_teacher_profile');
+
+                Route::any('/edit_teacher_profile/{id?}','UserController@edit_teacher_profile')->name('user.edit_teacher_profile');
+
+
                 Route::any('my-security','UserController@my_security')->name('user.my_security');
                 Route::any('student_academic_details','UserController@student_academic_details')->name('user.student_academic_details');
                 Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
@@ -549,7 +555,7 @@ Route::prefix('question')->group(function (){
                     Route::any('security/{id}','EmployeeController@security')->name('employee.security');
 
                     Route::any('teacher_profile_information/{id?}','EmployeeController@teacher_profile_information')->name('employee.teacher_profile_information');
-                    
+
                 });
 
                 /*My CTO*/
@@ -1253,6 +1259,7 @@ Route::prefix('question')->group(function (){
                     Route::post('/delete/{id}','CourseTemplateController@delete')->name('coursetemplate.delete');
                     Route::post('/change-status','CourseTemplateController@change_status')->name('coursetemplate.change_status');
                     Route::get('/show-hierarchy/{id}','CourseTemplateController@showHeiarchy')->name('coursetemplate.show_heiarchy');
+                    Route::post('/coursetemplate/delete-structure', 'CourseTemplateController@deleteTemplateStructure')->name('coursetemplate.delete_structure');
                 });
                 
 

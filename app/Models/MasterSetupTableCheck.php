@@ -239,5 +239,41 @@ class MasterSetupTableCheck extends Model
         
         return true;
     }
+
+    public static function checkTransactionData($columnName, $columnValue, $excludeTable = null)
+    {
+        $transactionTables = [];
+        
+        try {
+            // Get instance to access table_list property
+            $instance = new self();
+            $tablesToCheck = $instance->table_list;
+            
+            foreach ($tablesToCheck as $tableName) {
+                // Skip the excluded table (the table we're deleting from)
+                if ($excludeTable && $tableName === $excludeTable) {
+                    continue;
+                }
+                
+                try {
+                    // Check if the column exists and has data with the given value
+                    $count = DB::table($tableName)->where($columnName, $columnValue)->count();
+                    
+                    if ($count > 0) {
+                        $transactionTables[$tableName] = $count;
+                    }
+                } catch (Exception $e) {
+                    // Column doesn't exist in this table or table doesn't exist, skip
+                    continue;
+                }
+            }
+            
+            return empty($transactionTables) ? null : $transactionTables;
+            
+        } catch (Exception $e) {
+            // Return null on any error
+            return null;
+        }
+    }
 }
 
