@@ -1,108 +1,67 @@
-'use strict';
-$(function () {
+function refreshSelectedCourses() {
+  let selected = [];
 
-  // To update "Select All" checkbox state and Apply button visibility
-  function updateSelectAll(index) {
-    const $selectAll = $(`#select-all-${index}`);
-    const $allCheckboxes = $(`.course-checkbox-${index}`);
-    const totalCheckboxes = $allCheckboxes.length;
-    const checkedCheckboxes = $allCheckboxes.filter(':checked').length;
-    const totalDisabled = $allCheckboxes.filter(':disabled').length;
+  $('.select-course-btn').each(function () {
+    let $btn = $(this);
+    let $checkbox = $('#' + $btn.attr('for'));
 
-    // Update Select All checkbox state
-    if (totalCheckboxes > 0 && totalCheckboxes === checkedCheckboxes) {
-      $selectAll.prop('checked', true);
-      if (totalDisabled === totalCheckboxes) {
-        $selectAll.prop('disabled', true);
-      } else {
-        $selectAll.prop('disabled', false);
+    if ($checkbox.is(':checked')) {
+      $btn.removeClass('btn-outline-primary').addClass('btn-primary').text('Selected');
+      selected.push($btn.data('course-id'));
+    } else {
+      if (!$btn.hasClass('disabled')) {
+        $btn.removeClass('btn-primary').addClass('btn-outline-primary').text('Select');
       }
-    } else {
-      $selectAll.prop('checked', false).prop('disabled', false);
     }
+  });
 
-    // Hide Apply button if all checkboxes are checked & disabled
-    const $applyButton = $selectAll.closest('form').find('button[type="submit"]');
-    if (totalCheckboxes > 0 && totalCheckboxes === totalDisabled) {
-      $applyButton.hide();
-    } else {
-      $applyButton.show();
-    }
+  if ($('#selected-courses').length === 0) {
+    $('form').append('<input type="hidden" id="selected-courses" name="selected_courses" value="">');
   }
+  $('#selected-courses').val(selected.join(','));
 
-  $(document).on('click', '.form-open', function() {
-    var title = $(this).data('title'),
-        ajaxFormUrl = $(this).data('action');
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-      },
-      type:"get",
-      url: ajaxFormUrl,
-      dataType : "json",
-      beforeSend:function(){ 
-        $('.modal[data-id="commonModal"] .modal-title').html(title);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="commonModal"]').modal('show');
-      },
-      success:function(data){
-        if(data.error) {
-          toastr.error(data.error);
-          $('.modal[data-id="commonModal"]').modal('hide');
-        } else {
-          $('.modal[data-id="commonModal"] form').attr('action',data.action)
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-          $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
-          loadDatePicker();
-        }
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
-      }
-    });   
-  });
+  $('.count-badge').each(function () {
+    let $badge = $(this);
+    let groupId = $badge.data('group-id');
+    let max = parseInt($badge.data('max')) || 0;
 
-  // Handle 'Select All' click
-  $(document).on('change', '.select-all-checkbox', function () {
-    const index = $(this).data('index');
-    const isChecked = $(this).is(':checked');
+    let selectedInGroup = $(`.select-course-btn[data-group-id="${groupId}"]`)
+      .filter(function () {
+        return $('#' + $(this).attr('for')).is(':checked');
+      }).length;
 
-    $(`.course-checkbox-${index}`).each(function () {
-      if (!$(this).is(':disabled')) {
-        $(this).prop('checked', isChecked);
-      }
-    });
+    $badge.text(`${selectedInGroup} / ${max} Selected`);
 
-    updateSelectAll(index);
-  });
-
-  // 'Select All' with individual checkboxes
-  $(document).on('change', '.course-checkbox', function () {
-    const $checkbox = $(this);
-    const classes = $checkbox.attr('class').split(/\s+/);
-    const checkboxClass = classes.find(c => c.startsWith('course-checkbox-'));
-    const index = checkboxClass?.split('-').pop();
-
-    if (!index) return;
-    updateSelectAll(index);
-  });
-
-  // Prevent unchecking of checked+disabled checkboxes
-  $(document).on('click', '.course-checkbox', function (e) {
-    if ($(this).is(':disabled') && $(this).is(':checked')) {
-      e.preventDefault();
-      return false;
+    if (selectedInGroup === max) {
+      $badge.removeClass('bg-label-danger').addClass('bg-label-success');
+    } else {
+      $badge.removeClass('bg-label-success').addClass('bg-label-danger');
     }
   });
+}
 
-  // On page load, check initial state for all "Select All" checkboxes
-  $(document).ready(function () {
-    $('.select-all-checkbox').each(function () {
-      const index = $(this).data('index');
-      updateSelectAll(index);
-    });
+$(function () {
+  $(document).on('click', '.select-course-btn', function (e) {
+    let $btn = $(this);
+    let groupId = $btn.data('group-id');
+    let maxSelect = parseInt($btn.data('max-select')) || 0;
+
+    let selectedInGroup = $(`.select-course-btn[data-group-id="${groupId}"]`)
+      .filter(function () {
+        return $('#' + $(this).attr('for')).is(':checked');
+      }).length;
+
+    if (maxSelect === 1 && selectedInGroup >= 1 && !$('#' + $btn.attr('for')).is(':checked')) {
+      e.preventDefault();
+      Swal.fire({
+        icon: 'warning',
+        text: 'You can only select 1 course in this group.',
+        confirmButtonText: 'OK'
+      });
+      return;
+    }
+    setTimeout(refreshSelectedCourses, 0);
   });
+
+  refreshSelectedCourses();
 });
