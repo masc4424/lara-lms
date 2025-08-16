@@ -490,6 +490,12 @@ Route::prefix('question')->group(function (){
                 /*User*/
                 Route::any('edit-profile','UserController@edit_profile')->name('user.edit_profile');
                 Route::any('my-profile','UserController@my_profile')->name('user.my_profile');
+
+                Route::any('my_teacher_profile','UserController@my_teacher_profile')->name('user.my_teacher_profile');
+
+                Route::any('/edit_teacher_profile/{id?}','UserController@edit_teacher_profile')->name('user.edit_teacher_profile');
+
+
                 Route::any('my-security','UserController@my_security')->name('user.my_security');
                 Route::any('student_academic_details','UserController@student_academic_details')->name('user.student_academic_details');
                 Route::any('check-unique-email/{id?}','UserController@check_unique_email')->name('user.check_unique_email');
@@ -540,6 +546,9 @@ Route::prefix('question')->group(function (){
                     Route::any('/export','EmployeeController@export')->name('employee.export');
                     Route::any('profile/{id?}','EmployeeController@profile')->name('employee.profile');
                     Route::any('security/{id}','EmployeeController@security')->name('employee.security');
+
+                    Route::any('teacher_profile_information/{id?}','EmployeeController@teacher_profile_information')->name('employee.teacher_profile_information');
+
                 });
 
                 /*My CTO*/
@@ -1243,6 +1252,7 @@ Route::prefix('question')->group(function (){
                     Route::post('/delete/{id}','CourseTemplateController@delete')->name('coursetemplate.delete');
                     Route::post('/change-status','CourseTemplateController@change_status')->name('coursetemplate.change_status');
                     Route::get('/show-hierarchy/{id}','CourseTemplateController@showHeiarchy')->name('coursetemplate.show_heiarchy');
+                    Route::post('/coursetemplate/delete-structure', 'CourseTemplateController@deleteTemplateStructure')->name('coursetemplate.delete_structure');
                 });
                 
 
@@ -1758,6 +1768,10 @@ Route::prefix('question')->group(function (){
                     Route::any('/bulkEdit_course_master/{id}', 'BulkImportContoller@bulkEdit_course_master')->name('bulkimport.bulkEdit_course_master');
 
                     Route::any('/bulkEdit_course_student/{id}', 'BulkImportContoller@bulkEdit_course_student')->name('bulkimport.bulkEdit_course_student');
+
+
+                    Route::any('/bulkEdit_backlog_student_data_result_entry/{id}', 'BulkImportContoller@bulkEdit_backlog_student_data_result_entry')->name('bulkimport.bulkEdit_backlog_student_data_result_entry');
+                    
                     Route::any('/bulkEdit_student_register/{id}', 'BulkImportContoller@bulkEdit_student_register')->name('bulkimport.bulkEdit_student_register');
 
                     Route::any('/bulkEdit_active_course/{id}', 'BulkImportContoller@bulkEdit_active_course')->name('bulkimport.bulkEdit_active_course');
@@ -2458,6 +2472,8 @@ Route::prefix('question')->group(function (){
             Route::any('/view-application/{user_id}','SemesterSubjectApplicationController@view_application')->name('semester_subject_application.view_application');
             Route::any('/application-approve/{id}', 'SemesterSubjectApplicationController@approve')->name('semester_subject_application.application.approve');
             Route::any('/application-reject/{id}', 'SemesterSubjectApplicationController@reject')->name('semester_subject_application.application.reject');
+            Route::post('/bulk-approve', 'SemesterSubjectApplicationController@bulkApprove')->name('semester_subject_application.bulk_approve');
+            Route::post('/semester-subject-application/assign-to-course', 'SemesterSubjectApplicationController@assignToCourse')->name('semester_subject_application.assign_to_course');
         });
 
 

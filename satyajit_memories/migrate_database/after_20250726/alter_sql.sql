@@ -124,4 +124,10 @@ ALTER TABLE `adm_tran_examination_schedule_application` ADD COLUMN `rejection_re
 
 ALTER TABLE `adm_client_settings_value` ADD COLUMN `examination_max_time` INT(11) NOT NULL DEFAULT '50' AFTER `max_sync_users_onetime`;
 
- 
+ALTER TABLE  adm_trn_term ADD COLUMN is_department_specific ENUM('y','n') DEFAULT 'n' AFTER is_admission;
+
+ALTER TABLE `adm_tran_student_semester_subject_application` ADD `program_student_id` int(11) NOT NULL AFTER `student_semester_subject_application_id`;
+
+ALTER TABLE adm_tran_api_import_details MODIFY COLUMN c2 LONGTEXT;
+
+ALTER TABLE `adm_tran_course_structure_content_session` ADD `is_first_content` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_recent`; 

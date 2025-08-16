@@ -14,6 +14,7 @@ use Validator;
 use App\CourseTemplateHeaderModel;
 use App\CourseTemplateModel;
 use App\Models\ActivityLog;
+use App\Models\MasterSetupTableCheck;
 
 class CourseTemplateController extends Controller
 {
@@ -267,40 +268,98 @@ class CourseTemplateController extends Controller
     }
   }
 
+  // public function delete(Request $request, $id)
+  // {
+  //   if(!permissionCheck(['course_template_delete','All Permission'])) {
+  //     return response()->json(['error' => trans('flash.NoPermission')]);
+  //   }
+  //   if($request->ajax()) {
+  //     DB::beginTransaction();
+  //     try {
+
+  //         $existsInTable1 = DB::table('adm_mst_courses')
+  //             ->where('course_template_header_id', $id)
+  //             ->exists();
+
+  //         $existsInTable2 = DB::table('courses')
+  //             ->where('course_template_header_id', $id)
+  //             ->exists();
+        
+  //       if ($existsInTable1 || $existsInTable2) {
+  //           return response()->json(['error' => "Course Template is already used in Courses."]);
+  //       } else {    
+  //           $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();        
+  //           $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete(); 
+  //           ActivityLog::create_activity_log('delete', 'Course Template Header', $id);
+  
+  //           DB::commit();
+  //           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.CourseTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$courseTemp->name])]);
+  //       }
+            
+  //     }   
+  //     catch(Exception $e) {   
+  //         DB::rollback(); 
+  //         return back();
+  //     }
+  //   }
+  // }
+
   public function delete(Request $request, $id)
   {
-    if(!permissionCheck(['course_template_delete','All Permission'])) {
-      return response()->json(['error' => trans('flash.NoPermission')]);
-    }
-    if($request->ajax()) {
-      DB::beginTransaction();
-      try {
-
-          $existsInTable1 = DB::table('adm_mst_courses')
-              ->where('course_template_header_id', $id)
-              ->exists();
-
-          $existsInTable2 = DB::table('courses')
-              ->where('course_template_header_id', $id)
-              ->exists();
-        
-        if ($existsInTable1 || $existsInTable2) {
-            return response()->json(['error' => "Course Template is already used in Courses."]);
-        } else {    
-            $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();        
-            $value = CourseTemplateHeaderModel::where('course_template_header_id',$id)->delete(); 
-            ActivityLog::create_activity_log('delete', 'Course Template Header', $id);
-  
-            DB::commit();
-            return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.CourseTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$courseTemp->name])]);
-        }
-            
-      }   
-      catch(Exception $e) {   
-          DB::rollback(); 
-          return back();
+      if(!permissionCheck(['course_template_delete','All Permission'])) {
+          return response()->json(['error' => trans('flash.NoPermission')]);
       }
-    }
+      
+      if($request->ajax()) {
+          DB::beginTransaction();
+          try {
+              // Define possible foreign key columns that might reference this record
+              $possibleForeignKeys = [
+                  'course_template_header_id',
+                  'template_id',
+                  'header_id'
+              ];
+              
+              // Use MasterSetupTableCheck to find foreign key references
+              $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+                  $possibleForeignKeys, 
+                  $id, 
+                  'adm_tran_course_template_header' // current table name
+              );
+              
+              // If foreign key references found, return error message
+              if (!empty($foreignKeyReferences)) {
+                  $tableNames = array_unique(array_column($foreignKeyReferences, 'table'));
+                  $tableList = implode(', ', $tableNames);
+                  
+                  return response()->json([
+                      'error' => "Transition data present in following table(s): {$tableList}. Please delete that first.",
+                      'details' => $foreignKeyReferences
+                  ]);
+              }
+              
+              // If no foreign key references, proceed with deletion
+              $courseTemp = CourseTemplateHeaderModel::where('course_template_header_id', $id)->first();
+              
+              if (!$courseTemp) {
+                  return response()->json(['error' => 'Course Template not found.']);
+              }
+              
+              $value = CourseTemplateHeaderModel::where('course_template_header_id', $id)->delete(); 
+              ActivityLog::create_activity_log('delete', 'Course Template Header', $id);
+
+              DB::commit();
+              return \Response::json([
+                  'status' => 'true', 
+                  'success' => trans('flash.Deleted', ['module' => __('adminstaticword.CourseTemplate')]), 
+                  'success_details' => trans('flash.DeletedSuccessfully', ['title' => $courseTemp->name])
+              ]);
+              
+          } catch(Exception $e) {   
+              DB::rollback();
+              return response()->json(['error' => 'An error occurred while deleting: ' . $e->getMessage()]);
+          }
+      }
   }
 
   public function showHeiarchy($id)
@@ -322,6 +381,122 @@ class CourseTemplateController extends Controller
       $html .= '<ul><li><a href="javascript:void(0);">'.$templateHeiarchyRows[$key]->name.'</a>';
       return $this->showHeiarchyRecursion($templateHeiarchyRows,($key+1),$templateHeiarchyRows[$key]->course_template_id,$html);
     }
+  }
+
+  public function deleteTemplateStructure(Request $request)
+  {
+      // Add this check if your frontend expects AJAX requests
+      if (!$request->ajax()) {
+          return response()->json(['error' => 'Invalid request'], 400);
+      }
+
+      try {
+          $course_template_id = $request->course_template_id;
+          
+          if (!$course_template_id) {
+              return response()->json([
+                  'error' => 'Course template ID is required'
+              ], 400);
+          }
+
+          // Find the template to be deleted
+          $template = CourseTemplateModel::find($course_template_id);
+          
+          if (!$template) {
+              return response()->json([
+                  'error' => 'Template not found'
+              ], 404);
+          }
+
+          // Get parent template ID before deletion
+          $parent_id = $template->parent_course_template_id;
+          
+          // Get all child templates (recursive)
+          $allTemplateIds = [$course_template_id];
+          $templatesToCheck = [$course_template_id];
+          
+          // Collect all child template IDs recursively
+          while (!empty($templatesToCheck)) {
+              $children = CourseTemplateModel::whereIn('parent_course_template_id', $templatesToCheck)
+                  ->pluck('course_template_id')->toArray();
+              
+              if (!empty($children)) {
+                  $allTemplateIds = array_merge($allTemplateIds, $children);
+                  $templatesToCheck = $children;
+              } else {
+                  break;
+              }
+          }
+
+          // Check transaction data for all templates (parent and children)
+          // EXCLUDE the table we're deleting from (adm_tran_course_template)
+          foreach ($allTemplateIds as $templateId) {
+              $transactionCheck = MasterSetupTableCheck::checkTransactionData(
+                  'course_template_id', 
+                  $templateId, 
+                  'adm_tran_course_template' // Exclude this table from the check
+              );
+              
+              if ($transactionCheck && count($transactionCheck) > 0) {
+                  $tableList = implode(', ', array_keys($transactionCheck));
+                  
+                  return response()->json([
+                      'error' => "Transition data present in following table(s): {$tableList}. Please delete that first.",
+                      'details' => $transactionCheck
+                  ], 400);
+              }
+          }
+
+          DB::beginTransaction();
+          
+          try {
+              // Delete all templates (parent and children) in one go
+              CourseTemplateModel::whereIn('course_template_id', $allTemplateIds)->delete();
+
+              // Update is_leaf_node for the parent's remaining children if parent exists
+              if ($parent_id > 0) {
+                  $remainingChildren = CourseTemplateModel::where('parent_course_template_id', $parent_id)->count();
+                  
+                  if ($remainingChildren == 0) {
+                      // No children left, make parent a leaf node
+                      CourseTemplateModel::where('course_template_id', $parent_id)
+                          ->update(['is_leaf_node' => 'y']);
+                  } else {
+                      // Has children, ensure parent is not a leaf node and update all children leaf status
+                      CourseTemplateModel::where('course_template_id', $parent_id)
+                          ->update(['is_leaf_node' => 'n']);
+                          
+                      // Update leaf status for all remaining children
+                      $children = CourseTemplateModel::where('parent_course_template_id', $parent_id)->get();
+                      
+                      foreach ($children as $child) {
+                          $childHasChildren = CourseTemplateModel::where('parent_course_template_id', $child->course_template_id)->count();
+                          
+                          CourseTemplateModel::where('course_template_id', $child->course_template_id)
+                              ->update(['is_leaf_node' => $childHasChildren > 0 ? 'n' : 'y']);
+                      }
+                  }
+              }
+
+              DB::commit();
+              
+              // Return success response in the same format as your working delete function
+              return response()->json([
+                  'status' => 'true',
+                  'success' => 'Template structure deleted successfully',
+                  'success_details' => 'Template and all its child levels have been removed'
+              ], 200);
+              
+          } catch (Exception $e) {
+              DB::rollback();
+              throw $e;
+          }
+
+      } catch (Exception $e) {
+          return response()->json([
+              'error' => 'An error occurred while deleting: ' . $e->getMessage()
+          ], 500);
+      }
   }
 
 }

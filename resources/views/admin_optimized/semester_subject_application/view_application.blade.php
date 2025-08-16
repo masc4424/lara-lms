@@ -52,11 +52,9 @@
         <a class="btn p-0" href="{{ route('semester_subject_application.index') }}"><i class="ti ti-arrow-left"></i></a>
         {{ __('adminstaticword.View') }} {{ __('adminstaticword.Application') }}
       </h4>
-      @if(permissionCheck(['under_development','All Permission']))
-        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light">
-          {{ __("adminstaticword.approve") }}
-        </a>
-      @endif
+      <a href="javascript:void(0);" id="bulk-approve-btn" class="btn btn-primary waves-effect waves-light d-none">
+        {{ __("adminstaticword.approve") }}
+      </a>
     </div>
   </div>
 </div>
@@ -144,7 +142,7 @@
 
       <div id="collapse-{{ $index }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}" aria-labelledby="heading-{{ $index }}" data-bs-parent="#accordionExample1">
         <div class="align-items-md-end d-flex justify-content-md-between mb-3 px-4">
-          <h6 class="mb-0">{{ __('adminstaticword.Elective') }} {{ __('adminstaticword.Subject') }}</h6>
+          <h6 class="mb-0">{{ __('adminstaticword.Elective') }} {{ __('adminstaticword.Course') }}</h6>
         </div>
         
         <div class="accordion-body">
@@ -153,7 +151,7 @@
               <thead>
                 <tr>
                   <th><input type="checkbox" id="select-all-{{ $index }}" class="select-all-checkbox" data-index="{{ $index }}"></th>
-                  <th style="width: 30%;">{{ __('adminstaticword.Subject') }} {{ __('adminstaticword.Name') }}</th>
+                  <th style="width: 30%;">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
                   <th style="width: 15%;">{{ __('adminstaticword.semester') }}</th>
                   <th style="width: 45%;">{{ __('adminstaticword.Section') }}</th>
                   <th style="width: 10%;">{{ __('adminstaticword.Status') }}</th>
@@ -166,7 +164,10 @@
                     <td style="width: 5%;">
                       <input type="checkbox" name="course_ids[]" class="course-checkbox-{{ $index }} course-checkbox" value="{{ $course['course_id'] }}">
                     </td>
-                    <td style="width: 30%;">{{ $course['course_name'] }}</td>
+                    <td style="width: 30%;">
+                      {{ $course['course_name'] }}<br>
+                      <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
+                    </td>
                     <td style="width: 15%;">{{ $core_student['program_name'] }}</td>
                     <td style="width: 45%;">
                       <select name="section_id[{{ $course['course_id'] }}]" 
@@ -234,5 +235,8 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var bulkApprove = "{{ route('semester_subject_application.bulk_approve') }}";
+</script>
 <script src='{{asset(theme."assets/page/semester_subject_application_view_list.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
