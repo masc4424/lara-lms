@@ -4,8 +4,6 @@ ALTER TABLE `adm_tran_active_course_student_grade` ADD `is_cencle_result` ENUM('
 
 ALTER TABLE `adm_gc_marking_scheme_course` CHANGE `course_id` `course_id` INT NOT NULL COMMENT 'this is active course id';
 
-ALTER TABLE `adm_gc_marking_scheme_mst_course` CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` INT NOT NULL AUTO_INCREMENT;
-
 ALTER TABLE `adm_mst_university_program_course_semester` ADD `no_of_section` int(11) NULL AFTER `program_id`;
 
 ALTER TABLE `adm_mst_section` ADD `manual_order` int NOT NULL AFTER `description`;
