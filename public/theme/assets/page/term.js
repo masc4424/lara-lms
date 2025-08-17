@@ -1,6 +1,5 @@
-'use strict';
 //Datatable
-$(function () {
+$(document).ready(function () {
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
@@ -23,20 +22,6 @@ $(function () {
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        // {
-        //   // For Checkboxes
-        //   targets: 0,
-        //   searchable: false,
-        //   orderable: false,
-        //   render: function (data, type, full, meta) {
-        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-        //   },
-        //   checkboxes: {
-        //     selectRow: false,
-        //     selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-        //   }
-        // },
-
         {
           targets: 5,
           render: function (data, type, full, meta) {
@@ -53,7 +38,6 @@ $(function () {
             );
           }
         },
-
         {
           targets: 6,
           render: function (data, type, full, meta) {
@@ -69,11 +53,6 @@ $(function () {
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
           }
-        },
-        
-        { 
-          targets: 6, 
-          orderable:  false
         }
       ],
       order: [],
@@ -82,7 +61,9 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    loadDT(dt_ajax_table, config);
+    $(window).on('load', function () {
+      loadDT(dt_ajax_table, config);
+    });
   }
 
 
