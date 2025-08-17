@@ -268,6 +268,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   /* ================== semester subject application ========================= */
   Route::prefix('semester_subject_application')->group(function () {
     Route::any('/','SemesterSubjectApplicationController@index')->name('student.semester_subject_application.index');
+    // Route::any('/elective-form/{program_student_id}','SemesterSubjectApplicationController@form')->name('student.semester_subject_application.form');
+    Route::any('/elective-form','SemesterSubjectApplicationController@form')->name('student.semester_subject_application.form');
     Route::any('/show','SemesterSubjectApplicationController@show')->name('student.semester_subject_application.show');
     Route::any('/apply-course','SemesterSubjectApplicationController@apply_course')->name('student.semester_subject_application.apply_course');
   });
