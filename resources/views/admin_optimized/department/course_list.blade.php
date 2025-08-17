@@ -283,9 +283,9 @@
                       <h6 class="mb-0"> Elective - {{ $firstCourse->alpha_group_name ?? '' }} </h6>
                         
                       <div class="d-flex align-items-center gap-2">
-                        <form class="form-delete-elective-group" id="form_delete_group_{{ $firstCourse->elective_group_id }}" 
+                        <form class="form-delete-elective-group" id="form_delete_group_{{ $firstCourse->elective_group_id ?? ''}}" 
                           data-title="Elective - {{ $firstCourse->elective_group_name ?? '' }}" 
-                          action="{{ route('universityprogram.elective_group_delete', [$program_id, $firstCourse->sem_id, $firstCourse->elective_group_id]) }}" 
+                          action="{{ route('universityprogram.elective_group_delete', [$program_id, $firstCourse->sem_id, $firstCourse->elective_group_id ?? '']) }}" 
                           method="post">
                           {!! csrf_field() !!}
                           <small>
