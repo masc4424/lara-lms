@@ -90,11 +90,6 @@ ALTER TABLE `adm_client_settings_value`
  
 ALTER TABLE `adm_tran_examination_schedule` ADD `is_graded_exam` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `examination_name_id`;
  
-INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (22, 'master_setup_highest_education_values', 'Highest Education Values', 'Highest Education Values', ' ', ' ', 'general', 'HighestEducationValuesModel', 'n', 18, 'y', '2025-07-13 15:30:03', NULL);
-
-INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (23, 'master_setup_profession', 'Profession', 'Profession', ' ', ' ', 'general', 'ProfessionModel', 'n', 19, 'y', '2025-07-13 15:30:03', NULL);
-
-
 ALTER TABLE `adm_mst_university_program` CHANGE `award_id` `award_id` INT NULL DEFAULT NULL;
 
 ALTER TABLE `adm_client_settings_value` ADD COLUMN `examination_max_time` INT(11) NOT NULL DEFAULT 50 AFTER `is_marking_scheme_publish_by_teacher`;
