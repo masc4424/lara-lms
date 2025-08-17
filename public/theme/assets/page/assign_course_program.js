@@ -25,7 +25,8 @@ $(function () {
       columns: [
         {data: 'mst_courses_id', name: 'mst_courses_id', width: '5%', searchable: false, orderable: false},
         {data: 'course_name', name: 'course_name', width: '20%'},
-        {data: 'semester', name: 'semester', width: '10%', searchable: false},
+        {data: 'course_type_name', name: 'course_type_name', width: '20%'},
+        {data: 'semester', name: 'semester', width: '10%'},
       ],
       columnDefs: [
         {
@@ -37,7 +38,13 @@ $(function () {
             selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input all_check">'
           }
-        }
+        },
+        {
+         targets: 2,
+         render: function (data, type, row) {
+            return data ? data : '-';
+         }
+         }
       ],
       order: [],
       select: {
