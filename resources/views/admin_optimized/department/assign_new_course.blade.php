@@ -120,6 +120,7 @@
           <tr>
             <th></th>
             <th>{{ __('adminstaticword.Course') }}</th>
+            <th>Type</th>
             <th>{{ __('adminstaticword.Semester') }}</th>
           </tr>
         </thead>
