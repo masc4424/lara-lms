@@ -2640,7 +2640,7 @@ ON
     if($request->input('course_id'))
     {
 
-        $costom_condition .= ' AND c.id='.$request->input('course_id');
+        $costom_condition .= ' AND c.mst_courses_id='.$request->input('course_id');
 
     }
 
