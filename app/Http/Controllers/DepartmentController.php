@@ -1050,6 +1050,7 @@ class DepartmentController extends Controller
 
       $groups = DB::table('adm_mst_university_program_semester_elective_group as upseg')
           ->join('alpha_numaric as an', 'an.id', '=', 'upseg.group_name')
+          ->where('upseg.program_id', $courseSemesterData->program_id)
           ->where('upseg.university_program_id', $course->university_program_id)
           ->where('upseg.client_id', Auth::user()->client_id)
           ->pluck('an.name', 'upseg.university_program_semester_elective_group_id')
