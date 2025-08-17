@@ -3,7 +3,6 @@
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
-
   if (dt_ajax_table.length>0) {
     var config = {
       url: ajaxUrl,
@@ -63,7 +62,9 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    loadDT(dt_ajax_table, config);
+    $(window).on('load', function () {
+      loadDT(dt_ajax_table, config);
+    });
   }
 
   $(document).on('click', '#search', function() {

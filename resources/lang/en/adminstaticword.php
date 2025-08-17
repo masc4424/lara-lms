@@ -1687,4 +1687,5 @@ return [
     'backlog_student_data_result_entry' => 'Backlog student data result entry',
     'Enrollment' => 'Enrollment',
     'Found' => 'Found',
+    'sync_with_ERP_ID' => 'Sync With ERP-ID',
 ];

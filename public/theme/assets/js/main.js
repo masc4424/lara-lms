@@ -1104,7 +1104,7 @@ function loadDT(table_id, config)
       cache: false,
       data:config.data,
       headers: {
-        "Cache-Control": "no-cache"
+        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }
     },
     lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],

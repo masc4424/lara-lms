@@ -358,8 +358,8 @@ class SemesterSubjectApplicationController extends Controller
                                         "credits" => $c->credits,
                                         "application_id" => $c->application_id,
                                         "status" => $status,
-                                        "is_selected" => $c->application_id && in_array($c->status, ['a','ap']),
-                                        "is_locked"   => $c->application_id && in_array($c->status, ['a','ap']),
+                                        "is_selected" => $c->course_student_id ? true : ($c->application_id && in_array($c->status, ['a','ap'])),
+                                        "is_locked"   => $c->course_student_id ? true : ($c->application_id && in_array($c->status, ['a','ap'])),
                                     ];
                                 })->values()
                             ];
