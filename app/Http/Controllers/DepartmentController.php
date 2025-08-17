@@ -1031,28 +1031,29 @@ class DepartmentController extends Controller
     }
 
     $course = DB::table('adm_mst_university_program_course as upc')
-      ->join('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
-      ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
-      ->leftJoin('adm_mst_university_program_semester_elective_group_course as egc', 'egc.university_program_course_semester_id', '=', 'upcs.university_program_course_semester_id')
-      ->leftJoin('adm_mst_university_program_semester_elective_group as eg', 'eg.university_program_semester_elective_group_id', '=', 'egc.university_program_semester_elective_group_id')
-      ->leftJoin('alpha_numaric as an', 'an.id', '=', 'eg.group_name')
-      ->where('upc.university_program_course_id', $university_program_course_id)
-      ->select(
-          'upc.*',
-          'c.course_name',
-          'c.course_code',
-          'eg.university_program_semester_elective_group_id as from_group_id'
-      )
-      ->first();
+        ->join('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+        ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+        ->leftJoin('adm_mst_university_program_semester_elective_group_course as egc', 'egc.university_program_course_semester_id', '=', 'upcs.university_program_course_semester_id')
+        ->leftJoin('adm_mst_university_program_semester_elective_group as eg', 'eg.university_program_semester_elective_group_id', '=', 'egc.university_program_semester_elective_group_id')
+        ->leftJoin('alpha_numaric as an', 'an.id', '=', 'eg.group_name')
+        ->where('upc.university_program_course_id', $university_program_course_id)
+        ->select(
+            'upc.*',
+            'c.course_name',
+            'c.course_code',
+            'eg.university_program_semester_elective_group_id as from_group_id'
+        )
+        ->first();
 
     if ($course) {
       $courseSemesterData = DB::table('adm_mst_university_program_course_semester')->where('university_program_course_id', $course->university_program_course_id)->first();
+
       $groups = DB::table('adm_mst_university_program_semester_elective_group as upseg')
-        ->join('alpha_numaric as an', 'an.id', '=', 'upseg.group_name')
-        ->where('upseg.program_id', $courseSemesterData->program_id)
-        ->where('upseg.client_id', Auth::user()->client_id)
-        ->pluck('an.name', 'upseg.university_program_semester_elective_group_id')
-        ->toArray();
+          ->join('alpha_numaric as an', 'an.id', '=', 'upseg.group_name')
+          ->where('upseg.university_program_id', $course->university_program_id)
+          ->where('upseg.client_id', Auth::user()->client_id)
+          ->pluck('an.name', 'upseg.university_program_semester_elective_group_id')
+          ->toArray();
     }
 
     $this->data['course']    = $course;
