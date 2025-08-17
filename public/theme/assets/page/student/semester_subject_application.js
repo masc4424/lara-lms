@@ -4,13 +4,14 @@ function refreshSelectedCourses() {
   $('.select-course-btn').each(function () {
     let $btn = $(this);
     let $checkbox = $('#' + $btn.attr('for'));
+    let preselected = $btn.data('preselected') === 1;
 
-    if ($checkbox.is(':checked')) {
+    if ($checkbox.is(':checked') || preselected) {
       $btn.removeClass('btn-outline-primary').addClass('btn-primary').text('Selected');
       selected.push($btn.data('course-id'));
     } else {
       if (!$btn.hasClass('disabled')) {
-        $btn.removeClass('btn-primary').addClass('btn-outline-primary').text('Select');
+        $btn.removeClass('btn-primary').addClass('btn-outline-primary bg-white').text('Select');
       }
     }
   });
@@ -24,14 +25,14 @@ function refreshSelectedCourses() {
     let $badge = $(this);
     let groupId = $badge.data('group-id');
     let max = parseInt($badge.data('max')) || 0;
-    let preselected = parseInt($badge.data('preselected')) || 0;
 
-    let selectedInGroup = $(`.select-course-btn[data-group-id="${groupId}"]`)
+    let totalSelected = $(`.select-course-btn[data-group-id="${groupId}"]`)
       .filter(function () {
-        return $('#' + $(this).attr('for')).is(':checked');
+        let $btn = $(this);
+        let $checkbox = $('#' + $btn.attr('for'));
+        let preselected = $btn.data('preselected') === 1;
+        return $checkbox.is(':checked') || preselected;
       }).length;
-
-    let totalSelected = selectedInGroup + preselected;
 
     $badge.text(`${totalSelected} / ${max} Selected`);
 
@@ -51,18 +52,22 @@ $(function () {
 
     let selectedInGroup = $(`.select-course-btn[data-group-id="${groupId}"]`)
       .filter(function () {
-        return $('#' + $(this).attr('for')).is(':checked');
+        let $btn = $(this);
+        let $checkbox = $('#' + $btn.attr('for'));
+        let preselected = $btn.data('preselected') === 1;
+        return $checkbox.is(':checked') || preselected;
       }).length;
 
-    if (maxSelect === 1 && selectedInGroup >= 1 && !$('#' + $btn.attr('for')).is(':checked')) {
+    if (selectedInGroup >= maxSelect && !$('#' + $btn.attr('for')).is(':checked')) {
       e.preventDefault();
       Swal.fire({
         icon: 'warning',
-        text: 'You can only select 1 course in this group.',
+        text: 'You cannot select more than ' + maxSelect + ' course(s) in this group.',
         confirmButtonText: 'OK'
       });
       return;
     }
+
     setTimeout(refreshSelectedCourses, 0);
   });
 

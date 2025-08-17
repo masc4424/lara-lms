@@ -7,7 +7,6 @@ SET sql_mode = 'NO_AUTO_VALUE_ON_ZERO';
 
 SET NAMES utf8mb4;
 
-DROP TABLE IF EXISTS `adm_tran_student_semester_subject_application`;
 CREATE TABLE `adm_tran_student_semester_subject_application` (
   `student_semester_subject_application_id` int(11) NOT NULL AUTO_INCREMENT,
   `course_id` int(11) NOT NULL,
