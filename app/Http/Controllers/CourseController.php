@@ -78,6 +78,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseReportExport;
+use App\GroupModel;
 
 class CourseController extends Controller
 {
@@ -2146,6 +2147,72 @@ class CourseController extends Controller
     ob_end_clean();
     ob_start();
     return Excel::download(new CourseReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+  }
+
+  public function group_assign_student(Request $request, $id, $sid, $up_id = null){
+    if ($request->ajax()) { 
+      if($request->isMethod('post')) {
+
+        // Submit 
+        
+      } 
+      else 
+      {
+        $this->data['groups'] = GroupModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $students = DB::table('adm_tran_course_student as cs')
+            ->join('courses as c', 'c.id', 'cs.course_id')
+            ->join('users as u', 'u.id', 'cs.user_id')
+            ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+              $join->on('cs.section_id','sec.section_id');
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('sec.academic_struct_id');
+                });
+              }  
+            })
+            ->leftJoin('adm_tran_program_student as ps', function($join) {
+                $join->on('ps.user_id', 'cs.user_id')
+                      ->on('c.term_id', 'ps.term_id');
+            })
+            ->where('cs.client_id', Auth::User()->client_id)
+            ->where('cs.course_id', $id)
+            ->where('cs.section_id',$sid);
+            if($up_id){
+              $students->where('cs.university_program_id',$up_id);
+            }
+            $students->groupBy('cs.user_id')
+            ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+            ->selectRaw("u.full_name AS student_name")->get();
+
+
+        return DataTables::of($students)
+        ->addIndexColumn()
+        ->addColumn('action', function($row) {
+          if(permissionCheck(['course_student_remove','All Permission'])) {
+
+            $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">
+                            <form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
+                                ' . csrf_field() . '
+                                <input type="hidden" name="course_student_id[]" value="' . $row->course_student_id . '">
+                                <button type="button" class="dropdown-item text-danger delete-btn">Delete</button>
+                            </form>
+                        </div>
+                    </div>';
+            return $btn;
+          }
+        })
+        ->rawColumns(['action'])
+        ->make(true); 
+
+      }
+    }
   }
 
   

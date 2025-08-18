@@ -1377,6 +1377,10 @@ Route::prefix('question')->group(function (){
                         Route::any('/{id}/section/{sid}/{up_id?}','CourseController@section_student')->name('course.section_student');
 
                         Route::any('/{id}/bulk-assign-student/{sid}','CourseController@bulk_upload_by_section')->name('course.bulk_upload_by_section');
+                        
+                        
+                         Route::any('/{id}/group-assign/{sid}/{up_id?}','CourseController@group_assign_student')->name('course.group_assign_student');
+
                     });
 
                     Route::prefix('pages')->group(function (){
