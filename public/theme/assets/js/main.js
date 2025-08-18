@@ -1086,9 +1086,9 @@ function initCkeditor(editor,height)
 
 function loadDT(table_id, config)
 {
-  // if ($.fn.DataTable.isDataTable(table_id)) {
-  //   $(table_id).DataTable().destroy();
-  // }
+  if ($.fn.DataTable.isDataTable(table_id)) {
+    $(table_id).DataTable().destroy();
+  }
   if(typeof config.data === "undefined") config.data = {datatable:true};
   if(typeof config.select === "undefined") config.select = [];
   if(typeof config.searching === "undefined") config.searching = true;
