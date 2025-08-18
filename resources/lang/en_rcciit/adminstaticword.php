@@ -1668,7 +1668,7 @@ return [
     'Applied' => 'Applied',
     'Approved' => 'Approved',
     'Employee' => 'Employee',
-    'CTO' => 'My CTO',
+    'CTO' => 'Dean Academic',
     'assignment' => 'assignment',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
     'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
