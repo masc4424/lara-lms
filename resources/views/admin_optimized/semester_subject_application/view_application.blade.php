@@ -52,9 +52,11 @@
         <a class="btn p-0" href="{{ route('semester_subject_application.index') }}"><i class="ti ti-arrow-left"></i></a>
         {{ __('adminstaticword.View') }} {{ __('adminstaticword.Application') }}
       </h4>
+      @if(permissionCheck(['bulk_approve_semester_subject_application','All Permission']))
       <a href="javascript:void(0);" id="bulk-approve-btn" class="btn btn-primary waves-effect waves-light d-none">
         {{ __("adminstaticword.approve") }}
       </a>
+      @endif
     </div>
   </div>
 </div>
@@ -146,13 +148,17 @@
                             <i class="text-primary ti ti-dots-vertical"></i>
                           </a>
                           <div class="dropdown-menu">
+                            @if(permissionCheck(['reject_semester_subject_application','All Permission']))
                             <a class="dropdown-item text-danger" href="{{ route('semester_subject_application.application.reject', ['id' => $course['application_id']]) }}">Reject</a>
+                            @endif
+                            @if(permissionCheck(['approve_semester_subject_application','All Permission']))
                             <a href="javascript:void(0);" 
                               class="dropdown-item text-success approve-btn" 
                               data-application-id="{{ $course['application_id'] }}"
                               data-approve-url="{{ route('semester_subject_application.application.approve', ['id' => $course['application_id']]) }}">
                               {{ __('adminstaticword.approve') }}
                             </a>
+                            @endif
                           </div>
                         </div>
                       </td>

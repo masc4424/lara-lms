@@ -47,6 +47,7 @@
       </li>
     </ul>
   </div>
+  @if(permissionCheck(['is_dept_specific_hod','All Permission']))
   <div class="col-md-6 mb-2 d-flex align-items-center">
     <div class="form-check mt-4">
       <input class="form-check-input" type="checkbox" id="is_department_specific" name="is_department_specific"
@@ -56,6 +57,7 @@
       </label>
     </div>
   </div>
+  @endif
 </div>
 <div class="row g-2">
   <div class="col mb-0">

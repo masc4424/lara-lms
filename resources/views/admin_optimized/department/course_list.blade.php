@@ -140,6 +140,7 @@
             </button>
 
             <div class="ms-auto d-flex align-items-center">
+              @if(permissionCheck(['program_add_elective_groups','All Permission']))
               <form class="add-elective-group" 
                 action="{{ route('department.addElectiveGroups', [$program_id, $firstCourse->sem_id]) }}" 
                 method="post">
@@ -151,6 +152,8 @@
                   </button>
                 </small>
               </form>
+              @endif
+              @if(permissionCheck(['program_add_section_no','All Permission']))
               <button
                 type="button"
                 class="btn btn-label-primary btn-sm me-2 form-open"
@@ -159,6 +162,7 @@
                 <i class="ti ti-plus me-1"></i>
                 Number Of Section
               </button>
+              @endif
 
               <span class="badge rounded-pill bg-label-secondary me-2">
                 Core - {{ (int) $firstCourse->number_of_core_course }}, Elective - {{ (int) $firstCourse->number_of_elective_course }}
@@ -210,11 +214,13 @@
                         <td class="text-center">{{ $course->course_type_name }}</td>
                         <td class="text-center">
                           {{ $course->no_of_section ?? 0 }}
+                          @if(permissionCheck(['program_individual_course_update_section','All Permission']))
                           <a href="javascript:void(0);" class="form-open ms-1"
                              data-action="{{ route('department.updateSectionNumber', $course->university_program_course_id) }}"
                              data-title="Edit Number Of Section">
                             <i class="ti ti-edit btn btn-label-primary btn-sm"></i>
                           </a>
+                          @endif
                         </td>
                         <td class="text-center">{{ $course->l ?? 0 }}</td>
                         <td class="text-center">{{ $course->t ?? 0 }}</td>
@@ -248,9 +254,11 @@
                                   data-title="Move to another elective group - {{ $course->course_name }}">
                                   Move to another elective group
                                 </a> --}}
+                                @if(permissionCheck(['print_program_course_details','All Permission']))
                                 <a class="dropdown-item" href="{{ route('universityprogram.print') }}" target="_blank">
                                   Print Details
                                 </a>
+                                @endif
                               </div>
                             </div>
                           </div>
@@ -283,6 +291,7 @@
                       <h6 class="mb-0"> Elective - {{ $firstCourse->alpha_group_name ?? '' }} </h6>
                         
                       <div class="d-flex align-items-center gap-2">
+                        @if(permissionCheck(['delete_elective_from_program','All Permission']))
                         <form class="form-delete-elective-group" id="form_delete_group_{{ $firstCourse->elective_group_id ?? ''}}" 
                           data-title="Elective - {{ $firstCourse->elective_group_name ?? '' }}" 
                           action="{{ route('universityprogram.elective_group_delete', [$program_id, $firstCourse->sem_id, $firstCourse->elective_group_id ?? '']) }}" 
@@ -294,7 +303,9 @@
                             </button>
                           </small>
                         </form>
+                        @endif
 
+                        @if(permissionCheck(['update_program_elective','All Permission']))
                         <button type="button" class="btn btn-label-primary btn-sm me-3 form-open" 
                           data-action="{{ route('universityprogram.elective_group_update', [$program_id, $firstCourse->sem_id]) }}" 
                           data-title="Update Elective Group" 
@@ -302,6 +313,7 @@
                           data-semester="{{ $firstCourse->sem_id }}">
                           <i class="ti ti-edit me-1"></i> Elective - {{ $firstCourse->elective_group_name ?? '' }}
                         </button>
+                        @endif
                       </div>
                     </div>
 
@@ -337,11 +349,13 @@
                                   <td class="text-center">{{ $course->course_type_name ?? '-' }}</td>
                                   <td class="text-center">
                                     {{ $course->no_of_section ?? 0 }}
+                                    @if(permissionCheck(['program_individual_course_update_section','All Permission']))
                                     <a href="javascript:void(0);" class="form-open ms-1" 
                                       data-action="{{ route('department.updateSectionNumber', $course->university_program_course_id) }}" 
                                       data-title="Edit Number Of Section">
                                         <i class="ti ti-edit btn btn-label-primary btn-sm"></i>
                                     </a>
+                                    @endif
                                   </td>
                                   <td class="text-center">{{ $course->l ?? 0 }}</td>
                                   <td class="text-center">{{ $course->t ?? 0 }}</td>
@@ -371,14 +385,18 @@
                                         </a>
 
                                         <div class="dropdown-menu dropdown-menu-end m-0">
+                                          @if(permissionCheck(['move_program_course_to_another_elective_group','All Permission']))
                                           <a class="dropdown-item form-open" href="javascript:void(0);" 
                                             data-action="{{ route('universityprogram.move', $course->university_program_course_id) }}" 
                                             data-title="Move to another elective group - {{ $course->course_name }}">
                                               Move to another elective group
                                           </a>
+                                          @endif
+                                          @if(permissionCheck(['print_program_course_details','All Permission']))
                                           <a class="dropdown-item" href="{{ route('universityprogram.print') }}" target="_blank">
                                             Print Details
                                           </a>
+                                          @endif
                                         </div>
                                       </div>
                                     </div>
