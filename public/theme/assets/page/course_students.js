@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if (dt_ajax_table.length>0) {
@@ -51,9 +51,9 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    $(window).on('load', function () {
+    //$(window).on('load', function () {
       loadDT(dt_ajax_table, config);
-    });
+    //});
     loadSelect2();
   }
 
