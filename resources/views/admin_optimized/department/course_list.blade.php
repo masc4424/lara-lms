@@ -254,12 +254,8 @@
                                   data-title="Move to another elective group - {{ $course->course_name }}">
                                   Move to another elective group
                                 </a> --}}
-<<<<<<< HEAD
                                 @if(permissionCheck(['print_program_course_details','All Permission']))
-                                <a class="dropdown-item" href="{{ route('universityprogram.print') }}" target="_blank">
-=======
                                 <a class="dropdown-item" href="{{ route('universityprogram.print', $course->university_program_course_id) }}" target="_blank">
->>>>>>> 2c52b83ad7cb1c3c60036ba5b0d8a923a2312299
                                   Print Details
                                 </a>
                                 @endif
