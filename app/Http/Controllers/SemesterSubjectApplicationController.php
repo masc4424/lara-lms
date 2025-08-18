@@ -110,7 +110,9 @@ class SemesterSubjectApplicationController extends Controller
                         return $row->course_codes;
                     })
                     ->addColumn('action', function ($row) {
+                        if (permissionCheck(['semester_subject_application_view', 'All Permission'])) {
                         return '<a href="' . route('semester_subject_application.view_application', $row->user_id) . '" class="btn btn-primary btn-sm">View</a>';
+                        }
                     })
                     ->rawColumns(['action', 'term_name', 'course_codes'])
                     ->make(true);
