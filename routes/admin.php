@@ -446,7 +446,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('universityprogram.AssignNewCourse');
                         Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
                         Route::any('/update-elective-group/{program_id}/{semester_id}', 'DepartmentController@updateElectiveGroup')->name('universityprogram.elective_group_update');
-                        Route::any('/print', 'DepartmentController@print')->name('universityprogram.print');
+                        Route::any('/print/{university_program_course_id}', 'DepartmentController@print')->name('universityprogram.print');
                         Route::any('/elective-course-move/{university_program_course_id}', 'DepartmentController@electiveCourseMove')->name('universityprogram.move');
                         Route::any('/delete-elective-group/{program_id}/{semester_id}/{group_id}', 'DepartmentController@deleteElectiveGroup')->name('universityprogram.elective_group_delete');
 
