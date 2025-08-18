@@ -1,5 +1,5 @@
 @extends(view_student.'/layouts.master')
-@section('title', __('adminstaticword.semester_subject_application'))
+@section('title', __('adminstaticword.elective') . ' ' . __('adminstaticword.Selection'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -43,140 +43,27 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">{{ __('adminstaticword.semester_subject_application') }}</h4>
+      <h4 class="card-header">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.Selection') }}</h4>
     </div>
   </div>
 </div>
 
-<div class="accordion mb-3" id="accordionExample1">
-  @foreach ($core_program_student as $index => $core_student)
-    <div class="card accordion-item">
-      <h2 class="accordion-header" id="heading-{{ $index }}">
-        <button
-          type="button"
-          class="accordion-button {{ $index !== 0 ? 'collapsed' : '' }}"
-          data-bs-toggle="collapse"
-          data-bs-target="#collapse-{{ $index }}"
-          aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
-          aria-controls="collapse-{{ $index }}">
-          {{ $core_student['university_program_name'] ?? '' }} 
-          ({{ $core_student['program_name'] ?? '' }})   
-          @if(permissionCheck(['under_development','All Permission']))
-            <a href="javascript:void(0);" class="form-open" data-action="{{ route('student.semester_subject_application.show') }}" data-title="{{ __('adminstaticword.New') }}">
-              <i class="ti ti-info-circle text-muted"></i>
-            </a>
-          @endif
-        </button>
-      </h2>
-      <div id="collapse-{{ $index }}" class="accordion-collapse collapse {{ $index === 0 ? 'show' : '' }}" aria-labelledby="heading-{{ $index }}" data-bs-parent="#accordionExample1">
-        <div class="align-items-md-end d-flex justify-content-md-between mb-3 px-4">
-          <h6 class="mb-0">{{ __('adminstaticword.Fundamental') }} {{ __('adminstaticword.Course') }}</h6>
-        </div>
-        
-        <div class="accordion-body">
-          <div class="card-datatable table-responsive">
-            <table class="datatables-basic border table display nowrap">
-              <thead>
-                <tr>
-                  <th style="width: 5%;"><input type="checkbox" checked disabled></th>
-                  <th style="width: 50%;">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-                  <th style="width: 25%;">{{ __('adminstaticword.semester') }}</th>
-                  <th style="width: 20%;">{{ __('adminstaticword.Status') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach ($core_student['core_courses'] as $course)
-                  <tr>
-                    <td style="width: 5%;"><input type="checkbox" checked disabled></td>
-                    <td style="width: 50%;">
-                      {{ $course['course_name'] }}<br>
-                      <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
-                    </td>
-                    <td style="width: 25%;">{{ $core_student['program_name'] }}</td>
-                    <td style="width: 20%;">
-                      @if (!empty($course['course_student_id']))
-                        <span class="badge bg-label-success">Assigned</span>
-                      @else
-                        <span class="badge bg-label-warning">Not Assigned</span>
-                      @endif
-                    </td>
-                  </tr>
-                @endforeach
-              </tbody>
-            </table>
-          </div> 
-
-          @if (!empty($core_student['elective_courses']) && count($core_student['elective_courses']) > 0)
-            <h6>{{ __('adminstaticword.Elective') }} {{ __('adminstaticword.Course') }}</h6>
-
-            <form action="{{ route('student.semester_subject_application.apply_course') }}" method="POST">
-              @csrf
-              <input type="hidden" name="university_program_id" value="{{ $core_student['university_program_id'] }}">            
-              <div class="card-datatable table-responsive">
-                <table class="datatables-basic border table display nowrap">
-                  <thead>
-                    <tr>
-                      <th><input type="checkbox" id="select-all-{{ $index }}" class="select-all-checkbox" data-index="{{ $index }}"></th>
-                      <th style="width: 50%;">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-                      <th style="width: 25%;">{{ __('adminstaticword.semester') }}</th>
-                      <th style="width: 20%;">{{ __('adminstaticword.Status') }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @foreach ($core_student['elective_courses'] as $course)
-                      <tr>
-                        <td style="width: 5%;">
-                          <input type="checkbox" 
-                                name="course_ids[]" 
-                                class="course-checkbox-{{ $index }} course-checkbox bg-primary" 
-                                value="{{ $course['course_id'] }}" 
-                                {{ $course['is_enrolled'] || !empty($course['application_id']) ? 'checked disabled' : '' }}>
-                        </td>
-                        <td style="width: 50%;">
-                          {{ $course['course_name'] }}<br>
-                          <small class="text-muted">[Course Code: {{ $course['course_code'] }}]</small>
-                        </td>
-                        <td style="width: 25%;">{{ $core_student['program_name'] }}</td>
-                        <td style="width: 20%;">
-                          @if ($course['is_enrolled'])
-                            <span class="badge bg-label-success">Assigned</span>
-                          @elseif (!empty($course['application_id']))
-                            @if($course['status'] == 'r')
-                              <span class="badge bg-label-danger">Rejected</span>
-                            @elseif($course['status'] == 'a')
-                              <span class="badge bg-label-warning">Applied</span>
-                            @else
-                              <span class="badge bg-label-success">Approved</span>
-                            @endif
-                          @else
-                            <span class="badge bg-label-warning">Not Assigned</span>
-                          @endif
-                        </td>
-                      </tr>
-                    @endforeach
-                  </tbody>
-                </table>
-              </div>
-              <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-                <span>{{ __('adminstaticword.application_status') }} : 
-                  @if($core_student['primary_status'] == 'r')
-                    <span class="badge bg-label-danger">{{ __('adminstaticword.Rejected') }}</span>
-                  @elseif($core_student['primary_status'] == 'a')
-                      <span class="badge bg-label-warning">{{ __('adminstaticword.Applied') }}</span>
-                  @else($core_student['primary_status'] == 'ap')
-                      <span class="badge bg-label-success">{{ __('adminstaticword.Approved') }}</span>
-                  @endif
-                </span>
-                <button type="submit" class="btn btn-primary">{{ __('adminstaticword.Apply') }}</button>
-              </div> 
-            </form>
-          @endif
-        </div>
-      </div>
-    </div>
-  @endforeach
+<div class="card">
+  <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('student.semester_subject_application.index')}}" data-page="{{__('adminstaticword.elective')}}">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th>{{ __('adminstaticword.Program') }}</th>
+          <th>{{ __('adminstaticword.semester') }}</th>
+          <th>{{ __('adminstaticword.start_date') }}</th>
+          <th>{{ __('adminstaticword.end_date') }}</th>
+          <th>{{ __('adminstaticword.Status') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
 </div>
-
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -186,5 +73,5 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/student/semester_subject_application.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/student/semester_subject_application_index.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

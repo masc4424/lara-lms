@@ -4,8 +4,6 @@ ALTER TABLE `adm_tran_active_course_student_grade` ADD `is_cencle_result` ENUM('
 
 ALTER TABLE `adm_gc_marking_scheme_course` CHANGE `course_id` `course_id` INT NOT NULL COMMENT 'this is active course id';
 
-ALTER TABLE `adm_gc_marking_scheme_mst_course` CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` INT NOT NULL AUTO_INCREMENT;
-
 ALTER TABLE `adm_mst_university_program_course_semester` ADD `no_of_section` int(11) NULL AFTER `program_id`;
 
 ALTER TABLE `adm_mst_section` ADD `manual_order` int NOT NULL AFTER `description`;
@@ -57,12 +55,6 @@ ADD COLUMN `is_result_process` ENUM('y','n','p') NOT NULL DEFAULT 'n' AFTER `aca
 ALTER TABLE `adm_tran_routine_header_section` ADD `university_program_id` INT NULL DEFAULT NULL AFTER `section_id`;
 
 ALTER TABLE `adm_tran_examination_schedule` ADD `is_graded_exam` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `examination_name_id`;
-
-INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (22, 'master_setup_highest_education_values', 'Highest Education Values', 'Highest Education Values', ' ', ' ', 'general', 'HighestEducationValuesModel', 'n', 18, 'y', '2025-07-13 15:30:03', NULL);
-
-INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (23, 'master_setup_profession', 'Profession', 'Profession', ' ', ' ', 'general', 'ProfessionModel', 'n', 19, 'y', '2025-07-13 15:30:03', NULL);
-
-INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES (24, 'master_setup_file_format', 'Consider File Format', 'Define a tag for File Format', ' ', ' ', 'general', 'FileFormat', 'n', 17, 'y', '2025-04-08 10:51:10', '2025-04-08 10:51:40');
 
 ALTER TABLE `adm_mst_examination_configuration` ADD `is_course_specific_question` ENUM('y','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'y' AFTER `question_navigation`;
 
@@ -128,4 +120,6 @@ ALTER TABLE  adm_trn_term ADD COLUMN is_department_specific ENUM('y','n') DEFAUL
 
 ALTER TABLE `adm_tran_student_semester_subject_application` ADD `program_student_id` int(11) NOT NULL AFTER `student_semester_subject_application_id`;
 
-ALTER TABLE adm_tran_api_import_details MODIFY COLUMN c2 LONGTEXT; 
+ALTER TABLE adm_tran_api_import_details MODIFY COLUMN c2 LONGTEXT;
+
+ALTER TABLE `adm_tran_course_structure_content_session` ADD `is_first_content` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_recent`; 

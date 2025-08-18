@@ -416,8 +416,8 @@ var urlLike = $(this).data('ajax');
             if(response.status) {
               //loadDT(dt_ajax_table, config);
               Swal.fire({
-                title: response.success,
-                text:  response.success_details,
+                title: 'success',
+                text:  response.message,
                 icon: 'success',
                 customClass: {
                   confirmButton: 'btn btn-primary'
@@ -476,3 +476,109 @@ var urlLike = $(this).data('ajax');
       }
     });   
   })
+
+  $(document).on('submit', '.form-delete-elective-group', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+
+        $(".form-delete-elective-group .delete-button").prop("disabled", false);
+
+    Swal.fire({
+      title: 'Are you sure you want to delete '+termText+' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.status) {
+              //loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: 'success',
+                text:  response.message,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then((result) => {
+                  // Reload the Page
+                  location.reload();
+              });
+              
+            } else {
+               toastr.error(response.error);
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
+  $(document).on('submit', '.add-elective-group', function(event) {
+    event.preventDefault();
+    var data = $(this).serialize(),
+        action = $(this).attr('action');
+        
+    $(".add-elective-group .add-button").prop("disabled", false);
+
+    Swal.fire({
+      title: 'Do you want to add a new elective group?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.status) {
+              //loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: 'success',
+                text:  response.message,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then((result) => {
+                  // Reload the Page
+                  location.reload();
+              });
+              
+            } else {
+               toastr.error(response.error);
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+

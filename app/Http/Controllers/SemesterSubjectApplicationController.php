@@ -180,7 +180,7 @@ class SemesterSubjectApplicationController extends Controller
                 $first = $group->first();
 
                 $elective_courses = $group->filter(function ($course) {
-                    return $course->is_elective_course === 'y' && !empty($course->application_id &&  $course->status !== 'ap');
+                    return $course->is_elective_course === 'y' && !empty($course->application_id &&  $course->status == 'a');
                 })->map(function ($course) {
                     return [
                         'mst_courses_id' => $course->mst_courses_id,

@@ -99,72 +99,116 @@ class DepartmentController extends Controller
     }
   }
 
-  public function courseList(Request $request, $program_id = null){
-
+  public function courseList(Request $request, $program_id = null)
+  {
     try{
-        $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
-        if(empty($term)){
-          $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
+      $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
+      if(empty($term)){
+        $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->first('term_id');
+      }
+      $sql = 'SELECT
+              up.university_program_id
+              ,up.name as up_name
+              ,up.academic_struct_id as department_id
+              ,upc.university_program_course_id
+              ,upc.mst_courses_id
+              ,c.course_name as course_name
+              ,c.*
+              ,ct.name as course_type_name
+              ,p.program_id as sem_id
+              ,upcs.university_program_course_id
+              ,p.name as sem_name
+              ,cc.number_of_core_course
+              ,cc.number_of_elective_course
+              ,upcs.no_of_section
+              ,upseg.university_program_semester_elective_group_id as elective_group_id
+              ,upseg.group_name as elective_group_name
+              ,an.name as alpha_group_name
+              ,if(upseg.university_program_semester_elective_group_id is null,"cc",upseg.university_program_semester_elective_group_id) as group_name
+
+          FROM
+              adm_mst_university_program AS up
+              JOIN adm_mst_university_program_course as upc ON upc.university_program_id = up.university_program_id
+              JOIN adm_mst_university_program_course_semester as upcs ON upcs.university_program_course_id = upc.university_program_course_id
+              JOIN adm_mst_courses as c ON c.mst_courses_id = upc.mst_courses_id
+              JOIN adm_mst_program as p ON p.program_id = upcs.program_id
+              left join adm_mst_university_program_semester_elective_group_course as upsegc 
+                on upsegc.university_program_course_semester_id = upcs.university_program_course_semester_id
+              left join adm_mst_university_program_semester_elective_group as upseg on upseg.university_program_semester_elective_group_id = upsegc.university_program_semester_elective_group_id
+              LEFT JOIN alpha_numaric as an ON an.id = upseg.group_name
+              LEFT JOIN adm_mst_course_type as ct ON ct.course_type_id = c.course_type_id
+              LEFT JOIN adm_tran_course_criteria as cc ON cc.university_program_id = up.university_program_id AND cc.program_id = p.program_id
+          WHERE
+              upc.is_active = "y" AND up.university_program_id = '.$program_id.'
+          ORDER BY up.university_program_id,p.program_id,c.is_elective_course,group_name';
+
+
+      $result = DB::select($sql);
+
+      // dd($result);
+
+      $electiveGroupsSql = 'SELECT 
+              upseg.university_program_semester_elective_group_id as elective_group_id,
+              upseg.group_name as elective_group_name,
+              an.name as alpha_group_name,
+              p.program_id as sem_id,
+              p.name as sem_name
+          FROM 
+              adm_mst_university_program_semester_elective_group as upseg
+              JOIN adm_mst_program as p ON p.program_id = upseg.program_id
+              LEFT JOIN alpha_numaric as an ON an.id = upseg.group_name
+          WHERE 
+              upseg.university_program_id = '.$program_id.'
+          ORDER BY p.program_id, upseg.university_program_semester_elective_group_id';
+      
+      $allElectiveGroups = DB::select($electiveGroupsSql);
+      
+      $result_set = [];
+      if(!empty($result)){
+        foreach($result as $key => $val){
+          $result_set[$val->sem_name][$val->is_elective_course][$val->group_name][] = $val;
         }
-        $sql = 'SELECT
-                up.university_program_id
-                ,up.name as up_name
-                ,up.academic_struct_id as department_id
-                ,upc.university_program_course_id
-                ,upc.mst_courses_id
-                ,c.course_name as course_name
-                ,c.*
-                ,ct.name as course_type_name
-                ,p.program_id as sem_id
-                ,p.name as sem_name
-                ,cc.number_of_core_course
-                ,cc.number_of_elective_course
-                ,upcs.no_of_section
-            FROM
-                adm_mst_university_program AS up
-                JOIN adm_mst_university_program_course as upc ON upc.university_program_id = up.university_program_id
-                JOIN adm_mst_university_program_course_semester as upcs ON upcs.university_program_course_id = upc.university_program_course_id
-                JOIN adm_mst_courses as c ON c.mst_courses_id = upc.mst_courses_id
-                JOIN adm_mst_program as p ON p.program_id = upcs.program_id
-                LEFT JOIN adm_mst_course_type as ct ON ct.course_type_id = c.course_type_id
-                LEFT JOIN adm_tran_course_criteria as cc ON cc.university_program_id = up.university_program_id AND cc.program_id = p.program_id
-            WHERE
-                upc.is_active = "y" AND up.university_program_id = '.$program_id.'
-            ORDER BY up.university_program_id,p.program_id';
+      }
 
-
-        $result = DB::select($sql);
-        //dd($result);
-        $result_set = [];
-        if(!empty($result)){
-          foreach($result as $key => $val){
-            $result_set[$val->sem_name][] = $val;
+      if(!empty($allElectiveGroups)){
+        foreach($allElectiveGroups as $group){
+          if(!isset($result_set[$group->sem_name]['y'][$group->elective_group_id])){
+            $result_set[$group->sem_name]['y'][$group->elective_group_id] = [
+              (object)[
+                'elective_group_id' => $group->elective_group_id,
+                'elective_group_name' => $group->elective_group_name,
+                'alpha_group_name' => $group->alpha_group_name,
+                'sem_id' => $group->sem_id,
+                'is_empty_group' => true
+              ]
+            ];
           }
         }
-        $department_id = !empty($result) ? $result[0]->department_id : null;
-
-        $this->data['course_list'] = $result_set;
-        $this->data['program_id'] = $program_id;
-        $this->data['department_id'] = $department_id; 
-
-        if(isset($result[0]->up_name) && $result[0]->up_name!="")
-        {
-          $this->data['program_name'] = $result[0]->up_name;
-        }
-        else
-        {
-          $this->data['program_name'] = '';
-        }
-        
       }
-      catch(Exception $e)
+
+      // dd($result_set);
+      $department_id = !empty($result) ? $result[0]->department_id : null;
+      
+      $this->data['course_list'] = $result_set;
+      $this->data['program_id'] = $program_id;
+      $this->data['department_id'] = $department_id; 
+
+      if(isset($result[0]->up_name) && $result[0]->up_name!="")
       {
-        return null;
-      } 
+        $this->data['program_name'] = $result[0]->up_name;
+      }
+      else
+      {
+        $this->data['program_name'] = '';
+      }
+      
+    }
+    catch(Exception $e)
+    {
+      return null;
+    } 
 
-
-
-      return view(theme_admin.'.department.course_list', $this->data);
+    return view(theme_admin.'.department.course_list', $this->data);
 
   }
 
@@ -201,6 +245,9 @@ class DepartmentController extends Controller
                                   $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
                                       ->where('upc.university_program_id', '=', $program_id);
                                 })
+                                ->leftJoin('adm_mst_course_type as ct', function($join) {
+                                    $join->on('ct.course_type_id', '=', 'mc.course_type_id');
+                                })
                                 ->whereNull('upc.mst_courses_id')
                                 ->where('mc.client_id', '=', Auth::user()->client_id)
                                 ->where('mc.is_deleted', '!=', 'y')
@@ -216,7 +263,8 @@ class DepartmentController extends Controller
                                   $q->where('mc.course_code','like','%'.$request->code.'%');
                                 })
                                 ->groupBy('mc.mst_courses_id')
-                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code');
+                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code', 'ct.name as course_type_name');
+                                // dd($assign_new_course);
         return DataTables::of($assign_new_course)
           ->addIndexColumn()
           ->addColumn('course_name', function($row) {
@@ -398,69 +446,332 @@ class DepartmentController extends Controller
   }
 
    // Modified By Amit on 06-08-2024
-  public function assignCourseToProgram(Request $request){
+  // public function assignCourseToProgram(Request $request){
+  //   $university_program_id = $request->input('university_program_id');
+  //   $mst_courses_id = $request->input('mst_courses_id');
+  //   //dd($mst_courses_id, $request->input('program_id'));
+  //   $data_set = []; $sem_data = [];
+  //   DB::beginTransaction();
+  //   try {
+       
+  //       if(!empty($mst_courses_id)){
+  //         foreach($mst_courses_id as $id){
+  //           $data_set = [
+  //             'mst_courses_id' => $id,
+  //             'university_program_id' => $university_program_id,              
+  //             'client_id' => Auth::user()->client_id,
+  //             'created_by' => Auth::user()->id
+  //           ];
+
+  //           $upc_id = UniversityProgramCourseModel::insertGetId($data_set);
+  //           ActivityLog::create_activity_log('create', 'University Program Course', $upc_id);
+
+  //           // Semester  //
+  //           if(!empty($request->input('program_id')[$id])){
+  //             foreach($request->input('program_id')[$id] as $key => $value){
+  //               $sem_data = [
+  //                 'university_program_course_id' => $upc_id,
+  //                 'program_id' => $value,
+  //                 'client_id' => Auth::user()->client_id,
+  //                 'created_by' => Auth::user()->id
+  //               ];
+
+  //               $upcs_id = UniversityProgramCourseSemesterModel::insertGetId($sem_data);
+  //               ActivityLog::create_activity_log('create', 'University Program Course Semester', $upcs_id);
+  //             }
+  //           }
+
+
+  //         }
+  //       } else {
+  //         Session::flash('error','Please select course');
+  //       }
+  //       //echo "<pre>";print_r($data_set);dd();
+  //     if(!empty($data_set)){
+  //       if($upc_id && $upcs_id){
+  //         DB::commit();
+  //         Session::flash('success','Course has been asssigned successfully');
+  //         return redirect()->route('department.courseList', ['program_id' => $university_program_id]);
+  //       } else {
+  //         Session::flash('error','Some error occurred. Please try again');
+  //         return redirect()->back();
+  //       }
+  //     } else {
+  //       Session::flash('error','Some error occurred. Please try again');
+  //       return redirect()->back();
+  //     }
+
+  //   }
+  //   catch(Exception $e) {
+  //     DB::rollback(); 
+  //     Session::flash('error', 'An error occurred: ' . $e->getMessage());
+  //     //return back();
+  //     return redirect()->back();
+  //   }
+  // }
+
+  public function assignCourseToProgram(Request $request)
+  {
     $university_program_id = $request->input('university_program_id');
     $mst_courses_id = $request->input('mst_courses_id');
-    //dd($mst_courses_id, $request->input('program_id'));
-    $data_set = []; $sem_data = [];
+
+    $data_set = [];
+    $sem_data = [];
+
     DB::beginTransaction();
     try {
-       
-        if(!empty($mst_courses_id)){
-          foreach($mst_courses_id as $id){
-            $data_set = [
+      if (!empty($mst_courses_id)) {
+        foreach ($mst_courses_id as $id) {
+          $data_set = [
               'mst_courses_id' => $id,
-              'university_program_id' => $university_program_id,              
+              'university_program_id' => $university_program_id,
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id
-            ];
+          ];
 
-            $upc_id = UniversityProgramCourseModel::insertGetId($data_set);
-            ActivityLog::create_activity_log('create', 'University Program Course', $upc_id);
-
-            // Semester  //
-            if(!empty($request->input('program_id')[$id])){
-              foreach($request->input('program_id')[$id] as $key => $value){
-                $sem_data = [
-                  'university_program_course_id' => $upc_id,
-                  'program_id' => $value,
-                  'client_id' => Auth::user()->client_id,
-                  'created_by' => Auth::user()->id
-                ];
-
-                $upcs_id = UniversityProgramCourseSemesterModel::insertGetId($sem_data);
-                ActivityLog::create_activity_log('create', 'University Program Course Semester', $upcs_id);
-              }
-            }
-
-
+          $upc_id = UniversityProgramCourseModel::insertGetId($data_set);
+          if (!$upc_id) {
+            throw new Exception('Failed to insert course');
           }
-        } else {
-          Session::flash('error','Please select course');
-        }
-        //echo "<pre>";print_r($data_set);dd();
-      if(!empty($data_set)){
-        if($upc_id && $upcs_id){
-          DB::commit();
-          Session::flash('success','Course has been asssigned successfully');
-          return redirect()->route('department.courseList', ['program_id' => $university_program_id]);
-        } else {
-          Session::flash('error','Some error occurred. Please try again');
-          return redirect()->back();
+          ActivityLog::create_activity_log('create', 'University Program Course', $upc_id);
+
+          // Semester insert
+          if (!empty($request->input('program_id')[$id])) {
+            foreach ($request->input('program_id')[$id] as $value) {
+              $sem_data = [
+                'university_program_course_id' => $upc_id,
+                'program_id' => $value,
+                'client_id' => Auth::user()->client_id,
+                'created_by' => Auth::user()->id
+              ];
+
+              $upcs_id = UniversityProgramCourseSemesterModel::insertGetId($sem_data);
+              if (!$upcs_id) {
+                  throw new Exception('Failed to insert course semester');
+              }
+              ActivityLog::create_activity_log('create', 'University Program Course Semester', $upcs_id);
+            }
+          }
         }
       } else {
-        Session::flash('error','Some error occurred. Please try again');
-        return redirect()->back();
+          Session::flash('error', 'Please select course');
+          return redirect()->back();
       }
 
-    }
-    catch(Exception $e) {
-      DB::rollback(); 
-      Session::flash('error', 'An error occurred: ' . $e->getMessage());
-      //return back();
-      return redirect()->back();
+      $elective_courses = DB::table('adm_mst_university_program AS up')
+          ->join('adm_mst_university_program_course AS upc', 'upc.university_program_id', '=', 'up.university_program_id')
+          ->join('adm_mst_university_program_course_semester AS upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+          ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+          ->where('up.university_program_id', $university_program_id)
+          ->where('c.is_elective_course', 'y')
+          ->groupBy('up.university_program_id', 'upcs.program_id')
+          ->select(
+              'up.university_program_id',
+              'upcs.program_id',
+              'c.course_name',
+              'c.is_elective_course'
+          )
+          ->get();
+
+        $alphaNames = DB::table('alpha_numaric')->pluck('id')->toArray();
+        $alphaIndex = 0;
+
+      foreach ($elective_courses as $row) {
+        $exists = DB::table('adm_mst_university_program_semester_elective_group')
+            ->where('university_program_id', $row->university_program_id)
+            ->where('program_id', $row->program_id)
+            ->exists();
+
+        if (!$exists) {
+          $alphaId = $alphaNames[$alphaIndex] ?? null;
+          DB::table('adm_mst_university_program_semester_elective_group')->insert([
+              'university_program_id' => $row->university_program_id,
+              'program_id' => $row->program_id,
+              'group_name' => $alphaId,
+              'number_of_selectrive_subject' => 1,
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::user()->id,
+          ]);
+        }
+      }
+
+      $notallignCourses = DB::table('adm_mst_university_program_course_semester AS upcs')
+        ->join('adm_mst_university_program_course AS upc', 'upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+        ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'upc.university_program_id')
+        ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+        ->leftJoin('adm_mst_university_program_semester_elective_group_course AS upsegc', 'upsegc.university_program_course_semester_id', '=', 'upcs.university_program_course_semester_id')
+        ->where('up.university_program_id', $university_program_id)
+        ->where('c.is_elective_course', 'y')
+        ->whereNull('upsegc.university_program_course_semester_id')
+        ->select(
+            'upcs.university_program_course_semester_id',
+            'upcs.program_id',
+            'up.university_program_id'
+        )
+        ->get();
+
+      foreach ($notallignCourses as $course) {
+        $data = DB::table('adm_mst_university_program_semester_elective_group')
+          ->where('university_program_id', $course->university_program_id)
+          ->where('program_id', $course->program_id)
+          ->first();
+
+        if ($data) {
+          DB::table('adm_mst_university_program_semester_elective_group_course')->insert([
+              'university_program_semester_elective_group_id' => $data->university_program_semester_elective_group_id,
+              'university_program_course_semester_id' => $course->university_program_course_semester_id,
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::user()->id,
+          ]);
+        }
+      }
+
+      DB::commit();
+      Session::flash('success', 'Course has been assigned successfully');
+      return redirect()->route('department.courseList', ['program_id' => $university_program_id]);
+
+    } catch (Exception $e) {
+        DB::rollBack();
+        Session::flash('error', 'An error occurred: ' . $e->getMessage());
+        return redirect()->back();
     }
   }
+
+  // public function assignCourseToProgram(Request $request)
+  // {
+  //   $university_program_id = $request->input('university_program_id');
+  //   $mst_courses_id = $request->input('mst_courses_id');
+
+  //   DB::beginTransaction();
+  //   try {
+  //     if (!empty($mst_courses_id)) {
+  //       foreach ($mst_courses_id as $id) {
+  //         $data_set = [
+  //           'mst_courses_id' => $id,
+  //           'university_program_id' => $university_program_id,
+  //           'client_id' => Auth::user()->client_id,
+  //           'created_by' => Auth::user()->id
+  //         ];
+
+  //         $upc_id = UniversityProgramCourseModel::insertGetId($data_set);
+  //         if (!$upc_id) {
+  //           throw new Exception('Failed to insert course');
+  //         }
+  //         ActivityLog::create_activity_log('create', 'University Program Course', $upc_id);
+
+  //         if (!empty($request->input('program_id')[$id])) {
+  //           foreach ($request->input('program_id')[$id] as $value) {
+  //             $sem_data = [
+  //               'university_program_course_id' => $upc_id,
+  //               'program_id' => $value,
+  //               'client_id' => Auth::user()->client_id,
+  //               'created_by' => Auth::user()->id
+  //             ];
+
+  //             $upcs_id = UniversityProgramCourseSemesterModel::insertGetId($sem_data);
+  //             if (!$upcs_id) {
+  //               throw new Exception('Failed to insert course semester');
+  //             }
+  //             ActivityLog::create_activity_log('create', 'University Program Course Semester', $upcs_id);
+  //           }
+  //         }
+  //       }
+  //     } else {
+  //         Session::flash('error', 'Please select course');
+  //         return redirect()->back();
+  //     }
+
+  //     $alphaNames = DB::table('alpha_numaric')->pluck('id')->toArray();
+
+  //     $elective_courses = DB::table('adm_mst_university_program AS up')
+  //       ->join('adm_mst_university_program_course AS upc', 'upc.university_program_id', '=', 'up.university_program_id')
+  //       ->join('adm_mst_university_program_course_semester AS upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+  //       ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+  //       ->where('up.university_program_id', $university_program_id)
+  //       ->whereIn('upc.mst_courses_id', $mst_courses_id)
+  //       ->where('c.is_elective_course', 'y')
+  //       ->groupBy('up.university_program_id', 'upcs.program_id')
+  //       ->select(
+  //           'up.university_program_id',
+  //           'upcs.program_id',
+  //           'c.mst_courses_id',
+  //           'c.course_name',
+  //           'c.is_elective_course'
+  //       )
+  //       ->get();
+
+  //       // dd($elective_courses);
+
+  //       foreach ($elective_courses as $row) {
+  //         if ($row->is_elective_course === 'y') {
+  //           $existingCount = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $row->university_program_id)->where('program_id', $row->program_id)->count();
+  //           if ($existingCount == 0) {
+  //             $alphaId = $alphaNames[0] ?? null;
+  //           } else {
+  //               $alphaId = $alphaNames[$existingCount] ?? null;
+  //           }
+
+  //           $exists = DB::table('adm_mst_university_program_semester_elective_group')
+  //             ->where('university_program_id', $row->university_program_id)
+  //             ->where('program_id', $row->program_id)
+  //             ->where('group_name', $alphaId)
+  //             ->exists();
+
+  //           if (!$exists && $alphaId !== null) {
+  //             DB::table('adm_mst_university_program_semester_elective_group')->insert([
+  //               'university_program_id' => $row->university_program_id,
+  //               'program_id' => $row->program_id,
+  //               'group_name' => $alphaId,
+  //               'number_of_selectrive_subject' => 1,
+  //               'client_id' => Auth::user()->client_id,
+  //               'created_by' => Auth::user()->id,
+  //             ]);
+  //           }
+  //         }
+  //       }
+
+  //       // Assign courses to groups if not aligned
+  //       $notallignCourses = DB::table('adm_mst_university_program_course_semester AS upcs')
+  //           ->join('adm_mst_university_program_course AS upc', 'upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+  //           ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'upc.university_program_id')
+  //           ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+  //           ->leftJoin('adm_mst_university_program_semester_elective_group_course AS upsegc', 'upsegc.university_program_course_semester_id', '=', 'upcs.university_program_course_semester_id')
+  //           ->where('up.university_program_id', $university_program_id)
+  //           ->where('c.is_elective_course', 'y')
+  //           ->whereNull('upsegc.university_program_course_semester_id')
+  //           ->select(
+  //               'upcs.university_program_course_semester_id',
+  //               'upcs.program_id',
+  //               'up.university_program_id'
+  //           )
+  //           ->get();
+
+  //       foreach ($notallignCourses as $course) {
+  //         $data = DB::table('adm_mst_university_program_semester_elective_group')
+  //             ->where('university_program_id', $course->university_program_id)
+  //             ->where('program_id', $course->program_id)
+  //             ->orderBy('university_program_semester_elective_group_id', 'desc')
+  //             ->first();
+
+  //         if ($data) {
+  //           DB::table('adm_mst_university_program_semester_elective_group_course')->insert([
+  //               'university_program_semester_elective_group_id' => $data->university_program_semester_elective_group_id,
+  //               'university_program_course_semester_id' => $course->university_program_course_semester_id,
+  //               'client_id' => Auth::user()->client_id,
+  //               'created_by' => Auth::user()->id,
+  //           ]);
+  //         }
+  //       }
+
+  //     DB::commit();
+  //     Session::flash('success', 'Course has been assigned successfully');
+  //     return redirect()->route('department.courseList', ['program_id' => $university_program_id]);
+  //   } catch (Exception $e) {
+  //       DB::rollBack();
+  //       Session::flash('error', 'An error occurred: ' . $e->getMessage());
+  //       return redirect()->back();
+  //   }
+  // }
 
   //Update Course Criteria
   public function updateCourseCriteria(Request $request, $program_id, $semester_id)
@@ -634,6 +945,209 @@ class DepartmentController extends Controller
       $this->data['row'] = $section->first();
       $formHtml = view(theme_admin .'.department.upsert_section', $this->data)->render();
       return response()->json(['html' => $formHtml,'action' => route('department.addSectionNumber', [$program_id, $sem_id])]);
+    }
+  }
+
+  public function updateElectiveGroup(Request $request, $program_id, $sem_id)
+  {
+    if ($request->isMethod('post')) {
+      $validator = Validator::make($request->all(), [
+        'number_of_selectrive_subject' => 'required',
+      ]);
+
+      if ($validator->fails()) {
+        return redirect()->back()->withErrors($validator)->withInput();
+      }
+
+      try {
+        DB::beginTransaction();
+
+        $update = DB::table('adm_mst_university_program_semester_elective_group')
+            ->where('university_program_id', $program_id)
+            ->where('program_id', $sem_id)
+            ->update([
+                'number_of_selectrive_subject' => $request->number_of_selectrive_subject,
+                'updated_by' => Auth::user()->id
+            ]);
+
+        DB::commit();
+
+        Session::flash('success', trans('flash.Updated', ['module' => 'Elective Course Count']));
+        return redirect()->back();
+
+      } catch (\Exception $e) {
+          DB::rollBack();
+          return back()->withErrors($e->getMessage());
+      }
+
+    } else {
+        $this->data['program_id'] = $program_id;
+        $this->data['sem_id'] = $sem_id;
+        $electiveGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->first();
+        $this->data['number_of_selectrive_subject'] = $electiveGroup->number_of_selectrive_subject ?? null;
+        $formHtml = view(theme_admin .'.department.update_elective_group_form', $this->data)->render();
+        return response()->json(['html' => $formHtml,'action' => route('universityprogram.elective_group_update', [$program_id, $sem_id])]);
+      }
+  }
+
+  public function print(Request $request)
+  {
+    $this->data['categories'] = DB::table('adm_mst_course_categories')->where('client_id', Auth::user()->client_id)->value('name');
+    return view(theme_admin.'.department.print', $this->data);
+  }
+
+  public function electiveCourseMove(Request $request, $university_program_course_id)
+  {
+    if ($request->isMethod('post')) {
+      DB::beginTransaction();
+      try {
+        $groupId = $request->input('university_program_semester_elective_group_id');
+
+        $courseSemester = DB::table('adm_mst_university_program_course_semester')
+            ->where('university_program_course_id', $university_program_course_id)
+            ->first();
+
+        if (!$courseSemester) {
+          return response()->json(['status' => false, 'message' => 'Course semester not found']);
+        }
+
+        $upcsId = $courseSemester->university_program_course_semester_id;
+
+        DB::table('adm_mst_university_program_semester_elective_group_course')
+            ->where('university_program_course_semester_id', $upcsId)
+            ->update([
+                'university_program_semester_elective_group_id' => $groupId,
+                'updated_by' => Auth::id(),
+                'updated_at' => now()
+            ]);
+
+        DB::commit();
+        return redirect()->back()->with('success', 'Elective group updated successfully');
+
+      } catch (\Exception $e) {
+          DB::rollBack();
+          return response()->json(['status' => false, 'message' => $e->getMessage()]);
+      }
+    }
+
+    $course = DB::table('adm_mst_university_program_course as upc')
+      ->join('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+      ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+      ->leftJoin('adm_mst_university_program_semester_elective_group_course as egc', 'egc.university_program_course_semester_id', '=', 'upcs.university_program_course_semester_id')
+      ->leftJoin('adm_mst_university_program_semester_elective_group as eg', 'eg.university_program_semester_elective_group_id', '=', 'egc.university_program_semester_elective_group_id')
+      ->leftJoin('alpha_numaric as an', 'an.id', '=', 'eg.group_name')
+      ->where('upc.university_program_course_id', $university_program_course_id)
+      ->select(
+          'upc.*',
+          'c.course_name',
+          'c.course_code',
+          'eg.university_program_semester_elective_group_id as from_group_id'
+      )
+      ->first();
+
+    if ($course) {
+      $courseSemesterData = DB::table('adm_mst_university_program_course_semester')->where('university_program_course_id', $course->university_program_course_id)->first();
+      $groups = DB::table('adm_mst_university_program_semester_elective_group as upseg')
+        ->join('alpha_numaric as an', 'an.id', '=', 'upseg.group_name')
+        ->where('upseg.program_id', $courseSemesterData->program_id)
+        ->where('upseg.client_id', Auth::user()->client_id)
+        ->pluck('an.name', 'upseg.university_program_semester_elective_group_id')
+        ->toArray();
+    }
+
+    $this->data['course']    = $course;
+    $this->data['groups']    = $groups;
+    $this->data['fromGroup'] = $groups[$course->from_group_id] ?? '-';
+    
+    $formHtml = view(theme_admin . '.department.move_elective_group_form', $this->data)->render();
+    return response()->json(['html'   => $formHtml,'action' => route('universityprogram.move', [$university_program_course_id])]);
+  }
+
+  // public function deleteElectiveGroup(Request $request, $program_id, $sem_id)
+  // {
+  //   if ($request->isMethod('post')) {
+  //     DB::beginTransaction();
+  //     try {
+  //       $groupIds = DB::table('adm_mst_university_program_semester_elective_group')
+  //         ->where('university_program_id', $program_id)
+  //         ->where('program_id', $sem_id)
+  //         ->pluck('university_program_semester_elective_group_id')
+  //         ->toArray();
+
+  //       $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
+  //         ->whereIn('university_program_semester_elective_group_id', $groupIds)
+  //         ->pluck('university_program_course_semester_id')
+  //         ->toArray();
+
+  //       // Delete from adm_mst_university_program_semester_elective_group_course
+  //       DB::table('adm_mst_university_program_semester_elective_group_course')->whereIn('university_program_semester_elective_group_id', $groupIds)->delete();
+
+  //       // Delete from adm_mst_university_program_course_semester
+  //       if (!empty($courseSemesterIds)) {
+  //         DB::table('adm_mst_university_program_course_semester')->whereIn('university_program_course_semester_id', $courseSemesterIds)->delete();
+  //       }
+
+  //       // Delete from adm_mst_university_program_semester_elective_group
+  //       DB::table('adm_mst_university_program_semester_elective_group')->whereIn('university_program_semester_elective_group_id', $groupIds)->delete();
+
+  //       DB::commit();
+  //       return response()->json(['status' => true, 'message' => 'Elective group and related data deleted successfully.']);
+
+  //     } catch (\Exception $e) {
+  //         DB::rollBack();
+  //         return response()->json(['status' => false, 'message' => $e->getMessage()]);
+  //     }
+  //   }
+  // }
+
+  public function deleteElectiveGroup(Request $request, $program_id, $sem_id, $group_id)
+  {
+    if ($request->isMethod('post')) {
+      DB::beginTransaction();
+      try {
+        $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
+          ->where('university_program_semester_elective_group_id', $group_id)
+          ->pluck('university_program_course_semester_id')
+          ->toArray();
+
+          DB::table('adm_mst_university_program_semester_elective_group_course')->where('university_program_semester_elective_group_id', $group_id)->delete();
+
+          if (!empty($courseSemesterIds)) {
+            DB::table('adm_mst_university_program_course_semester')->whereIn('university_program_course_semester_id', $courseSemesterIds)->delete();
+          }
+
+          DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_semester_elective_group_id', $group_id)->delete();
+
+          DB::commit();
+          return response()->json(['status' => true, 'message' => 'Elective group deleted successfully.']);
+
+      } catch (\Exception $e) {
+          DB::rollBack();
+          return response()->json(['status' => false, 'message' => $e->getMessage()]);
+      }
+    }
+  }
+
+  public function addElectiveGroups(Request $request, $program_id, $sem_id)
+  {
+    try {
+      $lastGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->max('group_name');
+
+      // dd($lastGroup);
+      $nextGroup = $lastGroup ? ((int)$lastGroup + 1) : 1;
+      $id = DB::table('adm_mst_university_program_semester_elective_group')->insertGetId([
+          'university_program_id' => $program_id,
+          'program_id' => $sem_id,
+          'group_name' => $nextGroup,
+          'number_of_selectrive_subject' => 1,
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::user()->id
+      ]);
+
+      DB::commit();
+      return response()->json(['status' => true, 'message' => 'Elective group added successfully.']);
+    } catch (\Exception $e) {
+        return response()->json(['success' => false, 'message' => $e->getMessage()]);
     }
   }
 }
