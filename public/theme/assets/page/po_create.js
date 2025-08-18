@@ -2,6 +2,7 @@
 
 //Datatable
 $(function () {
+    loadSelect2();
 
   $(document).on('click','#add_new_section',function(){
 
