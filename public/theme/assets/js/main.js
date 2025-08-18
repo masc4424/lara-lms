@@ -1086,9 +1086,9 @@ function initCkeditor(editor,height)
 
 function loadDT(table_id, config)
 {
-  if ($.fn.DataTable.isDataTable(table_id)) {
-    $(table_id).DataTable().destroy();
-  }
+  // if ($.fn.DataTable.isDataTable(table_id)) {
+  //   $(table_id).DataTable().destroy();
+  // }
   if(typeof config.data === "undefined") config.data = {datatable:true};
   if(typeof config.select === "undefined") config.select = [];
   if(typeof config.searching === "undefined") config.searching = true;
@@ -1102,7 +1102,9 @@ function loadDT(table_id, config)
     ajax: {
       url: config.url,
       cache: false,
-      data:config.data,
+      data: function(d) {
+        return $.extend({}, d, config.data); // merge DT params + your extra data
+      },
       headers: {
         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }
