@@ -51,7 +51,9 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    loadDT(dt_ajax_table, config);
+    $(window).on('load', function () {
+      loadDT(dt_ajax_table, config);
+    });
     loadSelect2();
   }
 
