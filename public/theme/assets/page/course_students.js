@@ -312,5 +312,22 @@ window.onload = (function () {
       }
     });
   });
+
+
+
+$(document).on('change', '.checkall', function() {
+    $('.group_std').prop('checked', $(this).prop('checked'));
+});
+
+$(document).on('change', '.group_std', function() {
+  if ($('.group_std:checked').length === $('.group_std').length) {
+      $('.checkall').prop('checked', true);
+  } else {
+      $('.checkall').prop('checked', false);
+  }
+});
+
+
+
 });
 
