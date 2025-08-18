@@ -16,6 +16,7 @@ $(function () {
 		var totalMarks = parseFloat($('input[name="total_marks"]').val()) || 0;
 		var totalCalculatedMarks = 0;
 		var sectionDetails = [];
+		var hasAnySameMarksEnabled = false; // Track if any section has same marks enabled
 
 		// Use max-attempt-question for calculation
 		$('.max-attempt-question').each(function () {
@@ -46,6 +47,8 @@ $(function () {
 			}
 
 			if (haveSameMarks === 'on') {
+				hasAnySameMarksEnabled = true; // Mark that at least one section has same marks enabled
+				
 				var marksPerQuestion;
 				if (index !== undefined) {
 					marksPerQuestion = parseFloat($('input[name="question_marks[' + index + ']"]').val()) || 0;
@@ -80,6 +83,8 @@ $(function () {
 				var haveSameMarks = $('input[name="have_same_marks[' + index + ']"]:checked').val();
 
 				if (haveSameMarks === 'on') {
+					hasAnySameMarksEnabled = true; // Mark that at least one section has same marks enabled
+					
 					var marksPerQuestion = parseFloat($('input[name="question_marks[' + index + ']"]').val()) || 0;
 					var calculatedMarks = maxAttempt * marksPerQuestion;
 
@@ -103,8 +108,8 @@ $(function () {
 			}
 		});
 
-		// Modified validation - check if calculated marks don't equal total marks
-		if (totalCalculatedMarks !== totalMarks) {
+		// Only validate marks calculation if at least one section has "Same Marks" enabled
+		if (hasAnySameMarksEnabled && totalCalculatedMarks !== totalMarks) {
 			isValid = false;
 
 			var detailsHtml = '<strong>Total calculated marks (' + totalCalculatedMarks + ') must equal exam total marks (' + totalMarks + ')</strong><br><br>';
@@ -129,6 +134,7 @@ $(function () {
 
 			errorMessages.push(detailsHtml);
 		} else {
+			// Remove invalid class from all question marks fields if validation passes or is skipped
 			sectionDetails.forEach(function (section) {
 				if (section.index !== undefined) {
 					$('input[name="question_marks[' + section.index + ']"]').removeClass('is-invalid');

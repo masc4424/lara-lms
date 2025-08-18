@@ -156,12 +156,12 @@ Route::any('/api-import/APIImportIndividualData/external-link','RestApi\External
 // Route::any('/api-configuration/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.routine.APIImportIndividualData');
 // Route::any('/bulkEdit_student_profile_data/{id}', 'BulkImportContoller@bulkEdit_student_profile_data')->name('bulkimport.bulkEdit_student_profile_data');
 
-
-Route::prefix('dashboard')->group(function (){
-    Route::get('/', 'AdminController@index')->name('admin.index');
-    Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
+Route::middleware(['switch_languages'])->group(function () {
+    Route::prefix('dashboard')->group(function (){
+        Route::get('/', 'AdminController@index')->name('admin.index');
+        Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
+    });
 });
-
 Route::any('/test-email','Auth\ForgotPasswordController@testMail')->name('user.test_mail');
 Route::get('/new-password/email', 'Auth\ForgotPasswordController@getStarted')->name('new_password.email');
 Route::post('new-password/email', 'Auth\ForgotPasswordController@sendActvationLinkEmail')->name('new_password.email');

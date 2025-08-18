@@ -16,7 +16,8 @@ class LanguageController extends Controller
      */
     public function index()
     {
-        $languages = Language::all();
+        // $languages = Language::all();
+        $languages = Language::where('client_id', auth()->user()->client_id)->get();
         return view('admin.language.index', compact('languages'));
     }
 
@@ -47,6 +48,8 @@ class LanguageController extends Controller
 
         
         $input = $request->all();
+
+        $input['client_id'] = auth()->user()->client_id;
 
         $all_def = Language::where('def','=',1)->get();
 
@@ -159,9 +162,9 @@ class LanguageController extends Controller
              return back()->with('delete', trans('flash.CannotDeleteDefaultLanguage'));
             
         }else{
-
-             $language->delete();
-            return back()->with('delete', trans('flash.DeletedSuccessfully'));
+            $languageName = $language->name;
+            $language->delete();
+            return back()->with('delete', 'You have successfully deleted - ' . $languageName);
         }
         
     }
@@ -170,7 +173,8 @@ class LanguageController extends Controller
     {
 
       
-        $languages = Language::all();
+        // $languages = Language::all();
+        $languages = Language::where('client_id', auth()->user()->client_id)->get();
         return view('admin.language.show', compact('languages'));
     }
 
@@ -351,5 +355,73 @@ class LanguageController extends Controller
         }
     }
 
-  
+    public function emailstaticword($local)
+    {
+        $findlang = Language::where('local', '=', $local)->first();
+
+        if (isset($findlang))
+        {
+            if (file_exists(resource_path() .'/lang/' . $findlang->local . '/email.php'))
+            {
+                $file = file_get_contents(resource_path() ."/lang/$findlang->local/email.php");
+                return view('admin.language.emailstatic.emailstatic', compact('findlang', 'file'));
+            }
+            else
+            {
+                if (is_dir(resource_path() .'/lang/' . $findlang->local))
+                {
+                    copy(resource_path() . "/lang/en/email.php", resource_path().'/lang/' . $findlang->local . '/email.php');
+                    
+                    $file = file_get_contents(resource_path(). "/lang/$findlang->local/email.php");
+                    return view('admin.language.emailstatic.emailstatic', compact('findlang', 'file'));
+                }
+                else
+                {
+                    mkdir(resource_path() .'/lang/' . $findlang->local);
+                    copy(resource_path() ."/lang/en/email.php", resource_path() .'/lang/' . $findlang->local . '/email.php');
+                    $file = file_get_contents(resource_path() ."/lang/$findlang->local/email.php");
+                    return view('admin.language.emailstatic.emailstatic', compact('findlang', 'file'));
+                }
+            }
+        }
+        else
+        {
+            return back()
+                ->with('delete', trans('flash.NotFound'));
+        }
+    }
+
+    public function emailupdate(Request $request, $local)
+    {
+        $findlang = Language::where('local', '=', $local)->first();
+        if (isset($findlang))
+        {
+            $transfile = $request->transfile;
+            file_put_contents(resource_path() .'/lang/' . $findlang->local . '/email.php', $transfile . PHP_EOL);
+            return back()->with('updated', trans('flash.UpdatedSuccessfully'));
+        }
+        else
+        {
+            return back()
+                ->with('delete', trans('flash.NotFound'));
+        }
+    }
+
+    public function switchLanguage($locale)
+    {
+        // Check if the requested language exists in the database
+        $language = Language::where('local', $locale)->first();
+
+        if (!$language) {
+            return redirect()->back()->with('delete', 'Language not found.');
+        }
+
+        // Update the session value
+        Session::put('changed_language', $locale);
+
+        // Optional: flash message
+        Session::flash('success', 'Language changed to ' . $language->name);
+
+        return redirect()->back();
+    }
 }
