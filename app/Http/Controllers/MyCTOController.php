@@ -235,7 +235,7 @@ class MyCTOController extends Controller
               return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }
           
-          $this->data['title'] = 'My CTOs';
+          $this->data['title'] = 'Dean Academics';
           $this->data['user_type'] = 'cto';
           $this->data['route_list'] = route('cto.index'); // You'll need to define this route
           
@@ -436,7 +436,7 @@ class MyCTOController extends Controller
       }        
       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
       $this->data['title'] = $this->data['row']->full_name;
-      $this->data['parent_title'] = 'My CTO';
+      $this->data['parent_title'] = 'Dean Academic';
       $this->data['route_list'] = route('cto.index');
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;

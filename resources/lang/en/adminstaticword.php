@@ -1677,7 +1677,7 @@ return [
     'verify' => 'verify',
     'student_program_change' => 'Onboard Student to Other Program',
     'Employee' => 'Employee',
-    'CTO' => 'My CTO',
+    'CTO' => 'Dean Academic',
     'assignment' => 'assignment',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
     'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',

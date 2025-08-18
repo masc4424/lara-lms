@@ -219,7 +219,7 @@
       @if(permissionCheck(['cto_list','All Permission'])) 
       <li class="menu-item {{ Nav::hasSegment('user-cto') }} {{ Nav::hasSegment('my_cto', 2, 'active open') }}">
         <a href="{{route('cto.index')}}" class="menu-link">
-          <div data-i18n="My CTO">My CTO</div>
+          <div data-i18n="My CTO">Dean Academic</div>
         </a>
       </li>
       @endif

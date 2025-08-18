@@ -4,40 +4,45 @@
 <body class="p-4">
 
 <div class="text-center mb-4">
-  <h3>RCC Institute of Information Technology, Kolkata</h3>
-  <p class="mb-1">(Autonomous from Academic Session: 2024 – 2025)</p>
-  <p><strong>Syllabus:</strong> B. Tech. in Computer Science and Engineering (Artificial Intelligence and Machine Learning)</p>
+  <h3>{{ $client_name }}</h3>
+  <p class="fs-5">
+    ({{ $terms->term_name ?? 'N/A' }} : 
+    {{ \Carbon\Carbon::parse($terms->start_date)->format('d-m-Y') ?? '' }} to 
+    {{ \Carbon\Carbon::parse($terms->end_date)->format('d-m-Y') ?? '' }})
+  </p>
+  <p><strong>Syllabus:</strong> {{ $course->program_name ?? '-' }}</p>
+  <h5> {{ __("adminstaticword.Course") }} Details for {{ $course->semester_name ?? '-' }} [{{ $course->program_name ?? '-' }}]</h5>
 </div>
 
 <div class="table-responsive mb-4 w-100">
   <table class="table table-bordered">
     <tbody>
       <tr>
-        <td><strong>Course Name</strong></td>
-        <td>Theory</td>
-        <td><strong>Course Code</strong></td>
-        <td>C001</td>
+        <td><strong>{{ __("adminstaticword.Course") }} Name</strong></td>
+        <td>{{ $course->course_name ?? '-' }}</td>
+        <td><strong>{{ __("adminstaticword.Course") }} Code</strong></td>
+        <td>{{ $course->course_code ?? '-' }}</td>
       </tr>
       <tr>
         <td><strong>Semester</strong></td>
-        <td>3rd</td>
+        <td>{{ $course->semester_name ?? '-' }}</td>
         <td><strong>Program Name</strong></td>
-        <td>BCA</td>
+        <td>{{ $course->program_name ?? '-' }}</td>
       </tr>
       <tr>
         <td><strong>L:T:P</strong></td>
-        <td>0:0:4</td>
+        <td>{{ ($course->l ?? 0) . ':' . ($course->t ?? 0) . ':' . ($course->p ?? 0) }}</td>
         <td><strong>Total Hours</strong></td>
-        <td>2hr</td>
+        <td>{{ $course->duration ? $course->duration . ' ' . $course->duration_type : 'NA' }}</td>
       </tr>
     </tbody>
   </table>
 </div>
 
-<p class="w-100 mb-5"><strong>Course Pre-requisite:</strong></p>
+<p class="w-100 mb-5"><strong>{{ __("adminstaticword.Course") }} Pre-requisite:</strong></p>
 
-
-<p class="w-100"><strong>Course Outcome (CO):</strong></p>
+{{-- ================= CO Table ================= --}}
+<p class="w-100"><strong>{{ __("adminstaticword.Course") }} Outcome (CO):</strong></p>
 <div class="table-responsive mb-4 w-100">
   <table class="table table-bordered table-striped align-middle">
     <thead class="table-light">
@@ -48,40 +53,22 @@
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td>RCC-PCC-AIML-391.CO1</td>
-        <td></td>
-        <td>Understanding (Level - II)</td>
-      </tr>
-      <tr>
-        <td>RCC-PCC-AIML-391.CO2</td>
-        <td></td>
-        <td>Apply (Level - III)</td>
-      </tr>
-      <tr>
-        <td>RCC-PCC-AIML-391.CO3</td>
-        <td></td>
-        <td>Apply (Level - III)</td>
-      </tr>
-      <tr>
-        <td>RCC-PCC-AIML-391.CO4</td>
-        <td></td>
-        <td>Apply (Level - III)</td>
-      </tr>
-      <tr>
-        <td>RCC-PCC-AIML-391.CO5</td>
-        <td></td>
-        <td>Apply (Level - III)</td>
-      </tr>
-      <tr>
-        <td>RCC-PCC-AIML-391.CO6</td>
-        <td></td>
-        <td>Apply (Level - III)</td>
-      </tr>
+      @forelse($courseCOs as $co)
+        <tr>
+          <td>{{ $co->co_order }}</td>
+          <td>{{ $co->co_description }}</td>
+          <td>{{ $co->blooms_level ?? '-' }}</td>
+        </tr>
+      @empty
+        <tr>
+          <td colspan="3" class="text-center">No COs found for this course.</td>
+        </tr>
+      @endforelse
     </tbody>
   </table>
 </div>
 
+{{-- ================= Detailed Syllabus ================= --}}
 <p class="w-100"><strong>Detailed Syllabus:</strong></p>
 
 @if($categories === 'theory')
@@ -117,7 +104,7 @@
 </div>
 @else
 <!-- Practical -->
-<div class="table-responsive w-100">
+<div class="table-responsive w-100 mb-2">
   <table class="table table-bordered align-middle">
     <thead class="table-light">
       <tr>
@@ -144,4 +131,29 @@
   </table>
 </div>
 @endif
+
+<div class="w-100 mt-2">
+  <p>Text Books:</p>
+  <ol>
+    <li></li>
+    <li></li>
+    <li></li>
+  </ol>
+</div>
+<div class="w-100 mt-2">
+  <p>Reference Books:</p>
+  <ol>
+    <li></li>
+    <li></li>
+    <li></li>
+  </ol>
+</div>
+<div class="w-100 mt-2">
+  <p>Web Resource:</p>
+  <ol>
+    <li></li>
+    <li></li>
+    <li></li>
+  </ol>
+</div>
 @endsection
