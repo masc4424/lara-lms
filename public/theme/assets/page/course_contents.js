@@ -371,7 +371,7 @@ $(document).on('click', '.form-open', function() {
     },
     type:"get",
     url: ajaxFormUrl,
-    data: {type:type},
+    data: {type:type,parent_template:globalTemplateId},
     dataType : "json",
     beforeSend:function(){ 
       $('.modal[data-id="commonModal"] .modal-title').html(title);

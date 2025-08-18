@@ -50,6 +50,8 @@ class RoutineController extends Controller
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     $this->data['courses'] = Course::getClientCourse();
+    //$this->data['sections'] = SectionModel::getClientSection();
+
     $this->data['sections'] = SectionModel::programSectionConCatData();
     //dd($this->data['sections']);
     return view(theme_admin.'.routine.index',$this->data);

@@ -3,7 +3,7 @@ name: citycollege-prod
 on:
   push:
     branches:
-      - city-clg-01-07-25
+      - city-clg-08-08-25
 
 jobs:
   deploy:
