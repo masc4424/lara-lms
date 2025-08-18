@@ -1148,31 +1148,84 @@ class DepartmentController extends Controller
   //   }
   // }
 
+  // public function deleteElectiveGroup(Request $request, $program_id, $sem_id, $group_id)
+  // {
+  //   if ($request->isMethod('post')) {
+  //     DB::beginTransaction();
+  //     try {
+  //       $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
+  //         ->where('university_program_semester_elective_group_id', $group_id)
+  //         ->pluck('university_program_course_semester_id')
+  //         ->toArray();
+
+  //         DB::table('adm_mst_university_program_semester_elective_group_course')->where('university_program_semester_elective_group_id', $group_id)->delete();
+
+  //         if (!empty($courseSemesterIds)) {
+  //           DB::table('adm_mst_university_program_course_semester')->whereIn('university_program_course_semester_id', $courseSemesterIds)->delete();
+  //         }
+
+  //         DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_semester_elective_group_id', $group_id)->delete();
+
+  //         DB::commit();
+  //         return response()->json(['status' => true, 'message' => 'Elective group deleted successfully.']);
+
+  //     } catch (\Exception $e) {
+  //         DB::rollBack();
+  //         return response()->json(['status' => false, 'message' => $e->getMessage()]);
+  //     }
+  //   }
+  // }
+
   public function deleteElectiveGroup(Request $request, $program_id, $sem_id, $group_id)
   {
     if ($request->isMethod('post')) {
-      DB::beginTransaction();
-      try {
-        $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
-          ->where('university_program_semester_elective_group_id', $group_id)
-          ->pluck('university_program_course_semester_id')
-          ->toArray();
+        DB::beginTransaction();
+        try {
+            // Get course semester IDs for this group
+            $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
+                ->where('university_program_semester_elective_group_id', $group_id)
+                ->pluck('university_program_course_semester_id')
+                ->toArray();
 
-          DB::table('adm_mst_university_program_semester_elective_group_course')->where('university_program_semester_elective_group_id', $group_id)->delete();
+            // Get course IDs from course semester table
+            $courseIds = [];
+            if (!empty($courseSemesterIds)) {
+                $courseIds = DB::table('adm_mst_university_program_course_semester')
+                    ->whereIn('university_program_course_semester_id', $courseSemesterIds)
+                    ->pluck('university_program_course_id')
+                    ->toArray();
+            }
 
-          if (!empty($courseSemesterIds)) {
-            DB::table('adm_mst_university_program_course_semester')->whereIn('university_program_course_semester_id', $courseSemesterIds)->delete();
-          }
+            // Delete links in elective group course table
+            DB::table('adm_mst_university_program_semester_elective_group_course')
+                ->where('university_program_semester_elective_group_id', $group_id)
+                ->delete();
 
-          DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_semester_elective_group_id', $group_id)->delete();
+            // Delete from course semester table
+            if (!empty($courseSemesterIds)) {
+                DB::table('adm_mst_university_program_course_semester')
+                    ->whereIn('university_program_course_semester_id', $courseSemesterIds)
+                    ->delete();
+            }
 
-          DB::commit();
-          return response()->json(['status' => true, 'message' => 'Elective group deleted successfully.']);
+            // Delete courses themselves
+            if (!empty($courseIds)) {
+                DB::table('adm_mst_university_program_course')
+                    ->whereIn('university_program_course_id', $courseIds)
+                    ->delete();
+            }
 
-      } catch (\Exception $e) {
-          DB::rollBack();
-          return response()->json(['status' => false, 'message' => $e->getMessage()]);
-      }
+            // Delete elective group
+            DB::table('adm_mst_university_program_semester_elective_group')
+                ->where('university_program_semester_elective_group_id', $group_id)
+                ->delete();
+
+            DB::commit();
+            return response()->json(['status' => true, 'message' => 'Elective group deleted successfully.']);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['status' => false, 'message' => $e->getMessage()]);
+        }
     }
   }
 
