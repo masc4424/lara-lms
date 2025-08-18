@@ -2,6 +2,7 @@
 
 //Datatable
 $(function () {
+  loadSelect2();
   var dt_ajax_table1 = '.datatables-ajax-unallocated';
   var dt_ajax_table2 = '.datatables-ajax-allocated';
   var ajaxUrl1 = $(dt_ajax_table1).data('ajax-url');
@@ -309,4 +310,3 @@ $(function () {
 
 
 });
-loadSelect2();

@@ -624,7 +624,7 @@ public static function UploadForm(array $options)
   }
 
   
-  public static function base64convertTofile($base64_string, $folder,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
+  public static function base64convertTofile($base64_string, $folder,$unique_id,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
   {
     $use_s3 = checkMailConfiguration('enable_s3_configuration');
     $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
@@ -641,8 +641,13 @@ public static function UploadForm(array $options)
         }
       }
     }
-    $extension = explode('/', mime_content_type($base64_string))[1]; 
-    $filename = time().'.'.$extension;
+    $extension = explode('/', mime_content_type($base64_string))[1];
+    if($unique_id) {
+      $filename = encodeIdentificationNumber($unique_id).'.'.$extension;
+    } else {
+      $filename = time().'.'.$extension;
+    }
+    
     
 
     $fileData = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64_string));
