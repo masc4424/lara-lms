@@ -24,5 +24,11 @@
       </select>
     </div>
   </div>
+  <div class="col mb-3">
+    <div class="form-group">
+      <label for="estimated_hour" class="form-label">Estimated Time (In Hour)</label>
+      <input type="number" step="0.1" min="0.0" id="estimated_hour" name="estimated_hour" class="form-control" placeholder="Enter estimated hour" value="{{(isset($row) && $row->estimated_hour) ? formatNumber($row->estimated_hour) : ''}}">
+    </div>
+  </div>
 </div>
 @endif
