@@ -248,7 +248,7 @@
                                   data-title="Move to another elective group - {{ $course->course_name }}">
                                   Move to another elective group
                                 </a> --}}
-                                <a class="dropdown-item" href="{{ route('universityprogram.print') }}" target="_blank">
+                                <a class="dropdown-item" href="{{ route('universityprogram.print', $course->university_program_course_id) }}" target="_blank">
                                   Print Details
                                 </a>
                               </div>
@@ -376,7 +376,7 @@
                                             data-title="Move to another elective group - {{ $course->course_name }}">
                                               Move to another elective group
                                           </a>
-                                          <a class="dropdown-item" href="{{ route('universityprogram.print') }}" target="_blank">
+                                          <a class="dropdown-item" href="{{ route('universityprogram.print', $course->university_program_course_id) }}" target="_blank">
                                             Print Details
                                           </a>
                                         </div>
@@ -456,9 +456,6 @@
   $("#hidden-print-div").html(new_html);
   $("#hidden-print-div").print();
 });
-</script>
-<script>
-  var print = "{{ route('universityprogram.print') }}";
 </script>
 <script src='{{asset(theme."assets/page/department_program.js?v=".RELEASE_VERSION)}}'></script>
 <script type="text/JavaScript" src="https://cdnjs.cloudflare.com/ajax/libs/jQuery.print/1.6.0/jQuery.print.js"></script>

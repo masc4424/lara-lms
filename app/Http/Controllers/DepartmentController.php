@@ -990,8 +990,54 @@ class DepartmentController extends Controller
       }
   }
 
-  public function print(Request $request)
+  public function print(Request $request, $university_program_course_id)
   {
+    $this->data['client_name'] = DB::table('adm_mst_client')->where('client_id', Auth::user()->client_id)->value('name');
+
+    $term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->select('term_id', 'term_name', 'start_date', 'end_date')->first();
+
+    if(empty($term)){
+      $term = Terms::where(['client_id' => Auth::user()->client_id])->orderBy('term_id','desc')->select('term_id', 'term_name', 'start_date', 'end_date')->first();
+    }
+
+    $courseDetails = DB::table('adm_mst_university_program_course_semester as upcs')
+      ->join('adm_mst_university_program_course as upc', 'upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+      ->join('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+      ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+      ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+      ->where('upcs.university_program_course_id', $university_program_course_id)
+      ->select(
+          'c.course_name',
+          'c.course_code',
+          'c.l',
+          'c.t',
+          'c.p',
+          'c.course_credits',
+          'c.duration',
+          'c.duration_type',
+          'p.name as semester_name',
+          'up.name as program_name',
+          'upc.mst_courses_id'
+      )
+      ->first();
+
+    $courseCOs = DB::table('adm_mst_co as co')
+      ->leftJoin('adm_mst_co_blooms_taxonomy as cobt', 'cobt.co_id', '=', 'co.co_id')
+      ->leftJoin('adm_mst_blooms_taxonomy_level as btl', 'btl.blooms_taxonomy_level_id', '=', 'cobt.blooms_taxonomy_level_id')
+      ->where('co.mst_courses_id', $courseDetails->mst_courses_id)
+      ->where('co.is_active', 'y')
+      ->select(
+          'co.co_id',
+          'co.description as co_description',
+          'btl.name as blooms_level',
+          DB::raw("CONCAT('{$courseDetails->course_code}', '.CO', co.co_order) as co_order")
+      )
+      ->get();
+
+
+    $this->data['courseCOs'] = $courseCOs;
+    $this->data['course'] = $courseDetails;
+    $this->data['terms']    = $term;
     $this->data['categories'] = DB::table('adm_mst_course_categories')->where('client_id', Auth::user()->client_id)->value('name');
     return view(theme_admin.'.department.print', $this->data);
   }
