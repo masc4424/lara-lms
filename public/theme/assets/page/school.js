@@ -42,9 +42,7 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    $(window).on('load', function () {
-      loadDT(dt_ajax_table, config);
-    }); 
+    loadDT(dt_ajax_table, config); 
   }
 
   $(document).on('click', '#search', function() {
