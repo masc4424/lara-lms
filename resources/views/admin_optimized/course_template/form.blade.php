@@ -69,8 +69,14 @@
         <div class="col-md-12">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{__('adminstaticword.Template')}} {{ __('adminstaticword.name') }} <span class="text-danger">*</span></label>
-            <input type="text" id="name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.name') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
-          </div>
+            <input type="text" 
+            id="name" 
+            class="form-control" 
+            placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.name') }}" 
+            name="name" 
+            @if(isset($row->name) && strlen(trim($row->name)) > 0) 
+                value="{{$row->name}}" 
+            @endif />          </div>
         </div>
       </div>
     </div>

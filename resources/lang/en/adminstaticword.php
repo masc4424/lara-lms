@@ -1677,7 +1677,7 @@ return [
     'verify' => 'verify',
     'student_program_change' => 'Onboard Student to Other Program',
     'Employee' => 'Employee',
-    'CTO' => 'My CTO',
+    'CTO' => 'Dean Academic',
     'assignment' => 'assignment',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
     'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
@@ -1687,4 +1687,5 @@ return [
     'backlog_student_data_result_entry' => 'Backlog student data result entry',
     'Enrollment' => 'Enrollment',
     'Found' => 'Found',
+    'sync_with_ERP_ID' => 'Sync With ERP-ID',
 ];

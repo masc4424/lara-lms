@@ -439,7 +439,7 @@ if (document.getElementById('layout-menu')) {
   });
 
   window.setTimeout(function(){
-    $(".alert").fadeTo(300,0).slideUp(2000, function(){
+    $(".alert").fadeTo(300,0).slideUp(4000, function(){
       $(this).remove();
     });
   },5000);
@@ -1102,9 +1102,11 @@ function loadDT(table_id, config)
     ajax: {
       url: config.url,
       cache: false,
-      data:config.data,
+      data: function(d) {
+        return $.extend({}, d, config.data); // merge DT params + your extra data
+      },
       headers: {
-        "Cache-Control": "no-cache"
+        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }
     },
     lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],

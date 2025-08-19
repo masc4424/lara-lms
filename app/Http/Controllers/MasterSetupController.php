@@ -1092,7 +1092,7 @@ class MasterSetupController extends Controller
 
               if (!empty($foreignKeyReferences)) {
                   DB::rollback();
-                  $errorMessage = "Cannot delete this as it is being used in another table. Please remove or update these references before deleting.";
+                  $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
                   return \Response::json([
                       'status' => 'false', 
                       'error' => $errorMessage,

@@ -435,9 +435,9 @@ class LessonPlanModel extends Model
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
         'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
-        'examInitiatedClass' => $item->routine_id ? $item->routine_id : NULL,
-        'examInitiatedAt' => $item->start_time,
-        'examDuration' => $item->duration,
+        'examInitiatedClass' => $item->routine_id ? (string)$item->routine_id : NULL,
+        'examInitiatedAt' => $item->start_time ? (string)$item->start_time : NULL,
+        'examDuration' => $item->duration ? (string)$item->duration : NULL,
         'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer,
     ])->values();
@@ -448,9 +448,9 @@ class LessonPlanModel extends Model
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
         'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
-        'examInitiatedClass' => $item->routine_id ? $item->routine_id : NULL,
-        'examInitiatedAt' => $item->start_time,
-        'examDuration' => $item->duration,
+        'examInitiatedClass' => $item->routine_id ? (string)$item->routine_id : NULL,
+        'examInitiatedAt' => $item->start_time ? (string)$item->start_time : NULL,
+        'examDuration' => $item->duration ? (string)$item->duration : NULL,
         'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer
     ])->values();
