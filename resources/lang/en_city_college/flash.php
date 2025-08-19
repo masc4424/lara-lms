@@ -104,5 +104,4 @@ return [
     'read'        => ':module - :title Read',
     'unread'        => ':module - :title Unread',
     'RoleAssignedSuccess' => 'Role Assigned Successful',
-    'Filehasbeensuccessfullyuploadedforprocessing' => 'File has been successfully uploaded for processing.',
 ];

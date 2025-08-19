@@ -1102,7 +1102,9 @@ function loadDT(table_id, config)
     ajax: {
       url: config.url,
       cache: false,
-      data:config.data,
+      data: function(d) {
+        return $.extend({}, d, config.data); // merge DT params + your extra data
+      },
       headers: {
         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }

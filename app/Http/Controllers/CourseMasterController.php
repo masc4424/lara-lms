@@ -82,7 +82,7 @@ class CourseMasterController extends Controller
         }
         if($request->course_type)
         {
-          $courses =$courses->where('adm_mst_courses.course_type_id','like','%'.$request->course_type.'%');
+          $courses =$courses->where('adm_mst_courses.course_type_id',$request->course_type);
         }
         if($request->academic_struct_id)
         {
