@@ -9,9 +9,10 @@
     <select name="university_program_semester_elective_group_id" class="form-control select2">
       <option value="">Select Elective Course Group</option>
       @foreach($groups as $id => $name)
-        <option value="{{ $id }}">Elective {{ $name }}</option>
+        @if($id != $course->from_group_id) 
+          <option value="{{ $id }}">Elective {{ $name }}</option>
+        @endif
       @endforeach
     </select>
-
   </div>
 </div>
