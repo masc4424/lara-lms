@@ -6,6 +6,7 @@ use App\User;
 use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
+use App\AvailabilityModel;
 use App\AcademicGroupModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -248,8 +249,7 @@ class AdminTeacherController extends Controller
       $this->data['is_teacher'] = true;
       $this->data['is_staff'] = false;
       $this->data['required_role'] = false;
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-      //$this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $user_id=null,$student_spacific=null,$teacher_spacific='y', $teacher_and_staff_spe = null);
       $this->data['terms'] = Terms::getClientTerms();
       $program_id = ProgramModel::getClientProgram();
       $this->data['program_id'] = $program_id;
@@ -281,7 +281,7 @@ class AdminTeacherController extends Controller
          'email'=>'required|email|unique:users',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => 'required',
+         'employee_id' => 'required|unique:users',
          'academic_struct_id' => 'required',
          'role'=>'required',
        ];
@@ -423,7 +423,7 @@ class AdminTeacherController extends Controller
          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
        }
        $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+       $this->data['availability'] = AvailabilityModel::all();
        $this->data['gender_list'] = GenderModel::getClientGender();
        return view(view_admin.'.user.form',$this->data);
      }
@@ -443,14 +443,35 @@ class AdminTeacherController extends Controller
      }
      if($request->isMethod('post')) {
        $user = User::where('id', $id)->first();
+       $currentIdentificationNumber = $user->employee_id;
+
        $data = [
          'fname' => 'required',
          'lname' => 'required',
          'gender' => 'required',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => 'required',
+        //  'employee_id' => [
+        //       'required',
+        //       Rule::unique('users')
+        //           ->ignore($id, 'id')
+        //           ->where(function ($query) {
+        //               return $query->where('client_id', Auth::user()->client_id);
+        //           })
+        //   ],
        ];
+
+       if ($request->employee_id !== $currentIdentificationNumber) {
+        $data['employee_id'] = [
+            'required',
+            Rule::unique('users')
+                ->where(function ($query) {
+                    return $query->where('client_id', Auth::user()->client_id);
+                })
+        ];
+      } else {
+          $data['employee_id'] = 'required';
+      }
        $validator = Validator::make($request->all(),$data, []);
        if($validator->fails()) {
          return back()->withErrors($validator)->withInput();
@@ -594,7 +615,8 @@ class AdminTeacherController extends Controller
       $this->data['required_role'] = false;
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['availability'] = AvailabilityModel::all();
+      //dd($this->data['availability']);
       $this->data['is_edit'] = "y";
       $this->data['gender_list'] = GenderModel::getClientGender();
       return view(view_admin.'.user.form',$this->data);

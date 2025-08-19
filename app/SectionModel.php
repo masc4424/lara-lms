@@ -227,8 +227,15 @@ class SectionModel extends Model
             'cu.course_user_id',
             'cu.section_id',
             //'sec.name as name',
-            DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_id"),
-            DB::raw("CONCAT(sec.name, ' : ', up.name)  AS name"),
+            DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
+            //DB::raw("CONCAT( COALESCE(up.name, '') , ' : ', sec.name) AS name"),
+            DB::raw("CASE 
+            WHEN up.name IS NULL OR up.name = '' 
+            THEN sec.name 
+            ELSE CONCAT(up.name, ' : ', sec.name) 
+         END AS name"),
+             //DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_id"),
+            // DB::raw("CONCAT(sec.name, ' : ', up.name)  AS name"),
             // 't1.total_student',
         ])
         ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
