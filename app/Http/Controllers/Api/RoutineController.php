@@ -68,7 +68,7 @@ class RoutineController extends BaseController
           "latitude" => ($enable_gps=='y') ? $class->latitude : "",
           "longitude" => ($enable_gps=='y') ? $class->longitude : "",
           "distance" => ($enable_gps=='y') ? $class->distance : "",
-          "lesson_plan_id" => $class->lesson_plan_id,
+          "lesson_plan_id" => (string)$class->lesson_plan_id,
           "lesson_plan_title" => $class->lesson_plan_title,
           "lesson_plan_status" => $class->lesson_plan_status,
 					"join_link" => $class->join_link,

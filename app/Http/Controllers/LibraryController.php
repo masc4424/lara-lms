@@ -915,6 +915,7 @@ class LibraryController extends Controller
         ->Join('adm_tran_question_tagging as tqt','tqt.question_id','adm_tran_question.question_id');
         
       $questions = $questions->leftJoin('courses as c','c.id','tqt.courses_id');
+      $questions = $questions->where('qutype.name','!=','Survey');
 
 
 

@@ -7,7 +7,7 @@
 let fv, offCanvasEl;
 
 // datatable (jquery)
-$(function () {
+window.onload = (function () {
   var dt_basic_table = $('.datatables-basic'),
     dt_basic;
 

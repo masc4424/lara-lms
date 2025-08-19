@@ -346,6 +346,7 @@ class TermsController extends Controller
   }
 
 
+  
   public function change_admission(Request $request)
   {
 
@@ -840,6 +841,7 @@ class TermsController extends Controller
 
     return view(theme_admin.'.terms.course_wise_students', $this->data);
   }
+
 
 
   public function createTermActiveCourse(Request $request, $term_id = null){

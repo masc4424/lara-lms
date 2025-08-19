@@ -193,7 +193,7 @@ class SurveyController extends Controller
         $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
             ->orderBy('ordering', 'asc')
             ->get();
-        // dd($answers);
+
 
         $hasAnswers = $answers->count() > 0;
         $questionsCount = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count();
@@ -203,7 +203,6 @@ class SurveyController extends Controller
         $courseName = $course->title;
         
         $structureTitle = $structure->title ?? 'Content';
-        // dd($structureTitle );
         
         $this->data['survey'] = $survey;
         $this->data['cid'] = $cid;
@@ -246,7 +245,7 @@ class SurveyController extends Controller
         public function addQuestion(Request $request, $id, $cid, $sid)
     {   
         $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
-        // dd($course_survey_headerModel);
+
         
         $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
      
