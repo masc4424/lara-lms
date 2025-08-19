@@ -2,7 +2,7 @@
 var holiday_name = null;
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if (dt_ajax_table.length>0) {
