@@ -78,7 +78,7 @@
           <div class="col-3">
             <div class="mb-3">
               <label class="form-label" for="university_program">{{__('adminstaticword.Program')}}</label>
-              <select id="university_program" class="form-select select2" 
+              <select id="university_program" class="form-select select2 filter_multi" 
                       data-allow-clear="true"
                       name="university_program_id" 
                       data-next-id="examination_schedule_details" 
