@@ -287,7 +287,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 											</div>
 										</div>
 										<div class="input-group col-md col-xs-6 w-px-150">
-											<input type="number" value="{{$per_info->validity}}" id="validity" name="validity" class="form-control" min="1" placeholder="Enter Day/Hour(s)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">	
+											<input type="number" value="{{$per_info->validity}}" id="validity" name="validity" class="form-control" min="1" placeholder="Enter Day/Hour(s)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)" required>	
 										</div>
 									</div>
 								</div>
