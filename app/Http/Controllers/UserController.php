@@ -395,6 +395,10 @@ class UserController extends Controller
                                       ->orWhereNull('users.suppot_user_type');
                         });
                   break;
+              case 'employee':
+                  // Apply the custom query for staff
+                  $query->whereIn('users.user_type', ['op', 't']);
+                  break;
               case 'teacher':
                   $query->where('users.user_type', 't');
                   break;
@@ -413,7 +417,7 @@ class UserController extends Controller
                     });
                   break;
               default:
-                  $query->where('users.user_type', $requestedUserType);
+                  $query->where('users.user_type', 's');
                   break;
           }
           $query->groupBy('users.id');
