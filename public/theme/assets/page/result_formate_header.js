@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   // Ajax Sourced Server-side
   if ($(dt_ajax_table).length) {

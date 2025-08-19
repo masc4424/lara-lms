@@ -1,4 +1,4 @@
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax-e';
   var ajaxUrl = $(dt_ajax_table).closest('.card-datatable').data('ajax-url');
 

@@ -60,7 +60,7 @@ function deleteTemplateStructure(templateId, obj, e) {
 }
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');

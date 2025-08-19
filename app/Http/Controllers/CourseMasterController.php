@@ -890,12 +890,18 @@ class CourseMasterController extends Controller
         $this->data['total_co'] = $CO_result->total_co;
         $this->data['last_co_index'] = $CO_result->last_co_index;
       }
+      $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
+        ->where('client_id', Auth::user()->client_id)
+        ->value('is_blooms_required');
       if($request->ajax())
       {
         if($request->isMethod('post')) {
           $rule  =  array(
             'description' => 'required'
           );
+          if ($this->data['is_blooms_required'] === 'y') {
+              $rule['co_blooms_taxonomy'] = 'required|array|min:1';
+          }
           $validator = Validator::make($request->all(),$rule);
           if($validator->fails()) {
             return \Response::json(['errors'=>$validator->errors()]);
@@ -946,6 +952,9 @@ class CourseMasterController extends Controller
 
   public function active_course_copo_edit(Request $request, $mst_courses_id, $co_id)
   {
+    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
+        ->where('client_id', Auth::user()->client_id)
+        ->value('is_blooms_required');
     //$course = Course::find($id);
     if($request->ajax())
     {
@@ -953,6 +962,9 @@ class CourseMasterController extends Controller
         $rule  =  array(
           'description' => 'required'
         );
+        if ($this->data['is_blooms_required'] === 'y') {
+              $rule['co_blooms_taxonomy'] = 'required|array|min:1';
+         }
         $validator = Validator::make($request->all(),$rule);
         if($validator->fails()) {
           return \Response::json(['errors'=>$validator->errors()]);
