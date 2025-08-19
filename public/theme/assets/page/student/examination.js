@@ -3,7 +3,7 @@ var examination_id = null;
 var exam_type = null;
 var exam_status = null;
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
