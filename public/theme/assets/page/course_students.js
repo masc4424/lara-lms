@@ -18,6 +18,7 @@ window.onload = (function () {
         {data: 'student_name', name: 'u.full_name', width: '20%'},
         {data: 'email', name: 'u.email', width: '30%'},
         {data: 'identification_number', name: 'u.identification_number', width: '25%'},
+        {data: 'group_name', name: 'group_name', width: '25%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [

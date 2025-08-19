@@ -1417,6 +1417,7 @@ class CourseController extends Controller
                   $join->on('ps.user_id', 'cs.user_id')
                        ->on('c.term_id', 'ps.term_id');
               })
+              ->leftJoin('adm_mst_groups as g', 'g.group_id', 'cs.group_id')
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $id)
               ->where('cs.section_id',$sid);
@@ -1424,7 +1425,7 @@ class CourseController extends Controller
                 $students->where('cs.university_program_id',$up_id);
               }
               $students->groupBy('cs.user_id')
-              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number','g.name as group_name'])
               ->selectRaw("u.full_name AS student_name");
 
 
@@ -1483,6 +1484,7 @@ class CourseController extends Controller
                   ->where('cs.course_id', '=', $id);
           })
           ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
+          
 
           ->whereNull('cs.user_id')
           ->where('c.id', '=', $id)

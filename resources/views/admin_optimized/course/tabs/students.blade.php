@@ -36,9 +36,13 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
       @if($activeSectionTotalStudent)
 
-        <a href="javascript:void(0);" data-action="{{ route('course.group_assign_student',[$row->id, $active_section->section_id, $active_section->university_program_id ]) }}" class="btn btn-primary waves-effect waves-light form-open">
+      <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-group">
+        <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Group") }}
+      </button>
+      
+      <a href="javascript:void(0);" data-action="{{ route('course.group_assign_student',[$row->id, $active_section->section_id, $active_section->university_program_id ]) }}" class="btn btn-primary waves-effect waves-light form-open">
           <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.group_assign") }}
-        </a>
+        </a>         
 
         @if(permissionCheck(['course_student_remove','All Permission']))
           <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-student">
@@ -67,6 +71,7 @@
             <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Email') }}</th>
             <th>{{ __('adminstaticword.Student') }} {{ __('adminstaticword.ID') }}</th>
+            <th>{{ __('adminstaticword.Group') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>
         </thead>
