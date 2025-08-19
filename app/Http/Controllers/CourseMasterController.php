@@ -198,7 +198,11 @@ class CourseMasterController extends Controller
         'course_template_header_id' => 'required',
         'section_create_methode' => 'required',
       );
-      $validator = Validator::make($request->all(),$rule,[]);
+
+      $messages = [
+      'section_create_methode.required' => 'The section create method field is required.',
+      ];
+      $validator = Validator::make($request->all(),$rule,$messages);
       $course_code =$request->course_code;
       /*Unique course code check*/
       $haveCode = DB::table('adm_mst_courses')->where('course_code',$request->course_code)->where('client_id',Auth::User()->client_id)->count();

@@ -173,7 +173,10 @@ window.onload = (function () {
       },
       course_template_header_id: {
         required: true,
-      }
+      },
+      section_create_methode: {
+        required: true,
+      },
     },
     messages: {
       title: {
@@ -190,7 +193,10 @@ window.onload = (function () {
       },
       course_template_header_id: {
         required: "Choose one template",
-      }
+      },
+      section_create_methode: {
+        required: "Choose an option",
+      },
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
