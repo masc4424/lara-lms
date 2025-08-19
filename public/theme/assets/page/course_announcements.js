@@ -35,19 +35,28 @@ window.onload = (function () {
         {
           targets: 4,
           render: function (data, type, full, meta) {
+            const today = new Date().toISOString().split('T')[0]; 
+            const expires_on = full['expires_on']; 
+        
+            if (expires_on && expires_on <= today) {
+              return '<span class="badge bg-label-secondary">Expired</span>';
+            }
+        
             var $status_number = full['is_active'];
             var $status = {
               'y': { title: 'Active', class: ' bg-label-success' },
               'n': { title: 'Inactive', class: ' bg-label-danger' },
             };
+        
             if (typeof $status[$status_number] === 'undefined') {
               return data;
             }
+        
             return (
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
           }
-        },
+        },        
         { 
           targets: 5, 
           orderable:  false

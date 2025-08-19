@@ -11,7 +11,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="instruction_page_duration" class="form-label">{{ __('adminstaticword.Instruction') }} {{ __('adminstaticword.Page') }} {{ __('adminstaticword.Time') }} (mins)<span class="text-danger">*</span></label>
-        <input type="number" id="instruction_page_duration" name="instruction_page_duration" class="form-control" value="{{isset($row) ? $row->instruction_page_duration : ''}}">
+        <input type="number" id="instruction_page_duration" min="0" name="instruction_page_duration" class="form-control" value="{{isset($row) ? $row->instruction_page_duration : ''}}">
       </div>
     </div>
   </div>
@@ -19,7 +19,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="ans_sheet_upload_duration" class="form-label">{{ __('adminstaticword.Maximum') }} {{ __('adminstaticword.ShowFilesanswer_sheet_upload') }} {{ __('adminstaticword.Time') }} <span class="text-danger">*</span></label>
-        <input type="number" id="ans_sheet_upload_duration" name="ans_sheet_upload_duration" class="form-control" value="{{isset($row) ? $row->ans_sheet_upload_duration : ''}}">
+        <input type="number" id="ans_sheet_upload_duration" min="0" name="ans_sheet_upload_duration" class="form-control" value="{{isset($row) ? $row->ans_sheet_upload_duration : ''}}">
       </div>
     </div>
   </div>

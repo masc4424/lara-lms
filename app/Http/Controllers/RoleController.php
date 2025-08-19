@@ -370,7 +370,7 @@ class RoleController extends Controller
         return redirect(Route('role.index'));
       }
     }
-    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Role');
+    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.User').' '.__('adminstaticword.Role');
     $this->data['client_role'] = $UserRole = Auth::User()->role;
     $this->data['package_model'] = ModuleModel::getModel($UserRole);
     //dd($this->data['package_model']);

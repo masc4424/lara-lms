@@ -1498,7 +1498,17 @@ class ExamSetupController extends Controller
       try {
         DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id', $examination_id)->delete();
 
-        $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+        $exam = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->first();
+        
+        $is_updated = true;
+
+        // $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+
+        if ($exam && $exam->exam_slot_id !== null) {
+          $updateResult = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+
+          $is_updated = $updateResult > 0;
+        }
 
         $assignExamStudentIds = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->pluck('assign_exam_student_id');
 
@@ -4418,6 +4428,8 @@ class ExamSetupController extends Controller
 				                                  });
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+        $questions = $questions->where('qutype.name','!=','Survey');
+
 				if($request->input('marks'))
 				{
 				  $questions = $questions->where('tqt.marks',$request->input('marks'));
@@ -4583,6 +4595,7 @@ class ExamSetupController extends Controller
 			$questions = $questions->whereNotNull('eq.question_id');
 
 			$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);
+      $questions = $questions->where('qutype.name','!=','Survey');
 
 
 			if($request->input('question_difficulty_id'))
@@ -5025,6 +5038,7 @@ class ExamSetupController extends Controller
 
 
             $questions = $questions->whereNull('eq.question_id');
+            $questions = $questions->where('qutype.name','!=','Survey');
 
             // if($examination_configuration_details->course_id)
             // {
@@ -5895,6 +5909,8 @@ class ExamSetupController extends Controller
           $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
           $questions = $questions->whereNull('eq.question_id');
+          $questions = $questions->where('qutype.name','!=','Survey');
+
           $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
           if($request->input('marks'))
           {
@@ -6016,6 +6032,8 @@ class ExamSetupController extends Controller
             $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
           });
           $questions = $questions->whereNotNull('eq.question_id');
+          $questions = $questions->where('qutype.name','!=','Survey');
+
           $questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
           //$questions = $questions->where('eq.examination_configuration_details_id',$examination_configuration_details_id);

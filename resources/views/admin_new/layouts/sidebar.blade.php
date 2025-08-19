@@ -359,7 +359,7 @@
       <li class="menu-item {{ Nav::isRoute(['routine.index','routine.attandance']) }}">
         <a href="{{route('routine.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Calendar') }}">{{ __('adminstaticword.Calendar') }}</div>
         </a>
       </li>
       @endif
@@ -858,7 +858,7 @@
 
       @if(permissionCheck(['reports_course_student','All Permission']))
 
-      <li class="menu-item {{ Nav::isRoute('reports.course_students') }}">
+      <li class="menu-item {{ Nav::isRoute('reports.course_students') }} {{ Nav::isRoute('reports.course_student_lists') }}">
           <a href="{{route('reports.course_students')}}" class="menu-link">
             <div data-i18n="Course Students">Course Students</div>
           </a>
@@ -992,7 +992,7 @@
 
           @if(permissionCheck(['reports_exam_list_marks','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.exam.list_marks') }}">
+          <li class="menu-item {{ Nav::isRoute(['reports.exam.list_marks','reports.exam.marks_exam']) }}">
             <a href="{{route('reports.exam.list_marks')}}" class="menu-link">
               <div data-i18n="Student Marks">Student Marks</div>
             </a>
