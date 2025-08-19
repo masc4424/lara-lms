@@ -6,7 +6,7 @@ var currentDataTable = null;
 var currentConfig = null;
 
 //Datatable
-window.onload = (function () {
+$(function () {
   if ($(dt_ajax_table).length > 0) {
     // Initialize the first (active) tab's DataTable
     initializeDataTable($('.tab-pane.active .card-datatable'));
@@ -28,41 +28,49 @@ window.onload = (function () {
   });
 
   function initializeDataTable(cardElement) {
-    var page = cardElement.data('page'),
-        ajaxUrl = cardElement.data('ajax-url'),
-        filter = cardElement.data('filter');
-    
-    var config = {
-      lengthChange: false,
-      url: ajaxUrl,
-      data: function(d) {
-        d.filter = filter; // Add filter parameter to request
-      },
-      language: {
-        searchPlaceholder: "Search " + page.toLowerCase() + " here",
-      },
-      columns: [
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'exam_start_at', name: 'exam_start_at', width: '20%'},
-        {data: 'exam_end_at', name: 'exam_end_at', width: '20%'},
-        {data: 'invigilators', name: 'invigilators', width: '20%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
-      ],
-      columnDefs: [
-        { 
-          targets: 4, 
-          orderable: false
-        }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
+      var page = cardElement.data('page'),
+          ajaxUrl = cardElement.data('ajax-url'),
+          filter = cardElement.data('filter');
+      
+      // Destroy existing table first
+      if ($.fn.DataTable.isDataTable(cardElement.find('.datatables-ajax'))) {
+          cardElement.find('.datatables-ajax').DataTable().destroy();
       }
-    };
-    
-    currentConfig = config;
-    currentDataTable = loadDT(cardElement.find('.datatables-ajax'), config);
+      
+      var config = {
+          processing: true,
+          serverSide: true,
+          ajax: {
+              url: ajaxUrl,
+              data: function(d) {
+                  d.filter = filter;
+              },
+              error: function(xhr, error, code) {
+                  console.log('DataTable AJAX Error:', xhr.responseText);
+                  console.log('Status:', xhr.status);
+                  console.log('Error:', error);
+              }
+          },
+          lengthChange: false,
+          language: {
+              searchPlaceholder: "Search " + page.toLowerCase() + " here",
+          },
+          columns: [
+              {data: 'name', name: 'name', width: '20%'},
+              {data: 'exam_start_at', name: 'exam_start_at', width: '20%'},
+              {data: 'exam_end_at', name: 'exam_end_at', width: '20%'},
+              {data: 'invigilators', name: 'invigilators', width: '20%'},
+              {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+          ],
+          order: [],
+          select: {
+              style: 'multi',
+              selector: 'td:first-child .dt-checkboxes'
+          }
+      };
+      
+      currentConfig = config;
+      currentDataTable = cardElement.find('.datatables-ajax').DataTable(config);
   }
 
   // Function to reload current DataTable
