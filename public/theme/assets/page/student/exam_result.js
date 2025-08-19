@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables';
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     if($(e.target).data("bs-target")=='#navs-top-profile') {
