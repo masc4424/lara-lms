@@ -100,14 +100,14 @@
 								<div class="col-md-6">
 									<div class="form-group mb-3">
 										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}</label>
-										<input type="number" name="number_of_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+										<input type="number" name="number_of_set" value="" maxlength="150" class="form-control" min="0" placeholder="{{ __('adminstaticword.number_of_set')}}" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 									</div>
 								</div>
 
 								<div class="col-md-6">
 									<div class="form-group mb-3">
 										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}</label>
-										<input type="number" name="number_of_suffle_set" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+										<input type="number" name="number_of_suffle_set" value="" maxlength="150" class="form-control" min="0" placeholder="{{ __('adminstaticword.suffle_set')}}" required oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 									</div>
 								</div>
 							</div>

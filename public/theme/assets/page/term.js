@@ -60,10 +60,8 @@ window.onload = (function () {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
       }
-    };
-    $(window).on('load', function () {
+    };   
       loadDT(dt_ajax_table, config);
-    });
   }
 
 

@@ -75,7 +75,7 @@
 							<div class="col-md-12">
 								<div class="form-group mb-3">
 									<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-									<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}}">
+									<input type="text" name="name" value="" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{ __('adminstaticword.Examination')}}">
 								</div>
 							</div>
 

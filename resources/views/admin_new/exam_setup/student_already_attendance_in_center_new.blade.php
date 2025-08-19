@@ -45,7 +45,8 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <div class="d-flex align-items-center justify-content-start flex-md-row flex-column gap-1 mb-3">
+      <a href="{{ route('exam_setup') }}"><i class="fas fa-arrow-left text-muted"></i></a>
       <h5 class="card-header">{{$title}}</h5>
     </div>
   </div>
