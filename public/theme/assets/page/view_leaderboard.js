@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_basic_table = $('#studentTable'),
     dt_basic;
 

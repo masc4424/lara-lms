@@ -1,4 +1,4 @@
-$(function () {
+window.onload = (function () {
     loadSelect2();
     loadDatePicker();
     var counter = 1;

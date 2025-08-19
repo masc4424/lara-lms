@@ -1405,6 +1405,8 @@ class ClientController extends Controller
           'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
           'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
           'back_log_routine_enabled' => isset($request->back_log_routine_enabled) ? 'y' : 'n',
+          'is_copy_prev_yr_course_structure' => isset($request->is_copy_prev_yr_course_structure) ? 'y' : 'n',
+          'is_blooms_required' => isset($request->is_blooms_required) ? 'y' : 'n',
           'is_active'=>'y'
         ];
         if($filename1!=''){
