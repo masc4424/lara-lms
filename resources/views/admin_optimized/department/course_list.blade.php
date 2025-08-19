@@ -190,6 +190,7 @@
                 <table class="table table-bordered mb-2">
                   <thead>
                     <tr>
+                      <th class="text-center">ACTION</th>
                       <th class="text-center">COURSE</th>
                       <th class="text-center">COURSE CODE</th>
                       <th class="text-center">CATEGORY</th>
@@ -199,7 +200,7 @@
                       <th class="text-center">P</th>
                       <th class="text-center">TOTAL</th>
                       <th class="text-center">CREDIT</th>
-                      <th class="text-center">ACTION</th>
+                      
                     </tr>
                   </thead>
                   <tbody>
@@ -209,28 +210,6 @@
                     @endphp
                     @foreach($core_courses as $course)
                       <tr>
-                        <td class="text-center">{{ $course->course_name }}</td>
-                        <td class="text-center">{{ $course->course_code }}</td>
-                        <td class="text-center">{{ $course->course_type_name }}</td>
-                        <td class="text-center">
-                          {{ $course->no_of_section ?? 0 }}
-                          @if(permissionCheck(['program_individual_course_update_section','All Permission']))
-                          <a href="javascript:void(0);" class="form-open ms-1"
-                             data-action="{{ route('department.updateSectionNumber', $course->university_program_course_id) }}"
-                             data-title="Edit Number Of Section">
-                            <i class="ti ti-edit btn btn-label-primary btn-sm"></i>
-                          </a>
-                          @endif
-                        </td>
-                        <td class="text-center">{{ $course->l ?? 0 }}</td>
-                        <td class="text-center">{{ $course->t ?? 0 }}</td>
-                        <td class="text-center">{{ $course->p ?? 0 }}</td>
-                        @php
-                          $t += ($course->l ?? 0) + ($course->t ?? 0) + ($course->p ?? 0);
-                          $ct += $course->course_credits ?? 0;
-                        @endphp
-                        <td class="text-center">{{ ($course->l ?? 0) + ($course->t ?? 0) + ($course->p ?? 0) }}</td>
-                        <td class="text-center">{{ $course->course_credits ?? 0 }}</td>
                         <td class="text-center">
                           <div class="d-flex">
                             @if(permissionCheck(['delete_course_from_program','All Permission']))
@@ -263,6 +242,28 @@
                             </div>
                           </div>
                         </td>
+                        <td class="text-center">{{ $course->course_name }}</td>
+                        <td class="text-center">{{ $course->course_code }}</td>
+                        <td class="text-center">{{ $course->course_type_name }}</td>
+                        <td class="text-center">
+                          {{ $course->no_of_section ?? 0 }}
+                          @if(permissionCheck(['program_individual_course_update_section','All Permission']))
+                          <a href="javascript:void(0);" class="form-open ms-1"
+                             data-action="{{ route('department.updateSectionNumber', $course->university_program_course_id) }}"
+                             data-title="Edit Number Of Section">
+                            <i class="ti ti-edit btn btn-label-primary btn-sm"></i>
+                          </a>
+                          @endif
+                        </td>
+                        <td class="text-center">{{ $course->l ?? 0 }}</td>
+                        <td class="text-center">{{ $course->t ?? 0 }}</td>
+                        <td class="text-center">{{ $course->p ?? 0 }}</td>
+                        @php
+                          $t += ($course->l ?? 0) + ($course->t ?? 0) + ($course->p ?? 0);
+                          $ct += $course->course_credits ?? 0;
+                        @endphp
+                        <td class="text-center">{{ ($course->l ?? 0) + ($course->t ?? 0) + ($course->p ?? 0) }}</td>
+                        <td class="text-center">{{ $course->course_credits ?? 0 }}</td>
                       </tr>
                     @endforeach
                     <tr>
@@ -299,7 +300,7 @@
                           {!! csrf_field() !!}
                           <small>
                             <button type="submit" class="btn btn-label-danger btn-sm me-3 waves-effect delete-button">
-                              <i class="ti ti-trash me-1"></i> Elective - {{ $firstCourse->elective_group_name ?? '' }}
+                              <i class="ti ti-trash me-1"></i> Elective - {{ $firstCourse->alpha_group_name ?? '' }}
                             </button>
                           </small>
                         </form>
@@ -311,7 +312,7 @@
                           data-title="Update Elective Group" 
                           data-program="{{ $program_id }}" 
                           data-semester="{{ $firstCourse->sem_id }}">
-                          <i class="ti ti-edit me-1"></i> Elective - {{ $firstCourse->elective_group_name ?? '' }}
+                          <i class="ti ti-edit me-1"></i> Elective - {{ $firstCourse->no_selectrive_subject ?? '1' }}
                         </button>
                         @endif
                       </div>
@@ -322,6 +323,7 @@
                         <table class="table table-bordered mb-0">
                           <thead>
                             <tr>
+                              <th class="text-center">ACTION</th>
                               <th class="text-center">COURSE</th>
                               <th class="text-center">COURSE CODE</th>
                               <th class="text-center">CATEGORY</th>
@@ -331,7 +333,7 @@
                               <th class="text-center">P</th>
                               <th class="text-center">TOTAL</th>
                               <th class="text-center">CREDIT</th>
-                              <th class="text-center">ACTION</th>
+                              {{-- <th class="text-center">ACTION</th> --}}
                             </tr>
                           </thead>
 
@@ -344,24 +346,6 @@
                                 @endphp
 
                                 <tr>
-                                  <td class="text-center">{{ $course->course_name }}</td>
-                                  <td class="text-center">{{ $course->course_code }}</td>
-                                  <td class="text-center">{{ $course->course_type_name ?? '-' }}</td>
-                                  <td class="text-center">
-                                    {{ $course->no_of_section ?? 0 }}
-                                    @if(permissionCheck(['program_individual_course_update_section','All Permission']))
-                                    <a href="javascript:void(0);" class="form-open ms-1" 
-                                      data-action="{{ route('department.updateSectionNumber', $course->university_program_course_id) }}" 
-                                      data-title="Edit Number Of Section">
-                                        <i class="ti ti-edit btn btn-label-primary btn-sm"></i>
-                                    </a>
-                                    @endif
-                                  </td>
-                                  <td class="text-center">{{ $course->l ?? 0 }}</td>
-                                  <td class="text-center">{{ $course->t ?? 0 }}</td>
-                                  <td class="text-center">{{ $course->p ?? 0 }}</td>
-                                  <td class="text-center">{{ ($course->l ?? 0) + ($course->t ?? 0) + ($course->p ?? 0) }}</td>
-                                  <td class="text-center">{{ $course->course_credits ?? 0 }}</td>
                                   <td class="text-center">
                                     <div class="d-flex">
                                       @if(permissionCheck(['delete_course_from_program','All Permission']))
@@ -401,6 +385,63 @@
                                       </div>
                                     </div>
                                   </td>
+                                  <td class="text-center">{{ $course->course_name }}</td>
+                                  <td class="text-center">{{ $course->course_code }}</td>
+                                  <td class="text-center">{{ $course->course_type_name ?? '-' }}</td>
+                                  <td class="text-center">
+                                    {{ $course->no_of_section ?? 0 }}
+                                    @if(permissionCheck(['program_individual_course_update_section','All Permission']))
+                                    <a href="javascript:void(0);" class="form-open ms-1" 
+                                      data-action="{{ route('department.updateSectionNumber', $course->university_program_course_id) }}" 
+                                      data-title="Edit Number Of Section">
+                                        <i class="ti ti-edit btn btn-label-primary btn-sm"></i>
+                                    </a>
+                                    @endif
+                                  </td>
+                                  <td class="text-center">{{ $course->l ?? 0 }}</td>
+                                  <td class="text-center">{{ $course->t ?? 0 }}</td>
+                                  <td class="text-center">{{ $course->p ?? 0 }}</td>
+                                  <td class="text-center">{{ ($course->l ?? 0) + ($course->t ?? 0) + ($course->p ?? 0) }}</td>
+                                  <td class="text-center">{{ $course->course_credits ?? 0 }}</td>
+                                  {{-- <td class="text-center">
+                                    <div class="d-flex">
+                                      @if(permissionCheck(['delete_course_from_program','All Permission']))
+                                        <form class="form-delete-assign-course" 
+                                          id="form_delete_{{ $course->university_program_course_id }}" 
+                                          data-title="{{ $course->course_name }}" 
+                                          action="{{ route('universityprogram.AssignCourseDelete', $course->university_program_course_id) }}" 
+                                          method="post">
+                                          {!! csrf_field() !!}
+                                          <small>
+                                            <button type="submit" class="btn btn-label-danger m-1 waves-effect delete-button">
+                                              <i class="ti ti-trash me-1"></i>
+                                            </button>
+                                          </small>
+                                        </form>
+                                      @endif
+
+                                      <div class="d-inline-block my-2">
+                                        <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                                          <i class="text-primary ti ti-dots-vertical"></i>
+                                        </a>
+
+                                        <div class="dropdown-menu dropdown-menu-end m-0">
+                                          @if(permissionCheck(['move_program_course_to_another_elective_group','All Permission']))
+                                          <a class="dropdown-item form-open" href="javascript:void(0);" 
+                                            data-action="{{ route('universityprogram.move', $course->university_program_course_id) }}" 
+                                            data-title="Move to another elective group - {{ $course->course_name }}">
+                                              Move to another elective group
+                                          </a>
+                                          @endif
+                                          @if(permissionCheck(['print_program_course_details','All Permission']))
+                                          <a class="dropdown-item" href="{{ route('universityprogram.print', $course->university_program_course_id) }}" target="_blank">
+                                            Print Details
+                                          </a>
+                                          @endif
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </td> --}}
                                 </tr>
                               @endif
                             @endforeach

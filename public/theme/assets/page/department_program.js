@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -12,12 +12,13 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"},
         {data: 'university_program_id', width: '10%'},
         {data: 'name', name: 'adm_mst_university_program.name', width: '25%'},
         {data: 'award_name', name: 'a.name', width: '15%'},
         {data: 'duration', name: 'duration', width: '20%'},      
-        {data: 'is_active', name: 'is_active', width: '10%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'is_active', name: 'is_active', width: '10%'}
+        
       ],
       columnDefs  : [
         // {

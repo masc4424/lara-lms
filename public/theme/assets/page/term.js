@@ -1,5 +1,5 @@
 //Datatable
-$(document).ready(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
@@ -60,10 +60,8 @@ $(document).ready(function () {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
       }
-    };
-    $(window).on('load', function () {
+    };   
       loadDT(dt_ajax_table, config);
-    });
   }
 
 

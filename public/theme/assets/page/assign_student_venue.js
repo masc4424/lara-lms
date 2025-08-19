@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   loadSelect2();
   var dt_ajax_table1 = '.datatables-ajax-unallocated';
   var dt_ajax_table2 = '.datatables-ajax-allocated';

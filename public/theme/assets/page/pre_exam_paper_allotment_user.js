@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var loadFirstTime = 0;
   loadSelect2();
   var dt_ajax_table1 = '.datatables-ajax-1';
