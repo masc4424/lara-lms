@@ -217,9 +217,14 @@
                                         class="rounded-circle avatar_size_comment"
                                         style="height: 35px; width: 35px;">
                                 @else
-                                    <span class="avatar-initial rounded-circle bg-label-success">
+                                     {!! default_user_profile_image(
+                                        strtoupper(substr(Auth::user()->full_name ?? 'U', 0, 1)), 
+                                        'avatar-initial rounded-circle avatar_size_comment', 
+                                        'uploadedAvatar'
+                                    ) !!}
+                                    {{-- <span class="avatar-initial rounded-circle bg-label-success">
                                         {{ strtoupper(substr(Auth::user()->full_name ?? 'U', 0, 1)) }}
-                                    </span>
+                                    </span> --}}
                                 @endif
                             </div>
                         </div>
