@@ -264,7 +264,7 @@ class DepartmentController extends Controller
                                   $q->where('mc.course_code','like','%'.$request->code.'%');
                                 })
                                 ->groupBy('mc.mst_courses_id')
-                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code', 'ct.name as course_type_name');
+                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code', 'ct.name as course_type_name', 'mc.is_elective_course as type');
                                 // dd($assign_new_course);
         return DataTables::of($assign_new_course)
           ->addIndexColumn()
