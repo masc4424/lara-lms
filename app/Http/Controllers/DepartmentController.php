@@ -264,7 +264,7 @@ class DepartmentController extends Controller
                                   $q->where('mc.course_code','like','%'.$request->code.'%');
                                 })
                                 ->groupBy('mc.mst_courses_id')
-                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code', 'ct.name as course_type_name');
+                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code', 'ct.name as course_type_name', 'mc.is_elective_course as type');
                                 // dd($assign_new_course);
         return DataTables::of($assign_new_course)
           ->addIndexColumn()
@@ -1182,13 +1182,11 @@ class DepartmentController extends Controller
     if ($request->isMethod('post')) {
         DB::beginTransaction();
         try {
-            // Get course semester IDs for this group
             $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
-                ->where('university_program_semester_elective_group_id', $group_id)
-                ->pluck('university_program_course_semester_id')
-                ->toArray();
+              ->where('university_program_semester_elective_group_id', $group_id)
+              ->pluck('university_program_course_semester_id')
+              ->toArray();
 
-            // Get course IDs from course semester table
             $courseIds = [];
             if (!empty($courseSemesterIds)) {
                 $courseIds = DB::table('adm_mst_university_program_course_semester')
@@ -1197,26 +1195,22 @@ class DepartmentController extends Controller
                     ->toArray();
             }
 
-            // Delete links in elective group course table
             DB::table('adm_mst_university_program_semester_elective_group_course')
                 ->where('university_program_semester_elective_group_id', $group_id)
                 ->delete();
 
-            // Delete from course semester table
             if (!empty($courseSemesterIds)) {
                 DB::table('adm_mst_university_program_course_semester')
                     ->whereIn('university_program_course_semester_id', $courseSemesterIds)
                     ->delete();
             }
 
-            // Delete courses themselves
             if (!empty($courseIds)) {
                 DB::table('adm_mst_university_program_course')
                     ->whereIn('university_program_course_id', $courseIds)
                     ->delete();
             }
 
-            // Delete elective group
             DB::table('adm_mst_university_program_semester_elective_group')
                 ->where('university_program_semester_elective_group_id', $group_id)
                 ->delete();
