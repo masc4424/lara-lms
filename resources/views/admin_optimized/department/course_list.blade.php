@@ -299,7 +299,7 @@
                           {!! csrf_field() !!}
                           <small>
                             <button type="submit" class="btn btn-label-danger btn-sm me-3 waves-effect delete-button">
-                              <i class="ti ti-trash me-1"></i> Elective - {{ $firstCourse->elective_group_name ?? '' }}
+                              <i class="ti ti-trash me-1"></i> Elective - {{ $firstCourse->alpha_group_name ?? '' }}
                             </button>
                           </small>
                         </form>
@@ -311,7 +311,7 @@
                           data-title="Update Elective Group" 
                           data-program="{{ $program_id }}" 
                           data-semester="{{ $firstCourse->sem_id }}">
-                          <i class="ti ti-edit me-1"></i> Elective - {{ $firstCourse->elective_group_name ?? '' }}
+                          <i class="ti ti-edit me-1"></i> Elective - {{ $firstCourse->no_selectrive_subject ?? '1' }}
                         </button>
                         @endif
                       </div>
