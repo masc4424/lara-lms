@@ -157,6 +157,9 @@ class LessonPlanController extends Controller
 
   public function create_lesson_plan(Request $request, $tlpc_id)
   {
+    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
+      ->where('client_id', Auth::user()->client_id)
+      ->value('is_blooms_required');
     if ($request->isMethod('post')) {
       $request->validate([
         'module_title' => 'required',
@@ -213,6 +216,7 @@ class LessonPlanController extends Controller
             'lesson_plan_id' => $lessonPlanId,
             'unit_title' => $unitTitle,
             'learning_outcome' => isset($unitLearningOutcomes[$index]) ? $unitLearningOutcomes[$index] : '',
+            'description' => isset($request->description[$index]) ? $request->description[$index] : '',
             'order_of_units' => $index + 1,
             'client_id' => Auth::User()->client_id,
             'created_by' => Auth::User()->id
@@ -303,6 +307,9 @@ class LessonPlanController extends Controller
 
   public function edit_lesson_plan(Request $request, $tlpc_id, $id)
   {
+    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
+      ->where('client_id', Auth::user()->client_id)
+      ->value('is_blooms_required');
     if ($request->isMethod('post')) {
       $request->validate([
         'module_title' => 'required',
@@ -324,6 +331,7 @@ class LessonPlanController extends Controller
 
         $unitTitles = $request->input('unit_title', []);
         $unitLearningOutcomes = $request->input('unit_learning_outcome', []);
+        $unitDescription = $request->input('description', []);
         $unitBloomsTaxonomyLevels = $request->input('unit_blooms_taxonomy_level_id', []);
 
         $existingUnits = LessonPlanUnits::where('lesson_plan_id', $id)->pluck('lesson_plan_units_id')->toArray();
@@ -334,6 +342,7 @@ class LessonPlanController extends Controller
             'lesson_plan_id' => $id,
             'unit_title' => $unitTitle,
             'learning_outcome' => $unitLearningOutcomes[$index] ?? '',
+            'description' => $unitDescription[$index] ?? '',
             'order_of_units' => $index + 1,
             'client_id' => Auth::User()->client_id,
             'updated_by' => Auth::User()->id
@@ -627,6 +636,9 @@ class LessonPlanController extends Controller
   {
     $this->data['index'] = $request->input('index', 0);
     $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
+    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
+      ->where('client_id', Auth::user()->client_id)
+      ->value('is_blooms_required');
     return view(view_teacher.'.lesson_plan.unit_box', $this->data)->render();
   }
 

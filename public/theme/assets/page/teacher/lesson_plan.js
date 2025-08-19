@@ -3,6 +3,12 @@
 $(function () {
   loadSelect2();
   initCkeditor('resource',285);
+   $(".unit-description").each(function () {
+    let editorId = $(this).attr("id");
+    if (editorId) {
+      initCkeditor(editorId, 285);
+    }
+  });
   // Add unit dynamically
   let unitIndex = $("#unit-section .unit-item").length;
 
@@ -10,7 +16,15 @@ $(function () {
     $.get(routeUnitBox, function (data) {
       let newUnit = $(data);
       newUnit.find(".unit-bloom-taxonomy").attr("name", `unit_blooms_taxonomy_level_id[${unitIndex}][]`);
+      newUnit.find(".unit-description")
+             .attr("id", "description_" + unitIndex);
       $("#unit-section").append(newUnit);
+      newUnit.find(".unit-description").each(function () {
+        let editorId = $(this).attr("id");
+        if (editorId) {
+          initCkeditor(editorId, 285);
+        }
+      });
       unitIndex++;
       $(".select2").select2();
     });
@@ -34,7 +48,7 @@ $(function () {
       value: actionType
     }).appendTo($(this));
   });
-
+  let isBloomsRequired = "{{ $is_blooms_required }}";
   $('#validation-form').validate({
     rules: {
       module_title: {
@@ -49,6 +63,10 @@ $(function () {
       'unit_learning_outcome[]': {
         required: true,
       },
+      ...(isBloomsRequired === 'y' ? {
+      'blooms_taxonomy_level_id[]': { required: true },
+      'unit_blooms_taxonomy_level_id[0][]': { required: true }
+    } : {})
     },
     messages: {
       module_title: {
@@ -63,6 +81,10 @@ $(function () {
       'unit_learning_outcome[]': {
         required: "Please enter unit learning outcome",
       },
+       ...(isBloomsRequired === 'y' ? {
+      'blooms_taxonomy_level_id[]': { required: "Please select at least one Blooms taxonomy" },
+      'unit_blooms_taxonomy_level_id[0][]': { required: "Please select at least one Unit Blooms taxonomy" }
+    } : {})
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
