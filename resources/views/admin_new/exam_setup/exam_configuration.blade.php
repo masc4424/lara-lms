@@ -247,7 +247,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)
+								<label class="form-label" for="have_negative_marks">Negative Marking (by %)
 									<i
                                     class="ti ti-help text-muted ti-xs"
                                     data-bs-toggle="tooltip"

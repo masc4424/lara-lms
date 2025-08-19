@@ -1,7 +1,7 @@
 'use strict';
 var url = route_assesment;
 var type = 'rpa';
-$(function () {
+window.onload = (function () {
 
     fetchRapaAssesment(url, type);
 

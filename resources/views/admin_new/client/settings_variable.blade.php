@@ -450,7 +450,27 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                               <option value="section_with_order" {{(isset($settings->is_section_order) && ($settings->is_section_order=='section_with_order')) ? 'selected="selected"' : ''}}> Section With Order</option>
                                             </select>
                                           </div>
-                                        </div>   
+                                          <div class="col-md-6">
+                                            <label for="is_blooms_required">Is Bloom's Required</label>
+                                            <div class="list-group">
+                                              <label class="list-group-item"> 
+                                                <input class="form-check-input me-1" type="checkbox" name="is_blooms_required" value="1" @if(isset($settings->is_blooms_required) && ($settings->is_blooms_required =='y')) checked @endif>
+                                                Yes
+                                              </label>
+                                            </div>
+                                          </div>
+                                        </div> 
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="is_copy_prev_yr_course_structure">Copy Previous Years' Course Structure</label>
+                                            <div class="list-group">
+                                              <label class="list-group-item"> 
+                                                <input class="form-check-input me-1" type="checkbox" name="is_copy_prev_yr_course_structure" value="1" @if(isset($settings->is_copy_prev_yr_course_structure) && ($settings->is_copy_prev_yr_course_structure =='y')) checked @endif>
+                                                Enable
+                                              </label>
+                                            </div>
+                                          </div>
+                                        </div>  
                                       </div>
                                     </div>
                                   </div>
