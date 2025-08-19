@@ -141,7 +141,7 @@
     @if(permissionCheck(['student_apply_for_elective_courses','All Permission']))
       @php
         $showButtons = $core_program_student->contains(function($program){
-          return !$program['all_applied'];
+          return !$program['all_groups_applied'];
         });
       @endphp
 
