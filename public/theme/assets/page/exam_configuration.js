@@ -241,6 +241,9 @@ $(function () {
 
   $('#validation-form').validate({
     rules: {
+			name: {
+        required: true,
+      },
       title: {
         required: true,
       },
@@ -262,6 +265,9 @@ $(function () {
 			}
     },
     messages: {
+			name: {
+        required: "The name field is required",
+      },
       title: {
         required: "Please enter a title for the course",
       },

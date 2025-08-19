@@ -37,8 +37,10 @@
         </div>
         <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
           <label class="form-label" for="form-repeater-1-1">Marks :</label>
-          <input type="number" name="marks[1]" id="marks_1" value="" class="form-control" placeholder="Enter marks here">
-        </div>
+          <input type="number" name="marks[1]" id="marks_1"
+          class="form-control" placeholder="Enter marks here"
+          onkeydown="if(['e','E','+','-'].includes(event.key)) return false;">
+           </div>
       </div>
 
       <div class="row">

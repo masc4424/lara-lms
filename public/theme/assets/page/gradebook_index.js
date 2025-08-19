@@ -169,4 +169,17 @@ $(function () {
     //$('div.head-label').html('<h5 class="card-title mb-0">'+title+'</h5>');
   };
 
+  $(document).on('change', '.filter_multi, .filter_data', function () {
+    let $this = $(this);
+    let nextId = $this.data('next-id');
+
+    if (!$this.val()) {
+        while (nextId) {
+            let $next = $('#' + nextId);
+            $next.val(null).trigger('change');
+            $next.empty().append('<option value="">Select</option>');
+            nextId = $next.data('next-id');
+        }
+    }
+  });
 });

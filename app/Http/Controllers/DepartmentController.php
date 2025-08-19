@@ -123,6 +123,7 @@ class DepartmentController extends Controller
               ,upcs.no_of_section
               ,upseg.university_program_semester_elective_group_id as elective_group_id
               ,upseg.group_name as elective_group_name
+              ,upseg.number_of_selectrive_subject as no_selectrive_subject
               ,an.name as alpha_group_name
               ,if(upseg.university_program_semester_elective_group_id is null,"cc",upseg.university_program_semester_elective_group_id) as group_name
 
