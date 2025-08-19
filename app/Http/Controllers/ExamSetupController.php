@@ -840,7 +840,7 @@ class ExamSetupController extends Controller
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
-          $validator->errors()->add('name', 'Name already exist');
+          $validator->errors()->add('name', 'Name already exists');
         });
       }
 
