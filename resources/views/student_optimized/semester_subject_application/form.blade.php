@@ -139,11 +139,19 @@
       @endforeach
     @endforeach
     @if(permissionCheck(['student_apply_for_elective_courses','All Permission']))
-    <div class="float-end mt-3 mb-3">
-      <a href="{{route('student.semester_subject_application.form')}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
-      {{-- <a href="{{route('student.semester_subject_application.form',$program_student_id)}}" class="btn btn-label-primary waves-effect">Clear All</a>&nbsp; --}}
-      <button type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Apply') }}</button>
-    </div>
+      @php
+        $showButtons = $core_program_student->contains(function($program){
+          return !$program['all_applied'];
+        });
+      @endphp
+
+      @if($showButtons)
+        <div class="float-end mt-3 mb-3">
+          <a href="{{route('student.semester_subject_application.form')}}" class="btn btn-outline-primary waves-effect">Clear All</a>&nbsp;
+          {{-- <a href="{{route('student.semester_subject_application.form',$program_student_id)}}" class="btn btn-label-primary waves-effect">Clear All</a>&nbsp; --}}
+          <button type="submit" name="submit" value="submit" class="btn btn-primary" title="">{{ __('adminstaticword.Apply') }}</button>
+        </div>
+      @endif
     @endif
     {{-- <div class="d-flex justify-content-between align-items-center mt-4">
       <a href="{{route('student.semester_subject_application.index')}}" class="btn btn-outline-primary waves-effect">{{ __('adminstaticword.Back') }}</a>
