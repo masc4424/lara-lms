@@ -7,7 +7,7 @@ var university_program_id = null;
 var program_id = null;
 var course_id = null;
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');

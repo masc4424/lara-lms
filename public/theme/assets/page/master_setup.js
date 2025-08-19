@@ -7,7 +7,7 @@ var header_code = $('.card-datatable.active').data('header'),
     dt_ajax_table = '.datatables-'+header_code;
 
 //Datatable
-$(function () {
+window.onload = (function () {
   if ($(dt_ajax_table).length>0) {
     var emptyTableHtml  = '<div class="card-body">';
         emptyTableHtml += (emptyTitle) ? '<h5 class="card-title">'+emptyTitle+'</h5>' : '';

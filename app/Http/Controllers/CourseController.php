@@ -1165,7 +1165,7 @@ class CourseController extends Controller
                 ->on('t1.course_id', '=', 'cu.course_id')
                 ->where(function($q) {
                     $q->on('t1.university_program_id', '=', 'cu.university_program_id')
-                      ->orWhereNull('t1.university_program_id');
+                      ->orWhereNull('cu.university_program_id');
                 });
         })
         ->where('cu.client_id', Auth::user()->client_id)
