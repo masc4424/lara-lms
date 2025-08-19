@@ -244,74 +244,142 @@
         </div>
       </div>
       @endif
-      @if($is_student && isset($is_edit) && $is_edit != "y")
-      <div class="card mt-2">
-        <div class="card-body">
-          <div class="col-12">
-            <h6 class="mt-2 mb-4">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Registration') }}</h6>
-            <hr class="mt-2" />
-          </div>
-          <div class="row">
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
-                <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @foreach($term_list as $value)
-                  <option value="{{$value->term_id}}" {{($value->is_admission=='y') ? 'selected="selected"' : ''}}>{{$value->term_name}}</option>
-                  @endforeach
-                </select>
-              </div>
+      @if($is_student)
+        <div class="card mt-2">
+          <div class="card-body">
+            <div class="col-12">
+              <h6 class="mt-2 mb-4">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Registration') }}</h6>
+              <hr class="mt-2" />
             </div>
-            @if(!empty($program_students->university_program_id))
-              <input type="hidden" name="hidden_university_program_id" value="{{$program_students->university_program_id}}">
-            @endif
-            @if(empty($program_students->university_program_id))
-              <div class="col-md-4">
-                <div class="form-group mb-3">
-                  <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                  <select id="university_program_id" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                    <option value="">{{ __('adminstaticword.Select') }}</option>
-                    @foreach ($programs as $program)
-                    <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id) && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
-                    @endforeach
-                  </select>
+
+            @if(isset($is_edit) && $is_edit == "y")
+              <!-- Edit Mode - Show program enrollments in loop -->
+              @if(isset($program_students) && count($program_students) > 0)
+                @foreach($program_students as $index => $program_student)
+                <div class="row mb-3 border-bottom pb-3">
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label">{{ __('adminstaticword.Term') }}</label>
+                      <input type="text" class="form-control" value="{{ $program_student->term_name }}" disabled>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label">{{ __('adminstaticword.Program') }}</label>
+                      <input type="text" class="form-control" value="{{ $program_student->program_name }}" disabled>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label">{{ __('adminstaticword.Semester') }}</label>
+                      <input type="text" class="form-control" value="{{ $program_student->semester_name }}" disabled>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
+                      <select name="program_sections[{{ $program_student->program_student_id }}]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <option value="">{{ __('adminstaticword.Select') }}</option>
+                        @if(isset($sections))
+                        @foreach($sections as $section)
+                        <option value="{{ $section->section_id }}" {{ ($program_student->section_id == $section->section_id) ? 'selected' : '' }}>
+                          {{ $section->name }}
+                        </option>
+                        @endforeach
+                        @endif
+                      </select>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            @else
-              @if($term_id == $program_students->term_id)
-              <div class="col-md-4">
-                <div class="form-group mb-3">
-                  <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                  <select id="university_program_id" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                    <option value="">{{ __('adminstaticword.Select') }}</option>
-                    @foreach ($programs as $program)
-                    <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id) && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
-                    @endforeach
-                  </select>
-                </div>
-              </div>
+                @endforeach
               @else
-                <input type="hidden" name="university_program_id" id="university_program_id" value="{{!empty($program_students->university_program_id) ? $program_students->university_program_id : ''}}">
+                <div class="alert alert-info">
+                  No program enrollments found for this student.
+                </div>
               @endif
-            @endif
-            <div class="col-md-4">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
-                <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
-                  @if($semester)
-                  @foreach($semester as $value)
-                  <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
-                  @endforeach
+            @else
+              <!-- Create Mode -->
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group mb-3">
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
+                    <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Select') }}">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
+                      @if(isset($term_list))
+                      @foreach($term_list as $value)
+                      <option value="{{$value->term_id}}" {{($value->is_admission=='y') ? 'selected="selected"' : ''}}>{{$value->term_name}}</option>
+                      @endforeach
+                      @endif
+                    </select>
+                  </div>
+                </div>
+                @if(!empty($program_students->university_program_id ?? ''))
+                  <input type="hidden" name="hidden_university_program_id" value="{{$program_students->university_program_id}}">
+                @endif
+                @if(empty($program_students->university_program_id ?? ''))
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
+                      <select id="university_program_id" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <option value="">{{ __('adminstaticword.Select') }}</option>
+                        @if(isset($programs))
+                        @foreach ($programs as $program)
+                        <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id ?? '') && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                        @endforeach
+                        @endif
+                      </select>
+                    </div>
+                  </div>
+                @else
+                  @if(isset($term_id) && isset($program_students->term_id) && $term_id == $program_students->term_id)
+                  <div class="col-md-3">
+                    <div class="form-group mb-3">
+                      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
+                      <select id="university_program_id" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <option value="">{{ __('adminstaticword.Select') }}</option>
+                        @if(isset($programs))
+                        @foreach ($programs as $program)
+                        <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id ?? '') && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                        @endforeach
+                        @endif
+                      </select>
+                    </div>
+                  </div>
+                  @else
+                    <input type="hidden" name="university_program_id" id="university_program_id" value="{{!empty($program_students->university_program_id ?? '') ? $program_students->university_program_id : ''}}">
                   @endif
-                </select>
+                @endif
+                <div class="col-md-3">
+                  <div class="form-group mb-3">
+                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
+                    <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
+                      @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
+                      @if(isset($semester))
+                      @foreach($semester as $value)
+                      <option value="{{$value->program_id}}" {{($selected_program_id==$value->program_id) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                      @endforeach
+                      @endif
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group mb-3">
+                    <label class="form-label" for="section_id">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
+                    <select id="section_id" name="section_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                      <option value="">{{ __('adminstaticword.Select') }}</option>
+                      @if(isset($sections))
+                      @foreach($sections as $section)
+                      <option value="{{$section->section_id}}" {{(old('section_id')==$section->section_id) ? 'selected="selected"' : ''}}>{{$section->name}}</option>
+                      @endforeach
+                      @endif
+                    </select>
+                  </div>
+                </div>
               </div>
-            </div>
+            @endif
           </div>
         </div>
-      </div>
       @endif
       <div class="card mt-2">
         <div class="card-body">
@@ -464,6 +532,9 @@ var page = "{{ $title }}",
     ajaxUpdateStatusUrl = "",
     ajaxUrlAccountRole = "",
     requiredRole = "{{ $required_role }}";
+</script>
+<script>
+  var updateSection = "{{ route('student.updateSection') }}"
 </script>
 <script src='{{asset(theme."assets/page/user.js?v=".time())}}'></script>
 
