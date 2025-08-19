@@ -461,9 +461,33 @@ $(document).on('click', '.student-form-open', function() {
     });   
   });
 
+  $(document).on('submit', '#validation-form-reset-exam', function(e) {
+    e.preventDefault();
+    var form = $(this),
+        actionUrl = form.attr('action'),
+        formData = form.serialize();
 
-  
-
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "POST",
+      url: actionUrl,
+      data: formData,
+      dataType: "json",
+      success: function (data) {
+        if (data.errors) {
+          toastr.error(data.errors);
+        } else if (data.success_details) {
+          toastr.success(data.success_details, data.success);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        }
+      },
+      error: function() {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
