@@ -311,7 +311,8 @@ class StudentController extends Controller
           'academic_struct_id' => 'required',
           'university_program_id' => 'required',
           'program_id'=>'required',
-          'term_id'=>'required'
+          'term_id'=>'required',
+          'section_id'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if(Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->count() == 0)
@@ -396,6 +397,7 @@ class StudentController extends Controller
             'university_program_id' =>  $request->university_program_id,
             'user_id'               =>  $data->id,
             'term_id'               =>  $request->input('term_id'),
+            'section_id'            =>  $request->section_id,
             'program_id'            =>  $request->program_id,
             'roll_no'               =>  $request->roll_no,
             'academic_struct_id'    =>  $request->academic_struct_id,
@@ -486,7 +488,11 @@ class StudentController extends Controller
         ->orderBy("adm_mst_university_program.name")
         ->get();
 
-
+        $this->data['sections'] = DB::table('adm_mst_section')
+          ->where('client_id', Auth::User()->client_id)
+          ->where('is_active', 'y')
+          ->orderBy('name')
+          ->get();
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Student');
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
@@ -826,11 +832,58 @@ class StudentController extends Controller
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "y";
         $this->data['gender_list'] = GenderModel::getClientGender();
+        $this->data['program_students'] = DB::table('adm_tran_program_student as ps')
+          ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+          ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+          ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+          ->leftJoin('adm_mst_section as s', 's.section_id', '=', 'ps.section_id')
+          ->where('ps.user_id', $id)
+          ->where('ps.is_active', 'y')
+          ->select(
+              'ps.program_student_id',
+              'ps.section_id',
+              'up.name as program_name',
+              't.term_name',
+              'p.name as semester_name',
+              's.name as section_name'
+          )
+          ->get();
+
+      $this->data['sections'] = DB::table('adm_mst_section')
+          ->where('client_id', Auth::User()->client_id)
+          ->where('is_active', 'y')
+          ->orderBy('name')
+          ->get();
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.edit',$this->data);
       }
 
     }
+
+    public function updateProgramSection(Request $request)
+  {
+      if ($request->ajax()) {
+          try {
+              $programStudentId = $request->program_student_id;
+              $sectionId = $request->section_id;
+
+              DB::table('adm_tran_program_student')
+                  ->where('program_student_id', $programStudentId)
+                  ->update([
+                      'section_id' => $sectionId,
+                      'updated_at' => now(),
+                      'updated_by' => Auth::id()
+                  ]);
+
+              return response()->json(['success' => true, 'msg' => 'Section updated successfully']);
+          } catch (\Exception $e) {
+              return response()->json(['success' => false, 'msg' => $e->getMessage()], 500);
+          }
+      }
+
+      return response()->json(['success' => false, 'msg' => 'Invalid request'], 400);
+  }
+
 
     /**
      * Show the form for editing the specified resource.
