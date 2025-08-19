@@ -6,7 +6,7 @@ var currentDataTable = null;
 var currentConfig = null;
 
 //Datatable
-$(function () {
+window.onload = (function () {
   if ($(dt_ajax_table).length > 0) {
     // Initialize the first (active) tab's DataTable
     initializeDataTable($('.tab-pane.active .card-datatable'));
