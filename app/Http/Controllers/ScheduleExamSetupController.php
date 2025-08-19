@@ -755,7 +755,7 @@ class ScheduleExamSetupController extends Controller
     			'description'=>$request->input('instruction'),
     			'question_navigation'=>$request->input('question_navigation'),
 
-          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : null,
+          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : 'n',
 
     			'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>$request->input('exam_review_by_student'),
