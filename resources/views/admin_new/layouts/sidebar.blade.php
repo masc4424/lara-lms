@@ -992,7 +992,7 @@
 
           @if(permissionCheck(['reports_exam_list_marks','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.exam.list_marks') }}">
+          <li class="menu-item {{ Nav::isRoute(['reports.exam.list_marks','reports.exam.marks_exam']) }}">
             <a href="{{route('reports.exam.list_marks')}}" class="menu-link">
               <div data-i18n="Student Marks">Student Marks</div>
             </a>

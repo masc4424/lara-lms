@@ -1,4 +1,11 @@
 @extends(view_admin.'/layouts.master')
+
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="{{route('reports.exam.list_marks')}}" class="text-black">{{ __('adminstaticword.Student').' '.__('adminstaticword.Marks') }}</a>
+</li>
+@endsection
+
 @section('title', $title)
 @section('body')
 
