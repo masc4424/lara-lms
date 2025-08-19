@@ -323,50 +323,48 @@ class SemesterSubjectApplicationController extends Controller
             ->groupBy('university_program_id')
             ->map(function ($courses) {
                 $first = $courses->first();
+
+                $groups = $courses->groupBy('university_program_semester_elective_group_id')
+                    ->map(function($groupCourses, $groupId){
+                        $first = $groupCourses->first();
+                        $assignedCount = $groupCourses->whereNotNull('course_student_id')->count(); 
+                        return [
+                            "university_program_semester_elective_group_id" => $groupId,
+                            "group_name" => $first->group_name,
+                            "number_of_selectrive_subject" => $first->number_of_selectrive_subject ?? 0,
+                            "preselected_count" => $assignedCount,
+                            "courses" => $groupCourses->map(function($c){
+                                $status = $c->status;
+                                if ($c->course_student_id) {
+                                    $status = 'assigned';
+                                }
+                                return [
+                                    "course_id" => $c->course_id,
+                                    "course_name" => $c->course_name,
+                                    "course_code" => $c->course_code,
+                                    "credits" => $c->credits,
+                                    "status" => $status,
+                                    "is_selected" => $c->course_student_id ? true : ($c->application_id && in_array($c->status, ['a','ap'])),
+                                    "is_locked"   => $c->course_student_id ? true : ($c->application_id && in_array($c->status, ['a','ap'])),
+                                ];
+                            })->values()
+                        ];
+                    })->values();
+
+                $allApplied = $courses->every(function($c) {
+                    return $c->course_student_id || ($c->application_id && in_array($c->status, ['a','ap']));
+                });
+
                 return [
                     "program_student_id" => $first->program_student_id,
                     "program_id" => $first->program_id,
                     "university_program_id" => $first->university_program_id,
-                    "section_id" => $first->section_id,
-                    "term_id" => $first->term_id,
                     "university_program_name" => $first->university_program_name,
                     "program_name" => $first->program_name,
-                    "groups" => $courses->groupBy('university_program_semester_elective_group_id')
-                        ->map(function($groupCourses, $groupId){
-                            $first = $groupCourses->first();
-                            $selectedCount = $groupCourses->where('application_id', '!=', null)->count();
-                            $assignedCount = $groupCourses->whereNotNull('course_student_id')->count(); 
-                            return [
-                                "university_program_semester_elective_group_id" => $groupId,
-                                "group_name" => $first->group_name,
-                                "number_of_selectrive_subject" => $first->number_of_selectrive_subject ?? 0,
-                                "preselected_count" => $assignedCount,
-                                "courses" => $groupCourses->map(function($c){
-                                    $status = $c->status;
-                                    $statusLabel = null;
-
-                                    if ($c->course_student_id) {
-                                        $status = 'assigned';
-                                    }
-                                    return [
-                                        "mst_courses_id" => $c->mst_courses_id,
-                                        "course_name" => $c->course_name,
-                                        "course_code" => $c->course_code,
-                                        "course_student_id" => $c->course_student_id,
-                                        "is_elective_course" => $c->is_elective_course,
-                                        "course_id" => $c->course_id,
-                                        "credits" => $c->credits,
-                                        "application_id" => $c->application_id,
-                                        "status" => $status,
-                                        "is_selected" => $c->course_student_id ? true : ($c->application_id && in_array($c->status, ['a','ap'])),
-                                        "is_locked"   => $c->course_student_id ? true : ($c->application_id && in_array($c->status, ['a','ap'])),
-                                    ];
-                                })->values()
-                            ];
-                        })->values()
+                    "groups" => $groups,
+                    "all_applied" => $allApplied,
                 ];
             })->values();
-            
 
         $this->data['core_program_student'] = $core_program_student;
         return view(theme_student . '.semester_subject_application.form', $this->data);     
