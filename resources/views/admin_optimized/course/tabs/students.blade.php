@@ -36,11 +36,11 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
       @if($activeSectionTotalStudent)
 
-      <button type="submit" class="btn btn-label-danger waves-effect waves-light remove-group">
-        <i class="ti ti-trash me-1"></i>{{ __("adminstaticword.remove") }} {{ __("adminstaticword.Group") }}
-      </button>
+        <a href="javascript:void(0);" data-action="{{ route('course.remove_group_assign_student',[$row->id, $active_section->section_id, $active_section->university_program_id ]) }}" class="btn btn-label-danger waves-effect waves-light group_remove">
+          <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Group") }}
+        </a>  
       
-      <a href="javascript:void(0);" data-action="{{ route('course.group_assign_student',[$row->id, $active_section->section_id, $active_section->university_program_id ]) }}" class="btn btn-primary waves-effect waves-light form-open">
+        <a href="javascript:void(0);" data-action="{{ route('course.group_assign_student',[$row->id, $active_section->section_id, $active_section->university_program_id ]) }}" class="btn btn-primary waves-effect waves-light form-open">
           <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.group_assign") }}
         </a>         
 

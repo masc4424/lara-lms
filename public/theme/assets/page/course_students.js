@@ -214,7 +214,12 @@ window.onload = (function () {
             }).then(function() {
               if(response.success)
               {
-                window.location = response.redirect;
+                if(response.redirect){
+                  window.location = response.redirect;
+                } else {
+                  loadDT(dt_ajax_table, config);
+                }
+                
               }
               
             });
@@ -327,6 +332,79 @@ $(document).on('change', '.group_std', function() {
       $('.checkall').prop('checked', false);
   }
 });
+
+
+  $(document).on('click', '.group_remove', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="reqresModal"] .modal-title').html(title);
+        $('.modal[data-id="reqresModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="reqresModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="reqresModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="reqresModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="reqresModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="reqresModal"] form').attr('action',data.action);
+          $('.modal[data-id="reqresModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="reqresModal"] .modal-body').html(data.html);
+          $('.modal[data-id="reqresModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+
+  $(document).on('click', '.remove_group_from_std', function(e){
+    var  url = $(this).data('url');
+    console.log(url);
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: url,
+      dataType : "json",
+      beforeSend:function(){ 
+       
+      },
+      success:function(data){
+        Swal.fire({
+          title: "Success",
+          text:  data.success,
+          icon: 'success',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        }); 
+
+        loadDT(dt_ajax_table, config);
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });  
+
+  });
 
 
 

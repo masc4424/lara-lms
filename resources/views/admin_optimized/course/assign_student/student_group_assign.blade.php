@@ -26,6 +26,9 @@
 
               <div class="card">
                 <div class="card-datatable table-responsive pt-0">
+                  @if($students->isEmpty())
+                  <div class="alert alert-danger" role="alert">This is no new student to assign into group</div>
+                  @else                    
                   <table class="datatables-basic table">
                     <thead>
                       <tr>
@@ -37,7 +40,7 @@
                     </thead>
 
                    <tbody>
-                      @if(!empty($students))
+                     
                       @foreach($students as $student)
                       <tr class="odd">
                         <td class="dt-checkboxes-cell">
@@ -50,15 +53,11 @@
                         <td>{{$student->identification_number}}</td>                        
                       </tr>
                       @endforeach
-                      @endif
-
                     
                     </tbody>
-
-
-
-
                   </table>
+                  
+                  @endif
                 </div>
               </div>
 
