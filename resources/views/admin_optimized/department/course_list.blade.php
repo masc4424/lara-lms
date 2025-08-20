@@ -308,10 +308,11 @@
 
                         @if(permissionCheck(['update_program_elective','All Permission']))
                         <button type="button" class="btn btn-label-primary btn-sm me-3 form-open" 
-                          data-action="{{ route('universityprogram.elective_group_update', [$program_id, $firstCourse->sem_id]) }}" 
+                          data-action="{{ route('universityprogram.elective_group_update', [$program_id, $firstCourse->sem_id, $firstCourse->elective_group_id]) }}" 
                           data-title="Update Elective Group" 
                           data-program="{{ $program_id }}" 
-                          data-semester="{{ $firstCourse->sem_id }}">
+                          data-semester="{{ $firstCourse->sem_id }}"
+                          data-id="{{ $firstCourse->elective_group_id }}">
                           <i class="ti ti-edit me-1"></i> Elective - {{ $firstCourse->no_selectrive_subject ?? '1' }}
                         </button>
                         @endif

@@ -949,7 +949,7 @@ class DepartmentController extends Controller
     }
   }
 
-  public function updateElectiveGroup(Request $request, $program_id, $sem_id)
+  public function updateElectiveGroup(Request $request, $program_id, $sem_id, $elective_group_id)
   {
     if ($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [
@@ -984,10 +984,10 @@ class DepartmentController extends Controller
     } else {
         $this->data['program_id'] = $program_id;
         $this->data['sem_id'] = $sem_id;
-        $electiveGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->first();
+        $electiveGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->where('university_program_semester_elective_group_id', $elective_group_id)->first();
         $this->data['number_of_selectrive_subject'] = $electiveGroup->number_of_selectrive_subject ?? null;
         $formHtml = view(theme_admin .'.department.update_elective_group_form', $this->data)->render();
-        return response()->json(['html' => $formHtml,'action' => route('universityprogram.elective_group_update', [$program_id, $sem_id])]);
+        return response()->json(['html' => $formHtml,'action' => route('universityprogram.elective_group_update', [$program_id, $sem_id, $elective_group_id])]);
       }
   }
 
