@@ -1536,21 +1536,6 @@ function loadSelect2()
   
 }
 
-// function loadSelect2() {
-//   if ($(".select2").length > 0) {
-//     $(".select2").each(function () {
-//       $(this).select2({
-//         width: "100%",
-//         dropdownParent: $(this).parent(),
-//         placeholder: $(this).data("placeholder") || ""
-//       });
-//     });
-//   }
-
-//   // optional: prevent accidental horizontal scroll globally
-//   document.body.style.overflowX = "hidden";
-// }
-
 function loadModalSelect2()
 {
   $(".select2").select2({

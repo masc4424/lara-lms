@@ -297,14 +297,14 @@ window.onload = (function () {
     messages: {
       fname: {
         required: "Please enter first name",
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       mname: {
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       lname: {
         required: "Please enter last name",
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       gender: {
         required: "Please choose gender",

@@ -328,11 +328,16 @@ class SemesterSubjectApplicationController extends Controller
                     ->map(function($groupCourses, $groupId){
                         $first = $groupCourses->first();
                         $assignedCount = $groupCourses->whereNotNull('course_student_id')->count(); 
+                        $appliedCount = $groupCourses->where('application_id', '!=', null)->whereIn('status', ['a','ap'])->count(); 
+
+                        $totalSelected = $assignedCount + $appliedCount;
+
                         return [
                             "university_program_semester_elective_group_id" => $groupId,
                             "group_name" => $first->group_name,
                             "number_of_selectrive_subject" => $first->number_of_selectrive_subject ?? 0,
                             "preselected_count" => $assignedCount,
+                            "total_selected_count" => $totalSelected,
                             "courses" => $groupCourses->map(function($c){
                                 $status = $c->status;
                                 if ($c->course_student_id) {
@@ -351,8 +356,8 @@ class SemesterSubjectApplicationController extends Controller
                         ];
                     })->values();
 
-                $allApplied = $courses->every(function($c) {
-                    return $c->course_student_id || ($c->application_id && in_array($c->status, ['a','ap']));
+                $allGroupsApplied = $groups->every(function($group){
+                    return $group['total_selected_count'] >= $group['number_of_selectrive_subject'];
                 });
 
                 return [
@@ -362,7 +367,7 @@ class SemesterSubjectApplicationController extends Controller
                     "university_program_name" => $first->university_program_name,
                     "program_name" => $first->program_name,
                     "groups" => $groups,
-                    "all_applied" => $allApplied,
+                    "all_groups_applied" => $allGroupsApplied,
                 ];
             })->values();
 
