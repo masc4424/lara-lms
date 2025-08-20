@@ -1688,4 +1688,5 @@ return [
     'Enrollment' => 'Enrollment',
     'Found' => 'Found',
     'sync_with_ERP_ID' => 'Sync With ERP-ID',
+    'referral' => 'Referral',
 ];

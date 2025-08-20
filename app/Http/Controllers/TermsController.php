@@ -193,7 +193,8 @@ class TermsController extends Controller
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id,
             'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1,
-            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n'
+            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
+            'referral_term_id'       =>$request->referral_term_id
 					);
 					$insertId = Terms::insertGetId($input);
           ActivityLog::create_activity_log('create', 'Terms', $insertId);
@@ -214,8 +215,8 @@ class TermsController extends Controller
 
 
 			$this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-
-        $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
@@ -278,6 +279,7 @@ class TermsController extends Controller
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
             'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
+            'referral_term_id'       =>$request->referral_term_id,
 						'updated_by'					=> Auth::User()->id	
 					);
 					$data->update($input);
@@ -301,7 +303,7 @@ class TermsController extends Controller
 			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-
+        $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
