@@ -1384,4 +1384,5 @@ return [
     'backlog_student_data_result_entry' => 'Backlog student data result entry',
     'Enrollment' => 'Enrollment',
     'sync_with_ERP_ID' => 'Sync With ERP-ID',
+    'referral' => 'Referral',
 ];

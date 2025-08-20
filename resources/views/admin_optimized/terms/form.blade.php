@@ -79,3 +79,18 @@
     </div>
   </div>
 </div>
+<div class="row mt-3">
+  <div class="col-md-6">
+    <div class="form-group mb-3">
+      <label class="form-label" for="formValidationName">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.referral') }} {{ __('adminstaticword.Term') }}</label>
+      <div class="form-group">
+        <select id="referral_term_id" name="referral_term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.referral') }} {{ __('adminstaticword.Term') }}" >
+          <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.referral') }} {{ __('adminstaticword.Term') }}</option>
+          @foreach($referral_term as $key=>$value)
+          <option value="{{$value->term_id}}" {{(isset($row) && ($value->term_id==$row->referral_term_id)) ? 'selected="selected"' : ''}}> {{$value->term_name}}</option>
+          @endforeach
+        </select>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1521,34 +1521,19 @@ function loadTimePicker()
   }
 }
 
-// function loadSelect2()
-// {
-//   if($(".select2").length>0)
-//   {
-//     $(".select2").select2({
-//       placeholder: function(){
-//         $(this).data('placeholder');
-//       }
-//     }).on('select2:open', function() {
-//       //$('.select2-search__field').attr('maxlength', 30);
-//     });
-//   }
-  
-// }
-
-function loadSelect2() {
-  if ($(".select2").length > 0) {
-    $(".select2").each(function () {
-      $(this).select2({
-        width: "100%",
-        dropdownParent: $(this).parent(),
-        placeholder: $(this).data("placeholder") || ""
-      });
+function loadSelect2()
+{
+  if($(".select2").length>0)
+  {
+    $(".select2").select2({
+      placeholder: function(){
+        $(this).data('placeholder');
+      }
+    }).on('select2:open', function() {
+      //$('.select2-search__field').attr('maxlength', 30);
     });
   }
-
-  // optional: prevent accidental horizontal scroll globally
-  document.body.style.overflowX = "hidden";
+  
 }
 
 function loadModalSelect2()
