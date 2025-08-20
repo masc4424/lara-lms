@@ -4,7 +4,7 @@
       @foreach($course_sections as $key => $course_user)
       @if($active_section->section_id==$course_user->section_id && $active_section->university_program_id==$course_user->university_program_id)
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
-        <div class="col-md-4">
+        <div class="col-md-6">
           <h5 class="card-header">{{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})</h5>
         </div>
         <a href="{{route('course.section_student',[$row->id, $course_user->section_id])}}" class="btn btn-label-primary waves-effect waves-light form-open" data-action="{{route('course.create_page', $row->id)}}" data-title="{{ __('adminstaticword.New') }} {{ __('adminstaticword.Page') }}">
@@ -25,7 +25,6 @@
   </div>
   <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
-    @if(!$up_id)
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
         <button
@@ -44,7 +43,8 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center1">
+          <div class="row justify-content-center">
+            @if(!$up_id)
             <div class="col-md-3 mb-3">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}</option>
@@ -53,6 +53,7 @@
                 @endforeach
               </select>
             </div>
+            @endif  
             <div class="col-md-3">
               <select id="section_id" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                 <option value="">Select Section</option>
@@ -79,7 +80,6 @@
         </div>
       </div>
     </div>
-    @endif
   </div>
 </div>
 <form id="validation-form" class="g-3" method="post" action="{{route('course.assign_students_by_section',[$row->id, $active_section->section_id, $active_section->university_program_id])}}" success-url="{{route('course.section_student',[$row->id, $active_section->section_id,$active_section->university_program_id])}}">
