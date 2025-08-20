@@ -966,6 +966,7 @@ class DepartmentController extends Controller
         $update = DB::table('adm_mst_university_program_semester_elective_group')
             ->where('university_program_id', $program_id)
             ->where('program_id', $sem_id)
+            ->where('university_program_semester_elective_group_id', $elective_group_id)
             ->update([
                 'number_of_selectrive_subject' => $request->number_of_selectrive_subject,
                 'updated_by' => Auth::user()->id
