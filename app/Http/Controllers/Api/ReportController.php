@@ -187,7 +187,7 @@ class ReportController extends BaseController
 						{
 							$examLeaderboardLists[] = [
 								'rank' => ($key+1),
-								'studentName' => $value->full_name,
+								'studentName' => (string)$value->full_name,
 								'score' => $value->weightage
 							];
 						}
@@ -228,6 +228,8 @@ class ReportController extends BaseController
 				$programId = $request->programId;
 				$semesterId = $request->semesterId;
 				$termId = $request->termId;
+        $default_course_img = default_course_image_api();
+        $default_course_img = $default_course_img ? $default_course_img : NULL;
 				$reportData = ReportModel::getTermReport($userId,$programId,$semesterId,$termId);
 				if($reportData)
 				{
@@ -239,10 +241,21 @@ class ReportController extends BaseController
 					{
 						foreach($reportData['termReportLists'] as $key => $value)
 						{
+              if(is_null($value->preview_image)){
+                $preview_image = NULL;
+              } else {
+                if(ImageHelper::file_exists_check('course/'.$value->preview_image)) {
+                  $preview_image = AWS_PATH_SHOW.'/course/'.$value->preview_image;
+                } else {
+                  $preview_image = $default_course_img;
+                }
+              }
+
 							$termReportLists[] = [
 								'courseId'	 => (string)$value->course_id,
 								'courseName' => (string)$value->title,
 								'courseCode' => (string)$value->course_code,
+                'courseImage' => $preview_image,
 								'courseProgressPercentage' => (string)round($value->total_red_performance_percentage),
 								'contentViewed' => (string)$value->contain_read_count,
 								'totalContent' => (string)$value->total_content,
@@ -296,6 +309,8 @@ class ReportController extends BaseController
 				$programId = $request->programId;
 				$semesterId = $request->semesterId;
 				$termId = $request->termId;
+        $default_course_img = default_course_image_api();
+        $default_course_img = $default_course_img ? $default_course_img : NULL;
 				$reportData = ReportModel::getAttendanceReport($userId,$programId,$semesterId,$termId);
 				if($reportData)
 				{
@@ -304,9 +319,20 @@ class ReportController extends BaseController
 					{
 						foreach($reportData['attendanceLists'] as $attendance)
 						{
+              if(is_null($attendance->preview_image)){
+                $preview_image = NULL;
+              } else {
+                if(ImageHelper::file_exists_check('course/'.$attendance->preview_image)) {
+                  $preview_image = AWS_PATH_SHOW.'/course/'.$attendance->preview_image;
+                } else {
+                  $preview_image = $default_course_img;
+                }
+              }
+
 							$attendanceLists[] = [
-								'courseName' => $attendance->title,
-								'courseCode' => $attendance->course_code,
+								'courseName' => (string)$attendance->title,
+								'courseCode' => (string)$attendance->course_code,
+                'courseImage' => $preview_image,
 								'myAttendance' => (string)$attendance->prasent,
 								'totalClass' => (string)$attendance->total_class,
 								'attendancePercentage' => ($attendance->total_class) ? (string)(round($attendance->prasent*100/$attendance->total_class)) : "0",
