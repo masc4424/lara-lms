@@ -62,6 +62,7 @@ class RoutineContoller extends Controller
                             
                             
                             ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                            
                             ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
                             ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
 
