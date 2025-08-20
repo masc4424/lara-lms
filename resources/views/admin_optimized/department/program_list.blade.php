@@ -83,12 +83,13 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
+          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           <th>Program ID</th>
           <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>
           <th>{{ __('adminstaticword.Award') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>        
           <th>{{ __('adminstaticword.Status') }}</th>
-          <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          
         </tr>
       </thead>
     </table>
