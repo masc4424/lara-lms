@@ -53,6 +53,7 @@ $( document ).ready(function() {
       eventProgram_parent = document.querySelector('.eventProgram_parent'),
       eventCourse_parent = document.querySelector('.eventCourse_parent'),
       eventSection_parent = document.querySelector('.eventSection_parent'),
+      eventGroup_parent = document.querySelector('.eventGroup_parent'),
 
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
@@ -247,6 +248,14 @@ $( document ).ready(function() {
       else
       {
         eventSection_parent.style.display = 'none';
+      }
+      if(eventToUpdate.extendedProps.group_name) {
+        eventGroup_parent.style.display = 'block';
+        eventGroup.innerHTML = eventToUpdate.extendedProps.group_name;
+      }
+      else
+      {
+        eventGroup_parent.style.display = 'none';
       }
       
       

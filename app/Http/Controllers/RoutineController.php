@@ -94,6 +94,10 @@ class RoutineController extends Controller
                               }
                             })
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+
+                          ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
+                          ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
+
                           ->where('routine_head.is_deleted','n')
                           ->where('routine.is_active','y')
                           ->where('term.is_active', 'y');
@@ -150,10 +154,13 @@ class RoutineController extends Controller
                           term.term_name,
                           program.name as program_name,
                           courses.title as course_name,
-                          GROUP_CONCAT( DISTINCT section.name) as section_name
+                          GROUP_CONCAT( DISTINCT section.name) as section_name,
+                          GROUP_CONCAT( DISTINCT g.name) as group_name
                       ")
                       ->groupBy('routine.routine_id')    
                       ->get();
+
+        //dd($class_event);
 
 
          $exam_event = array();            
@@ -398,7 +405,7 @@ class RoutineController extends Controller
                       ->on('t1.course_id', '=', 'cu.course_id')
                       ->where(function($q) {
                           $q->on('t1.university_program_id', '=', 'cu.university_program_id')
-                            ->orWhereNull('t1.university_program_id');
+                            ->orWhereNull('cu.university_program_id');
                       });
               })
               ->where('cu.client_id', Auth::user()->client_id);
@@ -419,10 +426,13 @@ class RoutineController extends Controller
           } else {
             $sections = isset($request->section_id) ?  $request->section_id : [];
           }
+
+          $group_ids = isset($request->group_id) ?  $request->group_id : [];
+          $group_input_data = [];
           $input_data = [];
           
           //dd($sections);
-          
+          // Section //
           foreach($sections as $section_id) 
           {
             $sec_id = explode(',', $section_id);
@@ -437,6 +447,19 @@ class RoutineController extends Controller
             //dd($input_data);
             DB::table('adm_tran_routine_header_section')->insert($input_data);
 
+          }
+
+          // Group //
+          foreach($group_ids as $gp) 
+          {            
+            $group_input_data[] = array(
+              'routine_header_id' => $routineInsertId,
+              'group_id'        => $gp,              
+              'created_by'      => Auth::User()->id
+            );
+          }
+          if(!empty($group_input_data)) {
+            DB::table('adm_tran_routine_header_group')->insert($group_input_data);
           }
         
 
