@@ -272,7 +272,7 @@ class DepartmentController extends Controller
             return $row->course_name.' -<strong>('.$row->course_code.')</strong>';
           })
           ->addColumn('semester', function($row) use ($programList) {
-            $html = '<select id="program_id_'.$row->mst_courses_id.'" name="program_id['.$row->mst_courses_id.'][]" class="form-select select2"  data-coursetitle="'.$row->course_name.'" data-allow-clear="true" data-placeholder="'.__('adminstaticword.Select').' '.__('adminstaticword.Semester').'" multiple>';
+            $html = '<select id="program_id_'.$row->mst_courses_id.'" name="program_id['.$row->mst_courses_id.'][]" class="form-select select2DT"  data-coursetitle="'.$row->course_name.'" data-allow-clear="true" data-placeholder="'.__('adminstaticword.Select').' '.__('adminstaticword.Semester').'" multiple>';
             $html .= "<option value=''>Select Semester</option>";
             foreach($programList as $key=>$value)
             {
