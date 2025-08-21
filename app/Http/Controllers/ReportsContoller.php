@@ -1090,7 +1090,8 @@ ON
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
     $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
-
+    session(['exam_previous_url' => request()->fullUrl()]);
+    session(['exam_section' => 'running']);
 
     //dd($this->data['course_list']);
 
@@ -1219,6 +1220,7 @@ ON
             
             ) as count_sub on count_sub.examination_id = c.examination_id
         left JOIN courses as c1 on c1.id = cd.course_id
+        LEFT JOIN adm_mst_program as p on p.program_id = c1.program_id
 
         WHERE
             c.client_id = ".Auth::User()->client_id." ".$costom_condition." 
@@ -1238,7 +1240,8 @@ ON
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
     $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
-
+    session(['exam_previous_url' => request()->fullUrl()]);
+    session(['exam_section' => 'todays']);
 
     //dd($this->data['term_list']);
 
@@ -1537,7 +1540,8 @@ ON
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
     $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
-
+    session(['exam_previous_url' => request()->fullUrl()]);
+    session(['exam_section' => 'completed']);
 
     //dd($this->data['term_list']);
 
@@ -1668,7 +1672,8 @@ ON
     $this->data['course_list'] = Course::getClientCourseByProgramTermUser();
     $this->data['term_list'] = Terms::getClientTerms();
     $this->data['exam_type_name'] = ExaminationNameModel::getClientExaminationName();
-
+    session(['exam_previous_url' => request()->fullUrl()]);
+    session(['exam_section' => 'summary']);
 
     //dd($this->data['term_list']);   
 
