@@ -47,7 +47,7 @@
 		          <label class="form-label" for="form-repeater-1-1">Marks :</label>
 		         
 
-		          <input type="number" name="marks[{{$course_difficulty_key+1}}]" id="marks_{{$course_difficulty_key+1}}" value="{{$course_difficulty_value->marks}}" class="form-control" placeholder="Enter marks here" onkeydown="if(['e','E','+','-'].includes(event.key)) return false;">
+		          <input type="number" name="marks[{{$course_difficulty_key+1}}]" id="marks_{{$course_difficulty_key+1}}" min="0" value="{{$course_difficulty_value->marks}}" class="form-control" placeholder="Enter marks here" onkeydown="if(['e','E','+','-'].includes(event.key)) return false;">
 		         
 				</div>
 
