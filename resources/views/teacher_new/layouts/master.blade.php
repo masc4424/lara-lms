@@ -610,6 +610,7 @@ use Carbon\Carbon;
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
     <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
@@ -623,7 +624,6 @@ use Carbon\Carbon;
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
     <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     @yield('scripts')
   </body>
 </html>
