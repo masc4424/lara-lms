@@ -53,19 +53,15 @@
             </div>
 
 
-            <div class="col-md-3 mb-3">
-
-                
-                  <div class="form-group">
-                    <select id="class" name="class" class="form-select select2 "  data-placeholder="Select Class">
-                      <option value="">{{__('adminstaticword.Select')}} Class</option>
-                      @foreach ($university_program as $program)
-                        <option value="{{ $program->university_program_id }}"  {{(isset($search_request) && ($program->university_program_id==$search_request->class)) ? 'selected="selected"' : ''}}>{{ $program->name }}</option>
-                        @endforeach
-                    </select>
-                  </div>
-                
-
+            <div class="col-md-3 mb-2"> 
+              <div class="form-group">
+                <select id="class" name="class" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
+                  @foreach ($university_program as $program)
+                    <option value="{{ $program->university_program_id }}"  {{(isset($search_request) && ($program->university_program_id==$search_request->class)) ? 'selected="selected"' : ''}}>{{ $program->name }}</option>
+                    @endforeach
+                </select>
+              </div>
             </div>
             <div class="col-md-3 mb-3">
               <div class="form-group">
@@ -131,8 +127,8 @@
           <th>Email</th>
           <th>Date of birth (dd-mm-yyyy)</th>
           <th>Class</th>
-          <th>School Type</th>
           <th>Section</th>
+          <th>School Type</th>
           <th>Stream</th>
         {{--  <th>Action</th> !--}}
         </tr>

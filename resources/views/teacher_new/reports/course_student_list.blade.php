@@ -85,7 +85,7 @@
 
         @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>{{$value->id}}</td>
+          <td>{{$value->identification_number}}</td>
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
 
           <td>{{$value->email}}</td>

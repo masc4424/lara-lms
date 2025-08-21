@@ -25,7 +25,8 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <div class="d-flex align-items-sm-start justify-content-start flex-md-row flex-column gap-2 mb-3">
+      <a href="{{route('reports.course_students')}}"><i class="ti ti-arrow-left text-muted"></i></a>
       <h5 class="card-header">{{$course_title}} student list</h5>
     </div>
   </div>
@@ -33,7 +34,7 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('reports.course_student_lists',$course_id)}}" enctype="multipart/form-data">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section">
+      <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Section" required>
         <option value="">Section</option>
         @foreach($course_sections as $course_section)
         <option value="{{$course_section->section_id}}" {{($course_section->section_id==$section_id) ? 'selected' : ''}}>{{$course_section->name}}</option>
