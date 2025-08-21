@@ -121,7 +121,7 @@
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
                 <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" 
                 
-                data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}" data-success-next-value="{{old('group_id')}}"
+                data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}" 
                 
                 data-allow-clear="false" data-placeholder="Select {{ __('adminstaticword.Section') }}" multiple 
                   @if(null !== (old('allow_for_all_sections')))
