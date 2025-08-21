@@ -29,6 +29,7 @@
         <div class="gap-0 d-flex flex-column">
           <p class="mb-0 fw-medium">{{$row->program_name}}</p>
           <small>{{$row->semester_name}}</small>
+          <small>{{$row->section_name}}</small>
         </div>
       </div>
       @endif
