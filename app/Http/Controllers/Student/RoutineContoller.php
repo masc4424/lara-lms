@@ -82,11 +82,24 @@ class RoutineContoller extends Controller
                             }
 
       $class_event =  $class_event->Join('adm_tran_course_student as cs', function ($join) {
-        $join->on('cs.course_id', '=', 'routine.course_id')
+        /*$join->on('cs.course_id', '=', 'routine.course_id')
             ->where(function ($query) {
                 $query->on('cs.section_id', '=', 'rhs.section_id');
                   
             })
+           ->where(function ($query) {
+                $query->where('cs.group_id', '=', 'rhg.group_id')
+                ->orWhereNull('cs.group_id');
+                  
+            })*/
+            $join->on('cs.course_id', '=', 'routine.course_id')
+            ->on('cs.section_id', '=', 'rhs.section_id')
+            ->where(function ($query) {
+                $query->on('cs.group_id', '=', 'rhg.group_id')
+                      ->orWhereNull('cs.group_id');
+                      //->orWhereNull('rhg.group_id');
+            })
+
             ->orWhereNull('cs.course_id');
       });
       $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
