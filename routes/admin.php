@@ -1354,6 +1354,7 @@ Route::prefix('question')->group(function (){
                     Route::prefix('contents')->group(function (){
                         Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');
                         Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('course.content_structure');
+                        Route::any('/view-structure/{id}/{sid?}','CourseContentController@view_structure')->name('course.view_structure');
                         Route::any('delete-structure/{id}/{sid}','CourseContentController@delete_structure')->name('course.delete_structure');
                         Route::post('/change-structure-status','CourseContentController@change_structure_status')->name('course.structure_change_status');
                         Route::any('/data/{id}/{sid}/{cid?}','CourseContentController@content_data')->name('course.content_data');
