@@ -1548,8 +1548,8 @@ function loadModalSelect2()
 
 function loadDTSelect2(table_id)
 {
-  if ($(".select2").length > 0) {
-    $(".select2").each(function () {
+  if ($(".select2DT").length > 0) {
+    $(".select2DT").each(function () {
       $(this).select2({
         width: "100%",
         dropdownParent: $(table_id).closest('.dataTables_wrapper'),

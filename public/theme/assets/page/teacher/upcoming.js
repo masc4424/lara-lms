@@ -2,9 +2,10 @@
 
 //Datatable
 window.onload = (function () {
-  loadDateTimePickerDisablePreviousDay();
-  loadDateTimePicker();
+  // loadDateTimePickerDisablePreviousDay();
+  // loadDateTimePicker();
   loadDatePicker();
+  loadSelect2();
 
   var dt_ajax_table = '.datatables-ajax';
 
