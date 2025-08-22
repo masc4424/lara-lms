@@ -18,6 +18,7 @@ window.onload = (function () {
         {data: 'student_name', name: 'u.full_name', width: '20%'},
         {data: 'email', name: 'u.email', width: '30%'},
         {data: 'identification_number', name: 'u.identification_number', width: '25%'},
+        {data: 'group_name', name: 'group_name', width: '25%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -213,7 +214,12 @@ window.onload = (function () {
             }).then(function() {
               if(response.success)
               {
-                window.location = response.redirect;
+                if(response.redirect){
+                  window.location = response.redirect;
+                } else {
+                  loadDT(dt_ajax_table, config);
+                }
+                
               }
               
             });
@@ -312,5 +318,95 @@ window.onload = (function () {
       }
     });
   });
+
+
+
+$(document).on('change', '.checkall', function() {
+    $('.group_std').prop('checked', $(this).prop('checked'));
+});
+
+$(document).on('change', '.group_std', function() {
+  if ($('.group_std:checked').length === $('.group_std').length) {
+      $('.checkall').prop('checked', true);
+  } else {
+      $('.checkall').prop('checked', false);
+  }
+});
+
+
+  $(document).on('click', '.group_remove', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="reqresModal"] .modal-title').html(title);
+        $('.modal[data-id="reqresModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="reqresModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="reqresModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="reqresModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="reqresModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="reqresModal"] form').attr('action',data.action);
+          $('.modal[data-id="reqresModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="reqresModal"] .modal-body').html(data.html);
+          $('.modal[data-id="reqresModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
+
+  $(document).on('click', '.remove_group_from_std', function(e){
+    var  url = $(this).data('url');
+    console.log(url);
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: url,
+      dataType : "json",
+      beforeSend:function(){ 
+       
+      },
+      success:function(data){
+        Swal.fire({
+          title: "Success",
+          text:  data.success,
+          icon: 'success',
+          customClass: {
+            confirmButton: 'btn btn-primary'
+          },
+          buttonsStyling: false
+        }); 
+
+        loadDT(dt_ajax_table, config);
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });  
+
+  });
+
+
+
 });
 

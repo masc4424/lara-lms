@@ -78,6 +78,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseReportExport;
+use App\GroupModel;
 
 class CourseController extends Controller
 {
@@ -1317,7 +1318,7 @@ class CourseController extends Controller
                 ->on('t1.course_id', '=', 'cu.course_id')
                 ->where(function($q) {
                     $q->on('t1.university_program_id', '=', 'cu.university_program_id')
-                      ->orWhereNull('t1.university_program_id');
+                      ->orWhereNull('cu.university_program_id');
                 });
         })
         ->where('cu.client_id', Auth::user()->client_id)        
@@ -1416,6 +1417,7 @@ class CourseController extends Controller
                   $join->on('ps.user_id', 'cs.user_id')
                        ->on('c.term_id', 'ps.term_id');
               })
+              ->leftJoin('adm_mst_groups as g', 'g.group_id', 'cs.group_id')
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $id)
               ->where('cs.section_id',$sid);
@@ -1423,31 +1425,48 @@ class CourseController extends Controller
                 $students->where('cs.university_program_id',$up_id);
               }
               $students->groupBy('cs.user_id')
-              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number','g.name as group_name','g.group_id'])
               ->selectRaw("u.full_name AS student_name");
 
 
         return DataTables::of($students)
         ->addIndexColumn()
-        ->addColumn('action', function($row) {
-          if(permissionCheck(['course_student_remove','All Permission'])) {
+        ->addColumn('action', function($row) {          
 
             $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="text-primary ti ti-dots-vertical"></i>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                            <form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
-                                ' . csrf_field() . '
-                                <input type="hidden" name="course_student_id[]" value="' . $row->course_student_id . '">
-                                <button type="button" class="dropdown-item text-danger delete-btn">Delete</button>
-                            </form>
-                        </div>
-                    </div>';
-            return $btn;
-          }
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        if(permissionCheck(['course_student_remove','All Permission'])) {
+
+                          $btn .= '<form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
+                              ' . csrf_field() . '
+                              <input type="hidden" name="course_student_id[]" value="' . $row->course_student_id . '">
+                              <button type="button" class="dropdown-item text-danger delete-btn">Delete</button>
+                          </form>';
+                        }
+
+                        if($row->group_id){
+                          $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
+                            Change Group
+                          </a> '; 
+                        } else {
+                          $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
+                            Assign Group
+                          </a> '; 
+                        }
+
+                $btn .='</div>
+                </div>';
+          return $btn;
+          
         })
-        ->rawColumns(['action'])
+        ->addColumn('group_name', function($row) { 
+          return $group_name = $row->group_id != null ? $row->group_name : 'N/A';            
+         })
+        ->rawColumns(['action','group_name'])
         ->make(true); 
       } else {
    
@@ -1482,6 +1501,7 @@ class CourseController extends Controller
                   ->where('cs.course_id', '=', $id);
           })
           ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
+          
 
           ->whereNull('cs.user_id')
           ->where('c.id', '=', $id)
@@ -2148,6 +2168,160 @@ class CourseController extends Controller
     return Excel::download(new CourseReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
+  public function group_assign_student(Request $request, $id, $sid, $up_id = null){
+    try {
+      if ($request->ajax()) { 
+        if($request->isMethod('post')) {
+          // Submit 
+          $course_student_id = $request->course_student_id;
+          $section_id = $request->section_id;
+          $course_id = $request->course_id;
+          $up_id = $request->up_id;
+          $group_id = $request->group_id;
+
+
+          if(!empty($course_student_id)){
+            foreach($course_student_id as $val){
+              $update = CourseStudentModel::where(['course_id' => $course_id, 'section_id' => $section_id, 'course_student_id' => $val, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
+            }
+
+            return response()->json(['status' => 'true', 'success' => 'Students have been moved.','redirect' => null]);
+          } else {
+            return response()->json(['status' => 'false', 'error' => 'This is no new student to assign into group.']);
+          }
+          
+        } 
+        else 
+        {
+          $this->data['section_id'] = $sid;
+          $this->data['course_id'] = $id;
+          $this->data['up_id'] = $up_id;
+          $this->data['groups'] = GroupModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+          $students = DB::table('adm_tran_course_student as cs')
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                $join->on('cs.section_id','sec.section_id');
+                if(!empty($parentChildAccount))
+                {
+                  $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('sec.academic_struct_id');
+                  });
+                }  
+              })
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                        ->on('c.term_id', 'ps.term_id');
+              })
+              ->leftJoin('adm_mst_groups as g', 'g.group_id', 'cs.group_id')
+              ->whereNull('cs.group_id')
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $id)
+              ->where('cs.section_id',$sid);
+              if($up_id){
+                $students->where('cs.university_program_id',$up_id);
+              }
+              $this->data['students'] = $students->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+              ->selectRaw("u.full_name AS student_name")->get();
+
+              
+              $formHtml = view(theme_admin.'.course.assign_student.student_group_assign', $this->data)->render();
+              return \Response::json(['html'=>$formHtml,'action' => route('course.group_assign_student',[$id, $sid, $up_id ]) ]);
+
+        
+        }
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
+
+
+
+  public function remove_group_assign_student(Request $request, $id, $sid, $up_id = null){
+    try {
+      if ($request->ajax()) { 
+      
+      $this->data['section_id'] = $sid;
+      $this->data['course_id'] = $id;
+      $this->data['up_id'] = $up_id;
+      $this->data['groups'] = GroupModel::join('adm_tran_course_student as cs', 'cs.group_id', 'adm_mst_groups.group_id')
+      ->where(
+        [
+          'adm_mst_groups.client_id' => Auth::User()->client_id, 
+          'adm_mst_groups.is_active' => 'y',
+          'cs.section_id' => $sid,
+          'cs.course_id' => $id,
+          'cs.university_program_id' => $up_id
+        ])
+      ->select('adm_mst_groups.name as group_name','adm_mst_groups.group_id')
+      ->groupBy('adm_mst_groups.group_id')
+      ->get();
+
+      //dd($this->data['groups']);
+        
+        $formHtml = view(theme_admin.'.course.assign_student.student_group_remove', $this->data)->render();
+        return \Response::json(['html'=>$formHtml ]);    
+        
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
+
+
+  public function remove_group_from_student(Request $request, $id, $sid, $group_id, $up_id = null){
+    try {
+      if ($request->ajax()) { 
+
+        $removeGroup = CourseStudentModel::where(['course_id' => $id, 'section_id' => $sid, 'group_id' => $group_id, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => null]);
+
+        return response()->json(['status' => 'true', 'success' => 'Group hasve been removed from Student.']);
+                
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
+
+
+
+  public function change_student_group(Request $request, $id, $csid, $group_id = null)
+  {
+    try {
+      if ($request->ajax()) { 
+        if($request->isMethod('post')) {
+          // Submit 
+          $course_student_id = $request->course_student_id;          
+          $group_id = $request->group_id;         
+            
+          $update = CourseStudentModel::where(['course_student_id' => $course_student_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
+
+          return response()->json(['status' => 'true', 'success' => 'Students Group has been changed.','redirect' => null]);
+          
+        } 
+        else 
+        {
+          $this->data['course_student_id'] = $csid;
+          $this->data['groups'] = GroupModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->where('group_id', '!=', $group_id)->get();
+              
+          $formHtml = view(theme_admin.'.course.assign_student.change_student_group', $this->data)->render();
+          return \Response::json(['html'=>$formHtml,'action' => route('course.change_student_group',[$id, $csid, $group_id ]) ]);
+
+        
+        }
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
   
 
 

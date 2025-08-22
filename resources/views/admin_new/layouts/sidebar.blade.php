@@ -298,7 +298,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['student_enroll','All Permission']))
+      @if(permissionCheck(['under_development','All Permission']))
  
       <li class="menu-item {{ Nav::hasSegment(['course-enrollment','All Permission']) }}" >
         <a href="{{route('terms.program_by_term')}}" class="menu-link">
@@ -939,7 +939,7 @@
         <ul class="menu-sub">
 
           @if(permissionCheck(['exam_running','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('reports.exam.running') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.running') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'running') ? 'active' : '' }}">
             <a href="{{route('reports.exam.running')}}" class="menu-link">
               <div data-i18n="Running">Running</div>
             </a>
@@ -947,7 +947,7 @@
           @endif
 
           @if(permissionCheck(['exam_todays','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('reports.exam.todays') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.todays') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'todays') ? 'active' : '' }}">
             <a href="{{route('reports.exam.todays')}}" class="menu-link">
               <div data-i18n="Today's">Today's</div>
             </a>
@@ -964,7 +964,7 @@
 
           @if(permissionCheck(['reports_exam_completed','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.exam.completed') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.completed') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'completed') ? 'active' : '' }}">
             <a href="{{route('reports.exam.completed')}}" class="menu-link">
               <div data-i18n="Completed">Completed</div>
             </a>
@@ -973,8 +973,7 @@
 
           @if(permissionCheck(['reports_exam_list','All Permission']))
 
-
-          <li class="menu-item {{ Nav::isRoute('reports.exam.list') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.list') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'summary') ? 'active' : '' }}">
             <a href="{{route('reports.exam.list')}}" class="menu-link">
               <div data-i18n="Examination Summary">Examination Summary</div>
             </a>

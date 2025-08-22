@@ -48,6 +48,7 @@ $( document ).ready(function() {
       eventProgram = document.querySelector('#eventProgram'),
       eventCourse = document.querySelector('#eventCourse'),
       eventSection = document.querySelector('#eventSection'),
+      eventGroup = document.querySelector('#eventGroup'),
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
       eventLocation = document.querySelector('#eventLocation'),
@@ -225,6 +226,11 @@ $( document ).ready(function() {
       eventSection.innerHTML = '';
       if(eventToUpdate.extendedProps.section_name) {
         eventSection.innerHTML = eventToUpdate.extendedProps.section_name;
+      }
+
+      eventGroup.innerHTML = '';
+      if(eventToUpdate.extendedProps.group_name) {
+        eventGroup.innerHTML = eventToUpdate.extendedProps.group_name;
       }
 
       // start.setDate(eventToUpdate.start, true, 'Y-m-d');

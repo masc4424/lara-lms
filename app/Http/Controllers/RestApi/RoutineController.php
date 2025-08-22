@@ -76,7 +76,6 @@ class RoutineController extends BaseController
           'c19'                 => in_array('fri', $weekDays) ? 'fri' : null,
           'c20'                 => in_array('sat', $weekDays) ? 'sat' : null,
           'created_by'          => $lmsClientUserId,
-          'is_active'           => 'n'
         ];
         $sectionErpIdStart = 0;
         for($i=21; $i<=46;$i++)
@@ -136,7 +135,7 @@ class RoutineController extends BaseController
           }
           $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
           if(empty($course_details)) {
-            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
             $customError++;
             continue;
           }
@@ -144,7 +143,7 @@ class RoutineController extends BaseController
           $description = $course_details->title;
           $startTime = strtotime(date("H:i", strtotime($val->c6)));
           if(!User::where('email',$val->c3)->where('client_id',$lmsClientId)->exists()) {
-            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
             $customError++;
             continue;
           }
@@ -192,6 +191,7 @@ class RoutineController extends BaseController
         }
         if($inputData)
         {
+          //dd($inputData);
           $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
           if($routineInsertId)
           {
@@ -231,13 +231,16 @@ class RoutineController extends BaseController
             if($result[0]->is_confict > 0)
             {
               $customError++;
-              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
               DB::select("
                 DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
                 DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
               ");
+            } else {
+              RoutineModel::insertRoutineData($routineInsertId);
+              $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
             }
-            RoutineModel::insertRoutineData($routineInsertId);
+            
           }
         }
       }
