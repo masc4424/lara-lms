@@ -15,6 +15,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr.css/flatpickr.css")}}' />
   <style>
     .fc-disabled-day {
       background: #e4dddd;
@@ -69,7 +70,7 @@
            data-placeholder="All Courses"
            data-id="course_id"
            data-next-id="section"
-           data-next-url="{{ route('ajax.courseSectionFormatted') }}">
+           data-next-url="{{ route('ajax.getSectionListByCourse') }}">
       <option value="">Course</option>
       @foreach($courses as $key=>$value)
       <option value="{{$value->id}}">{{$value->title}}</option>
@@ -85,10 +86,23 @@
            data-placeholder="All Sections"
            data-id="section_id"
            data-next-id="teacher"
-           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
+           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}"
+           
+           data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}"
+           >
+           
       <option value="">Section</option>
     </select>
   </div>
+</div>
+
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="group_id" name="group_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Group') }}">
+        <option value="">{{ __('adminstaticword.Group') }}</option>
+        
+      </select>
+    </div>
 </div>
 
 <div class="col-md-2 mb-3">
@@ -100,6 +114,18 @@
     </select>
   </div>
 </div>
+
+
+<!-- <div class="col-md-6 col-12 mb-6">
+    <label for="flatpickr-range" class="form-label">Range Picker</label>
+    <input
+      type="text"
+      class="form-control"
+      placeholder="YYYY-MM-DD to YYYY-MM-DD"
+      id="flatpickr-range" />
+  </div> -->
+
+
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
     <!-- Calendar Sidebar -->
@@ -209,6 +235,7 @@
             <h6 class="eventProgram_parent"><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6 class="eventCourse_parent"><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
             <h6 class="eventSection_parent"><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <h6 class="eventGroup_parent"><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventGroup"></span></h6>
           </div>
           <div class="clearfix"></div>
         </div>
