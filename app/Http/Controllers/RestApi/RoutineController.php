@@ -191,6 +191,7 @@ class RoutineController extends BaseController
         }
         if($inputData)
         {
+          //dd($inputData);
           $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
           if($routineInsertId)
           {
@@ -235,8 +236,11 @@ class RoutineController extends BaseController
                 DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
                 DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
               ");
+            } else {
+              RoutineModel::insertRoutineData($routineInsertId);
+              $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
             }
-            RoutineModel::insertRoutineData($routineInsertId);
+            
           }
         }
       }
