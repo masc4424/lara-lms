@@ -37,7 +37,7 @@
       @if($activeSectionTotalStudent)
 
         <a href="javascript:void(0);" data-action="{{ route('course.remove_group_assign_student',[$row->id, $active_section->section_id, $active_section->university_program_id ]) }}" class="btn btn-label-danger waves-effect waves-light group_remove">
-          <i class="ti ti-plus me-1"></i> {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Group") }}
+          <i class="ti ti-trash me-1"></i> {{ __("adminstaticword.remove") }} {{ __("adminstaticword.Group") }}
         </a>  
       
         <a href="javascript:void(0);" data-action="{{ route('course.group_assign_student',[$row->id, $active_section->section_id, $active_section->university_program_id ]) }}" class="btn btn-primary waves-effect waves-light form-open">

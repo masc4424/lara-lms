@@ -15,6 +15,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr.css/flatpickr.css")}}' />
   <style>
     .fc-disabled-day {
       background: #e4dddd;
@@ -113,6 +114,18 @@
     </select>
   </div>
 </div>
+
+
+<!-- <div class="col-md-6 col-12 mb-6">
+    <label for="flatpickr-range" class="form-label">Range Picker</label>
+    <input
+      type="text"
+      class="form-control"
+      placeholder="YYYY-MM-DD to YYYY-MM-DD"
+      id="flatpickr-range" />
+  </div> -->
+
+
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
     <!-- Calendar Sidebar -->
