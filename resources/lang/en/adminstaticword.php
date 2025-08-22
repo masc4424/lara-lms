@@ -1690,4 +1690,5 @@ return [
     'sync_with_ERP_ID' => 'Sync With ERP-ID',
     'group_assign' => "Group Assign",
 
+    'referral' => 'Referral',
 ];

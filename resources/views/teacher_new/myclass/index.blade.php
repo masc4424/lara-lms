@@ -199,9 +199,9 @@
 @endsection
 
 @section('scripts')
-<script src='{{asset(theme."assets/page/teacher/upcoming.js")}}'></script>
 <script>
   var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
   var zoomfstJoin = "{{ route('teacher.routine.join_online_class', ':routine_id') }}";
 </script>
+<script src='{{asset(theme."assets/page/teacher/upcoming.js")}}'></script>
 @endsection

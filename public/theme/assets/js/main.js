@@ -1147,7 +1147,7 @@ function loadDT(table_id, config)
       btn.on("click", function (evtObj) {
         $(table_id).DataTable().search($sb.val()).draw();
       });
-      loadSelect2();
+      loadDTSelect2(table_id);
       document.getElementById("arivooLoader").style.display = "none";
     },
     fnDrawCallback: function (settings) {
@@ -1163,7 +1163,7 @@ function loadDT(table_id, config)
       tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
       });
-      loadSelect2();
+      loadDTSelect2(table_id);
     },
   });
 }
@@ -1521,36 +1521,19 @@ function loadTimePicker()
   }
 }
 
-// function loadSelect2()
-// {
-//   if($(".select2").length>0)
-//   {
-//     $(".select2").select2({
-//       placeholder: function(){
-//         $(this).data('placeholder');
-//       }
-//     }).on('select2:open', function() {
-//       //$('.select2-search__field').attr('maxlength', 30);
-//     });
-//   }
-  
-// }
-
-function loadSelect2() {
-  if ($(".select2").length > 0) {
-    $(".select2").each(function () {
-      $(this).select2({
-        width: "100%",
-        dropdownParent: $(this).parent(),
-        placeholder: $(this).data("placeholder") || ""
-      }).on("select2:open", function () {
-        //$('.select2-search__field').attr('maxlength', 30);
-      });
+function loadSelect2()
+{
+  if($(".select2").length>0)
+  {
+    $(".select2").select2({
+      placeholder: function(){
+        $(this).data('placeholder');
+      }
+    }).on('select2:open', function() {
+      //$('.select2-search__field').attr('maxlength', 30);
     });
   }
-
-  // optional: prevent accidental horizontal scroll globally
-  document.body.style.overflowX = "hidden";
+  
 }
 
 function loadModalSelect2()
@@ -1561,6 +1544,22 @@ function loadModalSelect2()
       $(this).data('placeholder');
     }
   });
+}
+
+function loadDTSelect2(table_id)
+{
+  if ($(".select2DT").length > 0) {
+    $(".select2DT").each(function () {
+      $(this).select2({
+        width: "100%",
+        dropdownParent: $(table_id).closest('.dataTables_wrapper'),
+        placeholder: $(this).data("placeholder") || ""
+      });
+    });
+  }
+
+  // optional: prevent accidental horizontal scroll globally
+  document.body.style.overflowX = "hidden";
 }
 
 function loadPlayer()

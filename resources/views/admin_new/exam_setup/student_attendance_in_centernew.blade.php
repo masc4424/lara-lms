@@ -1,13 +1,8 @@
 @extends(view_admin.'/layouts.master')
-
-
 @section('parent_title', 'Online ' . __('adminstaticword.Examination') . ' ' . __('adminstaticword.Centre'))
 @section('parent_url', $parent_url)
-
-
 @section('title', $title)
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -26,13 +21,11 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
 @if(Session::has('error'))
 <div class="alert alert-danger">
     {{Session::get('error')}}
 </div>
 @endif
-
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems.<br><br>
@@ -43,16 +36,14 @@
     </ul>
 </div>
 @endif
-
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <div class="d-flex align-items-center justify-content-start flex-md-row flex-column gap-1 mb-3">
+      <a href="{{ route('exam_setup') }}"><i class="fas fa-arrow-left text-muted"></i></a>
       <h5 class="card-header">{{$title}}</h5>
     </div>
   </div>
 </div>
-
-
 <div class="row g-2 mb-2">
         <!-- <div class="col-md-2 mb-2">
           <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
@@ -108,14 +99,7 @@
                       <option value="{{$section->section_id}}" >{{$section->name}}</option>
                       @endforeach
                     </select>
-                  </div>
-
-              
-
-                                  
-                 
-               
-                 
+                  </div> 
                 </div>
                 <div class="justify-content-center mt-3 text-center">
                   <a href="" class="btn btn-label-primary waves-effect">
@@ -128,7 +112,6 @@
           </div>
         </div>
       </div>
-
 <form id="validation-form" method="post" action="{{route('exam_setup.AttendanceInCenterNew',$examination_id)}}" enctype="multipart/form-data" novalidate="novalidate">
 @csrf
 <div class="col-12">
@@ -155,7 +138,6 @@
       </div>
     </div>
   </div>
-
   <div class="justify-content-center mt-4">
                       <button type="submit" class="btn btn-primary waves-effect waves-light">Submit</button>
                       <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
@@ -163,10 +145,8 @@
                       </button>
                     </div>
 </form>
-
 @endsection
 @section('scripts')
-
 <script>
 var page = "Student",
     ajaxUrl = "{{route('exam_setup.AttendanceInCenterNew',$examination_id)}}";

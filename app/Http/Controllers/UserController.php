@@ -395,6 +395,10 @@ class UserController extends Controller
                                       ->orWhereNull('users.suppot_user_type');
                         });
                   break;
+              case 'employee':
+                  // Apply the custom query for staff
+                  $query->whereIn('users.user_type', ['op', 't']);
+                  break;
               case 'teacher':
                   $query->where('users.user_type', 't');
                   break;
@@ -413,7 +417,7 @@ class UserController extends Controller
                     });
                   break;
               default:
-                  $query->where('users.user_type', $requestedUserType);
+                  $query->where('users.user_type', 's');
                   break;
           }
           $query->groupBy('users.id');
@@ -1247,6 +1251,7 @@ class UserController extends Controller
                 ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                 ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+                ->leftJoin('adm_mst_section as s','s.section_id','ps.section_id')
                 ->leftJoin('adm_trn_term as t',function($join){
                     $join->on('t.term_id','=','ps.term_id')
                         ->where('t.is_active','y');
@@ -1256,7 +1261,7 @@ class UserController extends Controller
     {
       $user = $user->where('ps.is_active','y');
     }  
-    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','s.name as section_name')
                   ->first();
 
     $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')

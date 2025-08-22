@@ -445,7 +445,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/term-assign-student','UniversityProgramController@assignStudentIntoTerm')->name('universityprogram.assignStudentIntoTerm');
                         Route::any('/course/assign-new_course/{program_id}','DepartmentController@AssignNewCourse')->name('universityprogram.AssignNewCourse');
                         Route::any('/course/assign_course_delete/{university_program_course_id}','UniversityProgramController@AssignCourseDelete')->name('universityprogram.AssignCourseDelete');
-                        Route::any('/update-elective-group/{program_id}/{semester_id}', 'DepartmentController@updateElectiveGroup')->name('universityprogram.elective_group_update');
+                        Route::any('/update-elective-group/{program_id}/{semester_id}/{elective_group_id?}', 'DepartmentController@updateElectiveGroup')->name('universityprogram.elective_group_update');
                         Route::any('/print/{university_program_course_id}', 'DepartmentController@print')->name('universityprogram.print');
                         Route::any('/elective-course-move/{university_program_course_id}', 'DepartmentController@electiveCourseMove')->name('universityprogram.move');
                         Route::any('/delete-elective-group/{program_id}/{semester_id}/{group_id}', 'DepartmentController@deleteElectiveGroup')->name('universityprogram.elective_group_delete');
@@ -576,6 +576,8 @@ Route::prefix('question')->group(function (){
                 Route::any('/create','StudentController@create')->name('student.create');
                 Route::post('/insertstudent','StudentController@store')->name('student.store');
                 Route::any('edit/{id}','StudentController@edit')->name('student.edit');
+                Route::any('/student/update-section','StudentController@updateProgramSection')->name('student.updateSection');
+
                 Route::any('procedurePasswordChange/{lock_id?}','StudentController@procedurePasswordChange')->name('student.procedurePasswordChange'); 
                 Route::any('/update/{id}','StudentController@update')->name('student.update');
                 Route::any('profile/{id}','StudentController@profile')->name('student.profile');
@@ -1352,6 +1354,7 @@ Route::prefix('question')->group(function (){
                     Route::prefix('contents')->group(function (){
                         Route::any('/{id}','CourseContentController@content')->name('course.content')->where('id', '[0-9]+');
                         Route::any('/structure/{id}/{sid?}','CourseContentController@content_structure')->name('course.content_structure');
+                        Route::any('/view-structure/{id}/{sid?}','CourseContentController@view_structure')->name('course.view_structure');
                         Route::any('delete-structure/{id}/{sid}','CourseContentController@delete_structure')->name('course.delete_structure');
                         Route::post('/change-structure-status','CourseContentController@change_structure_status')->name('course.structure_change_status');
                         Route::any('/data/{id}/{sid}/{cid?}','CourseContentController@content_data')->name('course.content_data');

@@ -123,6 +123,7 @@ class DepartmentController extends Controller
               ,upcs.no_of_section
               ,upseg.university_program_semester_elective_group_id as elective_group_id
               ,upseg.group_name as elective_group_name
+              ,upseg.number_of_selectrive_subject as no_selectrive_subject
               ,an.name as alpha_group_name
               ,if(upseg.university_program_semester_elective_group_id is null,"cc",upseg.university_program_semester_elective_group_id) as group_name
 
@@ -263,7 +264,7 @@ class DepartmentController extends Controller
                                   $q->where('mc.course_code','like','%'.$request->code.'%');
                                 })
                                 ->groupBy('mc.mst_courses_id')
-                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code', 'ct.name as course_type_name');
+                                ->select('mc.mst_courses_id', 'mc.course_name as course_name', 'mc.course_code', 'ct.name as course_type_name', 'mc.is_elective_course as type');
                                 // dd($assign_new_course);
         return DataTables::of($assign_new_course)
           ->addIndexColumn()
@@ -271,7 +272,7 @@ class DepartmentController extends Controller
             return $row->course_name.' -<strong>('.$row->course_code.')</strong>';
           })
           ->addColumn('semester', function($row) use ($programList) {
-            $html = '<select id="program_id_'.$row->mst_courses_id.'" name="program_id['.$row->mst_courses_id.'][]" class="form-select select2"  data-coursetitle="'.$row->course_name.'" data-allow-clear="true" data-placeholder="'.__('adminstaticword.Select').' '.__('adminstaticword.Semester').'" multiple>';
+            $html = '<select id="program_id_'.$row->mst_courses_id.'" name="program_id['.$row->mst_courses_id.'][]" class="form-select select2DT"  data-coursetitle="'.$row->course_name.'" data-allow-clear="true" data-placeholder="'.__('adminstaticword.Select').' '.__('adminstaticword.Semester').'" multiple>';
             $html .= "<option value=''>Select Semester</option>";
             foreach($programList as $key=>$value)
             {
@@ -948,7 +949,7 @@ class DepartmentController extends Controller
     }
   }
 
-  public function updateElectiveGroup(Request $request, $program_id, $sem_id)
+  public function updateElectiveGroup(Request $request, $program_id, $sem_id, $elective_group_id)
   {
     if ($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [
@@ -965,6 +966,7 @@ class DepartmentController extends Controller
         $update = DB::table('adm_mst_university_program_semester_elective_group')
             ->where('university_program_id', $program_id)
             ->where('program_id', $sem_id)
+            ->where('university_program_semester_elective_group_id', $elective_group_id)
             ->update([
                 'number_of_selectrive_subject' => $request->number_of_selectrive_subject,
                 'updated_by' => Auth::user()->id
@@ -983,10 +985,10 @@ class DepartmentController extends Controller
     } else {
         $this->data['program_id'] = $program_id;
         $this->data['sem_id'] = $sem_id;
-        $electiveGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->first();
+        $electiveGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->where('university_program_semester_elective_group_id', $elective_group_id)->first();
         $this->data['number_of_selectrive_subject'] = $electiveGroup->number_of_selectrive_subject ?? null;
         $formHtml = view(theme_admin .'.department.update_elective_group_form', $this->data)->render();
-        return response()->json(['html' => $formHtml,'action' => route('universityprogram.elective_group_update', [$program_id, $sem_id])]);
+        return response()->json(['html' => $formHtml,'action' => route('universityprogram.elective_group_update', [$program_id, $sem_id, $elective_group_id])]);
       }
   }
 
@@ -1181,13 +1183,11 @@ class DepartmentController extends Controller
     if ($request->isMethod('post')) {
         DB::beginTransaction();
         try {
-            // Get course semester IDs for this group
             $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
-                ->where('university_program_semester_elective_group_id', $group_id)
-                ->pluck('university_program_course_semester_id')
-                ->toArray();
+              ->where('university_program_semester_elective_group_id', $group_id)
+              ->pluck('university_program_course_semester_id')
+              ->toArray();
 
-            // Get course IDs from course semester table
             $courseIds = [];
             if (!empty($courseSemesterIds)) {
                 $courseIds = DB::table('adm_mst_university_program_course_semester')
@@ -1196,26 +1196,22 @@ class DepartmentController extends Controller
                     ->toArray();
             }
 
-            // Delete links in elective group course table
             DB::table('adm_mst_university_program_semester_elective_group_course')
                 ->where('university_program_semester_elective_group_id', $group_id)
                 ->delete();
 
-            // Delete from course semester table
             if (!empty($courseSemesterIds)) {
                 DB::table('adm_mst_university_program_course_semester')
                     ->whereIn('university_program_course_semester_id', $courseSemesterIds)
                     ->delete();
             }
 
-            // Delete courses themselves
             if (!empty($courseIds)) {
                 DB::table('adm_mst_university_program_course')
                     ->whereIn('university_program_course_id', $courseIds)
                     ->delete();
             }
 
-            // Delete elective group
             DB::table('adm_mst_university_program_semester_elective_group')
                 ->where('university_program_semester_elective_group_id', $group_id)
                 ->delete();

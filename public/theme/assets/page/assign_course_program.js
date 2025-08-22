@@ -25,6 +25,7 @@ window.onload = (function () {
       columns: [
         {data: 'mst_courses_id', name: 'mst_courses_id', width: '5%', searchable: false, orderable: false},
         {data: 'course_name', name: 'course_name', width: '20%'},
+        {data: 'type', name: 'type', width: '20%'},
         {data: 'course_type_name', name: 'course_type_name', width: '20%'},
         {data: 'semester', name: 'semester', width: '10%'},
       ],
@@ -40,11 +41,24 @@ window.onload = (function () {
           }
         },
         {
-         targets: 2,
+            targets: 2,
+            render: function (data, type, row) {
+               if (data === 'y') {
+                  return 'Elective';
+               } else if (data === 'n') {
+                  return 'Core';
+               } else {
+                  return '-';
+               }
+            }
+         },
+
+        {
+         targets: 4,
          render: function (data, type, row) {
             return data ? data : '-';
          }
-         }
+         },
       ],
       order: [],
       select: {

@@ -256,6 +256,7 @@ class RoutineController extends Controller
     $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
     if($request->isMethod('post')){
       /*Validation*/
+
       $data = [
         'term_id'=>'required',
         'course_id' => 'required',
