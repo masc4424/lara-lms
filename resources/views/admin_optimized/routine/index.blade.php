@@ -85,10 +85,23 @@
            data-placeholder="All Sections"
            data-id="section_id"
            data-next-id="teacher"
-           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
+           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}"
+           
+           data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}"
+           >
+           
       <option value="">Section</option>
     </select>
   </div>
+</div>
+
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="group_id" name="group_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Group') }}">
+        <option value="">{{ __('adminstaticword.Group') }}</option>
+        
+      </select>
+    </div>
 </div>
 
 <div class="col-md-2 mb-3">

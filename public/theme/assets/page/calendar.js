@@ -319,6 +319,7 @@ $( document ).ready(function() {
       var teacher = $('#teacher').val();
       var course = $('#course').val();
       var section = $('#section').val();
+      var group_id = $('#group_id').val();
 
       console.log(section);
 
@@ -328,7 +329,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/routine/fetch-events',
         type:"get",
-        data:{programId:programId,teacher:teacher,course:course,section:section},
+        data:{programId:programId,teacher:teacher,course:course,section:section,group_id:group_id},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -386,7 +387,7 @@ $( document ).ready(function() {
     }
 
     // SINGLE event listener - handles all dropdown changes
-    $(document).on('change select2:select select2:clear', '#program, #course, #section, #teacher', function() {
+    $(document).on('change select2:select select2:clear', '#program, #course, #section, #teacher, #group_id', function() {
       console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
       debouncedRefreshCalendar();
     });

@@ -132,6 +132,13 @@ class RoutineController extends Controller
                             
 
                           }
+
+                          if($request->group_id)
+                          {
+
+                            $class_event =  $class_event->where('rhg.group_id',$request->group_id);
+
+                          }
                           // if(Auth::User()->user_type == 'c')
                           // {
                           //   $class_event =  $class_event->where('routine.user_id',Auth::User()->id);
