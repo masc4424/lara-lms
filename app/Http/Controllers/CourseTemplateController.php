@@ -119,6 +119,8 @@ class CourseTemplateController extends Controller
 
   public function edit(Request $request, $id)
   {
+
+
     if(!permissionCheck(['course_template_update','All Permission'])) {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }

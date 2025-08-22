@@ -298,7 +298,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['student_enroll','All Permission']))
+      @if(permissionCheck(['under_development','All Permission']))
  
       <li class="menu-item {{ Nav::hasSegment(['course-enrollment','All Permission']) }}" >
         <a href="{{route('terms.program_by_term')}}" class="menu-link">
