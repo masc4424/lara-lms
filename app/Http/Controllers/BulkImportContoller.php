@@ -2934,7 +2934,22 @@ class BulkImportContoller extends Controller
             'c9' => 'Employee id',
             'c10' => 'Account'
           );
-      }      
+      } 
+      elseif(($slug == 'staff_bulk_data_modify'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Role',
+            'c9' => 'Employee id',
+            'c10' => 'Account'
+          );
+      }     
       elseif(($slug == 'teacher'))
       {
           $field_name = array(
@@ -3524,7 +3539,10 @@ class BulkImportContoller extends Controller
 
        if ($slug == 'course_master') {
         $this->data['title'] = 'Course Master Configuration'; //Sampurna //9/8/24 because title for course master was coming as course_master configuration
-        } 
+        }
+        else if($slug == 'staff_bulk_data_modify'){
+          $this->data['title'] = 'Staff bulk data modify';
+        }
         else if($slug == 'course_student'){
           $this->data['title'] = 'Course Student Configuration';
         }
@@ -3588,6 +3606,21 @@ class BulkImportContoller extends Controller
   {
     $slug = $request->input('slug');
       if(($slug == 'staff'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Role',
+            'c9' => 'Employee id',
+            'c10' => 'Account'
+          );
+      }
+      elseif(($slug == 'staff_bulk_data_modify'))
       {
           $field_name = array(
             'c1' => 'First Name',
