@@ -69,7 +69,7 @@
            data-placeholder="All Courses"
            data-id="course_id"
            data-next-id="section"
-           data-next-url="{{ route('ajax.courseSectionFormatted') }}">
+           data-next-url="{{ route('ajax.getSectionListByCourse') }}">
       <option value="">Course</option>
       @foreach($courses as $key=>$value)
       <option value="{{$value->id}}">{{$value->title}}</option>
