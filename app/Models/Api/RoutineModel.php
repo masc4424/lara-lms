@@ -377,6 +377,10 @@ class RoutineModel extends Model
                               ->orWhereNull('cs.course_id');
                         })
                         ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                        
+                        ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
+                        ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
+
                         ->where('routine.client_id',$client_id)
                         ->where('cs.user_id',$user_id)
                         ->where('routine_head.is_deleted','n')
