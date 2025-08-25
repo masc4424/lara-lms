@@ -52,9 +52,9 @@
 </div>
 @endif
 <div class="row g-2">
-  <div class="col-md-2 mb-3">
+  <div class="col-md-3 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}">
+      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" style="width:100%">
         <option value="">{{ __('adminstaticword.Semester') }}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
@@ -62,42 +62,29 @@
       </select>
     </div>
   </div>
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="course" name="course" class="form-select select2 filter_multi" 
-           data-allow-clear="true" 
-           data-placeholder="All Courses"
-           data-id="course_id"
-           data-next-id="section"
-           data-next-url="{{ route('ajax.courseSectionFormatted') }}">
-      <option value="">Course</option>
-      @foreach($courses as $key=>$value)
-      <option value="{{$value->id}}">{{$value->title}}</option>
-      @endforeach
-    </select>
+  <div class="col-md-3 mb-3">
+    <div class="form-group">
+      <select id="course" name="course" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Course') }}" data-id="course_id" data-next-id="section" data-next-url="{{ route('ajax.courseSectionFormatted') }}" style="width:100%">
+        <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Course') }}</option>
+        @foreach($courses as $key=>$value)
+        <option value="{{$value->id}}">{{$value->title}}</option>
+        @endforeach
+      </select>
+    </div>
   </div>
-</div>
-
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="section" name="section" class="form-select select2 filter_multi" 
-           data-allow-clear="true" 
-           data-placeholder="All Sections"
-           data-id="section_id"
-           data-next-id="teacher"
-           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
-      <option value="">Section</option>
-    </select>
+  <div class="col-md-3 mb-3">
+    <div class="form-group">
+      <select id="section" name="section" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="All Sections" data-id="section_id" data-next-id="teacher" data-next-url="{{ route('ajax.sectionTeacherFormatted') }}" style="width:100%">
+        <option value="">Section</option>
+      </select>
+    </div>
   </div>
-</div>
-
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="teacher" name="teacher" class="form-select select2" 
-           data-allow-clear="true" 
-           data-placeholder="All Teachers">
-      <option value="">Teacher</option>
-    </select>
+  <div class="col-md-3 mb-3">
+    <div class="form-group">
+      <select id="teacher" name="teacher" class="form-select select2" data-allow-clear="true" data-placeholder="All Teachers" style="width:100%">
+        <option value="">Teacher</option>
+      </select>
+    </div>
   </div>
 </div>
 <div class="card app-calendar-wrapper">
