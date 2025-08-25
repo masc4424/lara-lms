@@ -53,6 +53,7 @@ $( document ).ready(function() {
       eventProgram_parent = document.querySelector('.eventProgram_parent'),
       eventCourse_parent = document.querySelector('.eventCourse_parent'),
       eventSection_parent = document.querySelector('.eventSection_parent'),
+      eventGroup_parent = document.querySelector('.eventGroup_parent'),
 
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
@@ -248,6 +249,14 @@ $( document ).ready(function() {
       {
         eventSection_parent.style.display = 'none';
       }
+      if(eventToUpdate.extendedProps.group_name) {
+        eventGroup_parent.style.display = 'block';
+        eventGroup.innerHTML = eventToUpdate.extendedProps.group_name;
+      }
+      else
+      {
+        eventGroup_parent.style.display = 'none';
+      }
       
       
 
@@ -310,8 +319,7 @@ $( document ).ready(function() {
       var teacher = $('#teacher').val();
       var course = $('#course').val();
       var section = $('#section').val();
-
-      console.log(section);
+      var group_id = $('#group_id').val();
 
       $.ajax({
         headers: {
@@ -319,7 +327,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/routine/fetch-events',
         type:"get",
-        data:{programId:programId,teacher:teacher,course:course,section:section},
+        data:{programId:programId,teacher:teacher,course:course,section:section,group_id:group_id},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -377,7 +385,7 @@ $( document ).ready(function() {
     }
 
     // SINGLE event listener - handles all dropdown changes
-    $(document).on('change select2:select select2:clear', '#program, #course, #section, #teacher', function() {
+    $(document).on('change select2:select select2:clear', '#program, #course, #section, #teacher, #group_id', function() {
       console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
       debouncedRefreshCalendar();
     });
@@ -496,6 +504,8 @@ $( document ).ready(function() {
     calendar.render();
     // Modify sidebar toggler
     modifyToggler();
+
+    loadSelect2();
     
     // loadTooltip
     loadTooltip();
@@ -798,11 +808,5 @@ $( document ).ready(function() {
         toastr.error("Something went wrong! Please try again");
       }
     });
-  })
-
-  
-
-  $(function () {
-    loadSelect2()
   })
 });

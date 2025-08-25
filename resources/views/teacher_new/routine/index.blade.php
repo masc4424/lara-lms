@@ -56,7 +56,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
 
 <div class="row g-2">
 
-  <div class="col-md-2 mb-3">
+  <div class="col-md-3 mb-3">
     <div class="form-group">
       
       <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
@@ -69,7 +69,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
   </div>
 
 
-  <div class="col-md-2 mb-3">
+  <div class="col-md-3 mb-3">
     <div class="form-group">
         {{--<select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">--}}
         
@@ -82,7 +82,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
       </select>
     </div>
   </div>
-  <div class="col-md-2 mb-3">
+  <div class="col-md-3 mb-3">
     <div class="form-group">
       <select id="section" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Section">
         <option value="">Section</option>
@@ -197,6 +197,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
             <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventGroup"></span></h6>
             <div class="btn-lesson-plan"></div>
           </div>
           <div class="clearfix"></div>

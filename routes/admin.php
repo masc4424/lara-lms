@@ -1380,6 +1380,15 @@ Route::prefix('question')->group(function (){
                         Route::any('/{id}/section/{sid}/{up_id?}','CourseController@section_student')->name('course.section_student');
 
                         Route::any('/{id}/bulk-assign-student/{sid}','CourseController@bulk_upload_by_section')->name('course.bulk_upload_by_section');
+                        
+                        
+                        Route::any('/{id}/group-assign/{sid}/{up_id?}','CourseController@group_assign_student')->name('course.group_assign_student');
+                        Route::any('/{id}/remove-group-assign/{sid}/{up_id?}','CourseController@remove_group_assign_student')->name('course.remove_group_assign_student');
+
+                        Route::any('/{id}/remove_group_from_student/{sid}/{group_id}/{up_id?}','CourseController@remove_group_from_student')->name('course.remove_group_from_student');
+                        
+                        Route::any('/{id}/change-student-group/{sid}/{groupid?}','CourseController@change_student_group')->name('course.change_student_group');
+
                     });
 
                     Route::prefix('pages')->group(function (){
