@@ -1017,6 +1017,7 @@ class CourseController extends Controller
                       $join->on('ps.user_id', 'cs.user_id')
                       ->on('c.term_id', 'ps.term_id');
                       })
+                      ->leftJoin('adm_mst_groups as g', 'g.group_id', 'cs.group_id')
 
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cu.user_id',Auth::User()->id)
@@ -1028,7 +1029,7 @@ class CourseController extends Controller
                       }
 
                       $students->groupBy('cs.user_id')
-                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id', 'cs.section_id'])
+                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id', 'cs.section_id','g.name as group_name','g.group_id'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
                       //dd($students);
           return DataTables::of($students)
@@ -1047,6 +1048,9 @@ class CourseController extends Controller
                     </div>';
             }
             return $btn;
+          })
+          ->addColumn('group_name', function($row) { 
+            return $group_name = $row->group_id != null ? $row->group_name : 'N/A';            
           })
           ->rawColumns(['action'])
           ->make(true);

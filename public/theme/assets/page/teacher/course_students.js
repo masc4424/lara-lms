@@ -15,9 +15,10 @@ window.onload = (function () {
       },
       columns: [
         {data: 'course_student_id', width: '5%'},
-        {data: 'student_name', name: 'student_name', width: '35%'},
-        {data: 'email', name: 'email', width: '40%'},
+        {data: 'student_name', name: 'student_name', width: '30%'},
+        {data: 'email', name: 'email', width: '30%'},
         {data: 'roll_no', name: 'roll_no', width: '20%'},
+        {data: 'group_name', name: 'group_name', width: '40%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [

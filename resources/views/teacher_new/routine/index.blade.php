@@ -197,6 +197,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
             <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventGroup"></span></h6>
             <div class="btn-lesson-plan"></div>
           </div>
           <div class="clearfix"></div>

@@ -838,7 +838,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c69'=> trim($row['percentage_class_12']),
             'c70'=> trim($row['percentage_diploma']),
             'c71'=> trim($row['student_profile_data_id']),
-            'c71'=> trim($row['delete']),
+            'c72'=> trim($row['delete']),
             ]);
 
 
