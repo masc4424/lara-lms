@@ -56,6 +56,7 @@
   {{-- <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" >
+      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" style="width:100%">
         <option value="">{{ __('adminstaticword.Semester') }}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
@@ -153,6 +154,7 @@
     <input type="text" class="form-control" placeholder="YYYY-MM-DD HH:MM" id="flatpickr-multi" />
   </div>
 
+</div>
 <!-- <div class="col-md-6 col-12 mb-6">
     <label for="flatpickr-range" class="form-label">Range Picker</label>
     <input

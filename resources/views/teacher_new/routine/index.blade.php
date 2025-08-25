@@ -56,7 +56,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
 
 <div class="row g-2">
 
-  <div class="col-md-2 mb-3">
+  <div class="col-md-3 mb-3">
     <div class="form-group">
       
       <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
@@ -84,7 +84,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
     </div>
   </div>
 
-  <div class="col-md-2 mb-3">
+  <div class="col-md-3 mb-3">
     <div class="form-group">
       <select id="course" name="course" class="form-select select2 filter_multi" 
             data-allow-clear="true" 

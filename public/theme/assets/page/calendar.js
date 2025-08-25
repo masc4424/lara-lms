@@ -342,8 +342,6 @@ $( document ).ready(function() {
         endDate = dates[1];
       }
 
-      console.log(section);
-
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -527,6 +525,8 @@ $( document ).ready(function() {
     calendar.render();
     // Modify sidebar toggler
     modifyToggler();
+
+    loadSelect2();
     
     // loadTooltip
     loadTooltip();
@@ -829,11 +829,5 @@ $( document ).ready(function() {
         toastr.error("Something went wrong! Please try again");
       }
     });
-  })
-
-  
-
-  $(function () {
-    loadSelect2()
   })
 });
