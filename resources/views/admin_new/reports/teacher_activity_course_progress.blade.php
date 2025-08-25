@@ -212,6 +212,6 @@
 <script>
   var columns = [0,1,2,3];
 </script>
-<script src='{{asset(theme."assets/page/report_teacher_activity.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/report_teacher_activity_course_progress.js?v=".time())}}'></script>
 @endsection
 

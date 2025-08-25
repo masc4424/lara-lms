@@ -145,9 +145,12 @@ join(
 
     WHERE
     rh.routine_header_id = ".$routineInsertId."
-) as t1 on  t1.user_id = t2.user_id OR (t1.course_id = t2.course_id and t1.section_id = t2.section_id and (t2.university_program_id = t1.university_program_id or t2.university_program_id is null)) and (t2.routine_header_group_id = t1.routine_header_group_id or t2.routine_header_group_id is null));
+) as t1 on  t1.user_id = t2.user_id OR (t1.course_id = t2.course_id and t1.section_id = t2.section_id 
+ and (t2.university_program_id = t1.university_program_id or t2.university_program_id is null) 
+ and (t2.routine_header_group_id = t1.routine_header_group_id or t2.routine_header_group_id is null));
 
             ");
+
 
         
     DB::select("

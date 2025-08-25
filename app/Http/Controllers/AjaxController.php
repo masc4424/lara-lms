@@ -54,6 +54,7 @@ use App\ExaminationModel;
 use App\ExaminationQuestionModel;
 use App\StudentExaminationFinalModel;
 use App\StudentExaminationModel;
+use App\GroupModel;
 use Illuminate\Support\Str;
 
 
@@ -1530,13 +1531,22 @@ class AjaxController extends Controller
     {
         $course_id =$request->input('course_id');
         $section_id =$request->input('section_id');
+        $section_ids = collect($section_id)
+                ->map(function($item) {
+                    $parts = explode(',', $item);
+                    return trim($parts[0]);
+                })
+                ->values()
+                ->toArray();
+        //dd($section_ids);
+
         $course_users = DB::table('adm_trn_course_user as cu')
         ->join('users','users.id','cu.user_id')
         ->where('cu.client_id',Auth::user()->client_id)
         ->where('cu.course_id',$course_id);
-        if($section_id)
+        if($section_ids)
         {
-            $course_users = $course_users->whereIn('cu.section_id',$section_id);
+            $course_users = $course_users->whereIn('cu.section_id',$section_ids);
         }
         $course_users = $course_users->groupBy('users.id')->pluck('users.full_name','users.id')->all();
         return $course_users;
@@ -2259,7 +2269,7 @@ class AjaxController extends Controller
                 ->on('t1.course_id', '=', 'cu.course_id')
                 ->where(function($q) {
                     $q->on('t1.university_program_id', '=', 'cu.university_program_id')
-                      ->orWhereNull('t1.university_program_id');
+                      ->orWhereNull('cu.university_program_id');
                 });
         })
         ->where('cu.client_id', Auth::user()->client_id)
@@ -2908,6 +2918,27 @@ class AjaxController extends Controller
                       ->pluck('name', 'program_id');
         return response()->json($results);
     }
+
+    public function get_group_bysections(Request $request)
+    {
+        $course_id =$request->input('course_id');
+        $section_id =$request->input('section_id');
+
+        $sections_id = collect($section_id)->map(function($item) {
+            $parts = explode(',', $item);
+            return trim($parts[0]);   // first part
+        })->values()->toArray();
+
+        $university_program_id = collect($section_id)->map(function($item) {
+            $parts = explode(',', $item);
+            return isset($parts[1]) ? trim($parts[1]) : null;  // second part (or null if missing)
+        })->values()->toArray();
+
+        $groups = GroupModel::sectionGroupByAjax($course_id, $sections_id, $university_program_id);
+        
+        return $groups;
+    }
+
     
 } 
 
