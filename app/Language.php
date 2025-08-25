@@ -11,6 +11,7 @@ class Language extends Model
     protected $fillable = [
     	'local',
     	'name',
-    	'def'
+    	'def',
+			'client_id'
     ];
 }
