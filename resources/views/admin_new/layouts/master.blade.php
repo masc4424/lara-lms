@@ -6,6 +6,8 @@
   $client_info = App\ClientModel::getPerInfo();
   $customLinkList = App\CustomLinkModel::where('is_admin','y')->where('is_active','y')->get();
   $lastRoleName = getUserRolll(Auth::user()->last_login_role);
+  $client_id = Auth::user()->client_id ?? null; // Assuming user has client_id field
+  $languages = App\Language::where('client_id', $client_id)->get();
   use Carbon\Carbon;
 @endphp
 <html lang="en" class="light-style layout-navbar-fixed @if(View::hasSection('hasCollapsedMenu')) @yield('hasCollapsedMenu') @endif layout-menu-fixed" @if (in_array($language,$rtl)) dir="rtl" @endif data-theme="1" data-assets-path='{{asset(theme)}}' data-template="vertical-menu-template-no-customizer">
@@ -177,6 +179,27 @@
                 </div>
                 @endif               
                 <ul class="navbar-nav flex-row align-items-center">
+                  <!-- Language -->
+                  <li class="nav-item dropdown-language dropdown me-2 me-xl-0">
+                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      <i class="ti ti-language rounded-circle ti-md"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      @if($languages && $languages->count() > 0)
+                        @foreach($languages as $lang)
+                          <li>
+                            <a class="dropdown-item {{ $language == $lang->local ? 'active' : '' }}" 
+                              href="{{ route('switch.lang', $lang->local) }}" 
+                              data-language="{{ $lang->local }}"
+                              onclick="">
+                              <span class="align-middle">{{ $lang->name }}</span>
+                            </a>
+                          </li>
+                        @endforeach
+                      @endif
+                    </ul>
+                  </li>
+                  <!--/ Language -->
                   <!-- Notification -->
                   @php 
                   $notifications = notificationTray();
@@ -605,6 +628,9 @@
         'accountLevel': '{{ route("academic_structure.level.index","id") }}',
       };
       var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
+    </script>
+    <script>
+        window.changedLanguage = "{{ session('changed_language') }}";
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
     <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>

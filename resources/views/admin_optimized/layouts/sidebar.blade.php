@@ -185,7 +185,7 @@
       </li>
       @endif
 
-
+     
 
   <!-- Users -->
   @if(permissionCheck(['staff_list','teacher_list','student_list','employee_list','cto_list','role_list','All Permission']))
@@ -245,7 +245,7 @@
   @endif
 
   <!-- Curriculum -->
-  @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','All Permission']))
+  @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','course_enrollment_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
@@ -297,7 +297,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['course_enrollment_list','All Permission']))
  
       <li class="menu-item {{ Nav::hasSegment(['course-enrollment','All Permission']) }}" >
         <a href="{{route('terms.program_by_term')}}" class="menu-link">
@@ -805,7 +805,7 @@
   @endif
 
   <!-- Report -->
-  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','terms_details','reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))
+  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers', 'terms_details', 'reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
@@ -879,7 +879,7 @@
             <div data-i18n="{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}">{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}</div>
           </a>
         </li>
-      @endif 
+      @endif   
 
     
      {{-- @if(permissionCheck(['reports.exam_export_list','All Permission']))
@@ -938,7 +938,7 @@
         <ul class="menu-sub">
 
           @if(permissionCheck(['exam_running','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('reports.exam.running') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.running') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'running') ? 'active' : '' }}">
             <a href="{{route('reports.exam.running')}}" class="menu-link">
               <div data-i18n="Running">Running</div>
             </a>
@@ -946,7 +946,7 @@
           @endif
 
           @if(permissionCheck(['exam_todays','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('reports.exam.todays') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.todays') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'todays') ? 'active' : '' }}">
             <a href="{{route('reports.exam.todays')}}" class="menu-link">
               <div data-i18n="Today's">Today's</div>
             </a>
@@ -963,7 +963,7 @@
 
           @if(permissionCheck(['reports_exam_completed','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.exam.completed') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.completed') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'completed') ? 'active' : '' }}">
             <a href="{{route('reports.exam.completed')}}" class="menu-link">
               <div data-i18n="Completed">Completed</div>
             </a>
@@ -972,8 +972,7 @@
 
           @if(permissionCheck(['reports_exam_list','All Permission']))
 
-
-          <li class="menu-item {{ Nav::isRoute('reports.exam.list') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.list') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'summary') ? 'active' : '' }}">
             <a href="{{route('reports.exam.list')}}" class="menu-link">
               <div data-i18n="Examination Summary">Examination Summary</div>
             </a>
@@ -991,7 +990,7 @@
 
           @if(permissionCheck(['reports_exam_list_marks','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.exam.list_marks') }}">
+          <li class="menu-item {{ Nav::isRoute(['reports.exam.list_marks','reports.exam.marks_exam']) }}">
             <a href="{{route('reports.exam.list_marks')}}" class="menu-link">
               <div data-i18n="Student Marks">Student Marks</div>
             </a>
@@ -1024,7 +1023,7 @@
 
           @if(permissionCheck(['reports_course_student','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.course.student') }}">
+          <li class="menu-item {{ Nav::isRoute(['reports.course.student','reports.course.student.list']) }}">
             <a href="{{route('reports.course.student')}}" class="menu-link">
               <div data-i18n="Enrolled Students">Enrolled Students</div>
             </a>

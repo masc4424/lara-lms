@@ -1529,8 +1529,6 @@ function loadSelect2()
       placeholder: function(){
         $(this).data('placeholder');
       }
-    }).on('select2:open', function() {
-      //$('.select2-search__field').attr('maxlength', 30);
     });
   }
   
