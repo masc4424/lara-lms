@@ -1,0 +1,214 @@
+@extends(view_student.'/layouts.master')
+@section('title', __('adminstaticword.MentorshipLogs'))
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <style>
+    .rating-pill {
+      background-color: #7269ef;
+      color: #fff;
+      border-radius: 999px;
+      overflow: hidden;
+      font-size: 14px;
+      height: 28px;
+    }
+
+    .icon-circle {
+      background-color: #fff;
+      color: #7269ef;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .rating-number {
+      padding-right: 10px;
+      padding-left: 4px;
+    }
+  </style>
+@endsection
+@section('body')
+
+@if(Session::has('success'))
+  <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+    <span class="alert-icon alert-icon-lg text-success me-2">
+      <i class="ti ti-check ti-sm"></i>
+    </span>
+    <div class="d-flex flex-column ps-1">
+      <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+      @if(Session::has('success_details'))
+      <p class="mb-0 text-black-50">
+        {{Session::get('success_details')}}
+      </p>
+      @php Session::forget('success_details'); @endphp
+      @endif
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+  @php Session::forget('success'); @endphp
+@endif
+
+@if ($errors->any())
+<div class="alert alert-danger">
+  <strong>Whoops!</strong> There were some problems.<br><br>
+  <ul>
+    @foreach ($errors->all() as $error)
+    <li>{{ $error }}</li>
+    @endforeach
+  </ul>
+</div>
+@endif
+
+<div class="row mb-3">
+  <div class="col-12">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <h5 class="mb-0">{{ __('adminstaticword.MentorshipLogs') }}</h5>
+      <div class="dropdown">
+        <button class="btn btn-sm btn-label-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          {{ __('adminstaticword.action') }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <a href="javascript:void(0);" class="dropdown-item side_modal_open" aria-controls="offcanvasEnd1" 
+              data-action="{{ route('mentorship.reason') }}">{{ __('adminstaticword.RequesttoChangeMentor') }}
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card p-3">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div class="align-items-center gap-4">
+          <div class="text-muted small">{{ __('adminstaticword.Mentor') }} {{ __('adminstaticword.Name') }}</div>
+          <div class="d-flex align-items-center gap-2">
+            @if(!empty($mentor_data['user_img']))
+              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $mentor_data['user_img'] }}" alt="Avatar" class="rounded-circle" width="40" height="40" >
+            @else
+              <div class="d-flex align-items-center justify-content-center rounded-circle bg-label-primary text-white p-2" style="font-size: 1rem;">
+                {{ strtoupper($mentor_data['short_name']) }}
+              </div>
+            @endif
+            <div class="fw-semibold">{{ $mentor_data['name'] }}</div>
+          </div>
+        </div>
+        <div class="text-start">
+          <div class="text-muted small">{{ __('adminstaticword.Phone') }} {{ __('adminstaticword.number') }}</div>
+          <div class="fw-medium">{{ $mentor_data['phone'] }}</div>  
+        </div>
+        <div class="text-start">
+          <div class="text-muted small">{{ __('adminstaticword.Email') }} {{ __('adminstaticword.id') }}</div>
+          <div class="fw-medium">{{ $mentor_data['email'] }}</div>    
+        </div>
+        <div class="text-start">
+          <div class="text-muted small">{{ __('adminstaticword.designation') }}</div>
+          <div class="fw-medium">{{ $mentor_data['role'] }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+        <div class="customer-avatar-section">
+          <div class="d-flex align-items-center flex-column">
+            @if(!empty($student_profile_data['user_img']))
+              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $student_profile_data['user_img'] }}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+            @else
+              <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
+                {{ strtoupper($student_profile_data['short_name']) }}
+              </div>
+            @endif
+
+            <div class="mt-3">
+              <h4 class="mb-1 text-center">{{ $student_profile_data['full_name'] }}</h4>
+              <div class="flex-wrap my-2">
+                <div class="d-flex align-items-center gap-2 mb-">
+                  <div class="align-items-center d-flex gap-2 justify-content-between">
+                    <span class="btn btn-sm btn-label-primary waves-effect">
+                      <i class="fs-5 mx-xl-n5 ti ti-stack-2"></i>
+                    </span>
+                    <div class="gap-0 d-flex flex-column user-profile-details">
+                      <small>{{ $student_profile_data['department'] }}</small>
+                      <small>{{ $student_profile_data['semester'] }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-3 px-2">
+          <p>DOB: {{ $student_profile_data['dob'] }}</p>
+          <p>Contact: {{ $student_profile_data['phone'] }}</p>
+          <p>Email: {{ $student_profile_data['email'] }}</p>
+        </div>
+      </div>
+
+      <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 p-4 border">
+        <h5><i class="ti ti-list-details ms-n1 me-2"></i> {{ __('adminstaticword.MentorshipSessionTimeline') }}</h5>
+        <ul class="timeline timeline-align-start ms-1 mb-0">
+          @foreach($mentorship_sessions as $index => $session)
+            <li class="timeline-item timeline-item-transparent ps-4 {{ $loop->last ? 'border-transparent' : '' }}">
+              <span class="timeline-point timeline-point-primary"></span>
+              <div class="timeline-event">
+                <div class="accordion" id="timelineAccordion">
+                  <div class="accordion-item shadow-sm border mb-3">
+                    <h2 class="accordion-header" id="heading{{ $index }}">
+                      <button class="accordion-button collapsed py-3 d-flex align-items-center justify-content-between" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ $index }}" aria-expanded="false" aria-controls="collapse{{ $index }}">
+                        <div class="d-flex gap-5">
+                          <span>{{ $session['title'] }}</span>
+                          <div class="d-flex align-items-center ms-auto gap-2">
+                            @if(isset($session['rating']))
+                              <span class="rating-pill d-inline-flex align-items-center">
+                                <span class="icon-circle d-flex align-items-center justify-content-center">
+                                  <i class="ti ti-star fs-6"></i>
+                                </span>
+                                <span class="rating-number">{{ $session['rating'] }}</span>
+                              </span>
+                            @else
+                              <a href="javascript:void(0);" class="btn btn-sm btn-outline-primary side_modal_open" aria-controls="offcanvasEnd1" 
+                                data-action="{{ route('mentorship.rating') }}">Rate Session 
+                              </a>
+                            @endif
+                            <small class="text-muted">{{ $session['date'] }}</small>
+                          </div>
+                        </div>
+                      </button>
+                    </h2>
+                    <div id="collapse{{ $index }}" class="accordion-collapse collapse" aria-labelledby="heading{{ $index }}" data-bs-parent="#timelineAccordion">
+                      <div class="accordion-body">
+                        <p class="mb-2"><strong>Session Agenda</strong><br>{{ $session['agenda'] }}</p>
+                        <p><strong>Possible Solution</strong><br>{{ $session['solution'] }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          @endforeach
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+@endsection
+
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+@endsection
+
+@section('scripts')
+  <script src='{{asset(theme."assets/page/student/mentorship_logs.js?v=".RELEASE_VERSION)}}'></script>
+@endsection
