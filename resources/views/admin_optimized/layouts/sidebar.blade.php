@@ -231,14 +231,6 @@
         </li>
       @endif
 
-      @if(permissionCheck(['semester_subject_application_list','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('semester_subject_application', 1, 'active open') }}">
-          <a href="{{route('semester_subject_application.index')}}" class="menu-link">
-            <i class="menu-icon tf-icons ti ti-clipboard-list" aria-hidden="true"></i>
-            <div data-i18n="{{ __('adminstaticword.semester_subject_application') }}">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</div>
-          </a>
-        </li>
-      @endif
       <!-- Role & Permissions -->
       @if(permissionCheck(['role_list','All Permission']))
       <li class="menu-item {{ Nav::isResource('role') }}">
@@ -278,7 +270,14 @@
       </li>
       @endif
 
-
+      @if(permissionCheck(['semester_subject_application_list','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment('semester_subject_application', 1, 'active open') }}">
+          <a href="{{route('semester_subject_application.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-clipboard-list" aria-hidden="true"></i>
+            <div data-i18n="{{ __('adminstaticword.semester_subject_application') }}">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</div>
+          </a>
+        </li>
+      @endif
 
       @if(permissionCheck(['student_registration','All Permission']))
  

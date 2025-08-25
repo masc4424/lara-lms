@@ -55,9 +55,17 @@
 <form  id="validation-form" class="g-3" method="post">
   @csrf
   <div class="card">                       
-    <div class="card-body">
-      <div class="text-center">
-        <label class="switch">
+    <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+      <div class="mb-2 d-flex">
+        <label for="sortBy" class="me-2 w-px-100 mt-2">Sort By:</label>
+        <select id="sortBy" class="form-select select2">
+          <option value="">Default</option>
+          <option value="name">Sort By Name</option>
+          <option value="id">Sort By ID</option>
+        </select>
+      </div>
+      <div class="d-flex text-center align-items-center gap-2">
+        <label class="switch mb-0">
           <input type="radio" class="switch-input all-present" name="all_present_absent" value="1">
           <span class="switch-toggle-slider">
             <span class="switch-on"></span>
@@ -65,19 +73,19 @@
           </span>
           <span class="switch-label">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Present') }}</span>
         </label>
-        <label class="switch">
+        <label class="switch mb-0">
           <input type="radio" class="switch-input all-absent" name="all_present_absent" value="0">
           <span class="switch-toggle-slider">
             <span class="switch-on"></span>
             <span class="switch-off"></span>
           </span>
           <span class="switch-label">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Absent') }}</span>
-        </label> 
+        </label>
       </div>
     </div>
 
     <div class="card-datatable table-responsive">
-      <table class="table">
+      <table class="table attendanceTable">
         <thead>
         <tr class="text-nowrap">
           <th style="width:65%">{{ __('adminstaticword.Student') }}</th>
