@@ -274,6 +274,13 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/apply-course','SemesterSubjectApplicationController@apply_course')->name('student.semester_subject_application.apply_course');
   });
 
+    // Mentorship Logs
+    Route::prefix('mentorship-logs')->group(function () {
+      Route::any('/','MentorshipLogsController@index')->name('mentorship.index');
+      Route::any('/ratings','MentorshipLogsController@rating')->name('mentorship.rating');
+      Route::any('/reason','MentorshipLogsController@reason')->name('mentorship.reason');
+    });
+
 
 });
 });

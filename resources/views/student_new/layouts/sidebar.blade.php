@@ -196,6 +196,17 @@
     </ul>
   </li>
   @endif
+
+  <!--Mentorship-->
+  @if(permissionCheck(['under_development','All Permission']))
+  <li class="menu-item {{ Nav::isRoute('mentorship.index') }}">
+    <a href="{{route('mentorship.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-vocabulary" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.MentorshipLogs') }}">{{ __('adminstaticword.MentorshipLogs') }}</div>
+    </a>
+  </li>
+  @endif
+  
   <!-- Notification -->
   @if(permissionCheck(['student_notification_inbox_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['notification'], 2, 'active open') }}">

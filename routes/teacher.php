@@ -770,6 +770,31 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/getCoDesc', 'LessonPlanController@getCoDesc')->name('ajax.getCoDesc');
 	});
+
+	// Mentorship Diary
+	Route::prefix('mentorship-diary')->group(function () {
+    Route::prefix('mentorship-session')->group(function () {
+      Route::any('/','MentorshipController@mentorship_session')->name('mentorship_session.index');
+			Route::any('/all-session-list','MentorshipController@allSessionAjax')->name('mentors.allSessionAjax');
+      Route::any('/running-session-list','MentorshipController@runningSessionAjax')->name('mentors.runningSessionAjax');
+			Route::any('/upcoming-session-list','MentorshipController@upcomingSessionAjax')->name('mentors.upcomingSessionAjax');
+      Route::any('/completed-session-list','MentorshipController@completedSessionAjax')->name('mentors.completedSessionAjax');
+			Route::any('/session-list','MentorshipController@session_index')->name('mentors.session_index');
+			Route::any('/all-student-session-list','MentorshipController@allStudentSessionAjax')->name('mentors.allStudentSessionAjax');
+      Route::any('/not-started-student-session-list','MentorshipController@NotstartedStudentSessionAjax')->name('mentors.NotstartedStudentSessionAjax');
+      Route::any('/completed-student-session-list','MentorshipController@completedStudentSessionAjax')->name('mentors.completedStudentSessionAjax');
+			Route::any('/mentee-details/{student_id}','MentorshipController@student_details')->name('mentors.student_details');
+			Route::any('/add-medical-incident-row', 'MentorshipController@addMedicalIncidentRow')->name('mentors.medical_incident_row');
+    });
+ 
+    Route::prefix('mentorship-report')->group(function () {
+      Route::any('/','MentorshipController@mentorship_report')->name('mentorship_report.index');
+    });
+ 
+		Route::prefix('parent-teacher-meeting')->group(function () {
+      Route::any('/','MentorshipController@parent_teacher_meeting')->name('mentorship.parent_teacher_meeting');
+    });
+	});
 	
 
 });
