@@ -55,7 +55,7 @@
 <div class="row g-2">
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}">
+      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" style="width:100%">
         <option value="">{{ __('adminstaticword.Semester') }}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
@@ -63,59 +63,58 @@
       </select>
     </div>
   </div>
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="course" name="course" class="form-select select2 filter_multi" 
-           data-allow-clear="true" 
-           data-placeholder="All Courses"
-           data-id="course_id"
-           data-next-id="section"
-           data-next-url="{{ route('ajax.getSectionListByCourse') }}">
-      <option value="">Course</option>
-      @foreach($courses as $key=>$value)
-      <option value="{{$value->id}}">{{$value->title}}</option>
-      @endforeach
-    </select>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="course" name="course" class="form-select select2 filter_multi" 
+            data-allow-clear="true" 
+            data-placeholder="All Courses"
+            data-id="course_id"
+            data-next-id="section"
+            data-next-url="{{ route('ajax.getSectionListByCourse') }}">
+        <option value="">Course</option>
+        @foreach($courses as $key=>$value)
+        <option value="{{$value->id}}">{{$value->title}}</option>
+        @endforeach
+      </select>
+    </div>
   </div>
-</div>
 
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="section" name="section" class="form-select select2 filter_multi" 
-           data-allow-clear="true" 
-           data-placeholder="All Sections"
-           data-id="section_id"
-           data-next-id="teacher"
-           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}"
-           
-           data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}"
-           >
-           
-      <option value="">Section</option>
-    </select>
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="section" name="section" class="form-select select2 filter_multi" 
+            data-allow-clear="true" 
+            data-placeholder="All Sections"
+            data-id="section_id"
+            data-next-id="teacher"
+            data-next-url="{{ route('ajax.sectionTeacherFormatted') }}"
+            
+            data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}"
+            >
+            
+        <option value="">Section</option>
+      </select>
+    </div>
   </div>
-</div>
 
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="group_id" name="group_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Group') }}">
         <option value="">{{ __('adminstaticword.Group') }}</option>
-        
       </select>
     </div>
-</div>
-
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="teacher" name="teacher" class="form-select select2" 
-           data-allow-clear="true" 
-           data-placeholder="All Teachers">
-      <option value="">Teacher</option>
-    </select>
   </div>
+
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="teacher" name="teacher" class="form-select select2" 
+            data-allow-clear="true" 
+            data-placeholder="All Teachers">
+        <option value="">Teacher</option>
+      </select>
+    </div>
+  </div>
+
 </div>
-
-
 <!-- <div class="col-md-6 col-12 mb-6">
     <label for="flatpickr-range" class="form-label">Range Picker</label>
     <input
