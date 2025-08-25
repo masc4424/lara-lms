@@ -474,6 +474,19 @@ $( document ).ready(function() {
         btnCancel.classList.remove('d-none');
       });
     }
+    $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #group_id, #flatpickr-multi', function() {
+      console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
+      debouncedRefreshCalendar();
+    });
+
+    // Only for cascading dropdowns that might not be covered above
+    $(document).on('change', 'select.filter_data, select.filter_multi', function() {
+      var id = $(this).attr('id');
+      if (['term_id_1', 'course', 'section', 'group_id'].includes(id)) {
+        console.log('Filter dropdown changed:', id, $(this).val());
+        debouncedRefreshCalendar();
+      }
+    });
 
     // Add Event
     // ------------------------------------------------
