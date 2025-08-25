@@ -28,7 +28,12 @@
       @endif
         
         >
-        {{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})</option>
+        @if(!empty($course_user->name))
+          {{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})
+        @else
+          {{$course_user->section_name}} ({{(int)$course_user->total_student}})
+        @endif
+      </option>
         @endforeach
       </select>
       @endif

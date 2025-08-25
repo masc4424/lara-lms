@@ -9,6 +9,7 @@
 @section('title', $title)
 @section('body')
 
+<a href="{{ route('reports.exam.list_marks') }}"><i class="ti ti-arrow-left text-muted mb-2"></i></a>
 
 <div class="accordion stick-top accordion-bordered" id="courseContent">
   <div class="accordion-item mb-1 {{request()->_token ? 'Active' : ''}}">
