@@ -64,7 +64,7 @@ class RoutineController extends Controller
 
     $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
+    //dd($parentChildAccount);
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
 
@@ -100,15 +100,18 @@ class RoutineController extends Controller
                           ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
 
 
-                          ->leftjoin('adm_mst_university_program as up', 'up.university_program_id','rhs.university_program_id')
-
-
-                          ->where(function($con) use ($parentChildAccount) {
-                            $con->WhereNull('rhs.university_program_id')
-                            ->orWhere(function($con1) use($parentChildAccount) {
-                              $con1->whereIn('up.academic_struct_id', $parentChildAccount);
-                            });
+                          ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'rhs.university_program_id')
+                          ->where(function($q) use ($parentChildAccount) { 
+                              if (!empty($parentChildAccount)) {
+                                  $q->whereNull('rhs.university_program_id');
+                                  $q->orWhere(function($sub) use ($parentChildAccount) {
+                                      $sub->whereNotNull('rhs.university_program_id')
+                                          ->whereIn('up.academic_struct_id', $parentChildAccount);
+                                  });
+                              }
                           })
+
+
 
                           ->where('routine_head.is_deleted','n')
                           ->where('routine.is_active','y')
