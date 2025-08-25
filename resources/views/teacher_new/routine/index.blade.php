@@ -59,7 +59,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
   <div class="col-md-2 mb-3">
     <div class="form-group">
       
-      <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+      <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
         <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
           @foreach($terms as $term)
           <option value="{{$term->term_id}}">{{$term->term_name}}</option>
@@ -67,9 +67,41 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
         </select>
     </div>
   </div>
-
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="university_program" name="university_program" 
+              class="form-select select2 filter_multi"
+              data-allow-clear="true" 
+              data-placeholder="All Programs"
+              data-id="university_program"
+              data-next-id="course"
+              data-next-url="{{ route('ajax.course_by_univ_programterm') }}">
+          <option value="">{{ __('adminstaticword.Program') }}</option>
+          @foreach($university_programs as $id => $name)
+            <option value="{{ $id }}">{{ $name }}</option>
+          @endforeach
+      </select>
+    </div>
+  </div>
 
   <div class="col-md-2 mb-3">
+    <div class="form-group">
+      <select id="course" name="course" class="form-select select2 filter_multi" 
+            data-allow-clear="true" 
+            data-placeholder="All Courses"
+            data-id="course_id"
+            data-next-id="section"
+            data-next-url="{{ route('ajax.getSectionListByCourse') }}">
+        <option value="">Course</option>
+        @foreach($courses as $key=>$value)
+        <option value="{{$value->id}}">{{$value->title}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+
+
+  <!-- <div class="col-md-2 mb-3">
     <div class="form-group">
         {{--<select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">--}}
         
@@ -81,14 +113,43 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
         @endforeach
       </select>
     </div>
-  </div>
-  <div class="col-md-2 mb-3">
+  </div> -->
+  <!-- <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="section" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Section">
         <option value="">Section</option>
       </select>
     </div>
+  </div> -->
+
+  <div class="col-md-2 mb-3">
+    <div class="form-group">
+      
+      <select id="section" name="section" 
+              class="form-select select2 filter_multi" 
+              data-allow-clear="true" 
+              data-placeholder="All Sections"
+              data-id="section_id"
+              data-next-id="group_id" 
+              data-next-url="{{route('ajax.get_group_bysections')}}">
+        <option value="">Section</option>
+      </select>
+
+    </div>
   </div>
+
+    <div class="col-md-2 mb-3">
+      <div class="form-group">
+        <select id="group_id" name="group_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Group') }}">
+          <option value="">{{ __('adminstaticword.Group') }}</option>
+          
+        </select>
+      </div>
+  </div>
+   <div class="col-md-4 col-12 mb-4">
+      <label for="flatpickr-multi" class="form-label">Range Picker</label>
+      <input type="text" class="form-control" placeholder="YYYY-MM-DD HH:MM" id="flatpickr-multi" />
+    </div>
 </div>
 
 <div class="card app-calendar-wrapper">
@@ -221,6 +282,8 @@ let events = [];
 let holidays = JSON.parse(`<?php echo $holidays ?>`);
 
 </script>
+  <script src='{{asset(theme."assets/js/forms-pickers.js")}}'></script>
+
 <script src='{{asset(theme."assets/page/teacher/calendar.js?v=".time())}}'></script>
 <script>
   var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";
