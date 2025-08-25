@@ -305,6 +305,8 @@ class RoutineModel extends Model
                 })
                 ->join('courses as c','c.id','r.course_id')
                 ->join('users as u','u.id','adm_tran_course_student.user_id')
+
+                
                 ->leftJoin('adm_tran_program_student as ps',function($join){
                   $join->on('ps.user_id','adm_tran_course_student.user_id')
                     ->on('ps.term_id','c.term_id');

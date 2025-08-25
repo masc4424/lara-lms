@@ -82,7 +82,7 @@ class RoutineController extends Controller
                               }  
                           })
                           ->join('users as u', 'u.id', 'routine_head.user_id')
-                          ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                         
                           ->Join('courses',function($join) use($parentChildAccount){
                             $join->on('routine.course_id','courses.id');
                              if(!empty($parentChildAccount))
@@ -93,10 +93,22 @@ class RoutineController extends Controller
                                 });
                               }
                             })
+                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
 
                           ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
                           ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
+
+
+                          ->leftjoin('adm_mst_university_program as up', 'up.university_program_id','rhs.university_program_id')
+
+
+                          ->where(function($con) use ($parentChildAccount) {
+                            $con->WhereNull('rhs.university_program_id')
+                            ->orWhere(function($con1) use($parentChildAccount) {
+                              $con1->whereIn('up.academic_struct_id', $parentChildAccount);
+                            });
+                          })
 
                           ->where('routine_head.is_deleted','n')
                           ->where('routine.is_active','y')
