@@ -1834,16 +1834,29 @@ class StudentController extends Controller
   public function student_list(Request $request)
   {
     $results = DB::table('users as u')
-    ->join('adm_tran_program_student as ps', function ($join) {
-        $join->on('ps.user_id', '=', 'u.id')
-             ->where('ps.is_active', '=', 'y');
-    })
-    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
-    ->join('adm_mst_section as sch', 'sch.section_id', '=', 'ps.section_id')
-    ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
-    ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
-    ->where('u.status', '=', 1)
-    ->where('u.verified', '=', 1);
+      ->join('adm_tran_program_student as ps', function ($join) {
+          $join->on('ps.user_id', '=', 'u.id')
+              ->where('ps.is_active', '=', 'y');
+      })
+      ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+      ->join('adm_mst_section as sch', 'sch.section_id', '=', 'ps.section_id')
+      ->leftjoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+      ->leftjoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+      ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
+      ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
+
+      ->leftJoin('adm_mst_university_program_course_semester as upcs', function($join) {
+          $join->on('upcs.program_id', '=', 'ps.program_id');
+      })
+      ->leftJoin('adm_mst_university_program_course as upc', function($join) {
+          $join->on('upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+              ->on('upc.university_program_id', '=', 'ps.university_program_id');
+      })
+      ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+
+      ->where('u.status', '=', 1)
+      ->where('u.verified', '=', 1);
+
     if($request->identification_number)
     {
       $results = $results->where('u.identification_number',$request->identification_number);
@@ -1857,9 +1870,17 @@ class StudentController extends Controller
     {
       $results = $results->where('u.email', $request->email);
     }
-    if($request->class)
+    if($request->term_id)
     {
-      $results = $results->where('up.university_program_id', $request->class);
+      $results = $results->where('t.term_id', $request->term_id);
+    }
+    if($request->university_program_id)
+    {
+      $results = $results->where('up.university_program_id', $request->university_program_id);
+    }
+    if($request->program_id)
+    {
+      $results = $results->where('p.program_id', $request->program_id);
     }
     if($request->school_type)
     {
@@ -1874,31 +1895,56 @@ class StudentController extends Controller
       $results = $results->where('str.section_id', $request->stream);
     }
 
+    $results = $results
+      ->select(
+        'u.*',
+        'sch.name as school_type',
+        'sec.name as section',
+        'str.name as stream',
+        'up.name as class', 
+        't.term_name', 
+        'p.name as sem_name',
+        'c.course_name'
+      )->get();
 
+    $studentData = $results->groupBy('id')->map(function ($row) {
+      $student = $row->first();
+      $student->courses = $row->pluck('course_name')->filter()->unique()->values();
+      return $student;
+    });
 
-    $results = $results->groupBy('u.id')
-    ->select('u.*','sch.name as school_type','sec.name as section','str.name as stream','up.name as class')
-    ->get();
+    $allCourses = $results->pluck('course_name')->filter()->unique()->values();
 
+    $this->data['courses'] = $allCourses; 
 
-     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
-      $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
-      if(!empty($parentChildAccount))
-      {
-        $section_list = $section_list->where(function($con) use($parentChildAccount){
-        $con->whereIn('academic_struct_id',$parentChildAccount)
-        ->orWhereNull('academic_struct_id');
-        });
-      }
-      $section_list = $section_list->get();
-      $this->data['sections'] = $section_list;
+    $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+    if(!empty($parentChildAccount))
+    {
+      $section_list = $section_list->where(function($con) use($parentChildAccount){
+      $con->whereIn('academic_struct_id',$parentChildAccount)
+      ->orWhereNull('academic_struct_id');
+      });
+    }
+    $section_list = $section_list->get();
+    $this->data['sections'] = $section_list;
+    $this->data['student_list'] = $studentData;
 
-    $this->data['student_list'] = $results;
-
+    // dd($this->data['student_list']);
     $this->data['search_request'] = $request;
 
+    $term_id = $request->term_id;
+    $university_program_id = $request->university_program_id;
+    $program_id = $request->program_id;
+
+    $this->data['term_id'] = $term_id;  
+    $this->data['university_program_id'] = $university_program_id;
+    $this->data['program_id'] = $program_id;
+
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
     $this->data['university_program'] = UniversityProgramModel::getClientProgram();
+    $this->data['programs'] = ProgramModel::getClientProgram();
 
     return view(view_admin.'.student_report.student_list_view',$this->data);
   }
