@@ -63,7 +63,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
-                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{old('program_id')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
+                <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getRoutineProgramListByTerm')}}" data-next-value="{{old('program_id')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
                   <option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
                   @foreach($term_list as $value)
                   <option @if(old('term_id') == $value->term_id) {{ 'selected' }} @endif value="{{$value->term_id}}">{{$value->term_name}}</option>
