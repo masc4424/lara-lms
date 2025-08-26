@@ -1257,6 +1257,11 @@ class StudentExaminationController extends Controller
            
             return view('front.question_paper_template.admin_full_result_excel',$this->data);
         }
+        else if($type == 'ais_section_wise_details_exam')
+        {
+           
+            return view('front.question_paper_template.admin_full_result_ais_excel',$this->data);
+        }
         else if($type == 'excel_section')
         {
             $ins_val = 5;
