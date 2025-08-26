@@ -531,7 +531,7 @@ use App\Course;
         Route::get('/getErpSectionListByCourse','AjaxController@getErpSectionListByCourse')->name('ajax.getErpSectionListByCourse');
 
         Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
-        Route::get('/getProgramListByTerm','AjaxController@getRoutineProgramListByTerm')->name('ajax.getRoutineProgramListByTerm');
+        Route::get('/getRoutineProgramListByTerm','AjaxController@getRoutineProgramListByTerm')->name('ajax.getRoutineProgramListByTerm');
         Route::get('/getErpProgramListByTerm','AjaxController@getErpProgramListByTerm')->name('ajax.getErpProgramListByTerm');
         Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
         Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
