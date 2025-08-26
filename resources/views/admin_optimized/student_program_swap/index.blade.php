@@ -169,7 +169,7 @@
     </select>
   </div>
 
-  <div class="col-6">
+  <div class="d-flex justify-content-center">
       <button class="btn btn-primary mt-3 waves-effect waves-light float-end" id="publish-button" type="submit">
           Onboard to other Program
       </button>

@@ -127,64 +127,76 @@
     </div>
   </div>
 </form>
-
-<div class="card mt-3">
-  <div class="card-datatable table-responsive">
-    <table class="datatables-basic table">
-      <thead>
-        <tr>
-          <th>Sl No</th>
-          <th>{{__('adminstaticword.Identification_Number')}}</th>
-          <th>{{__('adminstaticword.Student')}} {{__('adminstaticword.Name')}}</th>
-          <th>{{__('adminstaticword.Email')}}</th>
-          <th>{{__('adminstaticword.DateofBirth')}} ({{__('adminstaticword.DD-MM-YYYY')}})</th>
-          <th>{{__('adminstaticword.Term')}}</th>
-          <th>{{__('adminstaticword.Program')}}</th>
-          <th>{{__('adminstaticword.semester')}}</th>
-          <th>{{__('adminstaticword.Admission')}} {{__('adminstaticword.Section')}}</th>
-          @foreach($courses as $course)
-            <th>{{ $course }}</th>
-          @endforeach
-          {{-- <th>School Type</th>
-          <th>Stream</th>
-          <th>Action</th> !--}}
-        </tr>
-      </thead>
-      <tbody>
-        @php
-        $ch = 1;
-        @endphp
-        @foreach($student_list as $key=>$value)      
+@if($report_list)
+  <div class="card mt-3">
+    <div class="card-datatable table-responsive">
+      <table class="datatables-basic table">
+        <thead>
           <tr>
-            <td> {{$key+1}}</td>
-            <td> {{$value->identification_number}}</td>
-            <td> {{$value->full_name}}</td>
-            <td> {{$value->email}}</td>
-            <td> {{ \Carbon\Carbon::parse($value->dob)->format('d-m-Y') }}</td>
-            <td> {{$value->term_name}}</td>
-            <td> {{$value->class}}</td>
-            <td> {{$value->sem_name}}</td>
-            <td> {{$value->school_type}}</td>
+            <th>Sl No</th>
+            <th>{{__('adminstaticword.Identification_Number')}}</th>
+            <th>{{__('adminstaticword.Student')}} {{__('adminstaticword.Name')}}</th>
+            <th>{{__('adminstaticword.Email')}}</th>
+            <th>{{__('adminstaticword.DateofBirth')}} ({{__('adminstaticword.DD-MM-YYYY')}})</th>
+            <th>{{__('adminstaticword.Term')}}</th>
+            <th>{{__('adminstaticword.Program')}}</th>
+            <th>{{__('adminstaticword.semester')}}</th>
+            <th>{{__('adminstaticword.Admission')}} {{__('adminstaticword.Section')}}</th>
             @foreach($courses as $course)
-              <td>
-                <span class="badge bg-label-success">Yes</span>
-              </td>
+              <th>{{ $course }}</th>
             @endforeach
-            {{-- <td> {{$value->section ?? '-'}}</td>
-            <td> {{$value->stream ?? '-'}}</td>
-            <td> </td> !--}}
+            {{-- <th>School Type</th>
+            <th>Stream</th>
+            <th>Action</th> !--}}
           </tr>
-        @endforeach
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @php
+          $ch = 1;
+          @endphp
+          @foreach($student_list as $key=>$value)      
+            <tr>
+              <td> {{$key+1}}</td>
+              <td> {{$value->identification_number}}</td>
+              <td> {{$value->full_name}}</td>
+              <td> {{$value->email}}</td>
+              <td> {{ \Carbon\Carbon::parse($value->dob)->format('d-m-Y') }}</td>
+              <td> {{$value->term_name}}</td>
+              <td> {{$value->class}}</td>
+              <td> {{$value->sem_name}}</td>
+              <td> {{$value->school_type}}</td>
+              @foreach($courses as $course)
+                <td>
+                  <span class="badge bg-label-success">Yes</span>
+                </td>
+              @endforeach
+              {{-- <td> {{$value->section ?? '-'}}</td>
+              <td> {{$value->stream ?? '-'}}</td>
+              <td> </td> !--}}
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
   </div>
-</div>
+@else
+  <div class="card mt-2 text-center">
+    <div class="card-body py-5">
+      <h5 class="card-title">No Report lined up!</h5>
+      <p class="card-text">Please select a {{ __('adminstaticword.Term') }}, {{ __('adminstaticword.Program') }} & {{ __('adminstaticword.semester') }} reports !</p>
+    </div>
+  </div>
+@endif
 
 @endsection
 @section('scripts')
 <script>
   var title = 'Student details';
-  var columns = [0,1,2,3,4,5,6,7,8,9];
+  var columns = [0,1,2,3,4,5,6,7,8];
+  var courseCount = {{ count($courses) }};
+  for (var i = 0; i < courseCount; i++) {
+    columns.push(9 + i);
+  }
 </script>
 <script src='{{asset(theme."assets/page/report_student_list_view.js?v=".time())}}'></script>
 @endsection
