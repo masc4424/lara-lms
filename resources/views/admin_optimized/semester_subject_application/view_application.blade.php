@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{ route('semester_subject_application.index') }}">{{__('adminstaticword.semester_subject_application')}}</a>
+  <a href="{{ route('semester_subject_application.index') }}">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.View') . ' ' . __('adminstaticword.Application'))
