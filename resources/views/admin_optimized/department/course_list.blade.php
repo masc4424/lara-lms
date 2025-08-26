@@ -127,6 +127,14 @@
     @foreach($course_list as $semesterName => $semesterData)
       @php 
         $total_credit = 0;
+        foreach ($semesterData as $electiveType) {
+          foreach ($electiveType as $group) {
+            foreach ($group as $course) {
+              $total_credit += $course->course_credits ?? 0;
+            }
+          }
+        }
+
         $firstElectiveType = reset($semesterData);
         $firstGroup = reset($firstElectiveType);
         $firstCourse = reset($firstGroup); 
@@ -267,10 +275,9 @@
                       </tr>
                     @endforeach
                     <tr>
-                      <td class="text-center" colspan="7"><b>TOTAL</b></td>
+                      <td class="text-center" colspan="8"><b>TOTAL</b></td>
                       <td class="text-center"><b>{{ $t }}</b></td>
                       <td class="text-center"><b>{{ $ct }}</b></td>
-                      <td></td>
                     </tr>
                   </tbody>
                 </table>
@@ -449,10 +456,9 @@
 
                             @if($t > 0 || $ct > 0)
                               <tr>
-                                <td class="text-center" colspan="7"><b>TOTAL</b></td>
+                                <td class="text-center" colspan="8"><b>TOTAL</b></td>
                                 <td class="text-center"><b>{{ $t }}</b></td>
                                 <td class="text-center"><b>{{ $ct }}</b></td>
-                                <td></td>
                               </tr>
                             @endif
                           </tbody>

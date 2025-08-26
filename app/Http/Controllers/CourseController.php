@@ -2187,7 +2187,7 @@ class CourseController extends Controller
 
             return response()->json(['status' => 'true', 'success' => 'Students have been moved.','redirect' => null]);
           } else {
-            return response()->json(['status' => 'false', 'error' => 'This is no new student to assign into group.']);
+            return response()->json(['status' => 'false', 'error' => 'Please select at least one student to assign to the group']);
           }
           
         } 
