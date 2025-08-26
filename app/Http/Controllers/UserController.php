@@ -78,25 +78,23 @@ class UserController extends Controller
       try {
         sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r',function($join){
+            ->join('roles as r', function($join) {
                 $join->on('r.id','mhr.role_id')
-                ->where('is_teacher_spacific','!=','y')
-                ->where('student_specific','!=','y');
-                })
-                ->join('adm_trn_academic_structure_user_role as asur',function($join){
-                $join->on('asur.user_id','users.id')
-                ->on('r.id','asur.role_id');
-                })
-                ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
-                ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                ->where('users.is_deleted','n')
-                ->where('users.client_id',Auth::User()->client_id)
-                ->where('users.user_type','!=','c')
-                ->where(function($con){
-                  $con->where('users.suppot_user_type','<>','c')
-                  ->orWhereNull('users.suppot_user_type');
-                })
-                ->orderBy('users.id', 'desc');
+                    ->where('is_teacher_spacific','!=','y')
+                    ->where('student_specific','!=','y');
+            })
+            ->leftJoin('adm_trn_academic_structure_user_role as asur', function($join) {
+                $join->on('asur.user_id','users.id');
+            })
+            ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+            ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+            ->where('users.is_deleted','n')
+            ->where('users.client_id',Auth::User()->client_id)
+            ->where('users.user_type','!=','c')
+            ->where(function($con){
+                $con->where('users.suppot_user_type','<>','c')
+                    ->orWhereNull('users.suppot_user_type');
+            });
                     
         //As instructed by Amit
         if(Auth::User()->last_login_auth_struct) {
