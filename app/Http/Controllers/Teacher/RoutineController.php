@@ -52,6 +52,9 @@ class RoutineController extends Controller
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       
       $this->data['courses'] = Course::getClientCourse();
+      $firstCourse = $this->data['courses']->first();
+      $this->data['selected_course_id'] = $firstCourse ? $firstCourse->id : null;
+
       $this->data['terms'] = Terms::getTermsByLoggedInUser();
 
       $this->data['university_programs'] = UniversityProgramModel::where('client_id', Auth::User()->client_id)
