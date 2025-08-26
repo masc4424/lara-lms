@@ -130,11 +130,11 @@
 @if($report_list)
   <div class="card mt-3">
     <div class="card-datatable table-responsive">
-      <table class="datatables-basic table">
+      <table class="datatables-basic table nowrap">
         <thead>
           <tr>
             <th>Sl No</th>
-            <th>{{__('adminstaticword.Identification_Number')}}</th>
+            <th>{{__('adminstaticword.Student')}} ID</th>
             <th>{{__('adminstaticword.Student')}} {{__('adminstaticword.Name')}}</th>
             <th>{{__('adminstaticword.Email')}}</th>
             <th>{{__('adminstaticword.DateofBirth')}} ({{__('adminstaticword.DD-MM-YYYY')}})</th>
@@ -156,24 +156,20 @@
           @endphp
           @foreach($student_list as $key=>$value)      
             <tr>
-              <td> {{$key+1}}</td>
-              <td> {{$value->identification_number}}</td>
-              <td> {{$value->full_name}}</td>
-              <td> {{$value->email}}</td>
-              <td> {{ \Carbon\Carbon::parse($value->dob)->format('d-m-Y') }}</td>
-              <td> {{$value->term_name}}</td>
-              <td> {{$value->class}}</td>
-              <td> {{$value->sem_name}}</td>
-              <td> {{$value->school_type}}</td>
+              <td> {{$ch}}</td>
+              <td> {{$value['info']->identification_number}}</td>
+              <td> {{$value['info']->full_name}}</td>
+              <td> {{$value['info']->email}}</td>
+              <td> {{ \Carbon\Carbon::parse($value['info']->dob)->format('d-m-Y') }}</td>
+              <td> {{$value['info']->term_name}}</td>
+              <td> {{$value['info']->class}}</td>
+              <td> {{$value['info']->sem_name}}</td>
+              <td> {{$value['info']->school_type}}</td>
               @foreach($courses as $course)
-                <td>
-                  <span class="badge bg-label-success">Yes</span>
-                </td>
+              <td>{{$value['courses'][$course]}}</td>
               @endforeach
-              {{-- <td> {{$value->section ?? '-'}}</td>
-              <td> {{$value->stream ?? '-'}}</td>
-              <td> </td> !--}}
             </tr>
+          @php $ch++ @endphp
           @endforeach
         </tbody>
       </table>
