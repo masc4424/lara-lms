@@ -1125,7 +1125,7 @@ return [
     'Theory'=>'External',
     'Present'=>'Present',
     'Absent'=>'Absent',
-    'Semester'=>'Term Category',
+    'semester'=>'Semester',
     'Award' =>'Level Of Study',
     "course" => "Course",
     "Marksheet" => "Marksheet",

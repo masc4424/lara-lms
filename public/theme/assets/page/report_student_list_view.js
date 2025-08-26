@@ -17,6 +17,7 @@ window.onload = (function () {
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
       order: [[0, 'asc']],
+      scrollX: true,
       dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100, 200],
@@ -75,6 +76,41 @@ window.onload = (function () {
                         result = result + item.textContent;
                       } else result = result + item.innerText;
                     });
+                    return result;
+                  }
+                }
+              }
+            },
+            {
+              extend: 'pdf',
+              text: '<i class="ti ti-file-description me-1"></i>Pdf',
+              className: 'dropdown-item',
+              orientation: 'landscape',
+              pageSize: 'A4',
+              exportOptions: {
+                columns: columns,
+                format: {
+                  body: function (inner, coldex, rowdex) {
+                    if (inner.length <= 0) return inner;                    
+                    if (inner.indexOf('<') === -1) {
+                      return inner.trim();
+                    }   
+                    var result = '';  
+                    try {
+                      var $el = $(inner);
+                      if ($el.find('.emp_name').length > 0) {
+                        result = $el.find('.emp_name').text().trim();
+                      }
+                      else if ($el.length > 0) {
+                        result = $el.text().trim();
+                      }
+                      else {
+                        result = inner.replace(/<[^>]*>/g, '').trim();
+                      }
+                    } catch (e) {
+                      result = inner.replace(/<[^>]*>/g, '').trim();
+                    }                    
+                    result = result.replace(/\s+/g, ' ').trim();
                     return result;
                   }
                 }
