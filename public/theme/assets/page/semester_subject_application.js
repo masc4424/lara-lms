@@ -1,4 +1,5 @@
 'use strict';
+loadSelect2()
 //Datatable
 window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';

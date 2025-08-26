@@ -95,7 +95,8 @@
           @if (count($levels) > 0)
           @foreach($levels as $key => $level)
           <div class="repeater" data-repeater-item data-row="{{$key+2}}" 
-              data-template-id="{{isset($level->course_template_id) ? $level->course_template_id : ''}}">
+              data-template-id="{{isset($level->course_template_id) ? $level->course_template_id : ''}}"
+              data-existing="1">
             <div class="row">
               <div class="mb-1 col-sm-9 mb-0 pe-0 pl-n" style="--depth:{{$key+2}}">
                 <label class="form-label" for="form-repeater-{{$key+1}}">Tag for level {{$key+2}}</label>
@@ -160,6 +161,8 @@
       ajaxUrl = "{{route('coursetemplate.index')}}",
       row = {!! count($levels)>0 ? count($levels)+1 : 2 !!},
       deleteTemplateStruct = "{{route('coursetemplate.delete_structure')}}"
+  var originalHierarchyCount = {{ count($levels) > 0 ? count($levels) : 1 }};
+  console.log("Has Previus Heirarcy: ", originalHierarchyCount);
 </script>
 <script src='{{asset(theme."assets/vendor/libs/jquery-repeater/jquery-repeater.js")}}'></script>
 <script src='{{asset(theme."assets/page/course_template.js?v=".RELEASE_VERSION)}}'></script>
