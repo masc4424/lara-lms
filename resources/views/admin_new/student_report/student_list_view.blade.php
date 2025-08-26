@@ -167,11 +167,7 @@
             <td> {{$value->school_type}}</td>
             @foreach($courses as $course)
               <td>
-                @if(in_array($course, $value->courses->toArray()))
-                  <span class="badge bg-label-success">Yes</span>
-                @else
-                  <span class="badge bg-label-danger">No</span>
-                @endif
+                <span class="badge bg-label-success">Yes</span>
               </td>
             @endforeach
             {{-- <td> {{$value->section ?? '-'}}</td>
