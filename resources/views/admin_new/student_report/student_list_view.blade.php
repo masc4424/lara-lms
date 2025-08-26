@@ -184,7 +184,11 @@
 @section('scripts')
 <script>
   var title = 'Student details';
-  var columns = [0,1,2,3,4,5,6,7,8,9];
+  var columns = [0,1,2,3,4,5,6,7,8];
+  var courseCount = {{ count($courses) }};
+  for (var i = 0; i < courseCount; i++) {
+    columns.push(9 + i);
+  }
 </script>
 <script src='{{asset(theme."assets/page/report_student_list_view.js?v=".time())}}'></script>
 @endsection

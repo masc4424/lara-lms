@@ -81,41 +81,6 @@ window.onload = (function () {
                 }
               }
             },
-            {
-              extend: 'pdf',
-              text: '<i class="ti ti-file-description me-1"></i>Pdf',
-              className: 'dropdown-item',
-              orientation: 'landscape',
-              pageSize: 'A4',
-              exportOptions: {
-                columns: columns,
-                format: {
-                  body: function (inner, coldex, rowdex) {
-                    if (inner.length <= 0) return inner;                    
-                    if (inner.indexOf('<') === -1) {
-                      return inner.trim();
-                    }   
-                    var result = '';  
-                    try {
-                      var $el = $(inner);
-                      if ($el.find('.emp_name').length > 0) {
-                        result = $el.find('.emp_name').text().trim();
-                      }
-                      else if ($el.length > 0) {
-                        result = $el.text().trim();
-                      }
-                      else {
-                        result = inner.replace(/<[^>]*>/g, '').trim();
-                      }
-                    } catch (e) {
-                      result = inner.replace(/<[^>]*>/g, '').trim();
-                    }                    
-                    result = result.replace(/\s+/g, ' ').trim();
-                    return result;
-                  }
-                }
-              }
-            },
           ]
         },
       ],
