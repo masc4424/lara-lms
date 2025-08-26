@@ -93,9 +93,12 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
             data-next-id="section"
             data-next-url="{{ route('ajax.getSectionListByCourse') }}">
         <option value="">Course</option>
-        @foreach($courses as $key=>$value)
-        <option value="{{$value->id}}">{{$value->title}}</option>
-        @endforeach
+          @foreach($courses as $key=>$value)
+              <option value="{{$value->id}}" 
+                  @if($selected_course_id == $value->id) selected @endif>
+                  {{$value->title}}
+              </option>
+          @endforeach
       </select>
     </div>
   </div>

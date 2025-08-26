@@ -3462,11 +3462,18 @@ ON
 
         if($city_id==null && $state_id==null && $country_id==null)
         {
-            $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
-
-            ->where('academic_type_id', 9)
-            ->orderBy('name','asc')
-            ->first()->academic_struct_id;
+            $countryStruct = AcademicStructModel::where('client_id', Auth::user()->client_id)
+                ->where('academic_type_id', 9)
+                ->orderBy('name','asc')
+                ->first();
+            // dd($countryStruct);
+            if ($countryStruct) {
+                // dd("in if");
+                $country_id = $countryStruct->academic_struct_id;
+            } else {
+                // dd("in else");
+                $country_id = null;
+            }
         }
      
         

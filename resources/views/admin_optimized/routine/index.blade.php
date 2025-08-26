@@ -53,37 +53,32 @@
 </div>
 @endif
 <div class="row g-2">
-  {{-- <div class="col-md-2 mb-3">
+  <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" >
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}" style="width:100%">
         <option value="">{{ __('adminstaticword.Semester') }}</option>
         @foreach($programs as $program)
         <option value="{{$program->program_id}}">{{$program->name}}</option>
         @endforeach
       </select>
     </div>
-  </div> --}}
-  <div class="col-md-2 mb-3">
+  </div> 
+
+   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="program" name="program" 
-              class="form-select select2 filter_data"
-              data-allow-clear="true" 
-              data-placeholder="{{ __('adminstaticword.Semester') }}"
-              data-id="term_id"
-              data-next-id="university_program"
-              data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}">
-        <option value="">{{ __('adminstaticword.Semester') }}</option>
-        @foreach($programs as $program) 
-          <option value="{{ $program->program_id }}">{{ $program->name }}</option>
-        @endforeach
-      </select>
+      
+      <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
+        <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+          @foreach($terms as $term)
+          <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+          @endforeach
+        </select>
     </div>
   </div>
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="university_program" name="university_program" 
-              class="form-select select2 filter_multi"
+              class="form-select select2 filter_data"
               data-allow-clear="true" 
               data-placeholder="All Programs"
               data-id="university_program"
@@ -100,7 +95,8 @@
 
   <div class="col-md-2 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_multi" 
+    
+      <select id="course" name="course" class="form-select select2 filter_multi"
             data-allow-clear="true" 
             data-placeholder="All Courses"
             data-id="course_id"
@@ -108,9 +104,12 @@
             data-next-url="{{ route('ajax.getSectionListByCourse') }}">
         <option value="">Course</option>
         @foreach($courses as $key=>$value)
-        <option value="{{$value->id}}">{{$value->title}}</option>
+            <option value="{{$value->id}}" 
+                @if($selected_course_id == $value->id) selected @endif>
+                {{$value->title}}
+            </option>
         @endforeach
-      </select>
+    </select>
     </div>
   </div>
 
@@ -149,10 +148,13 @@
       </select>
     </div>
   </div>
-  <div class="col-md-4 col-12 mb-4">
-    <label for="flatpickr-multi" class="form-label">Range Picker</label>
-    <input type="text" class="form-control" placeholder="YYYY-MM-DD HH:MM" id="flatpickr-multi" />
+  <div class="row">
+    <div class="col-md-4 col-12 mb-2">
+      <label for="flatpickr-multi" class="form-label">Range Picker</label>
+      <input type="text" class="form-control" placeholder="YYYY-MM-DD HH:MM" id="flatpickr-multi" />
+    </div>
   </div>
+  
 
 </div>
 <!-- <div class="col-md-6 col-12 mb-6">

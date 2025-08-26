@@ -717,3 +717,20 @@ $( document ).ready(function() {
     loadSelect2()
   })
 });
+$(document).ready(function() {
+    var preSelectedCourse = $('#course').val();
+    if(preSelectedCourse) {
+        $('#course').trigger('change');
+        
+        setTimeout(function() {
+            var firstSection = $('#section option:eq(1)').val(); 
+            if(firstSection) {
+                $('#section').val(firstSection).trigger('change');
+                
+                setTimeout(function() {
+                    debouncedRefreshCalendar();
+                }, 100);
+            }
+        }, 200);
+    }
+});
