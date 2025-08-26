@@ -3689,6 +3689,8 @@ ON
         $this->data['university_program'] = UniversityProgramModel::getClientProgram();
         $this->data['programs'] = ProgramModel::getClientProgram();
 
+        $this->data['report_list'] = ($term_id && $university_program_id && $program_id) ? true : false;
+
         return view(view_admin.'.student_report.student_list_view',$this->data);
     }
 
