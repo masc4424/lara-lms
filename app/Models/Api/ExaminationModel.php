@@ -1115,6 +1115,7 @@ class ExaminationModel extends Model
                                   ON
                                       q.question_id = eq.question_id AND q.question_type_id = 6"
                                 );
+        //dd($examInfoQuery);
       if(count($examInfoQuery)) {           
         $examInfo = $examInfoQuery[0];
         /*Total marks*/

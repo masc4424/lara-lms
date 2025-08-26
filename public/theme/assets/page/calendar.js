@@ -153,6 +153,18 @@ $( document ).ready(function() {
         }
       });
     }
+    let dateRangePicker;
+    if (document.getElementById('flatpickr-multi')) {
+      dateRangePicker = flatpickr("#flatpickr-multi", {
+        mode: "range",
+        dateFormat: "Y-m-d",
+        defaultDate: [new Date(), new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)], // Default to current date + 30 days
+        onChange: function(selectedDates, dateStr, instance) {
+          console.log('Date range changed:', dateStr);
+          debouncedRefreshCalendar();
+        }
+      });
+    }
 
     // Inline sidebar calendar (flatpicker)
     if (inlineCalendar) {
@@ -320,6 +332,15 @@ $( document ).ready(function() {
       var course = $('#course').val();
       var section = $('#section').val();
       var group_id = $('#group_id').val();
+      var dateRange = $('#flatpickr-multi').val();
+      var startDate = null;
+      var endDate = null;
+
+      if (dateRange && dateRange.includes(' to ')) {
+        var dates = dateRange.split(' to ');
+        startDate = dates[0];
+        endDate = dates[1];
+      }
 
       $.ajax({
         headers: {
@@ -327,7 +348,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/routine/fetch-events',
         type:"get",
-        data:{programId:programId,teacher:teacher,course:course,section:section,group_id:group_id},
+        data:{programId:programId,teacher:teacher,course:course,section:section,group_id:group_id, start_date: startDate, end_date: endDate},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -385,7 +406,7 @@ $( document ).ready(function() {
     }
 
     // SINGLE event listener - handles all dropdown changes
-    $(document).on('change select2:select select2:clear', '#program, #course, #section, #teacher, #group_id', function() {
+    $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi', function() {
       console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
       debouncedRefreshCalendar();
     });
@@ -393,7 +414,7 @@ $( document ).ready(function() {
     // Only for cascading dropdowns that might not be covered above
     $(document).on('change', 'select.filter_data, select.filter_multi', function() {
       var id = $(this).attr('id');
-      if (['program', 'course', 'section', 'teacher'].includes(id)) {
+      if (['course', 'section', 'teacher'].includes(id)) {
         console.log('Filter dropdown changed:', id, $(this).val());
         debouncedRefreshCalendar();
       }
@@ -809,4 +830,21 @@ $( document ).ready(function() {
       }
     });
   })
+});
+$(document).ready(function() {
+    var preSelectedCourse = $('#course').val();
+    if(preSelectedCourse) {
+        $('#course').trigger('change');
+        
+        setTimeout(function() {
+            var firstSection = $('#section option:eq(1)').val(); 
+            if(firstSection) {
+                $('#section').val(firstSection).trigger('change');
+                
+                setTimeout(function() {
+                    debouncedRefreshCalendar();
+                }, 100);
+            }
+        }, 200);
+    }
 });
