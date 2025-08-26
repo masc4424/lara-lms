@@ -16,7 +16,15 @@
           </span>
         </span>
         <div class="mt-1">
-          <a href="{{route('reports.user_count_report',['city_id'=>'null','state_id'=>'null','country_id'=>$report_count['country']['info']->academic_struct_id])}}"><b><h4>{{$report_count['country']['info']->name}}</h4></b></a>
+            @if(isset($report_count['country']['info']) && $report_count['country']['info'])
+                <a href="{{route('reports.user_count_report',['city_id'=>'null','state_id'=>'null','country_id'=>$report_count['country']['info']->academic_struct_id])}}">
+                    <b><h4>{{$report_count['country']['info']->name}}</h4></b>
+                </a>
+            @else
+                <div>
+                    <h4>No Country Data Available</h4>
+                </div>
+            @endif
         </div>
       </div>
       <div class="card-body">
