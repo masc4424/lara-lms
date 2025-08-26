@@ -2924,15 +2924,24 @@ class AjaxController extends Controller
         $course_id =$request->input('course_id');
         $section_id =$request->input('section_id');
 
+       // dd($section_id);
+
         $sections_id = collect($section_id)->map(function($item) {
             $parts = explode(',', $item);
             return trim($parts[0]);   // first part
         })->values()->toArray();
 
-        $university_program_id = collect($section_id)->map(function($item) {
-            $parts = explode(',', $item);
-            return isset($parts[1]) ? trim($parts[1]) : null;  // second part (or null if missing)
-        })->values()->toArray();
+        
+        $university_program_id = collect($section_id)
+            ->map(function($item) {
+                $parts = explode(',', $item);
+                return isset($parts[1]) && $parts[1] !== '' ? trim($parts[1]) : null;
+            })
+            ->filter() // removes null/empty values
+            ->values()
+            ->toArray();
+
+        //dd($university_program_id);
 
         $groups = GroupModel::sectionGroupByAjax($course_id, $sections_id, $university_program_id);
         
