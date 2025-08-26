@@ -134,7 +134,7 @@
         <thead>
           <tr>
             <th>Sl No</th>
-            <th>{{__('adminstaticword.Student')}} ID</th>
+            <th>{{__('adminstaticword.Identification_Number')}}</th>
             <th>{{__('adminstaticword.Student')}} {{__('adminstaticword.Name')}}</th>
             <th>{{__('adminstaticword.Email')}}</th>
             <th>{{__('adminstaticword.DateofBirth')}} ({{__('adminstaticword.DD-MM-YYYY')}})</th>
