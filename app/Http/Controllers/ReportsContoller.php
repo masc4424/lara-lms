@@ -3596,10 +3596,11 @@ ON
                     ->join('adm_mst_courses as mc','mc.mst_courses_id','upc.mst_courses_id')
                     ->join('courses as c','c.mst_courses_id','upc.mst_courses_id')
                     ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
-                    //->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
-                    //->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
+                    // ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
+                    // ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
                     ->leftJoin('adm_tran_course_student as cs', function ($join) {
                         $join->on('cs.course_id', '=', 'c.id')
+                             ->on('cs.user_id', '=', 'ps.user_id')
                              ->on('cs.university_program_id','ps.university_program_id')
                              ->on('cs.term_id','ps.term_id')
                           ->where('u.status', '=', '1');
