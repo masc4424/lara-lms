@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Storage;
 
 use App\FaqStudent;
 use App\FaqInstructor;
@@ -48,6 +49,11 @@ Route::get('/twocheckout/callback', 'TwoCheckoutPaymentController@callback');
 
 
 Route::get('view/verify','TwoFactorAuthController@view')->name('verify.view');
+
+Route::get('/files/{path}', function ($path) {
+  $url = Storage::disk('s3')->temporaryUrl($path, now()->addMinutes(5));
+  return redirect($url);
+})->where('path', '.*')->name('files.proxy');
 
 
 
