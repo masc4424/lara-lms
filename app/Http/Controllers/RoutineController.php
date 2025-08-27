@@ -31,6 +31,7 @@ use App\CommonModel;
 use App\HolyDayCalendar;
 use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
+use App\UniversityProgramModel;
 
 class RoutineController extends Controller
 {
@@ -50,6 +51,23 @@ class RoutineController extends Controller
     $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
     $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     $this->data['courses'] = Course::getClientCourse();
+    $firstCourse = $this->data['courses']->first();
+    $this->data['selected_course_id'] = $firstCourse ? $firstCourse->id : null;
+
+   
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+    $this->data['university_programs'] = UniversityProgramModel::where('client_id', Auth::User()->client_id)
+        ->where('is_active', 'y')
+        ->when(!empty($parentChildAccount), function($q) use ($parentChildAccount) {
+            $q->whereIn('academic_struct_id', $parentChildAccount)
+              ->orWhereNull('academic_struct_id');
+        })
+        ->pluck('name','university_program_id')
+        ->all();
+
     //$this->data['sections'] = SectionModel::getClientSection();
 
     $this->data['sections'] = SectionModel::programSectionConCatData();
@@ -64,7 +82,7 @@ class RoutineController extends Controller
 
     $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
+    //dd($parentChildAccount);
     $class_event = DB::table('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
 
@@ -82,7 +100,7 @@ class RoutineController extends Controller
                               }  
                           })
                           ->join('users as u', 'u.id', 'routine_head.user_id')
-                          ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+                         
                           ->Join('courses',function($join) use($parentChildAccount){
                             $join->on('routine.course_id','courses.id');
                              if(!empty($parentChildAccount))
@@ -93,10 +111,25 @@ class RoutineController extends Controller
                                 });
                               }
                             })
+                            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
 
                           ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
                           ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
+
+
+                          ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'rhs.university_program_id')
+                          ->where(function($q) use ($parentChildAccount) { 
+                              if (!empty($parentChildAccount)) {
+                                  $q->whereNull('rhs.university_program_id');
+                                  $q->orWhere(function($sub) use ($parentChildAccount) {
+                                      $sub->whereNotNull('rhs.university_program_id')
+                                          ->whereIn('up.academic_struct_id', $parentChildAccount);
+                                  });
+                              }
+                          })
+
+
 
                           ->where('routine_head.is_deleted','n')
                           ->where('routine.is_active','y')
@@ -139,6 +172,12 @@ class RoutineController extends Controller
                             $class_event =  $class_event->where('rhg.group_id',$request->group_id);
 
                           }
+                          if($request->start_date && $request->end_date) {
+                              $class_event = $class_event->whereDate('routine.date', '>=', $request->start_date)
+                                                        ->whereDate('routine.date', '<=', $request->end_date);
+                          }
+
+                          
                           // if(Auth::User()->user_type == 'c')
                           // {
                           //   $class_event =  $class_event->where('routine.user_id',Auth::User()->id);

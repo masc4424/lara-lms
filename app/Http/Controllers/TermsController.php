@@ -217,6 +217,7 @@ class TermsController extends Controller
 			$this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['show_referral_term'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
@@ -305,6 +306,7 @@ class TermsController extends Controller
 
         $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['show_referral_term'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);

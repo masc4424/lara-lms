@@ -1,4 +1,4 @@
-@extends('admin/layouts.master')
+@extends(view_admin.'/layouts.master')
 @section('title', 'Language - Admin')
 @section('body')
 

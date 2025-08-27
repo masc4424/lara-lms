@@ -25,6 +25,8 @@ use App\CommonModel;
 
 use App\Models\ActivityLog;
 use App\OMPDetailsModel;
+use App\UniversityProgramModel;
+
 
 class RoutineController extends Controller
 {
@@ -50,7 +52,20 @@ class RoutineController extends Controller
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       
       $this->data['courses'] = Course::getClientCourse();
+      $firstCourse = $this->data['courses']->first();
+      $this->data['selected_course_id'] = $firstCourse ? $firstCourse->id : null;
+
       $this->data['terms'] = Terms::getTermsByLoggedInUser();
+
+      $this->data['university_programs'] = UniversityProgramModel::where('client_id', Auth::User()->client_id)
+          ->where('is_active', 'y')
+          ->when(!empty($parentChildAccount), function($q) use ($parentChildAccount) {
+              $q->whereIn('academic_struct_id', $parentChildAccount)
+                ->orWhereNull('academic_struct_id');
+          })
+          ->pluck('name','university_program_id')
+          ->all();
+      $this->data['sections'] = SectionModel::programSectionConCatData();
       
       return view(view_teacher.'.routine.index',$this->data);
     }
@@ -101,7 +116,18 @@ class RoutineController extends Controller
                             // {
                             //   $class_event =  $class_event->where('routine.section_id',$request->section);
                             // }
+                           
 
+                          if($request->group_id)
+                          {
+
+                            $class_event =  $class_event->where('rhg.group_id',$request->group_id);
+
+                          }
+                          if($request->start_date && $request->end_date) {
+                              $class_event = $class_event->whereDate('routine.date', '>=', $request->start_date)
+                                                        ->whereDate('routine.date', '<=', $request->end_date);
+                          }
 
                             if(Auth::User()->user_type != 'c')
                             {

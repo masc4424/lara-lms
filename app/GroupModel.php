@@ -21,9 +21,13 @@ class GroupModel extends Model
           'adm_mst_groups.is_active' => 'y',
           'cs.course_id' => $course_id
         ])
-        ->whereIn('cs.section_id', $section_id)
-        ->whereIn('cs.university_program_id', $university_program_id)
-      ->groupBy('adm_mst_groups.group_id')
+        ->whereIn('cs.section_id', $section_id);
+        if(!empty($university_program_id)){
+          $groups = $groups->whereIn('cs.university_program_id', $university_program_id);
+        }
+        
+
+      $groups = $groups->groupBy('adm_mst_groups.group_id')
       ->pluck('adm_mst_groups.name as group_name','adm_mst_groups.group_id')->all();
       return $groups;
   }

@@ -2335,6 +2335,24 @@ class AjaxController extends Controller
         return response()->json($program);
     }
 
+    public function getRoutineProgramListByTerm(Request $request)
+    {
+        $term_id = $request['term_id'];
+
+        $program = Course::join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'courses.mst_courses_id')
+            ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
+            ->join('adm_mst_program as p', 'p.program_id', 'upcs.program_id')
+            ->where('courses.term_id', $term_id)
+            ->where('p.is_active', 'y')
+            ->where('upc.is_active', 'y')
+            ->where('upcs.is_active', 'y')
+            ->distinct('p.program_id', 'p.name')
+            ->pluck('p.name', 'p.program_id')
+            ->all();
+
+        return response()->json($program);
+    }
+
     public function getErpProgramListByTerm(Request $request)
     {
       $term_id = $request['term_id'];
@@ -2924,15 +2942,24 @@ class AjaxController extends Controller
         $course_id =$request->input('course_id');
         $section_id =$request->input('section_id');
 
+       // dd($section_id);
+
         $sections_id = collect($section_id)->map(function($item) {
             $parts = explode(',', $item);
             return trim($parts[0]);   // first part
         })->values()->toArray();
 
-        $university_program_id = collect($section_id)->map(function($item) {
-            $parts = explode(',', $item);
-            return isset($parts[1]) ? trim($parts[1]) : null;  // second part (or null if missing)
-        })->values()->toArray();
+        
+        $university_program_id = collect($section_id)
+            ->map(function($item) {
+                $parts = explode(',', $item);
+                return isset($parts[1]) && $parts[1] !== '' ? trim($parts[1]) : null;
+            })
+            ->filter() // removes null/empty values
+            ->values()
+            ->toArray();
+
+        //dd($university_program_id);
 
         $groups = GroupModel::sectionGroupByAjax($course_id, $sections_id, $university_program_id);
         

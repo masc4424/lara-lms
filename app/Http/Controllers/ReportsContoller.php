@@ -3462,11 +3462,18 @@ ON
 
         if($city_id==null && $state_id==null && $country_id==null)
         {
-            $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
-
-            ->where('academic_type_id', 9)
-            ->orderBy('name','asc')
-            ->first()->academic_struct_id;
+            $countryStruct = AcademicStructModel::where('client_id', Auth::user()->client_id)
+                ->where('academic_type_id', 9)
+                ->orderBy('name','asc')
+                ->first();
+            // dd($countryStruct);
+            if ($countryStruct) {
+                // dd("in if");
+                $country_id = $countryStruct->academic_struct_id;
+            } else {
+                // dd("in else");
+                $country_id = null;
+            }
         }
      
         
@@ -3565,6 +3572,172 @@ ON
         ob_end_clean();
         ob_start();
         return Excel::download(new StateDashboardReportExport($request), $file_name);
+    }
+
+    public function student_list(Request $request)
+    {
+      $results =  DB::table('adm_tran_program_student as ps')
+                    ->join('users as u', function ($join) {
+                        $join->on('ps.user_id', '=', 'u.id')
+                          ->where('u.is_deleted', '=', 'n')
+                          ->where('u.verified', '=', 1)
+                          ->where('u.status', '=', 1);
+                    })
+                    ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+                    ->join('adm_mst_section as sch', 'sch.section_id', '=', 'ps.section_id')
+                    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+                    ->join('adm_mst_university_program_course_semester as upcs', function($join) {
+                      $join->on('upcs.program_id', '=', 'ps.program_id');
+                    })
+                    ->join('adm_mst_university_program_course as upc', function($join) {
+                      $join->on('upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+                        ->on('upc.university_program_id', '=', 'ps.university_program_id');
+                    })
+                    ->join('adm_mst_courses as mc','mc.mst_courses_id','upc.mst_courses_id')
+                    ->join('courses as c','c.mst_courses_id','upc.mst_courses_id')
+                    ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+                    // ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
+                    // ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
+                    ->leftJoin('adm_tran_course_student as cs', function ($join) {
+                        $join->on('cs.course_id', '=', 'c.id')
+                             ->on('cs.user_id', '=', 'ps.user_id')
+                             ->on('cs.university_program_id','ps.university_program_id')
+                             ->on('cs.term_id','ps.term_id')
+                          ->where('u.status', '=', '1');
+                    })
+                    ->leftJoin('adm_mst_section as csec', 'csec.section_id', '=', 'cs.section_id')
+                    ->where('ps.is_active','y')
+                    ->orderBy('ps.user_id','asc');
+
+        // $results = DB::table('users as u')
+        // ->join('adm_tran_program_student as ps', function ($join) {
+        //     $join->on('ps.user_id', '=', 'u.id')
+        //         ->where('ps.is_active', '=', 'y');
+        // })
+        // ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+        // ->join('adm_mst_section as sch', 'sch.section_id', '=', 'ps.section_id')
+        // ->leftjoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+        // ->leftjoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+        // ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id_2')
+        // ->leftJoin('adm_mst_section as str', 'str.section_id', '=', 'ps.section_id_3')
+
+        // ->leftJoin('adm_mst_university_program_course_semester as upcs', function($join) {
+        //     $join->on('upcs.program_id', '=', 'ps.program_id');
+        // })
+        // ->leftJoin('adm_mst_university_program_course as upc', function($join) {
+        //     $join->on('upc.university_program_course_id', '=', 'upcs.university_program_course_id')
+        //         ->on('upc.university_program_id', '=', 'ps.university_program_id');
+        // })
+        // ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+
+        // ->where('u.status', '=', 1)
+        // ->where('u.verified', '=', 1);
+
+        if($request->identification_number)
+        {
+        $results = $results->where('u.identification_number',$request->identification_number);
+        }
+        if($request->full_name)
+        {
+        $searchTerm = preg_replace('/\s+/', ' ', trim($request->full_name));
+        $results = $results->whereRaw('REPLACE(REPLACE(u.full_name, "  ", " "), "  ", " ") LIKE ?', ['%' . $searchTerm . '%']);
+        }
+        if($request->email)
+        {
+        $results = $results->where('u.email', $request->email);
+        }
+        if($request->term_id)
+        {
+        $results = $results->where('t.term_id', $request->term_id);
+        }
+        if($request->university_program_id)
+        {
+        $results = $results->where('up.university_program_id', $request->university_program_id);
+        }
+        if($request->program_id)
+        {
+        $results = $results->where('p.program_id', $request->program_id);
+        }
+        if($request->school_type)
+        {
+        $results = $results->where('sch.section_id', $request->school_type);
+        }
+        if($request->section)
+        {
+        $results = $results->where('sec.section_id', $request->section);
+        }
+        if($request->stream)
+        {
+        $results = $results->where('str.section_id', $request->stream);
+        }
+
+        $results = $results
+        ->select(
+            'u.id',
+            'u.identification_number',
+            'u.full_name',
+            'u.email',
+            'u.dob',
+            'sch.name as school_type',
+            //'sec.name as section',
+            //'str.name as stream',
+            'up.name as class', 
+            't.term_name', 
+            'p.name as sem_name',
+            'c.id as course_id',
+            'mc.course_name',
+            'csec.name as section_name'
+        )->get();
+
+        $studentData = [];
+        foreach ($results as $row) {
+            $studentData[$row->id]['info'] = $row;
+            $studentData[$row->id]['courses'][$row->course_name] = $row->section_name ?? '-';
+        }
+
+        // $studentData = $results->groupBy('id')->map(function ($row) {
+        // $student = $row->first();
+        // $student->courses = $row->pluck('course_name')->filter()->unique()->values();
+        // return $student;
+        // });
+
+        $allCourses = $results->pluck('course_name')->filter()->unique()->values();
+
+        $this->data['courses'] = $allCourses; 
+        //dd($allCourses);
+
+        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
+        if(!empty($parentChildAccount))
+        {
+        $section_list = $section_list->where(function($con) use($parentChildAccount){
+        $con->whereIn('academic_struct_id',$parentChildAccount)
+        ->orWhereNull('academic_struct_id');
+        });
+        }
+        $section_list = $section_list->get();
+        $this->data['sections'] = $section_list;
+        $this->data['student_list'] = $studentData;
+
+        // dd($this->data['student_list']);
+        $this->data['search_request'] = $request;
+
+        $term_id = $request->term_id;
+        $university_program_id = $request->university_program_id;
+        $program_id = $request->program_id;
+
+        $this->data['term_id'] = $term_id;  
+        $this->data['university_program_id'] = $university_program_id;
+        $this->data['program_id'] = $program_id;
+
+        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+        $this->data['university_program'] = UniversityProgramModel::getClientProgram();
+        $this->data['programs'] = ProgramModel::getClientProgram();
+
+        $this->data['report_list'] = ($term_id && $university_program_id && $program_id) ? true : false;
+
+        return view(view_admin.'.student_report.student_list_view',$this->data);
     }
 
 }
