@@ -3580,7 +3580,7 @@ ON
                     ->join('users as u', function ($join) {
                         $join->on('ps.user_id', '=', 'u.id')
                           ->where('u.is_deleted', '=', 'n')
-                          ->where('u.verified', '=', 1)
+                        //   ->where('u.verified', '=', 1)
                           ->where('u.status', '=', 1);
                     })
                     ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
