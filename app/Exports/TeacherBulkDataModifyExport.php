@@ -49,6 +49,7 @@ class TeacherBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
                 ->on('r.id','asur.role_id');
                 })
                 ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
+                ->leftJoin('adm_mst_gender as g','g.gender_id','users.gender_id')
                 ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                 ->where('users.client_id',Auth::User()->client_id)
                 ->where('users.is_deleted','n')
@@ -63,6 +64,7 @@ class TeacherBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
                 $users =$users->groupBy('users.id')
                 ->select('users.*')
                 ->selectRaw("ast.name as account_name")
+                ->selectRaw("g.name as gender_name")
                 ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name")->get();
                 
 
@@ -90,7 +92,7 @@ class TeacherBulkDataModifyExport implements FromCollection,WithHeadings,WithEve
                 $row->fname ?? '',
                 $row->mname ?? '',
                 $row->lname ?? '',
-                $row->gender ?? '',
+                $row->gender_name ?? '',
                 $row->email ?? '',
                 $row->mobile ?? '',
                 $row->dob ? date('d-m-Y', strtotime($row->dob)) : '',
