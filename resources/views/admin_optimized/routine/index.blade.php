@@ -148,13 +148,7 @@
       </select>
     </div>
   </div>
-  <div class="row">
-    <div class="col-md-4 col-12 mb-2">
-      <label for="flatpickr-multi" class="form-label">Range Picker</label>
-      <input type="text" class="form-control" placeholder="YYYY-MM-DD HH:MM" id="flatpickr-multi" />
-    </div>
-  </div>
-  
+
 
 </div>
 <!-- <div class="col-md-6 col-12 mb-6">
