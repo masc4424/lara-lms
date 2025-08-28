@@ -105,9 +105,9 @@ class MentorController extends Controller
                       </div>
                     </div>';
             })
-            ->addColumn('role_name', function($row){
-              return $row->role_name;
-            })
+            // ->addColumn('role_name', function($row){
+            //   return $row->role_name;
+            // })
             ->addColumn('email', function($row){
               return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
             })

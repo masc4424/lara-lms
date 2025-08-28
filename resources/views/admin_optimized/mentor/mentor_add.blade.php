@@ -63,7 +63,6 @@
           <tr>
             <th></th>
             <th>{{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Role') }}</th>
             <th>{{ __('adminstaticword.Email') }}</th>
             <th>{{ __('adminstaticword.mobile') }}</th>
           </tr>

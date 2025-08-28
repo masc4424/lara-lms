@@ -13,7 +13,6 @@ $(function () {
       columns: [
         {data: 'id', name: 'id', width: '5%'},
         {data: 'full_name', name: 'users.full_name', width: '30%'},
-        {data: 'role_name', name: 'role_name', width: '20%'},
         {data: 'email', name: 'users.email', width: '30%'},
         {data: 'mobile', name: 'users.mobile', width: '15%'},
       ],
@@ -32,7 +31,7 @@ $(function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 3, 
           orderable:  false
         }
       ],
