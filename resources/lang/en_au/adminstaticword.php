@@ -1444,4 +1444,6 @@ return [
     'backlog_student_data_result_entry' => 'Backlog student data result entry',
     'Enrollment' => 'Enrollment',
     'referral' => 'Referral',
+    'with' => 'with',
+    'calender' => 'Calender',
 ];
