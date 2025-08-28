@@ -1663,4 +1663,5 @@ return [
     'verify' => 'verify',
     'referral' => 'Referral',
     'with' => 'with',
+    'calender' => 'Calender',
 ];
