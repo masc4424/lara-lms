@@ -2192,7 +2192,7 @@ class CourseController extends Controller
               $update = CourseStudentModel::where(['course_id' => $course_id, 'section_id' => $section_id, 'course_student_id' => $val, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
             }
 
-            return response()->json(['status' => 'true', 'success' => 'Students have been added to ' . $group_name . ' .','redirect' => null]);
+            return response()->json(['status' => 'true', 'success' => 'Students has been added to ' . $group_name . ' .','redirect' => null]);
           } else {
             return response()->json(['status' => 'false', 'error' => 'Please select at least one student to assign to the group']);
           }
@@ -2295,7 +2295,7 @@ class CourseController extends Controller
 
         $removeGroup = CourseStudentModel::where(['course_id' => $id, 'section_id' => $sid, 'group_id' => $group_id, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => null]);
 
-        return response()->json(['status' => 'true', 'success' => $group_name . ' have been removed from Students.']);
+        return response()->json(['status' => 'true', 'success' => 'Student(s) has been removed from '.$group_name ]);
                 
       }
     }   
