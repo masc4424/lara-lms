@@ -1686,7 +1686,7 @@ Route::prefix('question')->group(function (){
 
                     Route::get('/student_course_allocation','StudentController@student_course_allocation')->name('reports.student_course_allocation');
 
-                    Route::get('/student_list','StudentController@student_list')->name('reports.student_list');
+                    Route::get('/student_list','ReportsContoller@student_list')->name('reports.student_list');
 
 
                     Route::prefix('permission')->group(function(){
