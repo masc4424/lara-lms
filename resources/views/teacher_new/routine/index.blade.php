@@ -149,10 +149,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
         </select>
       </div>
   </div>
-   <div class="col-md-4 col-12 mb-4">
-      <label for="flatpickr-multi" class="form-label">Range Picker</label>
-      <input type="text" class="form-control" placeholder="YYYY-MM-DD HH:MM" id="flatpickr-multi" />
-    </div>
+ 
 </div>
 
 <div class="card app-calendar-wrapper">
