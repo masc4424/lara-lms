@@ -64,7 +64,8 @@
                 </li>
                 <li class="list-inline-item d-flex gap-1"><i class="ti ti-map-pin"></i> Vatican City</li>
                 <li class="list-inline-item d-flex gap-1">
-                  <i class="ti ti-calendar"></i> Joined April 2021
+                  <i class="ti ti-calendar"></i> Joined {{date('F Y',strtotime($row->created_at))}}
+
                 </li>
               </ul>
             </div>                         
