@@ -184,6 +184,14 @@
         </a>
       </li>
       @endif
+      @if(permissionCheck(['Under Development']))
+        <li class="menu-item {{ Nav::hasSegment(['term-calender'], 1, 'active open') }}">
+          <a href="{{route('term-calender.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+            <div data-i18n="{{ __('adminstaticword.Term') }} {{ __('adminstaticword.calender') }}">{{ __('adminstaticword.Term') }} {{ __('adminstaticword.calender') }}</div>
+          </a>
+        </li>
+      @endif
 
      
 
