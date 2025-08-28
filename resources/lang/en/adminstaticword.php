@@ -1691,4 +1691,5 @@ return [
     'group_assign' => "Group Assign",
 
     'referral' => 'Referral',
+    'calender' => 'Calender',
 ];

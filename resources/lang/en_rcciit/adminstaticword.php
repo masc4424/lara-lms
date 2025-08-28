@@ -1679,4 +1679,5 @@ return [
     'Enrollment' => 'Enrollment',
     'sync_with_ERP_ID' => 'Sync With ERP-ID',
     'referral' => 'Referral',
+    'calender' => 'Calender',
 ];

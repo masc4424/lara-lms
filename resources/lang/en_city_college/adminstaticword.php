@@ -1662,4 +1662,5 @@ return [
     'BackLogRoutine' => 'Backlog Routine',
     'verify' => 'verify',
     'referral' => 'Referral',
+    'calender' => 'Calender',
 ];
