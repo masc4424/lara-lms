@@ -503,6 +503,7 @@ class ExamEnrollmentController extends Controller
                 ->update([
                     'is_approved' => 'y',
                     'application_status' => 'wp',
+                    'ready_for_exam_enrolement' => 'y',
                     'updated_at' => now()
                 ]);
 
@@ -547,6 +548,7 @@ class ExamEnrollmentController extends Controller
 
             $application->is_approved = 'y';
             $application->application_status = 'wp';
+            $application->ready_for_exam_enrolement = 'y';
             $application->save();
 
             DB::commit();
