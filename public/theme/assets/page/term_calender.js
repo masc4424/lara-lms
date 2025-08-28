@@ -27,9 +27,26 @@ window.onload = (function () {
     
     $(document).on('click', '#search', function() {
         config.data = {
-            activity_name: $('#activity_name').val(),
+            term_id: $('#term_id').val(),
+            university_program_id: $('#university_program_id').val(),
+            program_id: $('#program_id').val(),
+            activity_name: $('#activity_name').val(), // if you have input for activity
+            datatable: true
+        };
+        loadDT(dt_ajax_table, config);
+    });
+
+    $(document).on('click', '.btn-label-primary', function(e) {
+        e.preventDefault();
+        $('#term_id').val('').trigger('change');
+        $('#university_program_id').val('').trigger('change');
+        $('#program_id').val('').trigger('change');
+        $('#activity_name').val('');
+        
+        config.data = {
             datatable: true
         };
         loadDT(dt_ajax_table, config);
     });
 });
+loadSelect2();

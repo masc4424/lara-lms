@@ -20,6 +20,7 @@ use App\SemesterTypeModel;
 use Session;
 use App\UniversityProgramModel;
 use App\ProgramModel;
+use App\CommonModel;
 use App\Models\ActivityLog;
 class TermCalenderController extends Controller
 {
@@ -28,7 +29,7 @@ class TermCalenderController extends Controller
     if($request->ajax()) {
         try {
             sleep(1);
-            
+
             $termCalendar = DB::table('adm_tran_term_calender as ttc')
                 ->leftJoin('adm_mst_category_calender_activity as ca', 'ca.category_calender_activity_id', '=', 'ttc.category_calender_activity_id')
                 ->leftJoin('adm_tran_term_calender_program as tcp', 'tcp.term_calender_id', '=', 'ttc.term_calender_id')
@@ -46,12 +47,28 @@ class TermCalenderController extends Controller
                 ->groupBy(['ttc.term_calender_id', 'ttc.term_id', 'ca.name', 'ttc.start_time', 'ttc.end_time'])
                 ->orderBy('ttc.start_time', 'desc');
 
+            if($request->term_id){
+                $termCalendar->where('ttc.term_id', $request->term_id);
+            }
+
+            if($request->university_program_id){
+                $termCalendar->where('tcp.university_program_id', $request->university_program_id);
+            }
+
+            if($request->program_id){
+                $termCalendar->where('ttc.program_id', $request->program_id);
+            }
+
             if($request->activity_name) {
-                $termCalendar = $termCalendar->where('ca.name', 'like', '%'.$request->activity_name.'%');
+                $termCalendar->where('ca.name', 'like', '%'.$request->activity_name.'%');
             }
 
             if($request->input('search.value')){
-                $termCalendar = $termCalendar->get();
+                $search = $request->input('search.value');
+                $termCalendar->where(function($q) use ($search){
+                    $q->where('ca.name', 'like', "%{$search}%")
+                      ->orWhere('up.name', 'like', "%{$search}%");
+                });
             }
 
             return DataTables::of($termCalendar)
@@ -69,18 +86,27 @@ class TermCalenderController extends Controller
                 ->addColumn('end_date', function($row){
                     return $row->end_time ? date('d-m-Y H:i', strtotime($row->end_time)) : '-';
                 })
-              
                 ->rawColumns(['activity'])
                 ->make(true);
 
-        }
-        catch(Exception $e) {
+        } catch(Exception $e) {
             return null;
         }
     } else {
-       
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        return view(theme_admin.'.term_calender.index');
+        $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)
+            ->where('is_active','y')
+            ->orderBy('ordering_key','DESC')
+            ->count() 
+            ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id 
+            : -1;
+
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        $this->data['programs'] = ProgramModel::getClientProgram();
+        $this->data['terms'] = Terms::getClientTerms();
+
+        return view(theme_admin.'.term_calender.index', $this->data);
     }      
 }
 
@@ -92,8 +118,8 @@ class TermCalenderController extends Controller
           ->where('client_id', auth()->user()->client_id)
           ->where('is_active', 'y')
           ->get();
-
-    $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
+    $this->data['programs'] = ProgramModel::getActiveTermProgram();
+    // $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
     if ($request->ajax()) {
         try {
             sleep(1); // Following your sample format

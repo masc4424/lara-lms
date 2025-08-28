@@ -49,10 +49,20 @@
 @endif
 <div class="card">
   <div class="row card-body">
+    <div class="col-md-4 mb-3">
+          <label for="category_calender_activity_id" class="form-label">{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Activity') }}</label>
+          <select id="category_calender_activity_id" name="category_calender_activity_id" class="form-select select2"
+              data-allow-clear="true" data-placeholder="Select Category">
+              <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }} {{ __('adminstaticword.Activity') }}</option>
+              @foreach($categories as $cat)
+                  <option value="{{ $cat->category_calender_activity_id }}">{{ $cat->name }}</option>
+              @endforeach
+          </select>
+      </div>
       <div class="col-md-4 mb-3">
-          <label for="term_id" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</label>
-          <select id="term_id" name="term_id" class="form-select select2"
-              data-allow-clear="true" data-placeholder="Select Term">
+          <label for="term_id" class="form-label"> {{ __('adminstaticword.Term') }}</label>
+          <select id="term_id" name="term_id" class="form-select select2 filter_data"
+              data-allow-clear="true" data-placeholder="Select Term" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}">
               <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
               @foreach($terms as $term)
                   <option value="{{ $term->term_id }}">{{ $term->term_name }}</option>
@@ -61,25 +71,13 @@
       </div>
 
       <div class="col-md-4 mb-3">
-          <label for="category_calender_activity_id" class="form-label">{{ __('adminstaticword.category') }} {{ __('adminstaticword.calender') }} {{ __('adminstaticword.Activity') }}</label>
-          <select id="category_calender_activity_id" name="category_calender_activity_id" class="form-select select2"
-              data-allow-clear="true" data-placeholder="Select Category">
-              <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.category') }} {{ __('adminstaticword.calender') }} {{ __('adminstaticword.Activity') }}</option>
-              @foreach($categories as $cat)
-                  <option value="{{ $cat->category_calender_activity_id }}">{{ $cat->name }}</option>
-              @endforeach
+          <label for="program_id" class="form-label"> {{ __('adminstaticword.Semester') }}</label>
+          <div class="form-group mb-3">
+            <select id="program_id" name="program_ids[]" class="form-select  select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" multiple>
+            <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
+      
           </select>
-      </div>
-
-      <div class="col-md-4 mb-3">
-          <label for="program_id" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</label>
-          <select id="program_id" name="program_id[]" class="form-select select2"
-              data-allow-clear="true" data-placeholder="Select Program" multiple>
-              <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
-              @foreach($programs as $program)
-                  <option value="{{ $program->program_id }}">{{ $program->name }}</option>
-              @endforeach
-          </select>
+        </div>
       </div>
 
        <div class="col-md-4 mb-4 form-group">
