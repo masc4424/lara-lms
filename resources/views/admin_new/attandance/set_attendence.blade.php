@@ -42,7 +42,7 @@
           <i class="ti ti-arrow-left"></i>
         </a>
         <h5 class="mb-0">
-          {{ $routine_details->title }} [{{ $routine_details->se_name }}] ({{ \Carbon\Carbon::parse($routine_details->date)->format('d-m-y') }})
+          {{ $routine_details->title }} [{{ $routine_details->se_name }} ] @if($routine_details->group_name)[{{$routine_details->group_name}}] @endif ({{ \Carbon\Carbon::parse($routine_details->date)->format('d-m-y') }})
         </h5>
       </div>
       <span class="badge bg-label-primary">
