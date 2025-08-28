@@ -36,7 +36,9 @@ class AttandanceController extends Controller
       ->join('adm_tran_routine_header as routine_head','adm_tran_routine.routine_header_id','routine_head.routine_header_id')
       ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
       ->join('adm_mst_section as se','se.section_id','rhs.section_id')
-      ->select('adm_tran_routine.*','c.title',DB::raw('GROUP_CONCAT(DISTINCT se.name) as se_name'))
+      ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
+      ->leftjoin('adm_mst_groups as g','g.group_id','rhg.group_id')
+      ->select('adm_tran_routine.*','c.title',DB::raw('GROUP_CONCAT(DISTINCT se.name) as se_name'),'g.name as group_name')
       ->groupBy('adm_tran_routine.routine_header_id')
 
       ->find($routine_id);
