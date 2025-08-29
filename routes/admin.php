@@ -322,7 +322,7 @@ Route::prefix('question')->group(function (){
 
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
                         Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
-                        
+                        Route::post('venue/change-exam-venue', 'VenueController@changeExamVenue')->name('venue.change_exam_venue');
                     });
                     /*==== Configuration Checklist ===*/
                     Route::prefix('configuration-checklist')->group(function (){
@@ -523,6 +523,35 @@ Route::prefix('question')->group(function (){
                 Route::any('edit_teacher_phd_detials','UserController@edit_teacher_phd_detials')->name('user.edit_teacher_phd_detials');
 
                 Route::any('update_teacher_phd_detials','UserController@update_teacher_phd_detials')->name('user.update_teacher_phd_detials');
+
+
+
+                Route::any('edit_teacher_postdoc_detials','UserController@edit_teacher_postdoc_detials')->name('user.edit_teacher_postdoc_detials');
+
+                Route::any('update_teacher_postdoc_detials','UserController@update_teacher_postdoc_detials')->name('user.update_teacher_postdoc_detials');
+
+
+                Route::any('edit_teacher_publications_detials','UserController@edit_teacher_publications_detials')->name('user.edit_teacher_publications_detials');
+
+                Route::any('update_teacher_publications_detials','UserController@update_teacher_publications_detials')->name('user.update_teacher_publications_detials');
+
+
+
+                Route::any('edit_teacher_awards_and_recognitions_detials','UserController@edit_teacher_awards_and_recognitions_detials')->name('user.edit_teacher_awards_and_recognitions_detials');
+
+                Route::any('update_teacher_awards_and_recognitions_detials','UserController@update_teacher_awards_and_recognitions_detials')->name('user.update_teacher_awards_and_recognitions_detials');
+
+
+
+                Route::any('edit_teacher_administrative_responsibility_detials','UserController@edit_teacher_administrative_responsibility_detials')->name('user.edit_teacher_administrative_responsibility_detials');
+
+                Route::any('update_teacher_administrative_responsibility_detials','UserController@update_teacher_administrative_responsibility_detials')->name('user.update_teacher_administrative_responsibility_detials');
+
+
+
+                Route::any('edit_teacher_skills_and_certification_detials','UserController@edit_teacher_skills_and_certification_detials')->name('user.edit_teacher_skills_and_certification_detials');
+
+                Route::any('update_teacher_skills_and_certification_detials','UserController@update_teacher_skills_and_certification_detials')->name('user.update_teacher_skills_and_certification_detials');
 
 
 

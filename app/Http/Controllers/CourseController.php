@@ -68,7 +68,7 @@ use App\MstCourse;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
-
+use App\CourseCategoryModel;
 use App\CourseTypeModel;
 use App\AwardModel;
 use App\CommonModel;
@@ -158,6 +158,11 @@ class CourseController extends Controller
         if ($request->academic_struct_id) {
           $courses = $courses->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'courses.mst_courses_id')
                             ->where('amc.academic_struct_id', $request->academic_struct_id);
+        }
+
+        if($request->course_category_id)
+        {
+          $courses =$courses->where('courses.course_category_id',$request->course_category_id);
         }
 
         if($this->data['segment'] == "elective")
@@ -281,7 +286,7 @@ class CourseController extends Controller
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      
+      $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       return view(theme_admin.'.course.index',$this->data);
     }
   }

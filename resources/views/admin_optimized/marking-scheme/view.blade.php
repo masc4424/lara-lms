@@ -176,7 +176,9 @@
     ajaxUrl = "{!! $dt_ajax_url !!}",
     ajaxUrl2 = "{!! $dt_ajax_url_new !!}",
     tab_name = "{!! $active !!}",
-    type = "{!! $active !!}"
+    type = "{!! $active !!}",
+    ajaxUrlMstCourse = "{!! $dt_ajax_urlMstcourse !!}",
+    ajaxUrlMstCourse2 = "{!! $dt_ajax_url_mstCourse_new !!}",
     ajaxUpdateStatusUrl = "";
     document.getElementById('get_courses').addEventListener('click', function(e) {
     e.preventDefault(); 

@@ -43,3 +43,7 @@ ALTER TABLE `adm_client_settings_value` ADD `marking_scheme_value` enum('with_fl
 ALTER TABLE `adm_tran_venue` ADD `venue_type_id` int NOT NULL AFTER `account_struct_id`;
 
 ALTER TABLE `adm_tran_gc_marking_scheme` ADD `category_calender_activity_id` int(11) NOT NULL AFTER `custom_name`;
+
+ALTER TABLE `adm_tran_venue` ADD `is_exam_venue` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_default_venue`;
+
+ALTER TABLE `adm_client_settings_value` ADD `pre_exam_automation` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_blooms_required`;
