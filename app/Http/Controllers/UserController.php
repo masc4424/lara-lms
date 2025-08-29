@@ -1790,6 +1790,7 @@ class UserController extends Controller
 
       $data = AcademicStructureUserRoleModel::findOrFail($id);
       $user = User::findOrFail($data->user_id);
+      $user_type = $user->user_type;
       $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
 
@@ -1805,6 +1806,27 @@ class UserController extends Controller
         $new_academic_struct_id = NULL;
         if($academic_struct_ids) {
           $new_academic_struct_id = $academic_struct_ids[0];
+
+          // Determine user_type based on the role in the new academic structure
+          $roleData = DB::table('adm_trn_academic_structure_user_role as asur')
+              ->join('roles as r', function($join) {
+                  $join->on('r.id', '=', 'asur.role_id')
+                        ->on('asur.client_id', '=', 'r.client_id');
+              })
+              ->where('asur.academic_struct_id', $new_academic_struct_id)
+              ->where('asur.user_id', $data->user_id)
+              ->select('r.is_teacher_spacific', 'r.student_specific')
+              ->first();
+            
+          if($roleData) {
+              if($roleData->is_teacher_spacific == 'y') {
+                  $new_user_type = 't';
+              } elseif($roleData->student_specific == 'y') {
+                  $new_user_type = 's';
+              } else {
+                  $new_user_type = 'op';
+              }
+          }
         }
         $update_data = [
           'academic_struct_id' => $new_academic_struct_id,
