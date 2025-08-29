@@ -526,6 +526,35 @@ Route::prefix('question')->group(function (){
 
 
 
+                Route::any('edit_teacher_postdoc_detials','UserController@edit_teacher_postdoc_detials')->name('user.edit_teacher_postdoc_detials');
+
+                Route::any('update_teacher_postdoc_detials','UserController@update_teacher_postdoc_detials')->name('user.update_teacher_postdoc_detials');
+
+
+                Route::any('edit_teacher_publications_detials','UserController@edit_teacher_publications_detials')->name('user.edit_teacher_publications_detials');
+
+                Route::any('update_teacher_publications_detials','UserController@update_teacher_publications_detials')->name('user.update_teacher_publications_detials');
+
+
+
+                Route::any('edit_teacher_awards_and_recognitions_detials','UserController@edit_teacher_awards_and_recognitions_detials')->name('user.edit_teacher_awards_and_recognitions_detials');
+
+                Route::any('update_teacher_awards_and_recognitions_detials','UserController@update_teacher_awards_and_recognitions_detials')->name('user.update_teacher_awards_and_recognitions_detials');
+
+
+
+                Route::any('edit_teacher_administrative_responsibility_detials','UserController@edit_teacher_administrative_responsibility_detials')->name('user.edit_teacher_administrative_responsibility_detials');
+
+                Route::any('update_teacher_administrative_responsibility_detials','UserController@update_teacher_administrative_responsibility_detials')->name('user.update_teacher_administrative_responsibility_detials');
+
+
+
+                Route::any('edit_teacher_skills_and_certification_detials','UserController@edit_teacher_skills_and_certification_detials')->name('user.edit_teacher_skills_and_certification_detials');
+
+                Route::any('update_teacher_skills_and_certification_detials','UserController@update_teacher_skills_and_certification_detials')->name('user.update_teacher_skills_and_certification_detials');
+
+
+
 
                 Route::any('my-security','UserController@my_security')->name('user.my_security');
                 Route::any('student_academic_details','UserController@student_academic_details')->name('user.student_academic_details');

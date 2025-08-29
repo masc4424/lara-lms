@@ -238,7 +238,7 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">{{$profile_data->university_name}}</h6>
+                          <h6 class="mb-0">{{$profile_data->php_details_university_name}}</h6>
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}" data-title="Edit PHD Detials" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
                         <p class="mb-2">{{$profile_data->php_details_specialisation}} &bull; {{$profile_data->title_of_thesis}}</p>
@@ -266,11 +266,11 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">LMN Research Center</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Post doc" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                          <h6 class="mb-0">{{$profile_data->postdoc_university_name}}</h6>
+                          <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_postdoc_detials')}}" data-title="Edit Post doc" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">Research Fellow &bull; Deep Learning in Oncology </p>
-                        <p class="mb-2">2017-2019</p>
+                        <p class="mb-2">{{$profile_data->postdoc_research_focus_advisor}} &bull; {{$profile_data->postdoc_position}} </p>
+                        <p class="mb-2">{{$profile_data->postdoc_duration}}</p>
                       </div>
                   </li>
                 </ul>
@@ -294,24 +294,13 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">Journal - Int. J. of AI Research</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Publications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                          <h6 class="mb-0">{{$profile_data->publications_type}}</h6>
+                          <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_publications_detials')}}" data-title="Edit Publications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">AI for Cardiac Diagnostics &bull; Sharma A, Rao B &bull; Scoupus </p>
-                        <p class="mb-2">2022- 2023</p>
+                        <p class="mb-2">{{$profile_data->publications_title}} &bull; {{$profile_data->publications_author}} &bull; {{$profile_data->publications_name}} </p>
+                        <p class="mb-2">{{date('Y',strtotime($profile_data->publications_from))}} - {{date('Y',strtotime($profile_data->publications_to))}}</p>
                       </div>
-                  </li>
-                  <li class="timeline-item timeline-item-transparent">
-                    <span class="timeline-point timeline-point-primary"></span>
-                      <div class="timeline-event">
-                        <div class="timeline-header mb-2">
-                          <h6 class="mb-0">Conference - IEEE NLP Conf.</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Professional Experience" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                        </div>
-                        <p class="mb-2">Sharma A &bull; Int. J. of AI Research &bull; Scoupus </p>
-                        <p class="mb-2">2022- 2023</p>
-                      </div>
-                  </li>
+                  </li>                  
                 </ul>
               </div>
             </div>
@@ -333,76 +322,18 @@
                   <div class="col-sm-6 col-xl-6 mb-3">
                     <div class="card">
                       <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">Teaching Awards</h6>
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                        <h6 class="card-title mb-1">{{$profile_data->awards_and_recognitions_award_type}}</h6>
+                        <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_awards_and_recognitions_detials')}}" data-title="Edit Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          Innovative Teaching Awards <br /> 2022
+                          {{$profile_data->awards_and_recognitions_award_name}} <br /> {{date('Y',strtotime($profile_data->awards_and_recognitions_year))}}
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div class="col-sm-6 col-xl-6 mb-3">
-                    <div class="card">
-                      <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">Grants</h6>
-
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                      </div>
-                      <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                          DST Early Career Research Grant – ₹15<br /> 2022
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-sm-6 col-xl-6 mb-3">
-                    <div class="card">
-                      <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">Data Structure</h6>
-
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Data Structure" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                      </div>
-                      <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                          M.Tech &bull; CSE502 &bull; 3th Semester <br /> 2024-2025
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-sm-6 col-xl-6 mb-3">
-                    <div class="card">
-                      <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">Session Chair</h6>
-
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Session Chair" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                      </div>
-                      <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                          Chair, ICML Track <br /> 2023
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-sm-6 col-xl-6 mb-3">
-                    <div class="card">
-                      <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">Resource Person (External) </h6>
-
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Resource Person (External)" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                      </div>
-                      <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                          AI Workshop, NIT Calicut <br /> 2023
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  
                 </div>
 
               </div>
@@ -425,32 +356,18 @@
                   <div class="col-sm-6 col-xl-6 mb-3">
                     <div class="card">
                       <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">HOD </h6>
+                        <h6 class="card-title mb-1">{{$profile_data->administrative_responsibility_designation}} </h6>
 
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit HOD" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                        <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_administrative_responsibility_detials')}}" data-title="Edit HOD" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          Academic Coouncil &bull;  Chairperson <br /> 2022-Present 
+                          {{$profile_data->administrative_responsibility_department}} &bull;  {{$profile_data->administrative_responsibility_postion}} <br /> {{date('Y',strtotime($profile_data->administrative_responsibility_from))}}-{{date('Y',strtotime($profile_data->administrative_responsibility_to))}} 
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div class="col-sm-6 col-xl-6 mb-3">
-                    <div class="card">
-                      <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">PG Program Mentor</h6>
-
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit PG Program Mentor" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                      </div>
-                      <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                          Departmental Commitee &bull; Mentor<br /> 2021-2023
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
               </div>
@@ -473,32 +390,18 @@
                   <div class="col-sm-6 col-xl-6 mb-3">
                     <div class="card">
                       <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">AI for Everyone </h6>
+                        <h6 class="card-title mb-1">{{$profile_data->skills_and_certification_name}}</h6>
 
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit AI for Everyone" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                        <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_skills_and_certification_detials')}}" data-title="Edit Skills & Certification" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          Coursera &bull;  Deep Learning in Oncology  <br /> Jan 2023 - Feb 2023
+                          {{$profile_data->skills_and_certification_platform}} &bull;  {{$profile_data->skills_and_certification_sponsored_by}}  <br /> {{date('F Y',strtotime($profile_data->skills_and_certification_from))}}-{{date('F Y',strtotime($profile_data->skills_and_certification_to))}}
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <div class="col-sm-6 col-xl-6 mb-3">
-                    <div class="card">
-                      <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">FDP on Deep Learning </h6>
-
-                        <a class="text-black btn-icon item-edit form-open ms-auto mt-n2" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit FDP on Deep Learning" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                      </div>
-                      <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                          IIT Madras &bull; Deep Learning in Oncology <br /> Jun 2022 -  Jul 2022
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
 
               </div>
