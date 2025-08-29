@@ -38,6 +38,23 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+
 
 <!-- Header -->
 <div class="row">
@@ -129,29 +146,18 @@
         <div class="row">
           <div class="col-sm-6 col-xl-6">
             <div class="card">
-              <div class="card-header">
-                <h6 class="card-title mb-1">Machine Learning </h6>
+              <div class="card-header d-flex">
+                <h6 class="card-title mb-1">{{$profile_data->course}}</h6>
+                <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_course_handeling')}}" data-title="Edit Course handeling" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               </div>
               <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
-                  M.Tech &bull; CSE502 &bull; 5th Semester <br /> 2023-2024
+                  {{$profile_data->programs}} &bull; {{$profile_data->course_code}} &bull; {{$profile_data->semester}} <br /> {{$profile_data->session}}
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="col-sm-6 col-xl-6">
-            <div class="card">
-              <div class="card-header">
-                <h6 class="card-title mb-1">Data Structure</h6>
-              </div>
-              <div class="card-body">
-                <div class="d-flex align-items-center justify-content-between">
-                  M.Tech &bull; CSE502 &bull; 3th Semester <br /> 2024-2025
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -174,36 +180,12 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">Employer Name</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Professional Experience" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                          <h6 class="mb-0">{{$profile_data->employer_name}}</h6>
+                          <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_professional_experience')}}" data-title="Edit Professional Experience" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">Associate Professor &bull; Teaching - 3 yrs 2mos</p>
-                        <p class="mb-2">Jul 2022 - Apr 2023</p>
-                        <p class="mb-2">Bangalore Urban, Karnataka, India  </p>
-                      </div>
-                  </li>
-                  <li class="timeline-item timeline-item-transparent">
-                    <span class="timeline-point timeline-point-success"></span>
-                      <div class="timeline-event">
-                        <div class="timeline-header mb-2">
-                          <h6 class="mb-0">Employer Name</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Professional Experience" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                        </div>
-                        <p class="mb-2">Associate Professor &bull; Teaching - 3 yrs 2mos</p>
-                        <p class="mb-2">Jul 2022 - Apr 2023</p>
-                        <p class="mb-2">Bangalore Urban, Karnataka, India  </p>
-                      </div>
-                  </li>
-                  <li class="timeline-item timeline-item-transparent">
-                    <span class="timeline-point timeline-point-info"></span>
-                      <div class="timeline-event">
-                        <div class="timeline-header mb-2">
-                          <h6 class="mb-0">Employer Name</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Professional Experience" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                        </div>
-                        <p class="mb-2">Associate Professor &bull; Teaching - 3 yrs 2mos</p>
-                        <p class="mb-2">Jul 2022 - Apr 2023</p>
-                        <p class="mb-2">Bangalore Urban, Karnataka, India  </p>
+                        <p class="mb-2">{{$profile_data->designation}} &bull; {{$profile_data->professional_experience_type}}</p>
+                        <p class="mb-2">{{date('F Y',strtotime($profile_data->professional_experience_from))}} - {{date('F Y',strtotime($profile_data->professional_experience_to))}}</p>
+                        <p class="mb-2">{{$profile_data->location}}</p>
                       </div>
                   </li>
                 </ul>
@@ -227,36 +209,12 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">DEF University</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Academic Qualifications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                          <h6 class="mb-0">{{$profile_data->university_name}}</h6>
+                          <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_academic_qualifications')}}" data-title="Edit Academic Qualifications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">PhD &bull; Machine Learning</p>
-                        <p class="mb-2">2011</p>
-                        <p class="mb-2">Awarded</p>
-                      </div>
-                  </li>
-                  <li class="timeline-item timeline-item-transparent">
-                    <span class="timeline-point timeline-point-success"></span>
-                      <div class="timeline-event">
-                        <div class="timeline-header mb-2">
-                          <h6 class="mb-0">ABC University</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Academic Qualifications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                        </div>
-                        <p class="mb-2">M.Tech &bull; Artificial Intellignece </p>
-                        <p class="mb-2">2011</p>
-                        <p class="mb-2">First</p>
-                      </div>
-                  </li>
-                  <li class="timeline-item timeline-item-transparent">
-                    <span class="timeline-point timeline-point-info"></span>
-                      <div class="timeline-event">
-                        <div class="timeline-header mb-2">
-                          <h6 class="mb-0">XYZ University</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit Academic Qualifications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
-                        </div>
-                        <p class="mb-2">B.Tech &bull; Computer Engineering</p>
-                        <p class="mb-2">2009</p>
-                        <p class="mb-2">Distinction</p>
+                        <p class="mb-2">{{$profile_data->degree}} &bull; {{$profile_data->specialisation}}</p>
+                        <p class="mb-2">{{$profile_data->academic_qualification_year}}</p>
+                        <p class="mb-2">{{$profile_data->class}}</p>
                       </div>
                   </li>
                 </ul>
@@ -280,11 +238,11 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">XYZ University</h6>
-                          <a class="text-black btn-icon item-edit form-open mx-xxl-n5" data-action="{{route('user.edit_teacher_profile')}}" data-title="Edit PHD Detials" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                          <h6 class="mb-0">{{$profile_data->university_name}}</h6>
+                          <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}" data-title="Edit PHD Detials" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">Engg &bull; Neural Networks in Medical Image Processing</p>
-                        <p class="mb-2">2016 Awarded</p>
+                        <p class="mb-2">{{$profile_data->php_details_specialisation}} &bull; {{$profile_data->title_of_thesis}}</p>
+                        <p class="mb-2">{{$profile_data->php_details_duration}}</p>
                       </div>
                   </li>
                 </ul>
@@ -556,5 +514,8 @@
 </div>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/teacher/profile_course_new.js?v=".time())}}'></script>
+<script>
+
+</script>
+<script src='{{asset(theme."assets/page/teacher/my_teacher_profile.js")}}'></script>
 @endsection
