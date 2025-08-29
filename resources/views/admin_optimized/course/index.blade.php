@@ -147,6 +147,18 @@
                 @endif
               </select>
             </div>
+            <div class="col-md-3 mb-3">
+              <div class="form-group">
+                <div class="form-group">
+                  <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+                    <option value="">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+                    @foreach($course_category_list as $course_category)
+                      <option value="{{$course_category->course_category_id}}" >{{$course_category->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">

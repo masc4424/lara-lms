@@ -2966,6 +2966,23 @@ class AjaxController extends Controller
         return $groups;
     }
 
+    public function getTeachersByDepartment(Request $request)
+    {
+        $department_id = $request->input('department');
+
+        $teachers = DB::table('adm_trn_academic_structure_user_role as asur')
+            ->join('roles as r', 'r.id', '=', 'asur.role_id')
+            ->join('users as u', 'u.id', '=', 'asur.user_id')
+            ->where('asur.academic_struct_id', $department_id)
+            ->where('r.is_teacher_spacific', 'y')
+            ->where('asur.client_id', Auth::user()->client_id)
+            ->where('asur.status', 'y')
+            ->pluck('u.full_name', 'u.id');  // 👈 returns [id => full_name]
+
+        return response()->json($teachers);
+    }
+
+
     
 } 
 

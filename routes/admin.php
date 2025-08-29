@@ -322,7 +322,7 @@ Route::prefix('question')->group(function (){
 
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
                         Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
-                        
+                        Route::post('venue/change-exam-venue', 'VenueController@changeExamVenue')->name('venue.change_exam_venue');
                     });
                     /*==== Configuration Checklist ===*/
                     Route::prefix('configuration-checklist')->group(function (){
@@ -2694,7 +2694,7 @@ Route::prefix('sell-program')->group(function () {
     Route::post('/unassign', 'SellProgramController@unassignProgram')->name('sell_program.unassign');
 });
 
-Route::prefix('term-calender')->group(function (){
+Route::prefix('term-calendar')->group(function (){
     Route::any('/','TermCalenderController@index')->name('term-calender.index');
     Route::any('/create','TermCalenderController@create')->name('term-calender.create');
     Route::any('/store','TermCalenderController@store')->name('term-calender.store');

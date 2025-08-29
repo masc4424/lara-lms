@@ -46,8 +46,6 @@
   </div>
 </div>
 
-
-{{--
 <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
@@ -69,14 +67,36 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-6 mb-4">
+            {{-- <div class="col-md-6 mb-4">
               <select id="schedule_id" name="schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}" required>
                 <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Schedules') }}</option>
                 @foreach($schedule as $val)
                 <option value="{{$val->examination_schedule_id}}">{{$val->schedule_title}}</option>
                 @endforeach
               </select>
+            </div> !--}}
+            <div class="col-md-6 mb-2">
+              <div class="form-group">
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+                  @foreach($terms as $term)
+                    <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+                  @endforeach
+                </select>
+              </div>
             </div>
+
+            <div class="col-md-6 mb-2">
+              <div class="form-group">
+                <select id="examination_name_id" name="examination_name_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Examination')}} {{__('adminstaticword.Type')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Examination')}} {{__('adminstaticword.Type')}}</option>
+                  @foreach($examination_name_list as $value)
+                    <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -89,7 +109,6 @@
     </div>
   </div>
 </div>
-!--}}
 
 <div class="card">
   <div class="card-datatable table-responsive">
@@ -98,7 +117,7 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
-
+          <th>{{ __('adminstaticword.Term') }}</th>
           <th>{{ __('adminstaticword.No') }}. {{ __('adminstaticword.Student') }}</th>
 
           <th>{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</th>
@@ -115,6 +134,7 @@
         @foreach($schedule_list as $key=>$value)
         <tr>
           <td>{{$value->schedule_title}}</td>
+          <td>{{$value->term_name}}</td>
           <td>{{$value->count_student}}</td>
           <td>{{$value->gn_admint_card_student}}</td>
           <td>{{$value->numberof_dispatch}}</td>
@@ -145,7 +165,7 @@
 
 @section('scripts')
 <script>
-
+loadSelect2()
   $('#validation-form').validate({
     rules: {
       schedule_id: {
@@ -204,5 +224,12 @@
       }
     });   
   });
+
+  $(document).on('click', '#search', function() {
+    let term_id = $('#term_id').val();
+    let examination_name_id = $('#examination_name_id').val();
+    window.location.href = "{{ route('generate_admit_card.index') }}" + "?term_id=" + term_id + "&examination_name_id=" + examination_name_id;
+  });
+
 </script>
 @endsection

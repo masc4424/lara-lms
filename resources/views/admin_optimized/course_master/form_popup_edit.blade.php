@@ -55,10 +55,17 @@
         </div>
     </div>
   </div>
-  <div class="col mb-4">
+  <div class="col mb-3">
     <div class="form-group">
-      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{$per_info->title}}">
+      <label for="course_category_id" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</label>
+        <div class="form-group">
+          <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+            <option value="">{{ __('adminstaticword.Select') }} a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+            @foreach($course_category_list as $course_category)
+              <option value="{{$course_category->course_category_id}}" {{$per_info->course_category_id == $course_category->course_category_id ? 'selected="selected"' : ''}} >{{$course_category->name}}</option>
+            @endforeach
+          </select>
+        </div>
     </div>
   </div>
   <div class="col mb-4">
@@ -70,6 +77,14 @@
         <option value="{{$template->course_template_header_id}}" {{$template->course_template_header_id==$per_info->course_template_header_id ? 'selected="selected"' : ''}}>{{$template->name}}</option>
         @endforeach
       </select>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col mb-4">
+    <div class="form-group">
+      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{$per_info->title}}">
     </div>
   </div>
 </div>
