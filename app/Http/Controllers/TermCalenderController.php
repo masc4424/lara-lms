@@ -202,6 +202,8 @@ class TermCalenderController extends Controller
             $clientId = Auth::user()->client_id;
 
             foreach ($request->program_ids as $programId) {
+
+
                 $termCalenderId = DB::table('adm_tran_term_calender')->insertGetId([
                     'term_id' => $request->term_id,
                     'program_id' => $programId,
@@ -213,23 +215,47 @@ class TermCalenderController extends Controller
                     'created_by' => $userId,
                     'created_at' => now()
                 ]);
+                $ins_calender_program = 0;
 
                 // 2. Insert into adm_tran_term_calender_program
                 foreach ($request->university_programs as $uniProgId) {
-                    DB::table('adm_tran_term_calender_program')->insert([
+
+                    $has_data_exit =  DB::table('adm_tran_term_calender_program')
+                        ->join('adm_tran_term_calender as tc','tc.term_calender_id','adm_tran_term_calender_program.term_calender_id')
+                        ->where('tc.term_id',$request->term_id)
+                        ->where('tc.program_id',$programId)
+                        ->where('tc.category_calender_activity_id',$request->category_calender_activity_id)
+                        ->where('adm_tran_term_calender_program.university_program_id',$uniProgId)
+                        ->where('adm_tran_term_calender.is_active','y');
+
+                    if($has_data_exit->count() > 0)
+                    {
+                        $calender_program = DB::table('adm_tran_term_calender_program')->insertGetId([
                         'term_calender_id' => $termCalenderId,
                         'university_program_id' => $uniProgId,
                         'client_id' => $clientId,
                         'is_active' => 'y',
                         'created_by' => $userId,
                         'created_at' => now()
-                    ]);
+                        ]);  
+                    }
+
+                    
                 }
             }
 
-            DB::commit();
+            if($ins_calender_program)
+            {
 
-            session()->flash('success', 'Term Calender saved successfully!');
+
+                DB::commit();
+
+                session()->flash('success', 'Term Calender saved successfully!');
+            }
+            else
+            {
+               session()->flash('error', 'Term Calender data has existing!'); 
+            }
 
             return response()->json([
                 'success' => true,
