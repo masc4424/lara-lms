@@ -205,3 +205,12 @@
          value="{{ isset($row) ? $row->duration_unit_in_months : '' }}" required>
 </div>
 @endif
+
+@if($header_code == "master_setup_category_calender_activity")
+<div class="col-md-12 mb-3">
+  <label for="code" class="form-label">Code <span class="text-danger">*</span></label>
+  <input type="number" id="code" name="code" class="form-control" 
+         placeholder="Enter code" min="1"
+         value="{{ isset($row) ? $row->code : '' }}" required>
+</div>
+@endif

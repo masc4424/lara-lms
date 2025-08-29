@@ -2181,11 +2181,18 @@ class CourseController extends Controller
 
 
           if(!empty($course_student_id)){
+            // Get group name
+            $group = GroupModel::where('group_id', $group_id)
+                               ->where('client_id', Auth::user()->client_id)
+                               ->first();
+            
+            $group_name = $group ? $group->name : 'the selected group';
+
             foreach($course_student_id as $val){
               $update = CourseStudentModel::where(['course_id' => $course_id, 'section_id' => $section_id, 'course_student_id' => $val, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
             }
 
-            return response()->json(['status' => 'true', 'success' => 'Students have been moved.','redirect' => null]);
+            return response()->json(['status' => 'true', 'success' => 'Students has been added to ' . $group_name . ' .','redirect' => null]);
           } else {
             return response()->json(['status' => 'false', 'error' => 'Please select at least one student to assign to the group']);
           }
@@ -2279,9 +2286,16 @@ class CourseController extends Controller
     try {
       if ($request->ajax()) { 
 
+        // Get group name before removing
+        $group = GroupModel::where('group_id', $group_id)
+                           ->where('client_id', Auth::user()->client_id)
+                           ->first();
+        
+        $group_name = $group ? $group->name : 'the selected group';
+
         $removeGroup = CourseStudentModel::where(['course_id' => $id, 'section_id' => $sid, 'group_id' => $group_id, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => null]);
 
-        return response()->json(['status' => 'true', 'success' => 'Group hasve been removed from Student.']);
+        return response()->json(['status' => 'true', 'success' => 'Student(s) has been removed from '.$group_name ]);
                 
       }
     }   
@@ -2299,11 +2313,18 @@ class CourseController extends Controller
         if($request->isMethod('post')) {
           // Submit 
           $course_student_id = $request->course_student_id;          
-          $group_id = $request->group_id;         
+          $group_id = $request->group_id;
+          
+          // Get the new group name
+          $group = GroupModel::where('group_id', $group_id)
+                             ->where('client_id', Auth::user()->client_id)
+                             ->first();
+          
+          $group_name = $group ? $group->name : 'the selected group';
             
           $update = CourseStudentModel::where(['course_student_id' => $course_student_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
 
-          return response()->json(['status' => 'true', 'success' => 'Students Group has been changed.','redirect' => null]);
+          return response()->json(['status' => 'true', 'success' => 'Student group has been changed to ' . $group_name . '.','redirect' => null]);
           
         } 
         else 

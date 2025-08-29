@@ -2665,3 +2665,12 @@ Route::prefix('sell-program')->group(function () {
     Route::post('/unassign', 'SellProgramController@unassignProgram')->name('sell_program.unassign');
 });
 
+Route::prefix('term-calender')->group(function (){
+    Route::any('/','TermCalenderController@index')->name('term-calender.index');
+    Route::any('/create','TermCalenderController@create')->name('term-calender.create');
+    Route::any('/store','TermCalenderController@store')->name('term-calender.store');
+
+    
+});
+
+

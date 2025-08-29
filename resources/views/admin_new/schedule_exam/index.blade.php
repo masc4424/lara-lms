@@ -55,11 +55,11 @@
 						<h5 class="card-header m-0">Schedule Examination Centre</h5>
 
 						<div class="d-flex gap-2">
-							@if($latest_schedule)
+							{{-- @if($latest_schedule)
 							<a href="" class="btn btn-primary waves-effect waves-light auto-paper-generate" data-schedule-id="{{ $latest_schedule->examination_schedule_id }}">
 								{{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.Automatically') }}
 							</a>
-							@endif
+							@endif --}}
 
 							@if(permissionCheck(['schedule_exam_assign_hod','All Permission'])) 
 							<a href="{{route('assign_hod')}}" class="btn btn-primary waves-effect waves-light">

@@ -890,8 +890,9 @@ class RoutineController extends Controller
          // if ($request->input('search.value')) {              
             $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')
             ->whereNotNull('tr.routine_header_id')
-            ->orderByDesc('adm_tran_routine_header.routine_header_id')
-            ->get();
+            ->get()
+            ->sortByDesc(function($item) { return $item->start_date . ' ' . $item->start_time; }) 
+            ->values();
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
