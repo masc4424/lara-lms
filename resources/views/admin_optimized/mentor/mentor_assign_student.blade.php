@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 @endsection
-@section('title', __('adminstaticword.Student'))
+@section('title', 'Students')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -47,10 +47,10 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">{{__('adminstaticword.Students')}}</h4>
+      <h4 class="card-header">Mentor Name: {{$mentor_name}}</h4>
       <div class="d-flex justify-content-md-between gap-2">
         @if(permissionCheck(['under_development','All Permission']))
-          <a href="{{ route('mentors.student_add')}}" class="btn btn-outline-primary waves-effect waves-light">
+          <a href="{{ route('mentors.student_add', $mentor_id) }}" class="btn btn-outline-primary waves-effect waves-light">
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Student") }}
           </a>
         @endif
@@ -70,16 +70,17 @@
     <div class="text-center mb-1 mt-2">      
       <img class="h-px-250" src="{{ asset('images/mentor/no_student.png') }}" alt="no_student">
     </div>
-    <a href="{{ route('mentors.student_add')}}" class="btn btn-primary waves-effect waves-light mb-5">
+    <a href="{{ route('mentors.student_add', $mentor_id) }}" class="btn btn-primary waves-effect waves-light mb-5">
       <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
     </a>
   </div>
 @else
   <div class="card">
-    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('mentors.assign_student', $mentor_id)}}" data-page="{{__('adminstaticword.Student')}}">
+    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('mentors.students', $mentor_id)}}" data-page="{{__('adminstaticword.Student')}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>
+            <th></th>
             <th>{{ __('adminstaticword.Mentee') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Program') }}</th>
             <th>{{ __('adminstaticword.semester') }}</th>

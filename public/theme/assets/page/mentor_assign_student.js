@@ -11,6 +11,7 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'id', name: 'id', width: '5%'},
         {data: 'student_name', name: 'student_name', width: '30%'},
         {data: 'program_name', name: 'program_name', width: '30%'},
         {data: 'semester_name', name: 'semester_name', width: '10%'},
@@ -18,21 +19,21 @@ $(function () {
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        // {
-        //   // For Checkboxes
-        //   targets: 0,
-        //   searchable: false,
-        //   orderable: false,
-        //   render: function (data, type, full, meta) {
-        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-        //   },
-        //   checkboxes: {
-        //     selectRow: false,
-        //     selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-        //   }
-        // },
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          }
+        },
         { 
-          targets: 4, 
+          targets: 5, 
           orderable:  false
         }
       ],
@@ -45,6 +46,43 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+        console.log(ajaxFormUrl);
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          //$('.modal[data-id="commonModal"] form').attr('id','stfFrm');
+          $('.modal[data-id="commonModal"] form').attr('action',data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
 
   $(document).on('click', '#search', function() {
     config.data = {

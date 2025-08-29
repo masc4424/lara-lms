@@ -13,6 +13,7 @@ $(function () {
       columns: [
         {data: 'id', name: 'id', width: '5%'},
         {data: 'full_name', name: 'users.full_name', width: '30%'},
+        {data: 'account_name', name: 'account_name', width: '20%'},
         {data: 'email', name: 'users.email', width: '30%'},
         {data: 'mobile', name: 'users.mobile', width: '15%'},
       ],
@@ -23,15 +24,15 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-          },
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="teacher__id[]" value="'+data+'">';
+          },          
           checkboxes: {
             selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
           }
         },
         { 
-          targets: 3, 
+          targets: 4, 
           orderable:  false
         }
       ],

@@ -58,9 +58,10 @@
   </div>
 </div>
 
-<form action="">
+<form id="assignMentorForm" method="POST" action="{{ route('mentors.assign_student', $mentor_id) }}">
+  @csrf
   <div class="card">
-    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('mentors.student_add')}}" data-page="{{__('adminstaticword.Student')}}">
+    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{ route('mentors.student_add', $mentor_id) }}"  data-page="{{__('adminstaticword.Student')}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>
@@ -80,9 +81,9 @@
     {{-- <button type="submit" class="btn btn-primary waves-effect waves-light">
       {{ __("adminstaticword.assign_student") }}
     </button> --}}
-    <a href="" class="btn btn-primary waves-effect waves-light">
+    <button type="submit" class="btn btn-primary waves-effect waves-light">
       {{ __("adminstaticword.assign_student") }}
-    </a>
+    </button>
   </div>
 </form>
 

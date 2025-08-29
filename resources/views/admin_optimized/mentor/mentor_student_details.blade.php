@@ -63,12 +63,10 @@
       <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
-            @if(!empty($student_profile_data['user_img']))
-              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $student_profile_data['user_img'] }}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+            @if(!empty($student_profile_data['user_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student_profile_data['user_img']))
+              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$student_profile_data['user_img']}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
-              <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
-                {{ strtoupper($student_profile_data['short_name']) }}
-              </div>
+              {!! default_user_profile_image($student_profile_data['short_name'],'w-px-100 h-px-100','uploadedAvatar') !!}
             @endif
 
             <div class="mt-3">
@@ -91,7 +89,7 @@
         </div>
 
         <div class="text-center mt-3 px-2">
-          <p>DOB: {{ $student_profile_data['dob'] }}</p>
+          <p>DOB: {{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</p> 
           <p>Contact: {{ $student_profile_data['phone'] }}</p>
           <p>Email: {{ $student_profile_data['email'] }}</p>
         </div>

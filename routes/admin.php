@@ -2633,10 +2633,12 @@ Route::prefix('mentorship-diary')->group(function () {
     Route::prefix('mentors')->group(function () {
         Route::any('/','MentorController@index')->name('mentors.index');
         Route::any('/add-mentor','MentorController@mentor_add')->name('mentors.mentor_add');
+        Route::any('/assign-mentor','MentorController@assign_mentor')->name('mentors.assign_mentor');
+        Route::any('/students/{mentor_id}','MentorController@students')->name('mentors.students');
+        Route::any('/add-student/{mentor_id}','MentorController@student_add')->name('mentors.student_add');
         Route::any('/assign-student/{mentor_id}','MentorController@assign_student')->name('mentors.assign_student');
-        Route::any('/add-student','MentorController@student_add')->name('mentors.student_add');
         Route::any('/mentee-details/{student_id}','MentorController@student_details')->name('mentors.student_details');
-        Route::any('/change-mentor','MentorController@change_mentor')->name('mentors.change_mentor');
+        Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor')->name('mentors.change_mentor');
         Route::any('/delete-mentor','MentorController@delete')->name('mentors.delete');
     });
  

@@ -21,7 +21,22 @@ class MentorController extends Controller
   {
     if ($request->ajax()) {
       try {
-        $mentor = User::where(['client_id' => Auth::User()->client_id])->where('user_type','t')->get();
+        $mentor =  User::join('adm_tran_mentor_assign as ma','ma.teacher__id','users.id')
+        ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+        ->where('ma.is_active','y')
+        ->where('users.user_type','t')
+        ->where('users.client_id',Auth::User()->client_id)
+        ->where('users.is_deleted','n')
+        ->orderBy('users.id', 'desc');
+
+    $mentor =$mentor->groupBy('ma.teacher__id')
+    ->select([
+      'users.*',
+      DB::raw('COUNT(ma.student_id) as student_count'),
+      DB::raw('ast.name as account_name'),
+    ])
+    ->get();
+
  
         return DataTables::of($mentor)
             ->addIndexColumn()
@@ -29,19 +44,18 @@ class MentorController extends Controller
                 return $row->id;
             })
             ->addColumn('teacher_name', function($row) {
-                return '
-                  <div class="d-flex justify-content-start align-items-center user-name">
-                    <div class="d-flex flex-column">
-                      <span class="text-truncate">Aisha Singh Rajput</span>
-                      <small class="text-muted">192UD8E</small>
-                    </div>
-                  </div>';
+              return '<div class="d-flex justify-content-start align-items-center user-name">
+              <div class="d-flex flex-column">
+                <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
+              </div>
+            </div>';
             })
             ->addColumn('department_name', function($row) {
-                return 'Electronics & Communication';
+              return $row->account_name;
             })
             ->addColumn('total_students', function($row) {
-                return 30;
+              return $row->student_count;
             })
             ->addColumn('action', function($row){
                 $btn = '<div class="d-inline-block">
@@ -56,7 +70,7 @@ class MentorController extends Controller
                           </div>
                         </div>';
  
-                $btn .= '<a href="'.route("mentors.assign_student", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
+                $btn .= '<a href="'.route("mentors.students", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
  
                 return $btn;
               })
@@ -66,7 +80,14 @@ class MentorController extends Controller
           return null;
       }
     } else {
-        $this->data['mentor'] = User::where(['client_id' => Auth::User()->client_id])->count();
+      $mentor =  User::join('adm_tran_mentor_assign as ma','ma.teacher__id','users.id')
+        ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+        ->where('ma.is_active','y')
+        ->where('users.user_type','t')
+        ->where('users.client_id',Auth::User()->client_id)
+        ->where('users.is_deleted','n')
+        ->orderBy('users.id', 'desc');
+        $this->data['mentor'] = $mentor->count();
         return view(theme_admin.'.mentor.mentor_index', $this->data);
     }
   }
@@ -86,6 +107,12 @@ class MentorController extends Controller
                     })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    ->leftJoin('adm_tran_mentor_assign as ma', function($join) {
+                      $join->on('ma.teacher__id','users.id')
+                           ->where('ma.is_active','y'); 
+                    })
+                    ->whereNull('ma.teacher__id') 
+                    ->where('users.user_type','t')
                     ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n')
                     ->orderBy('users.id', 'desc');
@@ -105,9 +132,9 @@ class MentorController extends Controller
                       </div>
                     </div>';
             })
-            // ->addColumn('role_name', function($row){
-            //   return $row->role_name;
-            // })
+            ->addColumn('account_name', function($row){
+              return $row->account_name;
+            })
             ->addColumn('email', function($row){
               return '<a href="'.route('user.profile',$row->id).'">'.$row->email.'</a>';
             })
@@ -120,29 +147,89 @@ class MentorController extends Controller
         return view(theme_admin.'.mentor.mentor_add');
     }
   }
+
+  public function assign_mentor(Request $request)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'teacher__id' => 'required|array',
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if ($validator->fails()) {
+        return redirect()
+            ->route('mentors.mentor_add')
+            ->withErrors($validator)
+            ->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+          foreach ($request->teacher__id as $teacherId) {
+              DB::table('adm_tran_mentor_assign')->insert([
+                  'teacher__id'           => $teacherId,
+                  'client_id'             => Auth::user()->client_id,
+                  'created_by'            => Auth::id(),
+                  'created_at'            => now(),
+              ]);
+          }
+
+          ActivityLog::create_activity_log('insert', 'Mentor Assign', 'Mentors assigned to student '.$request->student_id);
+
+          DB::commit();
+          return redirect()
+                ->route('mentors.mentor_add')
+                ->with('success', 'Mentor(s) assigned successfully.');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()
+                ->route('mentors.mentor_add')
+                ->with('error', $e->getMessage());
+        }
+      }
+    }
+  }
  
-  public function assign_student(Request $request, $mentor_id)
+  public function students(Request $request, $mentor_id)
   {
     if ($request->ajax()) {
       try {
-        $mentee = User::where('id', $mentor_id)->where(['client_id' => Auth::User()->client_id]);
- 
+        $mentee = User::join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
+          ->join('adm_tran_program_student as ps',function($join) {
+            $join->on('ps.user_id','users.id')
+                ->where('ps.is_active','y');
+          })
+          ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+          ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
+          ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+          ->where('ma.is_active','y')
+          ->where('ma.teacher__id',$mentor_id)
+          ->where('users.user_type','s')
+          ->where('users.client_id',Auth::User()->client_id)
+          ->where('users.is_deleted','n')
+          ->orderBy('users.id', 'desc')
+          ->select([
+            'users.*',
+            'up.name as program_name',
+            'p.name as semester_name',
+            DB::raw('ast.name as account_name'),
+          ])
+          ->get();
+
         return DataTables::of($mentee)
             ->addIndexColumn()
             ->addColumn('student_name', function($row) {
-                return '
-                  <div class="d-flex justify-content-start align-items-center user-name">
-                    <div class="d-flex flex-column">
-                      <span class="text-truncate">Aisha Singh Rajput</span>
-                      <small class="text-muted">192UD8E</small>
-                    </div>
-                  </div>';
+              return '<div class="d-flex justify-content-start align-items-center user-name">
+              <div class="d-flex flex-column">
+                <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+              </div>
+            </div>';
             })
             ->addColumn('program_name', function($row) {
-                return 'Electronics & Communication';
+              return $row->program_name;
             })
             ->addColumn('semester_name', function($row) {
-                return '4';
+                return $row->semester_name;
             })
             ->addColumn('total_session', function($row) {
                 return 2;
@@ -153,14 +240,14 @@ class MentorController extends Controller
                           <i class="text-primary ti ti-dots-vertical"></i>
                         </a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
-                          <a href="javascript:void(0);" class="dropdown-item form-change-mentor"
-                            data-action="'.route("mentors.change_mentor").'"
+                          <a href="javascript:void(0);" class="dropdown-item form-open"
+                            data-action="'.route("mentors.change_mentor", [$mentor_id, $row->id]).'"
                             data-title="'.__('adminstaticword.Change').' '.__('adminstaticword.Mentor').'">
                             <i class="text-primary ti ti-pencil me-1"></i>'.__('adminstaticword.Change').' '.__('adminstaticword.Mentor').'</a>
                         </div>
                       </div>';
  
-              $btn .= '<a href="'.route("mentors.student_details", $mentor_id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
+              $btn .= '<a href="'.route("mentors.student_details", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
  
               return $btn;
             })
@@ -172,32 +259,45 @@ class MentorController extends Controller
       }
     } else {
         $this->data['mentor_id'] = $mentor_id;
-        $this->data['assign_student'] = Terms::where(['client_id' => Auth::User()->client_id])->count();
+        $mentee = User::join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
+          ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+          ->where('ma.is_active','y')
+          ->where('ma.teacher__id',$mentor_id)
+          ->where('users.user_type','s')
+          ->where('users.client_id',Auth::User()->client_id)
+          ->where('users.is_deleted','n')
+          ->orderBy('users.id', 'desc')
+          ->select([
+            'users.*',
+            DB::raw('ast.name as account_name'),
+          ])
+          ->get();
+        $this->data['assign_student'] = $mentee->count();
+        $mentor = User::where('id', $mentor_id)->first();
+        $mentor_name = $mentor ? $mentor->full_name : null;
+        $this->data['mentor_name'] = $mentor_name;
         return view(theme_admin.'.mentor.mentor_assign_student', $this->data);
     }
   }
  
-  public function student_add(Request $request)
+  public function student_add(Request $request, $mentor_id)
   {
     if ($request->ajax()) {
       try {
-        $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-          ->join('roles as r','r.id','mhr.role_id')
-          ->join('adm_tran_program_student as ps',function($join) {
-              $join->on('ps.user_id','users.id')->where('ps.is_active','y');
-          })
-          ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
-          ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
-          ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
-          ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-          ->where('users.is_deleted','n')
-          ->where('users.client_id', Auth::user()->client_id)
-          ->orderBy('users.id', 'desc');
+        $users =  User::leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+                    ->leftJoin('adm_tran_mentor_assign as ma', function($join) {
+                      $join->on('ma.student_id','users.id')
+                           ->where('ma.is_active','y'); 
+                    })
+                    ->whereNull('ma.student_id') 
+                    ->where('users.user_type','s')
+                    ->where('users.client_id',Auth::User()->client_id)
+                    ->where('users.is_deleted','n')
+                    ->orderBy('users.id', 'desc');
  
-          $users = $users->select('users.*')
-            ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
-            ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
-            ->groupBy('users.id');
+        $users =$users->groupBy('users.id')
+          ->select('users.*')
+          ->selectRaw("ast.name as account_name");
  
         return DataTables::of($users)
             ->addIndexColumn()
@@ -218,24 +318,105 @@ class MentorController extends Controller
           return null;
       }
     } else {
-        return view(theme_admin.'.mentor.mentor_add_student');
+      $this->data['mentor_id'] = $mentor_id;
+      return view(theme_admin.'.mentor.mentor_add_student', $this->data);
+    }
+  }
+
+  public function assign_student(Request $request, $mentor_id)
+  {
+    if($request->isMethod('post')) {
+      $rule  =  array(
+        'student_id' => 'required|array'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if ($validator->fails()) {
+        return redirect()
+            ->route('mentors.student_add', $mentor_id)
+            ->withErrors($validator)
+            ->withInput();
+      } else {
+        DB::beginTransaction();
+        try {
+          $emptyAssignment = DB::table('adm_tran_mentor_assign')
+              ->where('teacher__id', $mentor_id)
+              ->whereNull('student_id')
+              ->where('client_id', Auth::user()->client_id)
+              ->first();
+
+          $students = $request->student_id;
+
+          if ($emptyAssignment && count($students) > 0) {
+              DB::table('adm_tran_mentor_assign')
+                  ->where('mentor_assign_id', $emptyAssignment->mentor_assign_id)
+                  ->update([
+                      'student_id' => array_shift($students), // take first student
+                      'start_date' => now(),
+                      'updated_by' => Auth::id(),
+                      'updated_at' => now(),
+                  ]);
+          }
+
+          foreach ($students as $studentId) {
+              DB::table('adm_tran_mentor_assign')->insert([
+                  'teacher__id' => $mentor_id,
+                  'student_id'  => $studentId,
+                  'start_date'  => now(),
+                  'client_id'   => Auth::user()->client_id,
+                  'created_by'  => Auth::id(),
+                  'created_at'  => now(),
+              ]);
+          }
+
+          ActivityLog::create_activity_log('insert', 'Student Assign', 'Students assigned to mentor '.json_encode($request->student_id));
+
+          DB::commit();
+          return redirect()
+              ->route('mentors.student_add', $mentor_id)
+              ->with('success', 'Student(s) assigned successfully.');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()
+                ->route('mentors.student_add', $mentor_id)
+                ->with('error', $e->getMessage());
+        }
+      }
     }
   }
  
   public function student_details(Request $request, $student_id)
   {
-    $this->data['student'] = User::where('id', $student_id)->where('client_id', Auth::user()->client_id)->firstOrFail();
+    $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
+      $join->on('ps.user_id', '=', 'users.id')
+           ->where('ps.is_active', 'y');
+    })
+    ->join('adm_mst_university_program as up','up.university_program_id','=','ps.university_program_id')
+    ->leftJoin('adm_mst_program as p','ps.program_id','=','p.program_id')
+    ->where('users.id', $student_id)
+    ->where('users.client_id', Auth::user()->client_id) 
+    ->select([
+        'users.*',
+        'up.name as program_name',
+        'p.name as semester_name'
+    ])
+    ->firstOrFail();
+
     $this->data['student_profile_data'] =
     [
-      'full_name' => 'John Doe',
-      'short_name' => 'JD',
-      'dob' => '05-Dec-2005',
-      'phone' => '9007263541',
-      'email' => 'johndoe@stuarivoo.com',
-      'department' => 'Electronics & Communication',
-      'semester' => 'Semester II',
-      'user_img' => null,
+      'full_name' => $this->data['student']->full_name,
+      'short_name' => collect(explode(' ', $this->data['student']->full_name))
+      ->filter() 
+      ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+      ->join(''),
+      'dob' => $this->data['student']->dob,
+      'phone' => $this->data['student']->mobile,
+      'email' => $this->data['student']->email,
+      'department' => $this->data['student']->program_name,
+      'semester' => $this->data['student']->semester_name,
+      'user_img' => $this->data['student']->user_img,
     ];
+
     $this->data['mentorship_sessions'] =
     [
       [
@@ -254,16 +435,151 @@ class MentorController extends Controller
     return view(theme_admin.'.mentor.mentor_student_details', $this->data);
   }
  
-  public function change_mentor(Request $request)
+  public function change_mentor(Request $request, $mentor_id, $student_id)
   {
-    if($request->isMethod('post')) {
-     
+    if ($request->isMethod('post')) {
+      $request->validate([
+        'mentor_id' => 'required'
+    ]);
+
+    DB::beginTransaction();
+    try {
+        $newMentorId = $request->mentor_id;
+
+        DB::table('adm_tran_mentor_assign')
+            ->where('teacher__id', $mentor_id)
+            ->where('student_id', $student_id)
+            ->where('is_active', 'y')
+            ->update([
+                'is_active' => 'n',
+                'end_date'  => now(),
+                'change_mentor_request' => 'c',
+                'updated_at'=> now(),
+                'updated_by'=> Auth::id()
+            ]);
+
+        $nullSlot = DB::table('adm_tran_mentor_assign')
+            ->where('teacher__id', $newMentorId)
+            ->whereNull('student_id')
+            ->where('is_active', 'y')
+            ->first();
+
+        if ($nullSlot) {
+            DB::table('adm_tran_mentor_assign')
+                ->where('mentor_assign_id', $nullSlot->mentor_assign_id)
+                ->update([
+                    'student_id' => $student_id,
+                    'start_date' => now(),
+                    'updated_at' => now(),
+                    'updated_by' => Auth::id()
+                ]);
+        } else {
+            DB::table('adm_tran_mentor_assign')->insert([
+                'teacher__id'   => $newMentorId,
+                'student_id'    => $student_id,
+                'start_date'    => now(),
+                'is_active'     => 'y',
+                'client_id'     => Auth::user()->client_id,
+                'created_by'    => Auth::id(),
+                'created_at'    => now(),
+            ]);
+        }
+
+        ActivityLog::create_activity_log(
+            'update',
+            'Change Mentor',
+            "Student ID $student_id reassigned from Mentor $mentor_id to Mentor $newMentorId"
+        );
+
+        DB::commit();
+        return \Response::json([
+          'status'       => 'true',
+          'redirect_url' => route('mentors.students', $mentor_id),
+          'success'      => trans('flash.Updated', [
+              'module'          => 'Mentor',
+              'success_details' => trans('flash.UpdatedSuccessfully', [
+                  'title' => 'Mentor'
+              ])
+          ])
+      ]);      
+      } catch (\Exception $e) {
+          DB::rollback();
+          return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+      }
+      
     } else {
-      $this->data['mentor_list'] = User::where(['client_id' => Auth::User()->client_id])->where('user_type','t')->get();
-      $formHtml = view(theme_admin.'.mentor.form_change_mentor', $this->data)->render();
-      return \Response::json(['html'=>$formHtml, 'action'=>route('mentors.change_mentor')]);
+        $this->data['mentor_list'] = User::join('adm_tran_mentor_assign as ma','ma.teacher__id','users.id')
+          ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+          ->where('ma.is_active','y')
+          ->where('users.user_type','t')
+          ->where('users.client_id', Auth::User()->client_id)
+          ->where('users.is_deleted','n')
+          ->where('ma.teacher__id','!=',$mentor_id)
+          ->orderBy('users.id', 'desc')
+          ->groupBy('ma.teacher__id')
+          ->select([
+              'users.*',
+              DB::raw('COUNT(ma.student_id) as student_count'),
+              DB::raw('ast.name as account_name'),
+          ])
+          ->get();
+
+          $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
+            $join->on('ps.user_id', '=', 'users.id')
+                 ->where('ps.is_active', 'y');
+          })
+          ->join('adm_mst_university_program as up','up.university_program_id','=','ps.university_program_id')
+          ->leftJoin('adm_mst_program as p','ps.program_id','=','p.program_id')
+          ->where('users.id', $student_id)
+          ->where('users.client_id', Auth::user()->client_id) 
+          ->select([
+              'users.*',
+              'up.name as program_name',
+              'p.name as semester_name'
+          ])
+          ->firstOrFail();
+      
+          $this->data['student_profile_data'] =
+          [
+            'full_name' => $this->data['student']->full_name,
+            'short_name' => collect(explode(' ', $this->data['student']->full_name))
+            ->filter() 
+            ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+            ->join(''),
+            'dob' => $this->data['student']->dob,
+            'phone' => $this->data['student']->mobile,
+            'email' => $this->data['student']->email,
+            'department' => $this->data['student']->program_name,
+            'semester' => $this->data['student']->semester_name,
+            'user_img' => $this->data['student']->user_img,
+          ];
+
+          $this->data['mentor'] = User::where('users.id', $mentor_id)
+          ->where('users.client_id', Auth::user()->client_id) 
+          ->select([
+              'users.*'
+          ])
+          ->firstOrFail();
+      
+          $this->data['mentor_data'] =
+          [
+            'full_name' => $this->data['mentor']->full_name,
+            'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
+            ->filter() 
+            ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+            ->join(''),
+            'user_img' => $this->data['mentor']->user_img,
+          ];
+
+        $formHtml = view(theme_admin.'.mentor.form_change_mentor', $this->data)->render();
+
+        return \Response::json([
+            'html'   => $formHtml,
+            'action' => route('mentors.change_mentor', [$mentor_id, $student_id])
+        ]);
     }
   }
+  
  
   public function change_mentor_with_reason(Request $request)
   {

@@ -2,10 +2,14 @@
   <div class="col-6 border-end">
     <p class="text-muted mb-1 fw-semibold">Student</p>
     <div class="d-flex align-items-center">
-      <img src="student_avatar.jpg" alt="Student" class="rounded-circle me-2" width="40" height="40">
-      <div>
-        <p class="mb-0 fw-semibold text-dark">Aisha Singh Rajput</p>
-        <small class="text-muted">192UD8E</small>
+      @if(!empty($student_profile_data['user_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student_profile_data['user_img']))
+        <img src="{{AWS_PATH_SHOW}}/profile_img/{{$student_profile_data['user_img']}}" alt="user-avatar" class="rounded-circle me-2 w-px-40 h-px-40 rounded" id="uploadedAvatar">
+      @else
+        {!! default_user_profile_image($student_profile_data['short_name'],'rounded-circle me-2 w-px-40 h-px-40','uploadedAvatar') !!}
+      @endif
+    <div>
+        <p class="mb-0 fw-semibold text-dark">{{ $student_profile_data['full_name'] }}</p>
+        <small class="text-muted">{{ $student['identification_number'] }}</small>
       </div>
     </div>
   </div>
@@ -13,10 +17,14 @@
   <div class="col-6 text-start">
     <p class="text-muted mb-1 fw-semibold">{{__('adminstaticword.Current')}} {{__('adminstaticword.Mentor')}}</p>
     <div class="d-flex align-items-center">
-      <img src="student_avatar.jpg" alt="Student" class="rounded-circle me-2" width="40" height="40">
+      @if(!empty($mentor_data['user_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$mentor_data['user_img']))
+        <img src="{{AWS_PATH_SHOW}}/profile_img/{{$mentor_data['user_img']}}" alt="user-avatar" class="rounded-circle me-2 w-px-40 h-px-40 rounded" id="uploadedAvatar">
+      @else
+        {!! default_user_profile_image($mentor_data['short_name'],'rounded-circle me-2 w-px-40 h-px-40','uploadedAvatar') !!}
+      @endif
       <div>
-        <p class="mb-0 fw-semibold text-dark">John Doe</p>
-        <small class="text-muted">UD8E192</small>
+        <p class="mb-0 fw-semibold text-dark">{{ $mentor_data['full_name'] }}</p>
+        <small class="text-muted">{{ $mentor['employee_id'] }}</small>
       </div>
     </div>
   </div>
@@ -25,10 +33,10 @@
 <div class="mb-3">
   <label class="form-label" for="formValidationName">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Mentor') }} <span class="text-danger">*</span></label>
   <div class="form-group">
-    <select id="mentor_id" name="mentor_id" class="form-select" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Mentor') }}" >
+    <select id="mentor_id" name="mentor_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Mentor') }}" >
       <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Mentor') }}</option>
       @foreach($mentor_list as $key=>$value)
-        <option value="{{$value->id}}" {{(isset($row) && ($value->id==$row->id)) ? 'selected="selected"' : ''}}> {{$value->full_name}}</option>
+        <option value="{{$value->id}}"> {{$value->full_name}}</option>
       @endforeach
     </select>
   </div>

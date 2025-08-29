@@ -23,7 +23,7 @@ $(function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,

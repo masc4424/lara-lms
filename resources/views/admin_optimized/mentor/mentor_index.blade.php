@@ -81,7 +81,7 @@
         <thead>
           <tr>
             <th>{{ __('adminstaticword.Mentor') }} {{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Department') }}</th>
+            <th>{{ __('adminstaticword.Department') }}/Campus</th>
             <th>{{ __('adminstaticword.Students') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>

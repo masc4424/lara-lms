@@ -47,6 +47,22 @@
 </div>
 @php Session::forget('error'); @endphp
 @endif
+@if ($errors->any())
+<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-danger me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">Error</h5>
+    <ul class="mb-0 text-black-50">
+      @foreach ($errors->all() as $error)
+          <li>{{ $error }}</li>
+      @endforeach
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@endif
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -55,14 +71,18 @@
   </div>
 </div>
 
-<form action="">
+<form id="assignMentorForm" method="POST" action="{{ route('mentors.assign_mentor') }}">
+  @csrf
   <div class="card">
-    <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('mentors.mentor_add')}}" data-page="{{__('adminstaticword.Mentor')}}">
+    <div class="card-datatable table-responsive overflow-visible"
+         data-ajax-url="{{route('mentors.mentor_add')}}"
+         data-page="{{__('adminstaticword.Mentor')}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>
             <th></th>
             <th>{{ __('adminstaticword.Name') }}</th>
+            <th>Department/Campus</th>
             <th>{{ __('adminstaticword.Email') }}</th>
             <th>{{ __('adminstaticword.mobile') }}</th>
           </tr>
@@ -75,14 +95,12 @@
     <button type="reset" class="btn btn-label-secondary waves-effect waves-light">
       {{ __("adminstaticword.cancel") }}
     </button>
-    {{-- <button type="submit" class="btn btn-primary waves-effect waves-light">
+    <button type="submit" class="btn btn-primary waves-effect waves-light">
       {{ __("adminstaticword.assign_mentors") }}
-    </button> --}}
-    <a href="{{ route('mentors.index') }}" class="btn btn-primary waves-effect waves-light">
-      {{ __("adminstaticword.assign_mentors") }}
-    </a>
+    </button>
   </div>
 </form>
+
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>

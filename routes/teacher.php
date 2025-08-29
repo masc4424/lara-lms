@@ -783,7 +783,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/all-student-session-list','MentorshipController@allStudentSessionAjax')->name('mentors.allStudentSessionAjax');
       Route::any('/not-started-student-session-list','MentorshipController@NotstartedStudentSessionAjax')->name('mentors.NotstartedStudentSessionAjax');
       Route::any('/completed-student-session-list','MentorshipController@completedStudentSessionAjax')->name('mentors.completedStudentSessionAjax');
-			Route::any('/mentee-details/{student_id}','MentorshipController@student_details')->name('mentors.student_details');
+			Route::any('/mentee-details/{student_id}','MentorshipController@student_details')->name('teacher.mentors.student_details');
 			Route::any('/add-medical-incident-row', 'MentorshipController@addMedicalIncidentRow')->name('mentors.medical_incident_row');
     });
  
