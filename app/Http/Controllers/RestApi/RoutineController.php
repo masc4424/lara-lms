@@ -17,6 +17,7 @@ use Carbon\Carbon;
 
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
+use App\Models\VenueModel;
 use App\OMPDetailsModel;
 use App\MstCourse;
 use App\User;
@@ -153,6 +154,12 @@ class RoutineController extends BaseController
           if($val->c10 != 'off' && $val->c11 != '3') {
             $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c11)->first()->omp_details_id;
           }
+          $venueId = VenueModel::getVenueIdByErpId($val->c13,$lmsClientId);
+          if($val->c10 == 'off' && empty($venueId)) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            $customError++;
+            continue;
+          }
           $inputData=[
             'routine_type'=>$val->c10,
             'online_platform' => $val->c11 ? $val->c11 : 1,
@@ -168,7 +175,7 @@ class RoutineController extends BaseController
             'start_time'=>date("H:i:s", strtotime($val->c6 . ' +1 seconds')),
             'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c7.' minutes +1 seconds', $startTime)),
             'duration'=>$val->c7,
-            'location'=>$val->c13 ? $val->c13 : NULL,
+            'location'=>$venueId ? $venueId : NULL,
             'description'=>$description,
             'omp_details_id'=>$omp_details_id,
             'sun'=>(($val->c14=='sun') ? 'y' : 'n'),
