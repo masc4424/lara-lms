@@ -81,7 +81,22 @@ window.onload = (function () {
   $('input[name="allow_for_all_sections"]').on('change', function (e) {
     var afas = $('input[name="allow_for_all_sections"]:checked').val();
     (afas=='y') ? ($('#section_id').prop("disabled", true),$('#section_id').val([]).change(),$('#section_id').removeAttr('required')) : ($('#section_id').prop("disabled", false),$('#section_id').attr('required','required'));  
+
+
+    (afas=='y') ? ($('#group_id').prop("disabled", true)) : ($('#group_id').prop("disabled", false));  
+
+    
   })
+
+
+  $('#section_id').on('change', function () {
+    var Section_selected = $(this).val(); 
+    if (Section_selected && Section_selected.length > 1) {
+        $('#group_id').prop('disabled', true).val(null).trigger('change');
+    } else {
+        $('#group_id').prop('disabled', false);
+    }
+  });
 
   // Class Mode Change
   $('input[name="class_mode"]').on('change', function (e) {

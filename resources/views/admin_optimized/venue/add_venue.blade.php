@@ -82,6 +82,17 @@
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Type') }} <span class="text-danger">*</span></label>
+                 <select id="venue_type_id" name="venue_type_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Type') }}" required>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Type') }}</option>
+                  @foreach ($venue_type_list as $val)
+                  <option value="{{ $val->venue_type_id }}">{{ $val->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Venue {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
                 <input type="text" id="venue_name" class="form-control" placeholder="Venue {{ __('adminstaticword.Name') }}" name="venue_name" required />
               </div>

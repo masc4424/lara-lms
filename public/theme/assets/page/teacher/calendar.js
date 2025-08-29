@@ -295,10 +295,16 @@ $( document ).ready(function() {
     // * This will be called by fullCalendar to fetch events. Also this can be used to refetch events.
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
-      // Fetch Events from API endpoint reference
-      var course = $('#course').val();
-      var section = $('#section').val();
-      var group_id = $('#group_id').val();
+      
+
+      var termId = null;
+      var universityProgram = null;
+      var programId = null;
+    
+      var course = null;
+      var section = null;
+      var group_id = null;
+      var department = null;
       var dateRange = $('#flatpickr-multi').val();
       var startDate = null;
       var endDate = null;
@@ -308,13 +314,33 @@ $( document ).ready(function() {
         startDate = dates[0];
         endDate = dates[1];
       }
+
+
+      
+        termId = $('#term_id_1').val();
+        universityProgram = $('#university_program').val();
+        programId = $('#program').val();
+        course = $('#course').val();
+        section = $('#section').val();
+        group_id = $('#group_id').val();
+      
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         url: APP_URL+'/teacher/routine/fetch-events',
         type:"get",
-        data:{course:course,section:section,group_id:group_id, start_date: startDate, end_date: endDate},
+        data: {
+          termId: termId,
+          programId: programId,
+        
+          course: course,
+          section: section,
+          group_id: group_id,
+          department: department,
+          start_date: startDate,
+          end_date: endDate
+        },
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -716,21 +742,54 @@ $( document ).ready(function() {
   $(function () {
     loadSelect2()
   })
+ 
 });
-$(document).ready(function() {
-    var preSelectedCourse = $('#course').val();
-    if(preSelectedCourse) {
-        $('#course').trigger('change');
-        
-        setTimeout(function() {
-            var firstSection = $('#section option:eq(1)').val(); 
-            if(firstSection) {
-                $('#section').val(firstSection).trigger('change');
-                
-                setTimeout(function() {
-                    debouncedRefreshCalendar();
-                }, 100);
-            }
-        }, 200);
+  
+
+$(document).ready(function () {
+    function autoSelect($select) {
+        if ($select.length > 0 && $select.find("option").length > 1) {
+            $select.val($select.find("option:eq(1)").val()).trigger("change");
+            return true;
+        }
+        return false;
     }
+
+    $("#term_id_1").on("change", function () {
+        setTimeout(function () {
+            if (autoSelect($("#university_program"))) {
+                $("#university_program").one("change", function () {
+                    setTimeout(function () {
+                        if (autoSelect($("#course"))) {
+                            $("#course").one("change", function () {
+                                setTimeout(function () {
+                                    if (autoSelect($("#section"))) {
+                                        refreshCalendar();
+                                    }
+                                }, 400);
+                            });
+                        }
+                    }, 400);
+                });
+            }
+            
+            autoSelect($("#program"));
+            
+        }, 400);
+    });
+
+    $("#department").on("change", function () {
+        setTimeout(function () {
+            if (autoSelect($("#teacher"))) {
+                refreshCalendar();
+            }
+        }, 400);
+    });
+
+    if ($("#term_id_1").val()) {
+        $("#term_id_1").trigger("change");
+    }
+    // if ($("#department").val()) {
+    //     $("#department").trigger("change");
+    // }
 });

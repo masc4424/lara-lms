@@ -79,48 +79,81 @@ class TestGuardcentreController extends Controller
     public function create(Request $request, $exam_config_id = null)
     {
         $this->data['exam_config_id'] = $exam_config_id;
-            if ($request->isMethod('post')) {
-                $validator = Validator::make($request->all(), [
-                    'academic_struct_id' => 'required',
-                ]);
-            
-                if ($validator->fails()) {
-                    return response()->json(['errors' => $validator->errors()]);
-                } else {
-                    DB::beginTransaction();
-                    try {  
-                            $centre_data = [];
-                            $examination_id = $request->examination_id;
-                            foreach($examination_id as $val){
-                                $centre_data[] = array(
-                                    'academic_struct_id' => $request->academic_struct_id,
-                                    'examination_id' => $val,
-                                    'client_id' => Auth::user()->client_id,
-                                    'created_by' => Auth::user()->id
-                                );
-                            }
 
-                            if(!empty($centre_data)){
-                                TestGuardExamCentreModel::insert($centre_data);
-                                ActivityLog::create_activity_log('create', 'TestGuard Exam Centre', '-100');
-                                DB::commit();
-                            }                  
-                            
-                            return response()->json([
-                                'status' => 'true',
-                                'success' => trans('flash.Added', ['module' => __('adminstaticword.centres')]),
-                                'success_details' => trans('flash.AddedSuccessfully',['title'=>$request->exam_name]),
-                            ]);
+        if ($request->isMethod('post')) {
+            // Validation
+            $validator = Validator::make($request->all(), [
+                'academic_struct_id' => 'required',
+                'examination_id' => 'required|array',
+            ]);
 
-                    } catch (Exception $e) {
-                    DB::rollback();
-                    \Log::error('Creation error: ' . $e->getMessage());
-                    return response()->json(['error' => $e->getMessage()], 500);
-                }
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()]);
             }
+
+            DB::beginTransaction();
+            try {
+                $centre_data = [];
+                $examination_ids = $request->examination_id;
+
+                foreach($examination_ids as $examination_id) {
+                    // Prepare TestGuardExamCentreModel data
+                    $centre_data[] = [
+                        'academic_struct_id' => $request->academic_struct_id,
+                        'examination_id' => $examination_id,
+                        'client_id' => Auth::user()->client_id,
+                        'created_by' => Auth::user()->id
+                    ];
+
+                    // Insert or update start_time & end_time into lesson plan schedule
+                    DB::table('adm_tran_examination_lesson_plan_schedule')->updateOrInsert(
+                        ['examination_id' => $examination_id],
+                        [
+                            'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
+                            'end_time' => date('Y-m-d H:i:s', strtotime($request->end_time)),
+                            'created_by' => Auth::user()->id,
+                            'updated_at' => now(),
+                            'created_at' => now()
+                        ]
+                    );
+                }
+
+                // Insert exam centre data if available
+                if(!empty($centre_data)){
+                    TestGuardExamCentreModel::insert($centre_data);
+                    ActivityLog::create_activity_log('create', 'TestGuard Exam Centre', '-100');
+                }
+
+                DB::commit();
+
+                return response()->json([
+                    'status' => true,
+                    'success' => trans('flash.Added', ['module' => __('adminstaticword.centres')]),
+                    'success_details' => trans('flash.AddedSuccessfully', ['title' => $request->exam_name]),
+                ]);
+
+            } catch (Exception $e) {
+                DB::rollback();
+                \Log::error('Creation error: ' . $e->getMessage());
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+
         } else {
+            // Fetch academic structures
             $this->data['academic_structure'] = collect(AcademicStructModel::get_acccount_structure());
-            $this->data['slots'] = collect(ExaminationModel::getSlotList($exam_config_id));
+
+            // Fetch slots with start_time and end_time from lesson plan schedule
+            $this->data['slots'] = DB::table('adm_tran_examination as e')
+                ->leftJoin('adm_tran_examination_lesson_plan_schedule as s', 's.examination_id', '=', 'e.examination_id')
+                ->select(
+                    'e.name',
+                    'e.examination_id',
+                    DB::raw("DATE_FORMAT(s.start_time, '%d-%m-%Y %h:%i %p') as start_time_formatted"),
+                    DB::raw("DATE_FORMAT(s.end_time, '%d-%m-%Y %h:%i %p') as end_at_formatted") // changed alias to match Blade
+                )
+                ->where('e.exam_configuration_id', $exam_config_id)
+                ->get();
+
             $formHtml = view(view_admin.'.testGuard.tabs.centre_form', $this->data)->render();
             return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.centre.create')]);
         }

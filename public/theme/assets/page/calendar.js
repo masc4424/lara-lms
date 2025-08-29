@@ -325,13 +325,78 @@ $( document ).ready(function() {
     // AXIOS: fetchEvents
     // * This will be called by fullCalendar to fetch events. Also this can be used to refetch events.
     // --------------------------------------------------------------------------------------------------
+    // function fetchEvents(info, successCallback) {
+    //   // Fetch Events from API endpoint reference
+    //   var programId = $('#program').val();
+    //   var teacher = $('#teacher').val();
+    //   var course = $('#course').val();
+    //   var section = $('#section').val();
+    //   var group_id = $('#group_id').val();
+    //   var dateRange = $('#flatpickr-multi').val();
+    //   var startDate = null;
+    //   var endDate = null;
+
+    //   if (dateRange && dateRange.includes(' to ')) {
+    //     var dates = dateRange.split(' to ');
+    //     startDate = dates[0];
+    //     endDate = dates[1];
+    //   }
+
+    //   $.ajax({
+    //     headers: {
+    //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    //     },
+    //     url: APP_URL+'/routine/fetch-events',
+    //     type:"get",
+    //     data:{programId:programId,teacher:teacher,course:course,section:section,group_id:group_id, start_date: startDate, end_date: endDate},
+    //     dataType : "json",
+    //     success: function (result) {
+    //       var calendars = selectedCalendars();
+    //       calendars.includes("holiday")?$(".fc-day-holiday").addClass("fc-holiday"):$(".fc-day-holiday").removeClass("fc-holiday");
+    //       // We are reading event object from app-calendar-events.js file directly by including that file above app-calendar file.
+    //       // You should make an API call, look into above commented API call for reference
+    //       var selectedEvents = result.events.filter(function (event) {
+    //         // console.log(event.extendedProps.calendar.toLowerCase());
+    //         return calendars.includes(event.extendedProps.calendar.toLowerCase());
+    //       });
+    //       // if (selectedEvents.length > 0) {
+    //       successCallback(selectedEvents);
+    //       // }
+    //       // console.log(result.events);
+    //       // //Get requested calendars as Array
+    //       // var calendars = selectedCalendars();
+    //       // let selectedEvents = [result.events.filter(event => calendars.includes(event.extendedProps.calendar))];
+    //       // successCallback(selectedEvents);
+    //     },
+    //     error: function (error) {
+    //       console.log(error);
+    //     }
+    //   });
+
+    //   // let calendars = selectedCalendars();
+    //   // // We are reading event object from app-calendar-events.js file directly by including that file above app-calendar file.
+    //   // // You should make an API call, look into above commented API call for reference
+    //   // let selectedEvents = currentEvents.filter(function (event) {
+    //   //   // console.log(event.extendedProps.calendar.toLowerCase());
+    //   //   return calendars.includes(event.extendedProps.calendar.toLowerCase());
+    //   // });
+    //   // // if (selectedEvents.length > 0) {
+    //   // successCallback(selectedEvents);
+    //   // // }
+    // }
+
     function fetchEvents(info, successCallback) {
-      // Fetch Events from API endpoint reference
-      var programId = $('#program').val();
-      var teacher = $('#teacher').val();
-      var course = $('#course').val();
-      var section = $('#section').val();
-      var group_id = $('#group_id').val();
+
+      var searchBy = $('input[name="searchBy"]:checked').val();
+
+      var termId = null;
+      var universityProgram = null;
+      var programId = null;
+      var teacher = null;
+      var course = null;
+      var section = null;
+      var group_id = null;
+      var department = null;
       var dateRange = $('#flatpickr-multi').val();
       var startDate = null;
       var endDate = null;
@@ -342,13 +407,36 @@ $( document ).ready(function() {
         endDate = dates[1];
       }
 
+
+      if (searchBy === 'course') {
+        termId = $('#term_id_1').val();
+        universityProgram = $('#university_program').val();
+        programId = $('#program').val();
+        course = $('#course').val();
+        section = $('#section').val();
+        group_id = $('#group_id').val();
+      } else if (searchBy === 'teacher') {
+        department = $('#department').val();
+        teacher = $('#teacher').val();
+      }
+     
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         url: APP_URL+'/routine/fetch-events',
         type:"get",
-        data:{programId:programId,teacher:teacher,course:course,section:section,group_id:group_id, start_date: startDate, end_date: endDate},
+        data: {
+          termId: termId,
+          programId: programId,
+          teacher: teacher,
+          course: course,
+          section: section,
+          group_id: group_id,
+          department: department,
+          start_date: startDate,
+          end_date: endDate
+        },
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -830,21 +918,61 @@ $( document ).ready(function() {
       }
     });
   })
-});
-$(document).ready(function() {
-    var preSelectedCourse = $('#course').val();
-    if(preSelectedCourse) {
-        $('#course').trigger('change');
-        
-        setTimeout(function() {
-            var firstSection = $('#section option:eq(1)').val(); 
-            if(firstSection) {
-                $('#section').val(firstSection).trigger('change');
-                
-                setTimeout(function() {
-                    debouncedRefreshCalendar();
-                }, 100);
-            }
-        }, 200);
+  $('input[name="searchBy"]').on('change', function () {
+    if ($(this).val() === 'course') {
+      $('.filter-by-course').removeClass('d-none');
+      $('.filter-by-teacher').addClass('d-none');
+    } else if ($(this).val() === 'teacher') {
+      $('.filter-by-teacher').removeClass('d-none');
+      $('.filter-by-course').addClass('d-none');
     }
+  });
 });
+$(document).ready(function () {
+    function autoSelect($select) {
+        if ($select.length > 0 && $select.find("option").length > 1) {
+            $select.val($select.find("option:eq(1)").val()).trigger("change");
+            return true;
+        }
+        return false;
+    }
+
+    $("#term_id_1").on("change", function () {
+        setTimeout(function () {
+            if (autoSelect($("#university_program"))) {
+                $("#university_program").one("change", function () {
+                    setTimeout(function () {
+                        if (autoSelect($("#course"))) {
+                            $("#course").one("change", function () {
+                                setTimeout(function () {
+                                    if (autoSelect($("#section"))) {
+                                        refreshCalendar();
+                                    }
+                                }, 400);
+                            });
+                        }
+                    }, 400);
+                });
+            }
+            
+            autoSelect($("#program"));
+            
+        }, 400);
+    });
+
+    $("#department").on("change", function () {
+        setTimeout(function () {
+            if (autoSelect($("#teacher"))) {
+                refreshCalendar();
+            }
+        }, 400);
+    });
+
+    if ($("#term_id_1").val()) {
+        $("#term_id_1").trigger("change");
+    }
+    // if ($("#department").val()) {
+    //     $("#department").trigger("change");
+    // }
+});
+
