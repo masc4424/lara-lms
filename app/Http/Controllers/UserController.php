@@ -2707,6 +2707,8 @@ class UserController extends Controller
     $id = Auth::user()->id;
     $this->data['user_type'] = Auth::User()->user_type;
     $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                ->leftJoin('allstates as state','state.id','users.state_id')
+                ->leftJoin('allcities as city','city.id','users.city_id')
                 ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                 ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -2720,7 +2722,7 @@ class UserController extends Controller
     {
       $user = $user->where('ps.is_active','y');
     }  
-    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','state.name as state_name','city.name as city_name')
                   ->first();
 
     $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
