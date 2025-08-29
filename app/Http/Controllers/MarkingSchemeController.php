@@ -22,13 +22,16 @@ use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use App\Models\MarkingSchemeCourseMaster;
 use App\MstCourse;
+use App\CourseCategoryModel;
+use App\CategoryCalenderActivityModel;
 
 class MarkingSchemeController extends Controller
 {
   public function index(Request $request){
-      $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme();
-      //dd($this->data['marking_schemes']);
-      return view(theme_admin.'.marking-scheme.index', $this->data);
+    $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme();
+    $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
+    //dd($this->data['marking_schemes']);
+    return view(theme_admin.'.marking-scheme.index', $this->data);
   }
 
   public function create(Request $request, $id = null)
@@ -78,6 +81,7 @@ class MarkingSchemeController extends Controller
             $markingSchemeHeader = MarkingSchemeHeader::findOrFail($request->gc_marking_scheme_header_id);
             $markingSchemeHeader->update([
                 'name' => trim($request->name),
+                'course_category_id' => $request->course_category_id,
                 'updated_by' => Auth::user()->id,
             ]);
             ActivityLog::create_activity_log('update', 'Marking Scheme Header', $request->gc_marking_scheme_header_id);
@@ -87,6 +91,7 @@ class MarkingSchemeController extends Controller
           } else {
             $markingschemeHeader = MarkingSchemeHeader::create([
               'name' => trim($request->name),
+              'course_category_id' => $request->course_category_id,
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
             ]);
@@ -118,6 +123,15 @@ class MarkingSchemeController extends Controller
                     ]);
                 }
             }
+
+            $customName = null;
+            $categoryActivityId = null;
+            if ($card->type === 'c' && !empty($card->category_calender_activity_id)) {
+              $customName = CategoryCalenderActivityModel::where('category_calender_activity_id', $card->category_calender_activity_id)
+                                ->value('name');
+              $categoryActivityId = $card->category_calender_activity_id;
+            }
+
             $markingschemeDataSet[] = [
               'gc_marking_scheme_header_id' => isset($request->gc_marking_scheme_header_id) && $request->gc_marking_scheme_header_id != '' ? $request->gc_marking_scheme_header_id : $markingschemeHeader->gc_marking_scheme_header_id,
               'nevigate_type' => $card->type,
@@ -125,7 +139,8 @@ class MarkingSchemeController extends Controller
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
               'examination_name_id' => isset($card->type) && $card->type === 'e' ? $card->examination_name_id : null,
-              'custom_name' => isset($card->custom_name) && !empty($card->custom_name) ? $card->custom_name : null,
+              'custom_name' => $customName,
+              'category_calender_activity_id' => $categoryActivityId, 
             ];           
             
           }
@@ -161,9 +176,11 @@ class MarkingSchemeController extends Controller
       //dd($this->data['markingScheme']);
     }
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
+    $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
+    $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
+    $this->data['internal_activity_list'] = CategoryCalenderActivityModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
     return view(theme_admin . '.marking-scheme.create', $this->data);
   }
-
 
   public function course_apply(Request $request, $mch_id, $type=null)
   {
@@ -370,6 +387,10 @@ class MarkingSchemeController extends Controller
       ->where('gc_marking_scheme_header_id', $mch_id)
       ->value('name');
       $this->data['markingSchemeName'] = $markingSchemeName;
+
+      $this->data['dt_ajax_urlMstcourse'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'assing']);
+      $this->data['dt_ajax_url_mstCourse_new'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'new']);
+
 
       return view(theme_admin . '.marking-scheme.view', $this->data);
   }

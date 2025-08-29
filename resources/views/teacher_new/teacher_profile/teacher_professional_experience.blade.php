@@ -1,0 +1,53 @@
+<div class="row">
+  <div class="col-md-6">
+    <div class="col mb-3">
+      <div class="form-group">
+        <label for="term_name" class="form-label">Employer Name <span class="text-danger">*</span></label>
+        <input type="text" id="employer_name" name="employer_name" class="form-control" placeholder="Enter Employer Name" value="{{$profile_data->employer_name}}">
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="col mb-3">
+      <div class="form-group">
+        <label for="term_name" class="form-label">Designation <span class="text-danger">*</span></label>
+        <input type="text" id="designation" name="designation" class="form-control" placeholder="Enter Designation" value="{{$profile_data->designation}}">
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="col mb-3">
+      <div class="form-group datepicker-disable-future">
+        <label for="term_name" class="form-label">From <span class="text-danger">*</span></label>
+        <input type="text" id="professional_experience_from" name="professional_experience_from" class="form-control required" placeholder="Enter From (DD/MM/YYYY)" @if(!empty($profile_data->professional_experience_from)) value="{{date('d-m-Y',strtotime($profile_data->professional_experience_from))}}" @else value="{{old('professional_experience_from')}}" @endif data-input>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="col mb-3">
+      <div class="form-group datepicker-disable-future">
+        <label for="term_name" class="form-label">To <span class="text-danger">*</span></label>
+        <input type="text" id="professional_experience_to" name="professional_experience_to" class="form-control required" placeholder="Enter To (DD/MM/YYYY)"  @if(!empty($profile_data->professional_experience_to)) value="{{date('d-m-Y',strtotime($profile_data->professional_experience_to))}}" @else value="{{old('professional_experience_to')}}" @endif  data-input>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="col mb-3">
+      <div class="form-group">
+        <label for="term_name" class="form-label">Location <span class="text-danger">*</span></label>
+        <input type="text" id="location" name="location" class="form-control required" placeholder="Enter location" value="{{$profile_data->location}}">
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="col mb-3">
+      <div class="form-group">
+        <label for="term_name" class="form-label">Type <span class="text-danger">*</span></label>
+        <input type="text" id="professional_experience_type" name="professional_experience_type" class="form-control required" placeholder="Enter Type" value="{{$profile_data->professional_experience_type}}">
+      </div>
+    </div>
+  </div>
+
+
+
+</div>

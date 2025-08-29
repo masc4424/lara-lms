@@ -32,6 +32,7 @@ use App\ResultFormateHeaderModel;
 use App\Course;
 use App\MstCourse;
 use App\CourseTypeModel;
+use App\CourseCategoryModel;
 use App\AwardModel;
 use Exception;
 use App\CommonModel;
@@ -87,6 +88,10 @@ class CourseMasterController extends Controller
         if($request->academic_struct_id)
         {
           $courses =$courses->where('adm_mst_courses.academic_struct_id',$request->academic_struct_id);
+        }
+        if($request->course_category_id)
+        {
+          $courses =$courses->where('adm_mst_courses.course_category_id',$request->course_category_id);
         }
 
         $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
@@ -158,6 +163,7 @@ class CourseMasterController extends Controller
         if(!permissionCheck(['course_master_list','All Permission'])){
           return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
+        $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
         return view(theme_admin.'.course_master.index', $this->data);
     }
   }
@@ -230,7 +236,7 @@ class CourseMasterController extends Controller
           $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
 
           $input['course_type_id'] = $request->input('course_type_id');
-
+          $input['course_category_id'] = $request->input('course_category_id');
           $input['award_id'] = $request->input('award_id');
           $input['department_id'] = $request->input('department_id');
 
@@ -280,6 +286,7 @@ class CourseMasterController extends Controller
         ->get();
 
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $formHtml = view(theme_admin.'.course_master.form_popup', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
     }
@@ -337,6 +344,7 @@ class CourseMasterController extends Controller
 
           $input['is_student_assign_semester_split'] = (!empty($request->input('is_student_assign_semester_split')) && $request->input('is_student_assign_semester_split')=='on') ?'y':'n';
           $input['course_type_id'] = $request->input('course_type_id');
+          $input['course_category_id'] = $request->input('course_category_id');
           $input['award_id'] = $request->input('award_id');
           $input['department_id'] = $request->input('department_id');
 
@@ -429,6 +437,7 @@ class CourseMasterController extends Controller
         ->get();
 
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $formHtml = view(theme_admin.'.course_master.form_popup_edit', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.edit',$id)]);
     }
