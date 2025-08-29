@@ -1624,7 +1624,7 @@ class AjaxController extends Controller
             $university_program_id = $request->input('university_program');
 
             $courses = \DB::table('courses')
-                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.id')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
                 ->where('upc.university_program_id', $university_program_id)
                 ->where('courses.client_id', Auth::User()->client_id)
                 ->where('courses.is_active', 'y')
