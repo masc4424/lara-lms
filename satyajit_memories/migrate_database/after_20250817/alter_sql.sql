@@ -27,3 +27,23 @@ ALTER TABLE `adm_tran_course_student` ADD `group_id` INT NULL DEFAULT NULL AFTER
 INSERT INTO `permissions` (`id`, `name`, `label_name`, `description`, `guard_name`, `module_id`, `parents_id`, `spacial_case`, `is_last_node`, `ordering`, `created_at`, `updated_at`) VALUES (771, 'master_setup_groups', 'Group', 'Permission to view/add Group.', 'web', 1, 76, 'n', 'y', 16, '2028-07-13 15:54:00', NULL);
 
 ALTER TABLE languages ADD COLUMN client_id VARCHAR(255) AFTER `def`;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN marks_from DECIMAL(10,2) NULL;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN marks_from DECIMAL(10,2) NULL;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN name VARCHAR(100) NULL;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN description VARCHAR(100) NULL;
+
+ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `course_category_id` int(11) NOT NULL AFTER `client_id`;
+
+ALTER TABLE `adm_client_settings_value` ADD `marking_scheme_value` enum('with_flat_value','with_percentage_value') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'with_percentage_value' AFTER `section_create_method`;
+
+ALTER TABLE `adm_tran_venue` ADD `venue_type_id` int NOT NULL AFTER `account_struct_id`;
+
+ALTER TABLE `adm_tran_gc_marking_scheme` ADD `category_calender_activity_id` int(11) NOT NULL AFTER `custom_name`;
+
+ALTER TABLE `adm_tran_venue` ADD `is_exam_venue` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_default_venue`;
+
+ALTER TABLE `adm_client_settings_value` ADD `pre_exam_automation` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_blooms_required`;

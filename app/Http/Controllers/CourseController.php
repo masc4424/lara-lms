@@ -68,7 +68,7 @@ use App\MstCourse;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
-
+use App\CourseCategoryModel;
 use App\CourseTypeModel;
 use App\AwardModel;
 use App\CommonModel;
@@ -158,6 +158,11 @@ class CourseController extends Controller
         if ($request->academic_struct_id) {
           $courses = $courses->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'courses.mst_courses_id')
                             ->where('amc.academic_struct_id', $request->academic_struct_id);
+        }
+
+        if($request->course_category_id)
+        {
+          $courses =$courses->where('courses.course_category_id',$request->course_category_id);
         }
 
         if($this->data['segment'] == "elective")
@@ -281,7 +286,7 @@ class CourseController extends Controller
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      
+      $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       return view(theme_admin.'.course.index',$this->data);
     }
   }
@@ -2192,7 +2197,7 @@ class CourseController extends Controller
               $update = CourseStudentModel::where(['course_id' => $course_id, 'section_id' => $section_id, 'course_student_id' => $val, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
             }
 
-            return response()->json(['status' => 'true', 'success' => 'Students have been added to ' . $group_name . ' .','redirect' => null]);
+            return response()->json(['status' => 'true', 'success' => 'Students has been added to ' . $group_name . ' .','redirect' => null]);
           } else {
             return response()->json(['status' => 'false', 'error' => 'Please select at least one student to assign to the group']);
           }
@@ -2295,7 +2300,7 @@ class CourseController extends Controller
 
         $removeGroup = CourseStudentModel::where(['course_id' => $id, 'section_id' => $sid, 'group_id' => $group_id, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => null]);
 
-        return response()->json(['status' => 'true', 'success' => $group_name . ' have been removed from Students.']);
+        return response()->json(['status' => 'true', 'success' => 'Student(s) has been removed from '.$group_name ]);
                 
       }
     }   

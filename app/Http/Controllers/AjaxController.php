@@ -1624,7 +1624,7 @@ class AjaxController extends Controller
             $university_program_id = $request->input('university_program');
 
             $courses = \DB::table('courses')
-                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.id')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
                 ->where('upc.university_program_id', $university_program_id)
                 ->where('courses.client_id', Auth::User()->client_id)
                 ->where('courses.is_active', 'y')
@@ -2965,6 +2965,23 @@ class AjaxController extends Controller
         
         return $groups;
     }
+
+    public function getTeachersByDepartment(Request $request)
+    {
+        $department_id = $request->input('department');
+
+        $teachers = DB::table('adm_trn_academic_structure_user_role as asur')
+            ->join('roles as r', 'r.id', '=', 'asur.role_id')
+            ->join('users as u', 'u.id', '=', 'asur.user_id')
+            ->where('asur.academic_struct_id', $department_id)
+            ->where('r.is_teacher_spacific', 'y')
+            ->where('asur.client_id', Auth::user()->client_id)
+            ->where('asur.status', 'y')
+            ->pluck('u.full_name', 'u.id');  // 👈 returns [id => full_name]
+
+        return response()->json($teachers);
+    }
+
 
     
 } 

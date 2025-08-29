@@ -82,8 +82,12 @@ if($marking_scheme->total_weightage == "100.00"){
     <div class="card">
       <div class="card-body">
         <div class="d-flex justify-content-between">
-          <span class="badge btn {{$class}} mb-2">{{ round($marking_scheme->total_weightage) }}% allotted</span>
-          
+          @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+            <span class="badge btn {{$class}} mb-2">{{ round($marking_scheme->total_weightage) }}% allotted</span>
+          @else
+            <span class="badge btn {{$class}} mb-2">{{ round($marking_scheme->total_weightage) }} allotted</span>
+          @endif
+
           @if($marking_scheme->total_course < 1)
             <div class="d-flex justify-content-end gap-2">
               @if(permissionCheck(['marking_scheme_view','All Permission']))

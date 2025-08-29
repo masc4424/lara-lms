@@ -12,6 +12,7 @@ class MarkingSchemeHeader extends Model
   protected $fillable = [
       'name',
       'client_id',
+      'course_category_id',
       'is_active',
       'created_by',
       'updated_by',

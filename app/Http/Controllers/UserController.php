@@ -59,7 +59,7 @@ use GuzzleHttp;
 use Laravel\Passport\Client;
 
 use App\Models\StudentProfileModel;
-
+use App\TeacherProfileData;
 class UserController extends Controller
 {
   public function __construct()
@@ -1790,6 +1790,7 @@ class UserController extends Controller
 
       $data = AcademicStructureUserRoleModel::findOrFail($id);
       $user = User::findOrFail($data->user_id);
+      $user_type = $user->user_type;
       $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
 
@@ -1805,6 +1806,27 @@ class UserController extends Controller
         $new_academic_struct_id = NULL;
         if($academic_struct_ids) {
           $new_academic_struct_id = $academic_struct_ids[0];
+
+          // Determine user_type based on the role in the new academic structure
+          $roleData = DB::table('adm_trn_academic_structure_user_role as asur')
+              ->join('roles as r', function($join) {
+                  $join->on('r.id', '=', 'asur.role_id')
+                        ->on('asur.client_id', '=', 'r.client_id');
+              })
+              ->where('asur.academic_struct_id', $new_academic_struct_id)
+              ->where('asur.user_id', $data->user_id)
+              ->select('r.is_teacher_spacific', 'r.student_specific')
+              ->first();
+            
+          if($roleData) {
+              if($roleData->is_teacher_spacific == 'y') {
+                  $new_user_type = 't';
+              } elseif($roleData->student_specific == 'y') {
+                  $new_user_type = 's';
+              } else {
+                  $new_user_type = 'op';
+              }
+          }
         }
         $update_data = [
           'academic_struct_id' => $new_academic_struct_id,
@@ -2707,6 +2729,8 @@ class UserController extends Controller
     $id = Auth::user()->id;
     $this->data['user_type'] = Auth::User()->user_type;
     $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                ->leftJoin('allstates as state','state.id','users.state_id')
+                ->leftJoin('allcities as city','city.id','users.city_id')
                 ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                 ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -2720,7 +2744,7 @@ class UserController extends Controller
     {
       $user = $user->where('ps.is_active','y');
     }  
-    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','state.name as state_name','city.name as city_name')
                   ->first();
 
     $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
@@ -2746,6 +2770,15 @@ class UserController extends Controller
       $this->data['route_list'] = route('user.my_profile');
       $this->data['parent_title'] = __('adminstaticword.Teacher');
       $this->data['ajaxUrlAccountRole'] = "";
+
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+
       $this->data['profile_leftbar'] = view(view_teacher.'.user.teacher_profile_information_leftbar', $this->data)->render();
 
 
@@ -2931,5 +2964,485 @@ class UserController extends Controller
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.edit_teacher_profile')]);
     }
   }
+
+  public function edit_teacher_professional_experience(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_professional_experience', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_professional_experience')]);
+    
+  }
+  public function update_teacher_professional_experience(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'employer_name' => 'required',
+        //'academic_group_id' => 'required',
+        'designation' => 'required',
+        'professional_experience_from' => 'required',
+        'professional_experience_to' => 'required',
+        'location'=>'required',
+        'professional_experience_type'=>'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'employer_name'           => $request->employer_name,
+            'designation'           => $request->designation,
+            'professional_experience_from'          => date('Y-m-d',strtotime($request->professional_experience_from)),
+            'professional_experience_to'            => date('Y-m-d',strtotime($request->professional_experience_to)),
+            'location'           => $request->location,
+            'professional_experience_type'           => $request->professional_experience_type
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Professional Experience']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Professional Experience'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
+
+  public function edit_teacher_academic_qualifications(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_academic_qualifications', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_academic_qualifications')]);
+    
+  }
+  public function update_teacher_academic_qualifications(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'university_name' => 'required',
+        'degree' => 'required',
+        'specialisation' => 'required',
+        'academic_qualification_year' => 'required',
+        'class'=>'required',
+        'academic_qualification_location'=>'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'university_name' => $request->university_name,
+            'degree' => $request->degree,
+            'specialisation' => $request->specialisation,
+            'academic_qualification_year' => $request->academic_qualification_year,
+            'class' => $request->class,
+            'academic_qualification_location' => $request->academic_qualification_location
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Academic Qualifications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Academic Qualifications'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+  public function edit_teacher_course_handeling(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_course_handeling', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_course_handeling')]);
+    
+  }
+  public function update_teacher_course_handeling(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'course' => 'required',
+        'course_code' => 'required',
+        'programs' => 'required',
+        'semester' => 'required',
+        'session'=>'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'course' => $request->course,
+            'course_code' => $request->course_code,
+            'programs' => $request->programs,
+            'semester' => $request->semester,
+            'session' => $request->session
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Course Handling']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Course Handling'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
+  public function edit_teacher_phd_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_phd_detials', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_phd_detials')]);
+    
+  }
+  public function update_teacher_phd_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'php_details_university_name' => 'required',
+        'php_details_specialisation' => 'required',
+        'title_of_thesis' => 'required',
+        'php_details_duration' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'php_details_university_name' => $request->php_details_university_name,
+            'php_details_specialisation' => $request->php_details_specialisation,
+            'title_of_thesis' => $request->title_of_thesis,
+            'php_details_duration' => $request->php_details_duration
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'PHD Detials']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'PHD Detials'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
+  public function edit_teacher_postdoc_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_postdoc_detials', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_postdoc_detials')]);
+    
+  }
+  public function update_teacher_postdoc_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'postdoc_university_name' => 'required',
+        'postdoc_position' => 'required',
+        'postdoc_research_focus_advisor' => 'required',
+        'postdoc_duration' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'postdoc_university_name' => $request->postdoc_university_name,
+            'postdoc_position' => $request->postdoc_position,
+            'postdoc_research_focus_advisor' => $request->postdoc_research_focus_advisor,
+            'postdoc_duration' => $request->postdoc_duration
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Post doc']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Post doc'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
+
+  public function edit_teacher_publications_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_publications_detials', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_publications_detials')]);
+    
+  }
+  public function update_teacher_publications_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'publications_type' => 'required',
+        'publications_title' => 'required',
+        'publications_author' => 'required',
+        'publications_name' => 'required',
+        'publications_from' => 'required',
+        'publications_to' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'publications_type' => $request->publications_type,
+            'publications_title' => $request->publications_title,
+            'publications_author' => $request->publications_author,
+            'publications_name' => $request->publications_name,
+            'publications_from' => $request->publications_from,
+            'publications_to' => $request->publications_to
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Publications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Publications'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
+  public function edit_teacher_awards_and_recognitions_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_awards_and_recognitions_detials', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_awards_and_recognitions_detials')]);
+    
+  }
+  public function update_teacher_awards_and_recognitions_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'awards_and_recognitions_award_type' => 'required',
+        'awards_and_recognitions_year' => 'required',
+        'awards_and_recognitions_award_name' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'awards_and_recognitions_award_type' => $request->awards_and_recognitions_award_type,
+            'awards_and_recognitions_year' => $request->awards_and_recognitions_year,
+            'awards_and_recognitions_award_name' => $request->awards_and_recognitions_award_name
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Publications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Publications'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
+
+  public function edit_teacher_administrative_responsibility_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_administrative_responsibility_detials', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_administrative_responsibility_detials')]);
+    
+  }
+  public function update_teacher_administrative_responsibility_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'administrative_responsibility_designation' => 'required',
+        'administrative_responsibility_department' => 'required',
+        'administrative_responsibility_from' => 'required',
+        'administrative_responsibility_to' => 'required',
+        'administrative_responsibility_postion' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'administrative_responsibility_designation' => $request->administrative_responsibility_designation,
+            'administrative_responsibility_department' => $request->administrative_responsibility_department,
+            'administrative_responsibility_from' => $request->administrative_responsibility_from,
+            'administrative_responsibility_to' => $request->administrative_responsibility_to,
+            'administrative_responsibility_postion' => $request->administrative_responsibility_postion
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Administrative Responsibility']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Administrative Responsibility'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
+  public function edit_teacher_skills_and_certification_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+
+      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('id', $id)
+      ->first();
+      $this->data['profile_data'] = $syncProfileData;
+
+      $formHtml = view(view_teacher.'.teacher_profile.teacher_skills_and_certification_detials', $this->data)->render();
+      return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_skills_and_certification_detials')]);
+    
+  }
+  public function update_teacher_skills_and_certification_detials(Request $request)
+  {
+    $id = Auth::user()->id;
+      $rule  =  array(
+        'skills_and_certification_name' => 'required',
+        'skills_and_certification_from' => 'required',
+        'skills_and_certification_to' => 'required',
+        'skills_and_certification_platform' => 'required',
+        'skills_and_certification_sponsored_by' => 'required'
+      );
+      $validator = Validator::make($request->all(),$rule);
+      if($validator->fails()) {
+        return \Response::json(['errors'=>$validator->errors()]);
+      } else {
+        DB::beginTransaction();
+        try {
+            $data = TeacherProfileData::where('id',$id)->first();
+            $input = array(
+            'skills_and_certification_name' => $request->skills_and_certification_name,
+            'skills_and_certification_from' => $request->skills_and_certification_from,
+            'skills_and_certification_to' => $request->skills_and_certification_to,
+            'skills_and_certification_platform' => $request->skills_and_certification_platform,
+            'skills_and_certification_sponsored_by' => $request->skills_and_certification_sponsored_by
+            );
+            $data->update($input);
+          DB::commit();
+
+
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Skills & Certification']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Skills & Certification'])]);
+        }
+        catch(Exception $e) {
+          DB::rollback(); 
+          return back();
+        }
+      }
+   
+  }
+
+
 
 }

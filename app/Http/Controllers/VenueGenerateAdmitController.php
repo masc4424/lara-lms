@@ -23,7 +23,7 @@ use App\AcademicStructModel;
 use App\DegreeTypeModel;
 use App\SpecializationModel;
 use App\Models\ExamScheduleModel;
-
+use App\ExaminationNameModel;
 use App\CourseTemplateHeaderModel;
 use App\CourseTemplateModel;
 
@@ -46,15 +46,19 @@ class VenueGenerateAdmitController extends Controller
     // ->groupBy('es.examination_schedule_id')
     // ->get();
 
-    $this->data['schedule_list'] = DB::table('adm_tran_exam_schedule_student AS ess')
+    $query = DB::table('adm_tran_exam_schedule_student AS ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
     ->Join('adm_tran_schedule_admit_card as sac', function($join) {
         $join->on('sac.examination_schedule_id', '=', 'ess.examination_schedule_id')
              ->on('sac.registration_no', '=', 'ess.registration_no');
     })
+    ->join('adm_trn_term as t', 'es.term_id', 't.term_id')
     ->select(
         'ess.*',
         'es.schedule_title',
+        'es.term_id',
+        't.term_name',
+        'es.examination_name_id',
         DB::raw('count(ess.exam_schedule_student_id) as total_schedule_student'),
         DB::raw('count(sac.schedule_admit_card_id) as gn_admint_card_student'),
         DB::raw('count(sac.is_dispatch) AS numberof_dispatch'),
@@ -63,8 +67,17 @@ class VenueGenerateAdmitController extends Controller
     )
     ->where('es.client_id', Auth::user()->client_id)
     ->groupBy('ess.examination_schedule_id')
-    ->orderByDesc('ess.examination_schedule_id')
-    ->get();
+    ->orderByDesc('ess.examination_schedule_id');
+
+    if ($request->term_id) {
+      $query->where('es.term_id', $request->term_id);
+    }
+
+    if ($request->examination_name_id) {
+      $query->where('es.examination_name_id', $request->examination_name_id);
+    }
+
+    $this->data['schedule_list'] = $query->get();
 
 
     // echo "<pre>";
@@ -83,7 +96,8 @@ class VenueGenerateAdmitController extends Controller
         ->exists();
 
     $this->data['schedule'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-
+    $this->data['examination_name_list'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
     $this->data['title'] = __('adminstaticword.Generate').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
     return view(view_admin.'.generate_admit_card.index', $this->data);
   }
