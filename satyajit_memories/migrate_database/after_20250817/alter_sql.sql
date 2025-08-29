@@ -27,3 +27,11 @@ ALTER TABLE `adm_tran_course_student` ADD `group_id` INT NULL DEFAULT NULL AFTER
 INSERT INTO `permissions` (`id`, `name`, `label_name`, `description`, `guard_name`, `module_id`, `parents_id`, `spacial_case`, `is_last_node`, `ordering`, `created_at`, `updated_at`) VALUES (771, 'master_setup_groups', 'Group', 'Permission to view/add Group.', 'web', 1, 76, 'n', 'y', 16, '2028-07-13 15:54:00', NULL);
 
 ALTER TABLE languages ADD COLUMN client_id VARCHAR(255) AFTER `def`;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN marks_from DECIMAL(10,2) NULL;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN marks_from DECIMAL(10,2) NULL;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN name VARCHAR(100) NULL;
+
+ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN description VARCHAR(100) NULL;
