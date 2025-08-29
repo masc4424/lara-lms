@@ -46,6 +46,65 @@
 </div>
 @php Session::forget('error'); @endphp
 @endif
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          Advance Search
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse collapse show"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="col-md-3 mb-3">
+              <select id="term_id" name="term_id" class="form-select select2"  data-allow-clear="true" data-placeholder="Select a Term">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+                @foreach($terms as $term)
+                <option value="{{$term->term_id}}">{{$term->term_name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="university_program_id" name="university_program_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+                @foreach($university_programs as $program)
+                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
+                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
+                @foreach($programs as $program)
+                <option value="{{$program->program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+            
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">

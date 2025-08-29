@@ -75,6 +75,7 @@ class HomeController extends BaseController
 				"created_at" => $user->created_at,
 				"status" => (int) $user->status,
 				"uniqueId" => $user->employee_id,
+				"identificationNumber" => $user->identification_number,
 			];
 			return $this->sendResponse($this->data,'', 'array');
 		}   
