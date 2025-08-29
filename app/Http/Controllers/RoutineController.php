@@ -67,7 +67,17 @@ class RoutineController extends Controller
         })
         ->pluck('name','university_program_id')
         ->all();
+    $this->data['departments'] = DB::table('adm_tran_academic_struct')
+      ->where('client_id', Auth::user()->client_id)
+      ->where('academic_type_id', 2)
+      ->where('is_active', 'y')
+      ->get(['academic_struct_id', 'name']);
+    $firstTerm = $this->data['terms']->first();
+    $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
 
+
+    $firstDepartment = $this->data['departments']->first();
+    $this->data['selected_department_id'] = $firstDepartment ? $firstDepartment->academic_struct_id : null;
     //$this->data['sections'] = SectionModel::getClientSection();
 
     $this->data['sections'] = SectionModel::programSectionConCatData();
@@ -134,6 +144,17 @@ class RoutineController extends Controller
                           ->where('routine_head.is_deleted','n')
                           ->where('routine.is_active','y')
                           ->where('term.is_active', 'y');
+                          if($request->termId)
+                          {
+                            $class_event = $class_event->where('routine_head.term_id', $request->termId);
+                          }
+
+                         
+
+                          if ($request->department) {
+                              $class_event = $class_event->where('u.academic_struct_id', $request->department);
+                          }
+
                           if($request->programId)
                           {
                            

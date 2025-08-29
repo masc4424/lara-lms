@@ -72,6 +72,7 @@ window.onload = (function () {
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
       academic_struct_id : $('#academic_struct_id').val(),
+      course_category_id : $('#course_category_id').val(),
       name : $('#name').val(),
       code : $('#code').val(),
       datatable:true
