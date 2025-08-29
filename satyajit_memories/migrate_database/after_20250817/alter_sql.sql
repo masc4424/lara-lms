@@ -35,3 +35,11 @@ ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN marks_from DECIM
 ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN name VARCHAR(100) NULL;
 
 ALTER TABLE adm_mst_result_formate_marks_divition MODIFY COLUMN description VARCHAR(100) NULL;
+
+ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `course_category_id` int(11) NOT NULL AFTER `client_id`;
+
+ALTER TABLE `adm_client_settings_value` ADD `marking_scheme_value` enum('with_flat_value','with_percentage_value') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'with_percentage_value' AFTER `section_create_method`;
+
+ALTER TABLE `adm_tran_venue` ADD `venue_type_id` int NOT NULL AFTER `account_struct_id`;
+
+ALTER TABLE `adm_tran_gc_marking_scheme` ADD `category_calender_activity_id` int(11) NOT NULL AFTER `custom_name`;
