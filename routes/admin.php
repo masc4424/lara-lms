@@ -322,7 +322,7 @@ Route::prefix('question')->group(function (){
 
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
                         Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
-                        
+                        Route::post('venue/change-exam-venue', 'VenueController@changeExamVenue')->name('venue.change_exam_venue');
                     });
                     /*==== Configuration Checklist ===*/
                     Route::prefix('configuration-checklist')->group(function (){

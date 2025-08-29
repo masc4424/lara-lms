@@ -56,6 +56,7 @@ class MstCourse extends Model
      'is_elective_course',
      'is_student_assign_semester_split',
      'course_type_id',
+     'course_category_id',
      'result_formate_header_id',
      'award_id',
      'l',

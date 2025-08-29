@@ -13,6 +13,7 @@ window.onload = (function () {
       columns: [
         {data: 'venue_id', width: '5%'},
         {data: 'center', name: 'center', width: '20%'},
+        {data: 'venue_type_name', name: 'venue_type_name', width: '20%'},
         {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
         {data: 'total_capacity', name: 'total_capacity', width: '20%'},
@@ -35,7 +36,7 @@ window.onload = (function () {
           }
         },
         { 
-          targets: 4, 
+          targets: 8, 
           orderable:  false
         }
       ],
@@ -107,6 +108,35 @@ window.onload = (function () {
         }
       });
     }   
+  });
+
+  // Change Exam Venue Status
+  $(document).on('click', '.change-exam-venue', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+
+    if(id && status) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "post",
+        url: ajaxExamVenueUrl,
+        dataType: "json",
+        data: {id:id, status:status},
+        success: function(response) {
+          if(response.error) {
+            toastr.error(response.error);
+          } else {
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
   });
 
   // Change Status
