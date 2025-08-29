@@ -44,7 +44,7 @@ class TermCalenderController extends Controller
                     'ttc.end_time',
                     DB::raw('GROUP_CONCAT(DISTINCT up.name SEPARATOR ", ") as programs')
                 ])
-                ->groupBy(['ttc.term_calender_id', 'ttc.term_id', 'ca.name', 'ttc.start_time', 'ttc.end_time'])
+                ->groupBy(['ttc.term_calender_id'])
                 ->orderBy('ttc.start_time', 'desc');
 
             if($request->term_id){

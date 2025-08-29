@@ -1445,5 +1445,5 @@ return [
     'Enrollment' => 'Enrollment',
     'referral' => 'Referral',
     'with' => 'with',
-    'calender' => 'Calender',
+    'calender' => 'Calendar',
 ];
