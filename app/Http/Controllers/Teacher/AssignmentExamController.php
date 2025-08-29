@@ -398,10 +398,9 @@ class AssignmentExamController extends Controller
       ->join('users', 'users.id', '=', 'aet.teacher_id')
 
       ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
-        $join->on('elps.examination_id', '=', 'aet.examination_id')
-             ->orOn('elps.course_structure_content_session_id', '=', 'aet.course_structure_content_session_id')
-             ->orOn('elps.routine_lesson_plan_session_id', '=', 'aet.routine_lesson_plan_session_id')
-             ->orOn('elps.course_survey_header_id', '=', 'aet.course_survey_header_id');
+          $join->on('elps.examination_id', '=', 'aet.examination_id')
+              ->orOn('elps.course_structure_content_session_id', '=', 'aet.course_structure_content_session_id')
+              ->orOn('elps.routine_lesson_plan_session_id', '=', 'aet.routine_lesson_plan_session_id');
       })
 
       ->leftJoin('adm_tran_assign_exam_student as aes','aes.examination_id', '=', 'e.examination_id')
