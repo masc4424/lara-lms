@@ -669,6 +669,7 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['code'] = 'required';
@@ -792,6 +793,7 @@ class MasterSetupController extends Controller
       if($header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['duration_unit_in_months'] = 'required';
