@@ -47,6 +47,7 @@
     @endif
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
+<form id="validation-form">
 <div class="card">
   <div class="row card-body">
     <div class="col-md-4 mb-3">
@@ -100,6 +101,7 @@
 <div class="mt-2 text-end">
   <button type="button" id="btnNext" class="btn btn-primary">Next</button>
 </div>
+</form>
 
 <div class="card mt-4 d-none" id="dataTableCard">
   <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('term-calender.create')}}" data-page="">

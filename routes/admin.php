@@ -2698,6 +2698,7 @@ Route::prefix('term-calendar')->group(function (){
     Route::any('/','TermCalenderController@index')->name('term-calender.index');
     Route::any('/create','TermCalenderController@create')->name('term-calender.create');
     Route::any('/store','TermCalenderController@store')->name('term-calender.store');
+    Route::any('/delete/{id}','TermCalenderController@deleteTermCalendar')->name('term-calender.deleteTermCalendar');
 
     
 });

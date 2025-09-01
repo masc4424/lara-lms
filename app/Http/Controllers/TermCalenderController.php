@@ -22,6 +22,7 @@ use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
+use App\Models\TermCalendar;
 class TermCalenderController extends Controller
 {
 	public function index(Request $request)
@@ -30,34 +31,38 @@ class TermCalenderController extends Controller
         try {
             sleep(1);
 
-            $termCalendar = DB::table('adm_tran_term_calender as ttc')
-                ->leftJoin('adm_mst_category_calender_activity as ca', 'ca.category_calender_activity_id', '=', 'ttc.category_calender_activity_id')
-                ->leftJoin('adm_tran_term_calender_program as tcp', 'tcp.term_calender_id', '=', 'ttc.term_calender_id')
+            $termCalendar = TermCalendar::query()
+                ->leftJoin('adm_mst_category_calender_activity as ca', 'ca.category_calender_activity_id', '=', 'adm_tran_term_calender.category_calender_activity_id')
+                ->leftJoin('adm_tran_term_calender_program as tcp', 'tcp.term_calender_id', '=', 'adm_tran_term_calender.term_calender_id')
                 ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'tcp.university_program_id')
-                ->where('ttc.client_id', '=', Auth::User()->client_id)
-                ->where('ttc.is_active', '=', 'y')
+                ->where('adm_tran_term_calender.client_id', Auth::user()->client_id)
+                ->where('adm_tran_term_calender.is_active', 'y')
                 ->select([
-                    'ttc.term_calender_id',
-                    'ttc.term_id',
+                    'adm_tran_term_calender.term_calender_id',
+                    'adm_tran_term_calender.term_id',
                     'ca.name as activity_name',
-                    'ttc.start_time',
-                    'ttc.end_time',
-                    DB::raw('GROUP_CONCAT(DISTINCT up.name SEPARATOR ", ") as programs')
+                    'adm_tran_term_calender.start_time',
+                    'adm_tran_term_calender.end_time',
+                    \DB::raw('GROUP_CONCAT(DISTINCT up.name SEPARATOR ", ") as programs')
                 ])
-                ->groupBy(['ttc.term_calender_id'])
-                ->orderBy('ttc.start_time', 'desc');
+                ->groupBy('adm_tran_term_calender.term_calender_id')
+                ->orderBy('adm_tran_term_calender.start_time', 'desc');
+
 
             if($request->term_id){
-                $termCalendar->where('ttc.term_id', $request->term_id);
+                $termCalendar->where('adm_tran_term_calender.term_id', $request->term_id);
             }
+
+            
 
             if($request->university_program_id){
                 $termCalendar->where('tcp.university_program_id', $request->university_program_id);
             }
 
             if($request->program_id){
-                $termCalendar->where('ttc.program_id', $request->program_id);
+                $termCalendar->where('adm_tran_term_calender.program_id', $request->program_id);
             }
+
 
             if($request->activity_name) {
                 $termCalendar->where('ca.name', 'like', '%'.$request->activity_name.'%');
@@ -86,7 +91,30 @@ class TermCalenderController extends Controller
                 ->addColumn('end_date', function($row){
                     return $row->end_time ? date('d-m-Y H:i', strtotime($row->end_time)) : '-';
                 })
-                ->rawColumns(['activity'])
+                ->addColumn('action', function($row){
+                    $btn = '';
+                        $btn = '<div class="d-inline-block">
+                                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                                            
+               
+                 
+                        $btn .= '
+                                    <form class="form-delete" id="form_delete_'.$row->term_calender_id.'" 
+                                        data-title="'.$row->activity_name.'" 
+                                        action="'.route("term-calender.deleteTermCalendar",$row->term_calender_id).'" 
+                                        method="post">
+                                        '.csrf_field().'
+                                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                    </form>';
+                    
+                    $btn .= '</div>
+                                </div>';
+                    
+                    
+                    return $btn;
+                })
+                ->rawColumns(['activity','action'])
                 ->make(true);
 
         } catch(Exception $e) {
@@ -110,72 +138,88 @@ class TermCalenderController extends Controller
     }      
 }
 
-  public function create(Request $request)
-  {
+
+public function create(Request $request)
+{
     $this->data['terms'] = Terms::getClientTerms();
 
     $this->data['categories'] = DB::table('adm_mst_category_calender_activity')
-          ->where('client_id', auth()->user()->client_id)
-          ->where('is_active', 'y')
-          ->get();
+        ->where('client_id', auth()->user()->client_id)
+        ->where('is_active', 'y')
+        ->get();
+
     $this->data['programs'] = ProgramModel::getActiveTermProgram();
-    // $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
-    if ($request->ajax()) {
+
+    if ($request->ajax() && $request->has('validate_form')) {
+        // Validate form data when Next is clicked
+        $validator = Validator::make($request->all(), [
+            'term_id' => 'required|integer',
+            'category_calender_activity_id' => 'required|integer',
+            'program_ids' => 'required|array|min:1',
+            'program_ids.*' => 'integer',
+            'start_on' => 'required|date',
+            'end_at' => 'required|date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
         try {
-            sleep(1); // Following your sample format
-            
-            $query = DB::table('adm_mst_university_program')
-                       ->where('client_id', auth()->user()->client_id)
-                       ->where('is_active', 'y');
+            $termId     = $request->term_id;
+            $categoryId = $request->category_calender_activity_id;
+            $programIds = $request->program_ids;
 
-            if ($request->has('term_id') && !empty($request->term_id)) {
-                // $query = $query->where('term_id', $request->term_id);
-            }
-
-            if ($request->has('category_calender_activity_id') && !empty($request->category_calender_activity_id)) {
-                // $query = $query->where('category_id', $request->category_calender_activity_id);
-            }
-
-            if ($request->has('program_id') && !empty($request->program_id)) {
-                // $query = $query->where('program_id', $request->program_id);
-            }
-
-            if ($request->has('search') && !empty($request->search['value'])) {
-                $searchValue = $request->search['value'];
-                $query = $query->where(function($q) use ($searchValue) {
-                    $q->where('name', 'like', '%' . $searchValue . '%')
-                      ->orWhere('code', 'like', '%' . $searchValue . '%')
-                      ->orWhere('duration', 'like', '%' . $searchValue . '%')
-                      ->orWhere('description', 'like', '%' . $searchValue . '%');
+            $query = DB::table('adm_mst_university_program as up')
+                ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+                ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+                ->leftJoin('adm_tran_term_calender_program as cp', 'cp.university_program_id', '=', 'up.university_program_id')
+                ->leftJoin('adm_tran_term_calender as tc', function ($join) use ($termId, $categoryId) {
+                    $join->on('tc.term_calender_id', '=', 'cp.term_calender_id')
+                         ->on('tc.program_id', '=', 'upcs.program_id');
+                    if (!empty($termId)) {
+                        $join->where('tc.term_id', '=', $termId);
+                    }
+                    if (!empty($categoryId)) {
+                        $join->where('tc.category_calender_activity_id', '=', $categoryId);
+                    }
                 });
+
+            if (!empty($programIds)) {
+                $query->whereIn('upcs.program_id', $programIds);
             }
 
-            $query = $query->select([
-                'university_program_id',
-                'name',
-                
-            ]);
-
-            $programs = $query->get();
+            $programs = $query->whereNull('tc.term_calender_id')
+                ->groupBy('up.university_program_id')
+                ->select('up.university_program_id', 'up.name')
+                ->get();
 
             return DataTables::of($programs)
                 ->addIndexColumn()
                 ->addColumn('checkbox', function($row) {
-                    return '<input type="checkbox" name="selected_programs[]" value="' . $row->university_program_id . '" class="form-check-input program-checkbox dt-checkboxes">';
+                    return '<input type="checkbox" name="selected_programs[]" value="' 
+                         . $row->university_program_id . 
+                         '" class="form-check-input program-checkbox dt-checkboxes">';
                 })
-                
                 ->rawColumns(['checkbox'])
                 ->make(true);
 
-        } catch(Exception $e) {
-            return response()->json(['error' => 'Failed to load data'], 500);
+        } catch(\Exception $e) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Failed to load data'
+            ], 500);
         }
-
     }
-    return view(theme_admin.'.term_calender.create',$this->data);
-  }
 
-  public function store(Request $request)
+    return view(theme_admin.'.term_calender.create', $this->data);
+}
+
+
+public function store(Request $request)
 {
     if ($request->isMethod('post')) {
 
@@ -191,18 +235,21 @@ class TermCalenderController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
+            return response()->json([
+                'success' => false,
+                'errors'  => $validator->errors(),
+                'message' => 'Validation failed'
+            ], 422);
         }
 
         DB::beginTransaction();
         try {
-            $userId = Auth::id();
+            $userId   = Auth::id();
             $clientId = Auth::user()->client_id;
 
-            foreach ($request->program_ids as $programId) {
+            $ins_calender_program = 0;
 
+            foreach ($request->program_ids as $programId) {
 
                 $termCalenderId = DB::table('adm_tran_term_calender')->insertGetId([
                     'term_id' => $request->term_id,
@@ -215,32 +262,27 @@ class TermCalenderController extends Controller
                     'created_by' => $userId,
                     'created_at' => now()
                 ]);
-                $ins_calender_program = 0;
 
-                // 2. Insert into adm_tran_term_calender_program
                 foreach ($request->university_programs as $uniProgId) {
-
-                    $has_data_exit =  DB::table('adm_tran_term_calender_program')
+                    $has_data_exit = DB::table('adm_tran_term_calender_program')
                         ->join('adm_tran_term_calender as tc','tc.term_calender_id','adm_tran_term_calender_program.term_calender_id')
                         ->where('tc.term_id',$request->term_id)
                         ->where('tc.program_id',$programId)
                         ->where('tc.category_calender_activity_id',$request->category_calender_activity_id)
                         ->where('adm_tran_term_calender_program.university_program_id',$uniProgId)
-                        ->where('adm_tran_term_calender.is_active','y');
+                        ->where('tc.is_active','y');
 
-                    if($has_data_exit->count() > 0)
-                    {
-                        $calender_program = DB::table('adm_tran_term_calender_program')->insertGetId([
-                        'term_calender_id' => $termCalenderId,
-                        'university_program_id' => $uniProgId,
-                        'client_id' => $clientId,
-                        'is_active' => 'y',
-                        'created_by' => $userId,
-                        'created_at' => now()
-                        ]);  
+                    if($has_data_exit->count() == 0) { // ✅ only insert if not exists
+                        DB::table('adm_tran_term_calender_program')->insert([
+                            'term_calender_id' => $termCalenderId,
+                            'university_program_id' => $uniProgId,
+                            'client_id' => $clientId,
+                            'is_active' => 'y',
+                            'created_by' => $userId,
+                            'created_at' => now()
+                        ]);
+                        $ins_calender_program++;
                     }
-
-                    
                 }
             }
 
@@ -262,10 +304,8 @@ class TermCalenderController extends Controller
                 'redirect_url' => route('term-calender.index')
             ]);
 
-
         } catch (\Throwable $e) {
             DB::rollBack();
-
             return redirect()->back()
                 ->withErrors(['error' => 'Transaction failed: '.$e->getMessage()])
                 ->withInput();
@@ -275,7 +315,34 @@ class TermCalenderController extends Controller
     return redirect()->back()->withErrors(['error' => 'Invalid request method']);
 }
 
+public function deleteTermCalendar(Request $request, $id)
+{
+    if($request->ajax()) {
+        DB::beginTransaction();
+        try {
+            DB::table('adm_tran_term_calender_program')
+                ->where('term_calender_id', $id)
+                ->delete();
 
+            DB::table('adm_tran_term_calender')
+                ->where('term_calender_id', $id)
+                ->delete();
+
+            ActivityLog::create_activity_log('delete', 'TermCalendar', $id);
+
+            DB::commit();
+            return response()->json([
+                'status' => true,
+                'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Term') . ' ' . __('adminstaticword.calender')]),
+                'success_details' => trans('flash.DeletedSuccessfully', ['title' =>  __('adminstaticword.Term') . ' ' . __('adminstaticword.calender')])
+            ]);
+        } catch (\Exception $e) {
+            dd($e);
+            DB::rollback();
+            return response()->json(['status' => false, 'error' => $e->getMessage()], 500);
+        }
+    }
+}
 
 
 
