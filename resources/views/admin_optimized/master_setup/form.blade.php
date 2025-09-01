@@ -122,11 +122,11 @@
     
    <div class="row">
       <div class="col-md-6 mb-3">
-          <label for="custom_link" class="form-label">Web Page Link*</label>
+          <label for="custom_link" class="form-label">Web Page Link <span class="text-danger">*</span></label>
           <input type="text" class="form-control" id="custom_link" name="custom_link" placeholder="For eg: www.youtube.com Acidsbases&s"  value="{{ isset($row) ? $row->custom_link : '' }}">
       </div>
       <div class="col-md-6 mb-3">
-          <label for="display_text" class="form-label">Display text*</label>
+          <label for="display_text" class="form-label">Display text <span class="text-danger">*</span></label>
           <input type="text" class="form-control" id="display_text" name="display_text" placeholder="For eg: Fees payment" value="{{ isset($row) ? $row->display_text : '' }}" 
           onkeyup="updateButtonText(this.value)">
       </div>
