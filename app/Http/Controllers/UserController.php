@@ -2752,11 +2752,13 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
-
+      // if($syncProfileData==null) {
+      //   return redirect(Route('admin.index'))->withErrors('Profile data not found.');
+      // }
       $this->data['profile_leftbar'] = view(view_teacher.'.user.teacher_profile_information_leftbar', $this->data)->render();
 
 
@@ -2949,7 +2951,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -2976,16 +2978,36 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'employer_name'           => $request->employer_name,
-            'designation'           => $request->designation,
-            'professional_experience_from'          => date('Y-m-d',strtotime($request->professional_experience_from)),
-            'professional_experience_to'            => date('Y-m-d',strtotime($request->professional_experience_to)),
-            'location'           => $request->location,
-            'professional_experience_type'           => $request->professional_experience_type
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+
+            if(!$data)
+            {
+              $data = TeacherProfileData::create([
+                'user_id' => $id,
+                'client_id' => Auth::user()->client_id,
+                'employer_name'           => $request->employer_name,
+                'designation'           => $request->designation,
+                'professional_experience_from'          => date('Y-m-d',strtotime($request->professional_experience_from)),
+                'professional_experience_to'            => date('Y-m-d',strtotime($request->professional_experience_to)),
+                'location'           => $request->location,
+                'professional_experience_type'           => $request->professional_experience_type                 
+              ]);
+            }
+            else
+            {
+              $input = array(
+              'employer_name'           => $request->employer_name,
+              'designation'           => $request->designation,
+              'professional_experience_from'          => date('Y-m-d',strtotime($request->professional_experience_from)),
+              'professional_experience_to'            => date('Y-m-d',strtotime($request->professional_experience_to)),
+              'location'           => $request->location,
+              'professional_experience_type'           => $request->professional_experience_type
+              );
+              $data->update($input);
+            }
+
+            
           DB::commit();
 
 
@@ -3007,7 +3029,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3032,16 +3054,36 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'university_name' => $request->university_name,
-            'degree' => $request->degree,
-            'specialisation' => $request->specialisation,
-            'academic_qualification_year' => $request->academic_qualification_year,
-            'class' => $request->class,
-            'academic_qualification_location' => $request->academic_qualification_location
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+
+            if(!$data)
+            {
+              $data = TeacherProfileData::create([
+                'user_id' => $id,
+                'client_id' => Auth::user()->client_id,
+                'university_name' => $request->university_name,
+                'degree' => $request->degree,
+                'specialisation' => $request->specialisation,
+                'academic_qualification_year' => $request->academic_qualification_year,
+                'class' => $request->class,
+                'academic_qualification_location' => $request->academic_qualification_location                 
+              ]);
+            }
+            else
+            {
+               $input = array(
+                'university_name' => $request->university_name,
+                'degree' => $request->degree,
+                'specialisation' => $request->specialisation,
+                'academic_qualification_year' => $request->academic_qualification_year,
+                'class' => $request->class,
+                'academic_qualification_location' => $request->academic_qualification_location
+                );
+                $data->update($input);
+            }
+
+           
           DB::commit();
 
 
@@ -3061,7 +3103,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3085,21 +3127,47 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'course' => $request->course,
-            'course_code' => $request->course_code,
-            'programs' => $request->programs,
-            'semester' => $request->semester,
-            'session' => $request->session
-            );
-            $data->update($input);
+
+
+          //dd($id);
+
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+
+            if(!$data)
+            {
+                $data1 = TeacherProfileData::create([
+                  'user_id' => $id,
+                  'client_id' => Auth::user()->client_id,
+                  'course' => $request->course,
+                  'course_code' => $request->course_code,
+                  'programs' => $request->programs,
+                  'semester' => $request->semester,
+                  'session' => $request->session
+                ]);
+            }
+            else
+            {
+
+              $input = array(
+                'course' => $request->course,
+                'course_code' => $request->course_code,
+                'programs' => $request->programs,
+                'semester' => $request->semester,
+                'session' => $request->session
+              );
+              $data->update($input);
+
+            }
+
+
+            
           DB::commit();
 
 
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Course Handling']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Course Handling'])]);
         }
-        catch(Exception $e) {
+        catch(Exception $e) {dd($e);
           DB::rollback(); 
           return back();
         }
@@ -3114,7 +3182,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3137,14 +3205,32 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'php_details_university_name' => $request->php_details_university_name,
-            'php_details_specialisation' => $request->php_details_specialisation,
-            'title_of_thesis' => $request->title_of_thesis,
-            'php_details_duration' => $request->php_details_duration
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+
+            if(!$data)
+            {
+              $data = TeacherProfileData::create([
+                  'user_id' => $id,
+                  'client_id' => Auth::user()->client_id,
+                  'php_details_university_name' => $request->php_details_university_name,
+                  'php_details_specialisation' => $request->php_details_specialisation,
+                  'title_of_thesis' => $request->title_of_thesis,
+                  'php_details_duration' => $request->php_details_duration
+                ]);
+            }
+            else
+            {
+              $input = array(
+              'php_details_university_name' => $request->php_details_university_name,
+              'php_details_specialisation' => $request->php_details_specialisation,
+              'title_of_thesis' => $request->title_of_thesis,
+              'php_details_duration' => $request->php_details_duration
+              );
+              $data->update($input);
+            }
+
+            
           DB::commit();
 
 
@@ -3165,7 +3251,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3188,14 +3274,32 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'postdoc_university_name' => $request->postdoc_university_name,
-            'postdoc_position' => $request->postdoc_position,
-            'postdoc_research_focus_advisor' => $request->postdoc_research_focus_advisor,
-            'postdoc_duration' => $request->postdoc_duration
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+            if(!$data)
+            {
+              $data = TeacherProfileData::create([
+                'user_id' => $id,
+                'client_id' => Auth::user()->client_id,
+                'postdoc_university_name' => $request->postdoc_university_name,
+                'postdoc_position' => $request->postdoc_position,
+                'postdoc_research_focus_advisor' => $request->postdoc_research_focus_advisor,
+                'postdoc_duration' => $request->postdoc_duration
+              ]);
+            }
+            else
+            {
+              $input = array(
+                'postdoc_university_name' => $request->postdoc_university_name,
+                'postdoc_position' => $request->postdoc_position,
+                'postdoc_research_focus_advisor' => $request->postdoc_research_focus_advisor,
+                'postdoc_duration' => $request->postdoc_duration
+              );
+              $data->update($input);
+            }
+
+
+            
           DB::commit();
 
 
@@ -3217,7 +3321,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3242,16 +3346,36 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'publications_type' => $request->publications_type,
-            'publications_title' => $request->publications_title,
-            'publications_author' => $request->publications_author,
-            'publications_name' => $request->publications_name,
-            'publications_from' => $request->publications_from,
-            'publications_to' => $request->publications_to
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+            if(!$data)
+            {
+              $data = TeacherProfileData::create([
+                      'user_id' => $id,
+                      'client_id' => Auth::user()->client_id,
+                      'publications_type' => $request->publications_type,
+                      'publications_title' => $request->publications_title,
+                      'publications_author' => $request->publications_author,
+                      'publications_name' => $request->publications_name,
+                      'publications_from' => $request->publications_from,
+                      'publications_to' => $request->publications_to                
+                      ]);
+            }
+            else
+            {
+              $input = array(
+              'publications_type' => $request->publications_type,
+              'publications_title' => $request->publications_title,
+              'publications_author' => $request->publications_author,
+              'publications_name' => $request->publications_name,
+              'publications_from' => $request->publications_from,
+              'publications_to' => $request->publications_to
+              );
+              $data->update($input);
+            }
+
+
+            
           DB::commit();
 
 
@@ -3272,7 +3396,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3294,13 +3418,32 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'awards_and_recognitions_award_type' => $request->awards_and_recognitions_award_type,
-            'awards_and_recognitions_year' => $request->awards_and_recognitions_year,
-            'awards_and_recognitions_award_name' => $request->awards_and_recognitions_award_name
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+            if(!$data)
+            {
+
+              $data = TeacherProfileData::create([
+              'user_id' => $id,
+              'client_id' => Auth::user()->client_id,
+              'awards_and_recognitions_award_type' => $request->awards_and_recognitions_award_type,
+              'awards_and_recognitions_year' => $request->awards_and_recognitions_year,
+              'awards_and_recognitions_award_name' => $request->awards_and_recognitions_award_name               
+              ]);
+
+            }
+            else
+            {
+              $input = array(
+              'awards_and_recognitions_award_type' => $request->awards_and_recognitions_award_type,
+              'awards_and_recognitions_year' => $request->awards_and_recognitions_year,
+              'awards_and_recognitions_award_name' => $request->awards_and_recognitions_award_name
+              );
+              $data->update($input);
+            }
+
+
+            
           DB::commit();
 
 
@@ -3322,7 +3465,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3346,15 +3489,34 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'administrative_responsibility_designation' => $request->administrative_responsibility_designation,
-            'administrative_responsibility_department' => $request->administrative_responsibility_department,
-            'administrative_responsibility_from' => $request->administrative_responsibility_from,
-            'administrative_responsibility_to' => $request->administrative_responsibility_to,
-            'administrative_responsibility_postion' => $request->administrative_responsibility_postion
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+            if(!$data)
+            {
+
+              $data = TeacherProfileData::create([
+              'user_id' => $id,
+              'client_id' => Auth::user()->client_id,
+              'administrative_responsibility_designation' => $request->administrative_responsibility_designation,
+              'administrative_responsibility_department' => $request->administrative_responsibility_department,
+              'administrative_responsibility_from' => $request->administrative_responsibility_from,
+              'administrative_responsibility_to' => $request->administrative_responsibility_to,
+              'administrative_responsibility_postion' => $request->administrative_responsibility_postion
+              ]);
+
+            }
+            else
+            {
+              $input = array(
+              'administrative_responsibility_designation' => $request->administrative_responsibility_designation,
+              'administrative_responsibility_department' => $request->administrative_responsibility_department,
+              'administrative_responsibility_from' => $request->administrative_responsibility_from,
+              'administrative_responsibility_to' => $request->administrative_responsibility_to,
+              'administrative_responsibility_postion' => $request->administrative_responsibility_postion
+              );
+              $data->update($input);
+            }            
+            
           DB::commit();
 
 
@@ -3375,7 +3537,7 @@ class UserController extends Controller
 
       $syncProfileData = DB::table('adm_sync_teacher_profile_data')
       ->where('client_id', Auth::user()->client_id)
-      ->where('id', $id)
+      ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
@@ -3399,15 +3561,34 @@ class UserController extends Controller
       } else {
         DB::beginTransaction();
         try {
-            $data = TeacherProfileData::where('id',$id)->first();
-            $input = array(
-            'skills_and_certification_name' => $request->skills_and_certification_name,
-            'skills_and_certification_from' => $request->skills_and_certification_from,
-            'skills_and_certification_to' => $request->skills_and_certification_to,
-            'skills_and_certification_platform' => $request->skills_and_certification_platform,
-            'skills_and_certification_sponsored_by' => $request->skills_and_certification_sponsored_by
-            );
-            $data->update($input);
+            $data = TeacherProfileData::where('user_id',$id)->first();
+
+            if(!$data)
+            {
+              $data = TeacherProfileData::create([
+              'user_id' => $id,
+              'client_id' => Auth::user()->client_id,
+              'skills_and_certification_name' => $request->skills_and_certification_name,
+              'skills_and_certification_from' => $request->skills_and_certification_from,
+              'skills_and_certification_to' => $request->skills_and_certification_to,
+              'skills_and_certification_platform' => $request->skills_and_certification_platform,
+              'skills_and_certification_sponsored_by' => $request->skills_and_certification_sponsored_by
+              ]);
+            }
+            else
+            {
+              $input = array(
+              'skills_and_certification_name' => $request->skills_and_certification_name,
+              'skills_and_certification_from' => $request->skills_and_certification_from,
+              'skills_and_certification_to' => $request->skills_and_certification_to,
+              'skills_and_certification_platform' => $request->skills_and_certification_platform,
+              'skills_and_certification_sponsored_by' => $request->skills_and_certification_sponsored_by
+              );
+              $data->update($input);
+            }
+
+
+            
           DB::commit();
 
 
