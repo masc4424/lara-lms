@@ -75,11 +75,65 @@
     </a>
   </div>
 @else
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="col-md-3 mb-4">
+              <input type="text" name="identification_number" id="identification_number" value="" placeholder="Employee ID" class="form-control">
+            </div>
+            <div class="col-md-3 mb-4">
+              <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
+            </div>
+            <div class="col-md-3 mb-4">
+              <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
+            </div>
+            <div class="col-md-3 mb-4">
+              <input type="text" name="full_name" id="full_name" value="" placeholder="Full Name" class="form-control">
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}" style="width:100%">
+                <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}</option>
+                @foreach($accounts as $account)
+                <option value="{{$account->academic_struct_id}}">{{$account->struct_name}}</option>
+                @endforeach
+              </select>
+            </div>
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
   <div class="card">
     <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('mentors.index')}}" data-page="{{__('adminstaticword.Mentor')}}">
       <table class="datatables-ajax table">
         <thead>
           <tr>
+            <th></th>
             <th>{{ __('adminstaticword.Mentor') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Department') }}/Campus</th>
             <th>{{ __('adminstaticword.Students') }}</th>

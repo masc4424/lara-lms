@@ -14,13 +14,20 @@ use App\CommonModel;
 use App\Models\ActivityLog;
 use App\Terms;
 use App\User;
+use App\AcademicStructModel;
+use App\ProgramModel;
+use App\UniversityProgramModel;
  
 class MentorController extends Controller
 {
   public function index(Request $request)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
     if ($request->ajax()) {
       try {
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
         $mentor =  User::join('adm_tran_mentor_assign as ma','ma.teacher__id','users.id')
         ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
         ->where('ma.is_active','y')
@@ -28,6 +35,27 @@ class MentorController extends Controller
         ->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n')
         ->orderBy('users.id', 'desc');
+
+    if($request->mobile_no)
+    {
+    $mentor =$mentor->where('users.mobile','like','%'.$request->mobile_no.'%');
+    }
+    if($request->email)
+    {
+    $mentor =$mentor->where('users.email','like','%'.$request->email.'%');
+    }
+    if($request->full_name)
+    {
+      $mentor =$mentor->where('users.full_name','like','%'.$request->full_name.'%');
+    }
+    if($request->identification_number)
+    {
+      $mentor =$mentor->where('users.employee_id','like','%'.$request->identification_number.'%');
+    }
+    if($request->account)
+    {
+      $mentor = $mentor->where('ast.academic_struct_id',$request->account);
+    }  
 
     $mentor =$mentor->groupBy('ma.teacher__id')
     ->select([
@@ -80,7 +108,12 @@ class MentorController extends Controller
           return null;
       }
     } else {
-      $mentor =  User::join('adm_tran_mentor_assign as ma','ma.teacher__id','users.id')
+        $this->data['terms'] = Terms::getClientTerms();
+        $program_id = ProgramModel::getClientProgram();
+        $this->data['program_id'] = $program_id;
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+        $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
+        $mentor =  User::join('adm_tran_mentor_assign as ma','ma.teacher__id','users.id')
         ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
         ->where('ma.is_active','y')
         ->where('users.user_type','t')
@@ -580,7 +613,6 @@ class MentorController extends Controller
     }
   }
   
- 
   public function change_mentor_with_reason(Request $request)
   {
     if($request->isMethod('post')) {

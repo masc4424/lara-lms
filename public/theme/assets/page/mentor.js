@@ -11,27 +11,28 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'id', name: 'id', width: '5%'},
         {data: 'teacher_name', name: 'teacher_name', width: '30%'},
         {data: 'department_name', name: 'department_name', width: '30%'},
         {data: 'total_students', name: 'total_students', width: '15%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        // {
-        //   // For Checkboxes
-        //   targets: 0,
-        //   searchable: false,
-        //   orderable: false,
-        //   render: function (data, type, full, meta) {
-        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-        //   },
-        //   checkboxes: {
-        //     selectRow: false,
-        //     selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-        //   }
-        // },
+        {
+          // For Checkboxes
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
+          }
+        },
         { 
-          targets: 3, 
+          targets: 4, 
           orderable:  false
         }
       ],
@@ -47,8 +48,17 @@ $(function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      term_name: $('#term_name').val(),
-    
+      mobile_no: $('#mobile_no').val(),
+      email : $('#email').val(),
+      full_name : $('#full_name').val(),
+      role : $('#role').val(),
+      status : $('#status').val(),
+      verified : $('#verified').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      account : $('#account').val(),
+      identification_number : $('#identification_number').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
