@@ -160,27 +160,22 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
             })
             ->addColumn('action', function ($row) use ($cid, $mshid, $sid, $up_id) {
                 $btn = '';
-                if(permissionCheck(['teacher_custom_marks_course_view','All Permission'])){ 
+
+                if (permissionCheck(['teacher_custom_marks_course_view','All Permission'])) { 
                     $rubricExists = DB::table('adm_tran_rubric')
                         ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
                         ->exists();
 
-                    // $customMarkExists = DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-                    //     ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
-                    //     ->exists();
                     $customMarkExists = DB::table('adm_mst_ind_student_custom_marking_scheme_val as scmsv')
                         ->join('adm_tran_course_student as cs', function ($join) {
                             $join->on('scmsv.student_id', '=', 'cs.user_id')
                                 ->on('scmsv.course_id', '=', 'cs.course_id');
                         })
                         ->where('scmsv.tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
-                        // ->where('scmsv.student_id', Auth::id())
                         ->where('scmsv.course_id', $cid)
                         ->where('cs.university_program_id', $up_id)
-                        ->where('cs.section_id', $sid) // ✅ optional: add this if you're using section-specific logic
+                        ->where('cs.section_id', $sid)
                         ->exists();
-
-
 
                     if ($rubricExists && $customMarkExists) {
                         $routeName = 'teacher.custom-marks.after_submit_fetch_data';
@@ -188,16 +183,27 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                         $routeName = 'teacher.custom-marks.rubric_assessment_student';
                     } else {
                         $routeName = 'teacher.custom-marks.assesment_student';
+                        $routeName_view = 'teacher.custom-marks.assesment_student_view';
                     }
 
-                    $viewBtn = '<a href="'.route($routeName, [
+                    $viewBtn = '';
+                    if (isset($routeName_view)) {
+                        $viewBtn = '<a href="'.route($routeName_view, [
+                            'cid' => $cid, 
+                            'mshid' => $mshid, 
+                            'msid' => $row->tran_gc_marking_scheme_id,
+                            'sid' => $sid,
+                            'up_id' => $up_id
+                        ]).'" class="btn btn-info btn-sm me-2">View</a>';
+                    }
+
+                    $marksEntryBtn = '<a href="'.route($routeName, [
                         'cid' => $cid, 
                         'mshid' => $mshid, 
                         'msid' => $row->tran_gc_marking_scheme_id,
                         'sid' => $sid,
                         'up_id' => $up_id
-                        
-                    ]).'" class="btn btn-primary btn-sm me-2">View</a>';
+                    ]).'" class="btn btn-primary btn-sm me-2">Marks Entry</a>';
 
                     $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
                         data-course="'.$cid.'"
@@ -205,8 +211,9 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                         data-mshid="'.$mshid.'"
                     >Marks Submit</button>';
 
-                    $btn = '<div class="d-flex gap-1">' . $viewBtn . $submitBtn . '</div>';
+                    $btn = '<div class="d-flex gap-1">' . $viewBtn . $marksEntryBtn . $submitBtn . '</div>';
                 }
+
                 return $btn;
             })
             ->rawColumns(['action', 'status'])
@@ -295,6 +302,7 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
         return view(view_teacher.'.custom_marks.assessment', $this->data);
     }
 }
+
 
 
 
