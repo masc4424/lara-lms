@@ -1687,4 +1687,5 @@ return [
     'referral' => 'Referral',
     'with' => 'with',
     'calender' => 'Calendar',
+    'NoStudentsMessage' => 'No Student Available',
 ];

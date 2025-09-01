@@ -27,6 +27,10 @@ class TermCalenderController extends Controller
 {
 	public function index(Request $request)
 {
+    if(!permissionCheck(['term_calendar','All Permission']))
+    {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     if($request->ajax()) {
         try {
             sleep(1);
@@ -98,7 +102,8 @@ class TermCalenderController extends Controller
                                             <div class="dropdown-menu dropdown-menu-end m-0">';
                                             
                
-                 
+                        if(permissionCheck(['term_calendar_delete','All Permission'])){
+
                         $btn .= '
                                     <form class="form-delete" id="form_delete_'.$row->term_calender_id.'" 
                                         data-title="'.$row->activity_name.'" 
@@ -107,6 +112,7 @@ class TermCalenderController extends Controller
                                         '.csrf_field().'
                                         <button type="submit" class="dropdown-item text-danger">Delete</button>
                                     </form>';
+                        }
                     
                     $btn .= '</div>
                                 </div>';
@@ -141,6 +147,10 @@ class TermCalenderController extends Controller
 
 public function create(Request $request)
 {
+    if(!permissionCheck(['term_calendar_create','All Permission']))
+    {
+        return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['terms'] = Terms::getClientTerms();
 
     $this->data['categories'] = DB::table('adm_mst_category_calender_activity')

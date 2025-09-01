@@ -123,14 +123,18 @@ $(function () {
                 return; // stop here if form has errors
             }
 
+            // if ($(this).text() === 'Restore') {
+            //     $('#dataTableCard').addClass('d-none');
+            //     $('#submitDiv').addClass('d-none');
+            //     $(this).text('Next').removeClass('btn-secondary').addClass('btn-primary');
+            //     if (table) {
+            //         table.clear().destroy();
+            //         table = null;
+            //     }
+            //     return;
+            // }
             if ($(this).text() === 'Restore') {
-                $('#dataTableCard').addClass('d-none');
-                $('#submitDiv').addClass('d-none');
-                $(this).text('Next').removeClass('btn-secondary').addClass('btn-primary');
-                if (table) {
-                    table.clear().destroy();
-                    table = null;
-                }
+                location.reload();
                 return;
             }
 
@@ -146,7 +150,8 @@ $(function () {
         });
 
 
-        // Submit button enable/disable
+         $('#btnSubmit').prop('disabled', true);
+
         $(document).on('change', '.program-checkbox', function () {
             let selectedPrograms = $('.program-checkbox:checked').length;
             $('#btnSubmit').prop('disabled', selectedPrograms === 0);
