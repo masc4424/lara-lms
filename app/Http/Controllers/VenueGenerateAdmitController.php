@@ -59,6 +59,8 @@ class VenueGenerateAdmitController extends Controller
         'es.term_id',
         't.term_name',
         'es.examination_name_id',
+        'es.pre_exam_automation_status',
+        'es.pre_exam_automation_failure_reason',
         DB::raw('count(ess.exam_schedule_student_id) as total_schedule_student'),
         DB::raw('count(sac.schedule_admit_card_id) as gn_admint_card_student'),
         DB::raw('count(sac.is_dispatch) AS numberof_dispatch'),
@@ -197,6 +199,16 @@ class VenueGenerateAdmitController extends Controller
         //$this->data['action'] = route('coursetemplate.edit', $id);
         return view(view_admin.'.generate_admit_card.admit_card_assign_student_form', $this->data);
       }
+  }
+
+  public function finalize_application(Request $request)
+  {
+    // if(!permissionCheck(['finalize_application','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->isMethod('post')) {
+      
+    }
   }
 
 }

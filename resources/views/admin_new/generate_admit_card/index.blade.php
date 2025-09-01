@@ -112,26 +112,21 @@
 
 <div class="card">
   <div class="card-datatable table-responsive">
-
-    <table class="datatables-ajax table">
+    <table class="table no-wrap">
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Term') }}</th>
           <th>{{ __('adminstaticword.No') }}. {{ __('adminstaticword.Student') }}</th>
-
           <th>{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</th>
-          
           <th>{{ __('adminstaticword.Print') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</th>
-
           <th>{{ __('adminstaticword.Dispatch') }}</th>
-
+          <th>{{ __('adminstaticword.application_status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
       <tbody>
-
-        @foreach($schedule_list as $key=>$value)
+      @foreach($schedule_list as $key=>$value)
         <tr>
           <td>{{$value->schedule_title}}</td>
           <td>{{$value->term_name}}</td>
@@ -140,23 +135,38 @@
           <td>{{$value->numberof_dispatch}}</td>
           <td>{{$value->numberof_print}}</td>
           <td>
+            {{PRE_EXAM_AUTOMATION_STATUS[$value->pre_exam_automation_status]}}
+            @if($value->pre_exam_automation_status == 'f')
+            <i class="ti ti-help text-muted ti-xs" data-bs-toggle="tooltip" data-bs-placement="top" aria-label="{{$value->pre_exam_automation_failure_reason}}" data-bs-original-title="{{$value->pre_exam_automation_failure_reason}}"></i>
+            @endif
+          </td>
+          <td>
             <div class="d-inline-block">
               <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-
-              <div class="dropdown-menu dropdown-menu-end m-0">
-                <a href="{{route('generate_admit_card.admit_card_assign_student',$value->examination_schedule_id)}}" class="dropdown-item change-status">View</a>                
-
-              </div>
+              @if($value->pre_exam_automation_status == 'c')
+                <div class="dropdown-menu dropdown-menu-end m-0">
+                  <a href="" class="dropdown-item">{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</a>                
+                </div>
+                @if($value->gn_admint_card_student > 0)
+                <div class="dropdown-menu dropdown-menu-end m-0">
+                  <a href="{{route('generate_admit_card.admit_card_assign_student',$value->examination_schedule_id)}}" class="dropdown-item">View</a>                
+                </div>
+                @endif
+              @else
+                <div class="dropdown-menu dropdown-menu-end m-0">
+                  <form class="form-generate" id="form_generate_{{$value->examination_schedule_id}}" action="{{route('generate_admit_card.finalize_application')}}" method="post">
+                    {{csrf_field()}}
+                    <input type="hidden" name="examination_schedule_id" value="{{$value->examination_schedule_id}}" />
+                    <button type="submit" class="dropdown-item text-info">Finalize Application</button>
+                  </form>               
+                </div>
+              @endif
             </div>
           </td>
-          
         </tr>
        @endforeach 
-       
       </tbody>
     </table>
-
-
   </div>
 </div>
 
@@ -224,6 +234,35 @@ loadSelect2()
       }
     });   
   });
+
+  // Change Status
+  $(document).on('click', '.change-status', function() {
+    var id = $(this).data('id'),
+        action = $(this).data('action');
+    if(id)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: action,
+        dataType : "json",
+        data: {id:id},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  })
 
   $(document).on('click', '#search', function() {
     let term_id = $('#term_id').val();
