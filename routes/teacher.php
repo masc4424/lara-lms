@@ -702,6 +702,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::prefix('custom-marks')->group(function () {
 		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
 		Route::any('/assesment_student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/assesment_student_view/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@assesment_student_view')->name('teacher.custom-marks.assesment_student_view');
+
 		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
 		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
 		Route::any('/fetch-data/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
