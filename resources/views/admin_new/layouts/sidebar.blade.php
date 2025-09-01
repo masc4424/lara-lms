@@ -254,7 +254,7 @@
 
   <!-- Curriculum -->
   @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','course_enrollment_list','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment', 'semester_subject_application'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
       <div data-i18n="{{ __('adminstaticword.Curriculum') }}">{{ __('adminstaticword.Curriculum') }}</div>
@@ -279,9 +279,8 @@
       @endif
 
       @if(permissionCheck(['semester_subject_application_list','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('semester_subject_application', 1, 'active open') }}">
+        <li class="menu-item {{ Nav::hasSegment(['semester_subject_application']) }}">
           <a href="{{route('semester_subject_application.index')}}" class="menu-link">
-            <i class="menu-icon tf-icons ti ti-clipboard-list" aria-hidden="true"></i>
             <div data-i18n="{{ __('adminstaticword.semester_subject_application') }}">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</div>
           </a>
         </li>

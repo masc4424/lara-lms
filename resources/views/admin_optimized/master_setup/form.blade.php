@@ -183,11 +183,11 @@
       </div>
       <div class="col-md-6">
           <p class="text-body">HOVER PREVIEW</p>
-          <button class="btn" id="previewButton" 
+          <span class="btn" id="previewButton" 
                   style="background-color: {{ isset($row) && $row->set_color ? $row->set_color : '#7167E8' }}; color: white;">
               <i class="ti ti-arrow-up-right me-2"></i>
               {{ isset($row) ? $row->display_text : 'Display Text' }}
-          </button>
+          </span>
       </div>
   </div>
   
@@ -201,7 +201,7 @@
 <div class="col-md-12 mb-3">
   <label for="duration_unit_in_months" class="form-label">Duration (in months) <span class="text-danger">*</span></label>
   <input type="number" id="duration_unit_in_months" name="duration_unit_in_months" class="form-control" 
-         placeholder="Enter duration in minutes" min="1"
+         placeholder="Enter duration in months" min="1"
          value="{{ isset($row) ? $row->duration_unit_in_months : '' }}" required>
 </div>
 @endif

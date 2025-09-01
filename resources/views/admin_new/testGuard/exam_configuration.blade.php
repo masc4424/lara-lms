@@ -234,7 +234,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)
+								<label class="form-label" for="have_negative_marks">Negative Marking (by %)
 									<i
                                     class="ti ti-help text-muted ti-xs"
                                     data-bs-toggle="tooltip"
@@ -251,7 +251,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" type="number" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" type="number" class="form-control effect_on negative-marks" placeholder="Enter a Negative mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
 					</div>
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">
@@ -369,7 +369,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_negative_marks">Negetive Marking (by %) <span class="text-danger">*</span>
+								<label class="form-label" for="have_negative_marks">Negative Marking (by %) <span class="text-danger">*</span>
 									<i
                                     class="ti ti-help text-muted ti-xs"
                                     data-bs-toggle="tooltip"
@@ -386,7 +386,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="number" step="0.01" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" type="number" step="0.01" class="form-control effect_on negative-marks" placeholder="Enter a Negative mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
 					</div>
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">
