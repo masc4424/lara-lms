@@ -146,7 +146,8 @@ $(function () {
         });
 
 
-        // Submit button enable/disable
+         $('#btnSubmit').prop('disabled', true);
+
         $(document).on('change', '.program-checkbox', function () {
             let selectedPrograms = $('.program-checkbox:checked').length;
             $('#btnSubmit').prop('disabled', selectedPrograms === 0);
