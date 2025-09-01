@@ -48,7 +48,7 @@ class VenueGenerateAdmitController extends Controller
 
     $query = DB::table('adm_tran_exam_schedule_student AS ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
-    ->Join('adm_tran_schedule_admit_card as sac', function($join) {
+    ->leftJoin('adm_tran_schedule_admit_card as sac', function($join) {
         $join->on('sac.examination_schedule_id', '=', 'ess.examination_schedule_id')
              ->on('sac.registration_no', '=', 'ess.registration_no');
     })
@@ -115,27 +115,46 @@ class VenueGenerateAdmitController extends Controller
    
   }
 
-  public function add_new_admit_card(Request $request)
+  // public function add_new_admit_card(Request $request, $id)
+  // {
+  //     if($request->isMethod('post'))
+  //     {
+  //       if($request->input('schedule_id'))
+  //       {
+  //         $schedule_id = $request->input('schedule_id');
+  //       }
+  //       else
+  //       {
+  //         $schedule_id = '';
+  //       }
+  //       //echo $schedule_id.','.$number_of_student;dd();
+  //       $per_formance = DB::select('call AdmitNoGererate('.$id.')');
+
+
+  //       // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+  //       //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+  //           return redirect()->route('generate_admit_card.index');
+  //     }
+  // }
+
+  public function add_new_admit_card(Request $request, $id)
   {
-      if($request->isMethod('post'))
-      {
-        if($request->input('schedule_id'))
-        {
-          $schedule_id = $request->input('schedule_id');
-        }
-        else
-        {
-          $schedule_id = '';
-        }
-        //echo $schedule_id.','.$number_of_student;dd();
-        $per_formance = DB::select('call AdmitNoGererate('.$schedule_id.')');
+    // dd($id);
+    try {
+      $result = DB::select('CALL AdmitNoGererate(?)', [$id]);
 
+      // dd($result);
 
-        // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
-        //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
-            return redirect()->route('generate_admit_card.index');
-      }
+      Session::flash('success', trans('flash.Added', ['module' => __('adminstaticword.Admit') . ' ' . __('adminstaticword.Card')]));
+      Session::flash('success_details', __('Admit Card generated successfully'));
+
+      return redirect()->route('generate_admit_card.index');
+    } catch (\Exception $e) {
+        Session::flash('error', 'Failed to generate admit card: ' . $e->getMessage());
+        return redirect()->route('generate_admit_card.index');
+    }
   }
+
   public function admit_card_assign_student(Request $request, $id)
   {
       if($request->ajax())

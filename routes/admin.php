@@ -2253,7 +2253,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/finalize_application', 'VenueGenerateAdmitController@finalize_application')->name('generate_admit_card.finalize_application');
                     Route::any('/generate_new_admit_card','VenueGenerateAdmitController@generate_new_admit_card')->name('generate_admit_card.generate_new_admit_card');
                     Route::any('/admit_card_assign_student/{id}', 'VenueGenerateAdmitController@admit_card_assign_student')->name('generate_admit_card.admit_card_assign_student');
-                    Route::any('/add_new_admit_card', 'VenueGenerateAdmitController@add_new_admit_card')->name('generate_admit_card.add_new_admit_card');
+                    Route::any('/add_new_admit_card/{id}', 'VenueGenerateAdmitController@add_new_admit_card')->name('generate_admit_card.add_new_admit_card');
 
                 });
 

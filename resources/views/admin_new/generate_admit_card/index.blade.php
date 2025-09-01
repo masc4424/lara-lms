@@ -34,13 +34,13 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Generate')}} {{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}}</h5>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        @if(permissionCheck(['exam_schedule_create','All Permission']))
+        {{-- @if(permissionCheck(['exam_schedule_create','All Permission']))
            @if($has_new_schedule)
             <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('generate_admit_card.generate_new_admit_card')}}" data-title="{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}">
               <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}
             </a>
           @endif
-        @endif
+        @endif !--}}
       </div>
     </div>
   </div>
@@ -144,9 +144,11 @@
             <div class="d-inline-block">
               <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
               @if($value->pre_exam_automation_status == 'c')
+                @if($value->gn_admint_card_student == 0)
                 <div class="dropdown-menu dropdown-menu-end m-0">
-                  <a href="" class="dropdown-item">{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</a>                
+                  <a href="{{route('generate_admit_card.add_new_admit_card',$value->examination_schedule_id)}}" class="dropdown-item">{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</a>                
                 </div>
+                @endif
                 @if($value->gn_admint_card_student > 0)
                 <div class="dropdown-menu dropdown-menu-end m-0">
                   <a href="{{route('generate_admit_card.admit_card_assign_student',$value->examination_schedule_id)}}" class="dropdown-item">View</a>                
