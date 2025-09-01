@@ -61,6 +61,7 @@ class VenueGenerateAdmitController extends Controller
         'es.examination_name_id',
         'es.pre_exam_automation_status',
         'es.pre_exam_automation_failure_reason',
+        'es.admit_card_generate_status',
         DB::raw('count(ess.exam_schedule_student_id) as total_schedule_student'),
         DB::raw('count(sac.schedule_admit_card_id) as gn_admint_card_student'),
         DB::raw('count(sac.is_dispatch) AS numberof_dispatch'),
@@ -142,6 +143,13 @@ class VenueGenerateAdmitController extends Controller
     // dd($id);
     try {
       $result = DB::select('CALL AdmitNoGererate(?)', [$id]);
+
+      DB::table('adm_tran_examination_schedule')->where('examination_schedule_id', $id)
+          ->update([
+              'admit_card_generate_status' => 'c',
+              'updated_at' => now(),
+              'updated_by' => Auth::user()->id,
+          ]);
 
       // dd($result);
 

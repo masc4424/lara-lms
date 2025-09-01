@@ -144,12 +144,12 @@
             <div class="d-inline-block">
               <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
               @if($value->pre_exam_automation_status == 'c')
-                @if($value->gn_admint_card_student == 0)
+                @if($value->admit_card_generate_status != 'c')
                 <div class="dropdown-menu dropdown-menu-end m-0">
                   <a href="{{route('generate_admit_card.add_new_admit_card',$value->examination_schedule_id)}}" class="dropdown-item">{{ __('adminstaticword.Generate') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</a>                
                 </div>
                 @endif
-                @if($value->gn_admint_card_student > 0)
+                @if($value->admit_card_generate_status == 'c')
                 <div class="dropdown-menu dropdown-menu-end m-0">
                   <a href="{{route('generate_admit_card.admit_card_assign_student',$value->examination_schedule_id)}}" class="dropdown-item">View</a>                
                 </div>
