@@ -21,25 +21,70 @@ class MentorshipLogsController extends Controller
 {
   public function index(Request $request)
   { 
-    $this->data['student_profile_data'] = 
+    // $this->data['student_profile_data'] = 
+    // [
+    //   'full_name' => 'John Doe',
+    //   'short_name' => 'JD',
+    //   'dob' => '05-Dec-2005',
+    //   'phone' => '9007263541',
+    //   'email' => 'johndoe@stuarivoo.com',
+    //   'department' => 'Electronics & Communication',
+    //   'semester' => 'Semester II',
+    //   'user_img' => null,
+    // ];
+
+    $this->data['mentor'] = User::join('adm_tran_mentor_assign as ma', 'ma.teacher__id','users.id')
+                                      ->where('ma.student_id',Auth::user()->id)
+                                      ->where('ma.is_active','y')
+                                      ->where('ma.client_id',Auth::user()->client_id)
+                                      ->select([
+                                        'users.*',
+                                    ])
+                                    ->firstOrFail();
+    $this->data['mentor_data'] =
     [
-      'full_name' => 'John Doe',
-      'short_name' => 'JD',
-      'dob' => '05-Dec-2005',
-      'phone' => '9007263541',
-      'email' => 'johndoe@stuarivoo.com',
-      'department' => 'Electronics & Communication',
-      'semester' => 'Semester II',
-      'user_img' => null,
+      'name' => $this->data['mentor']->full_name,
+      'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
+                      ->filter() 
+                      ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                      ->join(''),
+      'dob' => $this->data['mentor']->dob,
+      'phone' => $this->data['mentor']->mobile,
+      'email' => $this->data['mentor']->email,
+      'department' => $this->data['mentor']->program_name,
+      'semester' => $this->data['mentor']->semester_name,
+      'user_img' => $this->data['mentor']->user_img,
+      'role' => 'Teacher',
     ];
 
-    $this->data['mentor_data'] = [
-      'name' => 'Will Smith',
-      'short_name' => 'WS',
-      'phone' => '9078655432',
-      'email' => 'willsmith@gmail.com',
-      'role' => 'Asst. Professor',
-      'image' => null,
+    $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
+      $join->on('ps.user_id', '=', 'users.id')
+           ->where('ps.is_active', 'y');
+    })
+    ->join('adm_mst_university_program as up','up.university_program_id','=','ps.university_program_id')
+    ->leftJoin('adm_mst_program as p','ps.program_id','=','p.program_id')
+    ->where('users.id', Auth::user()->id)
+    ->where('users.client_id', Auth::user()->client_id) 
+    ->select([
+        'users.*',
+        'up.name as program_name',
+        'p.name as semester_name'
+    ])
+    ->firstOrFail();
+
+    $this->data['student_profile_data'] =
+    [
+      'full_name' => $this->data['student']->full_name,
+      'short_name' => collect(explode(' ', $this->data['student']->full_name))
+      ->filter() 
+      ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+      ->join(''),
+      'dob' => $this->data['student']->dob,
+      'phone' => $this->data['student']->mobile,
+      'email' => $this->data['student']->email,
+      'department' => $this->data['student']->program_name,
+      'semester' => $this->data['student']->semester_name,
+      'user_img' => $this->data['student']->user_img,
     ];
 
     $this->data['mentorship_sessions'] = 
@@ -69,6 +114,7 @@ class MentorshipLogsController extends Controller
 
   public function reason(Request $request) 
   {
+    
     $returnHTML = view(theme_student.'.mentormetorship_logs.reason')->render();
     return response()->json(['success' => true, 'html' => $returnHTML]);
   }

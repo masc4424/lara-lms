@@ -4,7 +4,7 @@
 </div>
 
 <div class="offcanvas-body px-5">
-  <form action="{{ route('mentorship.reason') }}" method="POST">
+  <form action="{{ route('student.mentorship.reason') }}" method="POST">
     @csrf
     <div class="d-flex justify-content-start gap-5 mb-4">
       @for ($i = 1; $i <= 5; $i++)

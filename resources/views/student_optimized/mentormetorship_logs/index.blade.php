@@ -74,8 +74,7 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li>
-            <a href="javascript:void(0);" class="dropdown-item side_modal_open" aria-controls="offcanvasEnd1" 
-              data-action="{{ route('mentorship.reason') }}">{{ __('adminstaticword.RequesttoChangeMentor') }}
+            <a href="javascript:void(0);" class="dropdown-item form-open" data-action="{{ route('student.mentorship.reason') }}">{{ __('adminstaticword.RequesttoChangeMentor') }}
             </a>
           </li>
         </ul>
@@ -148,7 +147,7 @@
         </div>
 
         <div class="text-center mt-3 px-2">
-          <p>DOB: {{ $student_profile_data['dob'] }}</p>
+          <p>DOB: {{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</p>
           <p>Contact: {{ $student_profile_data['phone'] }}</p>
           <p>Email: {{ $student_profile_data['email'] }}</p>
         </div>
@@ -177,7 +176,7 @@
                               </span>
                             @else
                               <a href="javascript:void(0);" class="btn btn-sm btn-outline-primary side_modal_open" aria-controls="offcanvasEnd1" 
-                                data-action="{{ route('mentorship.rating') }}">Rate Session 
+                                data-action="{{ route('student.mentorship.rating') }}">Rate Session 
                               </a>
                             @endif
                             <small class="text-muted">{{ $session['date'] }}</small>

@@ -1,10 +1,10 @@
-<div class="offcanvas-header">
+{{-- <div class="offcanvas-header">
   <h6 class="offcanvas-title">{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Mentor') }}</h6>
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
 </div>
 
 <div class="offcanvas-body px-4">
-  <form action="{{ route('mentorship.reason') }}" method="POST">
+  <form action="{{ route('student.mentorship.reason') }}" method="POST">
     @csrf
     <div class="mb-3">
       <label for="reason" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Reason') }} <span class="text-danger">*</span></label>
@@ -27,4 +27,10 @@
       <button type="submit" class="btn btn-primary">{{ __('adminstaticword.Submit') }}</button>
     </div>
   </form>
+</div> --}}
+<div class="mb-3">
+  <label class="form-label" for="formValidationName">{{ __('adminstaticword.Reason') }} <span class="text-danger">*</span></label>
+  <div class="form-group">
+    <textarea class="form-control" id="description" name="description" rows="3" placeholder="Write reason"></textarea>
+  </div>
 </div>
