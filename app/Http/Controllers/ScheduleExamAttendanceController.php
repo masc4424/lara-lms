@@ -27,6 +27,7 @@ use App\Models\ExamScheduleFoilModel;
 use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 use App\Models\ActivityLog;
+use App\Models\ExamScheduleModel;
 
 
 class ScheduleExamAttendanceController extends Controller
@@ -38,7 +39,99 @@ class ScheduleExamAttendanceController extends Controller
 	* @return \Illuminate\Http\Response
 	*/
 
-	public function index(Request $request)
+  public function index(Request $request)
+  {
+    if ($request->ajax()) {
+      try
+      {
+        $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                          ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                          ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
+                                          ->where('term.is_active', 'y')
+                                          ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
+                                          ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
+
+        if($request->input('name'))
+        {
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
+        }
+        if ($request->input('status')) {
+          $status = $request->input('status');
+      
+          if ($status === 'finalised') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'y');
+          } elseif ($status === 'y') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'n');
+          } elseif ($status === 'n') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'n');
+          }
+        }
+
+        if($request->input('search.value')){
+          $exam_schedules = $exam_schedules->get();
+        }
+
+        // Get the minimise_exam_implementation setting for the current client
+        $minimiseExamSetting = DB::table('adm_client_settings_value')
+                                ->where('client_id', Auth::User()->client_id)
+                                ->value('minimise_exam_implementation');
+
+        return DataTables::of($exam_schedules)
+              ->addIndexColumn()
+              ->addColumn('schedule_on', function($row){
+                $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+                return $btn;
+              })
+              ->addColumn('publish_date', function($row){
+                $btn = '<div>'.date("d-M-Y",strtotime($row->publish_date)).' at '.date("h:i A",strtotime($row->publish_date)).'</div>';
+                return $btn;
+              })
+              ->addColumn('degree_type_id', function($row) {
+                return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
+              })
+              ->addColumn('action', function($row) use ($minimiseExamSetting){
+                  $btn = '<div class="d-inline-block dropstart position-static">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';                              
+                              
+                              // Add Process Pre/Post Exam Automatically button conditionally
+                              if($minimiseExamSetting === 'y') {
+                                $btn.= '<a href="javascript:void(0);" class="dropdown-item" data-schedule-id="'.$row->examination_schedule_id.'"></a>';
+                                $btn .= '<div class="dropdown-divider"></div>';
+                              }
+                              
+                              $btn.= '<a href="" class="dropdown-item" data-title=""></a>';
+                              $btn.= '</div>
+                          </div>';
+
+                
+                  $btn.= '<a href="'.route('schedule_exam_setup.attendance',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                
+
+                return $btn;
+              })
+              ->rawColumns(['action','schedule_on','publish_date'])
+              ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+      if(!permissionCheck(['exam_schedule', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
+      return view(view_admin.'.schedule_exam_attendance.schedule_exam_index');
+    }
+  }
+
+	public function scheduleExamAttendance(Request $request, $schedule_id = null)
 	{
     
     if ($request->ajax()) {
@@ -76,7 +169,7 @@ class ScheduleExamAttendanceController extends Controller
    
 
     WHERE
-        `es`.`client_id` = '.Auth::user()->client_id.'
+        `es`.`client_id` = '.Auth::user()->client_id.'  AND `es`.`examination_schedule_id` = '.$schedule_id.'
         GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
         ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
 
@@ -106,6 +199,7 @@ class ScheduleExamAttendanceController extends Controller
 
       } else {
         $this->data['order'] =  0;
+        $this->data['schedule_id'] =  $schedule_id;
 
         return view(view_admin.'.schedule_exam_attendance.index',$this->data);
 

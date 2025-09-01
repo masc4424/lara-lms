@@ -120,7 +120,7 @@
 
 
 			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('schedule_exam_setup.attendance')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }} Schedule">
+				<div class="card-datatable table-responsive" data-ajax-url="{{route('schedule_exam_setup.attendance', $schedule_id)}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }} Schedule">
 					<table class="datatables-ajax-e table">
 						<thead>
 							<tr>

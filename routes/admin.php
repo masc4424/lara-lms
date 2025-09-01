@@ -1235,7 +1235,9 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('schedule-exam-setup-attendance')->group(function (){
-                    Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
+                    Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.exam_attendance');
+
+                    Route::get('/exam-attendance/{schedule_id?}','ScheduleExamAttendanceController@scheduleExamAttendance')->name('schedule_exam_setup.attendance');
 
                     Route::get('/student-attendance/{foil_id}','ScheduleExamAttendanceController@studentAttendance')->name('schedule_exam_setup.studentAttendance');
 
