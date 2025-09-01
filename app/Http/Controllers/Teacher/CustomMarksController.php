@@ -177,7 +177,6 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                         ->where('cs.section_id', $sid)
                         ->exists();
 
-                    // Decide routes
                     if ($rubricExists && $customMarkExists) {
                         $routeName = 'teacher.custom-marks.after_submit_fetch_data';
                     } elseif ($rubricExists) {
@@ -187,7 +186,6 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                         $routeName_view = 'teacher.custom-marks.assesment_student_view';
                     }
 
-                    // ✅ View button only if available
                     $viewBtn = '';
                     if (isset($routeName_view)) {
                         $viewBtn = '<a href="'.route($routeName_view, [
@@ -199,7 +197,6 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                         ]).'" class="btn btn-info btn-sm me-2">View</a>';
                     }
 
-                    // Marks Entry button
                     $marksEntryBtn = '<a href="'.route($routeName, [
                         'cid' => $cid, 
                         'mshid' => $mshid, 
@@ -208,7 +205,6 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                         'up_id' => $up_id
                     ]).'" class="btn btn-primary btn-sm me-2">Marks Entry</a>';
 
-                    // Submit button
                     $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
                         data-course="'.$cid.'"
                         data-msid="'.$row->tran_gc_marking_scheme_id.'"
