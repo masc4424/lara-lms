@@ -3,7 +3,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="term_name" class="form-label">Employer Name <span class="text-danger">*</span></label>
-        <input type="text" id="employer_name" name="employer_name" class="form-control" placeholder="Enter Employer Name" value="{{$profile_data->employer_name}}" required>
+        <input type="text" id="employer_name" name="employer_name" class="form-control" placeholder="Enter Employer Name" value="{{$profile_data->employer_name ?? ''}}" required>
       </div>
     </div>
   </div>
@@ -11,7 +11,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="term_name" class="form-label">Designation <span class="text-danger">*</span></label>
-        <input type="text" id="designation" name="designation" class="form-control" placeholder="Enter Designation" value="{{$profile_data->designation}}" required>
+        <input type="text" id="designation" name="designation" class="form-control" placeholder="Enter Designation" value="{{$profile_data->designation ?? ''}}" required>
       </div>
     </div>
   </div>
@@ -35,7 +35,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="term_name" class="form-label">Location <span class="text-danger">*</span></label>
-        <input type="text" id="location" name="location" class="form-control required" placeholder="Enter location" value="{{$profile_data->location}}" required>
+        <input type="text" id="location" name="location" class="form-control required" placeholder="Enter location" value="{{$profile_data->location ?? ''}}" required>
       </div>
     </div>
   </div>
@@ -43,7 +43,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="term_name" class="form-label">Type <span class="text-danger">*</span></label>
-        <input type="text" id="professional_experience_type" name="professional_experience_type" class="form-control required" placeholder="Enter Type" value="{{$profile_data->professional_experience_type}}" required>
+        <input type="text" id="professional_experience_type" name="professional_experience_type" class="form-control required" placeholder="Enter Type" value="{{$profile_data->professional_experience_type ?? ''}}" required>
       </div>
     </div>
   </div>

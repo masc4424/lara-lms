@@ -119,12 +119,19 @@
                 Overview
             </a>
           </li>
+           <li class="nav-item" role="presentation">
+            <a class="nav-link" href="{{route('user.my_profile')}}" aria-selected="true" tabindex="-1">
+              <i class="tf-icons ti ti-lock ti-xs me-1"></i>
+                {{ __('adminstaticword.Account') }}
+            </a>
+          </li>
           <li class="nav-item" role="presentation">
             <a class="nav-link" href="{{route('user.my_security')}}" aria-selected="true" tabindex="-1">
               <i class="tf-icons ti ti-lock ti-xs me-1"></i>
                 {{ __('adminstaticword.Security') }}
             </a>
           </li>
+         
           <li class="nav-item" role="presentation">
             <a class="nav-link" href="{{route('user.switchRoleAccount')}}" aria-selected="true" tabindex="-1">
               <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
@@ -147,12 +154,12 @@
           <div class="col-sm-6 col-xl-6">
             <div class="card">
               <div class="card-header d-flex">
-                <h6 class="card-title mb-1">{{$profile_data->course}}</h6>
+                <h6 class="card-title mb-1">{{ $profile_data->course ?? '' }}</h6>
                 <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_course_handeling')}}" data-title="Edit Course handeling" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               </div>
               <div class="card-body">
                 <div class="d-flex align-items-center justify-content-between">
-                  {{$profile_data->programs}} &bull; {{$profile_data->course_code}} &bull; {{$profile_data->semester}} <br /> {{$profile_data->session}}
+                  {{$profile_data->programs ?? ''}} &bull; {{$profile_data->course_code ?? ''}} &bull; {{$profile_data->semester ?? ''}} <br /> {{$profile_data->session ?? ''}}
                 </div>
               </div>
             </div>
@@ -180,12 +187,13 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">{{$profile_data->employer_name}}</h6>
+                          <h6 class="mb-0">{{$profile_data->employer_name ?? ''}}</h6>
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_professional_experience')}}" data-title="Edit Professional Experience" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">{{$profile_data->designation}} &bull; {{$profile_data->professional_experience_type}}</p>
-                        <p class="mb-2">{{ !empty($profile_data->professional_experience_from) ? date('F Y', strtotime($profile_data->professional_experience_from)) : '' }} - {{ $profile_data->professional_experience_to ? date('F Y', strtotime($profile_data->professional_experience_to)) : '' }}</p>
-                        <p class="mb-2">{{$profile_data->location}}</p>
+                        <p class="mb-2">{{$profile_data->designation ?? ''}} &bull; {{$profile_data->professional_experience_type ?? ''}}</p>
+                        <p class="mb-2">{{ !empty($profile_data->professional_experience_from) ? date('F Y', strtotime($profile_data->professional_experience_from)) : '' }} - {{ !empty($profile_data->professional_experience_to) ? date('F Y', strtotime($profile_data->professional_experience_to)) : '' }}
+</p>
+                        <p class="mb-2">{{$profile_data->location ?? ''}}</p>
                       </div>
                   </li>
                 </ul>
@@ -209,12 +217,12 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">{{$profile_data->university_name}}</h6>
+                          <h6 class="mb-0">{{$profile_data->university_name ?? ''}}</h6>
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_academic_qualifications')}}" data-title="Edit Academic Qualifications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">{{$profile_data->degree}} &bull; {{$profile_data->specialisation}}</p>
-                        <p class="mb-2">{{$profile_data->academic_qualification_year}}</p>
-                        <p class="mb-2">{{$profile_data->class}}</p>
+                        <p class="mb-2">{{$profile_data->degree ?? ''}} &bull; {{$profile_data->specialisation ?? ''}}</p>
+                        <p class="mb-2">{{$profile_data->academic_qualification_year ?? ''}}</p>
+                        <p class="mb-2">{{$profile_data->class ?? ''}}</p>
                       </div>
                   </li>
                 </ul>
@@ -238,11 +246,11 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">{{$profile_data->php_details_university_name}}</h6>
+                          <h6 class="mb-0">{{$profile_data->php_details_university_name ?? ''}}</h6>
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}" data-title="Edit PHD Detials" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">{{$profile_data->php_details_specialisation}} &bull; {{$profile_data->title_of_thesis}}</p>
-                        <p class="mb-2">{{$profile_data->php_details_duration}}</p>
+                        <p class="mb-2">{{$profile_data->php_details_specialisation ?? ''}} &bull; {{$profile_data->title_of_thesis ?? ''}}</p>
+                        <p class="mb-2">{{$profile_data->php_details_duration ?? ''}}</p>
                       </div>
                   </li>
                 </ul>
@@ -266,11 +274,11 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">{{$profile_data->postdoc_university_name}}</h6>
+                          <h6 class="mb-0">{{$profile_data->postdoc_university_name ?? ''}}</h6>
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_postdoc_detials')}}" data-title="Edit Post doc" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">{{$profile_data->postdoc_research_focus_advisor}} &bull; {{$profile_data->postdoc_position}} </p>
-                        <p class="mb-2">{{$profile_data->postdoc_duration}}</p>
+                        <p class="mb-2">{{$profile_data->postdoc_research_focus_advisor ?? ''}} &bull; {{$profile_data->postdoc_position ?? ''}} </p>
+                        <p class="mb-2">{{$profile_data->postdoc_duration ?? ''}}</p>
                       </div>
                   </li>
                 </ul>
@@ -294,10 +302,10 @@
                     <span class="timeline-point timeline-point-primary"></span>
                       <div class="timeline-event">
                         <div class="timeline-header mb-2">
-                          <h6 class="mb-0">{{$profile_data->publications_type}}</h6>
+                          <h6 class="mb-0">{{$profile_data->publications_type ?? ''}}</h6>
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_publications_detials')}}" data-title="Edit Publications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
-                        <p class="mb-2">{{$profile_data->publications_title}} &bull; {{$profile_data->publications_author}} &bull; {{$profile_data->publications_name}} </p>
+                        <p class="mb-2">{{$profile_data->publications_title ?? ''}} &bull; {{$profile_data->publications_author ?? ''}} &bull; {{$profile_data->publications_name ?? ''}} </p>
                         <p class="mb-2">{{ !empty($profile_data->publications_from) 
     ? date('Y', strtotime($profile_data->publications_from)) 
     : '' }}
@@ -327,12 +335,12 @@
                   <div class="col-sm-6 col-xl-6 mb-3">
                     <div class="card">
                       <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">{{$profile_data->awards_and_recognitions_award_type}}</h6>
+                        <h6 class="card-title mb-1">{{$profile_data->awards_and_recognitions_award_type ?? ''}}</h6>
                         <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_awards_and_recognitions_detials')}}" data-title="Edit Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          {{$profile_data->awards_and_recognitions_award_name}} <br /> {{ !empty($profile_data->awards_and_recognitions_year) 
+                          {{$profile_data->awards_and_recognitions_award_name ?? ''}} <br /> {{ !empty($profile_data->awards_and_recognitions_year) 
     ? date('Y', strtotime($profile_data->awards_and_recognitions_year)) 
     : '' }}
 
@@ -364,13 +372,13 @@
                   <div class="col-sm-6 col-xl-6 mb-3">
                     <div class="card">
                       <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">{{$profile_data->administrative_responsibility_designation}} </h6>
+                        <h6 class="card-title mb-1">{{$profile_data->administrative_responsibility_designation ?? ''}} </h6>
 
                         <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_administrative_responsibility_detials')}}" data-title="Edit HOD" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          {{$profile_data->administrative_responsibility_department}} &bull;  {{$profile_data->administrative_responsibility_postion}} <br /> 
+                          {{$profile_data->administrative_responsibility_department ?? ''}} &bull;  {{$profile_data->administrative_responsibility_postion ?? ''}} <br /> 
 
                           {{ !empty($profile_data->administrative_responsibility_from) 
     ? date('Y', strtotime($profile_data->administrative_responsibility_from)) 
@@ -404,13 +412,13 @@
                   <div class="col-sm-6 col-xl-6 mb-3">
                     <div class="card">
                       <div class="card-header d-flex">
-                        <h6 class="card-title mb-1">{{$profile_data->skills_and_certification_name}}</h6>
+                        <h6 class="card-title mb-1">{{$profile_data->skills_and_certification_name ?? ''}}</h6>
 
                         <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_skills_and_certification_detials')}}" data-title="Edit Skills & Certification" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          {{$profile_data->skills_and_certification_platform}} &bull;  {{$profile_data->skills_and_certification_sponsored_by}}  <br /> 
+                          {{$profile_data->skills_and_certification_platform ?? ''}} &bull;  {{$profile_data->skills_and_certification_sponsored_by ?? ''}}  <br /> 
 
 
                           {{ !empty($profile_data->skills_and_certification_from) 
