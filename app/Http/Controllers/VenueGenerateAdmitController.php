@@ -226,7 +226,24 @@ class VenueGenerateAdmitController extends Controller
     //   return response()->json(['error' => trans('flash.NoPermission')]);
     // }
     if($request->isMethod('post')) {
-      
+      $data = [
+        'examination_schedule_id'=>'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      DB::select('call pre_exam_automation('.$request->examination_schedule_id.')');
+      $schedule = ExamScheduleModel::where('examination_schedule_id',$request->examination_schedule_id)->first();
+      if($schedule->pre_exam_automation_status == 'c') {
+        Session::flash('success','Application Process finalized');
+        Session::flash('success_details','Application Process finalized for Schedule : '.$schedule->schedule_title);
+        return redirect()->back();
+      } else if($schedule->pre_exam_automation_status == 'f') {
+        return back()->withErrors('Application Process failed due to '.$pre_exam_automation_failure_reason)->withInput();
+      } else {
+        return redirect()->back();
+      }
     }
   }
 
