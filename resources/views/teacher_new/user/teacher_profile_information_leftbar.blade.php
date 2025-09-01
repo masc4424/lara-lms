@@ -31,7 +31,7 @@
             <span>{{$row->country_name ? $row->country_name : 'N/A'}}</span>
           </li>
           <li class="mb-3">
-            <span class="fw-medium me-2"><i class="ti ti-check text-heading"></i> {{ __('adminstaticword.Status') }}:</span>
+            <span class="fw-medium me-2"><i class="ti ti-circle text-heading"></i> {{ __('adminstaticword.Status') }}:</span>
             @if($row->status)
             <span class="badge bg-label-success">{{ __('adminstaticword.Active') }}</span>
             @else

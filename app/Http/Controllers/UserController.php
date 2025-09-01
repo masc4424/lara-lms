@@ -1790,6 +1790,7 @@ class UserController extends Controller
 
       $data = AcademicStructureUserRoleModel::findOrFail($id);
       $user = User::findOrFail($data->user_id);
+      $user_type = $user->user_type;
       $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
 
@@ -1805,6 +1806,27 @@ class UserController extends Controller
         $new_academic_struct_id = NULL;
         if($academic_struct_ids) {
           $new_academic_struct_id = $academic_struct_ids[0];
+
+          // Determine user_type based on the role in the new academic structure
+          $roleData = DB::table('adm_trn_academic_structure_user_role as asur')
+              ->join('roles as r', function($join) {
+                  $join->on('r.id', '=', 'asur.role_id')
+                        ->on('asur.client_id', '=', 'r.client_id');
+              })
+              ->where('asur.academic_struct_id', $new_academic_struct_id)
+              ->where('asur.user_id', $data->user_id)
+              ->select('r.is_teacher_spacific', 'r.student_specific')
+              ->first();
+            
+          if($roleData) {
+              if($roleData->is_teacher_spacific == 'y') {
+                  $new_user_type = 't';
+              } elseif($roleData->student_specific == 'y') {
+                  $new_user_type = 's';
+              } else {
+                  $new_user_type = 'op';
+              }
+          }
         }
         $update_data = [
           'academic_struct_id' => $new_academic_struct_id,
@@ -2707,6 +2729,8 @@ class UserController extends Controller
     $id = Auth::user()->id;
     $this->data['user_type'] = Auth::User()->user_type;
     $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+                ->leftJoin('allstates as state','state.id','users.state_id')
+                ->leftJoin('allcities as city','city.id','users.city_id')
                 ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
                 ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
@@ -2720,7 +2744,7 @@ class UserController extends Controller
     {
       $user = $user->where('ps.is_active','y');
     }  
-    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','state.name as state_name','city.name as city_name')
                   ->first();
 
     $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')

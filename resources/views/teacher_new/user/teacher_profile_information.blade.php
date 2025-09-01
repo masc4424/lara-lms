@@ -79,7 +79,7 @@
                 <li class="list-inline-item d-flex gap-1">
                   <i class="ti ti-color-swatch"></i> {{ $roles }}
                 </li>
-                <li class="list-inline-item d-flex gap-1"><i class="ti ti-map-pin"></i> Vatican City</li>
+                <li class="list-inline-item d-flex gap-1"><i class="ti ti-map-pin"></i> {{$row->city_name ? $row->city_name : ''}} {{ $row->city_name && $row->state_name ? ', ' : '' }} {{$row->state_name ? $row->state_name : ''}}</li>
                 <li class="list-inline-item d-flex gap-1">
                   <i class="ti ti-calendar"></i> Joined {{date('F Y',strtotime($row->created_at))}}
 
@@ -184,7 +184,7 @@
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_professional_experience')}}" data-title="Edit Professional Experience" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
                         <p class="mb-2">{{$profile_data->designation}} &bull; {{$profile_data->professional_experience_type}}</p>
-                        <p class="mb-2">{{date('F Y',strtotime($profile_data->professional_experience_from))}} - {{date('F Y',strtotime($profile_data->professional_experience_to))}}</p>
+                        <p class="mb-2">{{ !empty($profile_data->professional_experience_from) ? date('F Y', strtotime($profile_data->professional_experience_from)) : '' }} - {{ $profile_data->professional_experience_to ? date('F Y', strtotime($profile_data->professional_experience_to)) : '' }}</p>
                         <p class="mb-2">{{$profile_data->location}}</p>
                       </div>
                   </li>
@@ -298,7 +298,12 @@
                           <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_publications_detials')}}" data-title="Edit Publications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
                         </div>
                         <p class="mb-2">{{$profile_data->publications_title}} &bull; {{$profile_data->publications_author}} &bull; {{$profile_data->publications_name}} </p>
-                        <p class="mb-2">{{date('Y',strtotime($profile_data->publications_from))}} - {{date('Y',strtotime($profile_data->publications_to))}}</p>
+                        <p class="mb-2">{{ !empty($profile_data->publications_from) 
+    ? date('Y', strtotime($profile_data->publications_from)) 
+    : '' }}
+ - {{ !empty($profile_data->publications_to) 
+    ? date('Y', strtotime($profile_data->publications_to)) 
+    : '' }}</p>
                       </div>
                   </li>                  
                 </ul>
@@ -327,7 +332,10 @@
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          {{$profile_data->awards_and_recognitions_award_name}} <br /> {{date('Y',strtotime($profile_data->awards_and_recognitions_year))}}
+                          {{$profile_data->awards_and_recognitions_award_name}} <br /> {{ !empty($profile_data->awards_and_recognitions_year) 
+    ? date('Y', strtotime($profile_data->awards_and_recognitions_year)) 
+    : '' }}
+
                         </div>
                       </div>
                     </div>
@@ -362,7 +370,13 @@
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          {{$profile_data->administrative_responsibility_department}} &bull;  {{$profile_data->administrative_responsibility_postion}} <br /> {{date('Y',strtotime($profile_data->administrative_responsibility_from))}}-{{date('Y',strtotime($profile_data->administrative_responsibility_to))}} 
+                          {{$profile_data->administrative_responsibility_department}} &bull;  {{$profile_data->administrative_responsibility_postion}} <br /> 
+
+                          {{ !empty($profile_data->administrative_responsibility_from) 
+    ? date('Y', strtotime($profile_data->administrative_responsibility_from)) 
+    : '' }} - {{ !empty($profile_data->administrative_responsibility_to) 
+    ? date('Y', strtotime($profile_data->administrative_responsibility_to)) 
+    : '' }} 
                         </div>
                       </div>
                     </div>
@@ -396,7 +410,18 @@
                       </div>
                       <div class="card-body">
                         <div class="d-flex align-items-center justify-content-between">
-                          {{$profile_data->skills_and_certification_platform}} &bull;  {{$profile_data->skills_and_certification_sponsored_by}}  <br /> {{date('F Y',strtotime($profile_data->skills_and_certification_from))}}-{{date('F Y',strtotime($profile_data->skills_and_certification_to))}}
+                          {{$profile_data->skills_and_certification_platform}} &bull;  {{$profile_data->skills_and_certification_sponsored_by}}  <br /> 
+
+
+                          {{ !empty($profile_data->skills_and_certification_from) 
+    ? date('F Y', strtotime($profile_data->skills_and_certification_from)) 
+    : '' }}
+-{{ !empty($profile_data->skills_and_certification_to) 
+    ? date('F Y', strtotime($profile_data->skills_and_certification_to)) 
+    : '' }}
+
+
+
                         </div>
                       </div>
                     </div>
