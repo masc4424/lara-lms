@@ -47,3 +47,7 @@ ALTER TABLE `adm_tran_gc_marking_scheme` ADD `category_calender_activity_id` int
 ALTER TABLE `adm_tran_venue` ADD `is_exam_venue` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_default_venue`;
 
 ALTER TABLE `adm_client_settings_value` ADD `pre_exam_automation` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_blooms_required`;
+
+ALTER TABLE `adm_tran_examination_schedule` ADD `pre_exam_automation_status` ENUM('p','c','f') NOT NULL DEFAULT 'p' COMMENT 'p=pending,c=completed,f=failure' AFTER `academic_struct_id`;
+
+ALTER TABLE `adm_tran_examination_schedule` ADD `pre_exam_automation_failure_reason` VARCHAR(255) NULL DEFAULT NULL AFTER `pre_exam_automation_status`;
