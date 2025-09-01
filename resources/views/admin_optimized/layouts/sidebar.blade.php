@@ -181,11 +181,11 @@
         <a href="{{route('terms.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-stack-2"></i>
           <div data-i18n="{{ __('adminstaticword.Terms') }}">{{ __('adminstaticword.Terms') }}</div>
-        </a>
+      </a>
       </li>
       @endif
-      @if(permissionCheck(['term_calendar']))
-        <li class="menu-item {{ Nav::hasSegment(['term-calender'], 1, 'active open') }}">
+      @if(permissionCheck(['term_calendar','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['term-calendar'], 1, 'active open') }}">
           <a href="{{route('term-calender.index')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
             <div data-i18n="{{ __('adminstaticword.Term') }} {{ __('adminstaticword.calender') }}">{{ __('adminstaticword.Term') }} {{ __('adminstaticword.calender') }}</div>
