@@ -128,6 +128,7 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                 $join->on('msc.gc_marking_scheme_header_id', 'adm_tran_gc_marking_scheme.gc_marking_scheme_header_id')
                      ->where('msc.course_id', $cid);
             })
+            ->join('courses as cc', 'cc.id', '=', 'msc.course_id')
             ->join('adm_tran_course_student as cs', 'cs.course_id', 'msc.course_id')
             ->join('users as u', 'u.id', 'cs.user_id')
             ->leftjoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function($join) use($cid) {
@@ -135,6 +136,21 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                     ->on('u.id', 'scmsv.student_id')
                     ->where('scmsv.course_id', $cid); 
             })
+
+            ->leftJoin('adm_tran_term_calender as tc', function ($join) {
+                $join->on('tc.term_id', '=', 'cc.term_id')
+                ->on('tc.category_calender_activity_id', '=', 'adm_tran_gc_marking_scheme.category_calender_activity_id');
+            })
+            ->leftJoin('adm_tran_term_calender_program as tcp', 'tcp.term_calender_id', '=', 'tc.term_calender_id')
+            ->leftJoin('adm_mst_university_program_course as upc', function ($join) {
+            $join->on('upc.mst_courses_id', '=', 'cc.mst_courses_id')
+            ->on('upc.university_program_id', '=', 'tcp.university_program_id');
+            })
+            ->leftJoin('adm_mst_university_program_course_semester as upcs', function ($join) {
+            $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+            ->on('tc.program_id', '=', 'upcs.program_id');
+            })
+
             ->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id', $mshid)
             ->where('adm_tran_gc_marking_scheme.nevigate_type', 'c')
             ->where('u.status', 1)
@@ -145,9 +161,14 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
             ->when($university_program_id, function ($query) use ($university_program_id) {
                 return $query->where('cs.university_program_id', $university_program_id);
             })
+            ->where(function ($query) {
+            $query->whereBetween(DB::raw('now()'), [DB::raw('tc.start_time'), DB::raw('tc.end_time')])
+            ->orWhereNull('tc.term_calender_id');
+            })
+
             ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
             ->select('adm_tran_gc_marking_scheme.*')
-            ->selectRaw('count(u.id) as num_user, count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
+            ->selectRaw('count(u.id) as num_user,tc.term_calender_id, count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
             ->get();
       
         return DataTables::of($courses)
@@ -182,28 +203,44 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                     } elseif ($rubricExists) {
                         $routeName = 'teacher.custom-marks.rubric_assessment_student';
                     } else {
-                        $routeName = 'teacher.custom-marks.assesment_student';
-                        $routeName_view = 'teacher.custom-marks.assesment_student_view';
+                        if($row->term_calender_id)
+                        {
+                          $routeName = 'teacher.custom-marks.assesment_student';  
+                        }
+                        else
+                        {
+                           $routeName_view = 'teacher.custom-marks.assesment_student_view'; 
+                        }
+                        
+                        
                     }
 
                     $viewBtn = '';
-                    if (isset($routeName_view)) {
-                        $viewBtn = '<a href="'.route($routeName_view, [
+                    if($row->term_calender_id)
+                    { 
+                       
+
+                        $marksEntryBtn = '<a href="'.route($routeName, [
+                        'cid' => $cid, 
+                        'mshid' => $mshid, 
+                        'msid' => $row->tran_gc_marking_scheme_id,
+                        'sid' => $sid,
+                        'up_id' => $up_id
+                        ]).'" class="btn btn-primary btn-sm me-2">Marks Entry</a>';  
+                    }
+                    else
+                    {
+                        $marksEntryBtn = '<a href="'.route($routeName_view, [
                             'cid' => $cid, 
                             'mshid' => $mshid, 
                             'msid' => $row->tran_gc_marking_scheme_id,
                             'sid' => $sid,
                             'up_id' => $up_id
                         ]).'" class="btn btn-info btn-sm me-2">View</a>';
+
                     }
 
-                    $marksEntryBtn = '<a href="'.route($routeName, [
-                        'cid' => $cid, 
-                        'mshid' => $mshid, 
-                        'msid' => $row->tran_gc_marking_scheme_id,
-                        'sid' => $sid,
-                        'up_id' => $up_id
-                    ]).'" class="btn btn-primary btn-sm me-2">Marks Entry</a>';
+                   
 
                     // $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
                     //     data-course="'.$cid.'"
@@ -212,7 +249,7 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                     // >Marks Submit</button>';
 
                     // $btn = '<div class="d-flex gap-1">' . $viewBtn . $marksEntryBtn . $submitBtn . '</div>';
-                    $btn = '<div class="d-flex gap-1">' . $viewBtn . $marksEntryBtn . '</div>';
+                    $btn = '<div class="d-flex gap-1">'. $marksEntryBtn . '</div>';
 
                 }
 
