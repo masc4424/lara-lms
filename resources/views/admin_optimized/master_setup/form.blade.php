@@ -201,7 +201,7 @@
 <div class="col-md-12 mb-3">
   <label for="duration_unit_in_months" class="form-label">Duration (in months) <span class="text-danger">*</span></label>
   <input type="number" id="duration_unit_in_months" name="duration_unit_in_months" class="form-control" 
-         placeholder="Enter duration in minutes" min="1"
+         placeholder="Enter duration in months" min="1"
          value="{{ isset($row) ? $row->duration_unit_in_months : '' }}" required>
 </div>
 @endif
