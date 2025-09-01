@@ -119,12 +119,19 @@
                 Overview
             </a>
           </li>
+           <li class="nav-item" role="presentation">
+            <a class="nav-link" href="{{route('user.my_profile')}}" aria-selected="true" tabindex="-1">
+              <i class="tf-icons ti ti-lock ti-xs me-1"></i>
+                {{ __('adminstaticword.Account') }}
+            </a>
+          </li>
           <li class="nav-item" role="presentation">
             <a class="nav-link" href="{{route('user.my_security')}}" aria-selected="true" tabindex="-1">
               <i class="tf-icons ti ti-lock ti-xs me-1"></i>
                 {{ __('adminstaticword.Security') }}
             </a>
           </li>
+         
           <li class="nav-item" role="presentation">
             <a class="nav-link" href="{{route('user.switchRoleAccount')}}" aria-selected="true" tabindex="-1">
               <i class="tf-icons ti-xs me-1 ti ti-exchange"></i>
