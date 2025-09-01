@@ -588,6 +588,8 @@ use App\Course;
 
         Route::any('/getTermCategoryByProgram_for_assigned_student','AjaxController@getTermCategoryByProgram_for_assigned_student')->name('ajax.getTermCategoryByProgram_for_assigned_student');
 
+        Route::any('/getTeachersByDepartment','AjaxController@getTeachersByDepartment')->name('ajax.getTeachersByDepartment');
+
     
 
 

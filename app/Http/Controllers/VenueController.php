@@ -37,6 +37,7 @@ use App\Models\VenueModel;
 use App\CameraModel;
 use App\RfidModel;
 use App\Models\ActivityLog;
+use App\VenueTypeModel;
 class VenueController extends Controller
 {
   public function index(Request $request)
@@ -46,8 +47,9 @@ class VenueController extends Controller
       {
         sleep(1);
           $venue = VenueModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_tran_venue.account_struct_id')
+          ->leftJoin('adm_mst_venue_type as vt', 'vt.venue_type_id','adm_tran_venue.venue_type_id')
           ->where('adm_tran_venue.client_id','=',Auth::User()->client_id)
-          ->select(['adm_tran_venue.*','as.name as academic_struct'])
+          ->select(['adm_tran_venue.*','as.name as academic_struct','vt.name as venue_type_name'])
           ->orderBy('adm_tran_venue.venue_id', 'desc');
           return DataTables::of($venue)
           ->addIndexColumn()
@@ -83,6 +85,9 @@ class VenueController extends Controller
                                     </i>Set as Default
                                   </a>';
                         }
+                        $btn .= '<div class="dropdown-divider"></div>';
+
+                        $btn .= '<a href="javascript:;" class="dropdown-item change-exam-venue" data-id="'.$row->venue_id.'" data-action="'.route('venue.change_exam_venue').'" data-inverse-status="'.($row->is_exam_venue=='n' ? "y" : "n").'">'.($row->is_exam_venue=='n' ? "Set as Exam Venue" : "Remove Exam Venue").'</a>';
                         $btn .= '<div class="dropdown-divider"></div>';
                       }
                       if(permissionCheck(['venue_delete','All Permission'])) {
@@ -149,6 +154,36 @@ class VenueController extends Controller
     }
   }
 
+  public function changeExamVenue(Request $request)
+  {
+    if ($request->ajax()) 
+    {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+
+      if ($validator->fails()) {
+        return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $venue = VenueModel::findOrFail($request->id);
+            $venue->is_exam_venue = $request->status;
+            $venue->save();
+            ActivityLog::create_activity_log('change default exam venue', 'Venue', $venue->venue_id);
+            DB::commit();
+
+            $msg = ($venue->is_exam_venue == 'y') ? $venue->name . ' is set as an exam venue.' : $venue->name . ' is exam venue removed.';
+            return response()->json(['success' => $msg]);
+
+          } catch (Exception $e) {
+              DB::rollback();
+              return response()->json(['error' => 'Something went wrong! Please try again.']);
+          }
+        }
+    }
+  }
 
   /**
    * Delete
@@ -190,6 +225,7 @@ class VenueController extends Controller
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
           'actual_capacity' => 'required|numeric|lte:total_capacity',
+          'venue_type_id' => 'required',
         //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           
        //   'phone' => 'required|regex:/^[0-9]{10}$/',
@@ -238,6 +274,7 @@ class VenueController extends Controller
             $data->rfid_id = isset($request['rfid_id']) ? $request['rfid_id'] : '';
 
             $data->account_struct_id = $request['account_struct_id'];
+            $data->venue_type_id = $request['venue_type_id'];
 
             $data->client_id = Auth::User()->client_id;
 
@@ -283,6 +320,7 @@ class VenueController extends Controller
           $this->data['cities'] = City::all();
           $this->data['states'] = State::all();
           $this->data['countries'] = Country::all();
+          $this->data['venue_type_list'] = VenueTypeModel::where('client_id',Auth::User()->client_id)->where('is_active', 'y')->get();
           $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Venue');
           $this->data['route_list'] = route('venue.index');
           return view(theme_admin.'.venue.add_venue', $this->data);
@@ -301,6 +339,7 @@ class VenueController extends Controller
           'code' => 'required',
           'total_capacity' => 'required|numeric|digits_between:1,6',
           'actual_capacity' => 'required|numeric|lte:total_capacity',
+          'venue_type_id' => 'required',
       /*  'venue_name' => 'required',
         'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
         'total_capacity' => 'required|numeric|digits_between:1,6',
@@ -362,7 +401,7 @@ class VenueController extends Controller
           $insertData['updated_by'] = Auth::User()->id;
 
           $insertData['account_struct_id'] = $request->account_struct_id;
-
+          $insertData['venue_type_id'] = $request->venue_type_id;
           $insertData['camera_id'] = $request->camera_id;
           $insertData['rfid_id'] = $request->rfid_id;
           $insertData['client_id'] = Auth::User()->client_id;
@@ -415,7 +454,7 @@ class VenueController extends Controller
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
-
+        $this->data['venue_type_list'] = VenueTypeModel::where('client_id',Auth::User()->client_id)->where('is_active', 'y')->get();
         $this->data['title'] = $this->data['row']->name;
         $this->data['parent_title'] = __('adminstaticword.Venue');
         $this->data['route_list'] = route('venue.index');

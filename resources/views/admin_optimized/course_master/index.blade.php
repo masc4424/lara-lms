@@ -86,6 +86,18 @@
                 @endforeach
               </select>
             </div>
+            <div class="col mb-3">
+              <div class="form-group">
+                <div class="form-group">
+                  <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+                    <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+                    @foreach($course_category_list as $course_category)
+                      <option value="{{$course_category->course_category_id}}" >{{$course_category->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+            </div>
             <div class="col-md-3 mb-4">
               <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="Accounts" class="form-select select2">
                 <option value="">All Accounts</option>
