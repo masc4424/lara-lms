@@ -2300,7 +2300,7 @@ class CourseController extends Controller
 
         $removeGroup = CourseStudentModel::where(['course_id' => $id, 'section_id' => $sid, 'group_id' => $group_id, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => null]);
 
-        return response()->json(['status' => 'true', 'success' => 'Student(s) has been removed from '.$group_name ]);
+        return response()->json(['status' => 'true', 'success' => 'Students has been removed from '.$group_name ]);
                 
       }
     }   
