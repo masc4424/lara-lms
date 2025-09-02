@@ -36,6 +36,10 @@ class EvaluateResultParameterController extends Controller
 {
 	public function index(Request $request)
   {
+    if(!permissionCheck(['evaluate_result_parameter','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
@@ -91,18 +95,28 @@ class EvaluateResultParameterController extends Controller
           return '<a href="javascript:void(0);" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
       })
       ->addColumn('grading_scheme', function($row){
+        if(permissionCheck(['evaluate_result_parameter_grading_scheme', 'All Permission'])){
           if($row->result_formate_marks_divition_id){
             return $row->result_format_name;
           } else {
               return '<a href="javascript:void(0);" class="btn btn-sm btn-primary form-open" data-action="'.route("evaluate_result_parameter.add_grading_scheme",$row->id).'" data-title="'.__('adminstaticword.Add').' '.__('adminstaticword.Grading_Scheme').'">'.__('adminstaticword.Add').'</a>';
           }
+        }
+        else{
+          return '-';
+        }
       })
       ->addColumn('marking_scheme', function($row){
+        if(permissionCheck(['evaluate_result_parameter_marking_scheme', 'All Permission'])){
           if($row->gc_marking_scheme_header_id){
             return $row->marking_scheme_name;
           } else {
               return '<a href="javascript:void(0);" class="btn btn-sm btn-primary form-open" data-action="'.route("evaluate_result_parameter.add_marking_scheme",$row->id).'" data-title="'.__('adminstaticword.Add').' '.__('adminstaticword.MarkingScheme').'">'.__('adminstaticword.Add').'</a>';
           }
+        }
+        else{
+          return '-';
+        }
       })
       ->rawColumns(['title','grading_scheme','marking_scheme'])
       ->make(true);
@@ -130,6 +144,10 @@ class EvaluateResultParameterController extends Controller
 
 	public function gradingSchemeAdd(Request $request, $id)
   {
+    if(!permissionCheck(['evaluate_result_parameter_grading_scheme','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     if ($request->isMethod('post')) {
       $rule = [
         'result_formate_header_id' => 'required'
@@ -184,6 +202,10 @@ class EvaluateResultParameterController extends Controller
 
   public function markingSchemeAdd(Request $request, $id)
   {
+    if(!permissionCheck(['evaluate_result_parameter_marking_scheme','All Permission']))
+    {
+      return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    }
     if ($request->isMethod('post')) {
       $rule = [
         'gc_marking_scheme_header_id' => 'required'
