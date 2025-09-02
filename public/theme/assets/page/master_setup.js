@@ -154,12 +154,38 @@ window.onload = (function () {
   
     else if(header_code=='master_setup_po'){
       config.columns = [
-        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'name', name: 'name', className: 'text-wrap tooltip-cell'},
         {data: 'po_status_count', name: 'po_status_count'},
         {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
+        {
+          targets: 0, // Target the name column (first column)
+          render: function (data, type, full, meta) {
+            if (type === 'display') {
+              // Extract text content from HTML if present
+              var textContent = data;
+              if (typeof data === 'string' && data.includes('<')) {
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data;
+                textContent = tempDiv.textContent || tempDiv.innerText || '';
+              }
+              
+              // Add tooltip attributes directly to the existing div if present
+              if (typeof data === 'string' && data.includes('<div')) {
+                return data.replace('<div class="truncate">', 
+                  '<div class="truncate" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '">');
+              } else {
+                // If no div, wrap with span but with no extra styling
+                return '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '" style="display: inline; padding: 0; margin: 0;">' + 
+                      data + 
+                      '</span>';
+              }
+            }
+            return data;
+          }
+        },
         {/*
           targets: 1,
           render: function (data, type, full, meta) {
@@ -364,12 +390,38 @@ window.onload = (function () {
     }
     else if(header_code=='master_setup_po'){
       config.columns = [
-        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'name', name: 'name', className: 'text-wrap tooltip-cell'},
         {data: 'po_status_count', name: 'po_status_count'},
         {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
+        {
+          targets: 0, // Target the name column (first column)
+          render: function (data, type, full, meta) {
+            if (type === 'display') {
+              // Extract text content from HTML if present
+              var textContent = data;
+              if (typeof data === 'string' && data.includes('<')) {
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data;
+                textContent = tempDiv.textContent || tempDiv.innerText || '';
+              }
+              
+              // Add tooltip attributes directly to the existing div if present
+              if (typeof data === 'string' && data.includes('<div')) {
+                return data.replace('<div class="truncate">', 
+                  '<div class="truncate" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '">');
+              } else {
+                // If no div, wrap with span but with no extra styling
+                return '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '" style="display: inline; padding: 0; margin: 0;">' + 
+                      data + 
+                      '</span>';
+              }
+            }
+            return data;
+          }
+        },
         {/*
           targets: 1,
           render: function (data, type, full, meta) {

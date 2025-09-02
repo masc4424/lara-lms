@@ -294,7 +294,13 @@ $(function () {
 
     $(target).on('hidden.bs.collapse', function () {
       var totalCredit = button.data('total-credit'); // Get the total credit from the data attribute
-      button.html(key + ' : ' + totalCredit); // Add the colon and total credit to the key text when collapsed
+      
+      // Check if totalCredit exists and is not undefined
+      if (totalCredit !== undefined && totalCredit !== null) {
+        button.html(key + ' : ' + totalCredit); // Add the colon and total credit to the key text when collapsed
+      } else {
+        button.html(key); // Just show the key text if no total credit data
+      }
     });
   });
 });
