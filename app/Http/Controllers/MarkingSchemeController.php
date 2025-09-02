@@ -131,30 +131,6 @@ class MarkingSchemeController extends Controller
               $is_weightage = false;
             }
 
-            // Check if examination_name_id is already mapped for type 'e' (existing global check)
-            if (isset($card->type) && $card->type === 'e' && !empty($card->examination_name_id)) {
-                $exists = MarkingScheme::where('client_id', Auth::user()->client_id)
-                            ->where('examination_name_id', $card->examination_name_id);
-                
-                // Exclude current marking scheme if updating
-                if($request->gc_marking_scheme_header_id) {
-                    $exists = $exists->where('gc_marking_scheme_header_id', '!=', $request->gc_marking_scheme_header_id);
-                }
-                
-                $exists = $exists->exists();
-
-                if ($exists) {
-                    // Fetch the examination name
-                    $examName = ExaminationNameModel::where('examination_name_id', $card->examination_name_id)
-                                    ->value('name');
-
-                    DB::rollback();
-                    return response()->json([
-                        'errors' => "Examination '<strong>" . $examName . "</strong>' is already mapped in another marking scheme."
-                    ]);
-                }
-            }
-
             $customName = null;
             $categoryActivityId = null;
             if ($card->type === 'c' && !empty($card->category_calender_activity_id)) {
