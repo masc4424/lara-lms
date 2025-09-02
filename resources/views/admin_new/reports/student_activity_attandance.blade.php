@@ -134,7 +134,7 @@
                   <div class="avatar-wrapper">
                     <div class="avatar me-2">
                       @if(!empty($r_data->student_image))
-                      <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
+                      <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$r_data->student_image)}}" alt="Avatar" class="rounded-circle">
                       @else
                       <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
                       @endif

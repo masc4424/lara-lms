@@ -105,7 +105,7 @@
         <div class="d-flex align-items-center">
       
         @if(!empty($discussion->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->user_img))
-            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+            <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
         @else
             {!! default_user_profile_image($discussion->original_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
         @endif
@@ -129,7 +129,7 @@
     @if(!empty($discussion->img) && App\Helpers\ImageHelper::file_exists_check('forum_posts/'.$discussion->img))
         <div class="d-flex justify-content-center mt-3 bg-label-secondary">
             <div class="d-flex justify-content-center align-items-center w-100" style="max-width: 500px; max-height: 400px; overflow: hidden;">
-                <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" 
+                <img src="{{ App\Helpers\ImageHelper::file_get_path('forum_posts/'.$discussion->img) }}" 
                     alt="Post Image" 
                     class="img-fluid mw-100 mh-100">
             </div>
@@ -155,7 +155,7 @@
         <div class="d-flex align-items-center">
             @if($discussion->totalLikes > 0)
                 @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:20px; height:20px">
+                    <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->likerImage)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:20px; height:20px">
                 @else
                     {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
                 @endif
@@ -208,7 +208,7 @@
                 <div class="avatar-wrapper">
                         <div class="avatar me-2">
                             @if(!empty(Auth::user()->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/' . Auth::user()->user_img))
-                                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ Auth::user()->user_img }}" 
+                                <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/' . Auth::user()->user_img) }}" 
                                     alt="User Avatar" 
                                     class="rounded-circle avatar_size_comment"
                                     style="height: 35px; width: 35px;">
@@ -289,7 +289,7 @@
                             @endif                        
                             <span class="d-flex mb-2 mt-1">
                                 @if(!empty($comment->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$comment->user_img))
-                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:33px; height:33px">
+                                    <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$comment->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:33px; height:33px">
                                 @else
                                     {!! default_user_profile_image($comment->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                 @endif
@@ -314,7 +314,7 @@
                       </div>
                         @if($comment->audio_blob)
                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
+                                <source src="{{ App\Helpers\ImageHelper::file_get_path('comment_audio/'.$comment->audio_blob) }}" type="audio/mp3">
                                 Your browser does not support the audio tag.
                             </audio>
                         @endif
@@ -399,7 +399,7 @@
                                                     @endif                        
                                                     <span class="d-flex mb-2 mt-1">
                                                         @if(!empty($reply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$reply->user_img))
-                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$comment->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
+                                                            <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$reply->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
                                                         @else
                                                             {!! default_user_profile_image($reply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                         @endif
@@ -424,7 +424,7 @@
                                            </div>
                                            @if($reply->audio_blob)
                                                 <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                                    <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
+                                                    <source src="{{ App\Helpers\ImageHelper::file_get_path('comment_audio/'.$reply->audio_blob) }}" type="audio/mp3">
                                                     Your browser does not support the audio tag.
                                                 </audio>
                                             @endif
@@ -510,7 +510,7 @@
                                                                             @endif                        
                                                                             <span class="d-flex mb-2 mt-1">
                                                                                 @if(!empty($subReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$subReply->user_img))
-                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$subReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
+                                                                                    <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$subReply->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
                                                                                 @else
                                                                                     {!! default_user_profile_image($subReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                 @endif
@@ -535,7 +535,7 @@
                                                                          </div>
                                                                          @if($subReply->audio_blob)
                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
+                                                                                <source src="{{ App\Helpers\ImageHelper::file_get_path('comment_audio/'.$subReply->audio_blob) }}" type="audio/mp3">
                                                                                 Your browser does not support the audio tag.
                                                                             </audio>
                                                                         @endif
@@ -618,7 +618,7 @@
                                                                                                     @endif                        
                                                                                                     <span class="d-flex mb-2 mt-1">
                                                                                                         @if(!empty($fourthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fourthReply->user_img))
-                                                                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fourthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
+                                                                                                            <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$fourthReply->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:33px; height:33px">
                                                                                                         @else
                                                                                                             {!! default_user_profile_image($fourthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                         @endif
@@ -643,7 +643,7 @@
                                                                                                 </div>
                                                                                                 @if($fourthReply->audio_blob)
                                                                                                     <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                                                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
+                                                                                                        <source src="{{ App\Helpers\ImageHelper::file_get_path('comment_audio/'.$fourthReply->audio_blob) }}" type="audio/mp3">
                                                                                                         Your browser does not support the audio tag.
                                                                                                     </audio>
                                                                                                 @endif
@@ -727,7 +727,7 @@
                                                                                                                             @endif                        
                                                                                                                             <span class="d-flex mb-2 mt-1">
                                                                                                                                 @if(!empty($fifthReply->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$fifthReply->user_img))
-                                                                                                                                    <img src="{{AWS_PATH_SHOW}}/profile_img/{{$fifthReply->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:33px; height:33px">
+                                                                                                                                    <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$fifthReply->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar" style="width:33px; height:33px">
                                                                                                                                 @else
                                                                                                                                     {!! default_user_profile_image($fifthReply->original_name[0],'avatar me-2 rounded-circle avatar_size_comment','uploadedAvatar') !!}
                                                                                                                                 @endif
@@ -751,7 +751,7 @@
                                                                                                                         </div>
                                                                                                                         @if($fifthReply->audio_blob)
                                                                                                                             <audio class="w-50 mt-4" id="plyr-audio-player" controls>
-                                                                                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
+                                                                                                                                <source src="{{ App\Helpers\ImageHelper::file_get_path('comment_audio/'.$fifthReply->audio_blob) }}" type="audio/mp3">
                                                                                                                                 Your browser does not support the audio tag.
                                                                                                                             </audio>
                                                                                                                         @endif

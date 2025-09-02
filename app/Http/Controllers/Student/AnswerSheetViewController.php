@@ -189,7 +189,7 @@ class AnswerSheetViewController extends Controller
                 $filePath = $consolidated_answer_sheet->all_question_one_file_upload;
                 $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                 
-                $consolidated_file_data['download_url'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+                $consolidated_file_data['download_url'] = ImageHelper::file_get_path('student_ans_files/'.$filePath) ;
                 $consolidated_file_data['file_type'] = $fileExtension;
                 $consolidated_file_data['exists'] = true;
                 
@@ -222,7 +222,7 @@ class AnswerSheetViewController extends Controller
                     $filePath = $group->document_name;
                     $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                     
-                    $group->download_url = AWS_PATH_SHOW . '/student_exam_answer_sheet/' . $filePath;
+                    $group->download_url = ImageHelper::file_get_path('student_exam_answer_sheet/'.$filePath);
                     $group->file_type = $fileExtension;
                     
                     // Set appropriate file name based on type

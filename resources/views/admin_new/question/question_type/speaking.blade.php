@@ -3,7 +3,7 @@
 <div class="col-md-9">
 	<div class="form-group mb-3 wizerd-input">
 		<h6>{{ __('adminstaticword.Question') }} <span class="text-danger">*</span></h6>
-		<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {{$question_header->question_txt}} @endif</textarea>
+		<textarea id="editor1" name="question_txt" rows="2" class="form-control text-editor clear_txt" placeholder="" required>@if(isset($question_header->question_txt)) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question_header->question_txt) !!} @endif</textarea>
 	</div>
 </div>
 
@@ -28,7 +28,7 @@
 
 @if(isset($question_header->question_img) && $question_header->question_img != null)
 <div class="d-flex justify-content-between mb-3 m-3 float-end">
-	<audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{AWS_PATH_SHOW . '/question_file/' . $question_header->question_img}}"></audio>
+	<audio id="audioPlayer" class="mt-xxl-n3" controls="" style="" src="{{App\Helpers\ImageHelper::file_get_path('question_file/'.$question_header->question_img)}}"></audio>
 </div>
 @endif
 

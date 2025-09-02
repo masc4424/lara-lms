@@ -113,7 +113,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             <label class="form-label mb-1" for="course_default_image">Course default image:</label><br>
                                             <div class="d-flex align-items-start align-items-sm-center gap-4">
                                               @if(!empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
-                                                <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
+                                                <img src="{{App\Helpers\ImageHelper::file_get_path('course_default_image/'.$settings->course_default_image)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
                                               @else
                                               <img src="{{ Avatar::create('C')->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
                                               @endif
@@ -140,7 +140,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
                                             <div class="d-flex align-items-start align-items-sm-center gap-4">
                                               @if(!empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
-                                                <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
+                                                <img src="{{App\Helpers\ImageHelper::file_get_path('user_profile_default_image/'.$settings->user_profile_default_image)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
                                               @else
                                               <img src="{{ Avatar::create('U')->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
                                               @endif

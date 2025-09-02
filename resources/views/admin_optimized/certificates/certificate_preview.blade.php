@@ -14,7 +14,7 @@
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}");
+    background-image: url("{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -92,9 +92,9 @@
   <script src='{{asset(theme."assets/page/certificates_preview.js?v=1.0")}}'></script>
   <script>
     // Initialize the DragDropHandler class
-  const dragDrop = new DragDropHandler(
-    'dropArea',
-    '{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}'
-  )
+    const dragDrop = new DragDropHandler(
+      'dropArea',
+      '{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}',
+    ),
   </script>
 @endsection

@@ -81,9 +81,9 @@ hr.top-divider {
 	<div id="exportContent">
 
 
-	{!!   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+		{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade(   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
                       '<img$1height="$3" width="$5"$6>',
-                      $examination_info->instruction)  !!}
+                      $examination_info->instruction) ) !!}
 
 
                       
@@ -106,10 +106,10 @@ hr.top-divider {
 							<tr>
 								
 								<td width="80%" style="vertical-align:top; text-align:left">
-									<strong>{!! $question_new_val['question_sl_txt'] !!}</strong>
+									<strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['question_sl_txt']) !!}</strong>
 								</td>
 								<td width="20%" style="vertical-align:top; text-align:right">
-									<span>{!! $question_new_val['marks_division'] !!}</span>
+									<span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question_new_val['marks_division']) !!}</span>
 									
 								</td>
 							</tr>
@@ -136,10 +136,10 @@ hr.top-divider {
 									<tr>
 										
 										<td width="80%" style="vertical-align:top; text-align:left">
-											<strong>{!! $off_line_question_lebel_id_val['lebel_txt'] !!}</strong></span>
+											<strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lebel_txt']) !!}</strong></span>
 										</td>
 										<td width="20%" style="vertical-align:top; text-align:right">
-											<span>{!! $off_line_question_lebel_id_val['lql_marks_division'] !!}</span>
+											<span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['lql_marks_division']) !!}</span>
 											
 										</td>
 									</tr>
@@ -158,7 +158,7 @@ hr.top-divider {
 										
 									</td>
 									<td width="80%" style="vertical-align:top; text-align:left">
-										<span>{!! $off_line_question_lebel_id_val['contain'] !!}</span>
+										<span>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $off_line_question_lebel_id_val['contain']) !!}</span>
 										
 									</td>
 								</tr>
