@@ -26,11 +26,11 @@ $(function () {
           targets: 4,
           render: function (data, type, row) {
             if (data === 'r') {
-              return '<span class="badge bg-label-success">Running</span>';
+              return '<span class="badge bg-label-danger">Running</span>';
             } else if (data === 'u') {
               return '<span class="badge bg-label-info">Upcoming</span>';
             } else {
-              return '<span class="badge bg-label-secondary text-black">Completed</span>';
+              return '<span class="badge bg-label-success text-black">Completed</span>';
             }
           }
         },
@@ -63,11 +63,11 @@ $(function () {
           targets: 4,
           render: function (data, type, row) {
             if (data === 'r') {
-              return '<span class="badge bg-label-success">Running</span>';
+              return '<span class="badge bg-label-danger">Running</span>';
             } else if (data === 'u') {
-              return '<span class="badge bg-label-info">Upcomming</span>';
+              return '<span class="badge bg-label-info">Upcoming</span>';
             } else {
-              return '<span class="badge bg-label-secondary">Completed</span>';
+              return '<span class="badge bg-label-success">Completed</span>';
             }
           }
         },
@@ -100,11 +100,11 @@ $(function () {
           targets: 4,
           render: function (data, type, row) {
             if (data === 'r') {
-              return '<span class="badge bg-label-success">Running</span>';
+              return '<span class="badge bg-label-danger">Running</span>';
             } else if (data === 'u') {
-              return '<span class="badge bg-label-info">Upcomming</span>';
+              return '<span class="badge bg-label-info">Upcoming</span>';
             } else {
-              return '<span class="badge bg-label-secondary">Completed</span>';
+              return '<span class="badge bg-label-success">Completed</span>';
             }
           }
         },
@@ -137,11 +137,11 @@ $(function () {
           targets: 4,
           render: function (data, type, row) {
             if (data === 'r') {
-              return '<span class="badge bg-label-success">Running</span>';
+              return '<span class="badge bg-label-danger">Running</span>';
             } else if (data === 'u') {
-              return '<span class="badge bg-label-info">Upcomming</span>';
+              return '<span class="badge bg-label-info">Upcoming</span>';
             } else {
-              return '<span class="badge bg-label-secondary">Completed</span>';
+              return '<span class="badge bg-label-success">Completed</span>';
             }
           }
         },
@@ -161,7 +161,7 @@ $(function () {
     {
       loadDT(dt_ajax_table1, config1);
     }
-    else if(is_new == 'running')
+    else if(is_new == 'completed')
     {
       loadDT(dt_ajax_table2, config2);
     }
@@ -194,6 +194,123 @@ $(function () {
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());
+  });
+
+  if($('#term_id').val()) {
+    $('#term_id').change();
+  }
+
+  //Allow Class for all Section
+  $('input[name="allow_for_all_sections"]').on('change', function (e) {
+    var afas = $('input[name="allow_for_all_sections"]:checked').val();
+    (afas=='y') ? ($('#section_id').prop("disabled", true),$('#section_id').val([]).change(),$('#section_id').removeAttr('required')) : ($('#section_id').prop("disabled", false),$('#section_id').attr('required','required'));  
+  })
+
+  // Class Mode Change
+  $('input[name="class_mode"]').on('change', function (e) {
+    var cm = $('input[name="class_mode"]:checked').val();
+    (cm=='on') ? ($(".online-fields").removeClass('d-none'),$('.offline-fields').addClass('d-none')) : ($(".online-fields").addClass('d-none'),$('.offline-fields').removeClass('d-none'));
+    var op = $('input[name="online_platform"]:checked').val();
+    (cm=='on' && op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
+  })
+
+  $('input[name="isRepetition"]').on('change', function (e) {
+    ($(this).is(':checked')) ? $(".repetition-fields").removeClass('d-none') : $(".repetition-fields").addClass('d-none');
+    ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', '');
+  });
+
+  $('input[name="online_platform"]').on('change', function (e) {
+    var op = $('input[name="online_platform"]:checked').val();
+    (op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
+  })
+
+  // on key up from input field
+  $('input.dt-input').on('keyup', function () {
+    filterColumn($(this).attr('data-column'), $(this).val());
+  });
+
+  loadSelect2();
+  loadDatePicker();
+  loadTimePicker();
+
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      return true;
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      term_id: {
+        required: true,
+      },
+      program_id: {
+        required: true,
+      },
+      course_id: {
+        required: true,
+      },
+      instructor_id: {
+        required: true,
+      },
+      class_mode: {
+        required: true,
+      },
+      start_date: {
+        required: true,
+      },
+      begin_at: {
+        required: true,
+      },
+      duration: {
+        required: true
+      },
+      program_id:{
+        required:true
+      }
+    },
+    messages: {
+      term_id: {
+        required: "Please choose a Term",
+      },
+      program_id: {
+        required: "Please choose a program",
+      },
+      course_id: {
+        required: "Please choose a course",
+      },
+      section_id: {
+        required: "Please choose atleast one section",
+      },
+      instructor_id: {
+        required: "Please choose one teacher",
+      },
+      class_mode: {
+        required: "Please choose a class mode (online/offline)",
+      },
+      start_date: {
+        required: "Please enter start date",
+      },
+      begin_at: {
+        required: "Please enter start time",
+      },
+      duration: {
+        required: "Please enter duration",
+      },
+      program_id:{
+        required: "Please Select semester"
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
   });
 
   // Filter form control to default size

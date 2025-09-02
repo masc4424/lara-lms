@@ -114,8 +114,72 @@ class MentorshipLogsController extends Controller
 
   public function reason(Request $request) 
   {
-    
-    $returnHTML = view(theme_student.'.mentormetorship_logs.reason')->render();
-    return response()->json(['success' => true, 'html' => $returnHTML]);
+    if ($request->isMethod('post')) {
+      $request->validate([
+        'change_mentor_reason' => 'required'
+    ]);
+
+      DB::beginTransaction();
+      try {
+          $reason = $request->change_mentor_reason;
+          $mentor_assign = DB::table('adm_tran_mentor_assign')
+            ->where('student_id', Auth::user()->id)
+            ->where('is_active', 'y')
+            ->select('mentor_assign_id')->first();
+
+          $mentor_assign_id = $mentor_assign ? $mentor_assign->mentor_assign_id : null;
+
+            DB::table('adm_tran_mentor_change_application')
+              ->where('student_id', Auth::user()->id)
+              ->where('is_active', 'y')
+              ->insert([
+                  'mentor_assign_id' => $mentor_assign_id,
+                  'change_mentor_reason' => $reason,
+                  'change_mentor_request' => 'a',
+                  'created_by' => Auth::user()->id,
+              ]);
+
+          DB::table('adm_tran_mentor_assign')
+              ->where('student_id', Auth::user()->id)
+              ->where('is_active', 'y')
+              ->update([
+                  'end_date'  => now(),
+                  'change_mentor_reason' => $reason,
+                  'change_mentor_request' => 'a',
+                  'updated_at'=> now(),
+                  'updated_by'=> Auth::id()
+              ]);
+          
+
+          ActivityLog::create_activity_log(
+              'update',
+              'Change Mentor',
+              "Student mentor change request sent"
+          );
+
+          DB::commit();
+          return \Response::json([
+            'status'       => 'true',
+            'redirect_url' => route('student.mentorship.index'),
+            'success'      => trans('Mentor change request submitted successfully', [
+                'module'          => 'Mentor',
+                'success_details' => trans('flash.CreatedSuccessfully', [
+                    'title' => 'Mentor Change Request'
+                ])
+            ])
+        ]);      
+        } catch (\Exception $e) {
+            //dd($e);
+            DB::rollback();
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
+      
+    }else{
+      $returnHTML = view(theme_student.'.mentormetorship_logs.reason')->render();
+      return response()->json([
+        'html' => $returnHTML,
+        'action' => route('student.mentorship.reason')
+      ]);
+    }
   }
 }

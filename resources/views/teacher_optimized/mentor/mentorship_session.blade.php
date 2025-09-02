@@ -28,7 +28,10 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">{{__('adminstaticword.Mentorship')}} {{__('adminstaticword.sessions')}}</h4>
+      <h4 class="card-header">{{__('adminstaticword.Mentorship')}} {{__('adminstaticword.Sessions')}}</h4>
+      <a href="{{route('teacher.mentors.addSession')}}" class="btn btn-primary waves-effect waves-light" data-action="" data-title="{{ __('adminstaticword.New') }} Session">
+        <i class="ti ti-plus me-1"></i>Add Session
+      </a>
     </div>
   </div>
 </div>
@@ -42,40 +45,14 @@
             <li class="nav-item">
               <button
                 type="button"
-                class="nav-link {{$is_new == 'all' ? 'active' : ''}}"
-                role="tab"
-                data-bs-toggle="tab"
-                data-bs-target="#nav-all-session"
-                data-table="1"
-                aria-controls="nav-all-session"
-                aria-selected="true">
-                {{ __('adminstaticword.All')}}
-              </button>
-            </li>
-            <li class="nav-item">
-              <button
-                type="button"
-                class="nav-link {{$is_new == 'running' ? 'active' : ''}}"
-                role="tab"
-                data-bs-toggle="tab"
-                data-bs-target="#nav-running-session"
-                data-table="2"
-                aria-controls="nav-running-session"
-                aria-selected="false">
-                {{ __('adminstaticword.running') }}
-              </button>
-            </li>
-            <li class="nav-item">
-              <button
-                type="button"
                 class="nav-link {{$is_new == 'upcoming' ? 'active' : ''}}"
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#nav-upcoming-session"
-                data-table="3"
+                data-table="1"
                 aria-controls="nav-upcoming-session"
-                aria-selected="false">
-                {{ __('adminstaticword.Upcoming') }}
+                aria-selected="true">
+                {{ __('adminstaticword.Upcoming')}}
               </button>
             </li>
             <li class="nav-item">
@@ -85,11 +62,37 @@
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#nav-completed-session"
-                data-table="4"
+                data-table="2"
                 aria-controls="nav-completed-session"
                 aria-selected="false">
                 {{ __('adminstaticword.Completed') }}
               </button>
+            </li>
+            <li class="nav-item">
+              {{-- <button
+                type="button"
+                class="nav-link {{$is_new == 'upcoming' ? 'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#nav-upcoming-session"
+                data-table="3"
+                aria-controls="nav-upcoming-session"
+                aria-selected="false">
+                {{ __('adminstaticword.Upcoming') }}
+              </button> --}}
+            </li>
+            <li class="nav-item">
+              {{-- <button
+                type="button"
+                class="nav-link {{$is_new == 'completed' ? 'active' : ''}}"
+                role="tab"
+                data-bs-toggle="tab"
+                data-bs-target="#nav-completed-session"
+                data-table="4"
+                aria-controls="nav-completed-session"
+                aria-selected="false">
+                {{ __('adminstaticword.Completed') }}
+              </button> --}}
             </li>
             <li class="nav-item"></li>
             <li class="nav-item"></li>
@@ -119,7 +122,7 @@
                 </table>
               </div>
             </div>
-            <div class="tab-pane fade {{$is_new == 'running' ? 'show active' : ''}}" id="nav-running-session" role="tabpanel">
+            <div class="tab-pane fade {{$is_new == 'completed' ? 'show active' : ''}}" id="nav-completed-session" role="tabpanel">
               <div class="card-datatable table-responsive border">
                 <table class="datatables-ajax-2 table">
                   <thead>
@@ -151,7 +154,7 @@
                 </table>
               </div>
             </div>
-            <div class="tab-pane fade {{$is_new == 'completed' ? 'show active' : ''}}" id="nav-completed-session" role="tabpanel">
+            <div class="tab-pane fade {{$is_new == 'running' ? 'show active' : ''}}" id="nav-running-session" role="tabpanel">
               <div class="card-datatable table-responsive border">
                 <table class="datatables-ajax-4 table">
                   <thead>
@@ -178,9 +181,9 @@
 @section('scripts')
 <script>
 var ajaxUrl = "{!! $dt_ajax_url_all !!}",
-    ajaxUrl2 = "{!! $dt_ajax_url_running !!}",
+    ajaxUrl2 = "{!! $dt_ajax_url_completed !!}",
     ajaxUrl3 = "{!! $dt_ajax_url_upcoming !!}",
-    ajaxUrl4 = "{!! $dt_ajax_url_completed !!}",
+    ajaxUrl4 = "{!! $dt_ajax_url_running !!}",
     is_new = "{!! $is_new !!}"
 </script>
 <script src='{{asset(theme."assets/page/teacher/mentorship_session_list.js?v=".RELEASE_VERSION)}}'></script>

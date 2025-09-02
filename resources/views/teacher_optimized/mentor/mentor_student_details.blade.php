@@ -151,7 +151,7 @@
 @endsection
 @section('scripts')
 <script>
-  var addRow = "{{ route('mentors.medical_incident_row') }}";
+  var addRow = "{{ route('teacher.mentors.medical_incident_row') }}";
 </script>
 <script src='{{asset(theme."assets/page/teacher/mentorship_student_detsils_list.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

@@ -774,17 +774,18 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	// Mentorship Diary
 	Route::prefix('mentorship-diary')->group(function () {
     Route::prefix('mentorship-session')->group(function () {
-      Route::any('/','MentorshipController@mentorship_session')->name('mentorship_session.index');
-			Route::any('/all-session-list','MentorshipController@allSessionAjax')->name('mentors.allSessionAjax');
-      Route::any('/running-session-list','MentorshipController@runningSessionAjax')->name('mentors.runningSessionAjax');
-			Route::any('/upcoming-session-list','MentorshipController@upcomingSessionAjax')->name('mentors.upcomingSessionAjax');
-      Route::any('/completed-session-list','MentorshipController@completedSessionAjax')->name('mentors.completedSessionAjax');
-			Route::any('/session-list','MentorshipController@session_index')->name('mentors.session_index');
-			Route::any('/all-student-session-list','MentorshipController@allStudentSessionAjax')->name('mentors.allStudentSessionAjax');
-      Route::any('/not-started-student-session-list','MentorshipController@NotstartedStudentSessionAjax')->name('mentors.NotstartedStudentSessionAjax');
-      Route::any('/completed-student-session-list','MentorshipController@completedStudentSessionAjax')->name('mentors.completedStudentSessionAjax');
+      Route::any('/','MentorshipController@mentorship_session')->name('teacher.mentorship_session.index');
+			Route::any('/all-session-list','MentorshipController@allSessionAjax')->name('teacher.mentors.allSessionAjax');
+      Route::any('/running-session-list','MentorshipController@runningSessionAjax')->name('teacher.mentors.runningSessionAjax');
+			Route::any('/upcoming-session-list','MentorshipController@upcomingSessionAjax')->name('teacher.mentors.upcomingSessionAjax');
+      Route::any('/completed-session-list','MentorshipController@completedSessionAjax')->name('teacher.mentors.completedSessionAjax');
+			Route::any('/session-list','MentorshipController@session_index')->name('teacher.mentors.session_index');
+			Route::any('/all-student-session-list','MentorshipController@allStudentSessionAjax')->name('teacher.mentors.allStudentSessionAjax');
+      Route::any('/not-started-student-session-list','MentorshipController@NotstartedStudentSessionAjax')->name('teacher.mentors.NotstartedStudentSessionAjax');
+      Route::any('/completed-student-session-list','MentorshipController@completedStudentSessionAjax')->name('teacher.mentors.completedStudentSessionAjax');
 			Route::any('/mentee-details/{student_id}','MentorshipController@student_details')->name('teacher.mentors.student_details');
-			Route::any('/add-medical-incident-row', 'MentorshipController@addMedicalIncidentRow')->name('mentors.medical_incident_row');
+			Route::any('/add-medical-incident-row', 'MentorshipController@addMedicalIncidentRow')->name('teacher.mentors.medical_incident_row');
+			Route::any('/add-session', 'MentorshipController@addSession')->name('teacher.mentors.addSession');
     });
  
     Route::prefix('mentorship-report')->group(function () {

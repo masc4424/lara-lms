@@ -38,6 +38,74 @@ $(document).on('click', '.form-open', function() {
   });   
 });
 
+$(document).on('submit', '.modal[data-id="commonModal"] form', function(e){
+  e.preventDefault(); // stop normal submit
+  var form = $(this);
+
+  $.ajax({
+    url: form.attr('action'),
+    type: 'POST',
+    data: form.serialize(),
+    success: function(response){
+      $('.modal[data-id="commonModal"]').modal('hide');
+
+      if(response.status === 'true' || response.status === true){
+        Swal.fire({
+          title: response.success,
+          icon: 'success',
+          customClass: { confirmButton: 'btn btn-primary' },
+          buttonsStyling: false
+        }).then(function() {
+          window.location.href = response.redirect_url;
+        });
+      } else {
+        toastr.error(response.message || "Something went wrong!");
+      }
+    },
+    error: function(){
+      toastr.error("Something went wrong! Please try again");
+    }
+  });
+});
+
+// $.validator.setDefaults({
+//   submitHandler: function(form){
+//     var data = $(form).serialize();
+//     $.ajax({
+//       url: $(form).attr('action'),
+//       data: data,
+//       type: 'POST',
+//       success: function(response) {
+//         $('.modal[data-id="commonModal"]').modal('hide');
+//         if(response.error) {
+//           toastr.error(response.error);
+//         } else {
+//           //loadDT(dt_ajax_table, config);
+//           Swal.fire({
+//             title: response.success,
+//             text:  response.success_details,
+//             icon: 'success',
+//             customClass: {
+//               confirmButton: 'btn btn-primary'
+//             },
+//             buttonsStyling: false
+//           }).then(function() {
+//             if(response.success)
+//             {
+//               window.location = response.redirect_url;
+//             }
+            
+//           });
+//         }
+         
+//       },
+//       error: function(XMLHttpRequest, textStatus, errorThrown) {
+//         toastr.error("Something went wrong! Please try again");
+//       }
+//     });
+//   }
+// });
+
 $(document).on('click', '.side_modal_open', function() {
   //var title = $(this).data('title'),
   var ajaxFormUrl = $(this).data('action');

@@ -1662,6 +1662,7 @@ return [
     'reviewed' => 'Reviewed',
     'DateTime' => 'Date & Time',
     'MentorshipLogs' => 'Mentorship Logs',
+    'Mentorship' => 'Mentorship',
     'RateSession' => 'Rate Session',
     'RequesttoChangeMentor' => 'Request to Change Mentor',
     'designation' => 'Designation',
@@ -1704,4 +1705,7 @@ return [
     'Enrollment' => 'Enrollment',
     'Found' => 'Found',
     'sync_with_ERP_ID' => 'Sync With ERP-ID',
+    'running' => 'running',
+    'Running' => 'Running',
+    'Sessions' => 'Sessions',
 ];
