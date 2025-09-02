@@ -48,7 +48,7 @@ class VenueGenerateAdmitController extends Controller
 
     $query = DB::table('adm_tran_exam_schedule_student AS ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
-    ->Join('adm_tran_schedule_admit_card as sac', function($join) {
+    ->leftJoin('adm_tran_schedule_admit_card as sac', function($join) {
         $join->on('sac.examination_schedule_id', '=', 'ess.examination_schedule_id')
              ->on('sac.registration_no', '=', 'ess.registration_no');
     })
@@ -59,6 +59,9 @@ class VenueGenerateAdmitController extends Controller
         'es.term_id',
         't.term_name',
         'es.examination_name_id',
+        'es.pre_exam_automation_status',
+        'es.pre_exam_automation_failure_reason',
+        'es.admit_card_generate_status',
         DB::raw('count(ess.exam_schedule_student_id) as total_schedule_student'),
         DB::raw('count(sac.schedule_admit_card_id) as gn_admint_card_student'),
         DB::raw('count(sac.is_dispatch) AS numberof_dispatch'),
@@ -113,27 +116,53 @@ class VenueGenerateAdmitController extends Controller
    
   }
 
-  public function add_new_admit_card(Request $request)
+  // public function add_new_admit_card(Request $request, $id)
+  // {
+  //     if($request->isMethod('post'))
+  //     {
+  //       if($request->input('schedule_id'))
+  //       {
+  //         $schedule_id = $request->input('schedule_id');
+  //       }
+  //       else
+  //       {
+  //         $schedule_id = '';
+  //       }
+  //       //echo $schedule_id.','.$number_of_student;dd();
+  //       $per_formance = DB::select('call AdmitNoGererate('.$id.')');
+
+
+  //       // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
+  //       //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
+  //           return redirect()->route('generate_admit_card.index');
+  //     }
+  // }
+
+  public function add_new_admit_card(Request $request, $id)
   {
-      if($request->isMethod('post'))
-      {
-        if($request->input('schedule_id'))
-        {
-          $schedule_id = $request->input('schedule_id');
-        }
-        else
-        {
-          $schedule_id = '';
-        }
-        //echo $schedule_id.','.$number_of_student;dd();
-        $per_formance = DB::select('call AdmitNoGererate('.$schedule_id.')');
+    // dd($id);
+    try {
+      $result = DB::select('CALL AdmitNoGererate(?)', [$id]);
 
+      DB::table('adm_tran_examination_schedule')->where('examination_schedule_id', $id)
+          ->update([
+              'admit_card_generate_status' => 'c',
+              'updated_at' => now(),
+              'updated_by' => Auth::user()->id,
+          ]);
 
-        // Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Staff')]));
-        //     Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$data->full_name]));
-            return redirect()->route('generate_admit_card.index');
-      }
+      // dd($result);
+
+      Session::flash('success', trans('flash.Added', ['module' => __('adminstaticword.Admit') . ' ' . __('adminstaticword.Card')]));
+      Session::flash('success_details', __('Admit Card generated successfully'));
+
+      return redirect()->route('generate_admit_card.index');
+    } catch (\Exception $e) {
+        Session::flash('error', 'Failed to generate admit card: ' . $e->getMessage());
+        return redirect()->route('generate_admit_card.index');
+    }
   }
+
   public function admit_card_assign_student(Request $request, $id)
   {
       if($request->ajax())
@@ -197,6 +226,33 @@ class VenueGenerateAdmitController extends Controller
         //$this->data['action'] = route('coursetemplate.edit', $id);
         return view(view_admin.'.generate_admit_card.admit_card_assign_student_form', $this->data);
       }
+  }
+
+  public function finalize_application(Request $request)
+  {
+    // if(!permissionCheck(['finalize_application','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->isMethod('post')) {
+      $data = [
+        'examination_schedule_id'=>'required',
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      DB::select('call pre_exam_automation('.$request->examination_schedule_id.')');
+      $schedule = ExamScheduleModel::where('examination_schedule_id',$request->examination_schedule_id)->first();
+      if($schedule->pre_exam_automation_status == 'c') {
+        Session::flash('success','Application Process finalized');
+        Session::flash('success_details','Application Process finalized for Schedule : '.$schedule->schedule_title);
+        return redirect()->back();
+      } else if($schedule->pre_exam_automation_status == 'f') {
+        return back()->withErrors('Application Process failed due to '.$pre_exam_automation_failure_reason)->withInput();
+      } else {
+        return redirect()->back();
+      }
+    }
   }
 
 }

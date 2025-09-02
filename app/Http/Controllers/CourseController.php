@@ -2199,7 +2199,7 @@ class CourseController extends Controller
 
             return response()->json(['status' => 'true', 'success' => 'Students has been added to ' . $group_name . ' .','redirect' => null]);
           } else {
-            return response()->json(['status' => 'false', 'error' => 'Please select at least one student to assign to the group']);
+            return response()->json(['status' => 'false', 'error' => 'There is no new student to assign into the group']);
           }
           
         } 
