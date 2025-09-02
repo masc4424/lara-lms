@@ -285,6 +285,20 @@ class TermsController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
+        // Check for duplicate record (excluding current record being updated)
+        $duplicateCheck = Terms::where('client_id', Auth::User()->client_id)
+                              ->where('term_name', $request->term_name)
+                              ->where('semester_type_id', $request->semester_type_id)
+                              ->where('academic_struct_id', $request->academic_struct_id)
+                              ->where('start_date', date('Y-m-d',strtotime($request->start_date)))
+                              ->where('end_date', date('Y-m-d',strtotime($request->end_date)))
+                              ->where('is_active', 'y')
+                              ->where('term_id', '!=', $id) // Exclude current record
+                              ->first();
+        
+        if($duplicateCheck) {
+          return \Response::json(['error' => 'A semester with this name, type, and promotion details already exists.']);
+        }
 				DB::beginTransaction();
 				try {
 					$data = Terms::findOrFail($id);

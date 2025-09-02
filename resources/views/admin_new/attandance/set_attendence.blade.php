@@ -4,7 +4,7 @@
   <a href="{{route('routine.index')}}" class="text-black">Routine</a>
 </li>
 @endsection
-@section('title', 'Edit Attendance')
+@section('title', 'Mark Attendance')
 @section('stylesheets')
 <style>
 .btn-check:checked + .btn-outline-primary, .btn-check:active + .btn-outline-primary, .btn-outline-primary:active, .btn-outline-primary.active, .btn-outline-primary.dropdown-toggle.show {
