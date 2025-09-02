@@ -1242,6 +1242,8 @@ Route::prefix('question')->group(function (){
                     Route::get('/student-attendance/{foil_id}','ScheduleExamAttendanceController@studentAttendance')->name('schedule_exam_setup.studentAttendance');
 
                     Route::any('/mark-all-student-attendance','ScheduleExamAttendanceController@markAllStudentAttendance')->name('schedule_exam_setup.markAllStudentAttendance');
+
+                    Route::any('/mark-indi-student-attendance','ScheduleExamAttendanceController@markIndiStudentAttendance')->name('schedule_exam_setup.markIndiStudentAttendance');
                 });
 
                 Route::prefix('schedule-exam-paper-allotment')->group(function (){

@@ -49,7 +49,7 @@ class ScheduleExamAttendanceController extends Controller
                                           ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                           ->where('term.is_active', 'y')
                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
-                                          ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
+                                          ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id')->where('adm_tran_examination_schedule.admit_card_generate_status', 'c');
 
         if($request->input('name'))
         {
@@ -205,7 +205,7 @@ class ScheduleExamAttendanceController extends Controller
 
       }
 		
-	  }
+	}
 
 
 
@@ -260,14 +260,14 @@ class ScheduleExamAttendanceController extends Controller
 
    
       
-    $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
-    $select = '<select class="form-select exam_paper select2" data-allow-clear="true" data-placeholder="Select Select Exam Paper">
-    <option value="">Select Paper</option>';
-    foreach($exam_paper as $paper){
-      $select .= '<option value='.$paper->examination_id.'  >'.$paper->exam_name. ' ' .$paper->set.'</option>';
-    }
+    //$exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
+    // $select = '<select class="form-select exam_paper select2" data-allow-clear="true" data-placeholder="Select Select Exam Paper">
+    // <option value="">Select Paper</option>';
+    // foreach($exam_paper as $paper){
+    //   $select .= '<option value='.$paper->examination_id.'  >'.$paper->exam_name. ' ' .$paper->set.'</option>';
+    // }
 
-    $select .= '</select>';
+    // $select .= '</select>';
 
 
     
@@ -287,13 +287,10 @@ class ScheduleExamAttendanceController extends Controller
           return $btn;
         })
 
-        ->addColumn('exam_paper', function($row) use($select){
-            $btn = $select;
-          return $btn;
-        })
+        
       
       
-      ->rawColumns(['action','exam_paper'])
+      ->rawColumns(['action'])
       ->make(true);
 
       } else {
@@ -301,15 +298,15 @@ class ScheduleExamAttendanceController extends Controller
         $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
         $this->data['exam_paper'] =$exam_paper;
         $this->data['foil_id'] =$foil_id;
-        $this->data['attendanceMarkUrl'] = route('schedule_exam_setup.markAllStudentAttendance');
+        $this->data['attendanceMarkUrl'] = route('schedule_exam_setup.markIndiStudentAttendance');
         return view(view_admin.'.schedule_exam_attendance.student_attendance_mark',$this->data);
 
       }
 		
-	  }
+	}
 
 
-    public function markAllStudentAttendance(Request $request){
+    public function markIndiStudentAttendance(Request $request){
 
       if($request->isMethod('post')) {      
         $data['foil_registration_question_papper_id'] = $request->input('foil_registration_question_papper_id');
@@ -327,12 +324,18 @@ class ScheduleExamAttendanceController extends Controller
 
             $insert = AssignExamStudentModel::insertGetId($data);
             if($insert){
-              ActivityLog::create_activity_log('create', 'Assign Exam Student', $insert);          
-              $update = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $data['foil_registration_question_papper_id'])->update(['examination_id' => $data['examination_id'],'updated_by' => Auth::user()->id]);
-              ActivityLog::create_activity_log('update', 'Foil Registration Question Paper', $data['foil_registration_question_papper_id']);          
+              ActivityLog::create_activity_log('create', 'Assign Exam Student', $insert); 
+
+              if(empty($data['examination_id'])){
+                 $update = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $data['foil_registration_question_papper_id'])->update(['examination_id' => $data['examination_id'],'updated_by' => Auth::user()->id]);
+                ActivityLog::create_activity_log('update', 'Foil Registration Question Paper', $data['foil_registration_question_papper_id']);
+              }
+               
+              
+              
             }
             
-            if($insert && $update){
+            if($insert){
               DB::commit();
               if($request->ajax())
               {
@@ -360,6 +363,68 @@ class ScheduleExamAttendanceController extends Controller
           }
       }
 
+
+    }
+
+
+    public function markAllStudentAttendance(Request $request){
+
+      if($request->isMethod('post')) 
+      {      
+        $foil_registration_question_papper_id = $request->input('foil_registration_question_papper_id');
+        $exam_schedule_foil_id= $request->input('exam_schedule_foil_id');
+        $examination_id = $request->input('examination_id');
+        $attendence_status = $request->input('attendence_status');
+        $client_id = Auth::user()->client_id;
+        $created_by = Auth::user()->id;
+
+        $scheduleDetails = ExamScheduleFoilModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->first('examination_schedule_details_id');
+        //$data['examination_schedule_details_id'] = $scheduleDetails->examination_schedule_details_id;
+
+        try
+        {
+          DB::beginTransaction();
+            if(!empty($foil_registration_question_papper_id)){
+              foreach($foil_registration_question_papper_id as $value){
+                $insData['foil_registration_question_papper_id'] = $value;
+                $insData['examination_schedule_details_id'] = $scheduleDetails->examination_schedule_details_id;
+                $insData['examination_id'] = $examination_id;
+                $insData['attendence_status'] = $attendence_status;
+                $insData['client_id'] = $client_id;
+                $insData['created_by'] = $created_by;
+                $insData['examination_id'] = $examination_id;
+
+                
+                $insert = AssignExamStudentModel::insertGetId($insData);
+
+                if($insert){
+                  ActivityLog::create_activity_log('create', 'Assign Exam Student', $insert);
+                  if(empty($examination_id)){
+                    $update = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $value)->update(['examination_id' => $examination_id,'updated_by' => Auth::user()->id]);
+                    ActivityLog::create_activity_log('update', 'Foil Registration Question Paper', $value);
+                  }
+                  
+                }
+
+              }
+
+              DB::commit();
+              if($attendence_status == "p"){
+                return response()->json(['success' => "Present marked successfully."]);
+              } else {
+                return response()->json(['success' => "Absent marked successfully."]);
+              }
+            } 
+            else
+            {
+              return response()->json(['errors' => "Some error occurred. Please try again!"]);
+            }            
+        }
+        catch(\Throwable  $e){ 
+          DB::rollback();
+          return response()->json(['errors' => "Some error occurred. Please try again!"]);
+        }
+      }
 
     }
 

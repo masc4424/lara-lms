@@ -37,23 +37,14 @@ window.onload = (function () {
         {
           targets: 5,
             render: function (data, type, full, meta) {
-              var isActive = full['is_active'];
-              var isFinalised = full['is_enrollment_finalise'];
+              var admit_card = full['admit_card_generate_status'];
 
-              if (isActive === 'y' && isFinalised === 'y') {
-                return '<span class="badge bg-label-info">Exam Enrollment Finalised</span>';
+              if (admit_card === 'c') {
+                return '<span class="badge bg-label-info">Admit Card Generated</span>';
+              } else {
+                return '<span class="badge bg-label-info">N/A</span>';
               }
 
-              var $status = {
-                'y': { title: 'Active', class: ' bg-label-success' },
-                'n': { title: 'Inactive', class: ' bg-label-danger' },
-              };
-              
-              if (typeof $status[isActive] === 'undefined') {
-                return data;
-              }
-
-              return '<span class="badge' + $status[isActive].class + '">' + $status[isActive].title + '</span>';
             }
         },
         { 
