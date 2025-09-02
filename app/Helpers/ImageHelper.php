@@ -256,6 +256,7 @@ class ImageHelper
     $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
 
     if ($use_s3 == 'y') {
+      $fullpath = $aws_sub_bucket . '/' . $filepath;
       return route('files.proxy', ['path' => $fullpath]);
         // return Storage::disk('s3')->temporaryUrl(
         //     $aws_sub_bucket . '/' . $filepath,
