@@ -688,7 +688,7 @@ class MasterSetupController extends Controller
       if($request->header_code != 'master_setup_external_link' && !empty($request->name)) {
           $duplicate_check_query = $model_class::where('client_id', Auth::User()->client_id)
               ->whereRaw('LOWER(name) = ?', [strtolower($request->name)]);
-          
+          $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
           // Special handling for sections with parent structure
           if($request->header_code == 'master_setup_section') {
               $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);

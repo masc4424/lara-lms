@@ -90,8 +90,8 @@ class AdminTeacherController extends Controller
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                     ->where('users.client_id',Auth::User()->client_id)
-                    ->where('users.is_deleted','n')
-                    ->orderBy('users.id', 'desc');
+                    ->where('users.is_deleted','n');
+                    // ->orderBy('users.id', 'desc');
                     if(!empty($parentChildAccount))
                     { 
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
@@ -127,6 +127,37 @@ class AdminTeacherController extends Controller
                     if($request->verified!='')
                     {
                       $users =$users->where('users.verified',$request->verified);
+                    }
+                    if ($request->has('order')) {
+                        $orderColumn = $request->order[0]['column'];
+                        $orderDir = $request->order[0]['dir'];
+                        
+                        // Define column mapping for sorting
+                        $columns = [
+                            0 => 'users.id',
+                            1 => 'users.full_name',
+                            2 => 'role_name',
+                            3 => 'account_name', 
+                            4 => 'users.email',
+                            5 => 'users.dob',
+                            6 => 'users.mobile',
+                            7 => 'users.verified',
+                            8 => 'users.status'
+                        ];
+                        
+                        if (isset($columns[$orderColumn])) {
+                            $columnName = $columns[$orderColumn];
+                            
+                            // Special handling for full_name column
+                            if ($columnName == 'users.full_name') {
+                                $users = $users->orderBy('users.full_name', $orderDir);
+                            } else {
+                                $users = $users->orderBy($columnName, $orderDir);
+                            }
+                        }
+                    } else {
+                        // Default sorting if no order specified
+                        $users = $users->orderBy('users.id', 'desc');
                     }   
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")

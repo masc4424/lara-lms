@@ -529,11 +529,18 @@
     </li>
 
       @if(permissionCheck(['exam_schedule','student_venue_list','venue_foil','schedule_exam_centre','generate_admit_card','examination_routine','seat_matrix','print_admit_card','print_attendance_sheet','print_question_paper','exam_enrollment','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment(['exam-schedule','venue','exam_venue','student_venue','venue_foil','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print','schedule-exam-setup','schedule_details_wise_paper_list','student_marksheet_print','exam-routine','sheet-matrix','assign_hod','exam-enrollment','review-exam-enrollment'], 1, 'active open') }}">
+      <li class="menu-item {{ Nav::hasSegment(['exam-schedule','venue','exam_venue','student_venue','venue_foil','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print','schedule-exam-setup','schedule_details_wise_paper_list','student_marksheet_print','exam-routine','sheet-matrix','assign_hod','exam-enrollment','review-exam-enrollment','evaluate_result_parameter'], 1, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Pre-Examination</div>
         </a>
         <ul class="menu-sub">
+          @if(permissionCheck(['under_development','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment('evaluate_result_parameter') }}">
+              <a href="{{route('evaluate_result_parameter')}}" class="menu-link">
+                <div data-i18n="{{__('adminstaticword.evaluate_result_parameter') }}">{{ __('adminstaticword.evaluate_result_parameter') }}</div>
+              </a>
+            </li>
+          @endif
           @if(permissionCheck(['exam_schedule','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('exam-schedule') }}">
             <a href="{{route('exam_schedule')}}" class="menu-link">
