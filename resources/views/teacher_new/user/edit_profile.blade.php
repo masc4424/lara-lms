@@ -165,16 +165,18 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.EmployeeId') }}  <span class="text-danger">*</span></label>
-                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" @if(!empty($employeeDetails->employee_id)) value="{{$employeeDetails->employee_id}}" @endif disabled/>
+                <input type="text" id="employee_id" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.EmployeeId') }}" name="employee_id" @if(!empty($row->employee_id)) value="{{$row->employee_id}}" @endif disabled/>
               </div>
             </div>
+           
+          
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Availability') }} </label>
                 <select id="availability" name="availability" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Availability') }}" disabled>
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Availability') }}</option>
-                  @foreach(AVAILABILITY as $key=>$value)
-                  <option value="{{$key}}" {{ (!empty($employeeDetails->availability) && $employeeDetails->availability == $key) ? 'selected' : '' }}>{{$value}}</option>
+                  @foreach($availability as $key=>$value)
+                  <option value="{{$value->availability_id}}" {{ (!empty($value->availability_id) && $value->availability_id == $row->availability) ? 'selected' : '' }}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
