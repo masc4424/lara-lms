@@ -128,7 +128,7 @@
       <div class="col-md-6 mb-3">
           <label for="display_text" class="form-label">Display text <span class="text-danger">*</span></label>
           <input type="text" class="form-control" id="display_text" name="display_text" placeholder="For eg: Fees payment" value="{{ isset($row) ? $row->display_text : '' }}" 
-          onkeyup="updateButtonText(this.value)">
+          onkeyup="updateButtonText(this.value)" maxlength="20">
       </div>
     
         <div class="col-md-6">

@@ -33,7 +33,8 @@ window.onload = (function () {
         {
           targets: 0,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input checkbox" name="mst_courses_id[]" value="'+full.mst_courses_id+'">';
+            // return '<input type="checkbox" class="dt-checkboxes form-check-input checkbox" name="mst_courses_id[]" value="'+full.mst_courses_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input checkbox" ' + 'name="mst_courses_id[]" ' + 'value="'+full.mst_courses_id+'" ' + 'data-coursetitle="'+full.course_name+'">';
           },
           checkboxes: {
             selectRow: false,
