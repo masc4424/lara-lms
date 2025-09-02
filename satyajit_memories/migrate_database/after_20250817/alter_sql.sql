@@ -56,3 +56,6 @@ ALTER TABLE `adm_tran_examination_schedule` ADD `admit_card_generate_status` ENU
 
 ALTER TABLE `adm_mst_gc_marking_scheme_header`
 CHANGE `course_category_id` `course_category_id` int(11) NULL AFTER `client_id`;
+
+ALTER TABLE `adm_tran_gc_marking_scheme`
+CHANGE `category_calender_activity_id` `category_calender_activity_id` int(11) NULL AFTER `custom_name`;
