@@ -17,7 +17,7 @@
 
                       <div class="avatar avatar-online flex-shrink-0 avatar avatar-online me-3">
                         @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
-                        <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                        <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::User()["user_img"])}}' alt class="rounded-circle" />
                         @else
                         <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                         @endif

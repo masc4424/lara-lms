@@ -121,7 +121,7 @@ class CourseDiscussionController extends Controller
                     $currentUser = Auth::user();
                     $otherLikesCount = $totalLikes - 1;
                     $likedUsersText = $currentUser->full_name;
-                    $likerImage = $currentUser->user_img ?? null;
+                    $likerImage = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img) ?? null;
                     $likerName = $currentUser->full_name;
                     if ($otherLikesCount > 0) {
                         $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -136,7 +136,7 @@ class CourseDiscussionController extends Controller
 
                     $otherLikesCount = $totalLikes - 1;
                     $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-                    $likerImage = $latestLiker->user_img ?? null;
+                    $likerImage = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ?? null;
                     $likerName = $latestLiker->full_name ?? 'Unknown';
                     if ($otherLikesCount > 0) {
                         $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -574,7 +574,7 @@ class CourseDiscussionController extends Controller
                 $currentUser = Auth::user();
                 $otherLikesCount = $totalLikes - 1;
                 $likedUsersText = $currentUser->full_name;
-                $likerImage = $currentUser->user_img ?? null;
+                $likerImage = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img) ?? null;
                 $likerName = $currentUser->full_name;
                 
                 if ($otherLikesCount > 0) {
@@ -590,7 +590,7 @@ class CourseDiscussionController extends Controller
 
                 $otherLikesCount = $totalLikes - 1;
                 $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-                $likerImage = $latestLiker->user_img ?? null;
+                $likerImage = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ?? null;
                 $likerName = $latestLiker->full_name ?? 'Unknown';
 
                 if ($otherLikesCount > 0) {

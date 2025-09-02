@@ -1,22 +1,5 @@
 <table class="table_exam_instruction" cellpadding="10" cellspacing="20">
 	<tr>
-		<td class="instruction-heading" colspan="2">General Instruction :-</td>
-	</tr>
-	<tr>
-		<td colspan="2">
-
-
-			{!! $general_instruction !!}
-
-		{{--	<p>1. Candidate will be given 10 Multiple Choice Question.</p>
-			<p>2. Total 120 minutes will be given for answering all the question. Once 120 minutes are over, the system will redirected to final submission.</p>
-			<p>3. Once exam is over, Candidate Registration number will be locked and he/she can not login into the system again.</p>
-			<p>4. Each button displayed on the screen is attached to a question. Total 10 buttons will be displayed on the screen.</p>
-			<p>5. Mobile or any other electronic devices are not permitted in the exam hall.</p> !--}}
-			<p>Please Read the Below Instructions also for better experience:-</p>
-		</td>
-	</tr>
-	<tr>
 		<td class="instruction-heading">Question Overview :-</td>
 		<td class="instruction-heading">Action Buttons :-</td>
 	</tr>
@@ -63,10 +46,23 @@
 				<tr>
 					<td><button type="button" class="btn btn-custom-primary btn-question-action btn-instruction mb-2 mr-1"><i class="fa fa-info-circle"></i></button> Open Popup for examination instruction</td>
 				</tr>
-				<tr>
-					<td><button type="button" class="btn btn-custom-primary btn-question-action btn-calculator mb-2 mr-1" style="cursor: default; pointer-events: none;"><i class="fa fa-calculator mr-1"></i></button> Open Popup for Calculator</td>
-				</tr>
 			</table>
+		</td>
+	</tr>
+	<tr>
+		<td class="instruction-heading" colspan="2">General Instruction :-</td>
+	</tr>
+	<tr>
+		<td colspan="2">
+
+
+			{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $general_instruction) !!}
+
+		{{--	<p>1. Candidate will be given 10 Multiple Choice Question.</p>
+			<p>2. Total 120 minutes will be given for answering all the question. Once 120 minutes are over, the system will redirected to final submission.</p>
+			<p>3. Once exam is over, Candidate Registration number will be locked and he/she can not login into the system again.</p>
+			<p>4. Each button displayed on the screen is attached to a question. Total 10 buttons will be displayed on the screen.</p>
+			<p>5. Mobile or any other electronic devices are not permitted in the exam hall.</p> !--}}
 		</td>
 	</tr>
 </table>

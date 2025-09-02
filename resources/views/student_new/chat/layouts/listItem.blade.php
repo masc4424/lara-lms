@@ -33,7 +33,7 @@ $lastMessageBody = strlen($lastMessageBody) > 15 ? mb_substr($lastMessageBody, 0
 
         @if(!empty($user->user_img))
         <div class="avatar av-m"
-        style="background-image: url('{{AWS_PATH_SHOW}}/profile_img/{{ $user->user_img }}');">
+        style="background-image: url('{{App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img)}}');">
         </div>
         @else
         <div class="avatar-wrapper">
@@ -79,7 +79,7 @@ $lastMessageBody = strlen($lastMessageBody) > 15 ? mb_substr($lastMessageBody, 0
         <td>
         @if(!empty($user->user_img))
         <div class="avatar av-m"
-        style="background-image: url('{{AWS_PATH_SHOW}}/profile_img/{{ $user->user_img }}');">
+        style="background-image: url('{{App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img)}}');">
         </div>
         @else
         <div class="avatar-wrapper">
