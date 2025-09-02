@@ -184,7 +184,7 @@ class ProgramController extends Controller
         }
         catch(Exception $e) {
           DB::rollback(); 
-          return back();
+          return response()->json(['status' => 'false', 'error' => 'Something went wrong! Please try again.'], 500);
         }
       }
     } else {
