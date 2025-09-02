@@ -1682,4 +1682,5 @@ return [
     'with' => 'with',
     'calender' => 'Calendar',
     'NoStudentsMessage' => 'No Student Available',
+    'evaluate_result_parameter' => 'Evaluate Result Parameter',
 ];
