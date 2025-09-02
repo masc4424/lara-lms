@@ -185,27 +185,52 @@ window.onload = (function () {
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.error) {
+          
+          // Handle validation errors
+          if(response.errors) {
+            // Clear previous validation errors
+            $('.is-invalid').removeClass('is-invalid');
+            $('.invalid-feedback').remove();
+            
+            // Display each validation error
+            $.each(response.errors, function(field, messages) {
+              var fieldElement = $('[name="' + field + '"]');
+              fieldElement.addClass('is-invalid');
+              
+              // Create error message element
+              var errorElement = $('<span class="invalid-feedback">' + messages[0] + '</span>');
+              fieldElement.closest('.form-group').append(errorElement);
+              
+              // Also show toast notification for the first error
+              if(field === Object.keys(response.errors)[0]) {
+                toastr.error(messages[0]);
+              }
+            });
+            
+            // Reopen the modal if it was closed
+            $('.modal[data-id="commonModal"]').modal('show');
+          } 
+          // Handle single error message
+          else if(response.error) {
             toastr.error(response.error);
-          } else {
+          } 
+          // Handle success
+          else {
             loadDT(dt_ajax_table, config);
             Swal.fire({
               title: response.success,
-              text:  response.success_details,
+              text: response.success_details,
               icon: 'success',
               customClass: {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
             }).then(function() {
-              if(response.success)
-              {
+              if(response.success) {
                 // window.location = response.redirect_url;
               }
-              
             });
           }
-           
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
@@ -213,7 +238,7 @@ window.onload = (function () {
       });
     }
   });
-  
+    
   $('#validation-form').validate({
     rules: {
       term_name: {

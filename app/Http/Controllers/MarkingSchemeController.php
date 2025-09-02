@@ -50,19 +50,42 @@ class MarkingSchemeController extends Controller
       // Check if the name already exists for the current client
       $duplicate = MarkingSchemeHeader::where('client_id', Auth::user()->client_id);
       if($request->gc_marking_scheme_header_id){
-
         $duplicate = $duplicate->where('name', '=',trim($request->name))->where('gc_marking_scheme_header_id','!=', $request->gc_marking_scheme_header_id);
       } else {
         $duplicate = $duplicate->where('name', '=',trim($request->name));
       }
       
-
       $duplicate = $duplicate->exists();
-      //dd($duplicate);
 
       if ($duplicate) {
           $validator->after(function ($validator) {
               $validator->errors()->add('name', 'Name already exists.');
+          });
+      }
+
+      // NEW: Check for duplicate examination_name_id within the same request
+      $card_data = json_decode($request->cards);
+      $exam_ids = [];
+      $duplicate_exams = [];
+      
+      foreach ($card_data as $index => $card) {
+          if (isset($card->type) && $card->type === 'e' && !empty($card->examination_name_id)) {
+              if (in_array($card->examination_name_id, $exam_ids)) {
+                  // Get examination name for better error message
+                  $examName = ExaminationNameModel::where('examination_name_id', $card->examination_name_id)
+                                  ->value('name');
+                  $duplicate_exams[] = $examName;
+              } else {
+                  $exam_ids[] = $card->examination_name_id;
+              }
+          }
+      }
+
+      // Add validation error if duplicates found
+      if (!empty($duplicate_exams)) {
+          $validator->after(function ($validator) use ($duplicate_exams) {
+              $examNames = implode(', ', array_unique($duplicate_exams));
+              $validator->errors()->add('cards', "The following examination(s) are selected multiple times: <strong>" . $examNames . "</strong>. Each examination can only be selected once.");
           });
       }
 
@@ -99,24 +122,13 @@ class MarkingSchemeController extends Controller
           }
           
 
-          $card_data=json_decode($request->cards); $markingschemeDataSet = array(); $is_weightage = true; 
-          $examIdsInScheme = [];
+          $markingschemeDataSet = array(); 
+          $is_weightage = true; 
+          
           // Insert marking scheme details (cards)
           foreach ($card_data as $card) {
             if(empty($card->weightage) || isset($card->custom_name) && empty($card->custom_name)){
               $is_weightage = false;
-            }
-
-            // Check if examination_name_id is already mapped for type 'e'
-            if (isset($card->type) && $card->type === 'e' && !empty($card->examination_name_id)) {
-              if (in_array($card->examination_name_id, $examIdsInScheme)) {
-                $examName = ExaminationNameModel::where('examination_name_id', $card->examination_name_id)->value('name');
-                DB::rollback();
-                return response()->json([
-                  'errors' => "Examination '<strong>" . $examName . "</strong>' is already selected in this scheme."
-                ]);
-              }
-              $examIdsInScheme[] = $card->examination_name_id;
             }
 
             $customName = null;
