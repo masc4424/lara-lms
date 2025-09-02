@@ -100,6 +100,7 @@ class MarkingSchemeController extends Controller
           
 
           $card_data=json_decode($request->cards); $markingschemeDataSet = array(); $is_weightage = true; 
+          $examIdsInScheme = [];
           // Insert marking scheme details (cards)
           foreach ($card_data as $card) {
             if(empty($card->weightage) || isset($card->custom_name) && empty($card->custom_name)){
@@ -108,20 +109,14 @@ class MarkingSchemeController extends Controller
 
             // Check if examination_name_id is already mapped for type 'e'
             if (isset($card->type) && $card->type === 'e' && !empty($card->examination_name_id)) {
-                $exists = MarkingScheme::where('client_id', Auth::user()->client_id)
-                            ->where('examination_name_id', $card->examination_name_id)
-                            ->exists();
-
-                if ($exists) {
-                    // Fetch the examination name
-                    $examName = ExaminationNameModel::where('examination_name_id', $card->examination_name_id)
-                                    ->value('name');
-
-                    DB::rollback();
-                    return response()->json([
-                        'errors' => "Examination '<strong>" . $examName . "</strong>' is already mapped in another marking scheme."
-                    ]);
-                }
+              if (in_array($card->examination_name_id, $examIdsInScheme)) {
+                $examName = ExaminationNameModel::where('examination_name_id', $card->examination_name_id)->value('name');
+                DB::rollback();
+                return response()->json([
+                  'errors' => "Examination '<strong>" . $examName . "</strong>' is already selected in this scheme."
+                ]);
+              }
+              $examIdsInScheme[] = $card->examination_name_id;
             }
 
             $customName = null;
