@@ -51,3 +51,11 @@ ALTER TABLE `adm_client_settings_value` ADD `pre_exam_automation` ENUM('y','n') 
 ALTER TABLE `adm_tran_examination_schedule` ADD `pre_exam_automation_status` ENUM('p','c','f') NOT NULL DEFAULT 'p' COMMENT 'p=pending,c=completed,f=failure' AFTER `academic_struct_id`;
 
 ALTER TABLE `adm_tran_examination_schedule` ADD `pre_exam_automation_failure_reason` VARCHAR(255) NULL DEFAULT NULL AFTER `pre_exam_automation_status`;
+
+ALTER TABLE `adm_tran_examination_schedule` ADD `admit_card_generate_status` ENUM('p','c','f') NOT NULL DEFAULT 'p' COMMENT 'p=pending,c=completed,f=failure' AFTER `pre_exam_automation_failure_reason`;
+
+ALTER TABLE `adm_mst_gc_marking_scheme_header`
+CHANGE `course_category_id` `course_category_id` int(11) NULL AFTER `client_id`;
+
+ALTER TABLE `adm_tran_gc_marking_scheme`
+CHANGE `category_calender_activity_id` `category_calender_activity_id` int(11) NULL AFTER `custom_name`;

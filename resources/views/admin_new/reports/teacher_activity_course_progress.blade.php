@@ -131,7 +131,7 @@
              
               <div class="col-md-3 mb-3">
                 <label for="program_id">Semesters <span class="text-danger">*</span></label>
-                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" required>
                   <option value="">Select Semester</option>
                 </select>
               </div>
