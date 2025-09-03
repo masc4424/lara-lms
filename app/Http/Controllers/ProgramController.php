@@ -153,6 +153,17 @@ class ProgramController extends Controller
       if($validator->fails()) {
         return \Response::json(['errors'=>$validator->errors()]);
       } else {
+        // Check for duplicate record
+        $duplicateCheck = ProgramModel::where('client_id', Auth::User()->client_id)
+                                    ->where('name', $request->name)
+                                    ->where('semester_type_id', $request->semester_type_id)
+                                    ->where('promote_from_id', $request->promote_from_id)
+                                    ->where('is_active', 'y')
+                                    ->first();
+        
+        if($duplicateCheck) {
+          return \Response::json(['errors' => ['duplicate' => 'A semester with this name, type, and promotion details already exists.']]);
+        }
         DB::beginTransaction();
         try {
           $setting = Setting::first();
@@ -184,7 +195,7 @@ class ProgramController extends Controller
         }
         catch(Exception $e) {
           DB::rollback(); 
-          return back();
+          return response()->json(['status' => 'false', 'error' => 'Something went wrong! Please try again.'], 500);
         }
       }
     } else {

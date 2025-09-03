@@ -1050,7 +1050,7 @@ return [
     'Fav_Icon' =>'Fav Icon',
     'copyright'=>'Copyright',
     'Accounts' => 'Accounts',
-    'account_switch' => "Switch role and acoount",
+    'account_switch' => "Switch role and account",
     'Date_from'=>'Date From',
     'Date_to'=>'Date To',
     'Management'=>'Management',
@@ -1688,4 +1688,5 @@ return [
     'with' => 'with',
     'calender' => 'Calendar',
     'NoStudentsMessage' => 'No Student Available',
+    'evaluate_result_parameter' => 'Evaluate Result Parameter',
 ];

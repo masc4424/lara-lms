@@ -35,6 +35,12 @@ window.onload = (function () {
         //   }
         // },
         {
+          targets: 4,
+          render: function(data, type, full, meta) {
+            return data ? data : '-';
+          }
+        },
+        {
           targets: 5,
             render: function (data, type, full, meta) {
               var isActive = full['is_active'];

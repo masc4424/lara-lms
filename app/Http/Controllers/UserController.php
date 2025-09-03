@@ -1229,11 +1229,15 @@ class UserController extends Controller
         $this->data['route_list'] = route('user.my_profile');
         $this->data['parent_title'] = __('adminstaticword.Teacher');
         $this->data['ajaxUrlAccountRole'] = "";
+        $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
+        $this->data['availability'] = AvailabilityModel::all();
         return view(view_teacher.'.user.edit_profile',$this->data);
       } else {
+        $this->data['availability'] = AvailabilityModel::all();
         $this->data['parent_title'] = __('adminstaticword.Admin');
         $this->data['route_list'] = route('user.my_profile');
         $this->data['ajaxUrlAccountRole'] = "";
+        $this->data['availability'] = AvailabilityModel::all();
         return view(view_admin.'.user.edit_profile',$this->data);
       }
     }

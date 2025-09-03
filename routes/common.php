@@ -636,3 +636,4 @@ Route::prefix('cron')->group(function (){
 });
 
 Route::any('/createUserSecretKey','AjaxController@createUserSecretKey')->name('createUserSecretKey');
+Route::any('/getSectionByTermCategory','AjaxController@getSectionByTermCategory')->name('ajax.getSectionByTermCategory');

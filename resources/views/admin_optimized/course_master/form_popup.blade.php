@@ -130,7 +130,7 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }} <span class="text-danger">*</span></label>
-      <input type="text" id="course_code" name="course_code" class="form-control" placeholder="Enter course code" value="{{isset($row) ? $row->course_code : ''}}" maxlength="20">
+      <input type="text" id="course_code" name="course_code" class="form-control" placeholder="Enter course code" value="{{isset($row) ? $row->course_code : ''}}" maxlength="255">
     </div>
   </div>
   <div class="col mb-3">

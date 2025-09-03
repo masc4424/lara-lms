@@ -680,6 +680,29 @@ class MasterSetupController extends Controller
        else {
           $rule['name'] = 'required';
       }
+      $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+      $model_name = $master_setup->model_name;
+      $model_class = "App\\".$model_name;
+
+      // Case-insensitive duplicate name checking (except for external_link which doesn't use name)
+      if($request->header_code != 'master_setup_external_link' && !empty($request->name)) {
+          $duplicate_check_query = $model_class::where('client_id', Auth::User()->client_id)
+              ->whereRaw('LOWER(name) = ?', [strtolower($request->name)]);
+          $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+          // Special handling for sections with parent structure
+          if($request->header_code == 'master_setup_section') {
+              $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+          }
+          
+          $exists = $duplicate_check_query->exists();
+          
+          if ($exists) {
+              $display_name = $request->name;
+              return \Response::json([
+                  'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+              ]);
+          }
+      }
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
@@ -809,6 +832,30 @@ class MasterSetupController extends Controller
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
           $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+
+          if($header_code != 'master_setup_external_link' && !empty($request->name)) {
+              // Get the model instance to find the primary key
+              $model_instance = app("App\\".$model_name);
+              $primary_key = $model_instance->getKeyName();
+              
+              $duplicate_check_query = $model_instance::where('client_id', Auth::User()->client_id)
+                  ->whereRaw('LOWER(name) = ?', [strtolower($request->name)])
+                  ->where($primary_key, '!=', $id); // Exclude current record from duplicate check
+              
+              // Special handling for sections with parent structure
+              if($header_code == 'master_setup_section') {
+                  $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+              }
+              
+              $exists = $duplicate_check_query->exists();
+              
+              if ($exists) {
+                  $display_name = $request->name;
+                  return \Response::json([
+                      'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+                  ]);
+              }
+          }
 
 				 DB::beginTransaction();
 				try {

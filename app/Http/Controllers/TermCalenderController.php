@@ -39,6 +39,8 @@ class TermCalenderController extends Controller
                 ->leftJoin('adm_mst_category_calender_activity as ca', 'ca.category_calender_activity_id', '=', 'adm_tran_term_calender.category_calender_activity_id')
                 ->leftJoin('adm_tran_term_calender_program as tcp', 'tcp.term_calender_id', '=', 'adm_tran_term_calender.term_calender_id')
                 ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'tcp.university_program_id')
+                ->join('adm_trn_term as t', 't.term_id', 'adm_tran_term_calender.term_id')
+                ->join('adm_mst_program as p', 'p.program_id', 'adm_tran_term_calender.program_id')
                 ->where('adm_tran_term_calender.client_id', Auth::user()->client_id)
                 ->where('adm_tran_term_calender.is_active', 'y')
                 ->select([
@@ -47,6 +49,8 @@ class TermCalenderController extends Controller
                     'ca.name as activity_name',
                     'adm_tran_term_calender.start_time',
                     'adm_tran_term_calender.end_time',
+                    't.term_name as term',
+                    'p.name as program',
                     \DB::raw('GROUP_CONCAT(DISTINCT up.name SEPARATOR ", ") as programs')
                 ])
                 ->groupBy('adm_tran_term_calender.term_calender_id')
