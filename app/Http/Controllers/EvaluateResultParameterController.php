@@ -29,6 +29,7 @@ use App\ResultFormateHeaderModel;
 use App\Models\MarkingSchemeHeader;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\MarkingSchemeCourse;
+use App\CourseCategoryModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
 
@@ -67,13 +68,16 @@ class EvaluateResultParameterController extends Controller
               $courses = $courses->where('msc.gc_marking_scheme_header_id', $request->gc_marking_scheme_header_id);
           }
         }
-
         if($request->result_formate_header_id) {
           if($request->result_formate_header_id == 'no_grading_scheme_applied') {
             $courses = $courses->whereNull('rfh.result_formate_header_id');
           } else {
               $courses = $courses->where('rfh.result_formate_header_id', $request->result_formate_header_id);
           }
+        }
+        if($request->course_category_id)
+        {
+          $courses =$courses->where('courses.course_category_id',$request->course_category_id);
         }
 
         $courses = $courses->select([
@@ -128,6 +132,7 @@ class EvaluateResultParameterController extends Controller
       $this->data['course_types'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $this->data['grding_scheme'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $this->data['marking_scheme'] = MarkingSchemeHeader::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
+      $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $this->data['total_grading_scheme_course'] = Course::leftJoin('adm_mst_result_formate_marks_divition as rfmd', 'rfmd.course_id', '=', 'courses.id')
         ->where('courses.client_id', Auth::user()->client_id)
         ->whereNull('rfmd.result_formate_marks_divition_id')

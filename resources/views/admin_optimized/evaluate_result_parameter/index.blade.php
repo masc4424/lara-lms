@@ -50,8 +50,7 @@
       <h4 class="card-header">{{ __('adminstaticword.evaluate_result_parameter') }}</h4>
     </div>
     <p class="text-danger">
-      Note: Total {{ $total_grading_scheme_course }} courses added grading scheme & 
-      Total {{ $total_marking_scheme_course }} courses added marking scheme
+      Note: Total {{ $total_grading_scheme_course }} courses are missing a grading scheme & Total {{ $total_marking_scheme_course }} courses are missing a marking scheme.
     </p>
   </div>
 </div>
@@ -91,21 +90,29 @@
               </select>
             </div>
             <div class="col-md-4 mb-4">
-              <select id="gc_marking_scheme_header_id" name="gc_marking_scheme_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.MarkingScheme') }}" required>
-                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.MarkingScheme') }}</option>
-                @foreach($marking_scheme as $key=>$value)
-                  <option value="{{$value->gc_marking_scheme_header_id}}">{{$value->name}}</option>
+              <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+                <option value="">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+                @foreach($course_category_list as $course_category)
+                  <option value="{{$course_category->course_category_id}}" >{{$course_category->name}}</option>
                 @endforeach
-                <option value="no_marking_scheme_applied">{{ __('adminstaticword.No') }} {{ __('adminstaticword.MarkingScheme') }} applied to course</option>
               </select>
             </div>
             <div class="col-md-4 mb-4">
-              <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Grading_Scheme') }}" required>
-                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Grading_Scheme') }}</option>
+              <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Grading_Scheme') }}" required>
+                <option value="">{{ __('adminstaticword.Grading_Scheme') }}</option>
                 @foreach($grding_scheme as $key=>$value)
                   <option value="{{$value->result_formate_header_id}}">{{$value->name}}</option>
                 @endforeach
                 <option value="no_grading_scheme_applied">{{ __('adminstaticword.No') }} {{ __('adminstaticword.Grading_Scheme') }} applied to course</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-4">
+              <select id="gc_marking_scheme_header_id" name="gc_marking_scheme_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.MarkingScheme') }}" required>
+                <option value="">{{ __('adminstaticword.MarkingScheme') }}</option>
+                @foreach($marking_scheme as $key=>$value)
+                  <option value="{{$value->gc_marking_scheme_header_id}}">{{$value->name}}</option>
+                @endforeach
+                <option value="no_marking_scheme_applied">{{ __('adminstaticword.No') }} {{ __('adminstaticword.MarkingScheme') }} applied to course</option>
               </select>
             </div>
           </div>
