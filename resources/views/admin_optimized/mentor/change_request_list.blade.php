@@ -110,7 +110,7 @@
                 </table>
               </div>
             </div>
-            <div class="tab-pane fade {{$is_new != 'pending' ? 'show active' : ''}}" id="nav-review-assign" role="tabpanel">
+            <div class="tab-pane fade {{$is_new != 'reviewed' ? 'show active' : ''}}" id="nav-review-assign" role="tabpanel">
               <div class="card-datatable table-responsive border">
                 <table class="datatables-ajax-2 table">
                   <thead>

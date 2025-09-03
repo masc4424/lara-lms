@@ -626,24 +626,6 @@ class MentorController extends Controller
  
   public function changeMentorRequest(Request $request)
   {
-    if($request->ajax()) {
-      try {
-   
-        return DataTables::of($terms)
-          ->addIndexColumn()
-          ->addColumn('action', function($row){
-              $btn .= '<a href="'.route("mentors.student_details", $mentor_id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
- 
-            return $btn;
-          })
-          ->rawColumns(['action','term_name'])
-          ->make(true);
- 
-      }
-      catch(Exception $e) {
-        return null;
-      }
-    } else {
         $this->data['dt_ajax_url_pending'] = route('mentors.pendingStudentRequestAjax');
         $this->data['dt_ajax_url_review'] = route('mentors.reviewStudentListAjax');
        
@@ -654,8 +636,7 @@ class MentorController extends Controller
         } else {
           $this->data['is_new'] = 'pending';
         }
-        return view(theme_admin.'.mentor.change_request_list', $this->data);
-    }      
+        return view(theme_admin.'.mentor.change_request_list', $this->data);      
   }
  
   public function pendingStudentRequestAjax(Request $request)
