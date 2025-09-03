@@ -67,33 +67,23 @@
                 data-bs-target="#nav-pending-student"
                 data-table="1"
                 aria-controls="nav-pending-student"
-                aria-selected="true">
+                aria-selected="{{$is_new == 'pending' ? 'true' : 'false'}}">
                 {{ __('adminstaticword.Pending')}}
               </button>
             </li>
             <li class="nav-item">
               <button
                 type="button"
-                class="nav-link {{$is_new != 'pending' ? 'active' : ''}}"
+                class="nav-link {{$is_new == 'reviewed' ? 'active' : ''}}"
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#nav-review-assign"
                 data-table="2"
                 aria-controls="nav-review-assign"
-                aria-selected="false">
+                aria-selected="{{$is_new == 'reviewed' ? 'true' : 'false'}}">
                 {{ __('adminstaticword.reviewed') }}
               </button>
             </li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
-            <li class="nav-item"></li>
           </ul>
           <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'pending' ? 'show active' : ''}}" id="nav-pending-student" role="tabpanel">
@@ -110,7 +100,7 @@
                 </table>
               </div>
             </div>
-            <div class="tab-pane fade {{$is_new != 'reviewed' ? 'show active' : ''}}" id="nav-review-assign" role="tabpanel">
+            <div class="tab-pane fade {{$is_new == 'reviewed' ? 'show active' : ''}}" id="nav-review-assign" role="tabpanel">
               <div class="card-datatable table-responsive border">
                 <table class="datatables-ajax-2 table">
                   <thead>

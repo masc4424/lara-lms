@@ -1,86 +1,150 @@
 'use strict';
+loadSelect2();
 
 $(function () {
-
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
   
-  if ($(dt_ajax_table1).length) {
-    var config1 = {
-      url: ajaxUrl,
-      // language: {
-      //   searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      // },
-      columns: [
-        {data: 'mentee_name', name: 'mentee_name', width: '30%'},
-        {data: 'current_mentor', name: 'current_mentor', width: '30%'},
-        {data: 'date_time', name: 'date_time', width: '10%'},
-        {data: 'action', name: 'action', width: '15%'},
-      ],
-      columnDefs  : [
-        { 
-          targets: 3, 
-          orderable:  false,
-        }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
+  // DataTable configurations
+  var config1 = {
+    url: ajaxUrl,
+    columns: [
+      {data: 'mentee_name', name: 'mentee_name', width: '30%'},
+      {data: 'current_mentor', name: 'current_mentor', width: '30%'},
+      {data: 'date_time', name: 'date_time', width: '25%'},
+      {data: 'action', name: 'action', width: '15%'},
+    ],
+    columnDefs: [
+      { 
+        targets: 3, 
+        orderable: false,
       }
-    };
-    var config2 = {
-      url: ajaxUrl2,
-      // language: {
-      //   searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      // },
-      columns: [
-        {data: 'mentee_name', name: 'mentee_name', width: '30%'},
-        {data: 'current_mentor', name: 'current_mentor', width: '30%'},
-        {data: 'date_time', name: 'date_time', width: '10%'},
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
-      }
-    };
+    ],
+    order: [],
+    select: {
+      style: 'multi',
+      selector: 'td:first-child .dt-checkboxes'
+    }
+  };
 
-    if(is_new == 'all')
-    {
-      loadDT(dt_ajax_table1, config1);
+  var config2 = {
+    url: ajaxUrl2,
+    columns: [
+      {data: 'mentee_name', name: 'mentee_name', width: '30%'},
+      {data: 'current_mentor', name: 'current_mentor', width: '30%'},
+      {data: 'date_time', name: 'date_time', width: '25%'},
+      {data: 'status', name: 'status', width: '15%'},
+    ],
+    order: [],
+    select: {
+      style: 'multi',
+      selector: 'td:first-child .dt-checkboxes'
     }
-    else if(is_new == 'yet_to_start')
-    {
-      loadDT(dt_ajax_table2, config2);
-    }
-    else
-    {
-      loadDT(dt_ajax_table3, config3);
-    }
+  };
+
+  // Initialize the correct table based on is_new value
+  if (is_new == 'pending') {
+    loadDT(dt_ajax_table1, config1);
+  } else if (is_new == 'reviewed') {
+    loadDT(dt_ajax_table2, config2);
+  } else {
+    // Default to pending
+    loadDT(dt_ajax_table1, config1);
   }
 
+  // Handle tab switching
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-  var table = $(e.target).data("table")
+    var table = $(e.target).data("table");
+    
+    // Destroy existing DataTables before creating new ones
+    if ($.fn.DataTable.isDataTable(dt_ajax_table1)) {
+      $(dt_ajax_table1).DataTable().destroy();
+    }
+    if ($.fn.DataTable.isDataTable(dt_ajax_table2)) {
+      $(dt_ajax_table2).DataTable().destroy();
+    }
+
     if (table == 2) {
       loadDT(dt_ajax_table2, config2);
-    } 
-    else if (table == 3) {
-      loadDT(dt_ajax_table3, config3);
-    }
-    else {
+    } else {
       loadDT(dt_ajax_table1, config1);
     }
   });
 
-
-  // on key up from input field
-  $('input.dt-input').on('keyup', function () {
-    filterColumn($(this).attr('data-column'), $(this).val());
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+        console.log(ajaxFormUrl);
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          let $modal = $('.modal[data-id="commonModal"]');
+    
+          // set form action
+          $modal.find('form').attr('action', data.action);
+    
+          // enable buttons
+          $modal.find('.modal-footer button').prop('disabled', false);
+    
+          // inject form HTML
+          $modal.find('.modal-body').html(data.html);
+    
+          // replace footer buttons with Approve/Reject
+          $modal.find('.modal-footer').html(`
+            <button type="button" class="btn btn-danger btn-reject">Reject</button>
+            <button type="button" class="btn btn-success btn-approve">Approve</button>
+          `);
+    
+          $modal.modal('show');
+          loadModalSelect2();
+          loadDatePicker();
+        }
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
   });
 
+  // Approve
+  $(document).on('click', '.btn-approve', function () {
+    $('<input>').attr({
+        type: 'hidden',
+        name: 'action_type',
+        value: 'approve'
+    }).appendTo('.modal[data-id="commonModal"] form');
+
+    $('.modal[data-id="commonModal"] form').submit();
+  });
+
+  // Reject
+  $(document).on('click', '.btn-reject', function () {
+    $('<input>').attr({
+        type: 'hidden',
+        name: 'action_type',
+        value: 'reject'
+    }).appendTo('.modal[data-id="commonModal"] form');
+
+    $('.modal[data-id="commonModal"] form').submit();
+  });
+
+
   // Filter form control to default size
-  // ? setTimeout used for multilingual table initialization
   setTimeout(() => {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');

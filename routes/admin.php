@@ -2646,6 +2646,6 @@ Route::prefix('mentorship-diary')->group(function () {
         Route::any('/','MentorController@changeMentorRequest')->name('mentors.change_mentor_request');
         Route::any('/review-student-list','MentorController@reviewStudentListAjax')->name('mentors.reviewStudentListAjax');
         Route::any('/pending-student-list','MentorController@pendingStudentRequestAjax')->name('mentors.pendingStudentRequestAjax');
-        Route::any('/change-mentor','MentorController@change_mentor_with_reason')->name('mentors.change_mentor_with_reason');
+        Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor_with_reason')->name('mentors.change_mentor_with_reason');
     });
 });
