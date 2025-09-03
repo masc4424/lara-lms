@@ -142,9 +142,11 @@
                           <i class="tf-icons ti ti-clock"></i> Quizzes
                         @endif
                       </div>
-                      
-                      <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                      
+                      @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+                        <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
+                      @else
+                        <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}</button>
+                      @endif
                       <a aria-controls="offcanvasEnd" class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
                         <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
                       </a>
@@ -185,9 +187,11 @@
                         <div class="me-auto">
                           <i class="tf-icons ti ti-settings"></i> {{$val['custom_name']}}
                         </div>
-                        
-                        <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                        
+                        @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+                          <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
+                        @else
+                          <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}</button>
+                        @endif
                         <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
                           <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
                         </a>
