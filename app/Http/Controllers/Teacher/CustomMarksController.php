@@ -64,6 +64,12 @@ class CustomMarksController extends Controller
         {
           $courses =$courses->where('courses.program_id',$request->program_id);
         }
+        if($request->name) {
+            $courses = $courses->where('courses.title', 'like', '%'.$request->name.'%');
+        } 
+        if($request->code) {
+            $courses = $courses->where('courses.course_code', 'like', '%'.$request->code.'%');
+        }
         
         $courses = $courses->groupBy('courses.id');
 
@@ -168,7 +174,7 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
 
             ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
             ->select('adm_tran_gc_marking_scheme.*')
-            ->selectRaw('count(u.id) as num_user,tc.term_calender_id, count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
+            ->selectRaw('count(u.id) as num_user,upc.university_program_id,tc.term_calender_id, count(scmsv.ind_student_custom_marking_scheme_val_id) as num_give_mark')
             ->get();
       
         return DataTables::of($courses)
@@ -203,7 +209,7 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                     } elseif ($rubricExists) {
                         $routeName = 'teacher.custom-marks.rubric_assessment_student';
                     } else {
-                        if($row->term_calender_id)
+                        if($row->term_calender_id && $row->university_program_id)
                         {
                           $routeName = 'teacher.custom-marks.assesment_student';  
                         }
@@ -216,7 +222,7 @@ public function assessment(Request $request, $cid = null, $mshid = null, $sid = 
                     }
 
                     $viewBtn = '';
-                    if($row->term_calender_id)
+                    if($row->term_calender_id && $row->university_program_id)
                     { 
                        
 

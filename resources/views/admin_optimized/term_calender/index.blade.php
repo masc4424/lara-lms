@@ -124,6 +124,8 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Activity') }}</th>
+          <th>{{ __('adminstaticword.Term') }}</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Date') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
