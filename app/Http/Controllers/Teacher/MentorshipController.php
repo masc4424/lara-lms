@@ -687,24 +687,140 @@ class MentorshipController extends Controller
         ];
     });
 
-    // $this->data['mentorship_sessions'] = 
-    // [
-    //   [
-    //     'title' => 'Session 2',
-    //     'date' => '15/07/2025',
-    //     'agenda' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-    //     'solution' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived...'
-    //   ],
-    //   [
-    //     'title' => 'Session 1',
-    //     'date' => '25/10/2024',
-    //     'agenda' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-    //     'solution' => 'Lorem Ipsum is simply dummy text. It has survived...'
-    //   ]
-    // ];
+    $this->data['student_id'] = $student_id;
+    $this->data['routine_id'] = $routine_id;
+
     return view(theme_teacher.'.mentor.mentor_student_details', $this->data);
   }
 
+  // public function save_session_details(Request $request, $student_id, $routine_id)
+  // {
+  //   DB::beginTransaction();
+  //   try {
+  //       $mentorDirectory = DB::table('adm_tran_mentor_diractory')
+  //           ->where('routine_id', $routine_id)
+  //           ->where('student_id', $student_id)
+  //           ->where('teacher_id', Auth::id())
+  //           ->where('client_id', Auth::user()->client_id)
+  //           ->first();
+
+  //       if ($mentorDirectory) {
+  //           // update
+  //           DB::table('adm_tran_mentor_diractory')
+  //               ->where('mentor_diractory_id', $mentorDirectory->mentor_diractory_id)
+  //               ->update([
+  //                   'agenda_desc' => $request->agenda_desc,
+  //                   'notes'       => $request->notes,
+  //                   'updated_by'  => Auth::id(),
+  //                   'updated_at'  => now(),
+  //               ]);
+
+  //           $mentor_diractory_id = $mentorDirectory->mentor_diractory_id;
+  //       } else {
+  //           // insert
+  //           $mentor_diractory_id = DB::table('adm_tran_mentor_diractory')->insertGetId([
+  //               'routine_id'  => $routine_id,
+  //               'student_id'  => $student_id,
+  //               'teacher_id'  => Auth::id(),
+  //               'client_id'   => Auth::user()->client_id,
+  //               'agenda_desc' => $request->agenda_desc,
+  //               'notes'       => $request->notes,
+  //               'created_by'  => Auth::id(),
+  //               'created_at'  => now(),
+  //           ]);
+  //       }
+
+  //       if ($request->has('medical_incidents')) {
+  //           foreach ($request->medical_incidents as $incident) {
+  //               if (!empty($incident['desc']) || !empty($incident['date'])) {
+  //                   DB::table('adm_tran_mentor_diractory_medical_details')->insert([
+  //                       'mentor_diractory_id'    => $mentor_diractory_id,
+  //                       'medical_incidant_desc'  => $incident['desc'],
+  //                       'incident_date'          => $incident['date'] ?? null,
+  //                       'student_id'             => $student_id,
+  //                       'client_id'              => Auth::user()->client_id,
+  //                       'created_by'             => Auth::id(),
+  //                       'created_at'             => now(),
+  //                   ]);
+  //               }
+  //           }
+  //       }
+
+  //       DB::commit();
+  //       return redirect()->back()->with('success', 'Session details saved successfully!');
+  //   } catch (\Exception $e) {
+  //       DB::rollBack();
+  //       return redirect()->back()->with('error', 'Failed to save session details: '.$e->getMessage());
+  //   }
+  // }
+
+
+  public function save_session_details(Request $request, $student_id, $routine_id)
+  {
+      DB::beginTransaction();
+      try {
+          $mentorDirectory = DB::table('adm_tran_mentor_diractory')
+              ->where('routine_id', $routine_id)
+              ->where('student_id', $student_id)
+              ->where('teacher_id', Auth::id())
+              ->where('client_id', Auth::user()->client_id)
+              ->first();
+  
+          if ($mentorDirectory) {
+              DB::table('adm_tran_mentor_diractory')
+                  ->where('mentor_diractory_id', $mentorDirectory->mentor_diractory_id)
+                  ->update([
+                      'agenda_desc' => $request->agenda_desc,
+                      'notes'       => $request->notes,
+                      'updated_by'  => Auth::id(),
+                      'updated_at'  => now(),
+                  ]);
+              $mentor_diractory_id = $mentorDirectory->mentor_diractory_id;
+          } else {
+              $mentor_diractory_id = DB::table('adm_tran_mentor_diractory')->insertGetId([
+                  'routine_id'  => $routine_id,
+                  'student_id'  => $student_id,
+                  'teacher_id'  => Auth::id(),
+                  'client_id'   => Auth::user()->client_id,
+                  'agenda_desc' => $request->agenda_desc,
+                  'notes'       => $request->notes,
+                  'created_by'  => Auth::id(),
+                  'created_at'  => now(),
+              ]);
+          }
+  
+          // Medical incidents - Simple approach
+          if ($request->has('medical_incidents')) {
+              $medicalData = $request->input('medical_incidents');
+              
+              if (isset($medicalData['explain']) && is_array($medicalData['explain'])) {
+                  foreach ($medicalData['explain'] as $index => $explanation) {
+                      $explanation = trim($explanation);
+                      $date = isset($medicalData['date'][$index]) ? $medicalData['date'][$index] : null;
+                      
+                      if (!empty($explanation) || !empty($date)) {
+                          DB::table('adm_tran_mentor_diractory_medical_details')->insert([
+                              'mentor_diractory_id'    => $mentor_diractory_id,
+                              'medical_incidant_desc'  => $explanation,
+                              'incident_date'          => $date,
+                              'student_id'             => $student_id,
+                              'client_id'              => Auth::user()->client_id,
+                              'created_by'             => Auth::id(),
+                              'created_at'             => now(),
+                          ]);
+                      }
+                  }
+              }
+          }
+  
+          DB::commit();
+          return redirect()->back()->with('success', 'Session details saved successfully!');
+      } catch (\Exception $e) {
+          DB::rollBack();
+          return redirect()->back()->with('error', 'Failed to save session details: '.$e->getMessage());
+      }
+  }
+  
   public function addMedicalIncidentRow()
   {
     return response()->json([

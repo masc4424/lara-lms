@@ -92,34 +92,42 @@
         <ul class="timeline timeline-align-start ms-1 mb-0">
           <li class="timeline-item timeline-item-transparent ps-4">
             <span class="timeline-point bg-warning"></span>
-            <form action="">
-              <div class="timeline-event">
-                <div class="card p-3 border-0 shadow-sm">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="mb-0">{{$mentorship_name}}</h6>
-                    <small class="text-muted">
-                      {{ __('adminstaticword.TimeStamp') }} : <span class="text-primary">00:00:00</span> {{ __('adminstaticword.Today') }}
-                    </small>
-                  </div>
-                  <h6 class="mb-2">{{ __('adminstaticword.Write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
-
-                  <div class="mb-3">
-                    <textarea class="form-control border-primary-subtle" rows="2" placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}"></textarea>
-                  </div>
-
-                  <div class="mb-3">
-                    <textarea class="form-control border-primary-subtle" rows="2" placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}"></textarea>
-                  </div>
-
-                  <div id="medical-incident-container" class="mt-3"></div>
-                  <a href="javascript:void(0);" class="text-primary" id="add-medical-incident"><i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}</a>
-
-                  <div class="d-flex justify-content-end mt-2">
-                    <button type="button" class="btn btn-danger btn-sm">{{ __('adminstaticword.End') }}{{ __('adminstaticword.Session') }}</button>
-                  </div>
+            <div class="timeline-event">
+              <div class="card p-3 border-0 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="mb-0">{{$mentorship_name}}</h6>
+                  <small class="text-muted">
+                    {{ __('adminstaticword.TimeStamp') }} : <span class="text-primary">00:00:00</span> {{ __('adminstaticword.Today') }}
+                  </small>
                 </div>
+                <form method="post" action="{{ route('teacher.mentors.save_session_details', [$student_id, $routine_id]) }}">
+                  {{ csrf_field() }}
+                
+                  <h6 class="mb-2">{{ __('adminstaticword.Write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
+                
+                  <div class="mb-3">
+                    <textarea name="agenda_desc" class="form-control border-primary-subtle" rows="2"
+                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}"></textarea>
+                  </div>
+                
+                  <div class="mb-3">
+                    <textarea name="notes" class="form-control border-primary-subtle" rows="2"
+                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}"></textarea>
+                  </div>
+                
+                  <div id="medical-incident-container" class="mt-3"></div>
+                  <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
+                    <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}
+                  </a>
+                
+                  <div class="d-flex justify-content-end mt-2">
+                    <button type="submit" class="btn btn-danger btn-sm">
+                      {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
+                    </button>
+                  </div>
+                </form>                  
               </div>
-            </form>
+            </div>
           </li>
 
           @foreach($mentorship_sessions as $session)

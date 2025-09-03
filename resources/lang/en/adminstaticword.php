@@ -1713,5 +1713,7 @@ return [
     'Write' => 'Write',
     'Insights' => 'Insights',
     'TimeStamp' => 'TimeStamp',
-    'PossibleSolution' => 'Possible Solution' 
+    'PossibleSolution' => 'Possible Solution',
+    'Explain' => 'Explain',
+    'Remove' => 'Remove', 
 ];

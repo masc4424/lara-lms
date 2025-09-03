@@ -786,6 +786,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/mentee-details/{student_id}/{routine_id}','MentorshipController@student_details')->name('teacher.mentors.student_details');
 			Route::any('/add-medical-incident-row', 'MentorshipController@addMedicalIncidentRow')->name('teacher.mentors.medical_incident_row');
 			Route::any('/add-session', 'MentorshipController@addSession')->name('teacher.mentors.addSession');
+			Route::any('/mentee-details/save/{student_id}/{routine_id}', 'MentorshipController@save_session_details')->name('teacher.mentors.save_session_details');
     });
  
     Route::prefix('mentorship-report')->group(function () {

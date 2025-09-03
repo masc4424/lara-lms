@@ -1,23 +1,37 @@
 'use strict';
 
+var incidentCounter = 0;
+
 $(function () {
+  // Add medical incident
   $(document).on('click', '#add-medical-incident', function(e) {
     e.preventDefault();
 
-    $.ajax({
-      url: addRow,
-      type: 'GET',
-      beforeSend: function() {
-        $('#add-medical-incident').prop('disabled', true);
-      },
-      success: function(response) {
-        $('#medical-incident-container').append(response.html);
-        $('#add-medical-incident').prop('disabled', false);
-      },
-      error: function() {
-        $('#medical-incident-container').append('<div class="text-danger">Failed to load.</div>');
-        $('#add-medical-incident').prop('disabled', false);
-      }
-    });
+    var html = `
+      <div class="row medical-incident-item mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Explain Medical Incident</label>
+          <textarea name="medical_incidents[explain][]" class="form-control" rows="2" placeholder="Write description"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Incident Date</label>
+          <input type="date" name="medical_incidents[date][]" class="form-control" />
+        </div>
+        <div class="col-12 mt-2">
+          <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident">
+            Remove
+          </button>
+        </div>
+      </div>
+    `;
+    
+    $('#medical-incident-container').append(html);
+    incidentCounter++;
+  });
+
+  // Remove medical incident
+  $(document).on('click', '.remove-medical-incident', function(e) {
+    e.preventDefault();
+    $(this).closest('.medical-incident-item').remove();
   });
 });
