@@ -2782,6 +2782,124 @@ class UserController extends Controller
       ->first();
       $this->data['profile_data'] = $syncProfileData;
 
+      if(!empty($syncProfileData->employer_name) || !empty($syncProfileData->designation) || !empty($syncProfileData->professional_experience_from) || !empty($syncProfileData->professional_experience_to) || !empty($syncProfileData->location) || !empty($syncProfileData->professional_experience_type))
+      {
+        $this->data['professional_experience_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['professional_experience_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->university_name) || !empty($syncProfileData->degree) || !empty($syncProfileData->specialisation) || !empty($syncProfileData->academic_qualification_year) || !empty($syncProfileData->class) || !empty($syncProfileData->academic_qualification_location))
+      {
+        $this->data['academic_qualifications_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['academic_qualifications_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->php_details_university_name) || !empty($syncProfileData->php_details_specialisation) || !empty($syncProfileData->title_of_thesis) || !empty($syncProfileData->php_details_duration))
+      {
+        $this->data['phd_detials_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['phd_detials_data_exist'] = 'n';
+      }
+
+
+
+      if(!empty($syncProfileData->postdoc_university_name) || !empty($syncProfileData->postdoc_position) || !empty($syncProfileData->postdoc_research_focus_advisor) || !empty($syncProfileData->postdoc_duration))
+      {
+        $this->data['postdoc_detials_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['postdoc_detials_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->publications_type) || !empty($syncProfileData->publications_title) || !empty($syncProfileData->publications_author) || !empty($syncProfileData->publications_name) || !empty($syncProfileData->publications_from) || !empty($syncProfileData->publications_to))
+      {
+        $this->data['publications_detials_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['publications_detials_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->awards_and_recognitions_award_type) || !empty($syncProfileData->awards_and_recognitions_year) || !empty($syncProfileData->awards_and_recognitions_award_name))
+      {
+        $this->data['awards_and_recognitions_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['awards_and_recognitions_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->administrative_responsibility_designation) 
+        || !empty($syncProfileData->administrative_responsibility_department) 
+        || !empty($syncProfileData->administrative_responsibility_from) 
+        || !empty($syncProfileData->administrative_responsibility_to) 
+        || !empty($syncProfileData->administrative_responsibility_postion)
+      )
+      {
+        $this->data['administrative_responsibility_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['administrative_responsibility_data_exist'] = 'n';
+      }
+
+      if(!empty($syncProfileData->skills_and_certification_name) 
+        || !empty($syncProfileData->skills_and_certification_from) 
+        || !empty($syncProfileData->skills_and_certification_to) 
+        || !empty($syncProfileData->skills_and_certification_platform) 
+        || !empty($syncProfileData->skills_and_certification_sponsored_by)
+      )
+      {
+        $this->data['skills_and_certification_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['skills_and_certification_data_exist'] = 'n';
+      }
+
+      $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+                    ->where('cu.user_id',Auth::User()->id);
+                    if($request->is_elective_course)
+                    {
+                      $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
+                    }
+
+                    if(!empty($parentChildAccount))
+                    {
+                      $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
+                    }
+                    
+                    
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
+                    ->selectRaw("'' as instructors")
+                    ->groupBy('courses.id');
+
+                    //if($request->input('search.value')){
+                      $courses = $courses->get();
+                   // }
+                      // echo "<pre>";
+                      // print_r($courses);
+                      // echo "</pre>";dd();
+        //dd($courses);
+
+        $this->data['course_handeling'] = $courses;
+
       // if($syncProfileData==null) {
       //   return redirect(Route('admin.index'))->withErrors('Profile data not found.');
       // }

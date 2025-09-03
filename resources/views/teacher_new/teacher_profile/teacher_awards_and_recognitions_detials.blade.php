@@ -9,7 +9,7 @@
   </div>
   <div class="col-md-6">
     <div class="col mb-3">
-      <div class="form-group datepicker-disable-future">
+      <div class="form-group datepicker">
         <label for="term_name" class="form-label">Year <span class="text-danger">*</span></label>
         <input type="text" id="awards_and_recognitions_year" name="awards_and_recognitions_year" class="form-control" placeholder="Enter Year" @if(!empty($profile_data->awards_and_recognitions_year)) value="{{date('d-m-Y',strtotime($profile_data->awards_and_recognitions_year))}}" @else value="{{old('awards_and_recognitions_year')}}" @endif data-input required>
       </div>

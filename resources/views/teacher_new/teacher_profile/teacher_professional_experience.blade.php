@@ -17,17 +17,28 @@
   </div>
   <div class="col-md-6">
     <div class="col mb-3">
-      <div class="form-group datepicker-disable-future">
+      <div class="form-group">
         <label for="term_name" class="form-label">From <span class="text-danger">*</span></label>
-        <input type="text" id="professional_experience_from" name="professional_experience_from" class="form-control required" placeholder="Enter From (DD/MM/YYYY)" @if(!empty($profile_data->professional_experience_from)) value="{{date('d-m-Y',strtotime($profile_data->professional_experience_from))}}" @else value="{{old('professional_experience_from')}}" @endif data-input required>
+        <div class="input-group datepicker has-end-datepicker"
+         id="datepickerStart"
+         data-startafter="#application_end_date"
+         data-enddatepicker="#datepickerEnd">
+          
+          <input type="text" id="professional_experience_from" name="professional_experience_from" class="form-control required" placeholder="Enter From (DD/MM/YYYY)" @if(!empty($profile_data->professional_experience_from)) value="{{date('d-m-Y',strtotime($profile_data->professional_experience_from))}}" @else value="{{old('professional_experience_from')}}" @endif data-input required autocomplete="off">
+        </div>
       </div>
     </div>
   </div>
   <div class="col-md-6">
     <div class="col mb-3">
-      <div class="form-group datepicker-disable-future">
+      <div class="form-group">
         <label for="term_name" class="form-label">To <span class="text-danger">*</span></label>
-        <input type="text" id="professional_experience_to" name="professional_experience_to" class="form-control required" placeholder="Enter To (DD/MM/YYYY)"  @if(!empty($profile_data->professional_experience_to)) value="{{date('d-m-Y',strtotime($profile_data->professional_experience_to))}}" @else value="{{old('professional_experience_to')}}" @endif  data-input required>
+        <div class="input-group datepicker has-end-datepicker"
+         id="datepickerEnd"
+         data-startafter="#professional_experience_from">
+          
+          <input type="text" id="professional_experience_to" name="professional_experience_to" class="form-control required" placeholder="Enter To (DD/MM/YYYY)"  @if(!empty($profile_data->professional_experience_to)) value="{{date('d-m-Y',strtotime($profile_data->professional_experience_to))}}" @else value="{{old('professional_experience_to')}}" @endif  data-input required autocomplete="off">
+        </div>
       </div>
     </div>
   </div>
