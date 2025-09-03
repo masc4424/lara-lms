@@ -49,74 +49,114 @@
 			</div>
 
 
-			{{--<div class="row g-2 mb-2">
+			<div class="row g-2 mb-2">
 				<!-- <div class="col-md-2 mb-2">
-				<button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-					<i class="ti ti-eye me-1"></i>Show Report
-				</button>
+					<button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
+						<i class="ti ti-eye me-1"></i>Show Report
+					</button>
 				</div> -->
 				<div class="accordion mt-2" id="accordionExample">
-				<div class="card accordion-item">
-					<h2 class="accordion-header" id="headingTwo">
-					<button
-						type="button"
-						class="accordion-button collapsed"
-						data-bs-toggle="collapse"
-						data-bs-target="#accordionTwo"
-						aria-expanded="true"
-						aria-controls="accordionTwo">
-						Advance Search
-					</button>
-					</h2>
-					<div
-					id="accordionTwo"
-					class="accordion-collapse collapse"
-					aria-labelledby="headingTwo"
-					data-bs-parent="#accordionExample">
-					<div class="accordion-body">
-						<div class="row justify-content-center1">
+					<div class="card accordion-item">
+						<h2 class="accordion-header" id="headingTwo">
+							<button
+								type="button"
+								class="accordion-button collapsed"
+								data-bs-toggle="collapse"
+								data-bs-target="#accordionTwo"
+								aria-expanded="true"
+								aria-controls="accordionTwo">
+								Advance Search
+							</button>
+						</h2>
+						<div
+							id="accordionTwo"
+							class="accordion-collapse collapse"
+							aria-labelledby="headingTwo"
+							data-bs-parent="#accordionExample">
+							<div class="accordion-body">
+								<div class="row justify-content-center1">
 
-						
-							<div class="col-md-3">
-								<select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-									<option value="">Sort By</option>
-									<option value="id_desc">Relevance</option>
-									<option value="date_asc">Date (Old to Recent)</option>
-									<option value="date_desc">Date (Recent to Old)</option>
-								</select>
-								</div>
 
-								<div class="col-md-3">
-								<select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Status" style="width:100%">
+									<div class="col-md-3 mb-3">
+										
+
+										<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-next-id="examination_name_id" data-allow-clear="true" data-placeholder="All Examinations" style="width:100%">
+
+
+											<option value="">Select Examination Name</option>
+
+											@foreach($exam_name_list as $value)
+												<option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+											@endforeach
+
+										
+										</select>
+									</div>
+
 								
-									<option value="">All Status</option>
-									<option value="on">Generate</option>
-									<option value="off">In Progress</option>
-								</select>
-								</div>
 
-					
+									<div class="col-md-3 mb-3">
+										
 
-						<div class="col-md-3 mb-3">
-							<input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
-						</div>
+										<select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="All Terms" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
 
+
+											<option value="">Term</option>
+
+											@foreach($term_list as $value)
+												<option value="{{$value->term_id}}">{{$value->term_name}}</option>
+											@endforeach
+
+										
+										</select>
+									</div>
+
+
+
+									<div class="col-md-3 mb-3">
+										<select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Semesters') }}" style="width:100%" data-next-url="{{route('ajax.program_term_mst_course')}}">
+											<option value="">Programme</option>
+
+											@foreach($programs as $value)
+												<option value="{{$value->program_id}}">{{$value->name}}</option>
+											@endforeach
+
+
+										
+										</select>
+									</div>
+
+									<div class="col-md-3 mb-3">
+										<select id="course_id" name="course_id" class="form-select hierarch_tagging select2" data-allow-clear="true" data-placeholder="All Courses" data-row="1"  next-url="{{route('ajax.getCourseTagging')}}" style="width:100%">
+											<option value="">Course</option>
+
+											@foreach($courses as $value)
+												<option value="{{$value->mst_courses_id}}">{{$value->title}}</option>
+											@endforeach
+										</select>
+									</div>
+
+
+									<div id="dynamic_course_Structure">
+
+
+									</div>
+
+								
 							
-						
-					
-						
-						</div>
-						<div class="justify-content-center mt-3 text-center">
-						<a href="" class="btn btn-label-primary waves-effect">
-							Reset
-						</a>
-						<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+								
+								</div>
+								<div class="justify-content-center mt-3 text-center">
+									<a href="" class="btn btn-label-primary waves-effect">
+										Reset
+									</a>
+									<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+								</div>
+							</div>
 						</div>
 					</div>
-					</div>
 				</div>
-				</div>
-			</div> --}}
+			</div>
 
 
 			<div class="card">

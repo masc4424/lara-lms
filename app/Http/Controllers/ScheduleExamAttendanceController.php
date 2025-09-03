@@ -28,6 +28,10 @@ use App\AssignExamStudentModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 use App\Models\ActivityLog;
 use App\Models\ExamScheduleModel;
+use App\MstCourse;
+use App\Terms;
+use App\ProgramModel;
+use App\ExaminationNameModel;
 
 
 class ScheduleExamAttendanceController extends Controller
@@ -200,6 +204,12 @@ class ScheduleExamAttendanceController extends Controller
       } else {
         $this->data['order'] =  0;
         $this->data['schedule_id'] =  $schedule_id;
+
+        $this->data['programs'] = ProgramModel::getClientProgram();        
+        $this->data['term_list'] = Terms::getClientTerms();
+        $this->data['courses'] = MstCourse::getClientCourse();
+
+        $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
 
         return view(view_admin.'.schedule_exam_attendance.index',$this->data);
 
