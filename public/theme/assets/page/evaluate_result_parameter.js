@@ -12,10 +12,10 @@ window.onload = (function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'title', name: 'course_name', width: '30%'},
-        {data: 'course_code', name: 'course_code', width: '20%'},
-        {data: 'grading_scheme', name: 'grading_scheme', width: '25%'},
-        {data: 'marking_scheme', name: 'marking_scheme', width: '25%'},
+        {data: 'title', name: 'courses.title', width: '30%'},
+        {data: 'course_code', name: 'courses.course_code', width: '20%'},
+        {data: 'grading_scheme', name: 'rfh.name', width: '25%'},
+        {data: 'marking_scheme', name: 'msh.name', width: '25%'},
       ],
       columnDefs: [],
       order: [],
@@ -33,6 +33,7 @@ window.onload = (function () {
       name: $('#name').val(),
       code: $('#code').val(),
       course_type: $('#course_type').val(),
+      course_category_id: $('#course_category_id').val(),
       gc_marking_scheme_header_id: $('#gc_marking_scheme_header_id').val(),
       result_formate_header_id: $('#result_formate_header_id').val(),
       datatable:true

@@ -2982,6 +2982,46 @@ class AjaxController extends Controller
         return response()->json($teachers);
     }
 
+    public function getSectionByTermCategory(Request $request)
+    {
+        $sections = [];
+        
+        if ($request->has('program_id')) {
+            $program_id = $request->input('program_id');
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+            
+            $sectionsQuery = SectionModel::join('adm_trn_course_user as cs', 'cs.section_id', 'adm_mst_section.section_id')
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'c.mst_courses_id')
+                ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
+                ->join('adm_mst_university_program as up', 'up.university_program_id', 'upc.university_program_id')
+                ->leftJoin('adm_tran_academic_struct as ast', 'ast.academic_struct_id', 'adm_mst_section.academic_struct_id')
+                ->where('adm_mst_section.is_program_section', 'n')
+                ->where('adm_mst_section.client_id', Auth::user()->client_id)
+                ->where('upcs.program_id', $program_id)
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.is_active', 'y')
+                ->where('c.is_active', 'y');
+
+            // Apply parent-child account structure filter
+            if (!empty($parentChildAccount)) {
+                $sectionsQuery = $sectionsQuery->where(function($con) use($parentChildAccount) {
+                    $con->whereIn('ast.academic_struct_id', $parentChildAccount)
+                        ->orWhereNull('ast.academic_struct_id');
+                });
+            }
+
+            // Filter by user if user is a teacher
+            if (Auth::User()->user_type == 't') {
+                $sectionsQuery = $sectionsQuery->where('cs.user_id', Auth::User()->id);
+            }
+
+            $sections = $sectionsQuery->pluck('adm_mst_section.name', 'adm_mst_section.section_id')->all();
+        }
+
+        return response()->json($sections);
+    }
+
 
     
 } 

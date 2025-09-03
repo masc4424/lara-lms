@@ -133,7 +133,7 @@ $(function () {
             //     }
             //     return;
             // }
-            if ($(this).text() === 'Restore') {
+            if ($(this).text() === 'Reset') {
                 location.reload();
                 return;
             }
@@ -146,7 +146,7 @@ $(function () {
 
             $('#dataTableCard').removeClass('d-none');
             $('#submitDiv').removeClass('d-none');
-            $('#btnNext').text('Restore').removeClass('btn-primary').addClass('btn-secondary');
+            $('#btnNext').text('Reset').removeClass('btn-primary').addClass('btn-secondary');
         });
 
 

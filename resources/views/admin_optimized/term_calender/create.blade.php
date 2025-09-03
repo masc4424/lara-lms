@@ -53,7 +53,7 @@
     <div class="col-md-4 mb-3">
           <label for="category_calender_activity_id" class="form-label">{{ __('adminstaticword.Term') }} {{ __('adminstaticword.Activity') }}</label>
           <select id="category_calender_activity_id" name="category_calender_activity_id" class="form-select select2"
-              data-allow-clear="true" data-placeholder="Select Category">
+              data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }} {{ __('adminstaticword.Activity') }}">
               <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }} {{ __('adminstaticword.Activity') }}</option>
               @foreach($categories as $cat)
                   <option value="{{ $cat->category_calender_activity_id }}">{{ $cat->name }}</option>
