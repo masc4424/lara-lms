@@ -73,6 +73,12 @@
                   
               </select>
             </div>
+            <div class="col-md-4 mb-2">
+              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
+            </div>
+            <div class="col-md-4 mb-2">
+              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
+            </div>
 
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">

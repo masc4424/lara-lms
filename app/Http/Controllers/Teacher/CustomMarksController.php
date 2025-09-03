@@ -64,6 +64,12 @@ class CustomMarksController extends Controller
         {
           $courses =$courses->where('courses.program_id',$request->program_id);
         }
+        if($request->name) {
+            $courses = $courses->where('courses.title', 'like', '%'.$request->name.'%');
+        } 
+        if($request->code) {
+            $courses = $courses->where('courses.course_code', 'like', '%'.$request->code.'%');
+        }
         
         $courses = $courses->groupBy('courses.id');
 
