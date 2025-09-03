@@ -394,7 +394,7 @@ class MarkingSchemeController extends Controller
       ->where('gc_marking_scheme_header_id', $mch_id)
       ->value('name');
       $this->data['markingSchemeName'] = $markingSchemeName;
-
+      $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
       $this->data['dt_ajax_urlMstcourse'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'assing']);
       $this->data['dt_ajax_url_mstCourse_new'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'new']);
 
