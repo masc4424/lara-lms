@@ -156,45 +156,66 @@
       <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 p-4 border">
         <h5><i class="ti ti-list-details ms-n1 me-2"></i> {{ __('adminstaticword.MentorshipSessionTimeline') }}</h5>
         <ul class="timeline timeline-align-start ms-1 mb-0">
-          @foreach($mentorship_sessions as $index => $session)
-            <li class="timeline-item timeline-item-transparent ps-4 {{ $loop->last ? 'border-transparent' : '' }}">
-              <span class="timeline-point timeline-point-primary"></span>
-              <div class="timeline-event">
-                <div class="accordion" id="timelineAccordion">
-                  <div class="accordion-item shadow-sm border mb-3">
-                    <h2 class="accordion-header" id="heading{{ $index }}">
-                      <button class="accordion-button collapsed py-3 d-flex align-items-center justify-content-between" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ $index }}" aria-expanded="false" aria-controls="collapse{{ $index }}">
-                        <div class="d-flex gap-5">
-                          <span>{{ $session['title'] }}</span>
-                          <div class="d-flex align-items-center ms-auto gap-2">
-                            @if(isset($session['rating']))
-                              <span class="rating-pill d-inline-flex align-items-center">
-                                <span class="icon-circle d-flex align-items-center justify-content-center">
-                                  <i class="ti ti-star fs-6"></i>
-                                </span>
-                                <span class="rating-number">{{ $session['rating'] }}</span>
-                              </span>
-                            @else
-                              <a href="javascript:void(0);" class="btn btn-sm btn-outline-primary side_modal_open" aria-controls="offcanvasEnd1" 
-                                data-action="{{ route('student.mentorship.rating') }}">Rate Session 
-                              </a>
-                            @endif
-                            <small class="text-muted">{{ $session['date'] }}</small>
-                          </div>
-                        </div>
-                      </button>
-                    </h2>
-                    <div id="collapse{{ $index }}" class="accordion-collapse collapse" aria-labelledby="heading{{ $index }}" data-bs-parent="#timelineAccordion">
-                      <div class="accordion-body">
-                        <p class="mb-2"><strong>Session Agenda</strong><br>{{ $session['agenda'] }}</p>
-                        <p><strong>Possible Solution</strong><br>{{ $session['solution'] }}</p>
-                      </div>
-                    </div>
+          @if($mentorship_sessions->isEmpty())
+  <li class="timeline-item timeline-item-transparent ps-4 border-transparent">
+    <span class="timeline-point timeline-point-secondary"></span>
+    <div class="timeline-event">
+      <p class="text-muted mb-0">No completed sessions yet.</p>
+    </div>
+  </li>
+@else
+  @foreach($mentorship_sessions as $index => $session)
+    <li class="timeline-item timeline-item-transparent ps-4 {{ $loop->last ? 'border-transparent' : '' }}">
+      <span class="timeline-point timeline-point-primary"></span>
+      <div class="timeline-event">
+        <div class="accordion" id="timelineAccordion">
+          <div class="accordion-item shadow-sm border mb-3">
+            <h2 class="accordion-header" id="heading{{ $index }}">
+              <button class="accordion-button collapsed py-3 d-flex align-items-center justify-content-between"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#collapse{{ $index }}"
+                aria-expanded="false"
+                aria-controls="collapse{{ $index }}">
+                <div class="d-flex gap-5">
+                  <span>{{ $session['title'] ?? 'Mentorship Session' }}</span>
+                  <div class="d-flex align-items-center ms-auto gap-2">
+                    @if(isset($session['rating']) && $session['rating'])
+                      <span class="rating-pill d-inline-flex align-items-center">
+                        <span class="icon-circle d-flex align-items-center justify-content-center">
+                          <i class="ti ti-star fs-6"></i>
+                        </span>
+                        <span class="rating-number">{{ $session['rating'] }}</span>
+                      </span>
+                    @else
+                    <a href="javascript:void(0);"
+                    class="btn btn-sm btn-outline-primary side_modal_open"
+                    aria-controls="offcanvasEnd1"
+                    data-action="{{ route('student.mentorship.rating', ['mentor_diractory_id' => $session['mentor_diractory_id']]) }}">
+                    Rate Session
+                    </a>
+                 
+                    @endif
+                    <small class="text-muted">{{ $session['date'] ?? '' }}</small>
                   </div>
                 </div>
+              </button>
+            </h2>
+            <div id="collapse{{ $index }}" class="accordion-collapse collapse"
+              aria-labelledby="heading{{ $index }}"
+              data-bs-parent="#timelineAccordion">
+              <div class="accordion-body">
+                <p class="mb-2"><strong>Session Agenda</strong><br>{{ $session['agenda'] ?? 'No agenda recorded' }}</p>
+                <p><strong>Possible Solution</strong><br>{{ $session['solution'] ?? 'No notes recorded' }}</p>
               </div>
-            </li>
-          @endforeach
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+  @endforeach
+@endif
+
         </ul>
       </div>
     </div>

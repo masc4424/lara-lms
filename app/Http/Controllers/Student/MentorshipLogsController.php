@@ -13,6 +13,8 @@ use App\User;
 use App\common\Utils;
 use DateTime;
 use DataTables;
+use App\RoutineHeaderModel;
+use App\MentorDiractoryRatingModel;
 use App\Models\ActivityLog;
 
 use Illuminate\Support\Facades\Log;
@@ -21,18 +23,6 @@ class MentorshipLogsController extends Controller
 {
   public function index(Request $request)
   { 
-    // $this->data['student_profile_data'] = 
-    // [
-    //   'full_name' => 'John Doe',
-    //   'short_name' => 'JD',
-    //   'dob' => '05-Dec-2005',
-    //   'phone' => '9007263541',
-    //   'email' => 'johndoe@stuarivoo.com',
-    //   'department' => 'Electronics & Communication',
-    //   'semester' => 'Semester II',
-    //   'user_img' => null,
-    // ];
-
     $this->data['mentor'] = User::join('adm_tran_mentor_assign as ma', 'ma.teacher__id','users.id')
                                       ->where('ma.student_id',Auth::user()->id)
                                       ->where('ma.is_active','y')
@@ -86,31 +76,79 @@ class MentorshipLogsController extends Controller
       'semester' => $this->data['student']->semester_name,
       'user_img' => $this->data['student']->user_img,
     ];
+    $completed_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
+    ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
+    ->where('ma.student_id', Auth::id())
+    ->where('ma.client_id', Auth::user()->client_id)
+    ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
+    ->get();
 
-    $this->data['mentorship_sessions'] = 
-    [
-      [
-        'title' => 'Session 2',
-        'date' => '15/07/2025',
-        'agenda' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-        'solution' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived...'
-      ],
-      [
-        'title' => 'Session 1',
-        'date' => '25/10/2024',
-        'agenda' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-        'solution' => 'Lorem Ipsum is simply dummy text. It has survived...',
-        'rating' => '4'
-      ]
-    ];
+    $this->data['mentorship_sessions'] = $completed_sessions->map(function ($row) {
+    $dir = DB::table('adm_tran_mentor_diractory')
+        ->where('routine_id', $row->routine_id)
+        ->where('student_id', Auth::id())
+        ->where('teacher_id', $row->user_id)
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+    if (!$dir) {
+        return null;
+    }
+
+    $rating = DB::table('adm_tran_mentor_diractory_rating')
+        ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+        ->where('student_id', Auth::id())
+        ->where('client_id', Auth::user()->client_id)
+        ->value('number_of_rating'); 
+
+    return [
+      'mentor_diractory_id' => $dir->mentor_diractory_id,
+      'routine_id' => $row->routine_id,
+      'teacher_id' => $row->user_id,
+      'title'    => 'Mentorship Session on ' . Carbon::parse($row->start_date)->format('d-M-Y'),
+      'date'     => Carbon::parse($row->start_date)->format('d-M-Y'),
+      'agenda'   => $dir->agenda_desc ?? 'No agenda recorded',
+      'solution' => $dir->notes ?? 'No notes recorded',
+      'rating'   => $rating, 
+  ];
+})
+->filter() 
+->values();
+    
     return view(theme_student.'.mentormetorship_logs.index', $this->data);
   }
 
   public function rating(Request $request) 
-  {
-    $returnHTML = view(theme_student.'.mentormetorship_logs.rating')->render();
+{
+    $mentor_diractory_id = $request->get('mentor_diractory_id'); // 👈 capture from AJAX call
+
+    $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
+        'mentor_diractory_id' => $mentor_diractory_id
+    ])->render();
+
     return response()->json(['success' => true, 'html' => $returnHTML]);
+}
+
+
+  public function storeRating(Request $request)
+  {
+      $request->validate([
+          'number_of_rating' => 'required',
+      ]);
+
+      MentorDiractoryRatingModel::create([
+          'mentor_diractory_id' => $request->mentor_diractory_id,
+          'reason_esc'          => $request->reason_esc,
+          'number_of_rating'    => $request->number_of_rating,
+          'student_id'          => Auth::id(),
+          'client_id'           => Auth::user()->client_id,
+          'is_active'           => 'y',
+          'created_by'          => Auth::id(),
+      ]);
+
+      return redirect()->back()->with('success', 'Session rated successfully.');
   }
+
 
   public function reason(Request $request) 
   {

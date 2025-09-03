@@ -3,10 +3,10 @@ loadSelect2();
 $(document).on('click', '.form-open', function() {
   var title = $(this).data('title'),
       ajaxFormUrl = $(this).data('action');
-      console.log(ajaxFormUrl);
+  console.log(ajaxFormUrl);
   $.ajax({
     headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     },
     type:"get",
     url: ajaxFormUrl,
@@ -68,50 +68,14 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e){
   });
 });
 
-// $.validator.setDefaults({
-//   submitHandler: function(form){
-//     var data = $(form).serialize();
-//     $.ajax({
-//       url: $(form).attr('action'),
-//       data: data,
-//       type: 'POST',
-//       success: function(response) {
-//         $('.modal[data-id="commonModal"]').modal('hide');
-//         if(response.error) {
-//           toastr.error(response.error);
-//         } else {
-//           //loadDT(dt_ajax_table, config);
-//           Swal.fire({
-//             title: response.success,
-//             text:  response.success_details,
-//             icon: 'success',
-//             customClass: {
-//               confirmButton: 'btn btn-primary'
-//             },
-//             buttonsStyling: false
-//           }).then(function() {
-//             if(response.success)
-//             {
-//               window.location = response.redirect_url;
-//             }
-            
-//           });
-//         }
-         
-//       },
-//       error: function(XMLHttpRequest, textStatus, errorThrown) {
-//         toastr.error("Something went wrong! Please try again");
-//       }
-//     });
-//   }
-// });
-
+// ==========================
+// SIDE MODAL AJAX
+// ==========================
 $(document).on('click', '.side_modal_open', function() {
-  //var title = $(this).data('title'),
   var ajaxFormUrl = $(this).data('action');
   $.ajax({
     headers: {
-    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     },
     type:"get",
     url: ajaxFormUrl,
@@ -132,4 +96,35 @@ $(document).on('click', '.side_modal_open', function() {
       toastr.error("Something went wrong! Please try again");
     }
   });   
-})
+});
+
+// ==========================
+// ⭐ STAR RATING HANDLER
+// ==========================
+$(document).on("click", ".rate-star", function () {
+  let value = $(this).data("value");
+  $("#ratingValue").val(value);
+
+  // Reset and highlight stars
+  $(".rate-star").removeClass("text-warning");
+  $(".rate-star").each(function (i) {
+    if (i < value) {
+      $(this).addClass("text-warning");
+    }
+  });
+});
+
+// ==========================
+// 🏷️ TAG BUTTON HANDLER
+// ==========================
+$(document).on("click", ".tag-btn", function () {
+  $(".tag-btn").removeClass("active");
+  $(this).addClass("active");
+  $("#reasonEsc").val($(this).data("value"));
+});
+
+$(document).on("click", ".side_modal_open", function () {
+  let dirId = $(this).data("id");
+  $("#mentor_diractory_id").val(dirId);
+});
+
