@@ -1109,7 +1109,7 @@ function loadDT(table_id, config)
         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }
     },
-    lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],
+    lengthMenu: [10, 20, 25, 50, 100],
     pageLength: config.pageLength,
     processing    : config.processing,
     serverSide    : true,

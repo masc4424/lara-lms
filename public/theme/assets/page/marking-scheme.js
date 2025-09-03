@@ -222,6 +222,11 @@ window.onload = (function () {
     });   
   })
 
+  $(document).on('click', '#edit_alredy_course', function(e) {
+    e.preventDefault();
+    toastr.error("Cannot edit this marking scheme as it is already applied to courses.");
+  });
+
   loadSelect2();
   loadPophover();
 
