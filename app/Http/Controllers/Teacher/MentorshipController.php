@@ -775,6 +775,10 @@ class MentorshipController extends Controller
                   foreach ($medicalData['explain'] as $index => $explanation) {
                       $explanation = trim($explanation ?? '');
                       $date = $medicalData['date'][$index] ?? null;
+                      if (!empty($date)) {
+                          $date = Carbon::parse($date)->format('Y-m-d'); 
+                      }
+
   
                       if ($explanation !== '' || !empty($date)) {
                           DB::table('adm_tran_mentor_diractory_medical_details')->insert([
