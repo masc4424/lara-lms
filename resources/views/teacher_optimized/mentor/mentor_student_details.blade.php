@@ -107,25 +107,50 @@
                 
                   <div class="mb-3">
                     <textarea name="agenda_desc" class="form-control border-primary-subtle" rows="2"
-                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}"></textarea>
+                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}">{{ old('agenda_desc', $session_details->agenda_desc ?? '') }}</textarea>
                   </div>
                 
                   <div class="mb-3">
                     <textarea name="notes" class="form-control border-primary-subtle" rows="2"
-                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}"></textarea>
+                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}">{{ old('notes', $session_details->notes ?? '') }}</textarea>
                   </div>
                 
-                  <div id="medical-incident-container" class="mt-3"></div>
+                  <div id="medical-incident-container" class="mt-3">
+                    @if(!empty($medical_incidents) && count($medical_incidents) > 0)
+                      @foreach($medical_incidents as $incident)
+                        <div class="row medical-incident-item mb-3">
+                          <div class="col-md-6">
+                            <label class="form-label">Explain Medical Incident</label>
+                            <textarea name="medical_incidents[explain][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
+                          </div>
+                          <div class="col-md-6">
+                            <label class="form-label">Incident Date</label>
+                            <input type="date" name="medical_incidents[date][]" class="form-control" value="{{ $incident->incident_date }}" />
+                          </div>
+                          <div class="col-12 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident">Remove</button>
+                          </div>
+                        </div>
+                      @endforeach
+                    @endif
+                  </div>
+                
                   <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
                     <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}
                   </a>
                 
                   <div class="d-flex justify-content-end mt-2">
                     <button type="submit" class="btn btn-danger btn-sm">
-                      {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
+                      @if(!empty($session_details))
+                        {{ __('adminstaticword.Save') }}
+                      @else
+                        {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
+                      @endif
                     </button>
                   </div>
-                </form>                  
+                </form>
+                
+                
               </div>
             </div>
           </li>
@@ -171,5 +196,5 @@
 <script>
   var addRow = "{{ route('teacher.mentors.medical_incident_row') }}";
 </script>
-<script src='{{asset(theme."assets/page/teacher/mentorship_student_detsils_list.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/teacher/mentorship_student_details_list.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
