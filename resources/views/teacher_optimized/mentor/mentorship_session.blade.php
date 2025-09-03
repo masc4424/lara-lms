@@ -69,30 +69,9 @@
               </button>
             </li>
             <li class="nav-item">
-              {{-- <button
-                type="button"
-                class="nav-link {{$is_new == 'upcoming' ? 'active' : ''}}"
-                role="tab"
-                data-bs-toggle="tab"
-                data-bs-target="#nav-upcoming-session"
-                data-table="3"
-                aria-controls="nav-upcoming-session"
-                aria-selected="false">
-                {{ __('adminstaticword.Upcoming') }}
-              </button> --}}
             </li>
             <li class="nav-item">
-              {{-- <button
-                type="button"
-                class="nav-link {{$is_new == 'completed' ? 'active' : ''}}"
-                role="tab"
-                data-bs-toggle="tab"
-                data-bs-target="#nav-completed-session"
-                data-table="4"
-                aria-controls="nav-completed-session"
-                aria-selected="false">
-                {{ __('adminstaticword.Completed') }}
-              </button> --}}
+
             </li>
             <li class="nav-item"></li>
             <li class="nav-item"></li>
@@ -106,7 +85,7 @@
             <li class="nav-item"></li>
           </ul>
           <div class="tab-content px-0">
-            <div class="tab-pane fade {{$is_new == 'all' ? 'show active' : ''}}" id="nav-all-session" role="tabpanel">
+            {{-- <div class="tab-pane fade {{$is_new == 'all' ? 'show active' : ''}}" id="nav-all-session" role="tabpanel">
               <div class="card-datatable table-responsive border">
                 <table class="datatables-ajax-1 table">
                   <thead>
@@ -121,7 +100,7 @@
                   </thead>
                 </table>
               </div>
-            </div>
+            </div> --}}
             <div class="tab-pane fade {{$is_new == 'completed' ? 'show active' : ''}}" id="nav-completed-session" role="tabpanel">
               <div class="card-datatable table-responsive border">
                 <table class="datatables-ajax-2 table">
@@ -154,7 +133,7 @@
                 </table>
               </div>
             </div>
-            <div class="tab-pane fade {{$is_new == 'running' ? 'show active' : ''}}" id="nav-running-session" role="tabpanel">
+            {{-- <div class="tab-pane fade {{$is_new == 'running' ? 'show active' : ''}}" id="nav-running-session" role="tabpanel">
               <div class="card-datatable table-responsive border">
                 <table class="datatables-ajax-4 table">
                   <thead>
@@ -169,7 +148,7 @@
                   </thead>
                 </table>
               </div>
-            </div>
+            </div> --}}
           </div>
         </div>
       </div>
@@ -180,10 +159,10 @@
 @endsection
 @section('scripts')
 <script>
-var ajaxUrl = "{!! $dt_ajax_url_all !!}",
+var 
     ajaxUrl2 = "{!! $dt_ajax_url_completed !!}",
     ajaxUrl3 = "{!! $dt_ajax_url_upcoming !!}",
-    ajaxUrl4 = "{!! $dt_ajax_url_running !!}",
+    
     is_new = "{!! $is_new !!}"
 </script>
 <script src='{{asset(theme."assets/page/teacher/mentorship_session_list.js?v=".RELEASE_VERSION)}}'></script>

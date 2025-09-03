@@ -1708,4 +1708,10 @@ return [
     'running' => 'running',
     'Running' => 'Running',
     'Sessions' => 'Sessions',
+    'Medical' => 'Medical',
+    'Incident' => 'Incident',
+    'Write' => 'Write',
+    'Insights' => 'Insights',
+    'TimeStamp' => 'TimeStamp',
+    'PossibleSolution' => 'Possible Solution' 
 ];

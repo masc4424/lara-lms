@@ -3,8 +3,11 @@
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">{{ __("adminstaticword.MentorshipDiary") }}</a>
 </li>
+<li class="breadcrumb-item">
+  <a href="{{route('teacher.mentorship_session.index')}}">{{ __('adminstaticword.Mentorship') . ' ' . __('adminstaticword.Session') }}</a>
+</li>
 @endsection
-@section('title', __('adminstaticword.Mentorship') . ' ' . __('adminstaticword.Session'))
+@section('title', __('adminstaticword.Student') . ' ' . __('adminstaticword.Detail'))
 @section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -40,7 +43,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">{{ $student->full_name }} Mentorship Sessions Number 5</h4>
+      <h4 class="card-header">{{ $student->full_name }} {{ $mentorship_name }}</h4>
     </div>
   </div>
 </div>
@@ -78,7 +81,7 @@
         </div>
 
         <div class="text-center mt-3 px-2">
-          <p>DOB: {{ $student_profile_data['dob'] }}</p>
+          <p>DOB: {{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</p>
           <p>Contact: {{ $student_profile_data['phone'] }}</p>
           <p>Email: {{ $student_profile_data['email'] }}</p>
         </div>
@@ -93,19 +96,19 @@
               <div class="timeline-event">
                 <div class="card p-3 border-0 shadow-sm">
                   <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="mb-0">Session Number 4</h6>
+                    <h6 class="mb-0">{{$mentorship_name}}</h6>
                     <small class="text-muted">
                       {{ __('adminstaticword.TimeStamp') }} : <span class="text-primary">00:00:00</span> {{ __('adminstaticword.Today') }}
                     </small>
                   </div>
-                  <h6 class="mb-2">{{ __('adminstaticword.write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
+                  <h6 class="mb-2">{{ __('adminstaticword.Write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
 
                   <div class="mb-3">
-                    <textarea class="form-control border-primary-subtle" rows="2" placeholder="{{ __('adminstaticword.write') }} {{ __('adminstaticword.Agenda') }}"></textarea>
+                    <textarea class="form-control border-primary-subtle" rows="2" placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}"></textarea>
                   </div>
 
                   <div class="mb-3">
-                    <textarea class="form-control border-primary-subtle" rows="2" placeholder="{{ __('adminstaticword.write') }} {{ __('adminstaticword.PossibleSolution') }}"></textarea>
+                    <textarea class="form-control border-primary-subtle" rows="2" placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}"></textarea>
                   </div>
 
                   <div id="medical-incident-container" class="mt-3"></div>
@@ -119,20 +122,26 @@
             </form>
           </li>
 
-          @foreach($mentorship_sessions as $index => $session)
-            <li class="timeline-item timeline-item-transparent ps-4 {{ $loop->last ? 'border-transparent' : '' }}">
+          @foreach($mentorship_sessions as $session)
+            <li class="timeline-item timeline-item-transparent ps-4">
               <span class="timeline-point timeline-point-primary"></span>
               <div class="timeline-event">
-                <div class="accordion" id="timelineAccordion{{ $index }}">
+                <div class="accordion" id="timelineAccordion{{ $loop->index }}">
                   <div class="accordion-item shadow-sm">
-                    <h2 class="accordion-header" id="heading{{ $index }}">
-                      <button class="accordion-button collapsed py-2 d-flex align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ $index }}" aria-expanded="false" aria-controls="collapse{{ $index }}">
+                    <h2 class="accordion-header" id="heading{{ $loop->index }}">
+                      <button class="accordion-button collapsed py-2 d-flex align-items-center"
+                              type="button"
+                              data-bs-toggle="collapse"
+                              data-bs-target="#collapse{{ $loop->index }}"
+                              aria-expanded="false"
+                              aria-controls="collapse{{ $loop->index }}">
                         <span>{{ $session['title'] }}</span>
                         <small class="text-muted ms-auto me-2">{{ $session['date'] }}</small>
                       </button>
                     </h2>
-                    <div id="collapse{{ $index }}" class="accordion-collapse collapse"
-                      aria-labelledby="heading{{ $index }}" data-bs-parent="#timelineAccordion{{ $index }}">
+                    <div id="collapse{{ $loop->index }}" class="accordion-collapse collapse"
+                        aria-labelledby="heading{{ $loop->index }}"
+                        data-bs-parent="#timelineAccordion{{ $loop->index }}">
                       <div class="accordion-body">
                         <p><strong>Session Agenda</strong><br>{{ $session['agenda'] }}</p>
                         <p><strong>Possible Solution</strong><br>{{ $session['solution'] }}</p>
@@ -143,6 +152,7 @@
               </div>
             </li>
           @endforeach
+
         </ul>
       </div>
     </div>
