@@ -96,14 +96,16 @@ window.onload = (function () {
    // Get Form
   $(document).on('click', '.form-open-professional-experience', function() {
     var title = $(this).data('title'),
-        ajaxFormUrl = $(this).data('action');
+        ajaxFormUrl = $(this).data('action'),
+        reason = $(this).data('reason');
     $.ajax({
       headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },
-      type:"get",
+      type:"POST",
       url: ajaxFormUrl,
       dataType : "json",
+      data: {reason:reason},
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);

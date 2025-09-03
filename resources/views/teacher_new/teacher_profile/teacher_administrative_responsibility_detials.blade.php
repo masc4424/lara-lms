@@ -1,3 +1,4 @@
+<input type="hidden" name="reason" class="form-control" value="{{$reason}}">
 <div class="row">
   <div class="col-md-6">
     <div class="col mb-3">
