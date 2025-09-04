@@ -45,7 +45,7 @@ window.onload = (function () {
           targets: 2, 
           render: function (data, type, full, meta) {
             if(full.result_formate_marks_divition_id>0) {
-              if(full.marks_from == '0.00') {
+              if(full.marks_from == '0.00' && parseFloat(data) > 0) {
                 return parseFloat(data)+' - 0'
               } else {
                 return parseFloat(data);

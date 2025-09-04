@@ -118,6 +118,7 @@ class CustomMarksController extends Controller
     {
       $client_id = auth()->user()->client_id;
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['programs'] = UniversityProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       return view(view_teacher.'.custom_marks.index', $this->data);
     }
   }
@@ -396,6 +397,33 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
     $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
         ->where('tran_gc_marking_scheme_id', $msid)
         ->first();
+    
+    $now = \Carbon\Carbon::now();
+
+    $termCalender = DB::table('adm_tran_term_calender as tc')
+        ->join('courses as c', 'c.term_id', '=', 'tc.term_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+        ->where('c.id', $cid)
+        ->where('upc.university_program_id', $up_id)
+        ->where('tc.category_calender_activity_id', $marking_scheme->category_calender_activity_id ?? null)
+        ->first(['tc.start_time','tc.end_time']);
+
+    if ($termCalender) {
+        $start = \Carbon\Carbon::parse($termCalender->start_time);
+        $end   = \Carbon\Carbon::parse($termCalender->end_time);
+
+        if (!($now->between($start, $end))) {
+            return redirect()
+            ->route('teacher.custom-marks.assessment', [
+                'cid' => $cid,
+                'mshid' => $mshid,
+                'sid' => $sid,
+                'up_id' => $up_id
+                ])->with('error', "Schedule time for marks entry has been expired. Please contact to the administrator.");
+
+            }
+        }
 
     $this->data['cid'] = $cid;
     $this->data['mshid'] = $mshid;

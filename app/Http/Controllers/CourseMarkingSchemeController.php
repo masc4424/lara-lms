@@ -58,6 +58,7 @@ class CourseMarkingSchemeController extends Controller
       ])->render();
     }
     $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
+    $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
     $this->data['title'] = __('adminstaticword.MarkingScheme');
     $this->data['custom_js'] = 'course_marking_scheme.js';
     $this->data['tab_content'] = view(theme_admin.'.course.tabs.course_marking_scheme', $this->data)->render();

@@ -17,6 +17,10 @@ use App\AcademicStructModel;
 use App\AcademicStructureUserRoleModel;
 use App\RoleModel;
 use App\User;
+use App\Terms;
+use App\ProgramModel;
+use App\UniversityProgramModel;
+use App\Course;
 use App\Models\ActivityLog;
 use App\ClientSettingsValueModel;
 
@@ -160,10 +164,10 @@ class AcademicStructureController extends Controller
           
           ActivityLog::create_activity_log('create', 'Academic Structure', $insertId);
 
-          if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() == 1) 
+          if(!Auth::User()->last_login_auth_struct && AcademicStructModel::where('client_id',Auth::User()->client_id)->count() == 1) 
           {
-            $last_account_structure_id = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
-            DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
+            $last_account_structure_id = AcademicStructModel::where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
+            User::where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
             $userId = Auth::User()->id;
             ActivityLog::create_activity_log('update last login auth struct', 'Users', $userId);
           }
@@ -263,27 +267,27 @@ class AcademicStructureController extends Controller
             return \Response::json(['errors'=> 'This account is already used. You cannnot delete']);
           }
           //Check from Term Table
-          else if(DB::table('adm_trn_term')->where('academic_struct_id', $id)->exists())
+          else if(Terms::where('academic_struct_id', $id)->exists())
           {
             return \Response::json(['errors'=> 'This account is already used. You cannnot delete']);
           }
           //Check from Program Table
-          else if(DB::table('adm_mst_university_program')->where('academic_struct_id', $id)->exists())
+          else if(UniversityProgramModel::where('academic_struct_id', $id)->exists())
           {
             return \Response::json(['errors'=> 'This account is already used. You cannnot delete']);
           }
           //Check from Semester Table
-          else if(DB::table('adm_mst_program')->where('academic_struct_id', $id)->exists())
+          else if(ProgramModel::where('academic_struct_id', $id)->exists())
           {
             return \Response::json(['errors'=> 'This account is already used. You cannnot delete']);
           }
           //Check from Course Master Table
-          else if(DB::table('adm_mst_courses')->where('academic_struct_id', $id)->exists())
+          else if(Course::where('academic_struct_id', $id)->exists())
           {
             return \Response::json(['errors'=> 'This account is already used. You cannnot delete']);
           }
           //Check from Course Table
-          else if(DB::table('courses')->where('academic_struct_id', $id)->exists())
+          else if(Course::where('academic_struct_id', $id)->exists())
           {
             return \Response::json(['errors'=> 'This account is already used. You cannnot delete']);
           }
@@ -367,10 +371,10 @@ class AcademicStructureController extends Controller
 
           ActivityLog::create_activity_log('create', 'Academic Structure Level', $insertId);
 
-          if(!Auth::User()->last_login_auth_struct && DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count() == 1) 
+          if(!Auth::User()->last_login_auth_struct && AcademicStructModel::where('client_id',Auth::User()->client_id)->count() == 1) 
           {
-            $last_account_structure_id = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
-            DB::table('users')->where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
+            $last_account_structure_id = AcademicStructModel::where('client_id',Auth::User()->client_id)->orderBy('academic_struct_id','asc')->first()->academic_struct_id;
+            User::where('id',Auth::User()->id)->update(['last_login_auth_struct'=>$last_account_structure_id]);
             $userId = Auth::User()->id;
             ActivityLog::create_activity_log('update last login auth struct', 'Users', $userId);
           }
