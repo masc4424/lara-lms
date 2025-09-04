@@ -4,8 +4,6 @@
 @endsection
 @section('title', __('adminstaticword.Term').' '.__('adminstaticword.calender'))
 
-@section('title', __('adminstaticword.Term'))  {{ __('adminstaticword.calender') }}
-
 @section('stylesheets')
 <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
@@ -108,8 +106,8 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>Select</th>
-          <th class="text-center">{{ __('adminstaticword.Program') }}</th>
+          <th>{{ __('adminstaticword.Select') }}</th>
+          <th>{{ __('adminstaticword.Program') }}</th>
 
         </tr>
       </thead>
@@ -117,7 +115,7 @@
   </div>
 </div>
 <div class="mt-2 text-end d-none" id="submitDiv">
-    <button type="button" id="btnSubmit" class="btn btn-primary">Submit</button>
+    <button type="button" id="btnSubmit" class="btn btn-primary">{{ __('adminstaticword.Submit') }}</button>
 </div>
 
         
