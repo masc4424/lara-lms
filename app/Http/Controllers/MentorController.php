@@ -616,7 +616,7 @@ class MentorController extends Controller
   public function change_mentor_with_reason(Request $request, $mentor_id, $student_id)
   {
     if ($request->isMethod('post')) {
-        $actionType = $request->input('action_type', 'approve'); // approve/reject
+        $actionType = $request->input('action_type', 'approve'); 
 
         DB::beginTransaction();
         try {
@@ -634,6 +634,8 @@ class MentorController extends Controller
                 // Reject case
                 DB::table('adm_tran_mentor_change_application')
                     ->where('mentor_assign_id', $mentor_assign_id)
+                    ->where('change_mentor_request','a')
+                    ->where('is_active','y')
                     ->update([
                         'change_mentor_request' => 'r',
                         'updated_at' => now(),
@@ -682,6 +684,8 @@ class MentorController extends Controller
             // 2) Update change_application table also
             DB::table('adm_tran_mentor_change_application')
                 ->where('mentor_assign_id', $mentor_assign_id)
+                ->where('change_mentor_request','a')
+                ->where('is_active','y')
                 ->update([
                     'is_active'             => 'n',
                     'change_mentor_request' => 'c',
@@ -901,14 +905,15 @@ class MentorController extends Controller
                 ->on('mca.created_by', '=', 'ma.student_id');
         })
         ->whereIn('ma.change_mentor_request', ['c','r'])
-       // ->whereIn('mca.change_mentor_request', ['c','r'])
+       ->whereIn('mca.change_mentor_request', ['c','r'])
         //->groupBy('ma.student_id')
         ->select([
             'users.*',                        
             'teacher.full_name as teacher_name',   
             'teacher.employee_id as employee_id',
             'teacher.id as teacher_id',
-            'ma.*',                           
+            'ma.*',   
+            'mca.change_mentor_request as status',                        
             'mca.created_at as date_time',    
         ])
         ->get();
@@ -940,9 +945,9 @@ class MentorController extends Controller
               return '';
             })
             ->addColumn('status', function($row) {
-              if ($row->change_mentor_request === 'c') {
+              if ($row->status === 'c') {
                   return '<span class="badge bg-label-success">Approved</span>';
-              } elseif ($row->change_mentor_request === 'r') {
+              } elseif ($row->status === 'r') {
                   return '<span class="badge bg-label-danger">Rejected</span>';
               }
             })

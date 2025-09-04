@@ -122,27 +122,77 @@ $(function () {
   });
 
   // Approve
-  $(document).on('click', '.btn-approve', function () {
+  // $(document).on('click', '.btn-approve', function () {
+  //   $('<input>').attr({
+  //       type: 'hidden',
+  //       name: 'action_type',
+  //       value: 'approve'
+  //   }).appendTo('.modal[data-id="commonModal"] form');
+
+  //   $('.modal[data-id="commonModal"] form').submit();
+  // });
+
+  // Reject
+  // $(document).on('click', '.btn-reject', function () {
+  //   $('<input>').attr({
+  //       type: 'hidden',
+  //       name: 'action_type',
+  //       value: 'reject'
+  //   }).appendTo('.modal[data-id="commonModal"] form');
+
+  //   $('.modal[data-id="commonModal"] form').submit();
+  // });
+
+
+
+  $(document).on('click', '.btn-approve', function (e) {
+    e.preventDefault(); // prevent normal form submit
+    let $form = $('.modal[data-id="commonModal"] form');
     $('<input>').attr({
         type: 'hidden',
         name: 'action_type',
         value: 'approve'
-    }).appendTo('.modal[data-id="commonModal"] form');
-
-    $('.modal[data-id="commonModal"] form').submit();
+    }).appendTo($form);
+  
+    submitMentorChangeForm($form);
   });
-
+  
   // Reject
-  $(document).on('click', '.btn-reject', function () {
+  $(document).on('click', '.btn-reject', function (e) {
+    e.preventDefault(); // prevent normal form submit
+    let $form = $('.modal[data-id="commonModal"] form');
     $('<input>').attr({
         type: 'hidden',
         name: 'action_type',
         value: 'reject'
-    }).appendTo('.modal[data-id="commonModal"] form');
-
-    $('.modal[data-id="commonModal"] form').submit();
+    }).appendTo($form);
+  
+    submitMentorChangeForm($form);
   });
-
+  
+  // Generic function to handle AJAX form submit
+  function submitMentorChangeForm($form) {
+    $.ajax({
+      url: $form.attr('action'),
+      type: 'POST',
+      data: $form.serialize(),
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      success: function (response) {
+        if (response.status === 'true') {
+          toastr.success(response.success);
+          $('.modal[data-id="commonModal"]').modal('hide');
+          window.location.href = response.redirect_url; // if you want redirect
+        } else {
+          toastr.error(response.message || "Something went wrong!");
+        }
+      },
+      error: function (xhr) {
+        toastr.error("Error: " + xhr.responseJSON?.message || "Something went wrong!");
+      }
+    });
+  }
 
   // Filter form control to default size
   setTimeout(() => {
