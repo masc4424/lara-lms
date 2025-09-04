@@ -30,7 +30,7 @@ class MentorshipLogsController extends Controller
                                       ->select([
                                         'users.*',
                                     ])
-                                    ->firstOrFail();
+                                    ->first();
     $this->data['mentor_data'] =
     [
       'name' => $this->data['mentor']->full_name,
@@ -76,11 +76,22 @@ class MentorshipLogsController extends Controller
       'semester' => $this->data['student']->semester_name,
       'user_img' => $this->data['student']->user_img,
     ];
+    
     $completed_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
     ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
     ->where('ma.student_id', Auth::id())
     ->where('ma.client_id', Auth::user()->client_id)
     ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
+    ->select([
+        'adm_tran_routine_header.routine_header_id',
+        'adm_tran_routine_header.start_date as header_start_date',
+        'adm_tran_routine_header.user_id',
+        'r.routine_id',
+        'r.date as date',
+        'r.end_time'
+    ])
+    ->groupBy('r.routine_id')
+    
     ->get();
 
     $this->data['mentorship_sessions'] = $completed_sessions->map(function ($row) {
@@ -90,7 +101,6 @@ class MentorshipLogsController extends Controller
         ->where('teacher_id', $row->user_id)
         ->where('client_id', Auth::user()->client_id)
         ->first();
-
     if (!$dir) {
         return null;
     }
@@ -105,13 +115,15 @@ class MentorshipLogsController extends Controller
       'mentor_diractory_id' => $dir->mentor_diractory_id,
       'routine_id' => $row->routine_id,
       'teacher_id' => $row->user_id,
-      'title'    => 'Mentorship Session on ' . Carbon::parse($row->start_date)->format('d-M-Y'),
-      'date'     => Carbon::parse($row->start_date)->format('d-M-Y'),
+      'title'    => 'Mentorship Session on ' . Carbon::parse($row->date)->format('d-M-Y'),
+      'date'     => Carbon::parse($row->date)->format('d-M-Y'),
       'agenda'   => $dir->agenda_desc ?? 'No agenda recorded',
       'solution' => $dir->notes ?? 'No notes recorded',
-      'rating'   => $rating, 
+      'rating'   => $rating, // ✅ added rating
   ];
 })
+
+
 ->filter() 
 ->values();
     

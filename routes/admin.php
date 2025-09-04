@@ -2639,7 +2639,7 @@ Route::prefix('mentorship-diary')->group(function () {
         Route::any('/assign-student/{mentor_id}','MentorController@assign_student')->name('mentors.assign_student');
         Route::any('/mentee-details/{student_id}','MentorController@student_details')->name('mentors.student_details');
         Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor')->name('mentors.change_mentor');
-        Route::any('/delete-mentor','MentorController@delete')->name('mentors.delete');
+        Route::any('/delete-mentor/{id}','MentorController@delete')->name('mentors.delete');
     });
  
     Route::prefix('change-mentor-request')->group(function () {

@@ -58,13 +58,13 @@ class MentorshipController extends Controller
           ->where('ma.is_active', 'y')
           ->where('adm_tran_routine_header.user_id', Auth::user()->id)
           ->where(['adm_tran_routine_header.routine_categories' => 'Mentor Session'])
-          ->groupBy('adm_tran_routine_header.routine_header_id')   // ✅ KEEP THIS
+          ->groupBy('adm_tran_routine_header.routine_header_id')   
           ->orderBy('adm_tran_routine_header.start_date')
           ->orderBy('adm_tran_routine_header.start_time')
           ->get();
   
       return $sessions->values()->map(function ($row, $index) {
-          $row->session_number = $index + 1;   // global numbering
+          $row->session_number = $index + 1;   
           return $row;
       });
   }
