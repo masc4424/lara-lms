@@ -96,7 +96,7 @@ class EvaluateResultParameterController extends Controller
     return DataTables::of($courses)
       ->addIndexColumn()
       ->addColumn('title', function($row){
-          return '<a href="javascript:void(0);" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
+          return $row->title;
       })
       ->addColumn('grading_scheme', function($row){
         if($row->result_formate_marks_divition_id){
