@@ -72,3 +72,7 @@ DELETE cs.* FROM `adm_tran_course_student` as cs  LEFT JOIN users as u on u.id =
 delete cs.* FROM `adm_trn_course_user` as cs LEFT JOIN users as u on u.id = cs.user_id where u.id is null;
 
 ALTER TABLE `adm_tran_api_import_details` ADD `process_loc_rand_number` INT NULL DEFAULT NULL AFTER `record_status`;
+
+ALTER TABLE `master_setup_header` ADD `has_add_option` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `model_name`;
+ 
+UPDATE `master_setup_header` SET `has_add_option` = 'n' WHERE `master_setup_header`.`id` = 11;

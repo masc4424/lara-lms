@@ -114,7 +114,7 @@ if($marking_scheme->total_weightage == "100.00"){
                 <i class="ti ti-eye"></i></a>
 
               @if(permissionCheck(['marking_scheme_edit','All Permission']))
-                <a href="javascript:void(0)" class="text-muted"
+                <a href="javascript:void(0)" class="text-muted" id="edit_alredy_course"
                   data-bs-toggle="popover" data-bs-placement="top" data-bs-content="{{ __('adminstaticword.edit') }}">
                   <i class="ti ti-pencil"></i></a>
               @endif

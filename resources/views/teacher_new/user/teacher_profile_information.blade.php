@@ -161,7 +161,7 @@
                 </div>
                 <div class="card-body">
                   <div class="d-flex align-items-center justify-content-between">
-                    {{$course_handeling_value->title ?? ''}} &bull; {{$course_handeling_value->course_code ?? ''}}   {{-- &bull; {{$profile_data->semester ?? ''}} <br /> {{$profile_data->session ?? ''}}  !--}}
+                    {{$course_handeling_value->section ?? ''}} &bull; {{$course_handeling_value->program ?? ''}}   {{-- &bull; {{$profile_data->semester ?? ''}} <br /> {{$profile_data->session ?? ''}}  !--}}
                   </div>
                 </div>
               </div>
@@ -183,7 +183,7 @@
             </div>
             <div class="ms-auto">
               @if($professional_experience_data_exist == 'y')
-              <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_professional_experience')}}"
+              <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_professional_experience')}}"
                            data-title="{{ $professional_experience_data_exist == 'y' ? 'Edit' : 'Add' }} Professional Experience" 
                            href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               @endif
@@ -214,7 +214,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No Course are added yet</p>
 
-                <a class="btn btn-primary waves-effect waves-light item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_professional_experience')}}"
+                <a data-reason="add" class="btn btn-primary waves-effect waves-light item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_professional_experience')}}"
                            data-title="{{ $professional_experience_data_exist == 'y' ? 'Edit' : 'Add' }} Professional Experience" 
                            href="javascript:void(0);"><i class="ti ti-plus me-1"></i> Experience</a>
                 </a>
@@ -235,7 +235,7 @@
             <div class="ms-auto">
 
               @if($academic_qualifications_data_exist == 'y')
-              <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_academic_qualifications')}}" data-title="{{ $professional_experience_data_exist == 'y' ? 'Edit' : 'Add' }} Academic Qualifications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+              <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_academic_qualifications')}}" data-title="{{ $professional_experience_data_exist == 'y' ? 'Edit' : 'Add' }} Academic Qualifications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               @endif
 
             </div>
@@ -267,7 +267,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No Academic Qualification are added yet</p>
 
-                <a class="btn btn-primary waves-effect waves-light item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_academic_qualifications')}}"
+                <a data-reason="add" class="btn btn-primary waves-effect waves-light item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_academic_qualifications')}}"
                            data-title="{{ $academic_qualifications_data_exist == 'y' ? 'Edit' : 'Add' }} Academic Qualifications" 
                            href="javascript:void(0);"><i class="ti ti-plus me-1"></i> Qualifications</a>
                 </a>
@@ -290,7 +290,7 @@
 
               @if($phd_detials_data_exist == 'y')
    
-                 <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}" data-title="Edit PHD Detials" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                 <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}" data-title="Edit PHD Detials" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
 
               @endif
 
@@ -320,7 +320,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No PDH are added yet</p>
 
-                <a class="btn btn-primary waves-effect waves-light item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}"
+                <a data-reason="add" class="btn btn-primary waves-effect waves-light item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}"
                            data-title="{{ $phd_detials_data_exist == 'y' ? 'Edit' : 'Add' }} PHD Detials" 
                            href="javascript:void(0);"><i class="ti ti-plus me-1"></i> PHD Detials</a>
                 </a>
@@ -342,7 +342,7 @@
               @if($postdoc_detials_data_exist == 'y')
 
 
-              <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_postdoc_detials')}}" data-title="Edit Post doc" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+              <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_postdoc_detials')}}" data-title="Edit Post doc" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
 
 
               @endif
@@ -375,7 +375,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No Post Doc are added yet</p>
 
-                <a class="btn btn-primary waves-effect waves-light form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_postdoc_detials')}}" data-title="{{ $postdoc_detials_data_exist == 'y' ? 'Edit' : 'Add' }} Post doc" href="javascript:void(0);"><i class="ti ti-plus me-1"></i> Post doc</a>
+                <a data-reason="add" class="btn btn-primary waves-effect waves-light form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_postdoc_detials')}}" data-title="{{ $postdoc_detials_data_exist == 'y' ? 'Edit' : 'Add' }} Post doc" href="javascript:void(0);"><i class="ti ti-plus me-1"></i> Post doc</a>
 
                 </a>
               </div>
@@ -392,7 +392,7 @@
             </div>
             <div class="ms-auto">
               @if($publications_detials_data_exist == 'y')
-              <a class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_publications_detials')}}" data-title="Edit Publications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+              <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_publications_detials')}}" data-title="Edit Publications" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               @endif
             </div>
           </h2>
@@ -423,7 +423,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No Publications are added yet</p>
 
-                 <a class="btn btn-primary waves-effect waves-light form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_publications_detials')}}" data-title="Add Publications" href="javascript:void(0);"><i class="ti ti-plus"></i> Publications</a>
+                 <a data-reason="add" class="btn btn-primary waves-effect waves-light form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_publications_detials')}}" data-title="Add Publications" href="javascript:void(0);"><i class="ti ti-plus"></i> Publications</a>
 
                 </a>
               </div>
@@ -440,7 +440,7 @@
             </div>
             <div class="ms-auto">
               @if($awards_and_recognitions_data_exist == 'y')
-              <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_awards_and_recognitions_detials')}}" data-title="Edit Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+              <a  data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_awards_and_recognitions_detials')}}" data-title="Edit Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               @endif
             </div>
 
@@ -450,7 +450,7 @@
             <div class="accordion-body">
 
               @if($awards_and_recognitions_data_exist == 'y')
-              <div class="card-body pb-0 gap-2">
+              <div class="card-body pb-0 gap-2 ms-lg-n4">
                 <div class="row">
                   <div class="col-sm-6 col-xl-6 mb-3">
                     <div class="card">
@@ -471,7 +471,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No Awards are added yet</p>
 
-                 <a class="btn btn-primary waves-effect waves-light form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_awards_and_recognitions_detials')}}" data-title="Add Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-plus"></i> Awards</a>
+                 <a data-reason="add" class="btn btn-primary waves-effect waves-light form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_awards_and_recognitions_detials')}}" data-title="Add Awards and Recognitions" href="javascript:void(0);"><i class="ti ti-plus"></i> Awards</a>
 
                 </a>
               </div>
@@ -490,7 +490,7 @@
             </div>
             <div class="ms-auto">
               @if($administrative_responsibility_data_exist == 'y')
-              <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_administrative_responsibility_detials')}}" data-title="Edit Administrative Responsibility" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+              <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_administrative_responsibility_detials')}}" data-title="Edit Administrative Responsibility" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               @endif
             </div>
 
@@ -499,7 +499,7 @@
             <div class="accordion-body">
 
               @if($administrative_responsibility_data_exist == 'y')
-              <div class="card-body pb-0 gap-2">
+              <div class="card-body pb-0 gap-2 ms-lg-n4">
 
                 <div class="row">
                   <div class="col-sm-6 col-xl-6 mb-3">
@@ -530,7 +530,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No Responsiblity are added yet</p>
 
-                 <a class="btn btn-primary waves-effect waves-light form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_administrative_responsibility_detials')}}" data-title="Add Administrative Responsibility" href="javascript:void(0);"><i class="ti ti-plus"></i> Responsibility</a>
+                 <a data-reason="add" class="btn btn-primary waves-effect waves-light form-open-professional-experience ms-auto mt-n2" data-reason="add" data-action="{{route('user.edit_teacher_administrative_responsibility_detials')}}" data-title="Add Administrative Responsibility" href="javascript:void(0);"><i class="ti ti-plus"></i> Responsibility</a>
               </div>
               @endif
 
@@ -550,7 +550,7 @@
             </div>
             <div class="ms-auto">
               @if($skills_and_certification_data_exist == 'y')
-              <a class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_skills_and_certification_detials')}}" data-title="Edit Skills & Certification" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+              <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_skills_and_certification_detials')}}" data-title="Edit Skills & Certification" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
               @endif
             </div>
 
@@ -560,7 +560,7 @@
 
 
               @if($skills_and_certification_data_exist == 'y')
-              <div class="card-body pb-0 gap-2">
+              <div class="card-body pb-0 gap-2 ms-lg-n4">
 
                 <div class="row">
                   <div class="col-sm-6 col-xl-6 mb-3">
@@ -596,7 +596,7 @@
               <div class="card-body pb-0 text-center">
                 <p class="text-center text-muted">No Skill & Cerifications are added yet</p>
 
-                 <a class="btn btn-primary waves-effect waves-light form-open-professional-experience ms-auto mt-n2" data-action="{{route('user.edit_teacher_skills_and_certification_detials')}}" data-title="Add Skills & Certification" href="javascript:void(0);"><i class="ti ti-plus"></i> Skills</a>
+                 <a class="btn btn-primary waves-effect waves-light form-open-professional-experience ms-auto mt-n2" data-reason="add" data-action="{{route('user.edit_teacher_skills_and_certification_detials')}}" data-title="Add Skills & Certification" href="javascript:void(0);"><i class="ti ti-plus"></i> Skills</a>
 
               </div>
               @endif
