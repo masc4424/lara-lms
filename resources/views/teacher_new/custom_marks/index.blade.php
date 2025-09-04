@@ -49,7 +49,7 @@
           <div class="row justify-content-center1">
             <!-- Term -->
             <div class="col-md-4 mb-2">
-              <label for="term_id">Term</label>
+              <label for="term_id">{{ __('adminstaticword.Term') }}</label>
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
@@ -59,7 +59,7 @@
 
             <!-- Program -->
             <div class="col-md-4 mb-2">
-              <label for="university_program_id">Program </label>
+              <label for="university_program_id">{{ __('adminstaticword.Program') }} </label>
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data" data-next-url="{{ route('ajax.getSemesterTypeSemListByProgram') }}" data-next-id="program_id" data-next-value="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}">
                 <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @foreach($programs as $program)
@@ -69,17 +69,19 @@
             </div>
 
             <div class="col-md-4 mb-2">
-              <label for="program_id">Semester</label>
-              <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Semester">
+              <label for="program_id">{{__('adminstaticword.Semester')}}</label>
+              <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semester')}}</option>
                   
               </select>
             </div>
             <div class="col-md-4 mb-2">
-              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
+              <label for="program_id">{{__('adminstaticword.Course')}} {{__('adminstaticword.Name')}}</label>
+              <input type="text" name="name" id="name" value="" placeholder="{{__('adminstaticword.Name')}}" class="form-control">
             </div>
             <div class="col-md-4 mb-2">
-              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
+               <label for="program_id">{{__('adminstaticword.Course')}} {{__('adminstaticword.Code')}}</label>
+              <input type="text" name="code" id="code" value="" placeholder="{{__('adminstaticword.Code')}}" class="form-control">
             </div>
 
           <div class="justify-content-center mt-3 text-center">
