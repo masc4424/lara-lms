@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Storage;
 
 use App\FaqStudent;
 use App\FaqInstructor;

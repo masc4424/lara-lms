@@ -249,7 +249,7 @@ class ImageHelper
     }
 
     if (!self::file_exists_check($filepath, $client_id)) {
-        return null;
+      return null;
     }
 
     $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
@@ -516,43 +516,43 @@ class ImageHelper
     $scorm_folder = 'scorm_packages'; // NEW FOLDER OUTSIDE course_content
 
     if ($old_foldername) {
-        if ($use_s3 == 'y') {
-            Storage::disk('s3')->deleteDirectory($aws_sub_bucket . '/' . $scorm_folder . '/' . $old_foldername);
-        } else {
+        // if ($use_s3 == 'y') {
+        //     Storage::disk('s3')->deleteDirectory($aws_sub_bucket . '/' . $scorm_folder . '/' . $old_foldername);
+        // } else {
             $oldPath = public_path('lms_media/' . $scorm_folder . '/' . $old_foldername);
             if (File::exists($oldPath)) {
                 File::deleteDirectory($oldPath);
             }
-        }
+        //}
     }
 
-    if ($use_s3 == 'y') {
-        $tempPath = storage_path('app/temp_scorm/' . uniqid());
-        File::makeDirectory($tempPath, 0755, true);
+    // if ($use_s3 == 'y') {
+    //     $tempPath = storage_path('app/temp_scorm/' . uniqid());
+    //     File::makeDirectory($tempPath, 0755, true);
         
-        $zipFileName = time() . '_' . $file->getClientOriginalName();
-        $file->move($tempPath, $zipFileName);
-        $zipFilePath = $tempPath . '/' . $zipFileName;
+    //     $zipFileName = time() . '_' . $file->getClientOriginalName();
+    //     $file->move($tempPath, $zipFileName);
+    //     $zipFilePath = $tempPath . '/' . $zipFileName;
 
-        $zip = new \ZipArchive;
-        if ($zip->open($zipFilePath) === TRUE) {
-            $zip->extractTo($tempPath);
-            $zip->close();
-        } else {
-            throw new \Exception("Failed to open zip file.");
-        }
-        File::delete($zipFilePath);
+    //     $zip = new \ZipArchive;
+    //     if ($zip->open($zipFilePath) === TRUE) {
+    //         $zip->extractTo($tempPath);
+    //         $zip->close();
+    //     } else {
+    //         throw new \Exception("Failed to open zip file.");
+    //     }
+    //     File::delete($zipFilePath);
 
-        $files = File::allFiles($tempPath);
-        foreach ($files as $file) {
-            $relativePath = str_replace($tempPath . '/', '', $file->getPathname());
-            $s3Path = $aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder . '/' . $relativePath;
-            Storage::disk('s3')->put($s3Path, File::get($file->getPathname()));
-        }
+    //     $files = File::allFiles($tempPath);
+    //     foreach ($files as $file) {
+    //         $relativePath = str_replace($tempPath . '/', '', $file->getPathname());
+    //         $s3Path = $aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder . '/' . $relativePath;
+    //         Storage::disk('s3')->put($s3Path, File::get($file->getPathname()));
+    //     }
 
-        File::deleteDirectory($tempPath);
-        return $subfolder;
-    } else {
+    //     File::deleteDirectory($tempPath);
+    //     return $subfolder;
+    // } else {
         $basePath = public_path('lms_media/' . $scorm_folder . '/' . $subfolder);
         if (!File::exists($basePath)) {
             File::makeDirectory($basePath, 0755, true);
@@ -572,7 +572,7 @@ class ImageHelper
         }
 
         return $subfolder;
-    }
+    //}
 }
 
 

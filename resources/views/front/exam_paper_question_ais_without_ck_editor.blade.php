@@ -1,12 +1,12 @@
 <div class="bg-white row">
 	@if($question->contain)
 	<div class="question_passage col-md-12">
-		<h5 class="question-heading text-uppercase">Passage : </h5>{!! $question->contain !!}
+		<h5 class="question-heading text-uppercase">Passage : </h5>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade(  $question->contain) !!}
 	</div>
 	@endif
 	<div class="question_number col-md-9 col-sm-9">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
-    <div class="question mt-3">{!! $question->question_txt !!}</div>
+    <div class="question mt-3">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade(  $question->question_txt) !!}</div>
     @if(!empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
     <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{App\Helpers\ImageHelper::file_get_path('question_file/'.$question->question_img)}}" controls></audio>
     @endif
