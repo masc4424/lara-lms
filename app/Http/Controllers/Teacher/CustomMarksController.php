@@ -118,6 +118,7 @@ class CustomMarksController extends Controller
     {
       $client_id = auth()->user()->client_id;
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['programs'] = UniversityProgramModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       return view(view_teacher.'.custom_marks.index', $this->data);
     }
   }
