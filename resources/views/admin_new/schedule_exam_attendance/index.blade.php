@@ -80,24 +80,6 @@
 									<div class="col-md-3 mb-3">
 										
 
-										<select id="examination_name_id" name="examination_name_id" class="form-select select2" data-next-id="examination_name_id" data-allow-clear="true" data-placeholder="All Examinations" style="width:100%">
-
-
-											<option value="">Select Examination Name</option>
-
-											@foreach($exam_name_list as $value)
-												<option value="{{$value->examination_name_id}}">{{$value->name}}</option>
-											@endforeach
-
-										
-										</select>
-									</div>
-
-								
-
-									<div class="col-md-3 mb-3">
-										
-
 										<select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-allow-clear="true" data-placeholder="All Terms" style="width:100%" data-next-url="{{route('ajax.getProgramListByTerm')}}">
 
 

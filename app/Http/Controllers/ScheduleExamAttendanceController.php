@@ -139,6 +139,19 @@ class ScheduleExamAttendanceController extends Controller
 	{
     
     if ($request->ajax()) {
+      $tcond = $ccond = $pcond = '';
+
+      if ($request->term_id) {
+          $tcond = ' AND c.term_id = ' . (int)$request->term_id . ' ';
+      }
+      if ($request->course_id) {
+          $ccond = ' AND c.id = ' . (int)$request->course_id . ' ';
+      }
+      if ($request->program_id) {
+          $pcond = ' AND c.program_id = ' . (int)$request->program_id . ' ';
+      }
+      //dd($tcond);
+
       $current_datetime = date('Y-m-d H:i:s');
       $sql = 'SELECT
     adm_tran_exam_schedule_foil.exam_schedule_foil_id
@@ -173,7 +186,8 @@ class ScheduleExamAttendanceController extends Controller
    
 
     WHERE
-        `es`.`client_id` = '.Auth::user()->client_id.'  AND `es`.`examination_schedule_id` = '.$schedule_id.'
+        `es`.`client_id` = '.Auth::user()->client_id.'  AND `es`.`examination_schedule_id` = ' . (int)$schedule_id . '
+        ' . $tcond . ' ' . $ccond . ' ' . $pcond . '
         GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
         ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
 
@@ -208,8 +222,6 @@ class ScheduleExamAttendanceController extends Controller
         $this->data['programs'] = ProgramModel::getClientProgram();        
         $this->data['term_list'] = Terms::getClientTerms();
         $this->data['courses'] = MstCourse::getClientCourse();
-
-        $this->data['exam_name_list'] = ExaminationNameModel::getClientExaminationName();
 
         return view(view_admin.'.schedule_exam_attendance.index',$this->data);
 
