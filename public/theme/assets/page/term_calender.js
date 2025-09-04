@@ -11,11 +11,11 @@ window.onload = (function () {
             },
             columns: [
                 {data: 'activity', name: 'activity', width: '30%'},
-                {data: 'term', name: 'adm_tran_term_calender.term_id', width: '15%'},
-                {data: 'program', name: 'adm_tran_term_calender.program_id', width: '15%'},
-                {data: 'start_date', name: 'start_date', width: '25%'},
-                {data: 'end_date', name: 'end_date', width: '25%'},
-                {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+                {data: 'term', name: 'adm_tran_term_calender.term_id', width: '20%'},
+                {data: 'program', name: 'adm_tran_term_calender.program_id', width: '10%'},
+                {data: 'start_date', name: 'start_date', width: '20%'},
+                {data: 'end_date', name: 'end_date', width: '20%'},
+                {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
 
             ],
             columnDefs: [],
