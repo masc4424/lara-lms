@@ -225,7 +225,7 @@ class ExamSetupController extends Controller
                                         
                                         END AS examination_step_complete_, 
                                         
-                                        CASE WHEN adm_tran_examination.status = "on" 
+                                        CASE WHEN adm_tran_examination.status = "on" AND COUNT(DISTINCT eq.question_id) > 0
                                         
                                         THEN "Generated" 
                                         
