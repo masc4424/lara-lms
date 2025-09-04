@@ -2035,7 +2035,8 @@ public function todays_course(Request $request)
             u.mname,
             u.lname,
             u.email,
-            u.mobile
+            u.mobile,
+            u.identification_number
          
         FROM
             `adm_tran_course_student` AS cs

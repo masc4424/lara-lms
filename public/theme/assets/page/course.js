@@ -1,9 +1,8 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
-
   if (dt_ajax_table.length>0) {
     var config = {
       url: ajaxUrl,
@@ -73,6 +72,7 @@ $(function () {
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
       academic_struct_id : $('#academic_struct_id').val(),
+      course_category_id : $('#course_category_id').val(),
       name : $('#name').val(),
       code : $('#code').val(),
       datatable:true

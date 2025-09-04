@@ -1,6 +1,6 @@
 <?php
 return [
-  'welcome_header' => 'Welcome to Arivoo LMS',
+  'welcome_header' => 'Welcome to Arivoo LMS -- CITY Engineering College',
   'generate_password_header' => 'Generate New Password',
   'reset_password_header' => 'Reset Password',
   'staff_welcome_text' => 'Teach, assess and connect with Arivoo LMS',

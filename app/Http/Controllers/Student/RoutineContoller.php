@@ -62,6 +62,10 @@ class RoutineContoller extends Controller
                             
                             
                             ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+                            
+                            ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
+                            ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
+
                             ->where('routine_head.is_deleted','n')
                             ->where('routine.is_active','y');
                             if($request->teacher)
@@ -78,11 +82,24 @@ class RoutineContoller extends Controller
                             }
 
       $class_event =  $class_event->Join('adm_tran_course_student as cs', function ($join) {
-        $join->on('cs.course_id', '=', 'routine.course_id')
+        /*$join->on('cs.course_id', '=', 'routine.course_id')
             ->where(function ($query) {
                 $query->on('cs.section_id', '=', 'rhs.section_id');
                   
             })
+           ->where(function ($query) {
+                $query->where('cs.group_id', '=', 'rhg.group_id')
+                ->orWhereNull('cs.group_id');
+                  
+            })*/
+            $join->on('cs.course_id', '=', 'routine.course_id')
+            ->on('cs.section_id', '=', 'rhs.section_id')
+            ->where(function ($query) {
+                $query->on('cs.group_id', '=', 'rhg.group_id')
+                      ->orWhereNull('cs.group_id');
+                      //->orWhereNull('rhg.group_id');
+            })
+
             ->orWhereNull('cs.course_id');
       });
       $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
@@ -100,7 +117,8 @@ class RoutineContoller extends Controller
                               routine.is_conducted,
                               program.name as program_name,
                               courses.title as course_name,
-                              section.name as section_name 
+                              section.name as section_name,
+                              g.name as group_name 
                           ")->groupBy('routine.routine_id')->get();
       $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
       ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')

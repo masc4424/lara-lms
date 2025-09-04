@@ -1346,6 +1346,7 @@ class ClientController extends Controller
 
     if($request->isMethod('post'))
     {
+     
       $rules = [
         'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
         'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
@@ -1404,6 +1405,10 @@ class ClientController extends Controller
           'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
           'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
           'back_log_routine_enabled' => isset($request->back_log_routine_enabled) ? 'y' : 'n',
+          'is_copy_prev_yr_course_structure' => isset($request->is_copy_prev_yr_course_structure) ? 'y' : 'n',
+          'is_blooms_required' => isset($request->is_blooms_required) ? 'y' : 'n',
+          'pre_exam_automation' => isset($request->pre_exam_automation) ? 'y' : 'n',
+          'marking_scheme_value' => $request->marking_scheme_value,
           'is_active'=>'y'
         ];
         if($filename1!=''){
@@ -1413,10 +1418,15 @@ class ClientController extends Controller
           $saveData['user_profile_default_image']=$filename2;
         }
         $checkolddata = ClientSettingsValueModel::where('client_id',$client_id)->count();
+        
         if(isset($checkolddata) && $checkolddata > 0)
         {
           $saveData['updated_by'] = Auth::User()->id;
+          
           $insertId = ClientSettingsValueModel::where('client_id',$client_id)->update($saveData);
+
+        
+
           $updateId = ClientSettingsValueModel::where('client_id',$client_id)->pluck('settings_value_id')->first();
           ActivityLog::create_activity_log('update', 'Client Settings Value', $updateId);
         }
@@ -1451,6 +1461,7 @@ class ClientController extends Controller
       }
       catch(\Throwable $e)
       {
+        dd($e);
         DB::rollback();
         Session::flash('error',trans('flash.AddError'));
         return redirect()->back();

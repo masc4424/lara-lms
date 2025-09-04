@@ -61,8 +61,8 @@
                     <textarea rows="1" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome"></textarea>
                 </div>
                 <div class="form-group col-md-6 mb-3">
-                    <label for="blooms_taxonomy_level_id" class="form-label">Module Blooms Taxonomy</label>
-                    <select name="blooms_taxonomy_level_id[]" id="blooms_taxonomy_level_id" class="form-select select2" multiple data-placeholder="No Data Selected">
+                    <label for="blooms_taxonomy_level_id" class="form-label">Module Blooms Taxonomy @if($is_blooms_required === 'y') <span class="text-danger">*</span> @endif</label>
+                    <select name="blooms_taxonomy_level_id[]" id="blooms_taxonomy_level_id" class="form-select select2" multiple data-placeholder="No Data Selected" @if($is_blooms_required === 'y') required @endif>
                        @foreach($blooms_taxonomy_levels as $bloom)
                             <option value="{{$bloom->blooms_taxonomy_level_id}}">{{$bloom->name}}</option>
                         @endforeach
@@ -91,13 +91,22 @@
                                 <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome"></textarea>
                             </div>
                             <div class="form-group col-md-4">
-                                <label class="form-label">Unit Blooms Taxonomy</label>
-                                <select name="unit_blooms_taxonomy_level_id[0][]" class="form-select select2 unit-bloom-taxonomy" multiple data-placeholder="No Data Selected">
+                                <label class="form-label">Unit Blooms Taxonomy @if($is_blooms_required === 'y') <span class="text-danger">*</span> @endif</label>
+                                <select name="unit_blooms_taxonomy_level_id[0][]" class="form-select select2 unit-bloom-taxonomy" multiple data-placeholder="No Data Selected" @if($is_blooms_required === 'y') required @endif>
                                     @foreach($blooms_taxonomy_levels as $bloom)
                                         <option value="{{ $bloom->blooms_taxonomy_level_id }}">{{ $bloom->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
+                            <div class="form-group">
+                                <label for="description">Unit Description</label>
+                                <textarea  name="description[]" 
+                                    class="form-control unit-description" 
+                                    id="description_0" 
+                                    rows="4">
+                                </textarea>
+                            </div>
+
                         </div>
                     </div>
                 </div>

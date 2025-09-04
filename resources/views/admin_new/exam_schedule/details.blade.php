@@ -15,7 +15,11 @@
 </style>
 @endsection
 @section('body')
-
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+@endif
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -188,7 +192,7 @@
                                   @foreach($semester as $course_key => $course)
                                   @php $course_index = $sem_index . '_' . $loop->index; @endphp
                                   <div class="accordion mt-2 accordion-without-arrow">
-                                    <div class="card accordion-item border">
+                                    <div class="card accordion-item border"  data-row-course-id="{{ $course->course_id }}">
                                       <h2 class="accordion-header d-flex align-items-center">
                                         <i class="ti ti-stack-2 ti-sm ms-3"></i>
                                         <button type="button" class="accordion-button px-2 collapsed" 

@@ -30,8 +30,11 @@ use App\PoAccountModel;
 use App\DegreeTypeModel;
 use App\FileFormat;
 use App\CustomLinkModel;
+use App\GroupModel;
 use App\ClientSettingsValueModel;
 use App\Models\MasterSetupTableCheck;
+use App\CategoryCalenderActivityModel;
+use App\VenueTypeModel;
 
 class MasterSetupController extends Controller
 {
@@ -39,7 +42,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession', 'All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession','master_setup_groups','master_setup_category_calender_activity', 'master_setup_venue_type', 'All Permission'];
   }
   
   /**
@@ -666,12 +669,39 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
+      } elseif ($request->header_code == 'master_setup_semester_nature') {
+        $rule['name'] = 'required';
+        $rule['code'] = 'required';
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['duration_unit_in_months'] = 'required';
       }
        else {
           $rule['name'] = 'required';
+      }
+      $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+      $model_name = $master_setup->model_name;
+      $model_class = "App\\".$model_name;
+
+      // Case-insensitive duplicate name checking (except for external_link which doesn't use name)
+      if($request->header_code != 'master_setup_external_link' && !empty($request->name)) {
+          $duplicate_check_query = $model_class::where('client_id', Auth::User()->client_id)
+              ->whereRaw('LOWER(name) = ?', [strtolower($request->name)]);
+          $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+          // Special handling for sections with parent structure
+          if($request->header_code == 'master_setup_section') {
+              $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+          }
+          
+          $exists = $duplicate_check_query->exists();
+          
+          if ($exists) {
+              $display_name = $request->name;
+              return \Response::json([
+                  'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+              ]);
+          }
       }
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
@@ -724,6 +754,10 @@ class MasterSetupController extends Controller
           {
             $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
           } 
+          if($request->header_code == 'master_setup_category_calender_activity')
+          {
+            $input['code'] = $request->code;
+          }
           if($request->header_code == 'master_setup_external_link') {
             $input['display_text'] = $request->display_text;
             $input['custom_link'] = $request->custom_link;
@@ -782,9 +816,13 @@ class MasterSetupController extends Controller
       if($header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['duration_unit_in_months'] = 'required';
+      }elseif ($request->header_code == 'master_setup_semester_nature') {
+        $rule['name'] = 'required';
+        $rule['code'] = 'required';
       }
       else {
           $rule['name'] = 'required';
@@ -795,6 +833,30 @@ class MasterSetupController extends Controller
 			} else {
           $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
 
+          if($header_code != 'master_setup_external_link' && !empty($request->name)) {
+              // Get the model instance to find the primary key
+              $model_instance = app("App\\".$model_name);
+              $primary_key = $model_instance->getKeyName();
+              
+              $duplicate_check_query = $model_instance::where('client_id', Auth::User()->client_id)
+                  ->whereRaw('LOWER(name) = ?', [strtolower($request->name)])
+                  ->where($primary_key, '!=', $id); // Exclude current record from duplicate check
+              
+              // Special handling for sections with parent structure
+              if($header_code == 'master_setup_section') {
+                  $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+              }
+              
+              $exists = $duplicate_check_query->exists();
+              
+              if ($exists) {
+                  $display_name = $request->name;
+                  return \Response::json([
+                      'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+                  ]);
+              }
+          }
+
 				 DB::beginTransaction();
 				try {
 					$data = app("App\\".$model_name)::findOrFail($id);
@@ -804,6 +866,14 @@ class MasterSetupController extends Controller
 					);
           if($header_code != 'master_setup_external_link') {
             $input['name'] = $request->name;
+          }
+          if($request->header_code == 'master_setup_course_type')
+          {
+              $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          }
+          if($request->header_code == 'master_setup_category_calender_activity')
+          {
+            $input['code'] = $request->code;
           }
           if($request->header_code == 'master_setup_question_type')
           {
@@ -1088,7 +1158,7 @@ class MasterSetupController extends Controller
 
               if (!empty($foreignKeyReferences)) {
                   DB::rollback();
-                  $errorMessage = "Cannot delete this as it is being used in another table. Please remove or update these references before deleting.";
+                  $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
                   return \Response::json([
                       'status' => 'false', 
                       'error' => $errorMessage,

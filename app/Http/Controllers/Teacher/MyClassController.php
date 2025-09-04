@@ -1291,9 +1291,9 @@ class MyClassController extends Controller
 
              ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
 
-             ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id')
+             ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id');
 
-             ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
+            //  ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
 
      })
       ->select(
@@ -1331,7 +1331,15 @@ class MyClassController extends Controller
           'aes.end_at',
           't_s_status.result_process_status',
           DB::raw("SUM(rd.weightage) as student_marks"),
-          DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+          // DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+          DB::raw("
+            CONCAT(
+                TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM ROUND(SUM(rd.weightage), 1))),
+                '/',
+                TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM ROUND(t_s_status.marks, 1)))
+            ) as marks
+          ")
+
       )
       ->where('tc_al.examination_id', $id);
       $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
@@ -1386,7 +1394,7 @@ class MyClassController extends Controller
               }
               else
               {
-                $btn = '<span class="badge bg-label-success">Marked</span>';
+                $btn = '<span class="badge bg-label-success">Submitted</span>';
               } 
               return $btn;
             })
@@ -1396,12 +1404,12 @@ class MyClassController extends Controller
                 if($row->end_at)
                 {
                   $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check</button>
                   </a>';
                 }
                 else
                 {
-                  $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
+                  $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Check</button>';
                 }
               }
               elseif($row->is_active == 'p')
@@ -1419,7 +1427,7 @@ class MyClassController extends Controller
               else
               {
                 $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
+                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Re-Check</button>
                 </a>';
               }
                 
@@ -1434,7 +1442,7 @@ class MyClassController extends Controller
           e.examination_id,
           e.name,
           elps.start_time,
-          elps.end_time,
+          elps.end_time as end_at,
           e.status,
           e.result_publish_type,
           e.result_process_status,

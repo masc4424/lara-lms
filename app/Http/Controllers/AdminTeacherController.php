@@ -90,8 +90,8 @@ class AdminTeacherController extends Controller
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                     ->where('users.client_id',Auth::User()->client_id)
-                    ->where('users.is_deleted','n')
-                    ->orderBy('users.id', 'desc');
+                    ->where('users.is_deleted','n');
+                    // ->orderBy('users.id', 'desc');
                     if(!empty($parentChildAccount))
                     { 
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
@@ -127,6 +127,37 @@ class AdminTeacherController extends Controller
                     if($request->verified!='')
                     {
                       $users =$users->where('users.verified',$request->verified);
+                    }
+                    if ($request->has('order')) {
+                        $orderColumn = $request->order[0]['column'];
+                        $orderDir = $request->order[0]['dir'];
+                        
+                        // Define column mapping for sorting
+                        $columns = [
+                            0 => 'users.id',
+                            1 => 'users.full_name',
+                            2 => 'role_name',
+                            3 => 'account_name', 
+                            4 => 'users.email',
+                            5 => 'users.dob',
+                            6 => 'users.mobile',
+                            7 => 'users.verified',
+                            8 => 'users.status'
+                        ];
+                        
+                        if (isset($columns[$orderColumn])) {
+                            $columnName = $columns[$orderColumn];
+                            
+                            // Special handling for full_name column
+                            if ($columnName == 'users.full_name') {
+                                $users = $users->orderBy('users.full_name', $orderDir);
+                            } else {
+                                $users = $users->orderBy($columnName, $orderDir);
+                            }
+                        }
+                    } else {
+                        // Default sorting if no order specified
+                        $users = $users->orderBy('users.id', 'desc');
                     }   
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
@@ -443,21 +474,35 @@ class AdminTeacherController extends Controller
      }
      if($request->isMethod('post')) {
        $user = User::where('id', $id)->first();
+       $currentIdentificationNumber = $user->employee_id;
+
        $data = [
          'fname' => 'required',
          'lname' => 'required',
          'gender' => 'required',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => [
-              'required',
-              Rule::unique('users')
-                  ->ignore($id, 'id')
-                  ->where(function ($query) {
-                      return $query->where('client_id', Auth::user()->client_id);
-                  })
-          ],
+        //  'employee_id' => [
+        //       'required',
+        //       Rule::unique('users')
+        //           ->ignore($id, 'id')
+        //           ->where(function ($query) {
+        //               return $query->where('client_id', Auth::user()->client_id);
+        //           })
+        //   ],
        ];
+
+       if ($request->employee_id !== $currentIdentificationNumber) {
+        $data['employee_id'] = [
+            'required',
+            Rule::unique('users')
+                ->where(function ($query) {
+                    return $query->where('client_id', Auth::user()->client_id);
+                })
+        ];
+      } else {
+          $data['employee_id'] = 'required';
+      }
        $validator = Validator::make($request->all(),$data, []);
        if($validator->fails()) {
          return back()->withErrors($validator)->withInput();
@@ -671,13 +716,33 @@ class AdminTeacherController extends Controller
     if($request->isMethod('post')) 
     {
       $data = [
-        'new_password' => 'required|min:8',
-        'confirm_password'=>'required_with:new_password|same:new_password|min:8',
+        'new_password' => [
+          'required',
+          'min:8',
+          'regex:/[a-z]/',      // At least one lowercase character
+          'regex:/[\d\s\W]/'    // At least one number, symbol, or whitespace
+        ],
+        'confirm_password' => [
+          'required_with:new_password',
+          'same:new_password',
+          'min:8'
+        ],
       ];
-      $validator = Validator::make($request->all(),$data, []);
+
+      // Custom error messages for better user experience
+      $messages = [
+        'new_password.regex' => 'The password must contain at least one lowercase letter and at least one number, symbol, or space.',
+        'new_password.min' => 'The password must be at least 8 characters long.',
+        'confirm_password.same' => 'The password confirmation does not match.',
+        'confirm_password.min' => 'The password confirmation must be at least 8 characters long.'
+      ];
+
+      $validator = Validator::make($request->all(), $data, $messages);
+      
       if($validator->fails()) { 
         return back()->withErrors($validator)->withInput();
       }
+
       DB::beginTransaction();
       try {
         $user = User::where('id', $id)->first();
@@ -717,6 +782,7 @@ class AdminTeacherController extends Controller
         return back();
       }
     } else {
+      // GET request handling remains the same
       $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')

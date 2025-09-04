@@ -65,26 +65,40 @@
       <tbody>
         @foreach($report_data as $r_data)
         @php
-        $instructor_array_all = explode(',',$r_data->instructor_images);
-        $assign_teachers = '<div class="d-flex align-items-center avatar-group gap-1 user-name">';
-          foreach($instructor_array_all as $instructor_image_withname)
-          {
+        $assign_teachers = '';
+        
+        // Check if instructor_images exists and is not empty
+        if(!empty($r_data->instructor_images)) {
+          $instructor_array_all = explode(',',$r_data->instructor_images);
+          $valid_instructors = false;
+          
+          $assign_teachers = '<div class="d-flex align-items-center avatar-group gap-1 user-name">';
+          
+          foreach($instructor_array_all as $instructor_image_withname) {
             $instructor_data = explode('|',$instructor_image_withname);
-            if(isset($instructor_data[1])) {
-            $assign_teachers .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="'.$instructor_data[0].'" data-bs-original-title="'.$instructor_data[0].'">';
+            if(isset($instructor_data[1]) && !empty(trim($instructor_data[0]))) {
+              $valid_instructors = true;
+              $assign_teachers .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" aria-label="'.$instructor_data[0].'" data-bs-original-title="'.$instructor_data[0].'">';
 
-              if(!empty($instructor_data[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$instructor_data[1]))
-              {
+              if(!empty($instructor_data[1]) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$instructor_data[1])) {
                 $assign_teachers .= '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$instructor_data[1].'" alt="'.$instructor_data[0].'" class="rounded-circle pull-up">';
-              }
-              else
-              {
+              } else {
                 $assign_teachers .= '<img src="'.Avatar::create(trim($instructor_data[0]))->toBase64().'" alt="'.$instructor_data[0].'" class="rounded-circle pull-up" id="uploadedAvatar">';
               }
               $assign_teachers .= '</div>';
             }
           }
-        $assign_teachers .= '</div>';
+          
+          $assign_teachers .= '</div>';
+          
+          // If no valid instructors were found, set to dash
+          if(!$valid_instructors) {
+            $assign_teachers = '-';
+          }
+        } else {
+          // If instructor_images is empty or null, set to dash
+          $assign_teachers = '-';
+        }
         @endphp
         <tr>
           <td>{{$r_data->title}}</td>

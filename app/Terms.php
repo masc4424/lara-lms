@@ -12,7 +12,7 @@ class Terms extends Model
 {
   protected $table = 'adm_trn_term';
   protected $primaryKey = 'term_id';
-  protected $fillable = [ 'client_id', 'semester_type_id','academic_group_id', 'academic_struct_id', 'term_serial_id', 'term_name', 'start_date', 'end_date', 'is_active' ];
+  protected $fillable = [ 'client_id', 'semester_type_id','academic_group_id', 'academic_struct_id', 'term_serial_id', 'term_name', 'referral_term_id', 'start_date', 'end_date', 'is_active' ];
   protected $appends = ['expires_on', 'start_on'];
 
   public static function getClientTerms($client_id=null)
@@ -27,6 +27,24 @@ class Terms extends Model
       $sql = $sql->whereIn('academic_struct_id',$parentChildAccount);
     }
     return $sql->get();      
+  }
+
+  public static function getActiveTermsWithActiveCourses($client_id = null)
+  {
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+      $clientId = $client_id ?? Auth::User()->client_id;
+
+      $query = Terms::select('adm_trn_term.*')
+          ->join('courses', 'courses.term_id', '=', 'adm_trn_term.term_id')
+          ->where('adm_trn_term.client_id', $clientId)
+          ->where('adm_trn_term.is_active', 'y')
+          ->where('courses.is_active', 'y');
+
+      if (!empty($parentChildAccount)) {
+          $query->whereIn('adm_trn_term.academic_struct_id', $parentChildAccount);
+      }
+
+      return $query->distinct()->get();
   }
 
   public static function getActiveCourseRelatedTerms()

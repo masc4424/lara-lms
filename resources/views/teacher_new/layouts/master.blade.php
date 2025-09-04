@@ -510,6 +510,20 @@ use Carbon\Carbon;
                 </div>
               </div>
 
+              <div class="modal fade" data-id="reqresModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content">
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                  </form>
+                </div>
+              </div>
+
               <div class="modal fade" data-id="quesviewmodal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                   <div class="modal-content">
@@ -610,6 +624,7 @@ use Carbon\Carbon;
     <script src='{{asset(theme."assets/vendor/libs/jstree/jstree.min.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/ckeditor/ckeditor.js")}}'></script>
     <script src='{{asset(theme."assets/vendor/libs/sortablejs/sortable.min.js")}}'></script>
+    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML"></script>
     <script src='{{asset(theme."assets/vendor/libs/dropzone/dropzone.min.js")}}'></script> 
     <script> var matheditor_enable = '{{$met->matheditor_enable}}'; </script>
@@ -623,7 +638,6 @@ use Carbon\Carbon;
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
     <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
-    <script src='{{asset(theme."assets/vendor/libs/tagify/tagify.min.js")}}'></script>
     @yield('scripts')
   </body>
 </html>

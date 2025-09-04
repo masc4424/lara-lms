@@ -56,8 +56,10 @@ class TermsController extends Controller
 						->addIndexColumn()
 						->addColumn('term_name', function($row){
 							//$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
-
+              $title=$row->term_name;
+              if(permissionCheck(['program_by_term','All Permission'])){
 							$title = '<a href="'.route('terms.program_by_term',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
+              }
 							return $title;
 						})
 						->addColumn('action', function($row){
@@ -116,6 +118,7 @@ class TermsController extends Controller
 							return $btn;
 						})
 						->rawColumns(['action','term_name'])
+            
 						->make(true);
 
 			}
@@ -177,6 +180,22 @@ class TermsController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
+        $duplicateCheck = Terms::where('client_id', Auth::User()->client_id)
+          ->where('term_name', $request->term_name)
+          ->where('semester_type_id', $request->semester_type_id)
+          ->where('academic_struct_id', $request->academic_struct_id)
+          ->where('start_date', date('Y-m-d',strtotime($request->start_date)))
+          ->where('end_date', date('Y-m-d',strtotime($request->end_date)))
+          ->where('is_active', 'y') // Only check active terms
+          ->first();
+            
+        if($duplicateCheck) {
+            return \Response::json([
+                'errors' => [
+                    'duplicate' => ['A term with the same details already exists.']
+                ]
+            ]);
+        }
 				DB::beginTransaction();
 				try {
 					$term_serial_id = Terms::where('client_id', '=' , Auth::User()->client_id)->max('term_serial_id');
@@ -191,7 +210,9 @@ class TermsController extends Controller
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id,
-            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1
+            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1,
+            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
+            'referral_term_id'       =>$request->referral_term_id
 					);
 					$insertId = Terms::insertGetId($input);
           ActivityLog::create_activity_log('create', 'Terms', $insertId);
@@ -212,8 +233,9 @@ class TermsController extends Controller
 
 
 			$this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-
-        $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['show_referral_term'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
@@ -265,6 +287,20 @@ class TermsController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
+        // Check for duplicate record (excluding current record being updated)
+        $duplicateCheck = Terms::where('client_id', Auth::User()->client_id)
+                              ->where('term_name', $request->term_name)
+                              ->where('semester_type_id', $request->semester_type_id)
+                              ->where('academic_struct_id', $request->academic_struct_id)
+                              ->where('start_date', date('Y-m-d',strtotime($request->start_date)))
+                              ->where('end_date', date('Y-m-d',strtotime($request->end_date)))
+                              ->where('is_active', 'y')
+                              ->where('term_id', '!=', $id) // Exclude current record
+                              ->first();
+        
+        if($duplicateCheck) {
+          return \Response::json(['error' => 'A semester with this name, type, and promotion details already exists.']);
+        }
 				DB::beginTransaction();
 				try {
 					$data = Terms::findOrFail($id);
@@ -275,6 +311,8 @@ class TermsController extends Controller
 						'semester_type_id'=>$request->semester_type_id,
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
+            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
+            'referral_term_id'       =>$request->referral_term_id,
 						'updated_by'					=> Auth::User()->id	
 					);
 					$data->update($input);
@@ -290,12 +328,17 @@ class TermsController extends Controller
 				}
 			}
 		} else {
-			$this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
+			// $this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
+      $this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')
+        ->select('adm_trn_term.*')
+        ->findOrFail($id);
+
 			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-
+        $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['show_referral_term'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
@@ -339,6 +382,7 @@ class TermsController extends Controller
   }
 
 
+  
   public function change_admission(Request $request)
   {
 
@@ -833,6 +877,7 @@ class TermsController extends Controller
 
     return view(theme_admin.'.terms.course_wise_students', $this->data);
   }
+
 
 
   public function createTermActiveCourse(Request $request, $term_id = null){

@@ -115,11 +115,11 @@ class UniversityProgramController extends Controller
                               }
 
                               
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if(permissionCheck(['student_enroll_program','All Permission'])) {
                                 $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                               }
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if(permissionCheck(['student_enroll_program','All Permission'])) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
@@ -741,33 +741,42 @@ class UniversityProgramController extends Controller
     if($request->ajax()) {
       DB::beginTransaction();
       try {
-          $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->first();
+        $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->firstOrFail();
 
-          //echo $data->mst_courses_id;dd();
-          $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
+        //echo $data->mst_courses_id;dd();
+        $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
-          /* ========== We need in feature ============*/
-          /*
-            // Check if the course is active in the courses table
-            $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
+        /* ========== We need in feature ============*/
+        /*
+          // Check if the course is active in the courses table
+          $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
 
-            if ($activeCourse) {
-                throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
-            }
-          */
-            $data->delete();
-            ActivityLog::create_activity_log('delete', 'University Program Course', $university_program_course_id);          
-            DB::commit();
+          if ($activeCourse) {
+              throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
+          }
+        */
+          $upcs_id = DB::table('adm_mst_university_program_course_semester')->where('university_program_course_id', $university_program_course_id)->pluck('university_program_course_semester_id');
 
-            return \Response::json([
-                'status' => 'true',
-                'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Course')]),
-                'success_details' => trans('flash.DeletedSuccessfully', ['title' => $course_data->name])
-            ]);
-        } catch (Exception $e) {
-            DB::rollback();
-            return \Response::json(['error' => $e->getMessage()]);
-        }
+          if ($upcs_id->isNotEmpty()) {
+            // Delete from adm_mst_university_program_semester_elective_group_course first
+            DB::table('adm_mst_university_program_semester_elective_group_course')->whereIn('university_program_course_semester_id', $upcs_id)->delete();
+
+            // Then delete from course semesters
+            DB::table('adm_mst_university_program_course_semester')->whereIn('university_program_course_semester_id', $upcs_id)->delete();
+          }
+          $data->delete();
+          ActivityLog::create_activity_log('delete', 'University Program Course', $university_program_course_id);          
+          DB::commit();
+
+          return \Response::json([
+              'status' => 'true',
+              'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Course')]),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => $course_data->name])
+          ]);
+      } catch (Exception $e) {
+          DB::rollback();
+          return \Response::json(['error' => $e->getMessage()]);
+      }
     }
   }
 

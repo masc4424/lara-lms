@@ -51,4 +51,14 @@ class VenueModel extends Model
   {
     VenueModel::insert($insert_data);
   }
+
+  public static function getVenueIdByErpId($erp_id,$client_id)
+  {
+    if(!empty($erp_id)) {
+      if(VenueModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return VenueModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('venue_id')->venue_id;
+      }
+    }
+    return NULL;
+  }
 }

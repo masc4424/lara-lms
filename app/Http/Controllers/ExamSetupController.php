@@ -840,7 +840,7 @@ class ExamSetupController extends Controller
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       {
         $validator->after(function ($validator){
-          $validator->errors()->add('name', 'Name already exist');
+          $validator->errors()->add('name', 'Name already exists');
         });
       }
 
@@ -3168,6 +3168,18 @@ class ExamSetupController extends Controller
 
       if(Auth::user()->client_id=='29')
       {
+
+        $questions = $questions->leftJoin('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id');
+        $questions = $questions->leftJoin('courses as c',function($join){
+            $join->on('c.id','ecd.course_id')
+            ->orWhereNull('ecd.course_id');
+        });
+        $questions = $questions->leftjoin('adm_tran_course_student as cst','cst.course_id','c.id');
+
+
+
+
+
         $questions = $questions->Join('adm_tran_program_student as ps',function($join)
 
           {
@@ -3187,7 +3199,25 @@ class ExamSetupController extends Controller
           if($request->input('section_id3'))
           {
               $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
+          }
+
+          if($request->input('course_id')) {
+              $questions = $questions->where('cst.course_id',$request->input('course_id'));
+          }
+          if($request->input('course_id2')) {
+              $questions = $questions->where('cst.course_id',$request->input('course_id2'));
           } 
+
+          // if($request->input('course_id') || $request->input('course_id2')) {
+          //   $questions = $questions->where(function($query) use ($request) {
+          //       if ($request->input('course_id')) {
+          //           $query->where('cst.course_id', $request->input('course_id'));
+          //       }
+          //       if ($request->input('course_id2')) {
+          //           $query->orWhere('cst.course_id', $request->input('course_id2'));
+          //       }
+          //   });
+          // }
       }
       else
       {
@@ -3310,7 +3340,7 @@ class ExamSetupController extends Controller
                   });
               }
 
-              if($request->input('course_id')) {
+              if($request->input('course_id') || $request->input('course_id2')) {
                   // Course-based query (original logic)
                   $questions = new ExaminationModel;
 
@@ -3372,6 +3402,20 @@ class ExamSetupController extends Controller
                   if($request->input('course_id')) {
                       $questions = $questions->where('cst.course_id',$request->input('course_id'));
                   }
+                  if($request->input('course_id2')) {
+                      $questions = $questions->where('cst.course_id',$request->input('course_id2'));
+                  }
+
+                  // if ($request->input('course_id') || $request->input('course_id2')) {
+                  //     $questions = $questions->where(function($query) use ($request) {
+                  //         if ($request->input('course_id')) {
+                  //             $query->where('cst.course_id', $request->input('course_id'));
+                  //         }
+                  //         if ($request->input('course_id2')) {
+                  //             $query->orWhere('cst.course_id', $request->input('course_id2'));
+                  //         }
+                  //     });
+                  // }
                   
                   if($request->input('section_id')) {
                       $questions = $questions->where('cst.section_id',$request->input('section_id'));
@@ -3390,7 +3434,6 @@ class ExamSetupController extends Controller
                   $questions = $questions->where('u.user_type','s');
 
                   $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile,u.academic_struct_id")->get();
-
               } else {
                   // Program-based query (original logic)
                   $questions = DB::table('adm_tran_program_student as tps');        

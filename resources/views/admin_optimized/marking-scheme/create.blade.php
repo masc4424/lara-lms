@@ -69,7 +69,7 @@
 <form id="validation-form" method="POST" action="{{route('grading-certificate.marking-scheme.create')}}" enctype="multipart/form-data">
   {{csrf_field()}}
   <input type="hidden" name="gc_marking_scheme_header_id" value="{{ isset($id) && $id != '' ? $id : ''}}">
-  <div class="card">
+  {{-- <div class="card">
     <div class="card-body my-xl-n3">
       <div class="row">
         <div class="mb-3">
@@ -86,7 +86,38 @@
         </div>
       </div>
     </div>
+  </div> !--}}
+
+  <div class="card">
+    <div class="card-body my-xl-n3">
+      <div class="row align-items-center">
+        <div class="col-md-4 mb-3">
+          <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
+          <input type="text" id="name" name="name" class="form-control" placeholder="Enter a title" value="{{ isset($markingSchemeHeader->name) && $markingSchemeHeader->name != '' ? $markingSchemeHeader->name : ''}}" required>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <label for="course_category_id" class="form-label">{{ __('adminstaticword.Integrated') }} {{ __('adminstaticword.with') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</label>
+          <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+            <option value="">{{ __('adminstaticword.Select') }} a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option>
+            @foreach($course_category_list as $course_category)
+              <option value="{{$course_category->course_category_id}}" {{ (isset($markingSchemeHeader) && $markingSchemeHeader->course_category_id == $course_category->course_category_id) ? 'selected' : '' }}>{{$course_category->name}}</option>
+            @endforeach
+          </select>
+        </div>
+        
+        <div class="col-md-4 text-end">
+          <p class="mb-0 weightage"></p>
+          @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+            <p class="btn btn-label-danger btn-sm weightage_per">0% allotted</p>
+          @else
+            <p class="btn btn-label-danger btn-sm weightage_per">0 allotted</p>
+          @endif
+        </div>
+      </div>
+    </div>
   </div>
+
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
     <h5 class="mt-3 my-2">ASSESSMENTS</h5>
     <div class="create-button2">
@@ -190,17 +221,27 @@
             </div>
             @elseif($scheme->nevigate_type === 'c')
             <div class="col-md-4 mb-3">
-              <div class="form-group">
+              {{-- <div class="form-group">
                 <label for="custom_name" class="form-label">Title <span class="text-danger">*</span></label>
                 <input type="text" id="custom_name" name="custom_name" class="form-control" placeholder="Enter a title" value="{{ $scheme->custom_name }}" required>
-              </div>
+              </div> !--}}
+              <label for="category_calender_activity_id" class="form-label">{{ __('adminstaticword.Custom') }} {{ __('adminstaticword.Name') }}</label>
+              <select id="category_calender_activity_id" name="category_calender_activity_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Custom') }} {{ __('adminstaticword.Name') }}">
+                <option value="">{{ __('adminstaticword.Select') }} a {{ __('adminstaticword.Custom') }} {{ __('adminstaticword.Name') }}</option>
+                @foreach($internal_activity_list as $value)
+                  <option value="{{ $value->category_calender_activity_id }}" 
+                    {{ $scheme->category_calender_activity_id == $value->category_calender_activity_id ? 'selected' : '' }}>
+                    {{ $value->name }}
+                  </option>
+                @endforeach
+              </select>
             </div>
           @endif
           <div class="col-md-4 mb-3">
-              <div class="form-group">
-                  <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                  <input type="number" id="weightage" name="weightage[{{ $scheme->tran_gc_marking_scheme_id }}]" class="form-control weightage_number" placeholder="00 %" value="{{ intval($scheme->weightage) }}" required min="1" max="100" maxlength="3">
-              </div>
+            <div class="form-group">
+              <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
+              <input type="number" id="weightage" name="weightage[{{ $scheme->tran_gc_marking_scheme_id }}]" class="form-control weightage_number" placeholder="Enter weightage value" value="{{ intval($scheme->weightage) }}" required min="1" max="100" maxlength="3">
+            </div>
           </div>
         </div>
       </div>
@@ -235,7 +276,7 @@
           <div class="col-md-4 mb-3">
             <div class="form-group">
               <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-              <input type="number" id="weightage" name="weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
+              <input type="number" id="weightage" name="weightage" class="form-control weightage_number" placeholder="Enter weightage value" value="" required min="1" max="100" maxlength="3">
             </div>
           </div>
         </div>
@@ -256,7 +297,7 @@
           <div class="col-md-4 mb-3">
             <div class="form-group">
               <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-              <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
+              <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="Enter weightage value" value="" required min="1" max="100" maxlength="3">
             </div>
           </div>
         </div>
@@ -277,7 +318,7 @@
           <div class="col-md-4 mb-3">
             <div class="form-group">
               <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-              <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
+              <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="Enter weightage value" value="" required min="1" max="100" maxlength="3">
             </div>
           </div>
         </div>
@@ -305,7 +346,9 @@
 @section('scripts')
 <script>
   const examData = @json($exam_name);
+  const customData = @json($internal_activity_list);
   const create_url = "{{route('grading-certificate.marking-scheme')}}";
+  var show_percentage = "{{ $show_percentage }}";
 </script>
 <script src='{{asset(theme."assets/page/marking-scheme.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

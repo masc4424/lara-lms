@@ -202,5 +202,14 @@ class CourseStructureContentSessionModel extends Model
     }
     return DB::select($query);
   }
+
+  public Static function updateFirstContent($course_structure_content_session_id)
+  {
+    $course_structure_content_session = CourseStructureContentSessionModel::where('course_structure_content_session_id',$course_structure_content_session_id)->first();
+    if(!CourseStructureContentSessionModel::where('course_structure_id',$course_structure_content_session->course_structure_id)->where('is_first_content','y')->exists())
+    {
+      CourseStructureContentSessionModel::where('course_structure_content_session_id',$course_structure_content_session_id)->update(['is_first_content'=>'y','updated_by'=> Auth::User()->id]);
+    }
+  }
 }
 

@@ -1069,7 +1069,13 @@ class ExaminationModel extends Model
                                    FROM
                                     (
                                       SELECT c.examination_id,IF(c.exam_type = 'e','Examination',IF(c.exam_type = 'q','Quiz','Assignment')) AS exam_type,
-                                            elps.start_time,elps.end_time as end_at,c.name,IF(ec.schedule_type = 'nt','No timer',IF(ec.schedule_type = 'npt','No Pause Time','Pause Time')) AS schedule_type,
+                                            
+                                            elps.start_time,
+                                            elps.end_time as end_at,
+
+                                            
+                                            
+                                            c.name,IF(ec.schedule_type = 'nt','No timer',IF(ec.schedule_type = 'npt','No Pause Time','Pause Time')) AS schedule_type,
                                             IF(ec.exam_template_type = 'ns','Non-Sectional',IF(ec.exam_template_type = 'st','Sectional With Time','Sectional with out time')) AS exam_template_type,
                                             ec.duration,SUM(cd.pass_marks) AS pass_marks,SUM(cd.max_attempt_question) AS max_attempt_question,SUM(cd.total_number_question) AS total_number_question
                                       FROM
@@ -1086,12 +1092,20 @@ class ExaminationModel extends Model
                                       Left Join adm_tran_course_content as cc ON cc.media_content = c.examination_id
                                       Left Join adm_tran_course_structure_content_session AS cscs ON cscs.course_content_id = cc.course_content_id
 
-                                      JOIN adm_tran_examination_lesson_plan_schedule elps
-
+                                      /*JOIN adm_tran_examination_lesson_plan_schedule elps
                                       ON (
                                           elps.examination_id = c.examination_id
                                           OR elps.course_structure_content_session_id = cscs.course_structure_content_session_id
-                                        )
+                                        )*/
+
+                                      LEFT JOIN adm_tran_examination_lesson_plan_schedule elps
+                                        ON elps.examination_id = c.examination_id
+                                      AND (
+                                            elps.course_structure_content_session_id = cscs.course_structure_content_session_id 
+                                            OR elps.course_structure_content_session_id IS NULL
+                                      )
+
+                                       
 
                                       
                                       LEFT JOIN courses AS c1
@@ -1115,6 +1129,7 @@ class ExaminationModel extends Model
                                   ON
                                       q.question_id = eq.question_id AND q.question_type_id = 6"
                                 );
+        //dd($examInfoQuery);
       if(count($examInfoQuery)) {           
         $examInfo = $examInfoQuery[0];
         /*Total marks*/

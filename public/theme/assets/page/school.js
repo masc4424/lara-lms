@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -42,7 +42,7 @@ $(function () {
         selector: 'td:first-child .dt-checkboxes'
       }
     };
-    loadDT(dt_ajax_table, config);
+    loadDT(dt_ajax_table, config); 
   }
 
   $(document).on('click', '#search', function() {

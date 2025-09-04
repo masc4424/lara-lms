@@ -1,6 +1,36 @@
 'use strict';
-
+loadSelect2()
 $(function () {
+  var table = $('.attendanceTable').DataTable({
+    order: [],
+    columnDefs: [
+        { targets: 0, orderDataType: 'dom-text' }
+    ],
+    searching: false,
+    paging: false,
+    info: false
+  });
+
+  $('#sortBy').on('change', function () {
+    var val = $(this).val();
+    if (val === 'name') {
+      table.order([0, 'asc']).draw();
+    } else if (val === 'id') {
+      table.order([0, 'asc']).draw();
+    } else {
+      table.order([0, 'desc']).draw();
+    }
+  });
+
+  $.fn.dataTable.ext.order['dom-text'] = function(settings, col) {
+    return this.api().column(col, {order:'index'}).nodes().map(function(td, i){
+      var name = $(td).find('.emp_name').text().trim();
+      var id = $(td).find('.emp_post').text().replace('ID:', '').trim();
+      var sortBy = $('#sortBy').val();
+      return sortBy === 'id' ? id : name;
+    });
+  };
+
   togglePresentAbsent();
   $('input[name="all_present_absent"]').on('change', function() {
     if($(this).val()==1) {

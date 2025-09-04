@@ -17,6 +17,7 @@ use Carbon\Carbon;
 
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
+use App\Models\VenueModel;
 use App\OMPDetailsModel;
 use App\MstCourse;
 use App\User;
@@ -76,7 +77,6 @@ class RoutineController extends BaseController
           'c19'                 => in_array('fri', $weekDays) ? 'fri' : null,
           'c20'                 => in_array('sat', $weekDays) ? 'sat' : null,
           'created_by'          => $lmsClientUserId,
-          'is_active'           => 'n'
         ];
         $sectionErpIdStart = 0;
         for($i=21; $i<=46;$i++)
@@ -136,7 +136,7 @@ class RoutineController extends BaseController
           }
           $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
           if(empty($course_details)) {
-            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
             $customError++;
             continue;
           }
@@ -144,7 +144,7 @@ class RoutineController extends BaseController
           $description = $course_details->title;
           $startTime = strtotime(date("H:i", strtotime($val->c6)));
           if(!User::where('email',$val->c3)->where('client_id',$lmsClientId)->exists()) {
-            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
             $customError++;
             continue;
           }
@@ -153,6 +153,12 @@ class RoutineController extends BaseController
           $omp_details_id = null;
           if($val->c10 != 'off' && $val->c11 != '3') {
             $omp_details_id=OMPDetailsModel::where('client_id',$lmsClientId)->where('is_active','y')->where('omp_id',$val->c11)->first()->omp_details_id;
+          }
+          $venueId = VenueModel::getVenueIdByErpId($val->c13,$lmsClientId);
+          if($val->c10 == 'off' && empty($venueId)) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            $customError++;
+            continue;
           }
           $inputData=[
             'routine_type'=>$val->c10,
@@ -169,7 +175,7 @@ class RoutineController extends BaseController
             'start_time'=>date("H:i:s", strtotime($val->c6 . ' +1 seconds')),
             'end_time'=>date("H:i:s", strtotime('+'.(int)$val->c7.' minutes +1 seconds', $startTime)),
             'duration'=>$val->c7,
-            'location'=>$val->c13 ? $val->c13 : NULL,
+            'location'=>$venueId ? $venueId : NULL,
             'description'=>$description,
             'omp_details_id'=>$omp_details_id,
             'sun'=>(($val->c14=='sun') ? 'y' : 'n'),
@@ -192,6 +198,7 @@ class RoutineController extends BaseController
         }
         if($inputData)
         {
+          //dd($inputData);
           $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
           if($routineInsertId)
           {
@@ -231,13 +238,16 @@ class RoutineController extends BaseController
             if($result[0]->is_confict > 0)
             {
               $customError++;
-              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n','rand_upload_lock'=> NULL]);
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
               DB::select("
                 DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
                 DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
               ");
+            } else {
+              RoutineModel::insertRoutineData($routineInsertId);
+              $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
             }
-            RoutineModel::insertRoutineData($routineInsertId);
+            
           }
         }
       }
@@ -253,40 +263,70 @@ class RoutineController extends BaseController
     $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
-      $validator = Validator::make($request->all(), [
-        'termErpId' => 'required|exists:adm_trn_term,erp_id',
-        'courseErpId' => 'required|exists:adm_mst_courses,erp_id',
-        'teacherEmail' => 'required|email|exists:users,email',
-        'startDate' => 'required|date_format:d-m-Y',
-        'startTime' => 'required|date_format:h:i A'
-      ]);
-      if ($validator->fails()) {
-        return $this->sendError($validator->errors(), 403);
+      $errors = new MessageBag();
+      //DB::beginTransaction();
+      $header_data = [
+        "module_name" =>  "routine_api",
+        "status"      =>  1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      //Insert header data into adm_tran_api_import_header table
+      $header_id = APIImportHeader::createHeader($header_data);
+      $value = $request->all();
+      $import_details = [];
+      $weekDays = isset($value['weekDays']) ? $value['weekDays'] : []; 
+      $import_details = [
+        'api_import_header_id'=> $header_id,
+        'c1'                  => $value['termErpId'],
+        'c2'                  => $value['courseErpId'],
+        'c3'                  => $value['teacherEmail'],
+        'c4'                  => $value['startDate'],
+        'c5'                  => $value['endDate'],
+        'c6'                  => $value['startTime'],
+        'c7'                  => $value['duration'],
+        'c14'                 => in_array('sun', $weekDays) ? 'sun' : null,
+        'c15'                 => in_array('mon', $weekDays) ? 'mon' : null,
+        'c16'                 => in_array('tue', $weekDays) ? 'tue' : null,
+        'c17'                 => in_array('wed', $weekDays) ? 'wed' : null,
+        'c18'                 => in_array('thu', $weekDays) ? 'thu' : null,
+        'c19'                 => in_array('fri', $weekDays) ? 'fri' : null,
+        'c20'                 => in_array('sat', $weekDays) ? 'sat' : null,
+        'created_by'          => $lmsClientUserId,
+      ];
+      $sectionErpIdStart = 0;
+      for($i=21; $i<=46;$i++)
+      {
+        $import_details['c'.$i] = (isset($value['sectionErpId'][$sectionErpIdStart]) && $value['sectionErpId'][$sectionErpIdStart] ? $value['sectionErpId'][$sectionErpIdStart] : NULL);
+        $sectionErpIdStart++;
       }
-      $termId = Terms::getTermIdByErpId($request->termErpId,$lmsClientId);
-      $courseId = MstCourse::getCourseIdByErpId($request->courseErpId,$lmsClientId);
-      $course_details = Course::where('mst_courses_id',$courseId)->where('term_id',$termId)->where('client_id',$lmsClientId)->first();
-      $activeCourseId = $course_details->id;
-      $instructorId = User::where('email',$request->teacherEmail)->where('client_id',$lmsClientId)->first()->id;
-      $date = Carbon::createFromFormat('d-m-Y',$request->startDate)->format('Y-m-d');
-      $startTime = date("H:i:s", strtotime($request->startTime . ' +1 seconds'));
-      $routineQuery = DB::table('adm_tran_routine as r')->join('adm_tran_routine_header as rh','rh.routine_header_id','r.routine_header_id')
-                         ->where('rh.term_id',$termId)->where('rh.course_id',$activeCourseId)->where('r.date',$date)->where('r.start_time',$startTime);
-      if($routineQuery->exists()){
-        $singleRoutine = $routineQuery->first(['r.routine_header_id','r.routine_id']);
-        $routineHeaderId = $singleRoutine->routine_header_id;
-        $routineId = $singleRoutine->routine_id;
-        RoutineModel::where('routine_id',$routineId)->delete();
-        if(RoutineModel::where('routine_header_id',$routineHeaderId)->count()==0) {
-          DB::select("
-            DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineHeaderId;
-            DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineHeaderId;
-          ");
-        }
-        return $this->sendResponse('','Routine deleted successfully', 'object');
-      } else {
-        return $this->sendError('No Record found', 403);
+      $customParamStart = 1;
+      for($i=47; $i<=56;$i++)
+      {
+        $import_details['c'.$i] = (isset($value['param'.$customParamStart]) && $value['param'.$customParamStart] ? $value['param'.$customParamStart] : NULL);
+        $customParamStart++;
       }
+      //Insert details data into adm_tran_api_import_details table
+      APIImportDetails::createAPIHeaderDetails($import_details);
+
+      //DB::commit();
+
+      //Validate API details data
+      $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
+
+      //Generate Transaction ID
+      $transactionId = Str::uuid()->toString();
+
+      //Update Transaction ID to adm_tran_api_import_details Table
+      $update_id = APIImportDetails::updateTransactionId(['headerID' => $header_id, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
+      
+      //Return Success Data Set to be create/update on actual table
+      $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
+
+      $response = 1;
+      
+      return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }

@@ -50,19 +50,21 @@
             <!-- Term -->
             <div class="col-md-4 mb-2">
               <label for="term_id">Term</label>
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
-                  @foreach($terms as $term)
-                  <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
-                  @endforeach
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term">
+                @foreach($terms as $term)
+                <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                @endforeach
               </select>
             </div>          
 
             <!-- Program -->
             <div class="col-md-4 mb-2">
               <label for="university_program_id">Program </label>
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" data-next-url="{{route("ajax.getSemesterTypeSemListByProgram")}}" data-next-id="program_id">
-                  <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
-
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data" data-next-url="{{ route('ajax.getSemesterTypeSemListByProgram') }}" data-next-id="program_id" data-next-value="program_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}">
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
+                  @foreach($programs as $program)
+                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                  @endforeach
               </select>
             </div>
 
@@ -72,6 +74,12 @@
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semester')}}</option>
                   
               </select>
+            </div>
+            <div class="col-md-4 mb-2">
+              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
+            </div>
+            <div class="col-md-4 mb-2">
+              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
             </div>
 
           <div class="justify-content-center mt-3 text-center">

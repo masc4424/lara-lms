@@ -54,6 +54,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
+use App\Exports\MyCTOReportExport;
 use App\Models\ActivityLog;
 use GuzzleHttp;
 use Laravel\Passport\Client;
@@ -234,7 +235,7 @@ class MyCTOController extends Controller
               return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }
           
-          $this->data['title'] = 'My CTOs';
+          $this->data['title'] = 'Dean Academics';
           $this->data['user_type'] = 'cto';
           $this->data['route_list'] = route('cto.index'); // You'll need to define this route
           
@@ -435,7 +436,7 @@ class MyCTOController extends Controller
       }        
       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
       $this->data['title'] = $this->data['row']->full_name;
-      $this->data['parent_title'] = __('adminstaticword.Staff');
+      $this->data['parent_title'] = 'Dean Academic';
       $this->data['route_list'] = route('cto.index');
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
@@ -701,6 +702,6 @@ class MyCTOController extends Controller
       $file_name="cto_report_".time().".xls";
       ob_end_clean();
       ob_start();
-      return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+      return Excel::download(new MyCTOReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 }

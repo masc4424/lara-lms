@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   var ajaxUrl = $(dt_ajax_table).data('ajax-url');
 
@@ -32,7 +32,9 @@ $(function () {
     config.data = {
       term_id: $('#term_id').val(),
       university_program_id : $('#university_program_id').val(),
-      program_id: $('#university_program_id').val(),
+      program_id: $('#program_id').val(),
+      name: $('#name').val(),
+      code: $('#code').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
@@ -150,17 +152,6 @@ $(function () {
     unhighlight: function (element, errorClass, validClass) {
       $(element).removeClass('is-invalid');
     }
-  });
-
-  $(document).on('click', '#search', function() {
-    config.data = {
-
-      term_id: $('#term_id').val(),
-      university_program_id: $('#university_program_id').val(),
-      semester_id: $('#semester_id').val(),
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
   });
 
   $(document).on('click', '.marks-submit-btn', function () {

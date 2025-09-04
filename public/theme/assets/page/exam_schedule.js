@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -34,6 +34,12 @@ $(function () {
         //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
+        {
+          targets: 4,
+          render: function(data, type, full, meta) {
+            return data ? data : '-';
+          }
+        },
         {
           targets: 5,
             render: function (data, type, full, meta) {
@@ -158,6 +164,9 @@ $(function () {
       term_id: {
         required: true,
       },
+      publish_date: {
+        required: true,
+      },
       /*program_id: {
         required: true,
       },*/
@@ -188,6 +197,9 @@ $(function () {
       },
       program_id: {
         required: "Select a program",
+      },
+      publish_date :{
+        required: "Please Select a publish Date"
       },
       schedule_pdf: {
         required: "Please select a file",
@@ -306,7 +318,10 @@ $(document).on("click", ".delete-course", function () {
                           },
                           buttonsStyling: false
                       }).then(() => {
-                          row.remove(); // Remove deleted course from UI
+                        //alert(row.data('row-course-id'));
+                         // row.data('row-course-id').remove(); // Remove deleted course from UI
+                          var courseId = row.data('row-course-id');
+                          $(`[data-row-course-id="${courseId}"]`).remove();
                       });
                   } else {
                       toastr.error(response.message);
@@ -422,6 +437,8 @@ $(document).on('click', '.form-open', function() {
                 var selectedSemester = $(this).val();
                 var nextUrl = $(this).data('next-url');
                 var courseSelect = $('#course_id');
+
+                var university_program_id = $('#university_program_id').val();
                 
                 // Clear and reset course dropdown
                 courseSelect.empty();
@@ -437,10 +454,17 @@ $(document).on('click', '.form-open', function() {
                         url: nextUrl,
                         data: {
                             program_id: selectedSemester,
+                            university_program_id: university_program_id,
                             term_id: $('input[name="term_id"]').val()
                         },
                         success: function(response) {
                             console.log('Course Response:', response);
+                            courseSelect.empty();
+                            courseSelect.empty().append(
+                                $('<option></option>')
+                                    .val('')
+                                    .text('-- Select Course --')
+                            );
                             if (response && Object.keys(response).length > 0) {
                                 $.each(response, function(id, title) {
                                     courseSelect.append(

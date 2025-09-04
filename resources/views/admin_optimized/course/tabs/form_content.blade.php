@@ -73,7 +73,7 @@
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
-        <label class="form-label" for="detail">{{ __('adminstaticword.Content') }}</label>
+        <label class="form-label" for="detail">{{ __('adminstaticword.Content') }} <span class="text-danger">*</span></label>
         <textarea rows="3" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}" id="detail" name="media_content">{{isset($row) ? $row->media_content : ''}}</textarea>
       </div>
     </div>

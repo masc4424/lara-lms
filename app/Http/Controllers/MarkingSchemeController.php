@@ -22,13 +22,16 @@ use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use App\Models\MarkingSchemeCourseMaster;
 use App\MstCourse;
+use App\CourseCategoryModel;
+use App\CategoryCalenderActivityModel;
 
 class MarkingSchemeController extends Controller
 {
   public function index(Request $request){
-      $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme();
-      //dd($this->data['marking_schemes']);
-      return view(theme_admin.'.marking-scheme.index', $this->data);
+    $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme();
+    $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
+    //dd($this->data['marking_schemes']);
+    return view(theme_admin.'.marking-scheme.index', $this->data);
   }
 
   public function create(Request $request, $id = null)
@@ -47,19 +50,42 @@ class MarkingSchemeController extends Controller
       // Check if the name already exists for the current client
       $duplicate = MarkingSchemeHeader::where('client_id', Auth::user()->client_id);
       if($request->gc_marking_scheme_header_id){
-
         $duplicate = $duplicate->where('name', '=',trim($request->name))->where('gc_marking_scheme_header_id','!=', $request->gc_marking_scheme_header_id);
       } else {
         $duplicate = $duplicate->where('name', '=',trim($request->name));
       }
       
-
       $duplicate = $duplicate->exists();
-      //dd($duplicate);
 
       if ($duplicate) {
           $validator->after(function ($validator) {
               $validator->errors()->add('name', 'Name already exists.');
+          });
+      }
+
+      // NEW: Check for duplicate examination_name_id within the same request
+      $card_data = json_decode($request->cards);
+      $exam_ids = [];
+      $duplicate_exams = [];
+      
+      foreach ($card_data as $index => $card) {
+          if (isset($card->type) && $card->type === 'e' && !empty($card->examination_name_id)) {
+              if (in_array($card->examination_name_id, $exam_ids)) {
+                  // Get examination name for better error message
+                  $examName = ExaminationNameModel::where('examination_name_id', $card->examination_name_id)
+                                  ->value('name');
+                  $duplicate_exams[] = $examName;
+              } else {
+                  $exam_ids[] = $card->examination_name_id;
+              }
+          }
+      }
+
+      // Add validation error if duplicates found
+      if (!empty($duplicate_exams)) {
+          $validator->after(function ($validator) use ($duplicate_exams) {
+              $examNames = implode(', ', array_unique($duplicate_exams));
+              $validator->errors()->add('cards', "The following examination(s) are selected multiple times: <strong>" . $examNames . "</strong>. Each examination can only be selected once.");
           });
       }
 
@@ -78,6 +104,7 @@ class MarkingSchemeController extends Controller
             $markingSchemeHeader = MarkingSchemeHeader::findOrFail($request->gc_marking_scheme_header_id);
             $markingSchemeHeader->update([
                 'name' => trim($request->name),
+                'course_category_id' => $request->course_category_id,
                 'updated_by' => Auth::user()->id,
             ]);
             ActivityLog::create_activity_log('update', 'Marking Scheme Header', $request->gc_marking_scheme_header_id);
@@ -87,6 +114,7 @@ class MarkingSchemeController extends Controller
           } else {
             $markingschemeHeader = MarkingSchemeHeader::create([
               'name' => trim($request->name),
+              'course_category_id' => $request->course_category_id,
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
             ]);
@@ -94,12 +122,23 @@ class MarkingSchemeController extends Controller
           }
           
 
-          $card_data=json_decode($request->cards); $markingschemeDataSet = array(); $is_weightage = true; 
+          $markingschemeDataSet = array(); 
+          $is_weightage = true; 
+          
           // Insert marking scheme details (cards)
           foreach ($card_data as $card) {
             if(empty($card->weightage) || isset($card->custom_name) && empty($card->custom_name)){
               $is_weightage = false;
             }
+
+            $customName = null;
+            $categoryActivityId = null;
+            if ($card->type === 'c' && !empty($card->category_calender_activity_id)) {
+              $customName = CategoryCalenderActivityModel::where('category_calender_activity_id', $card->category_calender_activity_id)
+                                ->value('name');
+              $categoryActivityId = $card->category_calender_activity_id;
+            }
+
             $markingschemeDataSet[] = [
               'gc_marking_scheme_header_id' => isset($request->gc_marking_scheme_header_id) && $request->gc_marking_scheme_header_id != '' ? $request->gc_marking_scheme_header_id : $markingschemeHeader->gc_marking_scheme_header_id,
               'nevigate_type' => $card->type,
@@ -107,7 +146,8 @@ class MarkingSchemeController extends Controller
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
               'examination_name_id' => isset($card->type) && $card->type === 'e' ? $card->examination_name_id : null,
-              'custom_name' => isset($card->custom_name) && !empty($card->custom_name) ? $card->custom_name : null,
+              'custom_name' => $customName,
+              'category_calender_activity_id' => $categoryActivityId, 
             ];           
             
           }
@@ -143,9 +183,11 @@ class MarkingSchemeController extends Controller
       //dd($this->data['markingScheme']);
     }
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
+    $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
+    $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
+    $this->data['internal_activity_list'] = CategoryCalenderActivityModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
     return view(theme_admin . '.marking-scheme.create', $this->data);
   }
-
 
   public function course_apply(Request $request, $mch_id, $type=null)
   {
@@ -250,6 +292,7 @@ class MarkingSchemeController extends Controller
       ->where('gc_marking_scheme_header_id', $mch_id)
       ->value('name');
       $this->data['markingSchemeName'] = $markingSchemeName;
+      $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
 
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
   }
@@ -352,6 +395,10 @@ class MarkingSchemeController extends Controller
       ->where('gc_marking_scheme_header_id', $mch_id)
       ->value('name');
       $this->data['markingSchemeName'] = $markingSchemeName;
+      $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
+      $this->data['dt_ajax_urlMstcourse'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'assing']);
+      $this->data['dt_ajax_url_mstCourse_new'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'new']);
+
 
       return view(theme_admin . '.marking-scheme.view', $this->data);
   }
@@ -1213,6 +1260,7 @@ public function schemeDetailsInfo(Request $request, $msc_id= null){
   try {
     $nevigate_type = $request->nevigate_type;
     $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
+    $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
     //dd($this->data['singleMscDetails']);
     $returnHTML = view(theme_admin.'.marking-scheme.msc_side_modal', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );

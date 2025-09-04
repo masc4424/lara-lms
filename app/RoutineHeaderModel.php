@@ -108,12 +108,17 @@ SELECT count(t1.routine_header_id) as is_confict FROM
 (
     SELECT
     rhs.section_id
+
+    ,rhs.university_program_id
+    ,rhg.routine_header_group_id
     ,r.*
     FROM adm_tran_temp_routine as r
     JOIN adm_tran_routine_header as rh_
     ON
     rh_.routine_header_id = r.routine_header_id AND rh_.is_deleted = 'n'
-    JOIN adm_tran_routine_header_section as rhs on rhs.routine_header_id = rh_.routine_header_id         
+    JOIN adm_tran_routine_header_section as rhs on rhs.routine_header_id = rh_.routine_header_id 
+
+    left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id =rh_.routine_header_id        
     WHERE
     r.routine_header_id = ".$routineInsertId."
 ) as t2 
@@ -121,6 +126,8 @@ SELECT count(t1.routine_header_id) as is_confict FROM
 join(
     SELECT
     rhs.section_id
+    ,rhs.university_program_id
+    ,rhg.routine_header_group_id
     ,r.*
     FROM
     `adm_tran_temp_routine` AS rh
@@ -132,12 +139,18 @@ join(
     JOIN adm_tran_routine_header AS rh_
     ON
     rh_.routine_header_id = r.routine_header_id AND rh_.is_deleted = 'n'
-    JOIN adm_tran_routine_header_section as rhs on rhs.routine_header_id = rh_.routine_header_id         
+    JOIN adm_tran_routine_header_section as rhs on rhs.routine_header_id = rh_.routine_header_id
+
+    left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id =rh_.routine_header_id 
+
     WHERE
     rh.routine_header_id = ".$routineInsertId."
-) as t1 on  t1.user_id = t2.user_id OR (t1.course_id = t2.course_id and t1.section_id = t2.section_id);
+) as t1 on  t1.user_id = t2.user_id OR (t1.course_id = t2.course_id and t1.section_id = t2.section_id 
+ and (t2.university_program_id = t1.university_program_id or t2.university_program_id is null) 
+ and (t2.routine_header_group_id = t1.routine_header_group_id or t2.routine_header_group_id is null));
 
             ");
+
 
         
     DB::select("

@@ -45,7 +45,7 @@ class SurveyController extends Controller
     public function create(Request $request, $cid, $sid)
     {
         if(!permissionCheck(['teacher_create_exit_survey','All Permission'])){
-            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+            return redirect(Route('teacher.course.index'))->withErrors(trans('flash.NoPermission'));
         }
         
         $structure = CourseStructureModel::where('course_structure_id', $sid)
@@ -192,7 +192,6 @@ class SurveyController extends Controller
         $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
             ->orderBy('ordering', 'asc')
             ->get();
-        // dd($answers);
 
         $hasAnswers = $answers->count() > 0;
         $questionsCount = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count();
@@ -202,7 +201,7 @@ class SurveyController extends Controller
         $courseName = $course->title;
         
         $structureTitle = $structure->title ?? 'Content';
-        // dd($structureTitle );
+
         
         $this->data['survey'] = $survey;
         $this->data['cid'] = $cid;
@@ -247,7 +246,6 @@ class SurveyController extends Controller
     {
          
         $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
-        // dd($course_survey_headerModel);
         
         $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
      
@@ -428,9 +426,9 @@ class SurveyController extends Controller
         $this->data['title'] = 'Create Survey';  
 
          if ($enableFeedbackSurvey) {
-            return view(theme_admin. '.survey.survey_feedback_add_question', $this->data);
+            return view(view_teacher. '.survey.survey_feedback_add_question', $this->data);
         } else {
-            return view(theme_admin. '.survey.survey_add_question', $this->data);
+            return view(view_teacher. '.survey.survey_add_question', $this->data);
         }
     }
 

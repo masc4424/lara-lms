@@ -117,6 +117,22 @@
                 </div>
                 @endif
 
+            {{--    @if(permissionCheck(['assign_student_course_two','All Permission'])) !--}}
+                <div class="col-md-2">
+                  <select id="assign_student_course_id_two" name="assign_student_course_id_two" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} two" data-next-id="assign_student_section_id" data-next-url="{{route('ajax.section_by_course_for_search_student')}}" data-next-value="assign_student_section_id">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} two</option>
+                    @foreach($course_list as $key=>$value)
+
+
+                    <option value="{{$value->id}}">{{$value->course_name}}</option>
+
+
+                    @endforeach
+                  
+                  </select>
+                </div>
+          {{--    @endif !--}}
+
                 @if(permissionCheck(['assign_student_school_type','All Permission']))
                   <div class="col-md-2">
                     <select id="assign_student_section_id3" name="assign_student_section_id3" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} School {{__('adminstaticword.Type')}}">
@@ -241,6 +257,19 @@
                   </select>
                 </div>
                 @endif
+
+
+              @if(permissionCheck(['assign_student_subject_two','All Permission']))
+                <div class="col-md-2">
+                  <select id="course_id_two" name="course_id_two" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} Two" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
+                    <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} Two</option>
+                    @foreach($course_list as $key=>$value)
+                    <option value="{{$value->id}}">{{$value->course_name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              @endif
+
 
                 @if(permissionCheck(['assign_student_school_type','All Permission']))
                 <div class="col-md-2">

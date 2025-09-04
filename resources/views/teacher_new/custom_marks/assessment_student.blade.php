@@ -48,11 +48,11 @@
                 </select>
                 @endif
             </div>
-            @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
+            {{-- @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
             <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75">
                 <i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks
             </a>
-            @endif
+            @endif --}}
         </div>
     </div>
 </div>

@@ -95,7 +95,8 @@ class StudentController extends Controller
                       ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id)->orderBy('users.id','DESC');
+                      ->where('users.client_id',Auth::User()->client_id);
+                      // ->orderBy('users.id','DESC');
                       if($request->term_id)
                       {
                         $users = $users->where('ps.term_id',$request->term_id);
@@ -147,6 +148,42 @@ class StudentController extends Controller
                       {
                         $users =$users->where('users.verified',$request->verified);
                       }
+
+                      if ($request->has('order')) {
+                          $orderColumn = $request->order[0]['column'];
+                          $orderDir = $request->order[0]['dir'];
+                          
+                          // Define column mapping for sorting (adjust indexes based on your DataTable columns)
+                          $columns = [
+                              0 => 'users.id',
+                              1 => 'users.full_name',
+                              2 => 'role_name',
+                              3 => 'account_name', 
+                              4 => 'users.email',
+                              5 => 'users.dob',
+                              6 => 'users.mobile',
+                              7 => 'users.verified',
+                              8 => 'users.status'
+                          ];
+                          
+                          if (isset($columns[$orderColumn])) {
+                              $columnName = $columns[$orderColumn];
+                              
+                              // Special handling for columns that need to be sorted after groupBy
+                              if ($columnName == 'role_name' || $columnName == 'account_name') {
+                                  // These will be handled after the query execution since they're GROUP_CONCAT results
+                                  $sortAfterQuery = true;
+                                  $sortColumn = $columnName;
+                                  $sortDirection = $orderDir;
+                              } else {
+                                  $users = $users->orderBy($columnName, $orderDir);
+                              }
+                          }
+                      } else {
+                          // Default sorting
+                          $users = $users->orderBy('users.id', 'DESC');
+                      }
+
         $users = $users->select('users.*')
                        ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
                       //  ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
@@ -311,7 +348,8 @@ class StudentController extends Controller
           'academic_struct_id' => 'required',
           'university_program_id' => 'required',
           'program_id'=>'required',
-          'term_id'=>'required'
+          'term_id'=>'required',
+          'section_id'=>'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
         if(Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->count() == 0)
@@ -396,6 +434,7 @@ class StudentController extends Controller
             'university_program_id' =>  $request->university_program_id,
             'user_id'               =>  $data->id,
             'term_id'               =>  $request->input('term_id'),
+            'section_id'            =>  $request->section_id,
             'program_id'            =>  $request->program_id,
             'roll_no'               =>  $request->roll_no,
             'academic_struct_id'    =>  $request->academic_struct_id,
@@ -486,7 +525,11 @@ class StudentController extends Controller
         ->orderBy("adm_mst_university_program.name")
         ->get();
 
-
+        $this->data['sections'] = DB::table('adm_mst_section')
+          ->where('client_id', Auth::User()->client_id)
+          ->where('is_active', 'y')
+          ->orderBy('name')
+          ->get();
         $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Student');
         $this->data['parent_title'] = __('adminstaticword.Student');
         $this->data['route_list'] = route('student.index');
@@ -688,14 +731,28 @@ class StudentController extends Controller
       }
       if($request->isMethod('post')) {
         $user = User::where('id', $id)->first();
+        $currentIdentificationNumber = $user->identification_number;
+
         $data = [
           'fname' => 'required',
           'lname' => 'required',
           'gender'=> 'required',
           'mobile' => 'required|regex:/[0-9]{9}/',
           'dob'=>'required',
-          'identification_number' => 'required|unique:users',
+          //'identification_number' => 'required|unique:users',
         ];
+        if ($request->identification_number !== $currentIdentificationNumber) {
+          $data['identification_number'] = [
+              'required',
+              Rule::unique('users')
+                  ->where(function ($query) {
+                      return $query->where('client_id', Auth::user()->client_id);
+                  })
+          ];
+        } else {
+            $data['identification_number'] = 'required';
+        }
+        
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
           return back()->withErrors($validator)->withInput();
@@ -812,11 +869,58 @@ class StudentController extends Controller
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "y";
         $this->data['gender_list'] = GenderModel::getClientGender();
+        $this->data['program_students'] = DB::table('adm_tran_program_student as ps')
+          ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+          ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+          ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+          ->leftJoin('adm_mst_section as s', 's.section_id', '=', 'ps.section_id')
+          ->where('ps.user_id', $id)
+          ->where('ps.is_active', 'y')
+          ->select(
+              'ps.program_student_id',
+              'ps.section_id',
+              'up.name as program_name',
+              't.term_name',
+              'p.name as semester_name',
+              's.name as section_name'
+          )
+          ->get();
+
+      $this->data['sections'] = DB::table('adm_mst_section')
+          ->where('client_id', Auth::User()->client_id)
+          ->where('is_active', 'y')
+          ->orderBy('name')
+          ->get();
         return view(view_admin.'.user.form',$this->data);
         //return view('admin.student.edit',$this->data);
       }
 
     }
+
+    public function updateProgramSection(Request $request)
+  {
+      if ($request->ajax()) {
+          try {
+              $programStudentId = $request->program_student_id;
+              $sectionId = $request->section_id;
+
+              DB::table('adm_tran_program_student')
+                  ->where('program_student_id', $programStudentId)
+                  ->update([
+                      'section_id' => $sectionId,
+                      'updated_at' => now(),
+                      'updated_by' => Auth::id()
+                  ]);
+
+              return response()->json(['success' => true, 'msg' => 'Section updated successfully']);
+          } catch (\Exception $e) {
+              return response()->json(['success' => false, 'msg' => $e->getMessage()], 500);
+          }
+      }
+
+      return response()->json(['success' => false, 'msg' => 'Invalid request'], 400);
+  }
+
 
     /**
      * Show the form for editing the specified resource.

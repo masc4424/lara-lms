@@ -375,11 +375,35 @@ class ScheduleExamSetupController extends Controller
                 }
                 return $btn;
               })
-              ->addColumn('assign_teacher', function($row){
+              // ->addColumn('assign_teacher', function($row){
 
+              //   $btn = '';
+              //   if(permissionCheck(['admin_schedule_details_wise_paper_assignTeacherExam_button', 'All Permission'])){
+              //     $btn .= ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+              //   }
+              //   return $btn;
+              // })
+              ->addColumn('assign_teacher', function($row){
                 $btn = '';
                 if(permissionCheck(['admin_schedule_details_wise_paper_assignTeacherExam_button', 'All Permission'])){
-                  $btn .= ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                    // Check if there are students assigned to this examination
+                    if($row->total_student > 0) {
+                        // Students are assigned, show normal assign teacher functionality
+                        $btn .= ($row->total_teacher ? 
+                            '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'">
+                                <i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'
+                            </a>' : 
+                            '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'">
+                                '. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'
+                            </a>'
+                        );
+                    } else {
+                        // No students assigned, show disabled button with message
+                        $btn .= '<button class="btn btn-secondary btn-sm" disabled title="'.__('adminstaticword.NoStudentsAssigned').'">
+                                    '. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'
+                                </button>
+                                <small class="text-muted d-block">'.__('adminstaticword.NoStudentsMessage').'</small>';
+                    }
                 }
                 return $btn;
               })
@@ -754,6 +778,9 @@ class ScheduleExamSetupController extends Controller
     			'schedule_type'=>$request->input('schedule_type'),
     			'description'=>$request->input('instruction'),
     			'question_navigation'=>$request->input('question_navigation'),
+
+          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : 'n',
+
     			'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>$request->input('exam_review_by_student'),
 
@@ -975,7 +1002,7 @@ class ScheduleExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.number_of_selective_exam_paper')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.number_of_selective_exam_paper','ec.is_course_specific_question')->find($examination_id);
 
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
@@ -1018,6 +1045,9 @@ class ScheduleExamSetupController extends Controller
           'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('instruction'),
           'question_navigation'=>$request->input('question_navigation'),
+
+          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : null,
+          
           'shuffle_question'=>$request->input('shuffle_question'),
           'exam_review_by_student'=>$request->input('exam_review_by_student'),
 

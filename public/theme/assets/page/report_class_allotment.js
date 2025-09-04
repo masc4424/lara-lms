@@ -2,7 +2,7 @@
 loadSelect2()
 //Datatable
 var collapsedGroups = {};
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   var ajaxUrl = $('.card-datatable').data('ajax-url');
   if (dt_ajax_table.length > 0) {

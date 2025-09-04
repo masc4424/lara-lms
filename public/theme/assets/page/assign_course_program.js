@@ -1,5 +1,5 @@
 'use strict';
-$(function () {  
+window.onload = (function () {  
 
   var dt_ajax_table = '.datatables-ajax';
   
@@ -25,19 +25,41 @@ $(function () {
       columns: [
         {data: 'mst_courses_id', name: 'mst_courses_id', width: '5%', searchable: false, orderable: false},
         {data: 'course_name', name: 'course_name', width: '20%'},
-        {data: 'semester', name: 'semester', width: '10%', searchable: false},
+        {data: 'type', name: 'type', width: '20%'},
+        {data: 'course_type_name', name: 'course_type_name', width: '20%'},
+        {data: 'semester', name: 'semester', width: '10%'},
       ],
       columnDefs: [
         {
           targets: 0,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input checkbox" name="mst_courses_id[]" value="'+full.mst_courses_id+'">';
+            // return '<input type="checkbox" class="dt-checkboxes form-check-input checkbox" name="mst_courses_id[]" value="'+full.mst_courses_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input checkbox" ' + 'name="mst_courses_id[]" ' + 'value="'+full.mst_courses_id+'" ' + 'data-coursetitle="'+full.course_name+'">';
           },
           checkboxes: {
             selectRow: false,
             selectAllRender: '<input type="checkbox" class="form-check-input all_check">'
           }
-        }
+        },
+        {
+            targets: 2,
+            render: function (data, type, row) {
+               if (data === 'y') {
+                  return 'Elective';
+               } else if (data === 'n') {
+                  return 'Core';
+               } else {
+                  return '-';
+               }
+            }
+         },
+
+        {
+         targets: 4,
+         render: function (data, type, row) {
+            return data ? data : '-';
+         }
+         },
       ],
       order: [],
       select: {

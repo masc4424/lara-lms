@@ -45,6 +45,14 @@ class StudentProfileDataModifyExport implements FromCollection,WithHeadings,With
 
         $this->user_profile_data=$user_profile_data;
 
+        $selects=[  //selects should have column_name and options
+         
+         ['columns_name'=>'BT','options'=>array('Yes')],
+          
+        ];
+
+        $this->selects=$selects;
+
         //$this->row_count=100;//number of rows that will have the dropdown
         //$this->column_count=8;//number of columns to be auto sized
     }
@@ -207,6 +215,7 @@ class StudentProfileDataModifyExport implements FromCollection,WithHeadings,With
             'Percentage Class 12',
             'Percentage Diploma',
             'Student Profile Data Id',
+            'Delete',
         ];
     }
 
@@ -214,6 +223,9 @@ class StudentProfileDataModifyExport implements FromCollection,WithHeadings,With
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet->getDelegate();
+
                 // Auto-size columns
                 $column_count = 10;
                 for ($i = 1; $i <= $column_count; $i++) {
@@ -221,12 +233,30 @@ class StudentProfileDataModifyExport implements FromCollection,WithHeadings,With
                     $event->sheet->getColumnDimension($column)->setAutoSize(true);
                 }
 
-                // Format DOB column
-                $dateColumn = 'G'; // 7th column
-                $event->sheet->getStyle("{$dateColumn}2")
-                    ->getNumberFormat()->setFormatCode('dd-mm-yyyy');
-                $event->sheet->getStyle("{$dateColumn}2")
-                    ->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+                // Format DOB column (if needed)
+                $dateColumn = 'Q'; // Adjusted: DOB is column 17, which is 'Q'
+                $sheet->getStyle("{$dateColumn}2:{$dateColumn}1000")
+                ->getNumberFormat()->setFormatCode('dd-mm-yyyy');
+                $sheet->getStyle("{$dateColumn}2:{$dateColumn}1000")
+                ->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+
+                // ================================
+                // Add dropdown to "Delete" column
+                // ================================
+                $deleteColumn = 'BT'; // 72nd column
+                $startRow = 2;
+                $endRow = count($this->user_profile_data) + 1; // +1 for header row
+
+                for ($row = $startRow; $row <= $endRow; $row++) {
+                    $validation = $sheet->getCell("{$deleteColumn}{$row}")->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_LIST);
+                    $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                    $validation->setAllowBlank(true);
+                    $validation->setShowInputMessage(true);
+                    $validation->setShowErrorMessage(true);
+                    $validation->setShowDropDown(true);
+                    $validation->setFormula1('"Yes"');
+                }
             },
         ];
     }
