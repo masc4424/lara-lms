@@ -157,7 +157,7 @@ class ResultProcessController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
-              DB::beginTransaction();
+            //   DB::beginTransaction();
 
               $schedule_id = $request->schedule_id;
               
@@ -230,7 +230,7 @@ class ResultProcessController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
-              DB::beginTransaction();
+            //   DB::beginTransaction();
 
              $examScheduleDetailId = $request->examination_schedule_details_id;
               
