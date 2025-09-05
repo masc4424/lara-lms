@@ -1,5 +1,11 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Examinations')}}</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
+</li>
 @endsection
 @section('title', __('adminstaticword.evaluate_result_parameter'))
 @section('stylesheets')
