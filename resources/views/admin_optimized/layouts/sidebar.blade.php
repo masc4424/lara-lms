@@ -676,7 +676,7 @@
           
           @if(permissionCheck(['upload_answer_sheet','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['exam-foil-list','present-student'],2) }}">
-            <a href="{{route('schedule_exam_setup.examFoilList')}}" class="menu-link">
+            <a href="{{route('schedule_exam_setup.upload_ans_sheet')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} Sheet</div>
             </a>
           </li>
