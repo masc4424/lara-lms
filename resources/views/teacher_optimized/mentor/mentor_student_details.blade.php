@@ -181,6 +181,22 @@
                       <div class="accordion-body">
                         <p><strong>Session Agenda</strong><br>{{ $session['agenda'] }}</p>
                         <p><strong>Possible Solution</strong><br>{{ $session['solution'] }}</p>
+
+                        @if(!empty($session->incidents) && count($session->incidents) > 0)
+                          <div class="mt-3">
+                            <h6>Medical Incidents</h6>
+                            <ul class="list-group list-group-flush">
+                              @foreach($session->incidents as $incident)
+                                <li class="list-group-item px-0">
+                                  <p class="mb-1">{{ $incident->desc }}</p>
+                                  <small class="text-muted">
+                                    Date: {{ \Carbon\Carbon::parse($incident->date)->format('d M Y') }}
+                                  </small>
+                                </li>
+                              @endforeach
+                            </ul>
+                          </div>
+                        @endif
                       </div>
                     </div>
                   </div>

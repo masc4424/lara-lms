@@ -497,7 +497,7 @@ class MentorController extends Controller
           'solution'            => $dir->notes ?? 'No notes recorded',
           'rating'              => $rating,
       ];
-  })
+    })
   ->filter()
   ->values();
   

@@ -129,8 +129,8 @@ class MentorshipLogsController extends Controller
   }
 
   public function rating(Request $request) 
-{
-    $mentor_diractory_id = $request->get('mentor_diractory_id'); // 👈 capture from AJAX call
+  {
+    $mentor_diractory_id = $request->get('mentor_diractory_id'); 
 
     $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
         'mentor_diractory_id' => $mentor_diractory_id
