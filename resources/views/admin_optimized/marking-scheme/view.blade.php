@@ -104,9 +104,11 @@
                       <i class="tf-icons ti ti-clock"></i> Quizzes
                     @endif
                   </div>
-                  
-                  <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                  
+                  @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+                    <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
+                  @else
+                    <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}</button>
+                  @endif
                   <a aria-controls="offcanvasEnd" class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
                     <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
                   </a>
@@ -129,23 +131,26 @@
                   <div class="me-auto">
                     <i class="tf-icons ti ti-settings"></i> {{$val['custom_name']}}
                   </div>
-                  
-                  <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
-                    @if(permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))
-                    <a href="{{ $val['is_custom_marks_exist'] 
-                                  ? route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) 
-                                  : route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) }}"
-                      data-title="Add Rubric"
-                      class="me-2">
-                      <span class="badge badge-center rounded-pill bg-primary bg-glow">
-                        @if($val['is_custom_marks_exist'])
-                            <i class="ti ti-pencil"></i>
-                        @else
-                            <i class="ti ti-plus"></i>
-                        @endif
-                      </span>
-                    </a>
-                    @endif
+                  @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+                    <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}%</button>
+                  @else
+                    <button class="btn btn-sm btn-label-success mx-2">{{$val['weightage']}}</button>
+                  @endif
+                  @if(permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))
+                  <a href="{{ $val['is_custom_marks_exist'] 
+                                ? route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) 
+                                : route('marking_scheme.create_rubric', ['tran_gc_marking_scheme_id' => $val['tran_gc_marking_scheme_id']]) }}"
+                    data-title="Add Rubric"
+                    class="me-2">
+                    <span class="badge badge-center rounded-pill bg-primary bg-glow">
+                      @if($val['is_custom_marks_exist'])
+                          <i class="ti ti-pencil"></i>
+                      @else
+                          <i class="ti ti-plus"></i>
+                      @endif
+                    </span>
+                  </a>
+                  @endif
 
                   <a class="side_modal_open" data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $val['tran_gc_marking_scheme_id'])}}?nevigate_type={{$val['nevigate_type']}}">
                     <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>

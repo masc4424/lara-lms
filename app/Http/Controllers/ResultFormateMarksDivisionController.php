@@ -29,7 +29,7 @@ class ResultFormateMarksDivisionController extends Controller
       // Add a static row at the end
       $staticRow = [
         'result_formate_marks_divition_id' => -1,
-        'name' => 'Ab',
+        'name' => 'AB',
         'marks_from' => 'Absent',
         'marks_to' => 'Absent',
         'credit'  => 'Absent',

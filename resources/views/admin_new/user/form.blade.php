@@ -360,8 +360,8 @@
                 @endif
                 <div class="col-md-3">
                   <div class="form-group mb-3">
-                    <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
-                    <select id="program_id" name="program_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                    <label class="form-label" for="program_id">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
+                    <select id="program_id" name="program_id" class="form-select filter_data select2 required" data-next-url="{{ route('ajax.getSectionByTermCategory') }}" data-next-id="section_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                       <option value="">{{ __('adminstaticword.Select') }}</option>
                       @php $selected_program_id = isset($user_semester_term['program_id']) ? $user_semester_term['program_id'] : old('program_id'); @endphp
                       @if(isset($semester))

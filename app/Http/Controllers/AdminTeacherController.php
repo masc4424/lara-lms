@@ -45,6 +45,7 @@ use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
+use App\ClientSettingsValueModel;
 use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
@@ -90,8 +91,8 @@ class AdminTeacherController extends Controller
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                     ->where('users.client_id',Auth::User()->client_id)
-                    ->where('users.is_deleted','n')
-                    ->orderBy('users.id', 'desc');
+                    ->where('users.is_deleted','n');
+                    // ->orderBy('users.id', 'desc');
                     if(!empty($parentChildAccount))
                     { 
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
@@ -127,6 +128,37 @@ class AdminTeacherController extends Controller
                     if($request->verified!='')
                     {
                       $users =$users->where('users.verified',$request->verified);
+                    }
+                    if ($request->has('order')) {
+                        $orderColumn = $request->order[0]['column'];
+                        $orderDir = $request->order[0]['dir'];
+                        
+                        // Define column mapping for sorting
+                        $columns = [
+                            0 => 'users.id',
+                            1 => 'users.full_name',
+                            2 => 'role_name',
+                            3 => 'account_name', 
+                            4 => 'users.email',
+                            5 => 'users.dob',
+                            6 => 'users.mobile',
+                            7 => 'users.verified',
+                            8 => 'users.status'
+                        ];
+                        
+                        if (isset($columns[$orderColumn])) {
+                            $columnName = $columns[$orderColumn];
+                            
+                            // Special handling for full_name column
+                            if ($columnName == 'users.full_name') {
+                                $users = $users->orderBy('users.full_name', $orderDir);
+                            } else {
+                                $users = $users->orderBy($columnName, $orderDir);
+                            }
+                        }
+                    } else {
+                        // Default sorting if no order specified
+                        $users = $users->orderBy('users.id', 'desc');
                     }   
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
@@ -329,7 +361,7 @@ class AdminTeacherController extends Controller
        //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
        $insertData['client_id'] = Auth::user()->client_id;
        $insertData['user_type'] = 't'; 
-       $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
+       $insertData['role']=$request->role ? $request->role : RoleModel::where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
        $insertData['status'] = 1; 
        $insertData['verified'] = 0;
        $insertData['detail'] = $request->detail;
@@ -374,7 +406,7 @@ class AdminTeacherController extends Controller
         ];
 
         // API call to sync user data to central domain start
-        $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+        $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
         if ($syncSetting) {
           $response = User::syncUser($insertId); 
@@ -562,7 +594,7 @@ class AdminTeacherController extends Controller
           // API call to sync user data to central domain start
           $insertData['user_type'] = 't';
          
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($insertId); 
@@ -726,7 +758,7 @@ class AdminTeacherController extends Controller
         {
           DB::commit();
           // API call to sync user data to central domain start
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($id);

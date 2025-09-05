@@ -355,6 +355,31 @@ class RoutineController extends Controller
               $validator->errors()->add('time', 'Routine cannot end on the next day. Please adjust the time or duration.');
           });
       }
+      
+      // CUSTOM VALIDATION: Prevent duplicate routines at same datetime & location
+      $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d');
+      $startTime = date("H:i:s", strtotime($request->input('begin_at')));
+      $endTime   = date("H:i:s", strtotime('+'.$request->input('duration').' minutes', strtotime($request->input('begin_at'))));
+
+      $conflictRoutine = RoutineHeaderModel::where('client_id', Auth::user()->client_id)
+          ->where('start_date', $startDate)
+          ->where('location', $request->input('location'))
+          ->where(function($q) use ($startTime, $endTime) {
+              $q->whereBetween('start_time', [$startTime, $endTime])
+                ->orWhereBetween('end_time', [$startTime, $endTime])
+                ->orWhere(function($q2) use ($startTime, $endTime) {
+                    $q2->where('start_time', '<=', $startTime)
+                      ->where('end_time', '>=', $endTime);
+                });
+          })
+          ->exists();
+
+      if ($conflictRoutine) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('location', 'A routine already exists at this location and time.');
+          });
+      }
+
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
@@ -583,7 +608,7 @@ class RoutineController extends Controller
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
 
     $this->data['back_log_routine_enabled_data'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
-//dd($this->data['back_log_routine_enabled_data']);
+    //dd($this->data['back_log_routine_enabled_data']);
     //return view('admin.routine.create',$this->data);
   
     return view(theme_admin.'.routine.form',$this->data);

@@ -2191,6 +2191,13 @@ Route::prefix('question')->group(function (){
                 });
                 /*//////////////////// Email Management //////////////////////*/
 
+                /* ================== evaluate result parameter ========================= */
+                Route::prefix('evaluate_result_parameter')->group(function (){
+                    Route::any('/','EvaluateResultParameterController@index')->name('evaluate_result_parameter');
+                    Route::any('/grading_scheme/add/{id}','EvaluateResultParameterController@gradingSchemeAdd')->name('evaluate_result_parameter.add_grading_scheme');
+                    Route::any('/marking_scheme/add/{id}','EvaluateResultParameterController@markingSchemeAdd')->name('evaluate_result_parameter.add_marking_scheme');
+                });
+
                 /*************************** Exam Schedule ****************************/
                 Route::prefix('exam-schedule')->group(function (){
                     Route::any('/', 'ExamScheduleController@index')->name('exam_schedule');
@@ -2703,5 +2710,3 @@ Route::prefix('term-calendar')->group(function (){
 
     
 });
-
-
