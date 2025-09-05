@@ -324,12 +324,6 @@ class RoutineController extends BaseController
       //Validate API details data
       $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
 
-      $process_loc_rand_number = mt_rand(1000000000, 9999999999);
-
-      APIImportDetails::where('api_import_header_id',$header_id)->update(['process_loc_rand_number',$process_loc_rand_number,'updated_by'=>$lmsClientUserId]);
-
-      $check_delete_criteria = DB::select('call routine_update_delete('.$process_loc_rand_number.')');
-
       //Generate Transaction ID
       $transactionId = Str::uuid()->toString();
 
@@ -342,6 +336,10 @@ class RoutineController extends BaseController
 
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
       {
+        $process_loc_rand_number = rand(100000000, 999999999);
+        APIImportDetails::where('api_import_header_id',$header_id)->update(['process_loc_rand_number'=>$process_loc_rand_number,'updated_by'=>$lmsClientUserId]);
+        DB::select('call routine_update_delete('.$process_loc_rand_number.')');
+        
         $inputData = [];
         foreach($getSuccessDataSet as $val){
           $startDate = Carbon::createFromFormat('d-m-Y',$val->c4)->format('Y-m-d');
@@ -545,19 +543,23 @@ class RoutineController extends BaseController
 
       //Validate API details data
       $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
-      
-      $process_loc_rand_number = mt_rand(1000000000, 9999999999);
-
-      APIImportDetails::where('api_import_header_id',$header_id)->update(['process_loc_rand_number',$process_loc_rand_number,'updated_by'=>$lmsClientUserId]);
-
-      $check_delete_criteria = DB::select('call routine_update_delete('.$process_loc_rand_number.')');
 
       //Generate Transaction ID
       $transactionId = Str::uuid()->toString();
 
       //Update Transaction ID to adm_tran_api_import_details Table
       $update_id = APIImportDetails::updateTransactionId(['headerID' => $header_id, 'updated_by'=>$lmsClientUserId, 'rand_no'=>$transactionId]);
-      
+
+      //Return Success Data Set to be create/update on actual table
+      $getSuccessDataSet = APIImportDetails::getSuccessDataSet(['rand_no' => $transactionId]);
+
+      if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
+      {
+        $process_loc_rand_number = rand(100000000, 999999999);
+        APIImportDetails::where('api_import_header_id',$header_id)->update(['process_loc_rand_number'=>$process_loc_rand_number,'updated_by'=>$lmsClientUserId]);
+        DB::select('call routine_update_delete('.$process_loc_rand_number.')');
+        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+      }
       $response = APIImportDetails::responseSuccessFailure($transactionId);
       return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
