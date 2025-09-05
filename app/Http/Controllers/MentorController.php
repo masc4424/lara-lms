@@ -17,6 +17,8 @@ use App\User;
 use App\AcademicStructModel;
 use App\ProgramModel;
 use App\UniversityProgramModel;
+use App\RoutineHeaderModel;
+use Carbon\Carbon;
  
 class MentorController extends Controller
 {
@@ -450,21 +452,55 @@ class MentorController extends Controller
       'user_img' => $this->data['student']->user_img,
     ];
 
-    $this->data['mentorship_sessions'] =
-    [
-      [
-        'title' => 'Session 2',
-        'date' => '15/07/2025',
-        'agenda' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-        'solution' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry. It has survived...'
-      ],
-      [
-        'title' => 'Session 1',
-        'date' => '25/10/2024',
-        'agenda' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
-        'solution' => 'Lorem Ipsum is simply dummy text. It has survived...'
-      ]
-    ];
+    $completed_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
+    ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
+    ->where('ma.student_id', $student_id)
+    ->where('ma.client_id', Auth::user()->client_id)
+    ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
+    ->select([
+        'adm_tran_routine_header.routine_header_id',
+        'adm_tran_routine_header.start_date as header_start_date',
+        'adm_tran_routine_header.user_id',
+        'r.routine_id',
+        'r.date as date',
+        'r.end_time'
+    ])
+    ->groupBy('r.routine_id')
+    
+    ->get();
+
+    $this->data['mentorship_sessions'] = $completed_sessions->map(function ($row) use ($student_id) {
+      $dir = DB::table('adm_tran_mentor_diractory')
+          ->where('routine_id', $row->routine_id)
+          ->where('student_id', $student_id)
+          ->where('teacher_id', $row->user_id)
+          ->where('client_id', Auth::user()->client_id)
+          ->first();
+  
+      if (!$dir) {
+          return null;
+      }
+  
+      $rating = DB::table('adm_tran_mentor_diractory_rating')
+          ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+          ->where('student_id', $student_id)
+          ->where('client_id', Auth::user()->client_id)
+          ->value('number_of_rating'); 
+  
+      return [
+          'mentor_diractory_id' => $dir->mentor_diractory_id,
+          'routine_id'          => $row->routine_id,
+          'teacher_id'          => $row->user_id,
+          'title'               => 'Mentorship Session on ' . Carbon::parse($row->date)->format('d-M-Y'),
+          'date'                => Carbon::parse($row->date)->format('d-M-Y'),
+          'agenda'              => $dir->agenda_desc ?? 'No agenda recorded',
+          'solution'            => $dir->notes ?? 'No notes recorded',
+          'rating'              => $rating,
+      ];
+  })
+  ->filter()
+  ->values();
+  
     return view(theme_admin.'.mentor.mentor_student_details', $this->data);
   }
  
@@ -655,11 +691,11 @@ class MentorController extends Controller
                 return \Response::json([
                           'status'       => 'true',
                           'redirect_url' => route('mentors.change_mentor_request'),
-                          'success'      => trans('flash.Updated', [
-                              'module'          => 'Mentor',
-                              'success_details' => trans('flash.UpdatedSuccessfully', [
-                                  'title' => 'Mentor Change Request Rejected Successfully'
-                              ])
+                          'success'      => trans('flash.Rejected', [
+                              'module'          => 'Mentor Change Request',
+                              // 'success_details' => trans('flash.UpdatedSuccessfully', [
+                              //     'title' => 'Mentor Change Request Rejected Successfully'
+                              // ])
                           ])
                       ]); 
             }

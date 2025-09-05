@@ -119,13 +119,11 @@ class MentorshipLogsController extends Controller
       'date'     => Carbon::parse($row->date)->format('d-M-Y'),
       'agenda'   => $dir->agenda_desc ?? 'No agenda recorded',
       'solution' => $dir->notes ?? 'No notes recorded',
-      'rating'   => $rating, // ✅ added rating
-  ];
-})
-
-
-->filter() 
-->values();
+      'rating'   => $rating, 
+    ];
+    })
+    ->filter() 
+    ->values();
     
     return view(theme_student.'.mentormetorship_logs.index', $this->data);
   }
