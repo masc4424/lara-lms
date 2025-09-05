@@ -52,8 +52,9 @@
       <thead>
         <tr>
           <th></th>
-          <th>{{ __('adminstaticword.Center') }}</th>          
-          <th>Venue {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Center') }}</th>
+          <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Type') }}</th>        
+          <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}</th>
           <th>{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}</th>
@@ -74,7 +75,8 @@
 <script>
 var page = "Venue",
   ajaxUrl = "{{route('venue.index')}}";
-  ajaxChangeDefaultStatusUrl = "{{route('venue.change_default_status')}}"
+  ajaxChangeDefaultStatusUrl = "{{route('venue.change_default_status')}}";
+  ajaxExamVenueUrl = "{{route('venue.change_exam_venue')}}"
 </script>
 <script src='{{asset(theme."assets/page/venue.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

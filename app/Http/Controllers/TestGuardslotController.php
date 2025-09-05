@@ -62,68 +62,74 @@ class TestGuardslotController extends Controller
       }
   }
 
-  public function create(Request $request, $exam_config_id = null)
-  {
-      if ($request->isMethod('post')) {
+    public function create(Request $request, $exam_config_id = null)
+    {
+        if ($request->isMethod('post')) {
 
-          //dd($request->all());
-          $rules = [
-              'start_time' => 'required',
-              'end_at' => 'required',
-          ];
+            $rules = [
+                'start_time' => 'required',
+                'end_at' => 'required',
+            ];
 
-          $validator = Validator::make($request->all(), $rules);
-          if ($validator->fails()) {
-              return response()->json(['errors' => $validator->errors()]);
-          } else {
-              DB::beginTransaction();
-              try {
+            $validator = Validator::make($request->all(), $rules);
+            if ($validator->fails()) {
+                return response()->json(['errors' => $validator->errors()]);
+            } else {
+                DB::beginTransaction();
+                try {
                     $exam_config_details = ExaminationConfigurationModel::where('examination_configuration_id', $exam_config_id)->first();
-                    $input = array(
+
+                    // Prepare data for ExaminationModel
+                    $examInput = [
                         'exam_configuration_id' => $exam_config_id,
+                        'examination_name_id' => $exam_config_details->examination_name_id,
+                        'name' => $exam_config_details->configuration_name,
+                        'have_grace_time' => $exam_config_details->have_grace_time,
+                        'grace_time' => $exam_config_details->grace_time,
+                        'is_fixed_end_time' => $exam_config_details->is_fixed_end_time,
+                        'duration' => $exam_config_details->duration,
+                        'is_end_time_alert' => $exam_config_details->is_end_time_alert,
+                        'endtimealert_duration' => $exam_config_details->endtimealert_duration,
+                        'instruction' => $exam_config_details->description,
+                        'client_id' => Auth::user()->client_id,
+                        'created_by' => Auth::user()->id
+                    ];
+
+                    // Insert exam and get ID
+                    $examination_id = ExaminationModel::insertGetId($examInput);
+
+                    // Insert lesson plan schedule
+                    DB::table('adm_tran_examination_lesson_plan_schedule')->insert([
+                        'examination_id' => $examination_id,
                         'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
-                        'end_at' => date('Y-m-d H:i:s', strtotime($request->end_at)),
+                        'end_time' => date('Y-m-d H:i:s', strtotime($request->end_at)),
+                        'created_by' => Auth::user()->id,
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]);
 
-                        'examination_name_id'=> $exam_config_details->examination_name_id,
-                        'name'=> $exam_config_details->configuration_name,
-                        'have_grace_time'=>$exam_config_details->have_grace_time,
-                        'grace_time'=>$exam_config_details->grace_time,
-                        'is_fixed_end_time'=>$exam_config_details->is_fixed_end_time,
-                        'duration'=>$exam_config_details->duration,
+                    // Activity log
+                    ActivityLog::create_activity_log('create', 'Exam', $examination_id);
 
-                        'is_end_time_alert'=>$exam_config_details->is_end_time_alert,
-                        'endtimealert_duration'=>$exam_config_details->endtimealert_duration,
+                    DB::commit();
 
-                        'instruction'=>$exam_config_details->description,
-                        'client_id'=>Auth::User()->client_id,
-                        'created_by'=>Auth::User()->id
+                    return response()->json([
+                        'status' => 'true',
+                        'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
+                        'success_details' => trans('flash.AddedSuccessfully'),
+                    ]);
 
-                    );
-
-                    
-
-                  $data = ExaminationModel::insertGetId($input);
-                  ActivityLog::create_activity_log('create', 'Exam', $data);
-                  DB::commit();
-
-                  return response()->json([
-                      'status' => 'true',
-                      'success' => trans('flash.Added', ['module' => __('adminstaticword.slots')]),
-                      'success_details' => trans('flash.AddedSuccessfully'),
-                  ]);
-
-              } catch (Exception $e) {
-                  dd($e);
-                  DB::rollback();
-                  \Log::error('Creation error: ' . $e->getMessage());
-                  return response()->json(['error' => $e->getMessage()], 500);
-              }
-          }
-      } else {
-          $formHtml = view(view_admin . '.testGuard.tabs.slot_form')->render();
-          return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.create', $exam_config_id)]);
-      }
-  }
+                } catch (Exception $e) {
+                    DB::rollback();
+                    \Log::error('Creation error: ' . $e->getMessage());
+                    return response()->json(['error' => $e->getMessage()], 500);
+                }
+            }
+        } else {
+            $formHtml = view(view_admin . '.testGuard.tabs.slot_form')->render();
+            return response()->json(['html' => $formHtml, 'action' => route('testGuard.tabs.slot.create', $exam_config_id)]);
+        }
+    }
 
   public function update(Request $request, $slot_id = null)
   {

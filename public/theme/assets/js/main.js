@@ -439,10 +439,10 @@ if (document.getElementById('layout-menu')) {
   });
 
   window.setTimeout(function(){
-    $(".alert").fadeTo(300,0).slideUp(4000, function(){
+    $(".alert").fadeTo(300,0).slideUp(2000, function(){
       $(this).remove();
     });
-  },5000);
+  },20000);
 
   let isExamStart = sessionStorage.getItem("isExamStart");
   if(isExamStart == 'y') {
@@ -1109,7 +1109,7 @@ function loadDT(table_id, config)
         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }
     },
-    lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],
+    lengthMenu: [10, 20, 25, 50, 100],
     pageLength: config.pageLength,
     processing    : config.processing,
     serverSide    : true,
@@ -1147,7 +1147,7 @@ function loadDT(table_id, config)
       btn.on("click", function (evtObj) {
         $(table_id).DataTable().search($sb.val()).draw();
       });
-      loadSelect2();
+      loadDTSelect2(table_id);
       document.getElementById("arivooLoader").style.display = "none";
     },
     fnDrawCallback: function (settings) {
@@ -1163,7 +1163,7 @@ function loadDT(table_id, config)
       tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
       });
-      loadSelect2();
+      loadDTSelect2(table_id);
     },
   });
 }
@@ -1529,8 +1529,6 @@ function loadSelect2()
       placeholder: function(){
         $(this).data('placeholder');
       }
-    }).on('select2:open', function() {
-      //$('.select2-search__field').attr('maxlength', 30);
     });
   }
   
@@ -1544,6 +1542,22 @@ function loadModalSelect2()
       $(this).data('placeholder');
     }
   });
+}
+
+function loadDTSelect2(table_id)
+{
+  if ($(".select2DT").length > 0) {
+    $(".select2DT").each(function () {
+      $(this).select2({
+        width: "100%",
+        dropdownParent: $(table_id).closest('.dataTables_wrapper'),
+        placeholder: $(this).data("placeholder") || ""
+      });
+    });
+  }
+
+  // optional: prevent accidental horizontal scroll globally
+  document.body.style.overflowX = "hidden";
 }
 
 function loadPlayer()

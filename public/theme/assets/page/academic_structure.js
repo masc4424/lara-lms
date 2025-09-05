@@ -42,21 +42,21 @@ $(function () {
                 loadTooltip();
               }
             );
-          //   Swal.fire({
-          //     title: response.success,
-          //     text:  response.success_details,
-          //     icon: 'success',
-          //     customClass: {
-          //       confirmButton: 'btn btn-primary'
-          //     },
-          //     buttonsStyling: false
-          //  }).then(function (result) {
-          //   if(result.value) {
-          //     if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
-          //       window.location.href = response.readnotification_url;
-          //     }
-          //   }
-          //  });
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+           }).then(function (result) {
+            if(result.value) {
+              if($("#is_redirect").length>0 && $("#is_redirect").val()=='y') {
+                window.location.href = response.readnotification_url;
+              }
+            }
+           });
           } 
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
@@ -175,24 +175,36 @@ $(function () {
             if(response.errors) {
               toastr.error(response.errors);
             } else {
-              initDataList(globalGrandParentStructId).then(
-                function(resHtml) {
-                  if(globalGrandParentStructId) {
-                    $('#account_structure'+globalGrandParentStructId).html(resHtml);
-                    $('#collapse'+globalGrandParentStructId).collapse('show');
-                    if(globalParentStructId) {
+              // Show success SweetAlert first
+              Swal.fire({
+                title: 'Deleted!',
+                text: response.success_details || response.success || termText + ' has been deleted successfully',
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(function (deleteResult) {
+                // After user clicks OK on success message, refresh the data
+                initDataList(globalGrandParentStructId).then(
+                  function(resHtml) {
+                    if(globalGrandParentStructId) {
+                      $('#account_structure'+globalGrandParentStructId).html(resHtml);
+                      $('#collapse'+globalGrandParentStructId).collapse('show');
+                      if(globalParentStructId) {
+                        $('#collapse'+globalParentStructId).collapse('show');
+                      }
+                    } else {
+                      $('#account_hierarchy').html(resHtml);
                       $('#collapse'+globalParentStructId).collapse('show');
+                      if(globalStructId) {
+                        $('#collapse'+globalStructId).collapse('show');
+                      }
                     }
-                  } else {
-                    $('#account_hierarchy').html(resHtml);
-                    $('#collapse'+globalParentStructId).collapse('show');
-                    if(globalStructId) {
-                      $('#collapse'+globalStructId).collapse('show');
-                    }
+                    loadTooltip();
                   }
-                  loadTooltip();
-                }
-              ); 
+                );
+              });
             }
           },
           error: function(XMLHttpRequest, textStatus, errorThrown) {

@@ -1130,9 +1130,32 @@
             </ul> 
             @endif
 
-            @if(permissionCheck(['bulkimport_configatation','All Permission']))
+        {{--    @if(permissionCheck(['bulkimport_configatation','All Permission']))
             <a href="{{route('bulkimport.blukImportConfiguration','staff')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
-            @endif
+            @endif !--}}
+
+
+            <button
+                type="button"
+                class="btn btn-label-warning btn-sm waves-effect dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+                <i class="ti ti-settings ti-sm"></i> Configuration
+              </button>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item btn-label-primary" href="{{route('bulkimport.blukImportConfiguration','staff')}}">
+                    Bulk Upload
+                  </a>
+                </li>
+                <li>
+                  <a class="dropdown-item btn-label-dribbble" href="{{route('bulkimport.blukImportConfiguration','staff_bulk_data_modify')}}">
+                    Bulk data modify
+                  </a>
+                </li>
+              </ul>
+
+
 
 
           </td>

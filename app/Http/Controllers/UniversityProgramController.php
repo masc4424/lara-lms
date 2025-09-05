@@ -115,11 +115,11 @@ class UniversityProgramController extends Controller
                               }
 
                               
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if(permissionCheck(['student_enroll_program','All Permission'])) {
                                 $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                               }
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if(permissionCheck(['student_enroll_program','All Permission'])) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 

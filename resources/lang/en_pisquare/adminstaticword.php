@@ -1050,7 +1050,7 @@ return [
     'Fav_Icon' =>'Fav Icon',
     'copyright'=>'Copyright',
     'Accounts' => 'Accounts',
-    'account_switch' => "Switch role and acoount",
+    'account_switch' => "Switch role and account",
     'Date_from'=>'Date From',
     'Date_to'=>'Date To',
     'Management'=>'Management',
@@ -1684,4 +1684,9 @@ return [
     'backlog_student_data_result_entry' => 'Backlog student data result entry',
     'Enrollment' => 'Enrollment',
     'sync_with_ERP_ID' => 'Sync With ERP-ID',
+    'referral' => 'Referral',
+    'with' => 'with',
+    'calender' => 'Calendar',
+    'NoStudentsMessage' => 'No Student Available',
+    'evaluate_result_parameter' => 'Evaluate Result Parameter',
 ];

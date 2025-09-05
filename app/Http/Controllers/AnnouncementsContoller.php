@@ -22,6 +22,7 @@ use App\AnnouncementModel;
 use App\Course;
 use App\Terms;
 use App\CommonModel;
+use App\CourseUser;
 use App\UniversityProgramModel;
 use App\Models\ActivityLog;
 
@@ -46,17 +47,16 @@ class AnnouncementsContoller extends Controller
       {
         sleep(1);
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $pages = DB::table('adm_tran_announcements as ca')
-                      ->leftJoin('users as u','u.id','ca.created_by')
-                      ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                      ->leftJoin("courses as c",'c.id','ca.course_id')
-                      ->leftJoin("adm_mst_program as p",'p.program_id','ca.program_id')
+        $pages = AnnouncementModel::leftJoin('users as u','u.id','adm_tran_announcements.created_by')
+                      ->leftJoin('adm_mst_section as s','s.section_id','adm_tran_announcements.section_id')
+                      ->leftJoin("courses as c",'c.id','adm_tran_announcements.course_id')
+                      ->leftJoin("adm_mst_program as p",'p.program_id','adm_tran_announcements.program_id')
 
-                      ->where('ca.client_id', Auth::User()->client_id);
+                      ->where('adm_tran_announcements.client_id', Auth::User()->client_id);
 
                       if(!empty($parentChildAccount)){
                         $pages = $pages->where(function($con) use($parentChildAccount){
-                            $con->whereIn('ca.academic_struct_id',$parentChildAccount)->orWhereNull('ca.academic_struct_id');
+                            $con->whereIn('adm_tran_announcements.academic_struct_id',$parentChildAccount)->orWhereNull('adm_tran_announcements.academic_struct_id');
                           });
                       }
 
@@ -65,12 +65,12 @@ class AnnouncementsContoller extends Controller
                         $pages = $pages->where('c.id',$request->course_id)
                         ->WhereNotNull('c.id');
                       }
-                      $pages = $pages->orderBy('ca.announcements_id', 'desc');
+                      $pages = $pages->orderBy('adm_tran_announcements.announcements_id', 'desc');
 
 
 
                       //->where('ca.course_id', $id)
-                    $pages = $pages->select(['announcements_id', 'ca.course_id', 'ca.name as title', 'ca.description','ca.is_active', 's.name as section_name'])
+                    $pages = $pages->select(['announcements_id', 'adm_tran_announcements.course_id', 'adm_tran_announcements.name as title', 'adm_tran_announcements.description','adm_tran_announcements.is_active', 's.name as section_name'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course"); 
                       
                       if ($request->input('search.value')) {              
@@ -201,13 +201,12 @@ class AnnouncementsContoller extends Controller
       $this->data['programs'] = ProgramModel::where('client_id', '=' , Auth::User()->client_id)->orderBy("name")->get();
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-      $course_sections = DB::table('adm_trn_course_user as cu')
-                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                        ->join('users','users.id','cu.user_id')
-                        ->where('cu.client_id',Auth::user()->client_id)
+      $course_sections = CourseUser::join('adm_mst_section as sec','sec.section_id','adm_trn_course_user.section_id')
+                        ->join('users','users.id','adm_trn_course_user.user_id')
+                        ->where('adm_trn_course_user.client_id',Auth::user()->client_id)
                        // ->where('cu.course_id',$id)
-                        ->groupBy('cu.section_id')
-                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
+                        ->groupBy('adm_trn_course_user.section_id')
+                        ->select(['adm_trn_course_user.course_user_id','adm_trn_course_user.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
       
       $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.Announcement');
@@ -290,7 +289,7 @@ class AnnouncementsContoller extends Controller
         $this->data['university_program'] = $university_program->select('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->get();
 
 
-      $university_program_course = DB::table('adm_mst_university_program_course as upc');
+      $university_program_course = UniversityProgramModel::from('adm_mst_university_program_course as upc');
       $university_program_course = $university_program_course->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $university_program_course = $university_program_course->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
       $university_program_course = $university_program_course->where('upc.university_program_id', $this->data['row']->university_program_id);
@@ -302,7 +301,7 @@ class AnnouncementsContoller extends Controller
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $course_id = $this->data['row']->course_id;
-        $section = DB::table('adm_trn_course_user as cu');
+        $section = CourseUser::from('adm_trn_course_user as cu');
         $section = $section->join('adm_mst_section',function($join) use($parentChildAccount){
             $join->on('cu.section_id','adm_mst_section.section_id');
             if(!empty($parentChildAccount))
@@ -325,13 +324,12 @@ class AnnouncementsContoller extends Controller
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     //  $this->data['academic_structure'] = AcademicStructModel::get_structures(Auth::user()->client_id,$this->data['row']->academic_group_id);
 
-       $course_sections = DB::table('adm_trn_course_user as cu')
-                        ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
-                        ->join('users','users.id','cu.user_id')
-                        ->where('cu.client_id',Auth::user()->client_id)
+       $course_sections = CourseUser::join('adm_mst_section as sec','sec.section_id','adm_trn_course_user.section_id')
+                        ->join('users','users.id','adm_trn_course_user.user_id')
+                        ->where('adm_trn_course_user.client_id',Auth::user()->client_id)
                        // ->where('cu.course_id',$id)
-                        ->groupBy('cu.section_id')
-                        ->select(['cu.course_user_id','cu.section_id','sec.name']);
+                        ->groupBy('adm_trn_course_user.section_id')
+                        ->select(['adm_trn_course_user.course_user_id','adm_trn_course_user.section_id','sec.name']);
       $this->data['course_sections'] = $course_sections->get();
 
       $this->data['terms'] = Terms::getClientTerms();
@@ -469,7 +467,7 @@ class AnnouncementsContoller extends Controller
       $university_program_id = $request['university_program_id'];
 
 
-      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = UniversityProgramModel::from('adm_mst_university_program_course as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->where('upc.university_program_id', $university_program_id);

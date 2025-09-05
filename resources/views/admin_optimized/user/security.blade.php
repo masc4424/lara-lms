@@ -138,7 +138,12 @@
                         type="password"
                         name="confirm_password"
                         id="confirmPassword"
-                        placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
+                        placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                        oncopy="return false"
+                        onpaste="return false"
+                        oncut="return false"
+                        ondragstart="return false"
+                        ondrop="return false" />
                       <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
                     </div>
                   </div>

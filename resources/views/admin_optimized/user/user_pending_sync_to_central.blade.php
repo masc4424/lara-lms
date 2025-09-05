@@ -73,7 +73,7 @@
 @endsection
 @section('scripts')
 <script>
-$(document).ready(function() {
+window.onload = (function () {
     var dt_ajax_table = '.datatables-ajax';
     var config = {
         url: "{{ route('user.user-pending-sync-central',$user_type) }}",

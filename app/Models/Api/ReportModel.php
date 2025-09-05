@@ -282,7 +282,7 @@ class ReportModel extends Model
     public static function getTermReportBack($studentId,$programId,$semesterId,$termId)
     {
         $data = [];
-        $termReportQuery = DB::select("SELECT t3.`user_id`,t3.`term_id`,t3.course_id,t3.title,t3.course_code,
+        $termReportQuery = DB::select("SELECT t3.`user_id`,t3.`term_id`,t3.course_id,t3.title,t3.course_code,t3.preview_image,
                                      COALESCE(t3.total_content,0) as total_content,
                                      COALESCE(t3.total_percentage,0) as total_percentage,
                                      COALESCE(t3.contain_read_count,0) as contain_read_count,
@@ -300,7 +300,7 @@ class ReportModel extends Model
                                         t2.examination_id,t2.examination_name_id,t2.student_id,t2.start_time,t2.end_at
                                         FROM (
                                             SELECT cs.`course_student_id`,cs.`course_id`,cc.`media_content`,cs.`section_id`,cs.`user_id`,cs.`term_id`,
-                                            c.title,c.course_code,count(cc.course_content_id) as total_content,
+                                            c.title,c.course_code,c.preview_image,count(cc.course_content_id) as total_content,
                                             count(cc.course_content_id) * 100 as total_percentage,
                                             count(csp.course_student_performance_id) as contain_read_count,
                                             sum(csp.performance_percentage) as total_red_performance,
@@ -345,6 +345,7 @@ class ReportModel extends Model
             t5.course_id,
             t5.title,
             t5.course_code,
+            t5.preview_image,
             t5.total_content,
             t5.total_percentage,
             t5.contain_read_count,
@@ -369,6 +370,7 @@ class ReportModel extends Model
             ,t3.course_id
             ,t3.title
             ,t3.course_code
+            ,t3.preview_image
             ,COALESCE(t3.total_content,0) as total_content
             ,COALESCE(t3.total_percentage,0) as total_percentage
             ,COALESCE(t3.contain_read_count,0) as contain_read_count
@@ -416,6 +418,7 @@ class ReportModel extends Model
                     ,cs.`term_id`
                     ,c.title
                     ,c.course_code
+                    ,c.preview_image
                     ,count(cc.course_content_id) as total_content
                     ,count(cc.course_content_id) * 100 as total_percentage
                     ,count(csp.course_student_performance_id) as contain_read_count
@@ -518,11 +521,11 @@ class ReportModel extends Model
     public static function getAttendanceReport($studentId,$programId,$semesterId,$termId)
     {
         $data = [];
-        $attendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,sum(t1.prasent+t1.absent) as total_class,
+        $attendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.preview_image,t1.id,t1.attendence_type,sum(t1.prasent+t1.absent) as total_class,
                                     sum(t1.prasent) as prasent,sum(t1.absent) as absent,sum(t1.no_mark) as no_mark
                                     FROM
                                     (
-                                        SELECT r.routine_id,t.title,t.course_code,t.id,sa.attendence_type,
+                                        SELECT r.routine_id,t.title,t.course_code,t.preview_image,t.id,sa.attendence_type,
                                         IF(COALESCE(sa.attendence_type) = 1,1,0) prasent,
                                         IF(COALESCE(sa.attendence_type) = 0,1,0) absent,
                                         IF(sa.attendence_type,0,1) no_mark,r.date
@@ -543,10 +546,10 @@ class ReportModel extends Model
         {
             $data['attendanceLists'] = $attendanceQuery;
         }
-        $overallAttendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.id,t1.attendence_type,sum(t1.prasent+t1.absent) as total_class,
+        $overallAttendanceQuery = DB::select('SELECT t1.title,t1.course_code,t1.preview_image,t1.id,t1.attendence_type,sum(t1.prasent+t1.absent) as total_class,
                                             sum(t1.prasent) as prasent,sum(t1.absent) as absent,sum(t1.no_mark) as no_mark
                                             FROM (
-                                                SELECT r.routine_id,c.title,c.course_code,c.id,sa.attendence_type,
+                                                SELECT r.routine_id,c.title,c.course_code,c.preview_image,c.id,sa.attendence_type,
                                                 IF(COALESCE(sa.attendence_type) = 1,1,0) prasent,
                                                 IF(COALESCE(sa.attendence_type) = 0,1,0) absent,
                                                 IF(sa.attendence_type,0,1) no_mark,r.date

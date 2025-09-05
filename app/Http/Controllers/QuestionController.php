@@ -158,7 +158,32 @@ class QuestionController extends Controller
             $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
           }
 
-          $programs = $questions->groupBy('adm_tran_question.question_id')->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
+              if ($request->has('order')) {
+              $orderColumn = $request->order[0]['column'];
+              $orderDir = $request->order[0]['dir'];
+              
+              // Define column mapping for sorting (adjust based on your DataTable structure)
+              $columns = [
+                  0 => 'adm_tran_question.question_id', // checkbox/index column
+                  1 => 'adm_tran_question.question_id', // ID column
+                  2 => 'adm_tran_question.question_txt', // question column
+                  3 => 'qutype.name', // question_type column
+                  4 => 'adm_tran_question.is_active', // status column
+                  5 => 'action' // action column - not sortable
+              ];
+              
+              if (isset($columns[$orderColumn]) && $columns[$orderColumn] !== 'action') {
+                  $columnName = $columns[$orderColumn];
+                  $questions = $questions->orderBy($columnName, $orderDir);
+              }
+          } else {
+              // Default sorting - keep existing logic
+              $questions = $questions->orderBy('pg_question_type_id','DESC');
+          }
+
+          $programs = $questions->groupBy('adm_tran_question.question_id')
+                                // ->orderBy('pg_question_type_id','DESC')
+                                ->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
           if($request->search['value'])
           {
              

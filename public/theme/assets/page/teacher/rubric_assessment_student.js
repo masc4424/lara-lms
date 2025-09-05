@@ -6,7 +6,7 @@ $.ajaxSetup({
 });
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_basic_table = $('.datatables-basic');
 
   if (dt_basic_table.length) {

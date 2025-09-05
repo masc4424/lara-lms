@@ -15,6 +15,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr.css/flatpickr.css")}}' />
   <style>
     .fc-disabled-day {
       background: #e4dddd;
@@ -51,55 +52,134 @@
     </ul>
 </div>
 @endif
-<div class="row g-2">
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="program" name="program" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Semester') }}">
-        <option value="">{{ __('adminstaticword.Semester') }}</option>
-        @foreach($programs as $program)
-        <option value="{{$program->program_id}}">{{$program->name}}</option>
-        @endforeach
-      </select>
+<div class="card mb-3 p-3">
+  <div class="row g-2 mb-3">
+    <!-- Radio buttons -->
+    <div class="col-md-12 d-flex align-items-center">
+      <span class="me-2">Search By</span>
+      <div class="form-check me-3">
+        <input class="form-check-input" type="radio" name="searchBy" id="searchByCourse" value="course" checked>
+        <label class="form-check-label" for="searchByCourse">Course</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="searchBy" id="searchByTeacher" value="teacher">
+        <label class="form-check-label" for="searchByTeacher">Teacher</label>
+      </div>
     </div>
   </div>
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="course" name="course" class="form-select select2 filter_multi" 
-           data-allow-clear="true" 
-           data-placeholder="All Courses"
-           data-id="course_id"
-           data-next-id="section"
-           data-next-url="{{ route('ajax.courseSectionFormatted') }}">
-      <option value="">Course</option>
-      @foreach($courses as $key=>$value)
-      <option value="{{$value->id}}">{{$value->title}}</option>
-      @endforeach
-    </select>
-  </div>
+
+
+    <!-- Filters By Course -->
+    <div class="row g-2 filter-by-course">
+      <div class="col-md-2 mb-3">
+        <div class="form-group">
+          <select id="term_id_1" name="term_id" 
+                  class="form-select select2 filter_multi"
+                  data-allow-clear="true" 
+                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}">
+            <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+            @foreach($terms as $term)
+              <option value="{{$term->term_id}}" 
+                  @if($selected_term_id == $term->term_id) selected @endif>
+                  {{$term->term_name}}
+              </option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="form-group">
+          <select id="university_program" name="university_program" 
+                  class="form-select select2 filter_data"
+                  data-allow-clear="true" 
+                  data-placeholder="All Programs"
+                  data-id="university_program_id"
+                  data-next-id="course"
+                  data-next-url="{{ route('ajax.getCourseByTermOrUniversityProgram') }}">
+            <option value="">{{ __('adminstaticword.Program') }}</option>
+           
+          </select>
+        </div>
+      </div>
+
+      <div class="col-md-2 mb-3">
+        <div class="form-group">
+          <select id="program" name="program" class="form-select select2 filter_data" 
+                  data-allow-clear="true" 
+                  data-placeholder="{{ __('adminstaticword.Semester') }}">
+            <option value="">{{ __('adminstaticword.Semester') }}</option>
+           
+          </select>
+        </div>
+      </div>
+
+      
+
+      <div class="col-md-2 mb-3">
+        <div class="form-group">
+          <select id="course" name="course" 
+                  class="form-select select2 filter_multi"
+                  data-allow-clear="true" 
+                  data-placeholder="All Courses"
+                  data-id="course_id"
+                  data-next-id="section"
+                  data-next-url="{{ route('ajax.getSectionListByCourse') }}">
+            <option value="">Course</option>
+            
+          </select>
+        </div>
+      </div>
+
+      <div class="col-md-2 mb-3">
+        <div class="form-group">
+          <select id="section" name="section" 
+                  class="form-select select2 filter_multi"
+                  data-allow-clear="true" 
+                  data-placeholder="All Sections"
+                  data-id="section_id"
+                  data-next-id="teacher"
+                  data-next-url="{{ route('ajax.sectionTeacherFormatted') }}"
+                  data-success-next-id="group_id" 
+                  data-success-next-url="{{route('ajax.get_group_bysections')}}">
+            <option value="">Section</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters By Teacher -->
+    <div class="row g-2 filter-by-teacher d-none">
+      <div class="col-md-3 mb-3">
+        <div class="form-group">
+          <select id="department" name="department" 
+                  class="form-select select2 filter_data"
+                  data-allow-clear="true"
+                  data-placeholder="{{ __('adminstaticword.Department') }}"
+                  data-next-id="teacher"
+                  data-next-url="{{ route('ajax.getTeachersByDepartment') }}">
+            <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Department') }}</option>
+            @foreach($departments as $department)
+              <option value="{{ $department->academic_struct_id }}" 
+                  @if($selected_department_id == $department->academic_struct_id) selected @endif>
+                  {{ $department->name }}
+              </option>
+          
+            @endforeach
+          </select>
+        </div>
+      </div>
+       <div class="col-md-3 mb-3">
+          <div class="form-group">
+            <select id="teacher" name="teacher" class="form-select select2 filter_data"
+                    data-allow-clear="true"
+                    data-placeholder="{{ __('adminstaticword.Teacher') }}">
+              <option value="">{{ __('adminstaticword.Teacher') }}</option>
+            </select>
+          </div>
+        </div>
+    </div>
 </div>
 
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="section" name="section" class="form-select select2 filter_multi" 
-           data-allow-clear="true" 
-           data-placeholder="All Sections"
-           data-id="section_id"
-           data-next-id="teacher"
-           data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
-      <option value="">Section</option>
-    </select>
-  </div>
-</div>
-
-<div class="col-md-2 mb-3">
-  <div class="form-group">
-    <select id="teacher" name="teacher" class="form-select select2" 
-           data-allow-clear="true" 
-           data-placeholder="All Teachers">
-      <option value="">Teacher</option>
-    </select>
-  </div>
-</div>
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
     <!-- Calendar Sidebar -->
@@ -209,6 +289,7 @@
             <h6 class="eventProgram_parent"><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6 class="eventCourse_parent"><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
             <h6 class="eventSection_parent"><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <h6 class="eventGroup_parent"><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventGroup"></span></h6>
           </div>
           <div class="clearfix"></div>
         </div>
@@ -224,6 +305,8 @@
   <script src='{{asset(theme."assets/vendor/libs/moment/moment.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/js/forms-pickers.js")}}'></script>
+
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')

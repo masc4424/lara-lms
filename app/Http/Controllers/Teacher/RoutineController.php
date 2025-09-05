@@ -25,6 +25,8 @@ use App\CommonModel;
 
 use App\Models\ActivityLog;
 use App\OMPDetailsModel;
+use App\UniversityProgramModel;
+
 
 class RoutineController extends Controller
 {
@@ -36,24 +38,57 @@ class RoutineController extends Controller
      */
 
     public function index()
-    {
+  {
       if(!permissionCheck(['routine','All Permission'])){
-        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+          return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
 
-       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
       $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
       $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
-      $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
+      $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)
+          ->where('is_active','y')
+          ->get(['program_id','name']);
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-      
-      $this->data['courses'] = Course::getClientCourse();
+
       $this->data['terms'] = Terms::getTermsByLoggedInUser();
-      
+      $firstTerm = $this->data['terms']->first();
+      $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
+
+      $this->data['courses'] = DB::table('adm_trn_course_user as cu')
+          ->join('courses as c', 'c.id', '=', 'cu.course_id')
+          ->where('cu.client_id', Auth::user()->client_id)
+          ->where('cu.term_id', $this->data['selected_term_id'])  
+          ->where('cu.user_id', Auth::user()->id)   
+          ->where('cu.is_active', 'y')
+          ->get(['c.id as course_id', 'c.title']);
+
+      $firstCourse = $this->data['courses']->first();
+      $this->data['selected_course_id'] = $firstCourse ? $firstCourse->course_id : null;
+
+      $this->data['university_programs'] = UniversityProgramModel::where('client_id', Auth::User()->client_id)
+          ->where('is_active', 'y')
+          ->when(!empty($parentChildAccount), function($q) use ($parentChildAccount) {
+              $q->whereIn('academic_struct_id', $parentChildAccount)
+                ->orWhereNull('academic_struct_id');
+          })
+          ->pluck('name','university_program_id')
+          ->all();
+
+      $this->data['departments'] = DB::table('adm_tran_academic_struct')
+          ->where('client_id', Auth::user()->client_id)
+          ->where('academic_type_id', 2)
+          ->where('is_active', 'y')
+          ->get(['academic_struct_id', 'name']);
+
+      $firstDepartment = $this->data['departments']->first();
+      $this->data['selected_department_id'] = $firstDepartment ? $firstDepartment->academic_struct_id : null;
+
+      $this->data['sections'] = SectionModel::programSectionConCatData();
+
       return view(view_teacher.'.routine.index',$this->data);
-    }
+  }
 
     public function fetch_events(Request $request)
     {
@@ -69,8 +104,23 @@ class RoutineController extends Controller
                             ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
                           
                             ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+
+                            ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
+                            ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
+
+
                             ->where('routine_head.is_deleted','n')
                             ->where('routine.is_active','y');
+                             if($request->termId)
+                            {
+                              $class_event = $class_event->where('routine_head.term_id', $request->termId);
+                            }
+
+                          
+
+                            if ($request->department) {
+                                $class_event = $class_event->where('u.academic_struct_id', $request->department);
+                            }
                             if($request->programId)
                             {
                               $class_event =  $class_event->where('routine.program_id',$request->programId);
@@ -96,7 +146,18 @@ class RoutineController extends Controller
                             // {
                             //   $class_event =  $class_event->where('routine.section_id',$request->section);
                             // }
+                           
 
+                          if($request->group_id)
+                          {
+
+                            $class_event =  $class_event->where('rhg.group_id',$request->group_id);
+
+                          }
+                          if($request->start_date && $request->end_date) {
+                              $class_event = $class_event->whereDate('routine.date', '>=', $request->start_date)
+                                                        ->whereDate('routine.date', '<=', $request->end_date);
+                          }
 
                             if(Auth::User()->user_type != 'c')
                             {
@@ -125,7 +186,8 @@ class RoutineController extends Controller
                               term.term_name,
                               program.name as program_name,
                               courses.title as course_name,
-                              GROUP_CONCAT( DISTINCT section.name) as section_name
+                              GROUP_CONCAT( DISTINCT section.name) as section_name,
+                              GROUP_CONCAT( DISTINCT g.name) as group_name
                           ")->groupBy('routine.routine_id')->get();
 
 

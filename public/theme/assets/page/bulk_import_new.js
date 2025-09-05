@@ -8,7 +8,7 @@ let fv, offCanvasEl;
 var collapsedGroups = {};
 
 // datatable (jquery)
-$(function () {
+window.onload = (function () {
   var dt_row_grouping_table = $('.dt-row-grouping'),
     dt_basic;
 

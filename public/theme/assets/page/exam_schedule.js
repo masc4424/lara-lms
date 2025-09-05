@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -34,6 +34,12 @@ $(function () {
         //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
+        {
+          targets: 4,
+          render: function(data, type, full, meta) {
+            return data ? data : '-';
+          }
+        },
         {
           targets: 5,
             render: function (data, type, full, meta) {

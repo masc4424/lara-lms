@@ -61,7 +61,7 @@ class HolidayController extends Controller
                           }
                           if(permissionCheck(['holiday_delete','All Permission'])){
                           $btn.= '<div class="dropdown-divider"></div>
-                          <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'"  action="'.route("holiday.delete",$row->holy_day_calendar_id).'" method="post">
+                          <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'"  action="'.route("holiday.delete",$row->holy_day_calendar_id).'" method="post" data-title="'.$row->name.'">
                           '.csrf_field().'
                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                           </form>';

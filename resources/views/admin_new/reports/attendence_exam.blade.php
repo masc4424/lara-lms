@@ -6,7 +6,7 @@
 </li>
 @endsection
 @section('body')
-
+<a href="{{ session('exam_previous_url', route('reports.exam.running')) }}"><i class="ti ti-arrow-left text-muted mb-2"></i></a>
 <div class="accordion stick-top accordion-bordered" id="courseContent">
   <div class="accordion-item mb-1 {{request()->_token ? 'Active' : ''}}">
     <div class="accordion-header" id="headingTwo">

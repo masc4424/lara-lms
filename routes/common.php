@@ -522,6 +522,7 @@ use App\Course;
 
         Route::get('/get_teacher_bysection','AjaxController@get_teacher_bysection')->name('ajax.get_teacher_bysection');
         Route::get('/get_teacher_bysections','AjaxController@get_teacher_bysections')->name('ajax.get_teacher_bysections');
+        Route::get('/get_group_bysections','AjaxController@get_group_bysections')->name('ajax.get_group_bysections');
         Route::get('/getErpTeacherBySections','AjaxController@getErpTeacherBySections')->name('ajax.getErpTeacherBySections');
 
 
@@ -530,6 +531,7 @@ use App\Course;
         Route::get('/getErpSectionListByCourse','AjaxController@getErpSectionListByCourse')->name('ajax.getErpSectionListByCourse');
 
         Route::get('/getProgramListByTerm','AjaxController@getProgramListByTerm')->name('ajax.getProgramListByTerm');
+        Route::get('/getRoutineProgramListByTerm','AjaxController@getRoutineProgramListByTerm')->name('ajax.getRoutineProgramListByTerm');
         Route::get('/getErpProgramListByTerm','AjaxController@getErpProgramListByTerm')->name('ajax.getErpProgramListByTerm');
         Route::get('/getAcademicStructureByProgram','AjaxController@getAcademicStructureByProgram')->name('ajax.getAcademicStructureByProgram');
         Route::get('/examScheduleDetailsByexamSchedule','AjaxController@examScheduleDetailsByexamSchedule')->name('ajax.examScheduleDetailsByexamSchedule');
@@ -586,6 +588,8 @@ use App\Course;
 
         Route::any('/getTermCategoryByProgram_for_assigned_student','AjaxController@getTermCategoryByProgram_for_assigned_student')->name('ajax.getTermCategoryByProgram_for_assigned_student');
 
+        Route::any('/getTeachersByDepartment','AjaxController@getTeachersByDepartment')->name('ajax.getTeachersByDepartment');
+
     
 
 
@@ -632,3 +636,4 @@ Route::prefix('cron')->group(function (){
 });
 
 Route::any('/createUserSecretKey','AjaxController@createUserSecretKey')->name('createUserSecretKey');
+Route::any('/getSectionByTermCategory','AjaxController@getSectionByTermCategory')->name('ajax.getSectionByTermCategory');

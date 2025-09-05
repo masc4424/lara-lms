@@ -60,7 +60,7 @@ function deleteTemplateStructure(templateId, obj, e) {
 }
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -350,4 +350,29 @@ $(function () {
       }
     });
   }
+});
+
+$('button[data-bs-toggle="modal"]').on('click', function(e) {
+    var currentHierarchyCount = $('.repeater').length;
+
+    // Show Swal only if hierarchy is being added/removed
+    if(currentHierarchyCount !== originalHierarchyCount && originalHierarchyCount > 0) {
+        e.preventDefault();
+
+        Swal.fire({
+            title: 'Confirm Hierarchy Change',
+            text: "If you create this Hierarchy, the Previous Hierarchy content will not be visible.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, create it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if(result.isConfirmed) {
+                $('#validation-form').submit();
+            }
+        });
+    }
+    // else just submit (only updating names)
 });
