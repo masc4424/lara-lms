@@ -738,7 +738,7 @@ class MentorshipController extends Controller
   // }
   
   public function student_details(Request $request, $student_id, $routine_id)
-{
+  {
     $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', '=', 'users.id')
                  ->where('ps.is_active', 'y');
@@ -774,7 +774,6 @@ class MentorshipController extends Controller
     }
     $routine_header_id = $routine->routine_header_id;
 
-    // Get ALL sessions for this teacher-student combination to get correct numbering
     $all_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
         ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
         ->where('ma.student_id', $student_id)
@@ -793,12 +792,10 @@ class MentorshipController extends Controller
         ->orderBy('r.date')
         ->get();
 
-    // Use getAllMentorSessions() method to get session numbers (like session_index does)
     try {
         $sessions = $this->getAllMentorSessions();
         $currentSession = $sessions->firstWhere('routine_header_id', $routine_header_id);
         
-        // Create a lookup map for session numbers
         $sessionNumberMap = [];
         foreach ($sessions as $session) {
             foreach ($all_sessions as $allSession) {
@@ -903,7 +900,7 @@ class MentorshipController extends Controller
   
 
     public function save_session_details(Request $request, $student_id, $routine_id)
-  {
+    {
       $request->validate([
           'agenda_desc' => 'required',
           'notes'       => 'required',
@@ -980,7 +977,7 @@ class MentorshipController extends Controller
           DB::rollBack();
           return redirect()->back()->with('error', 'Failed to save session details: '.$e->getMessage());
       }
-  }
+    }
   
 
   public function addMedicalIncidentRow()
