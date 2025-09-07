@@ -1,10 +1,11 @@
 'use strict';
 
 //Datatable
-$(function () {
-  loadDateTimePickerDisablePreviousDay();
-  loadDateTimePicker();
+window.onload = (function () {
+  // loadDateTimePickerDisablePreviousDay();
+  // loadDateTimePicker();
   loadDatePicker();
+  loadSelect2();
 
   var dt_ajax_table = '.datatables-ajax';
 

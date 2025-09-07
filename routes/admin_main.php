@@ -138,6 +138,16 @@ use App\Course;
         Route::get('banktransfer', 'BankTransferController@show')->name('bank.transfer');
         Route::put('banktransfer/update', 'BankTransferController@update');
 
+        Route::get('admin/lang/create', 'LanguageController@create')->name('show.create');
+
+        Route::get('admin/lang/edit/{id}', 'LanguageController@edit')->name('show.edit');
+
+        Route::put('admin/lang/update/{id}', 'LanguageController@update')->name('languages.update');
+
+        Route::delete('admin/lang/delete/{id}', 'LanguageController@destroy')->name('languages.destroy');
+
+        Route::post('admin/lang/store', 'LanguageController@store')->name('show.store');
+
         Route::get('admin/lang', 'LanguageController@showlang')->name('show.lang');
 
         Route::get('admin/frontstatic/{local}', 'LanguageController@frontstaticword')->name('frontstatic.lang');
@@ -149,6 +159,12 @@ use App\Course;
         Route::post('/admin/update/{lang}/adminTranslations/content','LanguageController@adminupdate')->name('admin.static.update');
 
         Route::get('admin/flashmsg/{local}', 'LanguageController@flashmsgword')->name('flashmsg.lang');
+
+        Route::get('admin/lang/email/{local}', 'LanguageController@emailstaticword')->name('email.static');
+
+        Route::post('admin/lang/email/update/{local}', 'LanguageController@emailupdate')->name('email.update');
+
+        Route::get('/switch-lang/{locale}', 'LanguageController@switchLanguage')->name('switch.lang');
 
         Route::post('/flashmsg/update/{lang}/flashmsgTranslations/content','LanguageController@flashupdate')->name('flashmsg.update');
 

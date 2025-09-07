@@ -124,12 +124,13 @@ class ExaminationController extends BaseController
       $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
 			if($reAttempt=='true')
 			{
-				$this->data = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
+				$clearData = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
 			}
 			StudentExaminationModel::init_student_exam($studentId,$examId);
       $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
       $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
-      //$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+      
+			//$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);

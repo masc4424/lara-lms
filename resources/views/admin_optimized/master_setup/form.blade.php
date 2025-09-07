@@ -122,13 +122,13 @@
     
    <div class="row">
       <div class="col-md-6 mb-3">
-          <label for="custom_link" class="form-label">Web Page Link*</label>
+          <label for="custom_link" class="form-label">Web Page Link <span class="text-danger">*</span></label>
           <input type="text" class="form-control" id="custom_link" name="custom_link" placeholder="For eg: www.youtube.com Acidsbases&s"  value="{{ isset($row) ? $row->custom_link : '' }}">
       </div>
       <div class="col-md-6 mb-3">
-          <label for="display_text" class="form-label">Display text*</label>
+          <label for="display_text" class="form-label">Display text <span class="text-danger">*</span></label>
           <input type="text" class="form-control" id="display_text" name="display_text" placeholder="For eg: Fees payment" value="{{ isset($row) ? $row->display_text : '' }}" 
-          onkeyup="updateButtonText(this.value)">
+          onkeyup="updateButtonText(this.value)" maxlength="20">
       </div>
     
         <div class="col-md-6">
@@ -183,11 +183,11 @@
       </div>
       <div class="col-md-6">
           <p class="text-body">HOVER PREVIEW</p>
-          <button class="btn" id="previewButton" 
+          <span class="btn" id="previewButton" 
                   style="background-color: {{ isset($row) && $row->set_color ? $row->set_color : '#7167E8' }}; color: white;">
               <i class="ti ti-arrow-up-right me-2"></i>
               {{ isset($row) ? $row->display_text : 'Display Text' }}
-          </button>
+          </span>
       </div>
   </div>
   
@@ -201,7 +201,16 @@
 <div class="col-md-12 mb-3">
   <label for="duration_unit_in_months" class="form-label">Duration (in months) <span class="text-danger">*</span></label>
   <input type="number" id="duration_unit_in_months" name="duration_unit_in_months" class="form-control" 
-         placeholder="Enter duration in minutes" min="1"
+         placeholder="Enter duration in months" min="1"
          value="{{ isset($row) ? $row->duration_unit_in_months : '' }}" required>
+</div>
+@endif
+
+@if($header_code == "master_setup_category_calender_activity")
+<div class="col-md-12 mb-3">
+  <label for="code" class="form-label">Code <span class="text-danger">*</span></label>
+  <input type="text" id="code" name="code" class="form-control" 
+         placeholder="Enter code" 
+         value="{{ isset($row) ? $row->code : '' }}" required>
 </div>
 @endif

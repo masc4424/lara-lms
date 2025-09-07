@@ -1,3 +1,6 @@
+ALTER TABLE `adm_client_settings_value`
+ ADD COLUMN `enable_survey_feedback` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `has_course_mentor`;
+
 ALTER TABLE `adm_tran_active_course_student_grade` CHANGE `course_id` `mst_course_id` INT NOT NULL;
 
 ALTER TABLE `adm_tran_active_course_student_grade` ADD `is_cencle_result` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `data_origin`;

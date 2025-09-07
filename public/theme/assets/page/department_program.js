@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -12,12 +12,13 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"},
         {data: 'university_program_id', width: '10%'},
         {data: 'name', name: 'adm_mst_university_program.name', width: '25%'},
         {data: 'award_name', name: 'a.name', width: '15%'},
         {data: 'duration', name: 'duration', width: '20%'},      
-        {data: 'is_active', name: 'is_active', width: '10%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'is_active', name: 'is_active', width: '10%'}
+        
       ],
       columnDefs  : [
         // {
@@ -33,7 +34,7 @@ $(function () {
         //   }
         // },
         {
-          targets: 4,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -293,7 +294,13 @@ $(function () {
 
     $(target).on('hidden.bs.collapse', function () {
       var totalCredit = button.data('total-credit'); // Get the total credit from the data attribute
-      button.html(key + ' : ' + totalCredit); // Add the colon and total credit to the key text when collapsed
+      
+      // Check if totalCredit exists and is not undefined
+      if (totalCredit !== undefined && totalCredit !== null) {
+        button.html(key + ' : ' + totalCredit); // Add the colon and total credit to the key text when collapsed
+      } else {
+        button.html(key); // Just show the key text if no total credit data
+      }
     });
   });
 });

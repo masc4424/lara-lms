@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   loadDateTimePickerDisablePreviousDay();
   loadDateTimePicker();
   loadDatePicker();

@@ -66,31 +66,33 @@
               <div class="col-12">
                 <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                   <h5 class="card-header mt-2">{{$header->name}}</h5>
-                  <div class="create-button d-none" id="add_button_{{$header->code}}">
-                    @if($header->code == 'client_setting' || $header->code =='omp')
-                    @elseif($header->code == 'master_setup_faq')
-                      @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
-                        <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
-                          <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
+                  @if($header->has_add_option == 'y')
+                    <div class="create-button d-none" id="add_button_{{$header->code}}">
+                      @if($header->code == 'client_setting' || $header->code =='omp')
+                      @elseif($header->code == 'master_setup_faq')
+                        @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
+                          <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
+                            <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
+                          </a>
+                        @endif
+                        <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                          <i class="ti ti-plus me-1"></i>Question
+                        </a>
+                      @elseif($header->code == 'master_setup_po')
+                      <a href="{{route('master_setup.add_new_po')}}" class="btn btn-primary waves-effect waves-light  pl-3 ps-3">
+                          <i class="ti ti-plus me-1"></i>New PO
+                      </a>
+                      @elseif($header->code == 'master_setup_course_categories')
+                        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                          <i class="ti ti-plus me-1"></i>Course Category
+                        </a>
+                      @else
+                        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                          <i class="ti ti-plus me-1"></i>{{$header->name}}
                         </a>
                       @endif
-                      <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                        <i class="ti ti-plus me-1"></i>Question
-                      </a>
-                    @elseif($header->code == 'master_setup_po')
-                    <a href="{{route('master_setup.add_new_po')}}" class="btn btn-primary waves-effect waves-light  pl-3 ps-3">
-                        <i class="ti ti-plus me-1"></i>New PO
-                    </a>
-                    @elseif($header->code == 'master_setup_course_categories')
-                      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                        <i class="ti ti-plus me-1"></i>Course Category
-                      </a>
-                    @else
-                      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                        <i class="ti ti-plus me-1"></i>{{$header->name}}
-                      </a>
-                    @endif
-                  </div>
+                    </div>
+                  @endif
                 </div>
               </div>
             </div>

@@ -1,4 +1,4 @@
-@extends('admin/layouts.master')
+@extends(view_admin.'/layouts.master')
 @section('title', 'Language - Admin')
 @section('body')
 
@@ -19,7 +19,7 @@
           
 
      
-            <div class="box-footer">
+            <div class="box-footer mt-2 float-end">
               <button type="submit" class="btn btn-primary btn-md btn-flat">
                 <i class="fa fa-save"></i> Save Changes
               </button>

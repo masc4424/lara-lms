@@ -75,7 +75,7 @@
         @if(permissionCheck(['student_semester_subject_application_list','All Permission']))
           <li class="menu-item {{ Nav::isRoute('student.semester_subject_application.form') }}">
             <a href="{{route('student.semester_subject_application.form')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.elective') }}">{{ __('adminstaticword.elective') }}</div>
+              <div data-i18n="{{ __('adminstaticword.elective') }}">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</div>
             </a>
           </li>
         @endif

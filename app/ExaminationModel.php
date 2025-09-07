@@ -189,6 +189,7 @@ class ExaminationModel extends Model
 
 		$result_samary = DB::select("SELECT 
 		users.id,
+		users.identification_number,
 		users.full_name,
 		users.dob,
 		users.email,

@@ -251,7 +251,7 @@
               </div>
             </div>
             <div class="col-md-4">
-              <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }}</label>
+              <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker-disable-past datepicker" id="datepickerStart">
                   <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>

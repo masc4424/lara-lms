@@ -82,6 +82,11 @@ $(function () {
       $(document).on('click', '.btn_rem_del', function(event){
       event.preventDefault();
       var card = $(this).closest('.card');
+      var cardIndex = $('.newpo_wrapper .card').index(card);
+      if (cardIndex === 0) {
+          toastr.error("Cannot delete the first section.");
+          return false;
+      }
       Swal.fire({
         title: 'Are you sure you want to delete ?',
         icon: 'warning',

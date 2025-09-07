@@ -46,6 +46,17 @@
     <div class="row">
       <div class="col-12">
         <ul class="nav nav-pills" role="tablist">
+          @if(permissionCheck(['teacher_overview','All Permission']))
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" 
+              href="{{route('user.my_teacher_profile')}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              <i class="tf-icons ti ti-briefcase ti-xs me-1"></i>
+              Overview
+            </a>
+          </li>
+          @endif
           <li class="nav-item" role="presentation">
             <a class="nav-link active" 
               href="javascript:void(0);" 

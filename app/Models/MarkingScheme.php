@@ -21,6 +21,7 @@ class MarkingScheme extends Model
         'is_active',
         'created_by',
         'updated_by',
+        'category_calender_activity_id',
     ];
 
     public static function getMarschemeDetails($msh_id = null, $course_id = null){

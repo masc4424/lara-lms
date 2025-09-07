@@ -1443,4 +1443,9 @@ return [
     'ShowFilesstudent_bulk_data_modify' => 'Show files student bulk data modify',
     'backlog_student_data_result_entry' => 'Backlog student data result entry',
     'Enrollment' => 'Enrollment',
+    'referral' => 'Referral',
+    'with' => 'with',
+    'calender' => 'Calendar',
+    'NoStudentsMessage' => 'No Student Available',
+    'evaluate_result_parameter' => 'Evaluate Result Parameter',
 ];
