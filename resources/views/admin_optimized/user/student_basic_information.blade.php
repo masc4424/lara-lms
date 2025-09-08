@@ -102,6 +102,14 @@
               {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
             </a>
           </li>
+            <li class="nav-item mx-2" role="presentation">
+              <a class="btn btn-primary" 
+                href="{{$route_change_academic_info}}"
+                aria-selected="true" 
+                tabindex="-1">
+                Change Academic Info.
+              </a>
+            </li>
           @endif
         </ul>
       </div>

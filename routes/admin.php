@@ -650,6 +650,9 @@ Route::prefix('question')->group(function (){
 
 
                 Route::any('basic_information/{id}','StudentController@basic_information')->name('student.basic_information');
+                Route::any('change-academic-info/{id}','StudentController@ChangeAcadmicInfo')->name('student.ChangeAcadmicInfo');
+                Route::post('update-academic-info', 'StudentController@UpdateAcadmicInfo')->name('student.UpdateAcadmicInfo');
+                Route::post('delete-academic-info', 'StudentController@DeleteAcademicInfo')->name('student.DeleteAcademicInfo');
                 
 
                 });
