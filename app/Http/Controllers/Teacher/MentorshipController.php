@@ -737,166 +737,370 @@ class MentorshipController extends Controller
   //     return view(theme_teacher.'.mentor.mentor_student_details', $this->data);
   // }
   
-  public function student_details(Request $request, $student_id, $routine_id)
-  {
-    $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
-            $join->on('ps.user_id', '=', 'users.id')
-                 ->where('ps.is_active', 'y');
-        })
-        ->join('adm_mst_university_program as up','up.university_program_id','=','ps.university_program_id')
-        ->leftJoin('adm_mst_program as p','ps.program_id','=','p.program_id')
-        ->where('users.id', $student_id)
-        ->where('users.client_id', Auth::user()->client_id) 
-        ->select([
-            'users.*',
-            'up.name as program_name',
-            'p.name as semester_name'
-        ])
-        ->firstOrFail();
-
-    $this->data['student_profile_data'] = [
-        'full_name'  => $this->data['student']->full_name,
-        'short_name' => collect(explode(' ', $this->data['student']->full_name))
-                        ->filter()
-                        ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
-                        ->join(''),
-        'dob'        => $this->data['student']->dob,
-        'phone'      => $this->data['student']->mobile,
-        'email'      => $this->data['student']->email,
-        'department' => $this->data['student']->program_name,
-        'semester'   => $this->data['student']->semester_name,
-        'user_img'   => $this->data['student']->user_img,
-    ];
-
-    $routine = RoutineModel::where('routine_id', $routine_id)->first();
-    if (!$routine) {
-        abort(404, 'Routine not found');
+    public function student_details(Request $request, $student_id, $routine_id)
+    {
+      $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
+              $join->on('ps.user_id', '=', 'users.id')
+                   ->where('ps.is_active', 'y');
+          })
+          ->join('adm_mst_university_program as up','up.university_program_id','=','ps.university_program_id')
+          ->leftJoin('adm_mst_program as p','ps.program_id','=','p.program_id')
+          ->where('users.id', $student_id)
+          ->where('users.client_id', Auth::user()->client_id) 
+          ->select([
+              'users.*',
+              'up.name as program_name',
+              'p.name as semester_name'
+          ])
+          ->firstOrFail();
+  
+      $this->data['student_profile_data'] = [
+          'full_name'  => $this->data['student']->full_name,
+          'short_name' => collect(explode(' ', $this->data['student']->full_name))
+                          ->filter()
+                          ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                          ->join(''),
+          'dob'        => $this->data['student']->dob,
+          'phone'      => $this->data['student']->mobile,
+          'email'      => $this->data['student']->email,
+          'department' => $this->data['student']->program_name,
+          'semester'   => $this->data['student']->semester_name,
+          'user_img'   => $this->data['student']->user_img,
+      ];
+  
+      $routine = RoutineModel::where('routine_id', $routine_id)->first();
+      if (!$routine) {
+          abort(404, 'Routine not found');
+      }
+      $routine_header_id = $routine->routine_header_id;
+  
+      $all_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
+          ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
+          ->where('ma.student_id', $student_id)
+          ->where('ma.client_id', Auth::user()->client_id)
+          ->where('ma.teacher__id', Auth::user()->id) // Add this filter for current teacher only
+          ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
+          ->select([
+              'adm_tran_routine_header.routine_header_id',
+              'adm_tran_routine_header.start_date as header_start_date',
+              'adm_tran_routine_header.user_id',
+              'r.routine_id',
+              'r.date as date',
+              'r.end_time'
+          ])
+          ->groupBy('r.routine_id')
+          ->orderBy('r.date')
+          ->get();
+  
+      try {
+          $sessions = $this->getAllMentorSessions();
+          $currentSession = $sessions->firstWhere('routine_header_id', $routine_header_id);
+          
+          $sessionNumberMap = [];
+          foreach ($sessions as $session) {
+              foreach ($all_sessions as $allSession) {
+                  if ($allSession->routine_header_id == $session->routine_header_id) {
+                      $sessionNumberMap[$allSession->routine_id] = $session->session_number;
+                      break;
+                  }
+              }
+          }
+      } catch (Exception $e) {
+          // Fallback if getAllMentorSessions() doesn't exist
+          $sessions = collect();
+          $currentSession = null;
+          $sessionNumberMap = [];
+          
+          foreach ($all_sessions as $index => $session) {
+              $sessionNumberMap[$session->routine_id] = $index + 1;
+          }
+      }
+  
+      $completed_sessions = $all_sessions->filter(function ($row) use ($routine_id) {
+          return $row->routine_id != $routine_id; // exclude current
+      });
+  
+      // Keep original mentorship_sessions for backward compatibility
+      $this->data['mentorship_sessions'] = $completed_sessions->values()->map(function ($row, $index) use ($student_id, $sessionNumberMap) {
+          $dir = DB::table('adm_tran_mentor_diractory')
+              ->where('routine_id', $row->routine_id)
+              ->where('student_id', $student_id)
+              ->where('teacher_id', $row->user_id)
+              ->where('client_id', Auth::user()->client_id)
+              ->first();
+  
+          if (!$dir) {
+              return null;
+          }
+  
+          $rating = DB::table('adm_tran_mentor_diractory_rating')
+              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+              ->where('student_id', $student_id)
+              ->where('client_id', Auth::user()->client_id)
+              ->value('number_of_rating');
+  
+          $incidents = DB::table('adm_tran_mentor_diractory_medical_details')
+              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+              ->orderBy('incident_date','desc')
+              ->get()
+              ->map(function($incident) {
+                  return (object) [
+                      'desc' => $incident->medical_incidant_desc,
+                      'date' => $incident->incident_date
+                  ];
+              });
+  
+          $sessionNumber = $sessionNumberMap[$row->routine_id] ?? ($index + 1);
+  
+          return [
+              'mentor_diractory_id' => $dir->mentor_diractory_id,
+              'routine_id'          => $row->routine_id,
+              'teacher_id'          => $row->user_id,
+              'title'               => 'Mentorship Session No. ' . $sessionNumber,
+              'date'                => Carbon::parse($row->date)->format('d-M-Y'),
+              'agenda'              => $dir->agenda_desc ?? 'No agenda recorded',
+              'solution'            => $dir->notes ?? 'No notes recorded',
+              'rating'              => $rating,
+              'incidents'           => $incidents,
+          ];
+      })
+      ->filter()
+      ->values();
+  
+      // NEW: Create timeline version for better UI
+      $mentorship_sessions_timeline = $completed_sessions->values()->map(function ($row, $index) use ($student_id, $sessionNumberMap) {
+          $dir = DB::table('adm_tran_mentor_diractory')
+              ->where('routine_id', $row->routine_id)
+              ->where('student_id', $student_id)
+              ->where('teacher_id', $row->user_id)
+              ->where('client_id', Auth::user()->client_id)
+              ->first();
+  
+          if (!$dir) {
+              return null;
+          }
+  
+          $rating = DB::table('adm_tran_mentor_diractory_rating')
+              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+              ->where('student_id', $student_id)
+              ->where('client_id', Auth::user()->client_id)
+              ->value('number_of_rating');
+  
+          $incidents = DB::table('adm_tran_mentor_diractory_medical_details')
+              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+              ->orderBy('incident_date','desc')
+              ->get()
+              ->map(function($incident) {
+                  return (object) [
+                      'desc' => $incident->medical_incidant_desc,
+                      'date' => $incident->incident_date
+                  ];
+              });
+  
+          $sessionNumber = $sessionNumberMap[$row->routine_id] ?? ($index + 1);
+          $sessionDate = Carbon::parse($row->date);
+  
+          return [
+              'type' => 'session',
+              'mentor_diractory_id' => $dir->mentor_diractory_id,
+              'routine_id'          => $row->routine_id,
+              'teacher_id'          => $row->user_id,
+              'title'               => 'Mentorship Session No. ' . $sessionNumber,
+              'date'                => $sessionDate->format('d-M-Y'),
+              'datetime'            => $sessionDate,
+              'sort_timestamp'      => $sessionDate->timestamp,
+              'agenda'              => $dir->agenda_desc ?? 'No agenda recorded',
+              'solution'            => $dir->notes ?? 'No notes recorded',
+              'rating'              => $rating,
+              'incidents'           => $incidents,
+          ];
+      })
+      ->filter()
+      ->values();
+  
+      // Get ALL mentor assignments for this student to track changes
+      $all_mentor_assignments = DB::table('adm_tran_mentor_assign as ma')
+          ->join('users as u', 'u.id', 'ma.teacher__id')
+          ->where('ma.student_id', $student_id)
+          ->where('ma.client_id', Auth::user()->client_id)
+          ->select([
+              'ma.start_date',
+              'ma.end_date',
+              'ma.is_active',
+              'ma.change_mentor_request',
+              'u.full_name as mentor_name',
+              'u.user_img as user_img',
+              'ma.teacher__id as mentor_id',
+              'ma.created_at'
+          ])
+          ->orderBy('ma.start_date')
+          ->get();
+  
+      // Process mentor changes by comparing consecutive assignments
+      $mentor_change_items = collect();
+  
+      for ($i = 0; $i < count($all_mentor_assignments) - 1; $i++) {
+          $current = $all_mentor_assignments[$i];
+          $next = $all_mentor_assignments[$i + 1];
+          
+          // Only show mentor changes that involve the current teacher
+          if ($current->end_date && $current->change_mentor_request === 'c' && 
+              ($current->mentor_id == Auth::user()->id || $next->mentor_id == Auth::user()->id)) {
+              
+              $changeDate = Carbon::parse($current->end_date);
+              
+              $mentor_change_items->push([
+                  'type' => 'mentor_change',
+                  'title' => 'Mentor Changed',
+                  'date' => $changeDate->format('d-M-Y'),
+                  'datetime' => $changeDate,
+                  'sort_timestamp' => $changeDate->timestamp,
+                  'old_mentor_name' => $current->mentor_name,
+                  'new_mentor_name' => $next->mentor_name,
+                  'short_old_name' => collect(explode(' ', $current->mentor_name))
+                                    ->filter() 
+                                    ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                                    ->join(''),
+                  'short_new_name' => collect(explode(' ', $next->mentor_name))
+                                    ->filter() 
+                                    ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                                    ->join(''),
+                  'old_mentor_img' => $current->user_img,
+                  'new_mentor_img' => $next->user_img,
+                  'old_mentor_id' => $current->mentor_id,
+                  'new_mentor_id' => $next->mentor_id,
+                  'involves_current_teacher' => ($current->mentor_id == Auth::user()->id || $next->mentor_id == Auth::user()->id)
+              ]);
+          }
+      }
+  
+      // Alternative approach if the above doesn't capture all changes
+      if ($mentor_change_items->isEmpty()) {
+          $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
+              ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
+              ->where('ma1.student_id', $student_id)
+              ->where('ma1.client_id', Auth::user()->client_id)
+              ->where('ma1.is_active', 'n')
+              ->where('ma1.change_mentor_request', 'c')
+              ->where(function($query) {
+                  // Only get changes involving the current teacher
+                  $query->where('ma1.teacher__id', Auth::user()->id)
+                        ->orWhereExists(function($subQuery) use ($student_id) {
+                            $subQuery->select(DB::raw(1))
+                                     ->from('adm_tran_mentor_assign as ma2')
+                                     ->whereRaw('ma2.student_id = ?', [$student_id])
+                                     ->where('ma2.teacher__id', Auth::user()->id)
+                                     ->whereRaw('ma2.start_date >= ma1.end_date');
+                        });
+              })
+              ->select([
+                  'ma1.end_date as change_date',
+                  'ma1.start_date as old_mentor_start_date',
+                  'old_mentor.full_name as old_mentor_name',
+                  'old_mentor.user_img as old_mentor_img',
+                  'ma1.teacher__id as old_mentor_id',
+              ])
+              ->orderBy('ma1.end_date')
+              ->get();
+  
+          $mentor_change_items = $mentor_changes_direct->map(function($change) use ($student_id) {
+              // Find the next mentor after this change
+              $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+                  ->join('users as u', 'u.id', 'ma.teacher__id')
+                  ->where('ma.student_id', $student_id)
+                  ->where('ma.client_id', Auth::user()->client_id)
+                  ->where('ma.start_date', '>=', $change->change_date)
+                  ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
+                  ->orderBy('ma.start_date')
+                  ->select([
+                      'u.full_name as new_mentor_name',
+                      'u.user_img as new_mentor_img',
+                      'ma.teacher__id as new_mentor_id'
+                  ])
+                  ->first();
+  
+              if (!$new_mentor) {
+                  $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+                      ->join('users as u', 'u.id', 'ma.teacher__id')
+                      ->where('ma.student_id', $student_id)
+                      ->where('ma.client_id', Auth::user()->client_id)
+                      ->where('ma.is_active', 'y')
+                      ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
+                      ->select([
+                          'u.full_name as new_mentor_name',
+                          'u.user_img as new_mentor_img',
+                          'ma.teacher__id as new_mentor_id'
+                      ])
+                      ->first();
+              }
+  
+              // Only include if it involves the current teacher
+              if ($change->old_mentor_id == Auth::user()->id || ($new_mentor && $new_mentor->new_mentor_id == Auth::user()->id)) {
+                  $changeDate = Carbon::parse($change->change_date);
+                  
+                  return [
+                      'type' => 'mentor_change',
+                      'title' => 'Mentor Changed',
+                      'date' => $changeDate->format('d-M-Y'),
+                      'datetime' => $changeDate,
+                      'sort_timestamp' => $changeDate->timestamp,
+                      'old_mentor_name' => $change->old_mentor_name,
+                      'new_mentor_name' => $new_mentor ? $new_mentor->new_mentor_name : 'Not Assigned',
+                      'short_old_name' => collect(explode(' ', $change->old_mentor_name))
+                                        ->filter() 
+                                        ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                                        ->join(''),
+                      'short_new_name' => $new_mentor ? collect(explode(' ', $new_mentor->new_mentor_name))
+                                        ->filter() 
+                                        ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                                        ->join('') : 'NA',
+                      'old_mentor_img' => $change->old_mentor_img,
+                      'new_mentor_img' => $new_mentor ? $new_mentor->new_mentor_img : null,
+                      'old_mentor_id' => $change->old_mentor_id,
+                      'new_mentor_id' => $new_mentor ? $new_mentor->new_mentor_id : null,
+                  ];
+              }
+              
+              return null;
+          })->filter()->values();
+      }
+  
+      // Combine timeline items
+      $timeline_items = $mentorship_sessions_timeline->concat($mentor_change_items)
+          ->sortByDesc('sort_timestamp')
+          ->values();
+  
+      $this->data['mentorship_timeline'] = $timeline_items;
+  
+      // Set mentorship name
+      if ($currentSession && isset($currentSession->session_number)) {
+          $this->data['mentorship_name'] = 'Mentorship Session No. ' . $currentSession->session_number;
+      } else {
+          $currentSessionNumber = $sessionNumberMap[$routine_id] ?? 1;
+          $this->data['mentorship_name'] = 'Mentorship Session No. ' . $currentSessionNumber;
+      }
+  
+      // Get current session details
+      $this->data['session_details'] = DB::table('adm_tran_mentor_diractory')
+          ->where('routine_id', $routine_id)
+          ->where('student_id', $student_id)
+          ->where('teacher_id', Auth::id())
+          ->where('client_id', Auth::user()->client_id)
+          ->first();
+  
+      $this->data['medical_incidents'] = [];
+      if ($this->data['session_details']) {
+          $this->data['medical_incidents'] = DB::table('adm_tran_mentor_diractory_medical_details')
+              ->where('mentor_diractory_id', $this->data['session_details']->mentor_diractory_id)
+              ->orderBy('incident_date','desc')
+              ->get();
+      }
+  
+      $this->data['student_id'] = $student_id;
+      $this->data['routine_id'] = $routine_id;
+  
+      return view(theme_teacher.'.mentor.mentor_student_details', $this->data);
     }
-    $routine_header_id = $routine->routine_header_id;
-
-    $all_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
-        ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
-        ->where('ma.student_id', $student_id)
-        ->where('ma.client_id', Auth::user()->client_id)
-        ->where('ma.teacher__id', Auth::user()->id) // Add this filter for current teacher only
-        ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
-        ->select([
-            'adm_tran_routine_header.routine_header_id',
-            'adm_tran_routine_header.start_date as header_start_date',
-            'adm_tran_routine_header.user_id',
-            'r.routine_id',
-            'r.date as date',
-            'r.end_time'
-        ])
-        ->groupBy('r.routine_id')
-        ->orderBy('r.date')
-        ->get();
-
-    try {
-        $sessions = $this->getAllMentorSessions();
-        $currentSession = $sessions->firstWhere('routine_header_id', $routine_header_id);
-        
-        $sessionNumberMap = [];
-        foreach ($sessions as $session) {
-            foreach ($all_sessions as $allSession) {
-                if ($allSession->routine_header_id == $session->routine_header_id) {
-                    $sessionNumberMap[$allSession->routine_id] = $session->session_number;
-                    break;
-                }
-            }
-        }
-    } catch (Exception $e) {
-        // Fallback if getAllMentorSessions() doesn't exist
-        $sessions = collect();
-        $currentSession = null;
-        $sessionNumberMap = [];
-        
-        // Create fallback session numbers based on chronological order
-        foreach ($all_sessions as $index => $session) {
-            $sessionNumberMap[$session->routine_id] = $index + 1;
-        }
-    }
-
-    $completed_sessions = $all_sessions->filter(function ($row) use ($routine_id) {
-        return $row->routine_id != $routine_id; // exclude current
-    });
-
-    $this->data['mentorship_sessions'] = $completed_sessions->values()->map(function ($row, $index) use ($student_id, $sessionNumberMap) {
-        $dir = DB::table('adm_tran_mentor_diractory')
-            ->where('routine_id', $row->routine_id)
-            ->where('student_id', $student_id)
-            ->where('teacher_id', $row->user_id)
-            ->where('client_id', Auth::user()->client_id)
-            ->first();
-
-        if (!$dir) {
-            return null;
-        }
-
-        $rating = DB::table('adm_tran_mentor_diractory_rating')
-            ->where('mentor_diractory_id', $dir->mentor_diractory_id)
-            ->where('student_id', $student_id)
-            ->where('client_id', Auth::user()->client_id)
-            ->value('number_of_rating');
-
-        $incidents = DB::table('adm_tran_mentor_diractory_medical_details')
-            ->where('mentor_diractory_id', $dir->mentor_diractory_id)
-            ->orderBy('incident_date','desc')
-            ->get()
-            ->map(function($incident) {
-                return (object) [
-                    'desc' => $incident->medical_incidant_desc,
-                    'date' => $incident->incident_date
-                ];
-            });
-
-        // Get the correct session number from the map
-        $sessionNumber = $sessionNumberMap[$row->routine_id] ?? ($index + 1);
-
-        return [
-            'mentor_diractory_id' => $dir->mentor_diractory_id,
-            'routine_id'          => $row->routine_id,
-            'teacher_id'          => $row->user_id,
-            'title'               => 'Mentorship Session No. ' . $sessionNumber,
-            'date'                => Carbon::parse($row->date)->format('d-M-Y'),
-            'agenda'              => $dir->agenda_desc ?? 'No agenda recorded',
-            'solution'            => $dir->notes ?? 'No notes recorded',
-            'rating'              => $rating,
-            'incidents'           => $incidents, // Fixed structure for blade template
-        ];
-    })
-    ->filter()
-    ->values();
-
-    // Set the correct mentorship name using the same logic as session_index
-    if ($currentSession && isset($currentSession->session_number)) {
-        $this->data['mentorship_name'] = 'Mentorship Session No. ' . $currentSession->session_number;
-    } else {
-        // Fallback using the session number map
-        $currentSessionNumber = $sessionNumberMap[$routine_id] ?? 1;
-        $this->data['mentorship_name'] = 'Mentorship Session No. ' . $currentSessionNumber;
-    }
-
-    $this->data['session_details'] = DB::table('adm_tran_mentor_diractory')
-        ->where('routine_id', $routine_id)
-        ->where('student_id', $student_id)
-        ->where('teacher_id', Auth::id())
-        ->where('client_id', Auth::user()->client_id)
-        ->first();
-
-    $this->data['medical_incidents'] = [];
-    if ($this->data['session_details']) {
-        $this->data['medical_incidents'] = DB::table('adm_tran_mentor_diractory_medical_details')
-            ->where('mentor_diractory_id', $this->data['session_details']->mentor_diractory_id)
-            ->orderBy('incident_date','desc')
-            ->get();
-    }
-
-    $this->data['student_id'] = $student_id;
-    $this->data['routine_id'] = $routine_id;
-
-    return view(theme_teacher.'.mentor.mentor_student_details', $this->data);
-  }
   
 
     public function save_session_details(Request $request, $student_id, $routine_id)
