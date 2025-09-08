@@ -124,10 +124,12 @@
                                     <div class="col-md-9 mb-3">
                                         <label for="option{{ $index + 1 }}" class="form-label">Option {{ $index + 1 }}</label>
                                         <input type="text" class="form-control" name="options[]" id="option{{ $index + 1 }}" value="{{ $answer->answer }}">
+                                        <div class="invalid-feedback"></div>
                                     </div>
                                     <div class="col-md-2 mb-3">
                                         <label for="marks{{ $index + 1 }}" class="form-label">Marks</label>
                                         <input type="number" class="form-control" name="marks[]" id="marks{{ $index + 1 }}" value="{{ $answer->weightage }}" min="0">
+                                        <div class="invalid-feedback"></div>
                                     </div>
                                     <div class="col-auto">
                                         @if($index >= 2)
@@ -144,10 +146,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option1" class="form-label">Option 1</label>
                                     <input type="text" class="form-control" name="options[]" id="option1" value="Unsure">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks1" class="form-label">Marks</label>
                                     <input type="number" class="form-control" name="marks[]" id="marks1" min="0" value="1">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -159,10 +163,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option2" class="form-label">Option 2</label>
                                     <input type="text" class="form-control" name="options[]" id="option2" value="Very Weak">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks2" class="form-label">Marks</label>
                                     <input type="number" class="form-control" name="marks[]" id="marks2" min="0" value="2">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -174,10 +180,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option3" class="form-label">Option 3</label>
                                     <input type="text" class="form-control" name="options[]" id="option3" value="Weak">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks3" class="form-label">Marks</label>
                                     <input type="number" class="form-control" name="marks[]" id="marks3" min="0" value="3">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -189,10 +197,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option4" class="form-label">Option 4</label>
                                     <input type="text" class="form-control" name="options[]" id="option4" value="Strong">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks4" class="form-label">Marks</label>
                                     <input type="number" class="form-control" name="marks[]" id="marks4" min="0" value="4">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">
@@ -204,10 +214,12 @@
                                 <div class="col-md-9 mb-3">
                                     <label for="option5" class="form-label">Option 5</label>
                                     <input type="text" class="form-control" name="options[]" id="option5" value="Very Strong">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-md-2 mb-3">
                                     <label for="marks5" class="form-label">Marks</label>
                                     <input type="number" class="form-control" name="marks[]" id="marks5" min="0" value="5">
+                                    <div class="invalid-feedback"></div>
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-link border-0 bg-label-secondary rounded-circle p-2 text-black remove-option">

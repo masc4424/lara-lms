@@ -96,6 +96,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/hide-response','ExitSurveyController@hide_response')->name('teacher.course.exit_survey_hide_response');
 		Route::any('/view_response/{id}','ExitSurveyController@view_response')->name('teacher.course.exit_survey_view_response');
 		Route::any('/preview/{id}', 'ExitSurveyController@preview')->name('teacher.course.exit_survey_preview')->where('id', '[0-9]+');
+		Route::any('/exit-survey/question-row', 'ExitSurveyController@getQuestionRow')->name('teacher.course.exit_survey_question.row');
 
 
 

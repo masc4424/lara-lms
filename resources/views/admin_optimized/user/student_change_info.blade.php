@@ -115,7 +115,7 @@
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="section_id_{{ $program_student->program_student_id }}">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                        <select id="section_id_{{ $program_student->program_student_id }}" name="section_id" class="form-select select2 required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <select id="section_id_{{ $program_student->program_student_id }}" name="section_id" class="form-select select2 required section-required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                           <option value="">{{ __('adminstaticword.Select') }}</option>
                           @if(isset($sections))
                             @foreach($sections as $section)

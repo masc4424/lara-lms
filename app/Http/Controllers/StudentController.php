@@ -2251,6 +2251,7 @@ class StudentController extends Controller
         $termId = $request->get('term_id') ?? $request->input('term_id');
         $universityProgramId = $request->get('university_program_id') ?? $request->input('university_program_id');
         $programId = $request->get('program_id') ?? $request->input('program_id');
+        $sectionId = $request->get('section_id') ?? null;
         $userId = $request->get('user_id') ?? $id;
 
         // ✅ Check required params
@@ -2267,85 +2268,116 @@ class StudentController extends Controller
             ], 422);
         }
 
-        try {
-            // ✅ Run your query chain (kept as is, shortened here for clarity)
-            $availableCourses = DB::table('adm_mst_university_program_course as upc')
-                ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
-                ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
-                ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
-                ->leftJoin('adm_tran_course_student as cs', function($join) use ($userId, $termId) {
-                    $join->on('cs.course_id', '=', 'c.id')
-                         ->where('cs.user_id', '=', $userId)
-                         ->where('cs.term_id', '=', $termId);
-                })
-                ->select(
-                    'c.id as course_id',
-                    'c.title as course_name',
-                    'c.course_code',
-                    'mc.mst_courses_id',
-                    'mc.course_name as mst_course_name',
-                    'up.name as university_program_name',
-                    'upc.is_mandatory',
-                    'upc.is_active as course_active',
-                    DB::raw('CASE WHEN cs.course_id IS NOT NULL THEN 1 ELSE 0 END as is_enrolled')
-                )
-                ->where('up.university_program_id', $universityProgramId)
-                ->where('c.term_id', $termId)
-                ->where('upc.is_active', 'y')
-                ->where('mc.is_active', 'y')
-                ->where('c.is_active', 'y')
-                ->where('up.is_active', 'y')
-                ->distinct()
-                ->orderBy('c.title')
-                ->get();
+      try {
+          // ✅ Check if section_id is available
+          $sectionId = $request->get('section_id') ?? $request->input('section_id');
 
-            // ✅ No courses found
-            if ($availableCourses->isEmpty()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'No courses found for the given parameters.',
-                    'data'    => []
-                ]);
-            }
+          if (!empty($sectionId)) {
+              // Fetch courses for a specific section
+              $filteredCourses = DB::table('adm_mst_university_program_course as upc')
+                  ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+                  ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+                  ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+                  ->join('adm_tran_course_student as cs', function($join) use ($userId) {
+                      $join->on('cs.course_id', '=', 'c.id')
+                          ->where('cs.user_id', '=', $userId);
+                  })
+                  ->leftJoin('adm_mst_section as section', 'section.section_id', '=', 'cs.section_id')
+                  ->select(
+                      'c.id as course_id',
+                      'c.title as course_name',
+                      'c.course_code',
+                      'mc.course_name as mst_course_name',
+                      'up.name as university_program_name',
+                      'section.name as section_name'
+                  )
+                  ->where('up.university_program_id', $universityProgramId)
+                  ->where('c.term_id', $termId)
+                  ->where('cs.section_id', $sectionId)
+                  ->where('upc.is_active', 'y')
+                  ->where('mc.is_active', 'y')
+                  ->where('c.is_active', 'y')
+                  ->where('up.is_active', 'y')
+                  ->where('cs.is_active', 'y')
+                  ->distinct()
+                  ->orderBy('c.title')
+                  ->get();
 
-            // ✅ Prepare response
-            $data = [];
-            $serial = 1;
-            foreach ($availableCourses as $course) {
-                $data[] = [
-                    'serial'                 => $serial++,
-                    'course_name'            => $course->course_name,
-                    'course_code'            => $course->course_code ?? '',
-                    'mst_course_name'        => $course->mst_course_name ?? '',
-                    'is_enrolled'            => (bool) $course->is_enrolled,
-                    'course_id'              => $course->course_id,
-                    'is_mandatory'           => $course->is_mandatory,
-                    'university_program_name'=> $course->university_program_name,
-                    'program_name'           => $course->program_name ?? '',
-                ];
-            }
+              $courses = $filteredCourses;
+          } else {
+              // Fetch courses without section
+              $availableCourses = DB::table('adm_mst_university_program_course as upc')
+                  ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+                  ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+                  ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+                  ->leftJoin('adm_tran_course_student as cs', function($join) use ($userId, $termId) {
+                      $join->on('cs.course_id', '=', 'c.id')
+                          ->where('cs.user_id', '=', $userId)
+                          ->where('cs.term_id', '=', $termId);
+                  })
+                  ->select(
+                      'c.id as course_id',
+                      'c.title as course_name',
+                      'c.course_code',
+                      'mc.mst_courses_id',
+                      'mc.course_name as mst_course_name',
+                      'up.name as university_program_name',
+                      'upc.is_mandatory',
+                      'upc.is_active as course_active',
+                      DB::raw('CASE WHEN cs.course_id IS NOT NULL THEN 1 ELSE 0 END as is_enrolled')
+                  )
+                  ->where('up.university_program_id', $universityProgramId)
+                  ->where('c.term_id', $termId)
+                  ->where('upc.is_active', 'y')
+                  ->where('mc.is_active', 'y')
+                  ->where('c.is_active', 'y')
+                  ->where('up.is_active', 'y')
+                  ->distinct()
+                  ->orderBy('c.title')
+                  ->get();
 
-            return response()->json([
-                'success' => true,
-                'message' => count($data) . ' course(s) found.',
-                'data'    => $data,
-                'meta'    => [
-                    'total' => count($data),
-                    'filters' => [
-                        'term_id' => $termId,
-                        'university_program_id' => $universityProgramId,
-                        'program_id' => $programId
-                    ]
-                ]
-            ]);
+              $courses = $availableCourses;
+          }
 
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Database query failed: ' . $e->getMessage(),
-                'data'    => []
-            ], 500);
-        }
+          // ✅ Handle empty courses
+          if ($courses->isEmpty()) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'No courses found for the given parameters.',
+                  'data'    => []
+              ]);
+          }
+
+          // ✅ Prepare response
+          $data = [];
+          $serial = 1;
+          foreach ($courses as $course) {
+              $data[] = [
+                  'serial'                 => $serial++,
+                  'course_name'            => $course->course_name,
+                  'course_code'            => $course->course_code ?? '',
+                  'mst_course_name'        => $course->mst_course_name ?? '',
+                  'is_enrolled'            => isset($course->is_enrolled) ? (bool) $course->is_enrolled : true,
+                  'course_id'              => $course->course_id,
+                  'is_mandatory'           => $course->is_mandatory ?? null,
+                  'university_program_name'=> $course->university_program_name,
+                  'section_name'           => $course->section_name ?? null,
+              ];
+          }
+
+          return response()->json([
+              'success' => true,
+              'message' => count($data) . ' course(s) found.',
+              'data'    => $data
+          ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false,
+              'message' => 'Database query failed: ' . $e->getMessage(),
+              'data'    => []
+          ], 500);
+      }
     }
 
 
@@ -2404,32 +2436,55 @@ class StudentController extends Controller
           $this->data['course_data'] = [];
           $this->data['result'] = [];
 
-          foreach ($course_students as $cs) {
-              $ps_id = $cs->program_student_id;
-              $course = $courses[$cs->course_id] ?? null;
-              if (!$course) continue;
+        foreach ($program_students as $program_student) {
+            $filteredCourses = DB::table('adm_mst_university_program_course as upc')
+                ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+                ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+                ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+                ->join('adm_tran_course_student as cs', function($join) use ($id) {
+                    $join->on('cs.course_id', '=', 'c.id')
+                        ->where('cs.user_id', '=', $id);
+                })
+                ->leftJoin('adm_mst_section as section', 'section.section_id', '=', 'cs.section_id')
+                ->select(
+                    'c.id as course_id',
+                    'c.title as course_name',
+                    'c.course_code',
+                    'mc.course_name as mst_course_name',
+                    'up.name as university_program_name',
+                    'section.name as section_name'
+                )
+                ->where('up.university_program_id', $program_student->university_program_id)
+                ->where('c.term_id', $program_student->term_id)
+                ->where('cs.section_id', $program_student->section_id)
+                ->where('upc.is_active', 'y')
+                ->where('mc.is_active', 'y')
+                ->where('c.is_active', 'y')
+                ->where('up.is_active', 'y')
+                ->where('cs.is_active', 'y')
+                ->where('cs.user_id', $id)
+                ->distinct()
+                ->orderBy('c.title')
+                ->get();
 
-              $program_course = $program_courses->firstWhere('mst_courses_id', $course->mst_courses_id);
-              if (!$program_course) continue;
+            $ps_id = $program_student->program_student_id;
 
-              $program_name = $program_course->program ?? 'N/A';
-              $program_student = $program_students->firstWhere('program_student_id', $ps_id);
-              $section_name = $program_student->section_name ?? 'N/A';
+            foreach ($filteredCourses as $course) {
+                $this->data['course_data'][$ps_id][] = [
+                    'title' => $course->course_name,
+                    'section_name' => $course->section_name ?? 'N/A',
+                    'program_name' => $course->university_program_name ?? 'N/A',
+                    'is_enrolled' => true
+                ];
 
-              $this->data['course_data'][$ps_id][] = [
-                  'title' => $course->title,
-                  'section_name' => $section_name,
-                  'program_name' => $program_name,
-                  'is_enrolled' => true
-              ];
-
-              $this->data['result'][$ps_id][] = (object)[
-                  'title' => $course->title,
-                  'section_name' => $section_name,
-                  'program_name' => $program_name,
-                  'is_enrolled' => true
-              ];
-          }
+                $this->data['result'][$ps_id][] = (object)[
+                    'title' => $course->course_name,
+                    'section_name' => $course->section_name ?? 'N/A',
+                    'program_name' => $course->university_program_name ?? 'N/A',
+                    'is_enrolled' => true
+                ];
+            }
+        }
       }
 
       $this->data['programs'] = UniversityProgramModel::where('client_id', Auth::user()->client_id)
