@@ -166,8 +166,8 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div class="d-flex align-items-center">
 
-                    @if(!empty($discussion->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->user_img))
-                        <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                    @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
+                        <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->likerImage)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
                     @else
                         {!! default_user_profile_image($discussion->original_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
                     @endif
