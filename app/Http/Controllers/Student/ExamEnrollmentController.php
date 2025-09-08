@@ -630,11 +630,14 @@ class ExamEnrollmentController extends Controller
         if (!$examinationSchedule) {
             return redirect()->back()->with('error', 'Examination schedule not found.');
         }
-        
+        $studentId = Auth::user()->id;
         $selectedCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
             ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
             ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
-            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', function ($join) use ($studentId) {
+                $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
+                     ->where('acsg.student_id', '=', $studentId);
+            })
             ->where(function ($query) {
                 $query->where('acsg.is_active', '=', 'y')
                       ->orWhereNull('acsg.is_active');
@@ -653,7 +656,10 @@ class ExamEnrollmentController extends Controller
         $selectedBacklogCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
             ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
             ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
-            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', function ($join) use ($studentId) {
+                $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
+                     ->where('acsg.student_id', '=', $studentId);
+            })
             ->where('acsg.is_active','=','y')
             ->where(function ($query) {
                 $query->where('acsg.name', '=', 'F')
