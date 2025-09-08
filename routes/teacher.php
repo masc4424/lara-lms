@@ -772,6 +772,33 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 		Route::any('/getCoDesc', 'LessonPlanController@getCoDesc')->name('ajax.getCoDesc');
 	});
+
+	// Mentorship Diary
+	Route::prefix('mentorship-diary')->group(function () {
+    Route::prefix('mentorship-session')->group(function () {
+      Route::any('/','MentorshipController@mentorship_session')->name('teacher.mentorship_session.index');
+			Route::any('/all-session-list','MentorshipController@allSessionAjax')->name('teacher.mentors.allSessionAjax');
+      Route::any('/running-session-list','MentorshipController@runningSessionAjax')->name('teacher.mentors.runningSessionAjax');
+			Route::any('/upcoming-session-list','MentorshipController@upcomingSessionAjax')->name('teacher.mentors.upcomingSessionAjax');
+      Route::any('/completed-session-list','MentorshipController@completedSessionAjax')->name('teacher.mentors.completedSessionAjax');
+			Route::any('/session-list/{routine_header_id}','MentorshipController@session_index')->name('teacher.mentors.session_index');
+			Route::any('/all-student-session-list/{routine_id}','MentorshipController@allStudentSessionAjax')->name('teacher.mentors.allStudentSessionAjax');
+      Route::any('/not-started-student-session-list/{routine_id}','MentorshipController@NotstartedStudentSessionAjax')->name('teacher.mentors.NotstartedStudentSessionAjax');
+      Route::any('/completed-student-session-list/{routine_id}','MentorshipController@completedStudentSessionAjax')->name('teacher.mentors.completedStudentSessionAjax');
+			Route::any('/mentee-details/{student_id}/{routine_id}','MentorshipController@student_details')->name('teacher.mentors.student_details');
+			Route::any('/add-medical-incident-row', 'MentorshipController@addMedicalIncidentRow')->name('teacher.mentors.medical_incident_row');
+			Route::any('/add-session', 'MentorshipController@addSession')->name('teacher.mentors.addSession');
+			Route::any('/mentee-details/save/{student_id}/{routine_id}', 'MentorshipController@save_session_details')->name('teacher.mentors.save_session_details');
+    });
+ 
+    Route::prefix('mentorship-report')->group(function () {
+      Route::any('/','MentorshipController@mentorship_report')->name('mentorship_report.index');
+    });
+ 
+		Route::prefix('parent-teacher-meeting')->group(function () {
+      Route::any('/','MentorshipController@parent_teacher_meeting')->name('mentorship.parent_teacher_meeting');
+    });
+	});
 	
 
 });

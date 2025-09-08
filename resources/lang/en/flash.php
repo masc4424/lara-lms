@@ -4,6 +4,7 @@ return [
 
     'Added' => ':module Added',
     'Updated' => ':module Updated',
+    'Rejected' => ':module Rejected',
     'Deleted' => ':module Deleted',
     'Scheduled' => ':module Scheduled',
     'Published' => ':module Published',
