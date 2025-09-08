@@ -211,13 +211,13 @@ class MentorController extends Controller
 
           DB::commit();
           return redirect()
-                ->route('mentors.mentor_add')
+                ->route('mentors.index')
                 ->with('success', 'Mentor(s) assigned successfully.');
 
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()
-                ->route('mentors.mentor_add')
+                ->route('mentors.index')
                 ->with('error', $e->getMessage());
         }
       }

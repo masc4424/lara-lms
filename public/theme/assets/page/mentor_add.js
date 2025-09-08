@@ -45,6 +45,27 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+  // Enable/Disable assign button based on checkbox selection
+  $(document).on('change', '.dt-checkboxes', function () {
+    if ($('.dt-checkboxes:checked').length > 0) {
+      $('#assignBtn').prop('disabled', false);
+    } else {
+      $('#assignBtn').prop('disabled', true);
+    }
+  });
+
+  // Also handle "Select All" checkbox inside DataTable
+  $(document).on('change', '.dataTables_wrapper thead input[type="checkbox"]', function () {
+    if ($('.dt-checkboxes:checked').length > 0) {
+      $('#assignBtn').prop('disabled', false);
+    } else {
+      $('#assignBtn').prop('disabled', true);
+    }
+  });
+
+  $(document).on('draw.dt', '.datatables-ajax', function () {
+    $('#assignBtn').prop('disabled', true);
+  });  
 
   $(document).on('click', '#search', function() {
     config.data = {
