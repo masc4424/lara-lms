@@ -217,6 +217,7 @@
                     <div class="d-flex align-items-center">
                         @if($discussion->totalLikes > 0)
                             @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
+                            {{dd($discussion->likerImage)}}
                                 <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->likerImage)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
                                 123445
                             @else
