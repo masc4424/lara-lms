@@ -34,7 +34,7 @@ class CourseExaminationController extends Controller
   public function index(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
+      $pages = CoursePageModel::from('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)

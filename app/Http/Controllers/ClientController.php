@@ -446,7 +446,7 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
-    $settings = DB::table('settings')->first();
+    $settings = Setting::first();
 
     $client_dimensions = [
         'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
@@ -688,7 +688,7 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
-    $settings = DB::table('settings')->first();
+    $settings = Setting::first();
 
     $client_dimensions = [
         'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
