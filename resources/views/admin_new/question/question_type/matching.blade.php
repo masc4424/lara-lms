@@ -14,7 +14,7 @@
 			<div class="card-body">
 				<div class="dropzone needsclick" id="dropzone-multi">
 					<div class="dz-message needsclick">
-						Drop audio file or click to upload1234
+						Drop audio file or click to upload
 						<!-- <span class="note needsclick">(You can only upload one file at once. Make a .zip file if you want to upload multiple files.)</span> -->
 					</div>
 						<div class="fallback">
@@ -73,7 +73,7 @@
 					<tr>
 						<td>{{$match_key+1}}.</td>
 						<td>
-							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control text-editor clear_txt height-34" placeholder="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($match_value->left_option) !!}</textarea>
+							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control text-editor clear_txt height-34" placeholder="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($match_value->left_option) !!}chndkjcnkjd</textarea>
 						</td>
 						<td>{{NUMTOALPHACAP[$match_key+1]}}.</td>
 						<td>
