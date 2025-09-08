@@ -1388,4 +1388,6 @@ return [
     'with' => 'with',
     'calender' => 'Calendar',
     'evaluate_result_parameter' => 'Evaluate Result Parameter',
+    'CentreAccount' => 'Account',
+    'CentreCampus' => 'Campus',
 ];

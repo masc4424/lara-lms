@@ -75,7 +75,7 @@ class CourseMasterController extends Controller
 
         if($request->name)
         {
-          $courses =$courses->where('adm_mst_courses.title','like','%'.$request->name.'%');
+          $courses =$courses->where('adm_mst_courses.course_name','like','%'.$request->name.'%');
         }
         if($request->code)
         {
@@ -94,21 +94,17 @@ class CourseMasterController extends Controller
           $courses =$courses->where('adm_mst_courses.course_category_id',$request->course_category_id);
         }
 
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.title', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.course_name', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;  
 
-//dd($courses->get());
+//dd($courses->get()->toArray());
         $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
         return DataTables::of($courses)
         ->addIndexColumn()
-        ->addColumn('title', function($row){
-          $title = '<a href="javascript:void(0);" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->title.'</a>';
-          return $title;
-        })
         ->addColumn('sl_no', function($row){
           return $row->Serial;
         })
@@ -150,7 +146,7 @@ class CourseMasterController extends Controller
         }
           return $btn;
         })
-        ->rawColumns(['sl_no','action','title','account_name'])
+        ->rawColumns(['sl_no','action','account_name'])
         ->make(true);
 
 
