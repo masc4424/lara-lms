@@ -246,7 +246,7 @@ class MentorController extends Controller
           ->select([
             'users.*',
             'ps.*',
-            'up.university_program_id as university_program_id',
+            'up.university_program_id as university_program_id1',
             'up.name as program_name',
             'p.name as semester_name',
             DB::raw('ast.name as account_name'),
@@ -262,7 +262,7 @@ class MentorController extends Controller
           }
           if($request->university_program_id)
           {
-            $mentee = $mentee->where('university_program_id',$request->university_program_id);
+            $mentee = $mentee->where('up.university_program_id',$request->university_program_id);
           }
           if($request->mobile_no)
           {
