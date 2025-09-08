@@ -150,8 +150,6 @@ class CourseDiscussionController extends Controller
                 ->where('is_active', 'y')
                 ->exists();
 
-                dd($likerImage);
-
             $discussion->likedUsersText = $likedUsersText;
             $discussion->likerImage = $likerImage;
             $discussion->likerName = $likerName;
