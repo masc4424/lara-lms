@@ -1,5 +1,8 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{ __("adminstaticword.Mentors") }}</a>
+</li>
 @endsection
 @section('title', 'Students')
 @section('stylesheets')
@@ -75,6 +78,80 @@
     </a>
   </div>
 @else
+  <div class="row g-2 mb-2">
+    <div class="accordion mt-2" id="accordionExample">
+      <div class="card accordion-item">
+        <h2 class="accordion-header" id="headingTwo">
+          <button
+            type="button"
+            class="accordion-button"
+            data-bs-toggle="collapse"
+            data-bs-target="#accordionTwo"
+            aria-expanded="true"
+            aria-controls="accordionTwo">
+            {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+          </button>
+        </h2>
+        <div
+          id="accordionTwo"
+          class="accordion-collapse"
+          aria-labelledby="headingTwo"
+          data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+            <div class="row justify-content-center1">
+              <div class="col-md-3 mb-4">
+                <input type="text" name="identification_number" id="identification_number" value="" placeholder="Student ID" class="form-control">
+              </div>
+              <div class="col-md-3 mb-4">
+                <input type="text" name="mobile_no" id="mobile_no" value="" placeholder="{{ __('adminstaticword.Mobile') }}" class="form-control" maxlength="10">
+              </div>
+              <div class="col-md-3 mb-4">
+                <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
+              </div>
+              <div class="col-md-3 mb-4">
+                <input type="text" name="full_name" id="full_name" value="" placeholder="Full Name" class="form-control">
+              </div>
+              <div class="col-md-3 mb-2">
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
+                  <option value="">Select Term</option>
+                  @foreach($terms as $key=>$value)
+                  <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-3 mb-3">
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+                  @foreach($university_programs as $program)
+                  <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-3 mb-2">
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
+                </select>
+              </div>
+              {{-- <div class="col-md-3 mb-3">
+                <select id="account" name="account" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}" style="width:100%">
+                  <option value="">{{ __('adminstaticword.All') }} {{ __('adminstaticword.Account') }}</option>
+                  @foreach($accounts as $account)
+                  <option value="{{$account->academic_struct_id}}">{{$account->struct_name}}</option>
+                  @endforeach
+                </select>
+              </div> --}}
+            </div>
+            <div class="justify-content-center mt-3 text-center">
+              <a href="" class="btn btn-label-primary waves-effect">
+                Reset
+              </a>
+              <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="card">
     <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('mentors.students', $mentor_id)}}" data-page="{{__('adminstaticword.Student')}}">
       <table class="datatables-ajax table">

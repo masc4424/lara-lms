@@ -87,126 +87,6 @@
         </div>
       </div>
 
-      {{-- <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 p-4 border">
-        <h5><i class="ti ti-list-details ms-n1 me-2"></i> {{__('adminstaticword.MentorshipSessionTimeline')}}</h5>
-        <ul class="timeline timeline-align-start ms-1 mb-0">
-          <li class="timeline-item timeline-item-transparent ps-4">
-            <span class="timeline-point bg-warning"></span>
-            <div class="timeline-event">
-              <div class="card p-3 border-0 shadow-sm">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h6 class="mb-0">{{$mentorship_name}}</h6>
-                  <small class="text-muted">
-                    {{ __('adminstaticword.TimeStamp') }} : <span class="text-primary">00:00:00</span> {{ __('adminstaticword.Today') }}
-                  </small>
-                </div>
-                <form method="post" action="{{ route('teacher.mentors.save_session_details', [$student_id, $routine_id]) }}">
-                  {{ csrf_field() }}
-                
-                  <h6 class="mb-2">{{ __('adminstaticword.Write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
-                
-                  <div class="mb-3">
-                    <textarea name="agenda_desc" class="form-control border-primary-subtle" rows="2"
-                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}">{{ old('agenda_desc', $session_details->agenda_desc ?? '') }}</textarea>
-                  </div>
-                
-                  <div class="mb-3">
-                    <textarea name="notes" class="form-control border-primary-subtle" rows="2"
-                      placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}">{{ old('notes', $session_details->notes ?? '') }}</textarea>
-                  </div>
-                
-                  <div id="medical-incident-container" class="mt-3">
-                    @if(!empty($medical_incidents) && count($medical_incidents) > 0)
-                      @foreach($medical_incidents as $incident)
-                        <div class="row medical-incident-item mb-3">
-                          <div class="col-md-6">
-                            <label class="form-label">Explain Medical Incident</label>
-                            <textarea name="medical_incidents[explain][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
-                          </div>
-                          <div class="col-md-6">
-                            <label class="form-label">Incident Date</label>
-                            <input type="date" 
-                            name="medical_incidents[date][]" 
-                            class="form-control"
-                            value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}" />
-                          </div>
-                          <div class="col-12 mt-2">
-                            <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident">Remove</button>
-                          </div>
-                        </div>
-                      @endforeach
-                    @endif
-                  </div>
-                
-                  <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
-                    <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}
-                  </a>
-                
-                  <div class="d-flex justify-content-end mt-2">
-                    <button type="submit" class="btn btn-danger btn-sm">
-                      @if(!empty($session_details))
-                        {{ __('adminstaticword.Save') }}
-                      @else
-                        {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
-                      @endif
-                    </button>
-                  </div>
-                </form>
-                
-                
-              </div>
-            </div>
-          </li>
-
-          @foreach($mentorship_sessions as $session)
-            <li class="timeline-item timeline-item-transparent ps-4">
-              <span class="timeline-point timeline-point-primary"></span>
-              <div class="timeline-event">
-                <div class="accordion" id="timelineAccordion{{ $loop->index }}">
-                  <div class="accordion-item shadow-sm">
-                    <h2 class="accordion-header" id="heading{{ $loop->index }}">
-                      <button class="accordion-button collapsed py-2 d-flex align-items-center"
-                              type="button"
-                              data-bs-toggle="collapse"
-                              data-bs-target="#collapse{{ $loop->index }}"
-                              aria-expanded="false"
-                              aria-controls="collapse{{ $loop->index }}">
-                        <span>{{ $session['title'] }}</span>
-                        <small class="text-muted ms-auto me-2">{{ $session['date'] }}</small>
-                      </button>
-                    </h2>
-                    <div id="collapse{{ $loop->index }}" class="accordion-collapse collapse"
-                        aria-labelledby="heading{{ $loop->index }}"
-                        data-bs-parent="#timelineAccordion{{ $loop->index }}">
-                      <div class="accordion-body">
-                        <p><strong>Session Agenda</strong><br>{{ $session['agenda'] }}</p>
-                        <p><strong>Possible Solution</strong><br>{{ $session['solution'] }}</p>
-
-                        @if(!empty($session->incidents) && count($session->incidents) > 0)
-                          <div class="mt-3">
-                            <h6>Medical Incidents</h6>
-                            <ul class="list-group list-group-flush">
-                              @foreach($session->incidents as $incident)
-                                <li class="list-group-item px-0">
-                                  <p class="mb-1">{{ $incident->desc }}</p>
-                                  <small class="text-muted">
-                                    Date: {{ \Carbon\Carbon::parse($incident->date)->format('d M Y') }}
-                                  </small>
-                                </li>
-                              @endforeach
-                            </ul>
-                          </div>
-                        @endif
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </li>
-          @endforeach
-
-        </ul>
-      </div> --}}
       <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 p-4 border">
         <h5><i class="ti ti-list-details ms-n1 me-2"></i> {{__('adminstaticword.MentorshipSessionTimeline')}}</h5>
         <ul class="timeline timeline-align-start ms-1 mb-0">
@@ -391,7 +271,7 @@
                 @endforeach
             @endif
         </ul>
-    </div>
+      </div>
     </div>
   </div>
 </div>

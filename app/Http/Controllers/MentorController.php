@@ -226,6 +226,7 @@ class MentorController extends Controller
  
   public function students(Request $request, $mentor_id)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         $mentee = User::join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
@@ -244,11 +245,42 @@ class MentorController extends Controller
           ->orderBy('users.id', 'desc')
           ->select([
             'users.*',
+            'ps.*',
+            'up.university_program_id as university_program_id1',
             'up.name as program_name',
             'p.name as semester_name',
             DB::raw('ast.name as account_name'),
           ])
-          ->get();
+          ;
+          if($request->term_id)
+          {
+            $mentee = $mentee->where('ps.term_id',$request->term_id);
+          }
+          if($request->program_id)
+          {
+            $mentee = $mentee->where('ps.program_id',$request->program_id);
+          }
+          if($request->university_program_id)
+          {
+            $mentee = $mentee->where('up.university_program_id',$request->university_program_id);
+          }
+          if($request->mobile_no)
+          {
+          $mentee =$mentee->where('users.mobile','like','%'.$request->mobile_no.'%');
+          }
+          if($request->email)
+          {
+          $mentee =$mentee->where('users.email','like','%'.$request->email.'%');
+          }
+          if($request->full_name)
+          {
+            $mentee =$mentee->where('users.full_name','like','%'.$request->full_name.'%');
+          }
+          if($request->identification_number)
+          {
+            $mentee =$mentee->where('users.identification_number','like','%'.$request->identification_number.'%');
+          }
+          $mentee = $mentee->get();
 
         return DataTables::of($mentee)
             ->addIndexColumn()
@@ -362,6 +394,10 @@ class MentorController extends Controller
         $mentor = User::where('id', $mentor_id)->first();
         $mentor_name = $mentor ? $mentor->full_name : null;
         $this->data['mentor_name'] = $mentor_name;
+        $this->data['terms'] = Terms::getClientTerms();
+        $program_id = ProgramModel::getClientProgram();
+        $this->data['program_id'] = $program_id;
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
         return view(theme_admin.'.mentor.mentor_assign_student', $this->data);
     }
   }
@@ -587,7 +623,6 @@ class MentorController extends Controller
         'user_img' => $this->data['student']->user_img,
     ];
 
-    // Get completed mentorship sessions
     $completed_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
         ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
         ->where('ma.student_id', $student_id)
@@ -623,7 +658,6 @@ class MentorController extends Controller
             ->where('client_id', Auth::user()->client_id)
             ->value('number_of_rating'); 
 
-        // Ensure consistent date parsing
         $sessionDate = Carbon::parse($row->date);
         
         return [
@@ -643,7 +677,6 @@ class MentorController extends Controller
     ->filter()
     ->values();
 
-    // Get all mentor assignments for this student in chronological order
     $all_mentor_assignments = DB::table('adm_tran_mentor_assign as ma')
         ->join('users as u', 'u.id', 'ma.teacher__id')
         ->where('ma.student_id', $student_id)
@@ -661,14 +694,12 @@ class MentorController extends Controller
         ->orderBy('ma.start_date')
         ->get();
 
-    // Process mentor changes by comparing consecutive assignments
     $mentor_change_items = collect();
 
     for ($i = 0; $i < count($all_mentor_assignments) - 1; $i++) {
         $current = $all_mentor_assignments[$i];
         $next = $all_mentor_assignments[$i + 1];
         
-        // If current mentor ended and next mentor started, it's a change
         if ($current->end_date && $current->change_mentor_request === 'c') {
             $changeDate = Carbon::parse($current->end_date);
             
@@ -696,7 +727,6 @@ class MentorController extends Controller
         }
     }
 
-    // Alternative approach if the above doesn't work - try direct query method
     if ($mentor_change_items->isEmpty()) {
         $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
             ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
@@ -714,7 +744,6 @@ class MentorController extends Controller
             ->get();
 
         $mentor_change_items = $mentor_changes_direct->map(function($change) use ($student_id) {
-            // Find the next mentor after this change
             $new_mentor = DB::table('adm_tran_mentor_assign as ma')
                 ->join('users as u', 'u.id', 'ma.teacher__id')
                 ->where('ma.student_id', $student_id)
@@ -728,7 +757,6 @@ class MentorController extends Controller
                 ])
                 ->first();
 
-            // If no next mentor found, check current active mentor
             if (!$new_mentor) {
                 $new_mentor = DB::table('adm_tran_mentor_assign as ma')
                     ->join('users as u', 'u.id', 'ma.teacher__id')

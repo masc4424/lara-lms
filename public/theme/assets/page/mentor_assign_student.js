@@ -1,4 +1,6 @@
 'use strict';
+loadSelect2();
+
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
@@ -235,4 +237,22 @@ $(function () {
       }
     });   
   })
+
+  $(document).on('click', '#search', function() {
+    config.data = {
+      mobile_no: $('#mobile_no').val(),
+      email : $('#email').val(),
+      full_name : $('#full_name').val(),
+      role : $('#role').val(),
+      status : $('#status').val(),
+      verified : $('#verified').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      account : $('#account').val(),
+      identification_number : $('#identification_number').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
 });
