@@ -80,6 +80,11 @@ use App\AcademicStructModel;
 use App\CourseTypeModel;
 use App\Models\ActivityLog;
 use App\Models\APIImportDetails;
+use App\Models\BulkImportHeader;
+use App\Models\BulkImportValidationRule;
+use App\Models\BulkImportValidation;
+use App\Models\APIImportHeader;
+use App\Models\ExamScheduleDetailsModel;
 
 use App\Helpers\ImageHelper;
 use ZipArchive;
@@ -404,18 +409,16 @@ class ApiConfigurationController extends Controller
 
      
       /*Start Fetch validation rule */
-      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
-            ->select('ambivr.*')
+      $select_type = BulkImportValidationRule::select('*')
             ->get();
             
       /*End Fetch validation rule */
 
       /*Start Fetch validation rule selected for particular field */
-      $select_validation = DB::table('adm_trn_bulk_import_validation as atbiv')
-            ->Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','atbiv.rule_id')
-            ->select('atbiv.*','ambivr.rule_name','ambivr.rule_id as rid')
-            ->where('atbiv.module_name', '=' , $slug)
-            ->where('atbiv.client_id', Auth::User()->client_id)
+      $select_validation = BulkImportValidation::Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','adm_trn_bulk_import_validation.rule_id')
+            ->select('adm_trn_bulk_import_validation.*','ambivr.rule_name','ambivr.rule_id as rid')
+            ->where('adm_trn_bulk_import_validation.module_name', '=' , $slug)
+            ->where('adm_trn_bulk_import_validation.client_id', Auth::User()->client_id)
             ->get();
 
       /*End Fetch validation rule selected for particular field */
@@ -469,7 +472,7 @@ class ApiConfigurationController extends Controller
                             'status'       => $decidetorecord,
                             'client_id'       => Auth::User()->client_id
                           );
-            DB::table('adm_trn_bulk_import_validation')->insert($input);
+            BulkImportValidation::insert($input);
           }
           else
           {
@@ -485,9 +488,8 @@ class ApiConfigurationController extends Controller
                             'status'       => $decidetorecord,
                             'client_id'       => Auth::User()->client_id
                           );
-            DB::table('adm_trn_bulk_import_validation')
-          ->where('fieldvalidation_id', $validation_id)
-          ->update($input);
+            BulkImportValidation::where('fieldvalidation_id', $validation_id)
+              ->update($input);
           }
         }
 
@@ -526,15 +528,14 @@ class ApiConfigurationController extends Controller
         //$staff_results=$this->get_showfiles_record($slug);
         //dd($staff_results);
 
-        $staff_results =  DB::table('adm_tran_api_import_header as t1')
-                            ->join('users as t2','t1.created_by','=','t2.id')
-                            ->join('adm_tran_api_import_details as bid','bid.api_import_header_id','t1.api_import_header_id')
-                            ->select('t1.api_import_header_id','t2.full_name as created_by','t1.created_at','t1.status')
+        $staff_results =  APIImportHeader::join('users as t2','adm_tran_api_import_header.created_by','=','t2.id')
+                            ->join('adm_tran_api_import_details as bid','bid.api_import_header_id','adm_tran_api_import_header.api_import_header_id')
+                            ->select('adm_tran_api_import_header.api_import_header_id','t2.full_name as created_by','adm_tran_api_import_header.created_at','adm_tran_api_import_header.status')
                             ->selectRaw("count(bid.api_import_details_id) as total_recode, sum(IF(bid.record_status='n',1,0)) as total_error, sum(if((bid.is_active='y' and bid.record_status='y'),1,0)) as total_upload")
-                            ->where('t1.module_name',$slug)
-                            ->where('t1.client_id',Auth::User()->client_id)
-                            ->groupBy('t1.api_import_header_id')
-                            ->orderBy('t1.api_import_header_id', 'DESC')->get();
+                            ->where('adm_tran_api_import_header.module_name',$slug)
+                            ->where('adm_tran_api_import_header.client_id',Auth::User()->client_id)
+                            ->groupBy('adm_tran_api_import_header.api_import_header_id')
+                            ->orderBy('adm_tran_api_import_header.api_import_header_id', 'DESC')->get();
 
         //dd($staff_results);
 
@@ -628,7 +629,7 @@ class ApiConfigurationController extends Controller
 
         if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_data')
         {
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          $rs = BulkImportDetailsModel::from('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.api_import_details_id','t3.api_import_details_id')
@@ -785,7 +786,7 @@ class ApiConfigurationController extends Controller
 
         else
         {
-          $rs = DB::table('adm_tran_api_import_details as t1')
+          $rs = APIImportDetails::from('adm_tran_api_import_details as t1')
           ->join("adm_tran_api_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
           ->leftJoin('adm_trn_api_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.api_import_details_id','t3.api_import_details_id')
@@ -986,7 +987,9 @@ class ApiConfigurationController extends Controller
 
         
 
-        $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$api_import_header_id)->first();
+        $import_header_data = BulkImportHeader::where('api_import_header_id', $api_import_header_id)
+          ->first();
+
 
         $datacount = BulkImportDetailsModel::where('api_import_header_id',$api_import_header_id)->where('is_active','y')->count();
         //print_r($datacount);dd();
@@ -1043,7 +1046,7 @@ class ApiConfigurationController extends Controller
             $validation_exicution = DB::select('call bullkUploadDataInTable('.$rand_number.')');
             if(ucfirst($slug) == 'Staff' || ucfirst($slug) == 'Teacher' || ucfirst($slug) == 'Student')
             {
-              $bcc_recipients = DB::table('adm_tran_bulk_import_details as bid')
+              $bcc_recipients = BulkImportDetailsModel::from('adm_tran_bulk_import_details as bid')
                 ->join('users as u', 'u.email', 'bid.c5')
                 ->where('bid.api_import_header_id',$api_import_header_id)
                 ->pluck('bid.c5')->toArray();
@@ -1146,7 +1149,9 @@ class ApiConfigurationController extends Controller
 
 
 
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = BulkImportHeader::where('api_import_header_id', $user->api_import_header_id)
+              ->first();
+
           $slug = $import_header_data->module_name;
           $rand_number_is_unique = rand();
           $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -1179,16 +1184,15 @@ class ApiConfigurationController extends Controller
         $this->data['countries'] = Country::all(); */
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);
 
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
+        $this->data['row'] = BulkImportDetailsModel::select('*')
+        ->where('api_import_details_id',$id)
         ->first();
         // dd($this->data['employeeDetails']);
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+
+        $this->data['breadcrumbs'] = BulkImportHeader::where('api_import_header_id', $this->data['row']->api_import_header_id)
+            ->first();
+
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Staff');
@@ -1254,7 +1258,9 @@ class ApiConfigurationController extends Controller
 
 
 
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = BulkImportHeader::where('api_import_header_id', $user->api_import_header_id)
+            ->first();
+
           $slug = $import_header_data->module_name;
           $rand_number_is_unique = rand();
           $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -1283,16 +1289,16 @@ class ApiConfigurationController extends Controller
     {
      
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
+      $this->data['row'] = BulkImportDetailsModel::select('*')
+      ->where('api_import_details_id',$id)
       ->first();
       // dd($this->data['row']);
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
+
+      $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+        ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
         ->first();
+
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Teacher');
@@ -1345,7 +1351,7 @@ class ApiConfigurationController extends Controller
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
-          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = APIImportHeader::select('*')->where('api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
          // $rand_number_is_unique = Str::uuid()->toString();
           //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -1376,7 +1382,7 @@ class ApiConfigurationController extends Controller
       $client_id = Auth::User()->client_id;
 
       /*Select Program*/
-      $this->data['program'] = DB::table('adm_mst_university_program as t1')
+      $this->data['program'] = UniversityProgramModel::from('adm_mst_university_program as t1')
         ->select('t1.erp_id', 't1.name')
         ->where('t1.client_id',$client_id)
        // ->where('t1.program_id',$program_id)
@@ -1384,16 +1390,14 @@ class ApiConfigurationController extends Controller
 
      /*Select Tearm*/
 
-      $this->data['term'] = DB::table('adm_trn_term as t1')
-      ->select('t1.erp_id','t1.term_name')
-      ->where('t1.client_id',$client_id)
-      ->where('t1.is_active','y')
+      $this->data['term'] = Terms::select('adm_trn_term.erp_id','adm_trn_term.term_name')
+      ->where('adm_trn_term.client_id',$client_id)
+      ->where('adm_trn_term.is_active','y')
       ->get();
+      
 
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
-      ->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id', $id)->first();
+
       
      //dd($this->data['term']);
 
@@ -1401,10 +1405,7 @@ class ApiConfigurationController extends Controller
       $this->data['sections'] = SectionModel::getClientSection();
 
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Student');
@@ -1455,7 +1456,10 @@ class ApiConfigurationController extends Controller
 
 
 
-          $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = BulkImportHeader::where('api_import_header_id', $user->api_import_header_id)
+            ->first();
+
+
           $slug = $import_header_data->module_name;
           $rand_number_is_unique = rand();
           $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -1484,16 +1488,13 @@ class ApiConfigurationController extends Controller
       {
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
-        ->first();
+        $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id',$id)->first();
         // dd($this->data['employeeDetails']);
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
+        $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+        ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
         ->first();
+
 
         $this->data['award'] = AwardModel::getAwardList(Auth::user()->client_id);
         $this->data['degree_types'] = DegreeTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -1513,7 +1514,7 @@ class ApiConfigurationController extends Controller
         }        
         $this->data['department'] = $department->select('name')->get();
 
-       $this->data['semester'] = DB::table('adm_mst_program')->where('client_id',  Auth::user()->client_id)->select('name')->get();
+       $this->data['semester'] = ProgramModel::where('client_id',  Auth::user()->client_id)->select('name')->get();
 
         return view(theme_admin.'.api_configuration.form_program',$this->data);
       }
@@ -1553,7 +1554,9 @@ class ApiConfigurationController extends Controller
             $validation_exicution = DB::select('call bulkUploadFromValidation('.$id.','.'0)');
 
 
-            $import_header_data = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+            $import_header_data = BulkImportHeader::where('api_import_header_id', $user->api_import_header_id)
+               ->first();
+
             $slug = $import_header_data->module_name;
             $rand_number_is_unique = rand();
             $update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -1581,17 +1584,14 @@ class ApiConfigurationController extends Controller
       {
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
-        ->first();
+        $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id',$id)->first();
         // dd($this->data['employeeDetails']);
 
        // $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
         /*Acadamic Structure*/
 
-        $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+        $academic_structure_group = AcademicGroupModel::from('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
        
@@ -1605,7 +1605,7 @@ class ApiConfigurationController extends Controller
 
         /*Template*/
 
-        $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+        $this->data['templates'] = CourseTemplateHeaderModel::from('adm_tran_course_template_header as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -1613,7 +1613,7 @@ class ApiConfigurationController extends Controller
 
         /*Level*/
 
-        $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+        $academic_structure_g = AcademicGroupModel::from('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.name',$this->data['row']->c4)
@@ -1622,17 +1622,17 @@ class ApiConfigurationController extends Controller
 
      
 
-        $academic_structure = DB::table('adm_tran_academic_struct as t1')
+        $academic_structure = AcademicStructModel::from('adm_tran_academic_struct as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
        // ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
         ->where('t1.is_active','y')
         ->get();
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
+        $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+        ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
         ->first();
+
 
         $this->data['academic_structure'] = $academic_structure;
 
@@ -1651,7 +1651,7 @@ class ApiConfigurationController extends Controller
         }        
         $this->data['department'] = $department->select('name')->get();
 
-       $this->data['semester'] = DB::table('adm_mst_program')->where('client_id',  Auth::user()->client_id)->select('name')->get();
+       $this->data['semester'] = ProgramModel::where('client_id',  Auth::user()->client_id)->select('name')->get();
 
        $this->data['course_type'] = CourseTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
@@ -1715,10 +1715,7 @@ class ApiConfigurationController extends Controller
       {
         $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
-        ->first();
+        $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id',$id)->first();
         // dd($this->data['employeeDetails']);
 
        // $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -1771,7 +1768,7 @@ class ApiConfigurationController extends Controller
 
         */
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = Course::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -1779,7 +1776,7 @@ class ApiConfigurationController extends Controller
 
         $this->data['course_code'] = $course_code;
 
-        $term_name = DB::table('adm_trn_term as t1')
+        $term_name = Terms::from('adm_trn_term as t1')
         ->select('t1.term_name')
         ->where('t1.client_id',Auth::User()->client_id)
        
@@ -1789,7 +1786,7 @@ class ApiConfigurationController extends Controller
         $this->data['term_name'] = $term_name;
 
 
-        $program_name = DB::table('adm_mst_program as t1')
+        $program_name = ProgramModel::from('adm_mst_program as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         
@@ -1798,10 +1795,10 @@ class ApiConfigurationController extends Controller
 
         $this->data['program_name'] = $program_name;
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+        $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+          ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+          ->first();
+
 
         $this->data['title'] = $this->data['row']->c1;
         $this->data['parent_title'] = __('adminstaticword.Active') . ' ' . __('adminstaticword.Course');
@@ -1988,7 +1985,7 @@ class ApiConfigurationController extends Controller
       else 
       {
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        $this->data['row'] = BulkImportDetailsModel::from('adm_tran_bulk_import_details as atbid')
 
         ->join('adm_tran_bulk_question_tagging as tag','tag.api_import_header_id','atbid.api_import_header_id')
         ->join('adm_mst_question_type_label as qtl','tag.question_type_id','qtl.question_type_label_id')
@@ -1998,10 +1995,10 @@ class ApiConfigurationController extends Controller
         ->where('atbid.api_import_details_id',$id)
         ->first();
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+        $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+          ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+          ->first();
+
 
         //dd($this->data['breadcrumbs']);
         // dd($this->data['employeeDetails']);
@@ -2022,7 +2019,7 @@ class ApiConfigurationController extends Controller
   }
   public function edit_routine(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
         /*Validation*/
         $data = [
@@ -2076,7 +2073,7 @@ class ApiConfigurationController extends Controller
           }
        
           $import_details['updated_at'] = date('Y-m-d H:i:s');
-          $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+          $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
           if($isUpdate)
           {
@@ -2102,7 +2099,7 @@ class ApiConfigurationController extends Controller
       } 
       else 
       {
-        $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+        $this->data['row'] = APIImportDetails::from('adm_tran_api_import_details as aid')
                                ->leftJoin('adm_mst_program as p',function($join){
                                   $join->on('p.erp_id','aid.c9')
                                   ->where('p.is_active','y')
@@ -2118,7 +2115,7 @@ class ApiConfigurationController extends Controller
                                 })
                                ->where('aid.api_import_details_id',$id)->first(['aid.*','p.name as semester_name','c.title as course_name']);
         //dd($this->data['row']);
-        $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+        $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['term_list'] = Terms::getClientTerms();
         $this->data['courses'] = Course::getClientCourse();
@@ -2224,15 +2221,13 @@ class ApiConfigurationController extends Controller
       {
         $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
-        ->first();
+        $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id',$id)->first();
+  
+        
+        $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+          ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+          ->first();
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();       
 
          
 
@@ -2310,7 +2305,7 @@ class ApiConfigurationController extends Controller
       {
 
 
-        $this->data['semester_details'] = DB::table('adm_tran_examination_schedule_details as esd')
+        $this->data['semester_details'] = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
         ->select('p.program_id', 'p.name as semester')
         ->join('courses as c', 'c.id', '=', 'esd.courses_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
@@ -2318,7 +2313,7 @@ class ApiConfigurationController extends Controller
         ->groupBy('p.program_id')
         ->get();
 
-        $this->data['program_details'] = DB::table('adm_tran_examination_schedule_details as esd')
+        $this->data['program_details'] = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
         ->select('up.university_program_id', 'up.name as program')
         ->join('courses as c', 'c.id', '=', 'esd.courses_id')
         ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
@@ -2330,15 +2325,12 @@ class ApiConfigurationController extends Controller
 
         $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
-        ->first();
+        $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id',$id)->first();
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+        $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+          ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+          ->first();
+
        
 
         //  $holy_day_type = DB::table('adm_mst_holy_day_type as t1')
@@ -2411,9 +2403,8 @@ class ApiConfigurationController extends Controller
     else 
     {
       
-      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
+      $this->data['row'] = BulkImportDetailsModel::select('*')
+      ->where('api_import_details_id',$id)
       ->first();
       // dd($this->data['employeeDetails']);
 
@@ -2421,7 +2412,7 @@ class ApiConfigurationController extends Controller
 
       /*Acadamic Structure*/
 
-      $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+      $academic_structure_group = AcademicGroupModel::from('adm_tran_academic_group as t1')
       ->select('t1.name','t1.academic_group_id')
       ->where('t1.client_id',Auth::User()->client_id)
       
@@ -2435,7 +2426,7 @@ class ApiConfigurationController extends Controller
 
       /*Template*/
 
-      $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+      $this->data['templates'] = CourseTemplateHeaderModel::from('adm_tran_course_template_header as t1')
       ->select('t1.name')
       ->where('t1.client_id',Auth::User()->client_id)
       ->where('t1.is_active','y')
@@ -2443,7 +2434,7 @@ class ApiConfigurationController extends Controller
 
       /*Level*/
 
-      $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+      $academic_structure_g = AcademicGroupModel::from('adm_tran_academic_group as t1')
       ->select('t1.name','t1.academic_group_id')
       ->where('t1.client_id',Auth::User()->client_id)
       ->where('t1.name',$this->data['row']->c4)
@@ -2452,17 +2443,16 @@ class ApiConfigurationController extends Controller
 
     
 
-      $academic_structure = DB::table('adm_tran_academic_struct as t1')
+      $academic_structure = AcademicStructModel::from('adm_tran_academic_struct as t1')
       ->select('t1.name')
       ->where('t1.client_id',Auth::User()->client_id)
       // ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
       ->where('t1.is_active','y')
       ->get();
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-      ->select('*')
-      ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-      ->first();
+      $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+        ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+        ->first();
 
       $this->data['academic_structure'] = $academic_structure;
 
@@ -2524,18 +2514,15 @@ class ApiConfigurationController extends Controller
     else 
     {
       
-      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
-      ->first();
+      $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id',$id)->first();
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-      ->select('*')
-      ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-      ->first();
+      $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+        ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+        ->first();
 
-      $this->data['uinversity_program'] = DB::table('adm_mst_university_program')->where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
-      $this->data['semester'] = DB::table('adm_mst_program')->where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
+
+      $this->data['uinversity_program'] = UniversityProgramModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
+      $this->data['semester'] = ProgramModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
 
       
 
@@ -2599,19 +2586,16 @@ class ApiConfigurationController extends Controller
       else 
       {
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
-        ->first();
+        $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id',$id)->first();
         // dd($this->data['employeeDetails']);
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+        $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+          ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+          ->first();
+
 
         $this->data['programs'] = UniversityProgramModel::getClientProgram(); 
-        $this->data['semester'] = DB::table('adm_mst_program')->where('client_id', Auth::User()->client_id)->get();
+        $this->data['semester'] = ProgramModel::where('client_id', Auth::User()->client_id)->get();
 
 
         $dynamicArray = array();
@@ -2720,10 +2704,7 @@ class ApiConfigurationController extends Controller
 
     } else {
 
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-          ->select('*')
-          ->where('atbid.api_import_details_id', $id)
-          ->first();
+        $this->data['row'] = BulkImportDetailsModel::where('api_import_details_id', $id)->first();
 
         $this->data['profile_img'] = NULL; 
         if(isset($this->data['row']->c2)) {
@@ -2740,9 +2721,12 @@ class ApiConfigurationController extends Controller
         return response()->json(['error' => 'Data not found.']);
       }
 
-      $this->data['user_image'] = DB::table('users')->select('user_img')->where('identification_number', $this->data['row']->c1)->first();
+      $this->data['user_image'] = User::select('user_img')->where('identification_number', $this->data['row']->c1)->first();
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')->select('*')->where('header.api_import_header_id', $this->data['row']->api_import_header_id)->first();
+      $this->data['breadcrumbs'] = BulkImportHeader::from('adm_tran_bulk_import_header as header')
+        ->where('header.api_import_header_id', $this->data['row']->api_import_header_id)
+        ->first();
+
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.ShowFilesstudent_profile_image');
@@ -2763,7 +2747,7 @@ class ApiConfigurationController extends Controller
     { 
       try 
       {
-        $rs = DB::table('adm_tran_api_import_details as t1')
+        $rs = APIImportDetails::from('adm_tran_api_import_details as t1')
           ->join("adm_tran_api_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
           ->leftJoin('adm_trn_api_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.api_import_details_id','t3.api_import_details_id')
@@ -3215,8 +3199,7 @@ class ApiConfigurationController extends Controller
 
       
 
-      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
-            ->select('ambivr.*')
+      $select_type = BulkImportValidationRule::select('*')
             ->get();
 
         $i = $request->input('i');

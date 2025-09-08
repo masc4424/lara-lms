@@ -1,21 +1,37 @@
 <div class="offcanvas-header">
   <h5 id="offcanvasEndLabel" class="offcanvas-title">
   @if(isset($singleMscDetails) && !empty($singleMscDetails->exam_type_mame))
-  <i class="tf-icons ti ti-clipboard-list"></i>
-  {{$singleMscDetails->exam_type_mame}} <br>
-  <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    <i class="tf-icons ti ti-clipboard-list"></i>
+    {{$singleMscDetails->exam_type_mame}} <br>
+    @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+      <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    @else
+      <button class="btn btn-sm btn-label-success mx-4">{{$singleMscDetails['weightage']}}</button>
+    @endif
   @elseif($singleMscDetails->nevigate_type == "q")
-  <i class="tf-icons ti ti-clock"></i> 
-  Quizzes <br>
-  <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    <i class="tf-icons ti ti-clock"></i> 
+    Quizzes <br>
+    @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+      <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    @else
+      <button class="btn btn-sm btn-label-success mx-4">{{$singleMscDetails['weightage']}}</button>
+    @endif
   @elseif($singleMscDetails->nevigate_type == "a")
-  <i class="tf-icons ti ti-writing-sign"></i> 
-  Assignment <br>
-  <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    <i class="tf-icons ti ti-writing-sign"></i> 
+    Assignment <br>
+    @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+      <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    @else
+      <button class="btn btn-sm btn-label-success mx-4">{{$singleMscDetails['weightage']}}</button>
+    @endif
   @else
-  <i class="tf-icons ti ti-settings"></i> 
-  {{$singleMscDetails->custom_name}} <br>
-  <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    <i class="tf-icons ti ti-settings"></i> 
+    {{$singleMscDetails->custom_name}} <br>
+    @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+      <button class="btn btn-sm btn-label-success mx-4">{{ $singleMscDetails->weightage }}%</button>
+    @else
+      <button class="btn btn-sm btn-label-success mx-4">{{$singleMscDetails['weightage']}}</button>
+    @endif
   @endif
   </h5>
   <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
