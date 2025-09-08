@@ -923,9 +923,7 @@ class CourseDiscussionController extends Controller
           
               $otherLikesCount = $totalLikes - 1;
               $responseData['liked_users_text'] = $currentUser->full_name;
-              $responseData['liker_imag<style>
-    
-</style>e'] = $currentUser->user_img;
+              $responseData['liker_image'] = $currentUser->user_img;
               $responseData['liker_name'] = $currentUser->full_name;
               if ($otherLikesCount > 0) {
                   $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -953,6 +951,7 @@ class CourseDiscussionController extends Controller
                   $responseData['liker_name'] = '';
               }
           }
+          dd($responseData['liker_image']);
 
           return response()->json($responseData);
 

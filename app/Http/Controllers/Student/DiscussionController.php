@@ -957,7 +957,6 @@ class DiscussionController extends Controller
                     $responseData['liker_image'] = null;
                     $responseData['liker_name'] = '';
                 }
-                dd($responseData['liker_image']);
 
             }
 
