@@ -923,7 +923,7 @@ class CourseDiscussionController extends Controller
           
               $otherLikesCount = $totalLikes - 1;
               $responseData['liked_users_text'] = $currentUser->full_name;
-              $responseData['liker_image'] = $currentUser->user_img;
+              $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img);
               $responseData['liker_name'] = $currentUser->full_name;
               if ($otherLikesCount > 0) {
                   $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
