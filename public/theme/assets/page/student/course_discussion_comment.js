@@ -752,7 +752,7 @@ $('.like-btn_post').click(function () {
                 //avatarContainer.remove();
                 
                 if (response.total_likes > 0) {
-                    if (response.liker_image && response.liker_image.trim() !== '') {
+                    if (response.liker_image) {
                         //console.log("Adding image avatar for:", response.liker_name);
                         var tempImg = new Image();
                         tempImg.onload = function() {
