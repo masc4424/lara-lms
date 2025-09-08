@@ -49,11 +49,11 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h4 class="card-header">Mentor Name: {{$mentor_name}}</h4>
       <div class="d-flex justify-content-md-between gap-2">
-        @if(permissionCheck(['under_development','All Permission']))
+        {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
           <a href="{{ route('mentors.student_add', $mentor_id) }}" class="btn btn-outline-primary waves-effect waves-light">
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Student") }}
           </a>
-        @endif
+        {{-- @endif --}}
         @if(permissionCheck(['under_development','All Permission']))
           <a href="{{ route('bulkimport.index')}}" class="btn btn-primary waves-effect waves-light">
             {{ __("adminstaticword.bulk_upload") }}
@@ -66,7 +66,7 @@
 
 @if($assign_student == 0)
   <div class="card d-flex align-items-center justify-content-center mb-2">
-    <h5 class="text-center mb-2 mt-4">{{ __("adminstaticword.no_mentor") }}</h5>
+    <h5 class="text-center mb-2 mt-4">{{ __("adminstaticword.no_student") }}</h5>
     <div class="text-center mb-1 mt-2">      
       <img class="h-px-250" src="{{ asset('images/mentor/no_student.png') }}" alt="no_student">
     </div>
