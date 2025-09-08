@@ -106,7 +106,7 @@ $(document).ready(function () {
                     term_id: termId,
                     university_program_id: universityProgramId,
                     program_id: programId,
-                    section_id: sectionId,
+                    // section_id: sectionId,
                     program_student_id: programStudentId,
                     user_id: userId,
                     datatable: true,
@@ -448,6 +448,68 @@ $(document).ready(function () {
                     }
                 });
             }
+        });
+    });
+
+    $(document).on('change', '.section-required', function() {
+        var form = $(this).closest('form');
+        var programStudentId = form.attr('id').split('_')[1];
+
+        var termId = form.find('[name="term_id"]').val();
+        var universityProgramId = form.find('[name="university_program_id"]').val();
+        var programId = form.find('[name="program_id"]').val();
+        var sectionId = $(this).val();
+        var userId = $('#user_id').val() || $('input[name="user_id"]').val();
+
+        if (!termId || !universityProgramId || !programId || !sectionId) {
+            toastr.warning('Please select Term, Program, Semester, and Section');
+            return;
+        }
+
+        var table = form.find('.datatables-ajax');
+        var ajaxUrl = table.data('ajax-url') || form.attr('action');
+
+        // Destroy old table if exists
+        if ($.fn.DataTable.isDataTable(table)) {
+            table.DataTable().destroy();
+        }
+
+        // Initialize DataTable
+        table.DataTable({
+            paging: false,
+            info: false,
+            searching: true,
+            lengthChange: false,
+            ajax: {
+                url: ajaxUrl,
+                type: 'GET',
+                data: {
+                    term_id: termId,
+                    university_program_id: universityProgramId,
+                    program_id: programId,
+                    section_id: sectionId,
+                    program_student_id: programStudentId,
+                    user_id: userId,
+                    datatable: true,
+                    ajax: true
+                },
+                dataSrc: function(json) {
+                    if (json.success && json.data) {
+                        return json.data;
+                    } else {
+                        toastr.warning(json.message || 'No courses found.');
+                        return [];
+                    }
+                },
+                error: function() {
+                    toastr.error('Failed to load courses.');
+                }
+            },
+            columns: [
+                { data: 'serial', title: '#', className: 'text-center', orderable: false },
+                { data: 'course_name', title: 'Course Name' },
+                { data: 'section_name', title: 'Section' }
+            ]
         });
     });
 
