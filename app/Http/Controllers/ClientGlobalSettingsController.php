@@ -8,6 +8,7 @@ use Auth;
 use Validator;
 use DB;
 use Session;
+use App\Setting;
 use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
@@ -128,11 +129,11 @@ class ClientGlobalSettingsController extends Controller
                     }
                 }
 
-                $existingSettings = DB::table('settings')->first();
+                $existingSettings = Setting::first();
                 
                 if ($existingSettings) {
                     $settingsData['updated_at'] = now();
-                    DB::table('settings')->where('id', $existingSettings->id)->update($settingsData);
+                    Setting::where('id', $existingSettings->id)->update($settingsData);
                 } else {
                     $settingsData = array_merge([
                         'project_title' => null,
@@ -151,7 +152,7 @@ class ClientGlobalSettingsController extends Controller
                         'created_at' => now(),
                         'updated_at' => now()
                     ]);
-                    DB::table('settings')->insert($settingsData);
+                    Setting::create($settingsData);
                 }
 
                 return redirect()->back()->with('success', __('adminstaticword.SettingsSaved'));
@@ -162,7 +163,7 @@ class ClientGlobalSettingsController extends Controller
             }
             
         } else {
-            $settings = DB::table('settings')->first();
+            $settings = Setting::first();
         
             $dimensions = [];
             if ($settings) {

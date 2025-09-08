@@ -1683,4 +1683,6 @@ return [
     'calender' => 'Calendar',
     'NoStudentsMessage' => 'No Student Available',
     'evaluate_result_parameter' => 'Evaluate Result Parameter',
+    'CentreAccount' => 'Account',
+    'CentreCampus' => 'Campus',
 ];

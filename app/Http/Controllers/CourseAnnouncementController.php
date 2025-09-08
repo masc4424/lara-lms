@@ -43,7 +43,7 @@ class CourseAnnouncementController extends Controller
   {
 
     if ($request->ajax()) {
-      $pages = DB::table('adm_tran_announcements as ca')
+      $pages = AnnouncementModel::from('adm_tran_announcements as ca')
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ca.university_program_id')
