@@ -72,13 +72,13 @@
 					@foreach($question_array["matching_option"] as $match_key => $match_value)
 					<tr>
 						<td>{{$match_key+1}}.</td>
-						<td>
-							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control text-editor clear_txt height-34" placeholder="">{{$match_value->left_option}}</textarea>
+						{{-- <td>
+							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control text-editor clear_txt height-34" placeholder="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($match_value->left_option) !!}</textarea>
 						</td>
 						<td>{{NUMTOALPHACAP[$match_key+1]}}.</td>
 						<td>
 							<textarea required name="roption[]" id="editor{{$match_value->sequence_number}}2" class="form-control text-editor clear_txt height-34" placeholder="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($match_value->right_option) !!}</textarea>
-						</td>
+						</td> --}}
 
 					</tr>
 					@endforeach
