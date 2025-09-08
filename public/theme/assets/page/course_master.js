@@ -14,7 +14,7 @@ window.onload = (function () {
         // {data: 'mst_courses_id', width: '5%'},
         {data: 'sl_no', name: 'sl_no', width: '5%', searchable: false},
         {data: 'course_code', name: 'course_code', width: '15%'},
-        {data: 'title', name: 'course_name', width: '40%'},
+        {data: 'course_name', name: 'course_name', width: '40%'},
         {data: 'account_name', name: 'account_name', width: '30%'},
         {data: 'is_active', name: 'is_active', width: '5%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
