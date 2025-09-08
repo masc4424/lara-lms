@@ -15,7 +15,7 @@ use Response;
 use Validator;
 use DataTables;
 use App\Setting;
-
+use App\ClientSetting;
 use App\common\Utils;
 
 use App\User;
@@ -247,6 +247,15 @@ class ScheduleExamAnswerSheetController extends Controller
     
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
+
+      $ClientSetting = ClientSetting::select('answersheet_upload_without_attendance')->where('client_id', Auth::user()->client_id)->first();
+      $attendanceCondition = '';
+      if ($ClientSetting->answersheet_upload_without_attendance !== "y") {
+          $attendanceCondition = ' AND (aes.attendence_status = "p") ';
+      } else {
+        $attendanceCondition = ' AND (aes.attendence_status IS NOT NULL) ';
+      }
+
       $sql = 'SELECT DISTINCT
       adm_tran_exam_schedule_foil.exam_schedule_foil_id
       
@@ -278,7 +287,7 @@ class ScheduleExamAnswerSheetController extends Controller
     ON
         `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
         
-        JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
+    JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
         
     JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
 
@@ -289,7 +298,8 @@ class ScheduleExamAnswerSheetController extends Controller
     join adm_mst_question_paper_set as qps on e.set_name_id = qps.question_paper_set_id
 
     WHERE
-        `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "p" )
+        `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id 
+        . $attendanceCondition. '
     GROUP BY aes.assign_exam_student_id, frqp.foil_registration_question_papper_id
         ;';
 

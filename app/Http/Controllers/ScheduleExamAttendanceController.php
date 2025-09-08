@@ -414,7 +414,8 @@ class ScheduleExamAttendanceController extends Controller
                 $insData['attendence_status'] = $attendence_status;
                 $insData['client_id'] = $client_id;
                 $insData['created_by'] = $created_by;
-                $insData['examination_id'] = $examination_id;
+
+                //dd($insData);
 
                 
                 $insert = AssignExamStudentModel::insertGetId($insData);
