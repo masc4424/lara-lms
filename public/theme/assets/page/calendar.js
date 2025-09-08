@@ -428,6 +428,7 @@ $( document ).ready(function() {
         type:"get",
         data: {
           termId: termId,
+          universityProgram: universityProgram,
           programId: programId,
           teacher: teacher,
           course: course,
@@ -493,20 +494,24 @@ $( document ).ready(function() {
       calendarRefreshTimeout = setTimeout(refreshCalendar, 300);
     }
 
-    // SINGLE event listener - handles all dropdown changes
-    $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi', function() {
+  $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data', function() {
       console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
       debouncedRefreshCalendar();
-    });
+  });
+    // SINGLE event listener - handles all dropdown changes
+    // $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi', function() {
+    //   console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
+    //   debouncedRefreshCalendar();
+    // });
 
     // Only for cascading dropdowns that might not be covered above
-    $(document).on('change', 'select.filter_data, select.filter_multi', function() {
-      var id = $(this).attr('id');
-      if (['course', 'section', 'teacher'].includes(id)) {
-        console.log('Filter dropdown changed:', id, $(this).val());
-        debouncedRefreshCalendar();
-      }
-    });
+    // $(document).on('change', 'select.filter_data, select.filter_multi', function() {
+    //   var id = $(this).attr('id');
+    //   if (['course', 'section', 'teacher'].includes(id)) {
+    //     console.log('Filter dropdown changed:', id, $(this).val());
+    //     debouncedRefreshCalendar();
+    //   }
+    // });
 
     // Init FullCalendar
     // ------------------------------------------------
@@ -871,9 +876,9 @@ $( document ).ready(function() {
       appOverlay.classList.remove('show');
     });
 
-    $('.filter_data').on('change', function() {
-      calendar.refetchEvents();
-    })
+    // $('.filter_data').on('change', function() {
+    //   calendar.refetchEvents();
+    // })
 
   })();
 
