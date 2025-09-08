@@ -45,6 +45,7 @@ use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
+use App\ClientSettingsValueModel;
 use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
@@ -360,7 +361,7 @@ class AdminTeacherController extends Controller
        //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
        $insertData['client_id'] = Auth::user()->client_id;
        $insertData['user_type'] = 't'; 
-       $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
+       $insertData['role']=$request->role ? $request->role : RoleModel::where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
        $insertData['status'] = 1; 
        $insertData['verified'] = 0;
        $insertData['detail'] = $request->detail;
@@ -405,7 +406,7 @@ class AdminTeacherController extends Controller
         ];
 
         // API call to sync user data to central domain start
-        $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+        $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
         if ($syncSetting) {
           $response = User::syncUser($insertId); 
@@ -593,7 +594,7 @@ class AdminTeacherController extends Controller
           // API call to sync user data to central domain start
           $insertData['user_type'] = 't';
          
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($insertId); 
@@ -757,7 +758,7 @@ class AdminTeacherController extends Controller
         {
           DB::commit();
           // API call to sync user data to central domain start
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($id);

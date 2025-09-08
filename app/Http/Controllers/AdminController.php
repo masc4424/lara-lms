@@ -25,6 +25,7 @@ use App\RoutineModel;
 use App\RoutineHeaderModel;
 use App\ExaminationModel;
 use App\AccountWiseDataFetchModel;
+use App\AnnouncementModel;
 use App\Models\ActivityLog;
 use App\Models\RoutineLessonPlanSession;
 
@@ -178,7 +179,7 @@ class AdminController extends Controller
             //dd($this->data['today_class']);
 
 
-            $upcoming_task_count = DB::table('adm_tran_examination as e')
+            $upcoming_task_count = ExaminationModel::from('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
             ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
             ->join('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','ec.examination_configuration_id')
@@ -210,7 +211,7 @@ class AdminController extends Controller
             $this->data['upcoming_task_count'] = $upcoming_task_count;
 
 
-            $upcoming_task = DB::table('adm_tran_examination as e')
+            $upcoming_task = ExaminationModel::from('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','e.exam_configuration_id')
             ->join('adm_tran_assign_exam_teacher as aet','aet.examination_id','e.examination_id')
 
@@ -356,7 +357,7 @@ class AdminController extends Controller
 
             
 
-            $upcoming_task_count = DB::table('adm_tran_examination as e')
+            $upcoming_task_count = ExaminationModel::from('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
             ->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
             ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
@@ -401,7 +402,7 @@ class AdminController extends Controller
             $this->data['upcoming_task_count'] = $upcoming_task_count;
 
             // Query for Upcoming Tasks
-            $upcoming_task = DB::table('adm_tran_examination as e')
+            $upcoming_task = ExaminationModel::from('adm_tran_examination as e')
             ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'e.exam_configuration_id')
             ->join('adm_tran_assign_exam_student as aet', 'aet.examination_id', 'e.examination_id')
             ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
@@ -565,31 +566,29 @@ class AdminController extends Controller
           $this->data['active_examination'] = ExaminationModel::getClientExaminationCount(Auth::User()->client_id);
           $this->data['new_active_terms'] = Terms::where('is_admission','y')->first();
           
-          $announcement_list =  DB::table('adm_tran_announcements as ca')
-                                ->join('users as u','u.id','ca.created_by')
-                                ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
-                                ->leftJoin('courses as c','c.id','ca.course_id')
+          $announcement_list =  AnnouncementModel::join('users as u','u.id','adm_tran_announcements.created_by')
+                                ->leftJoin('adm_mst_section as s','s.section_id','adm_tran_announcements.section_id')
+                                ->leftJoin('courses as c','c.id','adm_tran_announcements.course_id')
                                 ->leftJoin('adm_mst_university_program_course as upc','upc.mst_courses_id','c.mst_courses_id')
                                 ->leftJoin('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                                ->leftJoin('adm_mst_program as p','p.program_id','ca.program_id')
-                                ->where('ca.client_id', Auth::User()->client_id);
+                                ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_announcements.program_id')
+                                ->where('adm_tran_announcements.client_id', Auth::User()->client_id);
 
                                 if(!empty($parentChildAccount)){
                                 $announcement_list = $announcement_list->where(function($con) use($parentChildAccount){
-                                    $con->whereIn('ca.academic_struct_id',$parentChildAccount)->orWhereNull('ca.academic_struct_id');
+                                    $con->whereIn('adm_tran_announcements.academic_struct_id',$parentChildAccount)->orWhereNull('adm_tran_announcements.academic_struct_id');
                                     });
                                 }
 
-                                $announcement_list = $announcement_list->select('ca.*','s.name as section_name','c.title as c_title','up.name as p_name','ca.is_active')
+                                $announcement_list = $announcement_list->select('adm_tran_announcements.*','s.name as section_name','c.title as c_title','up.name as p_name','adm_tran_announcements.is_active')
                                 ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
-                                ->orderBy('ca.publish_on', 'desc')
+                                ->orderBy('adm_tran_announcements.publish_on', 'desc')
                                 ->limit(10)
                                 ->get();
 
             $this->data['announcement_list'] = $announcement_list;            
 
-            $subQuery = DB::table('adm_tran_routine as r')
-                          ->join('courses as c', 'c.id', '=', 'r.course_id')
+            $subQuery = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
                           ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
                           ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
                           ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id');
@@ -597,23 +596,22 @@ class AdminController extends Controller
                           {
                             $subQuery = $subQuery->whereIn('up.academic_struct_id',$parentChildAccount);
                           }
-            $subQuery = $subQuery->where('r.client_id', Auth::User()->client_id)
-                                ->whereDate('r.date', date('Y-m-d'))
-                                ->groupBy('c.id', 'r.routine_id')
-                                ->select('c.id', 'r.routine_id');
-            $query = DB::table('adm_tran_routine as r')
-                      ->join('courses as c', 'c.id', '=', 'r.course_id')
+            $subQuery = $subQuery->where('adm_tran_routine.client_id', Auth::User()->client_id)
+                                ->whereDate('adm_tran_routine.date', date('Y-m-d'))
+                                ->groupBy('c.id', 'adm_tran_routine.routine_id')
+                                ->select('c.id', 'adm_tran_routine.routine_id');
+            $query = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
                       ->joinSub($subQuery, 't1', function ($join) {
                         $join->on('t1.id', '=', 'c.id')
-                            ->on('t1.routine_id', '=', 'r.routine_id');
+                            ->on('t1.routine_id', '=', 'adm_tran_routine.routine_id');
                         })
-                      ->join('users as u', 'u.id', '=', 'r.user_id')
-                      ->where('r.client_id', Auth::User()->client_id)
-                      ->whereDate('r.date', date('Y-m-d'))
-                      ->groupBy('r.user_id', 'u.fname', 'u.lname', 'u.user_img')
+                      ->join('users as u', 'u.id', '=', 'adm_tran_routine.user_id')
+                      ->where('adm_tran_routine.client_id', Auth::User()->client_id)
+                      ->whereDate('adm_tran_routine.date', date('Y-m-d'))
+                      ->groupBy('adm_tran_routine.user_id', 'u.fname', 'u.lname', 'u.user_img')
                       ->select(
-                        DB::raw('COUNT(r.user_id) AS total_class'),
-                        'r.user_id',
+                        DB::raw('COUNT(adm_tran_routine.user_id) AS total_class'),
+                        'adm_tran_routine.user_id',
                         DB::raw('CONCAT(u.fname, " ", u.lname) AS full_name'),
                         'u.user_img'
                       )
@@ -645,14 +643,13 @@ class AdminController extends Controller
         while($start_date != $end_date_1)
         {
             $categories[] = Carbon::createFromFormat('Y-m-d',$start_date)->format('d/m');
-            $series[] = DB::table('activity_log as actlog')
-                          ->join('users as u',function($join){
-                            $join->on('u.id','=','actlog.created_by')
+            $series[] = ActivityLog::join('users as u',function($join){
+                            $join->on('u.id','=','activity_log.created_by')
                               ->where('u.user_type','s')
                               ->where('u.client_id',Auth::User()->client_id);
                           })
-                          ->whereDate('actlog.created_at',$start_date)
-                          ->where('actlog.action_taken','site_visit')
+                          ->whereDate('activity_log.created_at',$start_date)
+                          ->where('activity_log.action_taken','site_visit')
                           ->count();
             $start_date = Carbon::createFromFormat('Y-m-d', $start_date)->addDays(1)->format('Y-m-d');
         }
