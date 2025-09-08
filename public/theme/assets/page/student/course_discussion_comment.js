@@ -705,7 +705,99 @@ $(document).on('click', '.like-btn', function() {
         }
     });
 });
-$('.like-btn_post').click(function () {
+// $('.like-btn_post').click(function () {
+//     var forumPostId = $(this).data('forum-id');
+//     var likeButton = $(this);
+    
+//     console.log("Clicked like button for post ID:", forumPostId);
+    
+//     $.ajax({
+//         url: likeRoute,
+//         type: 'POST',
+//         data: {
+//             forum_post_id: forumPostId,
+//             _token: $('meta[name="csrf-token"]').attr('content')
+//         },
+//         success: function (response) {
+//             console.log("Response:", response);
+            
+//             if (response.success) {
+//                 if (response.user_has_liked) {
+//                     likeButton.removeClass('text-secondary').addClass('badge bg-label-warning p-2 px-3 rounded-pill');
+//                     likeButton.html('<i class="fa fa-thumbs-up"></i> <small>Liked</small>');
+//                 } else {
+//                     likeButton.removeClass('badge bg-label-warning p-2 px-3 rounded-pill').addClass('text-secondary');
+//                     likeButton.html('<i class="text-black fs-5 ti ti-thumb-up"></i>');
+//                 }
+                
+//                 var likedUsersText = $('.liked-users-' + forumPostId);
+//                 var likedUsersParent = likedUsersText.parent();
+                
+//                 console.log("Liked users element:", likedUsersText.length ? "Found" : "Not found");
+//                 console.log("Liked users parent:", likedUsersParent.length ? "Found" : "Not found");
+                
+//                 likedUsersText.text(response.liked_users_text);
+                
+//                 var imageContainer = likedUsersParent.find('img.avatar');
+//                 var avatarContainer = likedUsersParent.find('div.avatar');
+                
+//                 console.log("Image container:", imageContainer.length);
+//                 console.log("Avatar container:", avatarContainer.length);
+                
+//                 imageContainer.remove();
+//                 avatarContainer.remove();
+                
+//                 if (response.total_likes > 0) {
+//                     if (response.liker_image && response.liker_image.trim() !== '') {
+//                         console.log("Adding image avatar for:", response.liker_name);
+//                         var tempImg = new Image();
+//                         tempImg.onload = function() {
+//                             var newImage = $('<img>').attr({
+//                                 'src': response.liker_image,
+//                                 'alt': 'user-avatar',
+//                                 'class': 'avatar me-2 rounded-circle',
+//                                 'id': 'uploadedAvatar',
+//                                 'style': 'width:20px; height:20px'
+//                             });
+//                             likedUsersParent.prepend(newImage);
+//                         };
+                        
+//                         tempImg.onerror = function() {
+//                             console.log("Image load error, creating default avatar");
+//                             createDefaultAvatar(likedUsersParent, response.liker_name);
+//                         };
+                        
+//                         tempImg.src = response.liker_image;
+//                     } else {
+//                         console.log("No image provided, creating default avatar");
+//                         createDefaultAvatar(likedUsersParent, response.liker_name);
+//                     }
+//                 }
+                
+//                 function createDefaultAvatar(parent, name) {
+//                     console.log("Creating default avatar for:", name);
+//                     var firstLetter = name ? name.charAt(0).toUpperCase() : 'U';
+//                     var defaultAvatar = $('<div>').attr({
+//                         'class': 'avatar me-2 rounded-circle avatar_size',
+//                         'id': 'uploadedAvatar',
+//                         'style': 'width:20px; height:20px; display:flex; align-items:center; justify-content:center; background-color:#' + generateColorCode(firstLetter) + '; color:white; font-size:10px;'
+//                     }).text(firstLetter);
+                    
+//                     parent.prepend(defaultAvatar);
+//                 }
+//             } else {
+//                 alert(response.message);
+//             }
+//         },
+//         error: function (xhr, status, error) {
+//             console.error("AJAX error:", error);
+//             alert("Something went wrong!");
+//         }
+//     });
+// });
+
+
+$(document).on('click', '.like-btn_post', function () {
     var forumPostId = $(this).data('forum-id');
     var likeButton = $(this);
     
@@ -720,67 +812,58 @@ $('.like-btn_post').click(function () {
         },
         success: function (response) {
             console.log("Response:", response);
-            
+
             if (response.success) {
                 if (response.user_has_liked) {
-                    likeButton.removeClass('text-secondary').addClass('badge bg-label-warning p-2 px-3 rounded-pill');
-                    likeButton.html('<i class="fa fa-thumbs-up"></i> <small>Liked</small>');
+                    likeButton.removeClass('text-secondary')
+                              .addClass('badge bg-label-warning p-2 px-3 rounded-pill')
+                              .html('<i class="fa fa-thumbs-up"></i> <small>Liked</small>');
                 } else {
-                    likeButton.removeClass('badge bg-label-warning p-2 px-3 rounded-pill').addClass('text-secondary');
-                    likeButton.html('<i class="text-black fs-5 ti ti-thumb-up"></i>');
+                    likeButton.removeClass('badge bg-label-warning p-2 px-3 rounded-pill')
+                              .addClass('text-secondary')
+                              .html('<i class="text-black fs-5 ti ti-thumb-up"></i>');
                 }
-                
+
                 var likedUsersText = $('.liked-users-' + forumPostId);
                 var likedUsersParent = likedUsersText.parent();
-                
-                console.log("Liked users element:", likedUsersText.length ? "Found" : "Not found");
-                console.log("Liked users parent:", likedUsersParent.length ? "Found" : "Not found");
-                
+
                 likedUsersText.text(response.liked_users_text);
-                
+
                 var imageContainer = likedUsersParent.find('img.avatar');
                 var avatarContainer = likedUsersParent.find('div.avatar');
-                
-                console.log("Image container:", imageContainer.length);
-                console.log("Avatar container:", avatarContainer.length);
-                
+
                 imageContainer.remove();
                 avatarContainer.remove();
-                
+
                 if (response.total_likes > 0) {
                     if (response.liker_image && response.liker_image.trim() !== '') {
-                        console.log("Adding image avatar for:", response.liker_name);
                         var tempImg = new Image();
                         tempImg.onload = function() {
-                            var newImage = $('<img>').attr({
-                                'src': response.liker_image,
-                                'alt': 'user-avatar',
-                                'class': 'avatar me-2 rounded-circle',
-                                'id': 'uploadedAvatar',
-                                'style': 'width:20px; height:20px'
-                            });
-                            likedUsersParent.prepend(newImage);
+                            likedUsersParent.prepend(
+                                $('<img>', {
+                                    src: response.liker_image,
+                                    alt: 'user-avatar',
+                                    class: 'avatar me-2 rounded-circle',
+                                    id: 'uploadedAvatar',
+                                    style: 'width:20px; height:20px'
+                                })
+                            );
                         };
-                        
                         tempImg.onerror = function() {
-                            console.log("Image load error, creating default avatar");
                             createDefaultAvatar(likedUsersParent, response.liker_name);
                         };
-                        
                         tempImg.src = response.liker_image;
                     } else {
-                        console.log("No image provided, creating default avatar");
                         createDefaultAvatar(likedUsersParent, response.liker_name);
                     }
                 }
-                
+
                 function createDefaultAvatar(parent, name) {
-                    console.log("Creating default avatar for:", name);
                     var firstLetter = name ? name.charAt(0).toUpperCase() : 'U';
-                    var defaultAvatar = $('<div>').attr({
-                        'class': 'avatar me-2 rounded-circle avatar_size',
-                        'id': 'uploadedAvatar',
-                        'style': 'width:20px; height:20px; display:flex; align-items:center; justify-content:center; background-color:#' + generateColorCode(firstLetter) + '; color:white; font-size:10px;'
+                    var defaultAvatar = $('<div>', {
+                        class: 'avatar me-2 rounded-circle avatar_size',
+                        id: 'uploadedAvatar',
+                        style: 'width:20px; height:20px; display:flex; align-items:center; justify-content:center; background-color:#' + generateColorCode(firstLetter) + '; color:white; font-size:10px;'
                     }).text(firstLetter);
                     
                     parent.prepend(defaultAvatar);
@@ -795,6 +878,8 @@ $('.like-btn_post').click(function () {
         }
     });
 });
+
+
 function generateColorCode(letter) {
     var hash = 0;
     if (letter.length === 0) return hash.toString(16).padStart(6, '0');
