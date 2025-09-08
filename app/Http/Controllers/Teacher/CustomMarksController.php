@@ -728,11 +728,17 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 foreach($custom_score as $key => $value){
                     $student_id = $key;
                     foreach($value as $key1 => $val){
-                        if(!isset($val[0]) || $val[0] === null || $val[0] === '' || $val[0] === '0') {
-                            continue; 
+                        // if(!isset($val[0]) || $val[0] === null || $val[0] === '') {
+                        //     continue; 
+                        // }
+                        if(!isset($val[0]) || $val[0] === null || $val[0] === '') {
+                            $get_score = 0; 
+                        } else {
+                            $get_score = $val[0];
                         }
 
-                        $get_score = $val[0];
+
+                        // $get_score = $val[0];
 
                         $gd_data_set['student_id'] = $student_id;
                         $gd_data_set['tran_gc_marking_scheme_id'] = $key1;
