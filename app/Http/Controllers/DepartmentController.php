@@ -60,12 +60,12 @@ class DepartmentController extends Controller
         
         $department = $department->orderBy('adm_tran_academic_struct.academic_struct_id', 'desc');
 
-        $department = $department->select(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
+        $department = $department->select(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'erp_id', 'is_active']);
         
         if($request->input('search.value')){
           $department = $department->get();
         }
-        //dd($department);
+        //dd($department->get()->toArray());
         return DataTables::of($department)
               ->addIndexColumn()
               ->addColumn('name', function($row){
