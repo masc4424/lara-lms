@@ -951,8 +951,6 @@ class CourseDiscussionController extends Controller
                   $responseData['liker_name'] = '';
               }
           }
-          dd($responseData['liker_image']);
-
           return response()->json($responseData);
 
       } catch (\Exception $e) {
