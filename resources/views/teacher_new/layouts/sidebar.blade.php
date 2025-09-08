@@ -332,7 +332,7 @@
             </a>
           </li>
         {{-- @endif   --}}
-        @if(permissionCheck(['under_development','All Permission']))  
+        {{-- @if(permissionCheck(['under_development','All Permission']))  
           <li class="menu-item {{ Nav::hasSegment(['mentorship-report'], 3) }}">
             <a href="{{route('teacher.mentorship_report.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.report') }}">{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Report') }}</div>
@@ -345,7 +345,7 @@
               <div data-i18n="{{ __('adminstaticword.Parent') }} {{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Meeting') }}">{{ __('adminstaticword.Parent') }} {{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Meeting') }}</div>
             </a>
           </li>
-        @endif
+        @endif --}}
       </ul>
     </li>
   {{-- @endif --}}
