@@ -73,7 +73,7 @@
 					<tr>
 						<td>{{$match_key+1}}.</td>
 						<td>
-							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control text-editor clear_txt height-34" placeholder="">{!!($match_value->left_option) !!}</textarea>
+							<textarea required name="loption[]" id="editor{{$match_value->sequence_number}}1" class="form-control text-editor clear_txt height-34" placeholder="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($match_value->left_option) !!}</textarea>
 						</td>
 						<td>{{NUMTOALPHACAP[$match_key+1]}}.</td>
 						<td>
