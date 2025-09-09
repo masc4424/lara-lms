@@ -976,103 +976,101 @@ class MentorshipController extends Controller
   
       // Alternative approach if the above doesn't capture all changes
       if ($mentor_change_items->isEmpty()) {
-          $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
-              ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
-              ->where('ma1.student_id', $student_id)
-              ->where('ma1.client_id', Auth::user()->client_id)
-              ->where('ma1.is_active', 'n')
-              ->where('ma1.change_mentor_request', 'c')
-              ->where(function($query) {
-                  // Only get changes involving the current teacher
-                  $query->where('ma1.teacher__id', Auth::user()->id)
-                        ->orWhereExists(function($subQuery) use ($student_id) {
-                            $subQuery->select(DB::raw(1))
-                                     ->from('adm_tran_mentor_assign as ma2')
-                                     ->whereRaw('ma2.student_id = ?', [$student_id])
-                                     ->where('ma2.teacher__id', Auth::user()->id)
-                                     ->whereRaw('ma2.start_date >= ma1.end_date');
-                        });
-              })
-              ->select([
-                  'ma1.end_date as change_date',
-                  'ma1.start_date as old_mentor_start_date',
-                  'old_mentor.full_name as old_mentor_name',
-                  'old_mentor.user_img as old_mentor_img',
-                  'ma1.teacher__id as old_mentor_id',
-              ])
-              ->orderBy('ma1.end_date')
-              ->get();
-  
-          $mentor_change_items = $mentor_changes_direct->map(function($change) use ($student_id) {
-              // Find the next mentor after this change
-              $new_mentor = DB::table('adm_tran_mentor_assign as ma')
-                  ->join('users as u', 'u.id', 'ma.teacher__id')
-                  ->where('ma.student_id', $student_id)
-                  ->where('ma.client_id', Auth::user()->client_id)
-                  ->where('ma.start_date', '>=', $change->change_date)
-                  ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
-                  ->orderBy('ma.start_date')
-                  ->select([
-                      'u.full_name as new_mentor_name',
-                      'u.user_img as new_mentor_img',
-                      'ma.teacher__id as new_mentor_id'
-                  ])
-                  ->first();
-  
-              if (!$new_mentor) {
-                  $new_mentor = DB::table('adm_tran_mentor_assign as ma')
-                      ->join('users as u', 'u.id', 'ma.teacher__id')
-                      ->where('ma.student_id', $student_id)
-                      ->where('ma.client_id', Auth::user()->client_id)
-                      ->where('ma.is_active', 'y')
-                      ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
-                      ->select([
-                          'u.full_name as new_mentor_name',
-                          'u.user_img as new_mentor_img',
-                          'ma.teacher__id as new_mentor_id'
-                      ])
-                      ->first();
-              }
-  
-              // Only include if it involves the current teacher
-              if ($change->old_mentor_id == Auth::user()->id || ($new_mentor && $new_mentor->new_mentor_id == Auth::user()->id)) {
-                  $changeDate = Carbon::parse($change->change_date);
-                  
-                  return [
-                      'type' => 'mentor_change',
-                      'title' => 'Mentor Changed',
-                      'date' => $changeDate->format('d-M-Y'),
-                      'datetime' => $changeDate,
-                      'sort_timestamp' => $changeDate->timestamp,
-                      'old_mentor_name' => $change->old_mentor_name,
-                      'new_mentor_name' => $new_mentor ? $new_mentor->new_mentor_name : 'Not Assigned',
-                      'short_old_name' => collect(explode(' ', $change->old_mentor_name))
-                                        ->filter() 
+        $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
+            ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
+            ->where('ma1.student_id', $student_id)
+            ->where('ma1.client_id', Auth::user()->client_id)
+            ->where('ma1.is_active', 'n')
+            ->where('ma1.change_mentor_request', 'c')
+            ->where(function ($query) use ($student_id) {
+                $query->where('ma1.teacher__id', Auth::user()->id)
+                      ->orWhereExists(function ($subQuery) use ($student_id) {
+                          $subQuery->select(DB::raw(1))
+                              ->from('adm_tran_mentor_assign as ma2')
+                              ->where('ma2.student_id', $student_id)
+                              ->where('ma2.teacher__id', Auth::user()->id)
+                              ->whereColumn('ma2.start_date', '>=', 'ma1.end_date'); // ✅ safer than whereRaw
+                      });
+            })
+            ->select([
+                'ma1.end_date as change_date',
+                'ma1.start_date as old_mentor_start_date',
+                'old_mentor.full_name as old_mentor_name',
+                'old_mentor.user_img as old_mentor_img',
+                'ma1.teacher__id as old_mentor_id',
+            ])
+            ->orderBy('ma1.end_date')
+            ->get();
+    
+        $mentor_change_items = $mentor_changes_direct->map(function ($change) use ($student_id) {
+            $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+                ->join('users as u', 'u.id', 'ma.teacher__id')
+                ->where('ma.student_id', $student_id)
+                ->where('ma.client_id', Auth::user()->client_id)
+                ->where('ma.start_date', '>=', $change->change_date)
+                ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
+                ->orderBy('ma.start_date')
+                ->select([
+                    'u.full_name as new_mentor_name',
+                    'u.user_img as new_mentor_img',
+                    'ma.teacher__id as new_mentor_id'
+                ])
+                ->first();
+    
+            if (!$new_mentor) {
+                $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+                    ->join('users as u', 'u.id', 'ma.teacher__id')
+                    ->where('ma.student_id', $student_id)
+                    ->where('ma.client_id', Auth::user()->client_id)
+                    ->where('ma.is_active', 'y')
+                    ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
+                    ->select([
+                        'u.full_name as new_mentor_name',
+                        'u.user_img as new_mentor_img',
+                        'ma.teacher__id as new_mentor_id'
+                    ])
+                    ->first();
+            }
+    
+            if ($change->old_mentor_id == Auth::user()->id || ($new_mentor && $new_mentor->new_mentor_id == Auth::user()->id)) {
+                $changeDate = Carbon::parse($change->change_date);
+    
+                return [
+                    'type' => 'mentor_change',
+                    'title' => 'Mentor Changed',
+                    'date' => $changeDate->format('d-M-Y'),
+                    'datetime' => $changeDate,
+                    'sort_timestamp' => $changeDate->timestamp,
+                    'old_mentor_name' => $change->old_mentor_name,
+                    'new_mentor_name' => $new_mentor ? $new_mentor->new_mentor_name : 'Not Assigned',
+                    'short_old_name' => collect(explode(' ', $change->old_mentor_name))
+                                        ->filter()
                                         ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
                                         ->join(''),
-                      'short_new_name' => $new_mentor ? collect(explode(' ', $new_mentor->new_mentor_name))
-                                        ->filter() 
-                                        ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
-                                        ->join('') : 'NA',
-                      'old_mentor_img' => $change->old_mentor_img,
-                      'new_mentor_img' => $new_mentor ? $new_mentor->new_mentor_img : null,
-                      'old_mentor_id' => $change->old_mentor_id,
-                      'new_mentor_id' => $new_mentor ? $new_mentor->new_mentor_id : null,
-                  ];
-              }
-              
-              return null;
-          })->filter()->values();
-      }
+                    'short_new_name' => $new_mentor
+                        ? collect(explode(' ', $new_mentor->new_mentor_name))
+                            ->filter()
+                            ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                            ->join('')
+                        : 'NA',
+                    'old_mentor_img' => $change->old_mentor_img,
+                    'new_mentor_img' => $new_mentor ? $new_mentor->new_mentor_img : null,
+                    'old_mentor_id' => $change->old_mentor_id,
+                    'new_mentor_id' => $new_mentor ? $new_mentor->new_mentor_id : null,
+                ];
+            }
+    
+            return null;
+        })->filter()->values();
+    }
+    
   
-      // Combine timeline items
       $timeline_items = $mentorship_sessions_timeline->concat($mentor_change_items)
           ->sortByDesc('sort_timestamp')
           ->values();
   
       $this->data['mentorship_timeline'] = $timeline_items;
   
-      // Set mentorship name
       if ($currentSession && isset($currentSession->session_number)) {
           $this->data['mentorship_name'] = 'Mentorship Session No. ' . $currentSession->session_number;
       } else {
@@ -1228,9 +1226,35 @@ class MentorshipController extends Controller
               $validator->errors()->add('time', 'Session cannot end on the next day. Please adjust the time or duration.');
           });
       }
+
+        // CUSTOM VALIDATION: Prevent duplicate routines at same datetime & location
+        $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d');
+        $startTime = date("H:i:s", strtotime($request->input('begin_at')));
+        $endTime   = date("H:i:s", strtotime('+'.$request->input('duration').' minutes', strtotime($request->input('begin_at'))));
+
+        $conflictRoutine = RoutineHeaderModel::where('client_id', Auth::user()->client_id)
+          ->where('start_date', $startDate)
+          ->where('location', $request->input('location'))
+          ->where(function($q) use ($startTime, $endTime) {
+              $q->whereBetween('start_time', [$startTime, $endTime])
+                ->orWhereBetween('end_time', [$startTime, $endTime])
+                ->orWhere(function($q2) use ($startTime, $endTime) {
+                    $q2->where('start_time', '<=', $startTime)
+                      ->where('end_time', '>=', $endTime);
+                });
+          })
+          ->exists();
+
+        if ($conflictRoutine) {
+          $validator->after(function ($validator) {
+              $validator->errors()->add('location', 'A routine already exists at this location and time.');
+          });
+        }
+
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
+
       $time = strtotime(date("H:i", strtotime($request->input('begin_at'))));
 
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -1258,7 +1282,9 @@ class MentorshipController extends Controller
           'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
+          'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
+          'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes +1 seconds', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
           'description'=>$request->description,
@@ -1342,8 +1368,8 @@ class MentorshipController extends Controller
     return view(theme_teacher.'.mentor.add_session',$this->data);
   }
 
-  public function CreateRoutineByInsertId($routineInsertId)
-  {
+    public function CreateRoutineByInsertId($routineInsertId)
+    {
       try {
           $routineHeader = DB::table('adm_tran_routine_header')
               ->where('routine_header_id', $routineInsertId)
@@ -1358,14 +1384,12 @@ class MentorshipController extends Controller
           $endTime = $startTime->copy()->addMinutes($routineHeader->duration);
           $endTimeFormatted = $endTime->format('H:i:s');
   
-          // Check if adm_incr table has data
           $incrCount = DB::table('adm_incr')->count();
           if ($incrCount == 0) {
               Log::error("adm_incr table is empty");
               return false;
           }
   
-          /* Insert Routine data */
           $insertResult = DB::statement("
           INSERT INTO adm_tran_routine(
               routine_header_id,
@@ -1440,7 +1464,6 @@ class MentorshipController extends Controller
           WHERE t1.active_day = 1", [$endTimeFormatted, $routineInsertId]);
   
           if ($insertResult) {
-              // Check how many rows were actually inserted
               $insertedCount = DB::table('adm_tran_routine')
                   ->where('routine_header_id', $routineInsertId)
                   ->count();
@@ -1455,5 +1478,5 @@ class MentorshipController extends Controller
           Log::error("Error in CreateRoutineByInsertId: " . $e->getMessage());
           return false;
       }
-  }
+    }
 }
