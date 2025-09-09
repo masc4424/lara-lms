@@ -2172,6 +2172,9 @@ class StudentController extends Controller
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
         $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar', $this->data)->render();
 
+        $this->data['route_basic_information'] = route('student.basic_information', $id);
+        $this->data['route_change_academic_info'] = route('student.ChangeAcadmicInfo', $id);
+
         $this->data['id'] = $id;
 
         $this->data['for_action_url'] = route('student.assign_student_courses', [$id,$program_student_id]);
