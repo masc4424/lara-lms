@@ -1316,6 +1316,7 @@ class StudentController extends Controller
                     ->select(
                         'ps.program_student_id',
                         'cs.course_student_id',
+                        'cs.is_active as course_is_active',
                         't.term_id',
                         'up.university_program_id',
                         'p.program_id',
