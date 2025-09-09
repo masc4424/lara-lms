@@ -53,7 +53,10 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">{{__('adminstaticword.Add')}} {{__('adminstaticword.Students')}}</h4>
+      <div class="d-flex mb-2">
+        <a href="{{route('mentors.students',$mentor_id)}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        <h4 class="card-header">{{__('adminstaticword.Add')}} {{__('adminstaticword.Students')}}</h4>
+      </div>
     </div>
   </div>
 </div>
