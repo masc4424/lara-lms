@@ -494,8 +494,12 @@ $( document ).ready(function() {
       calendarRefreshTimeout = setTimeout(refreshCalendar, 300);
     }
 
-  $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data', function() {
+  $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data, #department', function() {
       console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
+      debouncedRefreshCalendar();
+  });
+  $(document).on('change', 'input[name="searchBy"]', function() {
+      console.log('Search mode changed to:', $(this).val());
       debouncedRefreshCalendar();
   });
     // SINGLE event listener - handles all dropdown changes

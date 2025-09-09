@@ -5204,22 +5204,20 @@ class BulkImportContoller extends Controller
       else if($slug=='student_bulk_data_modify')
       {
         
-        $program_id = $role;
-        $term_id=$id1;
-        $university_program_id=$id2;
-
-
+        $term_id=$role;
+        $university_program_id=$id1;
+        $program_id = $id2;
+        
         $file_name="student_bulk_data_modify_".rand()."--.xlsx";
         DB::table('adm_mst_system_dowload_gn_file')->insert(
           [
             'name'=>$file_name,
             'parm_1'=>$slug,
-            'parm_2'=>$program_id,
-            'parm_3'=>$term_id,
-            'parm_4'=>$university_program_id
+            'parm_2'=>$term_id,
+            'parm_3'=>$university_program_id,
+            'parm_4'=>$program_id
 
           ]);
-
 
         return Excel::download(new StudentBulkDataModifyExport($slug,$term_id,$university_program_id,$program_id), $file_name);
       }
