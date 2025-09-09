@@ -328,6 +328,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editExternaLink', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'student_academic_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editStudentAcademicInfo', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -376,6 +380,10 @@ class ApiImportController extends Controller
       elseif($slug=='course_master_api')
       {
         return view(theme_admin.'.api_import.log_course_master',$this->data);
+      }
+      elseif($slug=='student_academic_api')
+      {
+        return view(theme_admin.'.api_import.log_student_academic_info',$this->data);
       }
       elseif($slug=='course_program_semester_api')
       {
@@ -3564,6 +3572,105 @@ class ApiImportController extends Controller
       $this->data['parent_title'] = __('adminstaticword.Holiday');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_holiday',$this->data);
+    }
+  }
+
+  public function editStudentAcademicInfo(Request $request ,$id )
+  {
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'termErpId'=>'required',
+        'courseErpId' => 'required',
+        'teacherEmail'=>'required',
+        'class_mode' => 'required',
+        'startDate'=>'required',
+        'endDate'=>'required',
+        'startTime'=>'required',
+        'duration'=>'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['termErpId'],
+          'c2'                  => $value['courseErpId'],
+          'c3'                  => $value['teacherEmail'],
+          'c4'                  => $value['startDate'],
+          'c5'                  => $value['endDate'],
+          'c6'                  => $value['startTime'],
+          'c7'                  => $value['duration'],
+          'c8'                  => NULL,
+          'c9'                  => NULL,
+          'c10'                 => $value['class_mode'] ? $value['class_mode'] : 'off',
+          'c11'                 => $value['online_platform'],
+          'c12'                 => $value['class_joining_link'],
+          'c13'                 => $value['venueErpId'],
+          'c14'                 => $request->input('sun') == 'y' ? 'sun' : NULL,
+          'c15'                 => $request->input('mon') == 'y' ? 'mon' : NULL,
+          'c16'                 => $request->input('tue') == 'y' ? 'tue' : NULL,
+          'c17'                 => $request->input('wed') == 'y' ? 'wed' : NULL,
+          'c18'                 => $request->input('thu') == 'y' ? 'thu' : NULL,
+          'c19'                 => $request->input('fri') == 'y' ? 'fri' : NULL,
+          'c20'                 => $request->input('sat') == 'y' ? 'sat' : NULL,
+          'updated_by'          => Auth::User()->id,
+        ];
+
+        $sectionErpIdStart = 0;
+        for($i=21; $i<=46;$i++)
+        {
+          $import_details['c'.$i] = (isset($value['sectionErpId'][$sectionErpIdStart]) && $value['sectionErpId'][$sectionErpIdStart] ? $value['sectionErpId'][$sectionErpIdStart] : NULL);
+          $sectionErpIdStart++;
+        }
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = APIImportDetails::where('api_import_details_id', $id)
+          ->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Routine')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Routine')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['routine_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = APIImportDetails::from('adm_tran_api_import_details as aid')
+                                            ->where('aid.api_import_details_id',$id)->first(['aid.*']);
+      //dd($this->data['row']);
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();
+      //dd($this->data['programs']->toArray());
+      $this->data['semesters'] = ProgramModel::getClientProgram();
+      $this->data['term_list'] = Terms::getClientTerms();
+      $this->data['sections'] = SectionModel::getClientSection();
+      $this->data['users'] = User::getTeacher(Auth::User()->client_id);
+      $this->data['title'] = 'Update Routine';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_student_academic_information',$this->data);
     }
   }
 

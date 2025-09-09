@@ -36,6 +36,7 @@ $( document ).ready(function() {
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
       btnJoin = document.querySelector('.btn-join'),
+      markAttendance = document.querySelector('.mark-attendance'),
       btnLessonPlan = document.querySelector('.btn-lesson-plan'),
       eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
@@ -203,6 +204,15 @@ $( document ).ready(function() {
           }
         }
       }
+
+      markAttendance.innerHTML = '';
+      if((startDiff>=0) && (routineCategory=='Class')) {
+        if(eventToUpdate.extendedProps.teacher_routine_mark_attendance_button == 'y')
+        {
+          markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
+        }
+      }
+
 
       btnLessonPlan.innerHTML = '';
       if(eventToUpdate) {

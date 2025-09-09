@@ -20,6 +20,7 @@ use App\SessionModel;
 use App\CourseStructureContentSessionModel;
 use App\MediaTypeModel;
 use App\Models\ActivityLog;
+use App\Models\CourseStructureCoMapping;
 use App\Helpers\ImageHelper;
 
 class CourseStructureController extends Controller
@@ -220,9 +221,9 @@ class CourseStructureController extends Controller
 
   protected function course_structure_co_mapping($co_inputs,$course_structure_id)
   {
-    if(DB::table('adm_tran_course_structure_co_mapping')->where('client_id',Auth::User()->client_id)->where('course_structure_id',$course_structure_id)->exists())
+    if(CourseStructureCoMapping::where('client_id',Auth::User()->client_id)->where('course_structure_id',$course_structure_id)->exists())
     {
-      DB::table('adm_tran_course_structure_co_mapping')->where('client_id',Auth::User()->client_id)->where('course_structure_id',$course_structure_id)->delete();
+      CourseStructureCoMapping::where('client_id',Auth::User()->client_id)->where('course_structure_id',$course_structure_id)->delete();
     }
     $inputs = [];
     foreach($co_inputs as $co) {
@@ -237,7 +238,7 @@ class CourseStructureController extends Controller
       }
       
     }
-    if($inputs) DB::table('adm_tran_course_structure_co_mapping')->insert($inputs);
+    if($inputs) CourseStructureCoMapping::insert($inputs);
   }
 
   public function delete(Request $request)
