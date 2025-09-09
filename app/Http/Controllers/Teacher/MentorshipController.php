@@ -989,7 +989,7 @@ class MentorshipController extends Controller
                               ->from('adm_tran_mentor_assign as ma2')
                               ->where('ma2.student_id', $student_id)
                               ->where('ma2.teacher__id', Auth::user()->id)
-                              ->whereColumn('ma2.start_date', '>=', 'ma1.end_date'); // ✅ safer than whereRaw
+                              ->whereColumn('ma2.start_date', '>=', 'ma1.end_date'); 
                       });
             })
             ->select([
@@ -1096,6 +1096,7 @@ class MentorshipController extends Controller
   
       $this->data['student_id'] = $student_id;
       $this->data['routine_id'] = $routine_id;
+      $this->data['routine_header_id'] = $routine_header_id;
   
       return view(theme_teacher.'.mentor.mentor_student_details', $this->data);
     }

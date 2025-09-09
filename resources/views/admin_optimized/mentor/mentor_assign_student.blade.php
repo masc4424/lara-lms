@@ -50,7 +50,11 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">Mentor Name: {{$mentor_name}}</h4>
+      <div class="d-flex mb-2">
+        <a href="{{route('mentors.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        <h4 class="card-header">Mentor Name: {{$mentor_name}}</h4>
+      </div>
+      
       <div class="d-flex justify-content-md-between gap-2">
         {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
           <a href="{{ route('mentors.student_add', $mentor_id) }}" class="btn btn-outline-primary waves-effect waves-light">
