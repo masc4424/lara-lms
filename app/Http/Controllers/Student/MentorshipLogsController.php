@@ -126,7 +126,6 @@ class MentorshipLogsController extends Controller
     ->filter() 
     ->values();
 
-    // NEW: Create timeline version with consistent structure
     $mentorship_sessions_timeline = $completed_sessions->map(function ($row) {
         $dir = DB::table('adm_tran_mentor_diractory')
             ->where('routine_id', $row->routine_id)
@@ -164,7 +163,6 @@ class MentorshipLogsController extends Controller
     ->filter()
     ->values();
 
-    // Get all mentor assignments for this student in chronological order
     $all_mentor_assignments = DB::table('adm_tran_mentor_assign as ma')
         ->join('users as u', 'u.id', 'ma.teacher__id')
         ->where('ma.student_id', Auth::id())
@@ -182,14 +180,12 @@ class MentorshipLogsController extends Controller
         ->orderBy('ma.start_date')
         ->get();
 
-    // Process mentor changes by comparing consecutive assignments
     $mentor_change_items = collect();
 
     for ($i = 0; $i < count($all_mentor_assignments) - 1; $i++) {
         $current = $all_mentor_assignments[$i];
         $next = $all_mentor_assignments[$i + 1];
         
-        // If current mentor ended and next mentor started, it's a change
         if ($current->end_date && $current->change_mentor_request === 'c') {
             $changeDate = Carbon::parse($current->end_date);
             
@@ -217,7 +213,6 @@ class MentorshipLogsController extends Controller
         }
     }
 
-    // Alternative approach if the above doesn't work
     if ($mentor_change_items->isEmpty()) {
         $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
             ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
@@ -236,7 +231,6 @@ class MentorshipLogsController extends Controller
             ->get();
 
         $mentor_change_items = $mentor_changes_direct->map(function($change) {
-            // Find the next mentor after this change
             $new_mentor = DB::table('adm_tran_mentor_assign as ma')
                 ->join('users as u', 'u.id', 'ma.teacher__id')
                 ->where('ma.student_id', Auth::id())
@@ -251,7 +245,6 @@ class MentorshipLogsController extends Controller
                 ])
                 ->first();
 
-            // If no next mentor found, check current active mentor
             if (!$new_mentor) {
                 $new_mentor = DB::table('adm_tran_mentor_assign as ma')
                     ->join('users as u', 'u.id', 'ma.teacher__id')
@@ -293,12 +286,18 @@ class MentorshipLogsController extends Controller
         });
     }
 
-    // Combine timeline items and sort by date (newest first)
     $timeline_items = $mentorship_sessions_timeline->concat($mentor_change_items)
         ->sortByDesc('sort_timestamp')
         ->values();
 
+    $hasPendingRequest = DB::table('adm_tran_mentor_change_application')
+        ->where('created_by', Auth::user()->id)
+        ->where('is_active', 'y')
+        ->where('change_mentor_request', 'a') 
+        ->exists();
+
     $this->data['mentorship_timeline'] = $timeline_items;
+    $this->data['hasPendingRequest'] = $hasPendingRequest;
     
     return view(theme_student.'.mentormetorship_logs.index', $this->data);
   }

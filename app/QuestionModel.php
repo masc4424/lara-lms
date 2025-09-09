@@ -16,7 +16,27 @@ class QuestionModel extends Model
 
 	protected $primaryKey = 'question_id';
 
-
+	 protected $fillable = [
+        'question_type_id',
+        'question_type_label_id',
+        'is_group_question',
+        'question_txt',
+        'question_img',
+        'question_hint_txt',
+        'question_hint_img',
+        'paragraph_contain_id',
+        'marks',
+        'remark_search_key_id',
+        'is_active',
+        'is_deleted',
+        'client_id',
+        'erp_id',
+        'created_by',
+        'updated_by',
+        'marge_by_db_question_id',
+        'course_survey_question_id',
+        'bulk_import_details_id',
+    ];
 	public static function getInfo($question_id=null)
 	{
 		$sqlobj = DB::table('adm_tran_question as qtm')
