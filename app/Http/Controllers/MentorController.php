@@ -815,6 +815,15 @@ class MentorController extends Controller
         ->values();
 
     $this->data['mentorship_timeline'] = $timeline_items;
+
+    $currentMentor = DB::table('adm_tran_mentor_assign as ma')
+    ->where('ma.student_id', $student_id)
+    ->where('ma.client_id', Auth::user()->client_id)
+    ->where('ma.is_active', 'y')
+    ->select('ma.teacher__id as mentor_id')
+    ->first();
+
+    $this->data['current_mentor_id'] = $currentMentor ? $currentMentor->mentor_id : null;
     
     return view(theme_admin.'.mentor.mentor_student_details', $this->data);
   }
