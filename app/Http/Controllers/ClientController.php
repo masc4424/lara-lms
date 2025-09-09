@@ -1409,6 +1409,7 @@ class ClientController extends Controller
           'is_blooms_required' => isset($request->is_blooms_required) ? 'y' : 'n',
           'pre_exam_automation' => isset($request->pre_exam_automation) ? 'y' : 'n',
           'marking_scheme_value' => $request->marking_scheme_value,
+          'attendance_grace_period_for_teacher' => $request->attendance_grace_period_for_teacher,
           'is_active'=>'y'
         ];
         if($filename1!=''){

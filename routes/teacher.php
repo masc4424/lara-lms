@@ -369,6 +369,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
         Route::prefix('routine')->group(function (){
             Route::any('/', 'RoutineController@index')->name('teacher.routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('teacher.routine.fetch_events');
+
+
+            Route::any('/attandance/{routine_id}','TeacherRoutineAttandanceController@attandance')->name('teacher.routine.attandance');
+
+            Route::any('/attandance_clear/{routine_id}','TeacherRoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
             
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('teacher.routine.join_online_class');
         });
