@@ -591,6 +591,10 @@ use App\Course;
 
         Route::any('/getTeachersByDepartment','AjaxController@getTeachersByDepartment')->name('ajax.getTeachersByDepartment');
 
+        Route::any('/getErpTermCategoryByProgram','AjaxController@getErpTermCategoryByProgram')->name('ajax.getErpTermCategoryByProgram');
+
+        Route::any('/getErpSectionBySemTermCategory','AjaxController@getErpSectionBySemTermCategory')->name('ajax.getErpSectionBySemTermCategory');
+
     
 
 

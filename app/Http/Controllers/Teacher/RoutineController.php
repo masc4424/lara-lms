@@ -257,6 +257,16 @@ class RoutineController extends Controller
           $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
         } else {
           $calendar_event->joinLink = route('teacher.routine.join_online_class',$calendar_event->id); 
+          $calendar_event->attandenceLink = route('teacher.routine.attandance', $calendar_event->id);
+
+          
+          if(!permissionCheck(['teacher_routine_mark_attendance','All Permission'])){
+            $calendar_event->teacher_routine_mark_attendance_button = 'n';
+          }
+          else
+          {
+            $calendar_event->teacher_routine_mark_attendance_button = 'y';
+          }
         }
         return $calendar_event;
       });

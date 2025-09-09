@@ -15,6 +15,23 @@ use Auth;
 use Cookie;
 use Validator;
 use App\Setting;
+use App\RoutineHeaderModel;
+use App\ExaminationModel;
+use App\ExaminationConfigurationModel;
+use App\LibraryModel;
+use App\ExaminationNameModel;
+use App\Course;
+use App\Terms;
+use App\QuestionModel;
+use App\ProgramModel;
+use App\GenderModel;
+use App\SectionModel;
+use App\QuestionCategoriesModel;
+use App\QuestionDifficultyModel;
+use App\AcademicStructModel;
+use App\MstCourse;
+use App\CourseTemplateHeaderModel;
+use App\OMPDetailsModel;
 use App\common\Utils;
 use DB;
 
@@ -31,25 +48,25 @@ class DataInformationController extends Controller
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['examination_name']     = DB::table('adm_mst_examination_name')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['question_difficulty']  = DB::table('adm_mst_question_difficulty')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['question_categories']  = DB::table('adm_mst_question_categories')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['question_gender']      = DB::table('adm_mst_gender')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['section']              = DB::table('adm_mst_section')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['academic_structure']   = DB::table('adm_tran_academic_struct')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['program']              = DB::table('adm_mst_program')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['terms']                = DB::table('adm_trn_term')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['course_template']      = DB::table('adm_tran_course_template_header')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['course_master']        = DB::table('adm_mst_courses')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['courses']              = DB::table('courses')->where('client_id',Auth::User()->client_id)->count();
+    $this->data['examination_name']     = ExaminationNameModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['question_difficulty']  = QuestionDifficultyModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['question_categories']  = QuestionCategoriesModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['question_gender']      = GenderModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['section']              = SectionModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['academic_structure']   = AcademicStructModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['program']              = ProgramModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['terms']                = Terms::where('client_id',Auth::User()->client_id)->count();
+    $this->data['course_template']      = CourseTemplateHeaderModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['course_master']        = MstCourse::where('client_id',Auth::User()->client_id)->count();
+    $this->data['courses']              = Course::where('client_id',Auth::User()->client_id)->count();
     $this->data['teacher']              = count(User::getTeacher(Auth::User()->client_id));
     $this->data['student']              = count(User::getStudent(Auth::User()->client_id));
-    $this->data['omp']                  = DB::table('adm_tran_omp_details as od')->where('od.client_id', Auth::User()->client_id)->count();
-    $this->data['routine_shedule']      = DB::table('adm_tran_routine_header')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['question_back']        = DB::table('adm_tran_question')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['libraries']            = DB::table('adm_mst_library')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['exam_template']        = DB::table('adm_mst_examination_configuration')->where('is_template','y')->where('client_id',Auth::User()->client_id)->count();
-    $this->data['exam_center']          = DB::table('adm_tran_examination')->where('client_id',Auth::User()->client_id)->count();
+    $this->data['omp']                  = OMPDetailsModel::where('client_id', Auth::User()->client_id)->count();
+    $this->data['routine_shedule']      = RoutineHeaderModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['question_back']        = QuestionModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['libraries']            = LibraryModel::where('client_id',Auth::User()->client_id)->count();
+    $this->data['exam_template']        = ExaminationConfigurationModel::where('is_template','y')->where('client_id',Auth::User()->client_id)->count();
+    $this->data['exam_center']          = ExaminationModel::where('client_id',Auth::User()->client_id)->count();
     return view(theme_admin.'.data_information.index',$this->data);      
   }
 

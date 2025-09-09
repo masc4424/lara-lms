@@ -19,6 +19,7 @@ use App\ProgramModel;
 use App\UniversityProgramModel;
 use App\RoutineHeaderModel;
 use Carbon\Carbon;
+use App\Helpers\ImageHelper;
  
 class MentorController extends Controller
 {
@@ -245,11 +246,13 @@ class MentorController extends Controller
           ->orderBy('users.id', 'desc')
           ->select([
             'users.*',
-            'ps.*',
+            'ps.term_id',
+            'ps.program_id',
             'up.university_program_id as university_program_id1',
             'up.name as program_name',
             'p.name as semester_name',
             DB::raw('ast.name as account_name'),
+            DB::raw("CONCAT(SUBSTRING(users.fname, 1, 1), SUBSTRING(users.lname, 1, 1)) AS student_short_name"),
           ])
           ;
           if($request->term_id)
@@ -280,18 +283,38 @@ class MentorController extends Controller
           {
             $mentee =$mentee->where('users.identification_number','like','%'.$request->identification_number.'%');
           }
-          $mentee = $mentee->get();
+          //$mentee = $mentee->get();
 
         return DataTables::of($mentee)
             ->addIndexColumn()
-            ->addColumn('student_name', function($row) {
-              return '<div class="d-flex justify-content-start align-items-center user-name">
-              <div class="d-flex flex-column">
-                <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
-                <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
-              </div>
-            </div>';
-            })
+            // ->addColumn('student_name', function($row) {
+            //   return '<div class="d-flex justify-content-start align-items-center user-name">
+            //   <div class="d-flex flex-column">
+            //     <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+            //     <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+            //   </div>
+            // </div>';
+            // })
+            ->addColumn('student_name', function ($row) {
+              $shortname = strtoupper(substr($row->student_short_name, 0, 2));
+              $image_path = default_user_profile_image($shortname, "rounded-circle");
+    
+              if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+                  $image_path = '<img src="' . AWS_PATH_SHOW . '/profile_img/' . $row->user_img . '" alt="Avatar" class="rounded-circle">';
+              } else {
+                  $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+              }
+    
+              return '<div class="d-flex align-items-center gap-2">
+                          <div class="avatar-wrapper">
+                              <div class="avatar me-2">' . $image_path . '</div>
+                          </div>
+                          <div class="d-flex flex-column">
+                              <div class="fw-semibold text-decoration-none">' . $row->full_name . '</div>
+                              <small class="text-muted">ID: ' . $row->identification_number . '</small>
+                          </div>
+                      </div>';
+          })
             ->addColumn('program_name', function($row) {
               return $row->program_name;
             })
@@ -1173,6 +1196,7 @@ class MentorController extends Controller
     ->where('ma.change_mentor_request', 'a')
     ->where('mca.is_active', 'y')
     ->where('ma.is_active', 'y')
+    ->where('ma.client_id',Auth::user()->client_id)
     ->select([
         'users.*',                        
         'teacher.full_name as teacher_name',   
@@ -1231,6 +1255,7 @@ class MentorController extends Controller
             $join->on('mca.mentor_assign_id', '=', 'ma.mentor_assign_id')
                 ->on('mca.created_by', '=', 'ma.student_id');
         })
+        ->where('ma.client_id',Auth::user()->client_id)
         ->whereIn('ma.change_mentor_request', ['c','r'])
        ->whereIn('mca.change_mentor_request', ['c','r'])
         //->groupBy('ma.student_id')
