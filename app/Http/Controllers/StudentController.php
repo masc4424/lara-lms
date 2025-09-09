@@ -2768,6 +2768,11 @@ class StudentController extends Controller
       }
 
       try {
+          // Get authenticated user information
+          $currentUser = Auth::user();
+          $currentUserId = $currentUser->id;
+          $clientId = $currentUser->client_id;
+
           // Prepare data for model
           $data = [
               'term_id' => $termId,
@@ -2785,8 +2790,8 @@ class StudentController extends Controller
               $data['program_student_id'] = $programStudentId;
           }
 
-          // Call model method
-          $result = ChangeAcadmicInfoModel::updateAcademicInfo($data);
+          // Call model method with authenticated user info
+          $result = ChangeAcadmicInfoModel::updateAcademicInfo($data, $currentUserId, $clientId);
 
           // Return response based on result
           if ($result['success']) {
