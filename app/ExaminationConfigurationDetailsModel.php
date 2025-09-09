@@ -10,7 +10,29 @@ class ExaminationConfigurationDetailsModel extends Model
 	protected $table = 'adm_mst_examination_configuration_details';
 	protected $primaryKey = 'examination_configuration_details_id';
 
-
+	protected $fillable = [
+        'examination_configuration_id',
+        'group_name',
+        'course_id',
+        'pass_marks',
+        'question_marks',
+        'negative_marks',
+        'partial_marks',
+        'total_marks',
+        'max_attempt_question',
+        'total_number_question',
+        'duration_in_minutes',
+        'note',
+        'publish_date',
+        'end_date',
+        'no_of_attempt',
+        'submission_type',
+        'client_id',
+        'erp_id',
+        'status',
+        'created_by',
+        'updated_by',
+    ];
 
 
 	public Static function getGroupQuestion($examination_configuration_id,$examination_id)

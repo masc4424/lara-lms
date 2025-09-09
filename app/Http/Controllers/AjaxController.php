@@ -2851,15 +2851,69 @@ class AjaxController extends Controller
         }
     }
     
+    // public function getTermCategoryByProgram(Request $request)
+    // {
+    //     $program_id = $request->university_program_id;
+    //     $program_details = UniversityProgramModel::where('client_id',Auth::User()->client_id)->where('university_program_id',$program_id)->first();
+    //     $duration = $program_details->duration;
+    //     $results = ProgramModel::where('client_id',Auth::User()->client_id)
+    //                   ->where('program_id','<=', $duration)
+    //                   ->orderBy('program_id','asc')
+    //                   ->pluck('name', 'program_id');
+    //     return response()->json($results);
+    // }
+
     public function getTermCategoryByProgram(Request $request)
     {
-        $program_id = $request->university_program_id;
-        $program_details = UniversityProgramModel::where('client_id',Auth::User()->client_id)->where('university_program_id',$program_id)->first();
+        // Try to get university_program_id safely
+        $program_id = null;
+
+        // First, check directly
+        if ($request->has('university_program_id')) {
+            $program_id = $request->university_program_id;
+        }
+
+        // If not found, fallback: search any key starting with "university_program_id"
+        if (!$program_id) {
+            foreach ($request->all() as $key => $value) {
+                if (strpos($key, 'university_program_id') === 0 && !empty($value)) {
+                    $program_id = $value;
+                    break;
+                }
+            }
+        }
+
+        // Log for debugging
+        \Log::info('All request parameters (getTermCategoryByProgram): ' . json_encode($request->all()));
+        \Log::info('Extracted program_id (getTermCategoryByProgram): ' . $program_id);
+
+        // Handle missing program_id
+        if (!$program_id) {
+            return response()->json([
+                'error' => 'Program ID not found in request',
+                'debug' => $request->all()
+            ], 400);
+        }
+
+        // Fetch program details
+        $program_details = UniversityProgramModel::where('client_id', Auth::User()->client_id)
+                                                ->where('university_program_id', $program_id)
+                                                ->first();
+
+        if (!$program_details) {
+            return response()->json([
+                'error' => 'Program not found',
+                'message' => 'No program found with the given ID for this client'
+            ], 404);
+        }
+
         $duration = $program_details->duration;
-        $results = ProgramModel::where('client_id',Auth::User()->client_id)
-                      ->where('program_id','<=', $duration)
-                      ->orderBy('program_id','asc')
-                      ->pluck('name', 'program_id');
+
+        $results = ProgramModel::where('client_id', Auth::User()->client_id)
+                            ->where('program_id', '<=', $duration)
+                            ->orderBy('program_id', 'asc')
+                            ->pluck('name', 'program_id');
+
         return response()->json($results);
     }
 
@@ -2884,57 +2938,6 @@ class AjaxController extends Controller
         return response()->json($results);
     }
 
-    public function getTermCategoryByUnivProgram(Request $request)
-    {
-        // Try to get university_program_id from multiple possible sources
-        $program_id = null;
-        
-        // First, try the correct parameter name
-        if ($request->has('university_program_id')) {
-            $program_id = $request->university_program_id;
-        }
-        
-        // If not found, search through all parameters for ones starting with 'university_program_id'
-        if (!$program_id) {
-            foreach ($request->all() as $key => $value) {
-                if (strpos($key, 'university_program_id') === 0 && !empty($value)) {
-                    $program_id = $value;
-                    break;
-                }
-            }
-        }
-        
-        // Log for debugging
-        \Log::info('All request parameters: ' . json_encode($request->all()));
-        \Log::info('Extracted program_id: ' . $program_id);
-        
-        if (!$program_id) {
-            return response()->json([
-                'error' => 'Program ID not found in request',
-                'debug' => $request->all()
-            ], 400);
-        }
-        
-        // Rest of your existing logic
-        $program_details = UniversityProgramModel::where('client_id', Auth::User()->client_id)
-                                            ->where('university_program_id', $program_id)
-                                            ->first();
-        
-        if (!$program_details) {
-            return response()->json([
-                'error' => 'Program not found',
-                'message' => 'No program found with the given ID for this client'
-            ], 404);
-        }
-        
-        $duration = $program_details->duration;
-        $results = ProgramModel::where('client_id', Auth::User()->client_id)
-                            ->where('program_id', '<=', $duration)
-                            ->orderBy('program_id', 'asc')
-                            ->pluck('name', 'program_id');
-        
-        return response()->json($results);
-    }
 
     public function getScheduleByTerm(Request $request){
         $term_id = $request->input('term_id');

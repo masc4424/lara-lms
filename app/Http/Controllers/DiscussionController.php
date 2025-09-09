@@ -167,11 +167,10 @@ class DiscussionController extends Controller
 
             return $discussion;
         });
-        $creators = \DB::table('adm_forum_post as fp')
-            ->join('users as u', 'fp.created_by', '=', 'u.id')
+        $creators = ForumPost::join('users as u', 'adm_forum_post.created_by', '=', 'u.id')
             ->select('u.id', 'u.full_name')
-            ->where('fp.is_active', 1)
-            ->where('fp.client_id', $clientId)
+            ->where('adm_forum_post.is_active', 1)
+            ->where('adm_forum_post.client_id', $clientId)
             ->groupBy('u.id', 'u.full_name')
             ->get();
         if ($request->ajax() || $request->has('ajax')) {

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class ChangeAcadmicInfoModel extends Model
 {
@@ -229,4 +230,160 @@ class ChangeAcadmicInfoModel extends Model
             ];
         }
     }
+
+    public static function deleteAcademicInfo($requestData, $currentUserId)
+    {
+        // 🔹 INPUT VALIDATION
+        $validationRules = [
+            'program_student_id'   => 'nullable|integer|exists:adm_tran_program_student,program_student_id',
+            'user_id'              => 'required_without:program_student_id|integer|exists:users,id',
+            'term_id'              => 'required_without:program_student_id|integer|exists:adm_trn_term,term_id',
+            'university_program_id'=> 'required_without:program_student_id|integer|exists:adm_mst_university_program,university_program_id',
+            'program_id'           => 'required_without:program_student_id|integer|exists:adm_mst_program,program_id',
+        ];
+
+        $validator = Validator::make($requestData, $validationRules);
+
+        if ($validator->fails()) {
+            return [
+                'success' => false,
+                'error' => 'Invalid input data.',
+                'errors' => $validator->errors(),
+                'http_status' => 422
+            ];
+        }
+
+        DB::beginTransaction();
+        try {
+            // 🔹 CASE 1: Use program_student_id
+            if (!empty($requestData['program_student_id'])) {
+                $programStudent = DB::table('adm_tran_program_student')
+                    ->where('program_student_id', (int)$requestData['program_student_id'])
+                    ->where('is_active', 'y')
+                    ->first();
+            } 
+            // 🔹 CASE 2: Use (user_id, term_id, university_program_id, program_id)
+            else {
+                $programStudent = DB::table('adm_tran_program_student')
+                    ->where('user_id', $requestData['user_id'])
+                    ->where('term_id', $requestData['term_id'])
+                    ->where('university_program_id', $requestData['university_program_id'])
+                    ->where('program_id', $requestData['program_id'])
+                    ->where('is_active', 'y')
+                    ->first();
+            }
+
+            if (!$programStudent) {
+                DB::rollBack();
+                return [
+                    'success' => false,
+                    'error' => 'Program student record not found or already inactive.',
+                    'http_status' => 404
+                ];
+            }
+
+            // 🔹 Get related details
+            $user = DB::table('users')->where('id', $programStudent->user_id)->first();
+            $userFullName = $user ? $user->full_name : 'Unknown User';
+
+            $universityProgram = DB::table('adm_mst_university_program')
+                ->where('university_program_id', $programStudent->university_program_id)
+                ->first();
+
+            $universityProgramName = $universityProgram ? $universityProgram->name : 'Unknown Program';
+
+            // 🔹 Fetch courses before deactivating them
+            $courses = DB::table('adm_tran_course_student as acs')
+                ->join('adm_mst_courses as mc', 'acs.course_id', '=', 'mc.mst_courses_id')
+                ->select('acs.course_student_id', 'acs.course_id', 'mc.title as course_name')
+                ->where('acs.user_id', $programStudent->user_id)
+                ->where('acs.term_id', $programStudent->term_id)
+                ->where('acs.university_program_id', $programStudent->university_program_id)
+                ->where('acs.is_active', 'y')
+                ->get();
+
+            // Convert courses to array, or show "No Courses" if empty
+            $courseList = $courses->isEmpty() 
+                ? ['No Courses'] 
+                : $courses->map(function($course) {
+                    return [
+                        'course_student_id' => $course->course_student_id,
+                        'course_id' => $course->course_id,
+                        'course_name' => $course->course_name,
+                    ];
+                })->toArray();
+
+            // 🔹 Soft delete program student record
+            $updated = DB::table('adm_tran_program_student')
+                ->where('program_student_id', $programStudent->program_student_id)
+                ->update([
+                    'is_active' => 'n',
+                    'is_delete' => 'y',
+                    'updated_at' => now(),
+                    'updated_by' => $currentUserId
+                ]);
+
+            if (!$updated) {
+                DB::rollBack();
+                return [
+                    'success' => false,
+                    'error' => 'Failed to delete program student record.',
+                    'http_status' => 500
+                ];
+            }
+
+            // 🔹 Deactivate related courses
+            DB::table('adm_tran_course_student')
+                ->where('user_id', $programStudent->user_id)
+                ->where('term_id', $programStudent->term_id)
+                ->where('university_program_id', $programStudent->university_program_id)
+                ->where('is_active', 'y')
+                ->update([
+                    'is_active' => 'n',
+                    'updated_at' => now(),
+                    'updated_by' => $currentUserId
+                ]);
+
+            DB::commit();
+
+            $courseNames = [];
+            if (!empty($courseList) && $courseList[0] !== 'No Courses') {
+                foreach ($courseList as $course) {
+                    $courseNames[] = $course['course_name'];
+                }
+            }
+
+            $successMessage = "Academic information deleted successfully for {$userFullName}.\n";
+            $successMessage .= "Program: {$universityProgramName}\n";
+            if (!empty($courseNames)) {
+                $successMessage .= "Deactivated Courses: " . implode(', ', $courseNames);
+            } else {
+                $successMessage .= "No courses were enrolled.";
+            }
+
+            return [
+                'success' => true,
+                'message' => "Academic information deleted successfully for {$userFullName}.",
+                'success_details' => $successMessage, // Now it's a string, not an object
+                'details_object' => [  // Keep the original object data if needed elsewhere
+                    'program_student_id' => $programStudent->program_student_id,
+                    'university_program_id' => $programStudent->university_program_id,
+                    'university_program_name' => $universityProgramName,
+                    'term_id' => $programStudent->term_id,
+                    'program_id' => $programStudent->program_id,
+                    'deactivated_courses' => $courseList
+                ],
+                'http_status' => 200
+            ];
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return [
+                'success' => false,
+                'error' => 'Delete operation failed: ' . $e->getMessage(),
+                'http_status' => 500
+            ];
+        }
+    }
+
 }

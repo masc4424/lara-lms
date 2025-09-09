@@ -1316,6 +1316,7 @@ class StudentController extends Controller
                     ->select(
                         'ps.program_student_id',
                         'cs.course_student_id',
+                        'cs.is_active as course_is_active',
                         't.term_id',
                         'up.university_program_id',
                         'p.program_id',
@@ -1326,6 +1327,9 @@ class StudentController extends Controller
                         'c.title'
                     )
                     ->where('u.id', '=', $id)
+                    ->where('ps.is_active', '=', 'y')
+                    ->where('ps.is_delete', '=', 'n')
+                    ->whereNotNull('c.id')
                     ->get();
 
 
@@ -2809,94 +2813,23 @@ class StudentController extends Controller
 
   public function DeleteAcademicInfo(Request $request)
   {
-      $programStudentId = $request->input('program_student_id');
-      
-      // Validation
-      $validator = Validator::make($request->all(), [
-          'program_student_id' => 'required|integer|exists:adm_tran_program_student,program_student_id',
-      ]);
-
-      if ($validator->fails()) {
-          return response()->json([
-              'success' => false,
-              'error' => 'Invalid program student ID.',
-              'errors' => $validator->errors()
-          ], 422);
-      }
-
-      $currentUserId = Auth::id();
-
-      DB::beginTransaction();
       try {
-          // Fetch program student record
-          $programStudent = DB::table('adm_tran_program_student')
-              ->where('program_student_id', $programStudentId)
-              ->where('is_active', 'y')
-              ->first();
+          // Get authenticated user information
+          $currentUserId = Auth::id();
 
-          if (!$programStudent) {
-              DB::rollBack();
-              return response()->json([
-                  'success' => false,
-                  'error' => 'Program student record not found or already inactive.'
-              ], 404);
-          }
+          // Pass all raw request data to model - let model handle everything
+          $result = ChangeAcadmicInfoModel::deleteAcademicInfo($request->all(), $currentUserId);
 
-          // Get user information for response message
-          $user = DB::table('users')->where('id', $programStudent->user_id)->first();
-          $userFullName = $user ? $user->full_name : 'Unknown User';
-
-          // Soft delete the program student record (set is_active = 'n')
-          $updated = DB::table('adm_tran_program_student')
-              ->where('program_student_id', $programStudentId)
-              ->update([
-                  'is_active' => 'n',
-                  'is_delete' =>'y',
-                  'updated_at' => now(),
-                  'updated_by' => $currentUserId
-              ]);
-
-          if (!$updated) {
-              DB::rollBack();
-              return response()->json([
-                  'success' => false,
-                  'error' => 'Failed to delete program student record.'
-              ], 500);
-          }
-
-          // Also deactivate related course enrollments for this student in the same term
-          $deactivatedCourses = DB::table('adm_tran_course_student')
-              ->where('user_id', $programStudent->user_id)
-              ->where('term_id', $programStudent->term_id)
-              ->where('university_program_id', $programStudent->university_program_id)
-              ->where('is_active', 'y')
-              ->update([
-                  'is_active' => 'n',
-                  'updated_at' => now(),
-                  'updated_by' => $currentUserId
-              ]);
-
-          DB::commit();
-
-          $message = "Academic information deleted successfully for {$userFullName}.";
-          $details = "Program enrollment deactivated.";
+          // Always return model response with appropriate HTTP status
+          $httpStatus = $result['success'] ? 200 : ($result['http_status'] ?? 500);
           
-          if ($deactivatedCourses > 0) {
-              $details .= " {$deactivatedCourses} course enrollment(s) also deactivated.";
-          }
-
-          return response()->json([
-              'success' => true,
-              'message' => $message,
-              'success_details' => $details,
-              'deactivated_courses' => $deactivatedCourses
-          ]);
+          return response()->json($result, $httpStatus);
 
       } catch (\Exception $e) {
-          DB::rollBack();
+          // Even exceptions should go through model for consistent response format
           return response()->json([
               'success' => false,
-              'error' => 'Delete operation failed: ' . $e->getMessage()
+              'error' => 'System error: ' . $e->getMessage()
           ], 500);
       }
   }
