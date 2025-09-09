@@ -110,18 +110,20 @@
               {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
             </a>
           </li>
-            <li class="nav-item" role="presentation">
-              <a class="btn btn-primary" 
-                href="{{$route_change_academic_info}}"
+          @endif
+        </ul>
+      </div>
+      @if($is_student)
+      <div class="col-12">
+              <a class="btn btn-label-primary mt-3" 
+               href="{{$route_change_academic_info}}"
                 aria-selected="true" 
                 tabindex="-1">
                 <i class="tf-icons ti ti-certificate ti-xs me-1"></i>
                 Change Academic Info.
               </a>
-            </li>
-          @endif
-        </ul>
       </div>
+      @endif
     </div>
     <div class="row">
       <div class="col-12">

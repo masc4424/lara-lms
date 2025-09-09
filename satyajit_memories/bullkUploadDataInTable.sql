@@ -3634,6 +3634,58 @@ FROM
 
 /*end course_master_bulk_data_modify */
 
+
+/*start adm_mst_question_type_label*/ 
+WHEN 'question_type' THEN
+
+INSERT INTO `adm_mst_question_type_label`(`client_id`, `name`, `question_type_id`, `menual_order`, `is_numeric_or_single_word`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c1 as `name`,
+    t1.question_type_id as `question_type_id`,
+    0,
+    t1.c3 as `is_numeric_or_single_word`,
+    t1.c4 as `erp_id`,
+    t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c1,
+        qt.question_type_id,
+        bid.c3,
+        bid.c4
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    left JOIN adm_mst_question_type as qt 
+    ON 
+        qt.name = bid.c2 
+        -- and qt.client_id = bih.client_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock
+     ) as t1
+    left JOIN adm_mst_question_type_label as qtl on qtl.client_id = t1.client_id 
+     and qtl.name = t1.c1
+     
+    WHERE qtl.question_type_label_id is null;
+
+    
+    update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+ 
+/*end adm_mst_award*/
+
+
  /*student_profile_image*/
 
 WHEN 'student_profile_image' THEN
