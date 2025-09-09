@@ -2504,7 +2504,6 @@ class StudentController extends Controller
 
       $this->data['term_list'] = Terms::where('client_id', Auth::user()->client_id)
           ->where('is_active','y')
-          ->where('is_admission','y')
           ->get();
 
       $this->data['semester'] = ProgramModel::getClientProgram();
