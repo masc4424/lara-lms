@@ -44,6 +44,7 @@ use App\AcademicStructModel;
 use App\GenderModel;
 use App\Terms;
 use App\UniversityProgramModel;
+use App\ClientSettingsValueModel;
 use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -349,7 +350,7 @@ class EmployeeController extends Controller
             DB::select('call parent_to_child_account_structure('.$insertId.')');
 
 
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             // API call to sync user data to central domain start
             if ($syncSetting) {
@@ -548,7 +549,7 @@ class EmployeeController extends Controller
                     // API call to sync user data to central domain start
                     $insertData['user_type'] = 'op';
 
-                    $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+                    $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
                     if ($syncSetting) {
                         $response = User::syncUser($insertId);
@@ -828,7 +829,7 @@ class EmployeeController extends Controller
             ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             // API call to sync user data to central domain start
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
               $response = User::syncUser($id);

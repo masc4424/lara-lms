@@ -15,7 +15,16 @@ use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\RoleModel;
 use App\Models\ActivityLog;
+use App\Models\ExamScheduleFoilModel;
 use App\AssignExamTeacherStudentModel;
+use App\AssignExamTeacherModel;
+use App\ExaminationQuestionModel;
+use App\CourseUser;
+use App\AssignExamStudentModel;
+use App\ExaminationResultDetailsModel;
+use App\Models\FoilRegistrationQuestionPapperModel;
+use App\Models\Tab2;
+
 
 class ExaminationEvaluationController extends Controller
 {
@@ -66,8 +75,7 @@ class ExaminationEvaluationController extends Controller
 
         $loginrole = RoleModel::where('name',Auth::user()->last_login_role)->first();
 
-      $results = DB::table('adm_tran_exam_schedule_foil')
-      ->select('aet.teacher_id',
+      $results = ExamScheduleFoilModel::select('aet.teacher_id',
           'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
           DB::raw('(SELECT COUNT(ates.assign_exam_student_id) 
               FROM adm_tran_examination ate
@@ -256,8 +264,7 @@ class ExaminationEvaluationController extends Controller
 
       //$foilId = 1; // Replace this with the actual foil ID
 
-      $results = DB::table('adm_tran_exam_schedule_foil')
-      ->select(
+      $results = ExamScheduleFoilModel::select(
           'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
           'v.name as venue_name',
           'c.title as course_name',
@@ -386,18 +393,17 @@ class ExaminationEvaluationController extends Controller
   {
       $this->data['id'] = $id;
       
-      if(!DB::table('adm_tran_examination')->where('examination_id',$id)->exists()) {
+      if(!ExaminationModel::where('examination_id',$id)->exists()) {
           return redirect()->route('admin.index')->withErrors('No examination found from this id');
       }
       
-      $exam_method = DB::table('adm_tran_examination')->where('examination_id',$id)->first('exam_method')->exam_method;
+      $exam_method = ExaminationModel::where('examination_id',$id)->first('exam_method')->exam_method;
       // dd($exam_method);
 
       if($exam_method == 'off')
       {
           // Get teacher_id directly from adm_tran_assign_exam_teacher table
-          $assigned_teacher = DB::table('adm_tran_assign_exam_teacher')
-              ->where('examination_id', $id)
+          $assigned_teacher = AssignExamTeacherModel::where('examination_id', $id)
               ->first(['teacher_id', 'assign_exam_teacher_id']);
               
           if(!$assigned_teacher) {
@@ -407,7 +413,7 @@ class ExaminationEvaluationController extends Controller
           $teacher_id = $assigned_teacher->teacher_id;
           $assign_exam_teacher_id = $assigned_teacher->assign_exam_teacher_id;
           
-          $exam_details = DB::table('adm_tran_examination as e')
+          $exam_details = ExaminationModel::from('adm_tran_examination as e')
               ->selectRaw("
                   e.examination_id,
                   e.name,
@@ -431,14 +437,14 @@ class ExaminationEvaluationController extends Controller
               ->groupBy('e.examination_id')
               ->first();
 
-          $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
+          $question_groups = ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
               ->join('adm_mst_examination_configuration as ec', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
               ->join('adm_tran_examination as e', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
               ->where('e.examination_id',$id)
               ->get(['ecd.examination_configuration_details_id','ecd.group_name','ecd.max_attempt_question','ecd.total_number_question']);
 
           // Check if this is a foil-based examination
-          $has_foils = DB::table('adm_tran_exam_schedule_foil as esf')
+          $has_foils = ExamScheduleFoilModel::from('adm_tran_exam_schedule_foil as esf')
               ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
               ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
               ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
@@ -591,7 +597,7 @@ class ExaminationEvaluationController extends Controller
           })->values();
 
           // Get all questions for this exam
-          $questions = DB::table('adm_tran_examination_question')->where('examination_id', $id)->get();
+          $questions = ExaminationQuestionModel::where('examination_id', $id)->get();
       }
       
       $this->data['exam_details'] = $exam_details;
@@ -600,7 +606,7 @@ class ExaminationEvaluationController extends Controller
       $this->data['students_given_exam'] = $students_given_exam;
       $this->data['teacher_id'] = $teacher_id;
       
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -615,7 +621,7 @@ class ExaminationEvaluationController extends Controller
                       ->select('cu.section_id', 'sec.name')
                       ->get();
                       
-      $this->data['result_details'] = DB::table('adm_tran_assign_exam_teacher_student as aets')
+      $this->data['result_details'] = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
                             ->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
@@ -635,64 +641,63 @@ class ExaminationEvaluationController extends Controller
               $assignExamStudentId = $student_id;
               
               // Check exam method first
-              $exam_method = DB::table('adm_tran_assign_exam_student')
-                  ->join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')
+              $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')
                   ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assignExamStudentId)
                   ->first(['e.exam_method'])->exam_method;
               
               // Only proceed if it's offline exam
               if ($exam_method != 'on') {
                   // Get exam summary (same structure as evaluation_marking for offline)
-                  $exam_summary = DB::table(function ($query) use($assignExamStudentId) {
-                      $query->select(
-                          'aes.assign_exam_student_id',
-                          'e.question_paper_uploaded_file',
-                          'aes.all_question_one_file_upload',
-                          'aes.annoted_file',
-                          'aes.examination_schedule_details_id',
-                          'frqp.registration_no',
-                          'e.examination_id',
-                          'e.exam_type',
-                          'e.result_process_status',
-                          'e.exam_configuration_id',
-                          'ec.exam_template_type',
-                          'qps.name AS question_paper_set',
-                          'ec.total_marks',
-                          DB::raw('SUM(IF(rd.result_details_id, 1, 0)) AS total_checked'),
-                          DB::raw('COALESCE(SUM(rd.weightage), 0) AS student_score')
-                      )
-                      ->from('adm_tran_assign_exam_student AS aes')
-                      ->join('adm_tran_examination AS e', 'e.examination_id', '=', 'aes.examination_id')
-                      ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-                      ->leftJoin('adm_tran_result_details AS rd', 'rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
-                      ->join('adm_mst_question_paper_set AS qps', 'qps.question_paper_set_id', '=', 'e.set_name_id')
-                      ->join('adm_tran_foil_registration_question_papper AS frqp', 'frqp.foil_registration_question_papper_id', '=', 'aes.foil_registration_question_papper_id')
-                      ->where('aes.assign_exam_student_id', '=', $assignExamStudentId)
-                      ->groupBy('e.examination_id');
-                  }, 't1')
-                  ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
-                  ->leftjoin('courses AS c', 'c.id', '=', 'ecd.course_id')
-                  ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 't1.examination_schedule_details_id')
-                  ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-                  ->join('adm_mst_examination_name AS en', 'en.examination_name_id', '=', 'es.examination_name_id')
-                  ->join('adm_tran_exam_schedule_student AS ess', function ($join) {
-                      $join->on('ess.examination_schedule_id', '=', 'es.examination_schedule_id')
-                          ->on('ess.registration_no', '=', 't1.registration_no');
-                  })
-                  ->select(
-                      't1.*',
-                      DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
-                      DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name'),
-                      'es.schedule_title',
-                      'en.name AS examination_name',
-                      'ess.full_name AS student_name',
-                      'ess.student_img AS student_img'
-                  )
-                  ->first();
+                  $exam_summary = AssignExamStudent::fromSub(function ($query) use ($assignExamStudentId) {
+                    $query->select(
+                        'aes.assign_exam_student_id',
+                        'e.question_paper_uploaded_file',
+                        'aes.all_question_one_file_upload',
+                        'aes.annoted_file',
+                        'aes.examination_schedule_details_id',
+                        'frqp.registration_no',
+                        'e.examination_id',
+                        'e.exam_type',
+                        'e.result_process_status',
+                        'e.exam_configuration_id',
+                        'ec.exam_template_type',
+                        'qps.name AS question_paper_set',
+                        'ec.total_marks',
+                        DB::raw('SUM(IF(rd.result_details_id, 1, 0)) AS total_checked'),
+                        DB::raw('COALESCE(SUM(rd.weightage), 0) AS student_score')
+                    )
+                    ->from('adm_tran_assign_exam_student AS aes')
+                    ->join('adm_tran_examination AS e', 'e.examination_id', '=', 'aes.examination_id')
+                    ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+                    ->leftJoin('adm_tran_result_details AS rd', 'rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+                    ->join('adm_mst_question_paper_set AS qps', 'qps.question_paper_set_id', '=', 'e.set_name_id')
+                    ->join('adm_tran_foil_registration_question_papper AS frqp', 'frqp.foil_registration_question_papper_id', '=', 'aes.foil_registration_question_papper_id')
+                    ->where('aes.assign_exam_student_id', $assignExamStudentId)
+                    ->groupBy('e.examination_id');
+                }, 't1')
+                ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
+                ->leftJoin('courses AS c', 'c.id', '=', 'ecd.course_id')
+                ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 't1.examination_schedule_details_id')
+                ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                ->join('adm_mst_examination_name AS en', 'en.examination_name_id', '=', 'es.examination_name_id')
+                ->join('adm_tran_exam_schedule_student AS ess', function ($join) {
+                    $join->on('ess.examination_schedule_id', '=', 'es.examination_schedule_id')
+                        ->on('ess.registration_no', '=', 't1.registration_no');
+                })
+                ->select(
+                    't1.*',
+                    DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
+                    DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name'),
+                    'es.schedule_title',
+                    'en.name AS examination_name',
+                    'ess.full_name AS student_name',
+                    'ess.student_img AS student_img'
+                )
+                ->first();
 
                   if ($exam_summary) {
                       // Get question groups (same as evaluation_marking for offline)
-                      $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
+                      $question_groups = ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
                           ->select(
                               'ecd.examination_configuration_details_id',
                               'ecd.group_name',
@@ -704,7 +709,7 @@ class ExaminationEvaluationController extends Controller
                           ->get();
                       
                       // Get questions (same structure as evaluation_marking for offline)
-                      $questions = DB::table('adm_tran_examination_question as eq')
+                      $questions = ExaminationQuestionModel::from('adm_tran_examination_question as eq')
                           ->select(
                               'eq.examination_question_id',
                               'eq.examination_configuration_details_id',
@@ -791,7 +796,7 @@ class ExaminationEvaluationController extends Controller
         $exam_configuration_id = $request->exam_configuration_id;
         $examination_schedule_details_id = $request->examination_schedule_details_id;
         $registration_no = $request->registration_no;
-        $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
+        $assign_exam_student = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
         
         // Add debugging logs
         \Log::info('Tab2 Debug - Input Values:', [
@@ -830,7 +835,7 @@ class ExaminationEvaluationController extends Controller
                     'updated_by' => $teacherId
                 ];
                 
-                $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
+                $result_object = ExaminationResultDetailsModel::where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
                 
                 if($result_object->exists())
                 {
@@ -840,7 +845,7 @@ class ExaminationEvaluationController extends Controller
                 }
                 else
                 {
-                    $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+                    $insertId = ExaminationResultDetailsModel::insertGetId($insert_inputs);
                     ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
                 }
             }
@@ -849,8 +854,7 @@ class ExaminationEvaluationController extends Controller
             AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
             
             // Debug: Check if marks are being calculated correctly
-            $total_marks_result = DB::table('adm_tran_result_details')
-                            ->select(DB::raw('SUM(weightage) AS total_marks'))
+            $total_marks_result = ExaminationResultDetailsModel::select(DB::raw('SUM(weightage) AS total_marks'))
                             ->where('assign_exam_student_id',$assign_exam_student_id)
                             ->first();
             
@@ -884,8 +888,7 @@ class ExaminationEvaluationController extends Controller
                     
                     // Try to get registration_no from foil_registration_question_papper
                     if($assign_exam_student->foil_registration_question_papper_id) {
-                        $foil_data = DB::table('adm_tran_foil_registration_question_papper')
-                                    ->where('foil_registration_question_papper_id', $assign_exam_student->foil_registration_question_papper_id)
+                        $foil_data = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $assign_exam_student->foil_registration_question_papper_id)
                                     ->first(['registration_no']);
                         $registration_no = $foil_data->registration_no ?? null;
                         
@@ -897,8 +900,7 @@ class ExaminationEvaluationController extends Controller
                 
                 // Check if we have valid data before proceeding
                 if($examination_schedule_details_id && $examination_schedule_details_id > 0 && $registration_no) {
-                    $result_final_object = DB::table('adm_tran_tab2')
-                                            ->where('examination_schedule_details_id',$examination_schedule_details_id)
+                    $result_final_object = Tab2::where('examination_schedule_details_id',$examination_schedule_details_id)
                                             ->where('registration_no',$registration_no);
                     
                     \Log::info('Tab2 Debug - Checking existing record:', [
@@ -932,7 +934,8 @@ class ExaminationEvaluationController extends Controller
                     }
                     else
                     {
-                        $insertId = DB::table('adm_tran_tab2')->insertGetId($insert_tab2_inputs);
+                        $insertId = Tab2::create($insert_tab2_inputs)->tab2_id;
+
                         ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId);
                         \Log::info('Tab2 Debug - Inserted new record:', ['insertId' => $insertId]);
                     }
