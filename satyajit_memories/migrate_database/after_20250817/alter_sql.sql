@@ -76,3 +76,7 @@ ALTER TABLE `adm_tran_api_import_details` ADD `process_loc_rand_number` INT NULL
 ALTER TABLE `master_setup_header` ADD `has_add_option` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `model_name`;
  
 UPDATE `master_setup_header` SET `has_add_option` = 'n' WHERE `master_setup_header`.`id` = 11;
+
+ALTER TABLE adm_tran_program_student ADD COLUMN is_delete ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_active;
+
+ALTER TABLE `adm_client_settings_value` ADD `attendance_grace_period_for_teacher` INT NULL DEFAULT '2' AFTER `is_section_order`;
