@@ -245,7 +245,8 @@ class MentorController extends Controller
           ->orderBy('users.id', 'desc')
           ->select([
             'users.*',
-            'ps.*',
+            'ps.term_id',
+            'ps.program_id',
             'up.university_program_id as university_program_id1',
             'up.name as program_name',
             'p.name as semester_name',
@@ -280,7 +281,7 @@ class MentorController extends Controller
           {
             $mentee =$mentee->where('users.identification_number','like','%'.$request->identification_number.'%');
           }
-          $mentee = $mentee->get();
+          //$mentee = $mentee->get();
 
         return DataTables::of($mentee)
             ->addIndexColumn()
