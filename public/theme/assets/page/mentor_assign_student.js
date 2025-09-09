@@ -86,15 +86,6 @@ $(function () {
     });   
   });
 
-  $(document).on('click', '#search', function() {
-    config.data = {
-      term_name: $('#term_name').val(),
-    
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
-  });
-
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());
