@@ -22,7 +22,13 @@ use App\Models\PollSettingsModel;
 use App\Models\PollContentModel;
 use App\SectionModel;
 use App\CommonModel;
+use App\CoModel;
 use App\Models\ActivityLog;
+use App\Models\CourseStructureCoMapping;
+use App\Models\ScormItems;
+use App\Models\ScormTrackingData;
+use App\Models\CourseSurveyHeaderModel;
+use App\Models\TempCopyContent;
 
 use Carbon\Carbon;
 
@@ -451,14 +457,12 @@ class CourseContentController extends Controller
     $this->data['co_mapped'] = [];
     if($sid){
       $this->data['row'] = CourseStructureModel::findOrFail($sid);
-      $this->data['co_mapped'] = DB::table('adm_tran_course_structure_co_mapping')
-                                    ->where('client_id',Auth::User()->client_id)
+      $this->data['co_mapped'] =CourseStructureCoMapping::where('client_id',Auth::User()->client_id)
                                     ->where('course_structure_id',$sid)
                                     ->pluck('co_id')
                                     ->toArray();
     }
-    $this->data['co_lists'] = DB::table('adm_mst_co AS co')
-                          ->where('client_id', Auth::User()->client_id)
+    $this->data['co_lists'] = CoModel::where('client_id', Auth::User()->client_id)
                           ->where('mst_courses_id',$course->mst_courses_id)
                           ->get();
     $this->data['parent_template'] = isset($request->parent_template) ? $request->parent_template : 0;
@@ -474,14 +478,12 @@ class CourseContentController extends Controller
     $this->data['co_mapped'] = [];
     if($sid){
       $this->data['row'] = CourseStructureModel::findOrFail($sid);
-      $this->data['co_mapped'] = DB::table('adm_tran_course_structure_co_mapping')
-                                    ->where('client_id',Auth::User()->client_id)
+      $this->data['co_mapped'] = CourseStructureCoMapping::where('client_id',Auth::User()->client_id)
                                     ->where('course_structure_id',$sid)
                                     ->pluck('co_id')
                                     ->toArray();
     }
-    $this->data['co_lists'] = DB::table('adm_mst_co AS co')
-                          ->where('client_id', Auth::User()->client_id)
+    $this->data['co_lists'] = CoModel::where('client_id', Auth::User()->client_id)
                           ->where('mst_courses_id',$course->mst_courses_id)
                           ->get();
     $this->data['parent_template'] = isset($request->parent_template) ? $request->parent_template : 0;
@@ -634,23 +636,20 @@ class CourseContentController extends Controller
     
     $this->data['structure_hierarchy'] = CourseStructureHelper::get_structure_tree($id, $structures->toArray(), array(), $contents, $structure_hierarchy, $cid, 'op');    
     $this->data['content_navigation'] = CourseStructureHelper::get_content_navigation($id, $navigation_contents, $cid, 'op');
-    $scormContent = DB::table('adm_tran_course_content')
-              ->where('course_content_id', $course_structure_content_session->course_content_id)
+    $scormContent = CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)
               ->first();
 
     $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
     $this->data['scorm_version'] = $scormVersion; 
     if($course_structure_content_session->code == 'scorm') {
-        $scormItem = DB::table('adm_tran_scorm_items')
-            ->where('course_content_id', $course_structure_content_session->course_content_id) // Make sure this matches your database structure
+        $scormItem = ScormItems::where('course_content_id', $course_structure_content_session->course_content_id)
             ->whereNotNull('launch_url')
             ->orderBy('scorm_items_id', 'asc')
             ->first();
 
         $itemId = $scormItem ? ($scormItem->item_id ?: 'item_1') : 'item_1';
         
-        $scormTracking = DB::table('adm_tran_scorm_tracking_data')
-            ->where('course_structure_content_session_id', $cid)
+        $scormTracking = ScormTrackingData::where('course_structure_content_session_id', $cid)
             ->where('user_id', $userId)
             ->first();
 
@@ -666,25 +665,26 @@ class CourseContentController extends Controller
                 'cmi.core.session_time' => '0000:00:00',
                 'cmi.core.total_time' => '0000:00:00'
             ]);
+      
+            ScormTrackingData::create([
+              'course_structure_content_session_id' => $cid,
+              'user_id' => $userId,
+              'item_id' => $itemId,
+              'data' => $defaultData,
+              'status' => 'not attempted',
+              'progress' => '0',
+              'suspend_data' => '',
+              'location' => '',
+              'created_by' => $userId,
+              'updated_by' => $userId,
+              'last_accessed' => now(),
+              'created_at' => now(),
+              'updated_at' => now(),
+          ]);
+
+
             
-            DB::table('adm_tran_scorm_tracking_data')->insert([
-                'course_structure_content_session_id' => $cid,
-                'user_id' => $userId,
-                'item_id' => $itemId,
-                'data' => $defaultData,
-                'status' => 'not attempted',
-                'progress' => '0',
-                'suspend_data' => '',
-                'location' => '',
-                'created_by' => $userId,
-                'created_at' => now(),
-                'updated_by' => $userId,
-                'updated_at' => now(),
-                'last_accessed' => now()
-            ]);
-            
-            $scormTracking = DB::table('adm_tran_scorm_tracking_data')
-                ->where('course_structure_content_session_id', $cid)
+            $scormTracking = ScormTrackingData::where('course_structure_content_session_id', $cid)
                 ->where('user_id', $userId)
                 ->first();
         }
@@ -809,8 +809,7 @@ class CourseContentController extends Controller
               return response()->json(['success' => false, 'message' => 'Missing course structure content session ID'], 400);
           }
 
-          $tracking = DB::table('adm_tran_scorm_tracking_data')
-              ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+          $tracking =ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
               ->where('user_id', $userId)
               ->first();
           
@@ -844,8 +843,7 @@ class CourseContentController extends Controller
           $location = $request->input('location', '');
 
           // Check if tracking record exists
-          $exists = DB::table('adm_tran_scorm_tracking_data')
-              ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+          $exists = ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
               ->where('user_id', $userId)
               ->exists();
 
@@ -853,8 +851,7 @@ class CourseContentController extends Controller
 
           if ($exists) {
               // Update existing record
-              DB::table('adm_tran_scorm_tracking_data')
-                  ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+              ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
                   ->where('user_id', $userId)
                   ->update([
                       'data' => $data,
@@ -868,8 +865,7 @@ class CourseContentController extends Controller
                       'last_accessed' => $now
                   ]);
           } else {
-              // Create new record
-              DB::table('adm_tran_scorm_tracking_data')->insert([
+              ScormTrackingData::create([
                   'course_structure_content_session_id' => $courseStructureContentSessionId,
                   'user_id' => $userId,
                   'item_id' => $itemId,
@@ -880,11 +876,12 @@ class CourseContentController extends Controller
                   'suspend_data' => $suspendData,
                   'location' => $location,
                   'created_by' => $userId,
-                  'created_at' => $now,
                   'updated_by' => $userId,
+                  'last_accessed' => $now,
+                  'created_at' => $now,
                   'updated_at' => $now,
-                  'last_accessed' => $now
               ]);
+
           }
 
           return response()->json([
@@ -941,12 +938,11 @@ class CourseContentController extends Controller
                                                           ->where('course_structure_content_session_id', '=' ,$cid)
                                                           ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path','adm_mst_media_type.code','adm_tran_course_content.media_content']);
                 
-                $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
+                $content_data = CourseContentModel::where('course_content_id', $data->course_content_id);
             
               if($data->code === 'survey' && !empty($data->media_content)) {
                 // Delete from course_survey_header table where course_survey_header_id matches media_content
-                $deleted_rows = DB::table('adm_tran_course_survey_header')
-                  ->where('course_survey_header_id', $data->media_content)
+                $deleted_rows = CourseSurveyHeaderModel::where('course_survey_header_id', $data->media_content)
                   ->delete();
                   
                
@@ -1054,9 +1050,9 @@ class CourseContentController extends Controller
         // if(!empty($temp_course_structure_content_session_id)) {
         //   CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
         // }
-        $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
+        $temp_copy_content = TempCopyContent::where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
-          DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
+          TempCopyContent::where('user_id',Auth::User()->id)->delete();
         }
         $input_data = [];
         foreach($request->content_id as $content_id)
@@ -1068,7 +1064,8 @@ class CourseContentController extends Controller
             'created_by' => Auth::User()->id
           ];
         }
-        DB::table('adm_trn_temp_copy_content')->insert($input_data);
+        TempCopyContent::insert($input_data);
+        
         ActivityLog::create_activity_log('create', 'Copy Content', '-100');         
         DB::commit();
         if($request->ajax()) {
@@ -1081,7 +1078,7 @@ class CourseContentController extends Controller
         return back();
       }
     } else {
-      $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
+      $this->data['contents'] = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
                                   ->where('cpy_con.user_id',Auth::User()->id)
@@ -1128,7 +1125,7 @@ class CourseContentController extends Controller
       DB::beginTransaction();
       try {
         CourseStructureContentSessionModel::where('created_by', Auth::User()->id)->where('is_recent','1')->update(['is_recent' => NULL]);
-        $temp_course_structure_content_session_id = DB::table('adm_tran_course_structure_content_session AS cscs')
+        $temp_course_structure_content_session_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session AS cscs')
                                                             ->join('adm_trn_temp_copy_content as temp_cc', 'temp_cc.course_structure_content_session_id', '=', 'cscs.course_structure_content_session_id')
                                                             ->where('temp_cc.user_id', Auth::user()->id)
                                                             ->where('temp_cc.action', 'm')
@@ -1136,9 +1133,9 @@ class CourseContentController extends Controller
         if(!empty($temp_course_structure_content_session_id)) {
           CourseStructureContentSessionModel::whereIn('course_structure_content_session_id', $temp_course_structure_content_session_id)->delete();
         }
-        $temp_copy_content = DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id);
+        $temp_copy_content = TempCopyContent::where('user_id',Auth::User()->id);
         if($temp_copy_content->exists()) {
-          DB::table('adm_trn_temp_copy_content')->where('user_id',Auth::User()->id)->delete();
+         TempCopyContent::where('user_id',Auth::User()->id)->delete();
           ActivityLog::create_activity_log('delete', 'Copy Content', '-100');         
         }
         $input_data = [];
@@ -1151,7 +1148,7 @@ class CourseContentController extends Controller
             'created_by' => Auth::User()->id
           ];
         }
-        DB::table('adm_trn_temp_copy_content')->insert($input_data);
+        TempCopyContent::insert($input_data);
         ActivityLog::create_activity_log('create', 'Copy Content', '-100');         
         DB::commit();
         if($request->ajax()) {
@@ -1164,7 +1161,7 @@ class CourseContentController extends Controller
         return back();
       }
     } else {
-      $this->data['contents'] = DB::table('adm_tran_course_structure_content_session as cscs')
+      $this->data['contents'] = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                                   ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                   ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
                                   ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
@@ -1199,7 +1196,7 @@ class CourseContentController extends Controller
         DB::beginTransaction();
         try {
             $course_structure_id = $request->course_structure_id;
-            $contents = DB::table('adm_tran_course_structure_content_session as cscs')
+            $contents = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                                 ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                 ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
                                 ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
@@ -1252,7 +1249,7 @@ class CourseContentController extends Controller
         DB::beginTransaction();
         try {
             $course_structure_id = $request->course_structure_id;
-            $contents = DB::table('adm_tran_course_structure_content_session as cscs')
+            $contents = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                                 ->join('adm_trn_temp_copy_content as cpy_con','cpy_con.course_structure_content_session_id','cscs.course_structure_content_session_id')
                                 ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
                                 ->selectRaw("GROUP_CONCAT(cc.media_title SEPARATOR  ',') as media_title")
@@ -1289,7 +1286,7 @@ class CourseContentController extends Controller
 
               if(isset($request->exid) && ($request->exid != ""))
               {
-                DB::table('adm_tran_examination')->where('examination_id', $request->exid)->update(['is_active' => $request->status]);
+                ExaminationModel::where('examination_id', $request->exid)->update(['is_active' => $request->status]);
                 ActivityLog::create_activity_log('change status', 'Exam', $request->exid);
               }
               

@@ -11,6 +11,7 @@ use DB;
 use App\State;
 use App\City;
 use App\Allcity;
+use App\Models\Countries;
 
 class CountryController extends Controller
 {
@@ -46,17 +47,16 @@ class CountryController extends Controller
 
             $data = Allcountry::where('id', $request->country)->first();
 
-            DB::table('countries')->insert(
-                array(
-                    'country_id'=> $data->id,
-                    'iso'       => $data->iso,
-                    'name'      => $data->name,
-                    'nicename'  => $data->nicename,
-                    'iso3'      => $data->iso3,
-                    'numcode'   => $data->numcode,
-                    'created_at'=> \Carbon\Carbon::now()->toDateTimeString(),
-                )
-            );
+            Countries::create([
+                'country_id' => $data->id,
+                'iso'        => $data->iso,
+                'name'       => $data->name,
+                'nicename'   => $data->nicename,
+                'iso3'       => $data->iso3,
+                'numcode'    => $data->numcode,
+                'created_at' => \Carbon\Carbon::now()->toDateTimeString(),
+            ]);
+
 
             session()->flash('success', trans('flash.AddedSuccessfully'));
         }
@@ -108,7 +108,7 @@ class CountryController extends Controller
 
             $data = Allcountry::where('id', $request->country)->first();
 
-            DB::table('countries')->where('id',$id)
+            Countries::where('id',$id)
             ->update([
                'country_id'=> $data->country_id,
                'iso'       => $data->iso,

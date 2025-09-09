@@ -962,6 +962,7 @@ class StudentController extends Controller
       $this->data['course_details'] = route('student.course_details', $id);
 
       $this->data['route_basic_information'] = route('student.basic_information', $id);
+      $this->data['route_change_academic_info'] = route('student.ChangeAcadmicInfo', $id);
 
       $this->data['is_student'] = true;
       $this->data['required_role'] = false;
@@ -1062,6 +1063,7 @@ class StudentController extends Controller
         $this->data['course_details'] = route('student.course_details', $id);
 
         $this->data['route_basic_information'] = route('student.basic_information', $id);
+        $this->data['route_change_academic_info'] = route('student.ChangeAcadmicInfo', $id);
 
         
         $this->data['is_student'] = true;
@@ -1418,6 +1420,7 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
 
         $this->data['route_basic_information'] = route('student.basic_information', $id);
+        $this->data['route_change_academic_info'] = route('student.ChangeAcadmicInfo', $id);
 
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
@@ -1559,6 +1562,7 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
 
         $this->data['route_basic_information'] = route('student.basic_information', $id);
+        $this->data['route_change_academic_info'] = route('student.ChangeAcadmicInfo', $id);
 
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
@@ -1751,6 +1755,7 @@ class StudentController extends Controller
         $this->data['route_security'] = route('student.security', $id);
 
         $this->data['route_basic_information'] = route('student.basic_information', $id);
+        $this->data['route_change_academic_info'] = route('student.ChangeAcadmicInfo', $id);
 
         $this->data['is_student'] = true;
         $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
@@ -2233,6 +2238,580 @@ class StudentController extends Controller
       }
     } 
 
+// ========== Student Change Acadmic Information =================
 
+  public function ChangeAcadmicInfo(Request $request, $id)
+  {
+      $user = User::find($id);
+      if (!$user) {
+          return redirect()->back()->with('error', 'User not found.');
+      }
+
+    if ($request->ajax()) {
+        $termId = $request->get('term_id') ?? $request->input('term_id');
+        $universityProgramId = $request->get('university_program_id') ?? $request->input('university_program_id');
+        $programId = $request->get('program_id') ?? $request->input('program_id');
+        $sectionId = $request->get('section_id') ?? null;
+        $userId = $request->get('user_id') ?? $id;
+
+        // ✅ Check required params
+        $missingParams = [];
+        if (empty($termId)) $missingParams[] = 'term_id';
+        if (empty($universityProgramId)) $missingParams[] = 'university_program_id';
+        if (empty($programId)) $missingParams[] = 'program_id';
+
+        if (!empty($missingParams)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Missing required parameters: ' . implode(', ', $missingParams),
+                'data'    => []
+            ], 422);
+        }
+
+      try {
+          // ✅ Check if section_id is available
+          $sectionId = $request->get('section_id') ?? $request->input('section_id');
+
+          if (!empty($sectionId)) {
+              // Fetch courses for a specific section
+              $filteredCourses = DB::table('adm_mst_university_program_course as upc')
+                  ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+                  ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+                  ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+                  ->join('adm_tran_course_student as cs', function($join) use ($userId) {
+                      $join->on('cs.course_id', '=', 'c.id')
+                          ->where('cs.user_id', '=', $userId);
+                  })
+                  ->leftJoin('adm_mst_section as section', 'section.section_id', '=', 'cs.section_id')
+                  ->select(
+                      'c.id as course_id',
+                      'c.title as course_name',
+                      'c.course_code',
+                      'mc.course_name as mst_course_name',
+                      'up.name as university_program_name',
+                      'section.name as section_name'
+                  )
+                  ->where('up.university_program_id', $universityProgramId)
+                  ->where('c.term_id', $termId)
+                  ->where('cs.section_id', $sectionId)
+                  ->where('upc.is_active', 'y')
+                  ->where('mc.is_active', 'y')
+                  ->where('c.is_active', 'y')
+                  ->where('up.is_active', 'y')
+                  ->where('cs.is_active', 'y')
+                  ->distinct()
+                  ->orderBy('c.title')
+                  ->get();
+
+              $courses = $filteredCourses;
+          } else {
+              // Fetch courses without section
+              $availableCourses = DB::table('adm_mst_university_program_course as upc')
+                  ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+                  ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+                  ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+                  ->leftJoin('adm_tran_course_student as cs', function($join) use ($userId, $termId) {
+                      $join->on('cs.course_id', '=', 'c.id')
+                          ->where('cs.user_id', '=', $userId)
+                          ->where('cs.term_id', '=', $termId);
+                  })
+                  ->select(
+                      'c.id as course_id',
+                      'c.title as course_name',
+                      'c.course_code',
+                      'mc.mst_courses_id',
+                      'mc.course_name as mst_course_name',
+                      'up.name as university_program_name',
+                      'upc.is_mandatory',
+                      'upc.is_active as course_active',
+                      DB::raw('CASE WHEN cs.course_id IS NOT NULL THEN 1 ELSE 0 END as is_enrolled')
+                  )
+                  ->where('up.university_program_id', $universityProgramId)
+                  ->where('c.term_id', $termId)
+                  ->where('upc.is_active', 'y')
+                  ->where('mc.is_active', 'y')
+                  ->where('c.is_active', 'y')
+                  ->where('up.is_active', 'y')
+                  ->distinct()
+                  ->orderBy('c.title')
+                  ->get();
+
+              $courses = $availableCourses;
+          }
+
+          // ✅ Handle empty courses
+          if ($courses->isEmpty()) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'No courses found for the given parameters.',
+                  'data'    => []
+              ]);
+          }
+
+          // ✅ Prepare response
+          $data = [];
+          $serial = 1;
+          foreach ($courses as $course) {
+              $data[] = [
+                  'serial'                 => $serial++,
+                  'course_name'            => $course->course_name,
+                  'course_code'            => $course->course_code ?? '',
+                  'mst_course_name'        => $course->mst_course_name ?? '',
+                  'is_enrolled'            => isset($course->is_enrolled) ? (bool) $course->is_enrolled : true,
+                  'course_id'              => $course->course_id,
+                  'is_mandatory'           => $course->is_mandatory ?? null,
+                  'university_program_name'=> $course->university_program_name,
+                  'section_name'           => $course->section_name ?? null,
+              ];
+          }
+
+          return response()->json([
+              'success' => true,
+              'message' => count($data) . ' course(s) found.',
+              'data'    => $data
+          ]);
+
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false,
+              'message' => 'Database query failed: ' . $e->getMessage(),
+              'data'    => []
+          ], 500);
+      }
+    }
+
+
+      $this->data['row'] = $user;
+
+      $program_students = ProgramStudentModel::where('user_id', $id)
+          ->where('adm_tran_program_student.is_active', 'y')
+          ->leftJoin('adm_mst_section as section', 'section.section_id', '=', 'adm_tran_program_student.section_id')
+          ->select('adm_tran_program_student.*', 'section.name as section_name')
+          ->get();
+
+      $this->data['program_students'] = $program_students;
+
+      if ($program_students->isEmpty()) {
+          $this->data['course_data'] = [];
+          $this->data['result'] = [];
+      } else {
+          $course_students = CourseStudentModel::join('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', '=', 'adm_tran_course_student.user_id')
+                      ->on('ps.term_id', '=', 'adm_tran_course_student.term_id');
+              })
+              ->where('adm_tran_course_student.user_id', $id)
+              ->select('adm_tran_course_student.*', 'ps.program_student_id')
+              ->get();
+
+          $course_ids = $course_students->pluck('course_id')->toArray();
+          $courses = Course::whereIn('id', $course_ids)->get()->keyBy('id');
+
+          $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
+              ->join('adm_trn_term as term','term.term_id','=','courses.term_id')
+              ->join('adm_mst_courses as mc','mc.mst_courses_id','=','courses.mst_courses_id')
+              ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','=','mc.mst_courses_id')
+              ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','=','upc.university_program_course_id')
+              ->join('adm_mst_university_program as program','program.university_program_id','=','upc.university_program_id')
+              ->join('adm_tran_program_student as ps', function($join){
+                  $join->on('ps.user_id','atcs.user_id')
+                      ->on('atcs.term_id','atcs.term_id')
+                      ->on('program.university_program_id','ps.university_program_id')
+                      ->on('ps.program_id','upcs.program_id');
+              })
+              ->select(
+                  'courses.id as courses_id',
+                  'courses.mst_courses_id',
+                  'courses.title as course',
+                  'term.term_id',
+                  'term.term_name as term',
+                  'program.university_program_id',
+                  'program.name as program'
+              )
+              ->where('atcs.user_id', $id)
+              ->where('atcs.client_id', Auth::user()->client_id)
+              ->where('term.is_active', 'y')
+              ->get()
+              ->keyBy('courses_id');
+
+          $this->data['course_data'] = [];
+          $this->data['result'] = [];
+
+        foreach ($program_students as $program_student) {
+            $filteredCourses = DB::table('adm_mst_university_program_course as upc')
+                ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+                ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+                ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+                ->join('adm_tran_course_student as cs', function($join) use ($id) {
+                    $join->on('cs.course_id', '=', 'c.id')
+                        ->where('cs.user_id', '=', $id);
+                })
+                ->leftJoin('adm_mst_section as section', 'section.section_id', '=', 'cs.section_id')
+                ->select(
+                    'c.id as course_id',
+                    'c.title as course_name',
+                    'c.course_code',
+                    'mc.course_name as mst_course_name',
+                    'up.name as university_program_name',
+                    'section.name as section_name'
+                )
+                ->where('up.university_program_id', $program_student->university_program_id)
+                ->where('c.term_id', $program_student->term_id)
+                ->where('cs.section_id', $program_student->section_id)
+                ->where('upc.is_active', 'y')
+                ->where('mc.is_active', 'y')
+                ->where('c.is_active', 'y')
+                ->where('up.is_active', 'y')
+                ->where('cs.is_active', 'y')
+                ->where('cs.user_id', $id)
+                ->distinct()
+                ->orderBy('c.title')
+                ->get();
+
+            $ps_id = $program_student->program_student_id;
+
+            foreach ($filteredCourses as $course) {
+                $this->data['course_data'][$ps_id][] = [
+                    'title' => $course->course_name,
+                    'section_name' => $course->section_name ?? 'N/A',
+                    'program_name' => $course->university_program_name ?? 'N/A',
+                    'is_enrolled' => true
+                ];
+
+                $this->data['result'][$ps_id][] = (object)[
+                    'title' => $course->course_name,
+                    'section_name' => $course->section_name ?? 'N/A',
+                    'program_name' => $course->university_program_name ?? 'N/A',
+                    'is_enrolled' => true
+                ];
+            }
+        }
+      }
+
+      $this->data['programs'] = UniversityProgramModel::where('client_id', Auth::user()->client_id)
+          ->where('is_active','y')
+          ->orderBy('name')
+          ->get();
+
+      $this->data['sections'] = SectionModel::where('client_id', Auth::user()->client_id)
+          ->where('is_active','y')
+          ->orderBy('name')
+          ->get();
+
+      $this->data['term_list'] = Terms::where('client_id', Auth::user()->client_id)
+          ->where('is_active','y')
+          ->where('is_admission','y')
+          ->get();
+
+      $this->data['semester'] = ProgramModel::getClientProgram();
+      $this->data['title'] = $user->full_name;
+      $this->data['parent_title'] = __('adminstaticword.Student');
+      $this->data['route_list'] = route('student.index');
+      $this->data['route_change_academic_info'] = route('student.ChangeAcadmicInfo', $id);
+
+      return view(theme_admin.'.user.student_change_info', $this->data);
+  }
+
+  public function UpdateAcadmicInfo(Request $request)
+  {
+      $programStudentId = $request->input('program_student_id'); 
+      $termId = $request->input('term_id');
+      $universityProgramId = $request->input('university_program_id');
+      $programId = $request->input('program_id');
+      $sectionId = $request->input('section_id');
+      $courseIds = $request->input('courses', []);
+
+      // Ensure $courseIds is always an array
+      if (is_string($courseIds)) {
+          $courseIds = explode(',', $courseIds);
+      }
+      $courseIds = is_array($courseIds) ? $courseIds : [];
+
+      // Validation
+      $validator = Validator::make($request->all(), [
+          'program_student_id' => 'required|integer',
+          'term_id' => 'required|integer',
+          'university_program_id' => 'required|integer',
+          'program_id' => 'required|integer',
+          'section_id' => 'required|integer',
+      ]);
+
+      if ($validator->fails()) {
+          return response()->json([
+              'success' => false,
+              'message' => 'Validation failed.',
+              'errors'  => $validator->errors()
+          ], 422);
+      }
+
+      $currentUserId = Auth::id(); // for created_by / updated_by
+
+      DB::beginTransaction();
+      try {
+          // Fetch program student
+          $programStudent = DB::table('adm_tran_program_student as ps')
+              ->where('ps.program_student_id', $programStudentId)
+              ->first();
+
+          if (!$programStudent) {
+              DB::rollBack();
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Program student record not found.'
+              ], 404);
+          }
+
+          // Get the user's full name and ID
+          $user = DB::table('users')->where('id', $programStudent->user_id)->first();
+          $userFullName = $user ? $user->full_name : 'N/A';
+          $userId = $programStudent->user_id;
+
+          $messages = [];
+          $allDataExist = true;
+
+          // 🔹 Fetch academic_struct_id(s) based on user role
+          $academicStructs = DB::table('adm_trn_academic_structure_user_role as ur')
+              ->join('adm_tran_academic_struct as ac', 'ur.academic_struct_id', '=', 'ac.academic_struct_id')
+              ->where('ur.user_id', $userId)
+              ->where('ur.status', 'y')
+              ->select('ur.academic_struct_id', 'ur.role_id', 'ac.name as academic_name')
+              ->get();
+
+          $academicStructIds = $academicStructs->pluck('academic_struct_id')->toArray();
+          $primaryAcademicStructId = $academicStructIds[0] ?? null; // pick first if multiple
+
+          if ($academicStructs->isEmpty()) {
+              $messages[] = "No academic structure found for user {$userFullName}.";
+          } else {
+              $structNames = $academicStructs->pluck('academic_name')->join(', ');
+              $messages[] = "Academic structure(s) for user {$userFullName}: {$structNames}.";
+          }
+
+          // 🔹 Check ProgramStudentModel
+          $existingProgramStudent = DB::table('adm_tran_program_student')
+              ->where('user_id', $userId)
+              ->where('term_id', $termId)
+              ->where('university_program_id', $universityProgramId)
+              ->where('program_id', $programId)
+              ->where('section_id', $sectionId)
+              ->first();
+
+          if ($existingProgramStudent) {
+              $messages[] = "Program data already exists for student {$userFullName} in program ID {$programId}.";
+          } else {
+              $allDataExist = false;
+
+              $existingProgramStudentPartial = DB::table('adm_tran_program_student')
+                  ->where('user_id', $userId)
+                  ->where('term_id', $termId)
+                  ->where('university_program_id', $universityProgramId)
+                  ->where('program_id', $programId)
+                  ->first();
+
+              if ($existingProgramStudentPartial) {
+                  DB::table('adm_tran_program_student')
+                      ->where('id', $existingProgramStudentPartial->id)
+                      ->update([
+                          'section_id' => $sectionId,
+                          'academic_struct_id' => $primaryAcademicStructId,
+                          'is_active' => 'y',
+                          'updated_at' => now(),
+                          'updated_by' => $currentUserId
+                      ]);
+                  $messages[] = "Program info updated successfully for student {$userFullName}.";
+              } else {
+                  DB::table('adm_tran_program_student')->insert([
+                      'user_id' => $userId,
+                      'term_id' => $termId,
+                      'university_program_id' => $universityProgramId,
+                      'program_id' => $programId,
+                      'section_id' => $sectionId,
+                      'academic_struct_id' => $primaryAcademicStructId,
+                      'client_id' => Auth::user()->client_id,
+                      'is_active' => 'y',
+                      'created_at' => now(),
+                      'updated_at' => now(),
+                      'created_by' => $currentUserId,
+                      'updated_by' => $currentUserId
+                  ]);
+                  $messages[] = "New program enrollment created for student {$userFullName}.";
+              }
+          }
+
+          // 🔹 Check CourseStudentModel - FIXED: Added section_id
+          $courseMessages = [];
+          if (!empty($courseIds)) {
+              foreach ($courseIds as $courseId) {
+                  $existingCourse = DB::table('adm_tran_course_student')
+                      ->where('user_id', $userId)
+                      ->where('term_id', $termId)
+                      ->where('course_id', $courseId)
+                      ->first();
+
+                  if ($existingCourse && $existingCourse->is_active === 'y') {
+                      $courseMessages[] = "Course ID {$courseId} already assigned to student {$userFullName}.";
+                  } else {
+                      $allDataExist = false;
+                      if ($existingCourse) {
+                          // FIXED: Added section_id to update
+                          DB::table('adm_tran_course_student')
+                              ->where('id', $existingCourse->id)
+                              ->update([
+                                  'section_id' => $sectionId, // 🔹 ADDED
+                                  'is_active' => 'y',
+                                  'updated_at' => now(),
+                                  'updated_by' => $currentUserId
+                              ]);
+                          $courseMessages[] = "Course ID {$courseId} reactivated for student {$userFullName}.";
+                      } else {
+                          // FIXED: Added section_id to insert
+                          DB::table('adm_tran_course_student')->insert([
+                              'user_id' => $userId,
+                              'course_id' => $courseId,
+                              'term_id' => $termId,
+                              'section_id' => $sectionId, // 🔹 ADDED
+                              'client_id' => Auth::user()->client_id,
+                              'is_active' => 'y',
+                              'university_program_id' => $universityProgramId,
+                              'created_at' => now(),
+                              'updated_at' => now(),
+                              'created_by' => $currentUserId,
+                              'updated_by' => $currentUserId
+                          ]);
+                          $courseMessages[] = "Course ID {$courseId} assigned to student {$userFullName}.";
+                      }
+                  }
+              }
+          } else {
+              // No courses selected → deactivate all
+              $deactivatedCount = DB::table('adm_tran_course_student')
+                  ->where('user_id', $userId)
+                  ->where('term_id', $termId)
+                  ->where('is_active', 'y')
+                  ->update([
+                      'is_active' => 'n',
+                      'updated_at' => now(),
+                      'updated_by' => $currentUserId
+                  ]);
+              if ($deactivatedCount > 0) {
+                  $allDataExist = false;
+                  $courseMessages[] = "{$deactivatedCount} course(s) deactivated for student {$userFullName}.";
+              }
+          }
+
+          if (!empty($courseMessages)) {
+              $messages[] = 'Course enrollments: ' . implode(', ', $courseMessages);
+          }
+
+          DB::commit();
+
+          return response()->json([
+              'success' => true,
+              'message' => $allDataExist ? "All program and course data already exist for student {$userFullName}." : 'Academic information updated successfully.',
+              'details' => $messages,
+              'academic_struct_ids' => $academicStructIds
+          ]);
+
+      } catch (\Exception $e) {
+          DB::rollBack();
+          return response()->json([
+              'success' => false,
+              'message' => 'Update failed: ' . $e->getMessage()
+          ], 500);
+      }
+  }
+
+  public function DeleteAcademicInfo(Request $request)
+  {
+      $programStudentId = $request->input('program_student_id');
+      
+      // Validation
+      $validator = Validator::make($request->all(), [
+          'program_student_id' => 'required|integer|exists:adm_tran_program_student,program_student_id',
+      ]);
+
+      if ($validator->fails()) {
+          return response()->json([
+              'success' => false,
+              'error' => 'Invalid program student ID.',
+              'errors' => $validator->errors()
+          ], 422);
+      }
+
+      $currentUserId = Auth::id();
+
+      DB::beginTransaction();
+      try {
+          // Fetch program student record
+          $programStudent = DB::table('adm_tran_program_student')
+              ->where('program_student_id', $programStudentId)
+              ->where('is_active', 'y')
+              ->first();
+
+          if (!$programStudent) {
+              DB::rollBack();
+              return response()->json([
+                  'success' => false,
+                  'error' => 'Program student record not found or already inactive.'
+              ], 404);
+          }
+
+          // Get user information for response message
+          $user = DB::table('users')->where('id', $programStudent->user_id)->first();
+          $userFullName = $user ? $user->full_name : 'Unknown User';
+
+          // Soft delete the program student record (set is_active = 'n')
+          $updated = DB::table('adm_tran_program_student')
+              ->where('program_student_id', $programStudentId)
+              ->update([
+                  'is_active' => 'n',
+                  'is_delete' =>'y',
+                  'updated_at' => now(),
+                  'updated_by' => $currentUserId
+              ]);
+
+          if (!$updated) {
+              DB::rollBack();
+              return response()->json([
+                  'success' => false,
+                  'error' => 'Failed to delete program student record.'
+              ], 500);
+          }
+
+          // Also deactivate related course enrollments for this student in the same term
+          $deactivatedCourses = DB::table('adm_tran_course_student')
+              ->where('user_id', $programStudent->user_id)
+              ->where('term_id', $programStudent->term_id)
+              ->where('university_program_id', $programStudent->university_program_id)
+              ->where('is_active', 'y')
+              ->update([
+                  'is_active' => 'n',
+                  'updated_at' => now(),
+                  'updated_by' => $currentUserId
+              ]);
+
+          DB::commit();
+
+          $message = "Academic information deleted successfully for {$userFullName}.";
+          $details = "Program enrollment deactivated.";
+          
+          if ($deactivatedCourses > 0) {
+              $details .= " {$deactivatedCourses} course enrollment(s) also deactivated.";
+          }
+
+          return response()->json([
+              'success' => true,
+              'message' => $message,
+              'success_details' => $details,
+              'deactivated_courses' => $deactivatedCourses
+          ]);
+
+      } catch (\Exception $e) {
+          DB::rollBack();
+          return response()->json([
+              'success' => false,
+              'error' => 'Delete operation failed: ' . $e->getMessage()
+          ], 500);
+      }
+  }
 
 }

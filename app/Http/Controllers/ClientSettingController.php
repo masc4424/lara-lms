@@ -12,6 +12,7 @@ use Cookie;
 use Validator;
 use DataTables;
 Use App\ClientSetting;
+use App\Models\MasterSetupHeader;
 
 use App\Helpers\ImageHelper;
 
@@ -26,7 +27,7 @@ class ClientSettingController extends Controller
     {
         if ($request->ajax()) {
             $header_code = $request->header_code;
-            $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+            $master_setup = MasterSetupHeader::where('code',$header_code)->first();
             $model_name = $master_setup->model_name;
             $primary_key = app("App\\".$model_name)->getKeyName();
             $setting = app("App\\".$model_name)::where('client_id',Auth::user()->client_id)->get();
@@ -61,7 +62,7 @@ class ClientSettingController extends Controller
                     ->make(true);
           } else {
             $this->data['code'] = NULL;
-            $this->data['headers'] = DB::table('master_setup_header')->where('is_active','y')->get();
+            $this->data['headers'] = MasterSetupHeader::where('is_active','y')->get();
             return view(view_admin.'.master_setup.index',$this->data);
           }
     }
@@ -83,7 +84,7 @@ class ClientSettingController extends Controller
     {
         $header_code = $request->header_code;
         $propkey = $request->propkey;
-        $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+        $master_setup = MasterSetupHeader::where('code',$header_code)->first();
         $model_name = $master_setup->model_name;
             if($request->isMethod('post')) { 
         
@@ -168,7 +169,7 @@ class ClientSettingController extends Controller
             DB::beginTransaction();
             try {
                 $header_code = $request->header_code;
-                $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+                $master_setup = MasterSetupHeader::where('code',$header_code)->first();
                 $model_name = $master_setup->model_name;
                 $data = app("App\\".$model_name)::findOrFail($request->id);
                 $data->is_active = $request->status;
@@ -200,7 +201,7 @@ class ClientSettingController extends Controller
         DB::beginTransaction();
                 try {
             $header_code = $request->header_code;
-            $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+            $master_setup = MasterSetupHeader::where('code',$header_code)->first();
             $model_name = $master_setup->model_name;
             $data = app("App\\".$model_name)::findOrFail($request->id);
             $old_data = $data;

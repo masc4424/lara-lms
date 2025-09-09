@@ -20,7 +20,7 @@
       <div class="card-body">
         <div class="d-flex justify-content-between">
           <div class="d-flex">
-            <div class="w-px-30"><a href="{{route('course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
+            <div class="w-px-30"><a href="{{route('student.course.content',$row->id)}}"><i class="ti ti-arrow-left ti-sm me-2"></i></a></div>
             <div><h5>{{$course_structure_content_session->media_title}}</h5></div>
           </div>
           <div style="width:160px; text-align:right">{!!$content_navigation!!}</div>
