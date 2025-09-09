@@ -2504,7 +2504,6 @@ class StudentController extends Controller
 
       $this->data['term_list'] = Terms::where('client_id', Auth::user()->client_id)
           ->where('is_active','y')
-          ->where('is_admission','y')
           ->get();
 
       $this->data['semester'] = ProgramModel::getClientProgram();
@@ -2768,6 +2767,11 @@ class StudentController extends Controller
       }
 
       try {
+          // Get authenticated user information
+          $currentUser = Auth::user();
+          $currentUserId = $currentUser->id;
+          $clientId = $currentUser->client_id;
+
           // Prepare data for model
           $data = [
               'term_id' => $termId,
@@ -2785,8 +2789,8 @@ class StudentController extends Controller
               $data['program_student_id'] = $programStudentId;
           }
 
-          // Call model method
-          $result = ChangeAcadmicInfoModel::updateAcademicInfo($data);
+          // Call model method with authenticated user info
+          $result = ChangeAcadmicInfoModel::updateAcademicInfo($data, $currentUserId, $clientId);
 
           // Return response based on result
           if ($result['success']) {
