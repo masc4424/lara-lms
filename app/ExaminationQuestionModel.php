@@ -11,6 +11,23 @@ class ExaminationQuestionModel extends Model
 
     protected $table = 'adm_tran_examination_question';
 	protected $primaryKey = 'examination_question_id';
+	 protected $fillable = [
+        'examination_configuration_details_id',
+        'examination_id',
+        'off_line_question_lebel_id',
+        'off_line_question_sl',
+        'option_columns_no',
+        'position_order',
+        'question_id',
+        'weightage',
+        'negative_marks',
+        'partial_marks',
+        'client_id',
+        'erp_id',
+        'status',
+        'created_by',
+        'updated_by',
+    ];
 
     public function getSelectOption()
     {

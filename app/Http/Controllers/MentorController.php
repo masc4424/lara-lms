@@ -833,6 +833,7 @@ class MentorController extends Controller
             ->where('teacher__id', $mentor_id)
             ->where('student_id', $student_id)
             ->where('is_active', 'y')
+            ->where('client_id',Auth::user()->client_id)
             ->update([
                 'is_active' => 'n',
                 'end_date'  => now(),
@@ -842,6 +843,7 @@ class MentorController extends Controller
             ]);
 
         $nullSlot = DB::table('adm_tran_mentor_assign')
+            ->where('client_id',Auth::user()->client_id)
             ->where('teacher__id', $newMentorId)
             ->whereNull('student_id')
             ->where('is_active', 'y')
@@ -1023,6 +1025,7 @@ class MentorController extends Controller
                 ->where('teacher__id', $mentor_id)
                 ->where('student_id', $student_id)
                 ->where('is_active', 'y')
+                ->where('client_id',Auth::user()->client_id)
                 ->update([
                     'is_active'             => 'n',
                     'end_date'              => now(),
@@ -1317,6 +1320,7 @@ class MentorController extends Controller
     
           DB::table('adm_tran_mentor_assign')
           ->where('teacher__id', $id)
+          ->where('client_id',Auth::user()->client_id)
           ->update(['is_active' => 'n']);
 
           ActivityLog::create_activity_log('delete', 'Mentor', $id);
