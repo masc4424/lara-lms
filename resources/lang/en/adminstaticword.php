@@ -1725,4 +1725,5 @@ return [
     'evaluate_result_parameter' => 'Evaluate Result Parameter',
     'CentreAccount' => 'Account',
     'CentreCampus' => 'Campus',
+    'Scheduled' => 'Scheduled',
 ];

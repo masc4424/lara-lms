@@ -43,15 +43,10 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
 @php Session::forget('success'); @endphp
 @endif
 
-@if ($errors->any())
-<div class="alert alert-danger">
-    <strong>Whoops!</strong> There were some problems with your input.<br><br>
-    <ul>
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
 @endif
 
 <div class="card mb-3 p-3">
@@ -213,6 +208,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
             <div class="text-muted" id="eventTime"></div>
             <div class="mb-3 d-flex justify-content-start my-3">
               <div class="btn-join"></div>
+              <div class="mark-attendance"></div>
             </div>
             <div id="eventCenter"></div>
             <div id="eventInstructor"></div>
