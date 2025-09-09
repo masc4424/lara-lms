@@ -30,7 +30,7 @@ class ChangeAcadmicInfoModel extends Model
      * @param array $data - Contains user_id, term_id, university_program_id, program_id, section_id, courses
      * @return array - Response with success status and messages
      */
-    public static function updateAcademicInfo($data)
+    public static function updateAcademicInfo($data, $currentUserId, $clientId)
     {
         $termId = $data['term_id'];
         $universityProgramId = $data['university_program_id'];
@@ -43,8 +43,6 @@ class ChangeAcadmicInfoModel extends Model
             $courseIds = explode(',', $courseIds);
         }
         $courseIds = is_array($courseIds) ? $courseIds : [];
-        
-        $currentUserId = Auth::id();
         
         DB::beginTransaction();
         try {
@@ -136,7 +134,7 @@ class ChangeAcadmicInfoModel extends Model
                         'program_id' => $programId,
                         'section_id' => $sectionId,
                         'academic_struct_id' => $primaryAcademicStructId,
-                        'client_id' => Auth::user()->client_id,
+                        'client_id' => $clientId,
                         'is_active' => 'y',
                         'created_at' => now(),
                         'updated_at' => now(),
@@ -177,7 +175,7 @@ class ChangeAcadmicInfoModel extends Model
                                 'course_id' => $courseId,
                                 'term_id' => $termId,
                                 'section_id' => $sectionId,
-                                'client_id' => Auth::user()->client_id,
+                                'client_id' => $clientId,
                                 'is_active' => 'y',
                                 'university_program_id' => $universityProgramId,
                                 'created_at' => now(),
