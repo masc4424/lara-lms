@@ -51,7 +51,7 @@
         <h5 class="card-title mb-0">{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Academic') }} {{ __('adminstaticword.Information') }}</h5>
       </div>
       <div class="card-body">
-        @if(isset($program_students) && count($program_students) > 0)
+        @if(isset($program_students) && $program_students->where('is_active', 'y')->count() > 0)
           @foreach($program_students as $index => $program_student)
             <div class="card program-form-card mb-4">
               <div class="card-body">
@@ -63,7 +63,7 @@
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="term_id_{{ $program_student->program_student_id }}">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
-                        <select id="term_id_{{ $program_student->program_student_id }}" name="term_id" class="form-select select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <select id="term_id_{{ $program_student->program_student_id }}" data-id="term_id" name="term_id" class="form-select select2" data-allow-clear="false" data-placeholder="{{ __('adminstaticword.Select') }}">
                           <option value="">{{ __('adminstaticword.Select') }}</option>
                           @if(isset($term_list))
                             @foreach($term_list as $value)
@@ -80,7 +80,7 @@
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="university_program_id_{{ $program_student->program_student_id }}">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
-                        <select id="university_program_id_{{ $program_student->program_student_id }}" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByUnivProgram') }}" data-next-id="program_id_{{ $program_student->program_student_id }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <select id="university_program_id_{{ $program_student->program_student_id }}" data-id="university_program_id" name="university_program_id" class="form-select filter_data select2" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id_{{ $program_student->program_student_id }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                           <option value="">{{ __('adminstaticword.Select') }}</option>
                           @if(isset($programs))
                             @foreach($programs as $program)
@@ -97,7 +97,7 @@
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="program_id_{{ $program_student->program_student_id }}">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
-                        <select id="program_id_{{ $program_student->program_student_id }}" name="program_id" class="form-select filter_data select2 required" data-next-url="{{ route('ajax.getSectionBySemTermCategory') }}" data-next-id="section_id_{{ $program_student->program_student_id }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <select id="program_id_{{ $program_student->program_student_id }}" data-id="program_id" name="program_id" class="form-select filter_data select2 required" data-next-url="{{ route('ajax.getSectionBySemTermCategory') }}" data-next-id="section_id_{{ $program_student->program_student_id }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                           <option value="">{{ __('adminstaticword.Select') }}</option>
                           @php $selected_program_id = $program_student->program_id ?? old('program_id'); @endphp
                           @if(isset($semester))
@@ -115,7 +115,7 @@
                     <div class="col-md-3">
                       <div class="form-group mb-3">
                         <label class="form-label" for="section_id_{{ $program_student->program_student_id }}">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                        <select id="section_id_{{ $program_student->program_student_id }}" name="section_id" class="form-select select2 required section-required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
+                        <select id="section_id_{{ $program_student->program_student_id }}" data-id="section_id" name="section_id" class="form-select select2 required section-required" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }}">
                           <option value="">{{ __('adminstaticword.Select') }}</option>
                           @if(isset($sections))
                             @foreach($sections as $section)
@@ -205,8 +205,8 @@
         @else
           {{-- Single form for new enrollment --}}
           <div class="card program-form-card">
-            <div class="card-header bg-light">
-              <h6 class="mb-0"><i class="ti ti-school me-2"></i>{{ __('adminstaticword.New Program Enrollment') }}</h6>
+            <div class="card-header">
+              <h6 class="mb-0"><i class="ti ti-school me-2"></i>{{ __('adminstaticword.Add') }} {{ __('adminstaticword.New') }} {{ __('adminstaticword.Program') }}</h6>
             </div>
             <div class="card-body">
               <form id="academicForm_new" method="POST" action="">
@@ -280,7 +280,7 @@
                     <div class="card border-secondary">
                       <div class="card-body">
                         <div class="table-responsive">
-                          <table id="courseTable_{{ $program_student->program_student_id }}" class="table table-bordered datatables-ajax">
+                          <table id="courseTable" class="table table-bordered datatables-ajax">
                             <thead>
                               <tr>
                                 <th width="5%">#</th>
@@ -305,7 +305,7 @@
                   <div class="col-12">
                     <button type="submit" class="btn btn-primary">
                       <i class="ti ti-check me-1"></i>
-                      {{ __('adminstaticword.Create Academic Info') }}
+                      {{ __('adminstaticword.Add') }}
                     </button>
                     <button type="button" class="btn btn-outline-secondary ms-2" onclick="resetForm('new')">
                       <i class="ti ti-refresh me-1"></i>
