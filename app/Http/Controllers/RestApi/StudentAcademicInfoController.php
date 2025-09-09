@@ -148,8 +148,14 @@ class StudentAcademicInfoController extends BaseController
           ];
           //return $this->sendResponse($inputData,'', 'object');
           $pre_response = ChangeAcadmicInfoModel::updateAcademicInfo($inputData,$lmsClientUserId,$lmsClientId);
-          return $this->sendResponse($pre_response,'', 'object');
-          $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+          if(isset($pre_response['success']) && $pre_response['success'] == true)
+          {
+            APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+          }
+          else
+          {
+            APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+          }
         }
       }
       $response = APIImportDetails::responseSuccessFailure($transactionId);
