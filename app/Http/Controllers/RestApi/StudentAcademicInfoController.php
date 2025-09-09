@@ -18,6 +18,7 @@ use App\SectionModel;
 
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
+use App\Models\ChangeAcadmicInfoModel;
 use Session;
 
 class StudentAcademicInfoController extends BaseController
@@ -81,7 +82,8 @@ class StudentAcademicInfoController extends BaseController
       if(isset($getSuccessDataSet) && !empty($getSuccessDataSet))
       {
         $inputData = [];
-        foreach($getSuccessDataSet as $val){
+        foreach($getSuccessDataSet as $val)
+        {
           $userId = User::getIdByEnrolmentId($val->c1,$lmsClientId);
           $termId = Terms::getTermIdByErpId($val->c2,$lmsClientId);
           $programId = UniversityProgramModel::getProgramIdByErpId($val->c3,$lmsClientId);
@@ -131,23 +133,27 @@ class StudentAcademicInfoController extends BaseController
               }
             }
           }
-          if (in_array(null, $coursesIds, true)) {
+          if(count($coursesIds) > 0 && in_array(null, $coursesIds, true)) {
             $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
             $customError++;
             continue;
           }
-          
-          return $this->sendResponse($coursesIds,'', 'object');
-        }
-        if($inputData)
-        {
-          
+          $inputData = [
+            'user_id' => $userId,
+            'term_id' => $termId,
+            'university_program_id' => $programId,
+            'program_id'  => $semesterId,
+            'section_id'  => $sectionId,
+            'courses' => $coursesIds
+          ];
+          //return $this->sendResponse($inputData,'', 'object');
+          $pre_response = ChangeAcadmicInfoModel::updateAcademicInfo($inputData,$lmsClientUserId,$lmsClientId);
+          return $this->sendResponse($pre_response,'', 'object');
+          $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
         }
       }
       $response = APIImportDetails::responseSuccessFailure($transactionId);
       return $this->sendResponse($response,'', 'object');
-
-
     } catch (Exception $e) {
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
