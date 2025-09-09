@@ -37,7 +37,10 @@ use App\AwardModel;
 use Exception;
 use App\CommonModel;
 use App\CoModel;
+use App\ClientSettingsValueModel;
 use App\Models\ActivityLog;
+use App\Models\BloomsTaxonomyLevel;
+use App\Models\CoBloomsTaxonomy;
 use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseMasterReportExport;
@@ -56,7 +59,7 @@ class CourseMasterController extends Controller
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     // Fetch all course types from CourseTypeModel
-    $courseTypes = DB::table('adm_mst_course_type')->select('course_type_id', 'name')->get();
+    $courseTypes = CourseTypeModel::select('course_type_id', 'name')->get();
     $this->data['course_types'] = $courseTypes;
     // dd($courseTypes);
 
@@ -207,7 +210,7 @@ class CourseMasterController extends Controller
       $validator = Validator::make($request->all(),$rule,$messages);
       $course_code =$request->course_code;
       /*Unique course code check*/
-      $haveCode = DB::table('adm_mst_courses')->where('course_code',$request->course_code)->where('client_id',Auth::User()->client_id)->count();
+      $haveCode = Course::where('course_code',$request->course_code)->where('client_id',Auth::User()->client_id)->count();
       if($haveCode)
       {
         $validator->after(function ($validator) use ($course_code){
@@ -311,7 +314,7 @@ class CourseMasterController extends Controller
       $validator = Validator::make($request->all(),$rule);
       $course_code =$request->course_code;
       /*Unique course code check*/
-      $haveCode = DB::table('adm_mst_courses')->where('course_code',$request->course_code)
+      $haveCode = Course::where('course_code',$request->course_code)
       ->where('client_id',Auth::User()->client_id)
       ->where('mst_courses_id','!=',$id)
       ->count();
@@ -378,8 +381,7 @@ class CourseMasterController extends Controller
         
         // Walk up the hierarchy to get parent structures
         while($currentStruct) {
-            $parent = DB::table('adm_tran_academic_struct')
-                ->where('academic_struct_id', $currentStruct)
+            $parent = AcademicStructModel::where('academic_struct_id', $currentStruct)
                 ->where('client_id', Auth::user()->client_id)
                 ->where('is_active', 'y')
                 ->first();
@@ -822,7 +824,7 @@ class CourseMasterController extends Controller
 
           //dd($request->academic_struct_id);
 
-          $results = DB::table('adm_mst_co AS amco')       
+          $results = CoModel::from('adm_mst_co AS amco')       
         ->where('amco.client_id', '=' , Auth::User()->client_id)
         ->where('amco.mst_courses_id', '=' , $course_id)
         ->orderBy('amco.co_order','desc')->limit(1)->first();
@@ -864,7 +866,7 @@ class CourseMasterController extends Controller
     }
     else
     {
-      $results = DB::table('adm_mst_co AS amco')       
+      $results = CoModel::from('adm_mst_co AS amco')       
         ->where('amco.client_id', '=' , Auth::User()->client_id)
         ->where('amco.mst_courses_id', '=' , $course_id)
         ->orderBy('amco.co_order','desc')->limit(1)->first();
@@ -890,7 +892,7 @@ class CourseMasterController extends Controller
 
   public function active_course_copo_add(Request $request, $mst_courses_id)
   {
-      $CO_query = DB::table('adm_mst_co')->selectRaw('COUNT(co_id) as total_co,MAX(co_order) as last_co_index')->where('mst_courses_id',$mst_courses_id);
+      $CO_query = CoModel::selectRaw('COUNT(co_id) as total_co,MAX(co_order) as last_co_index')->where('mst_courses_id',$mst_courses_id);
       $this->data['total_co'] = 0;
       $this->data['last_co_index'] = 0;
       if($CO_query->exists())
@@ -899,8 +901,7 @@ class CourseMasterController extends Controller
         $this->data['total_co'] = $CO_result->total_co;
         $this->data['last_co_index'] = $CO_result->last_co_index;
       }
-      $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
-        ->where('client_id', Auth::user()->client_id)
+      $this->data['is_blooms_required'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
         ->value('is_blooms_required');
       if($request->ajax())
       {
@@ -925,7 +926,7 @@ class CourseMasterController extends Controller
                 'client_id' => Auth::User()->client_id,
                 'created_by' => Auth::User()->id
               ];
-              $insertId = DB::table('adm_mst_co')->insertGetId($co_input);
+              $insertId = CoModel::insertGetId($co_input);
               if(!empty($request->co_blooms_taxonomy))
               {
                 $co_blooms_inputs = [];
@@ -939,7 +940,7 @@ class CourseMasterController extends Controller
                   ];
                 }
                 if(count($co_blooms_inputs)>0) {
-                  DB::table('adm_mst_co_blooms_taxonomy')->insert($co_blooms_inputs);
+                  CoBloomsTaxonomy::insert($co_blooms_inputs);
                 }
               }
               ActivityLog::create_activity_log('create', 'CO', $insertId);
@@ -952,7 +953,7 @@ class CourseMasterController extends Controller
             }
           }
         } else {
-          $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+          $this->data['blooms_taxonomy_levels'] = BloomsTaxonomyLevel::where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
           $formHtml = view(theme_admin.'.course.tabs.form_co',$this->data)->render();
           return \Response::json(['html'=>$formHtml, 'action'=>route('course.co.active_course_copo_add',$mst_courses_id)]);
         }
@@ -961,8 +962,7 @@ class CourseMasterController extends Controller
 
   public function active_course_copo_edit(Request $request, $mst_courses_id, $co_id)
   {
-    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
-        ->where('client_id', Auth::user()->client_id)
+    $this->data['is_blooms_required'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
         ->value('is_blooms_required');
     //$course = Course::find($id);
     if($request->ajax())
@@ -985,7 +985,7 @@ class CourseMasterController extends Controller
               'client_id' => Auth::User()->client_id,
               'updated_by' => Auth::User()->id
             ];
-            DB::table('adm_mst_co')->where('mst_courses_id',$mst_courses_id)->where('co_id',$co_id)->update($co_input);
+            CoModel::where('mst_courses_id',$mst_courses_id)->where('co_id',$co_id)->update($co_input);
             $co_blooms_taxonomy = $request->input('co_blooms_taxonomy', []); // Get selected checkboxes
 
             // Step 1: Insert or update selected degrees
@@ -999,11 +999,10 @@ class CourseMasterController extends Controller
                 'updated_by' => Auth::User()->id
               ];
             }
-            // Use upsert to insert or update records
-            DB::table('adm_mst_co_blooms_taxonomy')->upsert($upsertData, ['client_id', 'co_id', 'blooms_taxonomy_level_id'],['updated_by']);
+            CoBloomsTaxonomy::upsert($upsertData, ['client_id', 'co_id', 'blooms_taxonomy_level_id'],['updated_by']);
 
             // Step 2: Delete degrees that were unchecked
-            DB::table('adm_mst_co_blooms_taxonomy')->where('client_id', Auth::User()->client_id)->where('co_id', $co_id)->whereNotIn('blooms_taxonomy_level_id', $co_blooms_taxonomy)->delete();
+            CoBloomsTaxonomy::where('client_id', Auth::User()->client_id)->where('co_id', $co_id)->whereNotIn('blooms_taxonomy_level_id', $co_blooms_taxonomy)->delete();
             
             ActivityLog::create_activity_log('update', 'CO', $co_id);
             DB::commit();
@@ -1015,7 +1014,7 @@ class CourseMasterController extends Controller
           }
         }
       } else {
-        $this->data['course_co'] = DB::table('adm_mst_co as co')
+        $this->data['course_co'] = CoModel::from('adm_mst_co as co')
                                      ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms','co_blooms.co_id','co.co_id')
                                      ->where('co.client_id',Auth::User()->client_id)
                                      ->where('co.co_id',$co_id)
@@ -1029,7 +1028,7 @@ class CourseMasterController extends Controller
                                      ")
                                      ->first();
         //dd($this->data['course_co']);
-        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
+        $this->data['blooms_taxonomy_levels'] = BloomsTaxonomyLevel::where('client_id',Auth::User()->client_id)->get(['blooms_taxonomy_level_id','name']);
         $formHtml = view(theme_admin.'.course.tabs.form_co',$this->data)->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('course.co.active_course_copo_edit',[$mst_courses_id,$co_id])]);
       }
@@ -1106,8 +1105,7 @@ class CourseMasterController extends Controller
       }
     } else {
 
-      $results = DB::table('adm_mst_co')       
-        ->where('client_id', '=' , Auth::User()->client_id)
+      $results = CoModel::where('client_id', '=' , Auth::User()->client_id)
         ->where('co_id', $co_id)->first();
 
       
@@ -1169,15 +1167,15 @@ class CourseMasterController extends Controller
         //dd($request);
 
 
-        $data = DB::table('adm_mst_co as c')->where('c.co_id',$co_id)->first();
+        $data = CoModel::from('adm_mst_co as c')->where('c.co_id',$co_id)->first();
         $old_data = $data;
-        DB::table('adm_mst_co_blooms_taxonomy')->where('co_id', $co_id)->delete();
-        DB::table('adm_mst_co')->where('co_id', $co_id)->delete();
+        CoBloomsTaxonomy::where('co_id', $co_id)->delete();
+        CoModel::where('co_id', $co_id)->delete();
         $deleteId = $old_data->co_id;
         ActivityLog::create_activity_log('delete', 'CO', $deleteId);
         DB::commit();
         DB::beginTransaction();
-        $result = DB::table('adm_mst_co as co')          
+        $result = CoModel::from('adm_mst_co as co')          
         ->join('courses as c','c.mst_courses_id','co.mst_courses_id')
         ->where('co.mst_courses_id',$mst_courses_id)
         ->select('co.co_order','co.co_id','co.mst_courses_id')
@@ -1191,7 +1189,7 @@ class CourseMasterController extends Controller
               if(isset($co_val->co_id))
               {
                   $newind = $ind + 1;
-                  $re = DB::table('adm_mst_co as co')
+                  $re = CoModel::from('adm_mst_co as co')
                     ->where('co.co_id', $co_val->co_id)
                     ->where('co.client_id', Auth::User()->client_id)
                     ->where('co.mst_courses_id', $co_val->mst_courses_id)
