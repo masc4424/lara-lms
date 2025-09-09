@@ -74,8 +74,12 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li>
-            <a href="javascript:void(0);" class="dropdown-item form-open" data-action="{{ route('student.mentorship.reason') }}">{{ __('adminstaticword.RequesttoChangeMentor') }}
-            </a>
+          <a href="javascript:void(0);" 
+            class="dropdown-item form-open {{ $hasPendingRequest ? 'disabled' : '' }}" 
+            data-action="{{ route('student.mentorship.reason') }}"
+            @if($hasPendingRequest) aria-disabled="true" onclick="return false;" @endif>
+              {{ __('adminstaticword.RequesttoChangeMentor') }}
+          </a>
           </li>
         </ul>
       </div>
