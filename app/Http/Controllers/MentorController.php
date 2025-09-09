@@ -1196,6 +1196,7 @@ class MentorController extends Controller
     ->where('ma.change_mentor_request', 'a')
     ->where('mca.is_active', 'y')
     ->where('ma.is_active', 'y')
+    ->where('ma.client_id',Auth::user()->client_id)
     ->select([
         'users.*',                        
         'teacher.full_name as teacher_name',   
@@ -1254,6 +1255,7 @@ class MentorController extends Controller
             $join->on('mca.mentor_assign_id', '=', 'ma.mentor_assign_id')
                 ->on('mca.created_by', '=', 'ma.student_id');
         })
+        ->where('ma.client_id',Auth::user()->client_id)
         ->whereIn('ma.change_mentor_request', ['c','r'])
        ->whereIn('mca.change_mentor_request', ['c','r'])
         //->groupBy('ma.student_id')
