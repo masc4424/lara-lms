@@ -108,9 +108,9 @@
               <div class="col-md-3 mb-4">
                 <input type="text" name="email" id="email" value="" placeholder="{{ __('adminstaticword.Email') }}" class="form-control">
               </div>
-              <div class="col-md-3 mb-4">
+              {{-- <div class="col-md-3 mb-4">
                 <input type="text" name="full_name" id="full_name" value="" placeholder="Full Name" class="form-control">
-              </div>
+              </div> --}}
               <div class="col-md-3 mb-2">
                 <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
                   <option value="">Select Term</option>
@@ -160,7 +160,7 @@
             <th></th>
             <th>{{ __('adminstaticword.Mentee') }} {{ __('adminstaticword.Name') }}</th>
             <th>{{ __('adminstaticword.Program') }}</th>
-            <th>{{ __('adminstaticword.semester') }}</th>
+            <th>{{ __('adminstaticword.Semester') }}</th>
             <th>{{ __('adminstaticword.Session') }}</th>
             <th class="text-center">{{ __('adminstaticword.Action') }}</th>
           </tr>

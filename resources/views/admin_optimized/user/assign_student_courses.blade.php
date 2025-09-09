@@ -98,8 +98,29 @@
               {{ __('adminstaticword.Security') }}
             </a>
           </li>
+          @if($is_student)
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" 
+              href="{{$route_basic_information}}" 
+              aria-selected="true" 
+              tabindex="-1">
+              {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
+            </a>
+          </li>          
+          @endif
         </ul>
       </div>
+      @if($is_student)
+      <div class="col-12">
+              <a class="btn btn-label-primary mt-3" 
+                href="{{$route_change_academic_info}}"
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-certificate ti-xs me-1"></i>
+                Change Academic Info.
+              </a>
+      </div>
+      @endif
     </div>
     <div class="row">
       <div class="col-12">
