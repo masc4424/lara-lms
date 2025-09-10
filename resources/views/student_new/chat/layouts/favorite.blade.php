@@ -2,7 +2,7 @@
     @if($user)
         @if(!empty($user->user_img))
         <div class="avatar av-m"
-        style="background-image: url('{{App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img)}}');">
+        style="background-image: url('{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$user->user_img)}}');">
         </div>
         @else
         <div class="avatar-wrapper">

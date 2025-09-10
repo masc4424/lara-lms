@@ -26,6 +26,9 @@ use App\ExaminationResultDetailsModel;
 use App\ExaminationQuestionModel;
 Use App\StudentExaminationOptionModel;
 Use App\StudentExaminationMatchingOptionModel;
+use App\Models\ExaminationLessonPlanSchedule;
+use App\Models\StudentExamAnswerSheetIndividualUpload;
+use App\Models\StudentExamAnswerSheet;
 
 Use App\OfflineQuestionLebel;
 Use App\OfflineQuestionSerial;
@@ -113,7 +116,7 @@ class AnswerSheetUploadController extends Controller
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
         
         $examination_id = $assign_exam_student_details->examination_id;
-        $exam_info = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id',$examination_id)->first();
+        $exam_info = ExaminationLessonPlanSchedule::where('examination_id',$examination_id)->first();
 
         if (!Auth::check()) {
             return redirect()->route('answer_sheet.login',base64_encode($examination_id));
@@ -124,14 +127,13 @@ class AnswerSheetUploadController extends Controller
             ->where('adm_tran_examination.examination_id',$examination_id)
             ->select('ecd.group_name','ecd.examination_configuration_details_id','ecd.examination_configuration_id')->get();
 
-        $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
-                ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
+        $exam_and_userdetails = AssignExamStudentModel::join('adm_tran_examination as e', 'adm_tran_assign_exam_student.examination_id', '=', 'e.examination_id')
                 ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-                ->join('users as u', 'u.id', '=', 'aes.student_id')
+                ->join('users as u', 'u.id', '=', 'adm_tran_assign_exam_student.student_id')
                 ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
                 ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
-                ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+                ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
                 ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
                 ->select(
                     'e.name as exam_name',
@@ -166,7 +168,7 @@ class AnswerSheetUploadController extends Controller
 
                                     $order = $documentOrders[$groupId][$index] ?? 0;
 
-                                    DB::table('adm_tran_student_exam_answer_sheet_individual_upload')->insert([
+                                    StudentExamAnswerSheetIndividualUpload::insert([
                                         'assign_exam_student_id' => $assign_exam_student_id,
                                         'examination_configuration_details_id' => $groupId,
                                         'document_name' => $path,
@@ -209,7 +211,7 @@ class AnswerSheetUploadController extends Controller
             }
             $pdf_file = $request->file('pdf_file');
             $path = ImageHelper::file_upload_with_prefix($pdf_file,'student_ans_files',uniqid());
-             DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update([
+             AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update([
                                         'all_question_one_file_upload' => $path,
                                         'is_upload_one_pdf' => 'y',
                                         'is_answer_sheet_upload' => 'y',
@@ -255,8 +257,7 @@ class AnswerSheetUploadController extends Controller
           $ins_duration = formatSecondsToMinutesSeconds($max_answer_sheet_upload_time);
 
 
-            DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
-            ->where('assign_exam_student_id', $assign_exam_student_id)
+            StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id', $assign_exam_student_id)
             ->delete();
 
           $this->data['examination_group'] = $examination_group;
@@ -316,7 +317,7 @@ class AnswerSheetUploadController extends Controller
         // assign_exam_student_id of table adm_tran_student_exam_answer_sheet_individual_upload
         $assign_exam_student_id = $assign_exam_student_id;
         //fetch individual upload from adm_tran_student_exam_answer_sheet_individual_upload    
-        $individual_upload = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')->where('assign_exam_student_id',$assign_exam_student_id)->orderBy('examination_configuration_details_id','asc')->orderBy('document_order','asc')->get();
+        $individual_upload = StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id',$assign_exam_student_id)->orderBy('examination_configuration_details_id','asc')->orderBy('document_order','asc')->get();
         $output = [];
 
         //dd($individual_upload );
@@ -382,7 +383,7 @@ class AnswerSheetUploadController extends Controller
         'document_name' =>  $file_name,
         'client_id'  => $client_id
         );
-        DB::table('adm_tran_student_exam_answer_sheet')->insert($subinput);
+        StudentExamAnswerSheet::insert($subinput);
         return true;
     }
 
@@ -405,7 +406,7 @@ class AnswerSheetUploadController extends Controller
         'all_question_one_file_upload' => $file_name,
         'is_process_image_to_pdf' => 'y'    
         );
-        DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update($subinput);    
+        AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update($subinput);    
         return true;
     }
 
@@ -415,7 +416,7 @@ class AnswerSheetUploadController extends Controller
         $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
         
         $examination_id = $assign_exam_student_details->examination_id;
-        $exam_info = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id',$examination_id)->first();
+        $exam_info = ExaminationLessonPlanSchedule::where('examination_id',$examination_id)->first();
 
         if (!Auth::check()) {
             return redirect()->route('answer_sheet.login',base64_encode($examination_id));
@@ -430,7 +431,7 @@ class AnswerSheetUploadController extends Controller
 
                     
 
-                     $student_exam_answer_sheet_individual_upload_data = DB::table('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')->where('seasiu.assign_exam_student_id',$assign_exam_student_id)->orderBy('document_order','ASC')->get();
+                     $student_exam_answer_sheet_individual_upload_data = StudentExamAnswerSheetIndividualUpload::from('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')->where('seasiu.assign_exam_student_id',$assign_exam_student_id)->orderBy('document_order','ASC')->get();
 
                      if ((count($student_exam_answer_sheet_individual_upload_data) == 0) && ($assign_exam_student_details->is_upload_one_pdf == 'n')) {
                         return redirect()->route('answer_sheet.answersheet_view',$assign_exam_student_id);
@@ -450,14 +451,13 @@ class AnswerSheetUploadController extends Controller
 
 
 
-        $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
-                ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
+        $exam_and_userdetails = AssignExamStudentModel::join('adm_tran_examination as e', 'adm_tran_assign_exam_student.examination_id', '=', 'e.examination_id')
                 ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
-                ->join('users as u', 'u.id', '=', 'aes.student_id')
+                ->join('users as u', 'u.id', '=', 'adm_tran_assign_exam_student.student_id')
                 ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
                 ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
-                ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+                ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assign_exam_student_id)
                 ->groupBy('e.examination_id', 'e.name', 'u.full_name', 'c.title', 'elps.start_time', 'e.duration')
                 ->select(
                     'e.name as exam_name',
@@ -488,18 +488,17 @@ class AnswerSheetUploadController extends Controller
         if($request->isMethod('post')) {
             $assign_exam_student_id = $request->input('assign_exam_student_id');
             
-            DB::table('adm_tran_student_exam_answer_sheet')
-            ->where('assign_exam_student_id', $assign_exam_student_id)
+            StudentExamAnswerSheet::where('assign_exam_student_id', $assign_exam_student_id)
             ->delete();
 
             
             if(isset($assign_exam_student_id) && ($assign_exam_student_id!=""))
             {
-                $check_uploaded_data_exist = DB::table('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')
+                $check_uploaded_data_exist = StudentExamAnswerSheetIndividualUpload::from('adm_tran_student_exam_answer_sheet_individual_upload as seasiu')
                 ->where('seasiu.assign_exam_student_id', $assign_exam_student_id)->count();
                 if($check_uploaded_data_exist > 0)
                 {
-                    DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
+                    AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update(['is_answer_sheet_upload'=>'y']);
 
                     //$this->create_pdf($assign_exam_student_id);
                     Auth::logout(); // Log out the user
@@ -516,7 +515,7 @@ class AnswerSheetUploadController extends Controller
         $datetime->modify('-6 hours');
         $previous_date_andtime = $datetime->format('Y-m-d H:i:s');
 
-        $assign_exam_student_list = Db::table('adm_tran_assign_exam_student as aes')->join('adm_tran_student_exam_answer_sheet_individual_upload as easiu','easiu.assign_exam_student_id','aes.assign_exam_student_id')->where('aes.is_answer_sheet_upload','y')->where('aes.is_process_image_to_pdf','n')->where('aes.is_upload_one_pdf','n')->whereNull('aes.all_question_one_file_upload')->select('aes.assign_exam_student_id')->first();
+        $assign_exam_student_list = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')->join('adm_tran_student_exam_answer_sheet_individual_upload as easiu','easiu.assign_exam_student_id','aes.assign_exam_student_id')->where('aes.is_answer_sheet_upload','y')->where('aes.is_process_image_to_pdf','n')->where('aes.is_upload_one_pdf','n')->whereNull('aes.all_question_one_file_upload')->select('aes.assign_exam_student_id')->first();
 
 
         //DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_list->assign_exam_student_id)->update(['locking_date'=>now()]);

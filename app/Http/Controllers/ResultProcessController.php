@@ -157,7 +157,7 @@ class ResultProcessController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
-              DB::beginTransaction();
+            //   DB::beginTransaction();
 
               $schedule_id = $request->schedule_id;
               
@@ -172,10 +172,10 @@ class ResultProcessController extends Controller
                   0                   
               ]);
 
-              DB::commit();
+            //   DB::commit();
               return response()->json(['status' => 'success', 'message' => 'Schedule specific result processed successfully.']);
           } catch (\Exception $e) {
-              DB::rollBack();
+            //   DB::rollBack();
               return response()->json(['status' => 'error', 'message' => 'Failed to execute SP.', 'error' => $e->getMessage()], 500);
           }
       }
@@ -230,7 +230,7 @@ class ResultProcessController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
-              DB::beginTransaction();
+            //   DB::beginTransaction();
 
              $examScheduleDetailId = $request->examination_schedule_details_id;
               
@@ -245,10 +245,10 @@ class ResultProcessController extends Controller
                   0                   
               ]);
 
-              DB::commit();
+            //   DB::commit();
               return response()->json(['status' => 'success', 'message' => 'Schedule specific result processed successfully.']);
           } catch (\Exception $e) {
-              DB::rollBack();
+            //   DB::rollBack();
               return response()->json(['status' => 'error', 'message' => 'Failed to execute SP.', 'error' => $e->getMessage()], 500);
           }
       }

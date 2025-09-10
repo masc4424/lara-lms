@@ -95,7 +95,8 @@ class StudentController extends Controller
                       ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
-                      ->where('users.client_id',Auth::User()->client_id)->orderBy('users.id','DESC');
+                      ->where('users.client_id',Auth::User()->client_id);
+                      // ->orderBy('users.id','DESC');
                       if($request->term_id)
                       {
                         $users = $users->where('ps.term_id',$request->term_id);
@@ -147,6 +148,42 @@ class StudentController extends Controller
                       {
                         $users =$users->where('users.verified',$request->verified);
                       }
+
+                      if ($request->has('order')) {
+                          $orderColumn = $request->order[0]['column'];
+                          $orderDir = $request->order[0]['dir'];
+                          
+                          // Define column mapping for sorting (adjust indexes based on your DataTable columns)
+                          $columns = [
+                              0 => 'users.id',
+                              1 => 'users.full_name',
+                              2 => 'role_name',
+                              3 => 'account_name', 
+                              4 => 'users.email',
+                              5 => 'users.dob',
+                              6 => 'users.mobile',
+                              7 => 'users.verified',
+                              8 => 'users.status'
+                          ];
+                          
+                          if (isset($columns[$orderColumn])) {
+                              $columnName = $columns[$orderColumn];
+                              
+                              // Special handling for columns that need to be sorted after groupBy
+                              if ($columnName == 'role_name' || $columnName == 'account_name') {
+                                  // These will be handled after the query execution since they're GROUP_CONCAT results
+                                  $sortAfterQuery = true;
+                                  $sortColumn = $columnName;
+                                  $sortDirection = $orderDir;
+                              } else {
+                                  $users = $users->orderBy($columnName, $orderDir);
+                              }
+                          }
+                      } else {
+                          // Default sorting
+                          $users = $users->orderBy('users.id', 'DESC');
+                      }
+
         $users = $users->select('users.*')
                        ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
                       //  ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")

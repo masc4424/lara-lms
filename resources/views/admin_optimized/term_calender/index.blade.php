@@ -2,8 +2,6 @@
 @section('breadcrumbs')
 @endsection
 @section('title', __('adminstaticword.Term').' '.__('adminstaticword.calender'))
-
-@section('title', __('adminstaticword.Term'))  {{ __('adminstaticword.calender') }}
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -124,6 +122,8 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.Activity') }}</th>
+          <th>{{ __('adminstaticword.Term') }}</th>
+          <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Date') }}</th>
           <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Date') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>

@@ -234,6 +234,7 @@ Route::prefix('arivoo-app')->group(function () {
     /*Routine*/
     Route::prefix('routine')->group(function () {
       Route::post('create', 'RestApi\RoutineController@createRoutine');
+      Route::post('update', 'RestApi\RoutineController@updateRoutine');
       Route::post('delete', 'RestApi\RoutineController@deleteRoutine');
       Route::get('get-students', 'RestApi\RoutineController@getStudentListByClass');
     });

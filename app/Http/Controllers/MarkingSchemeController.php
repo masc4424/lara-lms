@@ -292,6 +292,7 @@ class MarkingSchemeController extends Controller
       ->where('gc_marking_scheme_header_id', $mch_id)
       ->value('name');
       $this->data['markingSchemeName'] = $markingSchemeName;
+      $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
 
       return view(theme_admin . '.marking-scheme.apply_course', $this->data);
   }
@@ -394,7 +395,7 @@ class MarkingSchemeController extends Controller
       ->where('gc_marking_scheme_header_id', $mch_id)
       ->value('name');
       $this->data['markingSchemeName'] = $markingSchemeName;
-
+      $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
       $this->data['dt_ajax_urlMstcourse'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'assing']);
       $this->data['dt_ajax_url_mstCourse_new'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'new']);
 
@@ -1259,6 +1260,7 @@ public function schemeDetailsInfo(Request $request, $msc_id= null){
   try {
     $nevigate_type = $request->nevigate_type;
     $this->data['singleMscDetails'] = MarkingScheme::singleMscDetails($msc_id,$nevigate_type);
+    $this->data['show_percentage'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
     //dd($this->data['singleMscDetails']);
     $returnHTML = view(theme_admin.'.marking-scheme.msc_side_modal', $this->data)->render();
     return response()->json(array('success' => true, 'html'=>$returnHTML) );
