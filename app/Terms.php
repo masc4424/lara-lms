@@ -12,8 +12,28 @@ class Terms extends Model
 {
   protected $table = 'adm_trn_term';
   protected $primaryKey = 'term_id';
-  protected $fillable = [ 'client_id', 'semester_type_id','academic_group_id', 'academic_struct_id', 'term_serial_id', 'term_name', 'referral_term_id', 'start_date', 'end_date', 'is_active' ];
-  protected $appends = ['expires_on', 'start_on'];
+  protected $fillable = [
+        'ordering_key',
+        'academic_group_id',
+        'academic_struct_id',
+        'term_serial_id',
+        'term_name',
+        'referral_term_id',
+        'semester_type_id',
+        'start_date',
+        'end_date',
+        'client_id',
+        'is_active',
+        'term_type',
+        'is_admission',
+        'is_department_specific',
+        'created_by',
+        'created_at',
+        'updated_by',
+        'updated_at',
+        'erp_id'
+    ];
+    protected $appends = ['expires_on', 'start_on'];
 
   public static function getClientTerms($client_id=null)
   {

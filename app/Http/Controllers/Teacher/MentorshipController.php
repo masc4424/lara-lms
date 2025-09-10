@@ -22,8 +22,14 @@ use App\RoutineHeaderModel;
 use App\OMPDetailsModel;
 use App\ProgramModel;
 use App\CommonModel;
+use App\ClientSettingsValueModel;
 use App\Models\VenueModel;
 use App\Models\ActivityLog;
+use App\Models\MentorAssign;
+use App\Models\MentorDiractory;
+use App\Models\MentorDiractoryRating;
+use App\Models\MentorDiractoryMedicalDetails;
+use App\Models\Incr;
 use Illuminate\Support\Facades\Log;
 
 class MentorshipController extends Controller
@@ -99,8 +105,7 @@ class MentorshipController extends Controller
         return DataTables::of($pending_list)
             ->addIndexColumn()
             ->addColumn('session_name', fn($row) => 'Mentorship Session No. ' . $row->session_number)
-            ->addColumn('total_mentee', fn($row) => DB::table('adm_tran_mentor_assign')
-                ->where('teacher__id', $row->user_id)
+            ->addColumn('total_mentee', fn($row) => MentorAssign::where('teacher__id', $row->user_id)
                 ->where('is_active', 'y')
                 ->count('student_id'))
             ->addColumn('start_time', fn($row) =>
@@ -155,8 +160,7 @@ class MentorshipController extends Controller
           return DataTables::of($pending_list)
               ->addIndexColumn()
               ->addColumn('session_name', fn($row) => 'Mentorship Session No. ' . $row->session_number)
-              ->addColumn('total_mentee', fn($row) => DB::table('adm_tran_mentor_assign')
-                  ->where('teacher__id', $row->user_id)
+              ->addColumn('total_mentee', fn($row) =>MentorAssign::where('teacher__id', $row->user_id)
                   ->where('is_active', 'y')
                   ->count('student_id'))
               ->addColumn('start_time', fn($row) =>
@@ -822,8 +826,7 @@ class MentorshipController extends Controller
   
       // Keep original mentorship_sessions for backward compatibility
       $this->data['mentorship_sessions'] = $completed_sessions->values()->map(function ($row, $index) use ($student_id, $sessionNumberMap) {
-          $dir = DB::table('adm_tran_mentor_diractory')
-              ->where('routine_id', $row->routine_id)
+          $dir = MentorDiractory::where('routine_id', $row->routine_id)
               ->where('student_id', $student_id)
               ->where('teacher_id', $row->user_id)
               ->where('client_id', Auth::user()->client_id)
@@ -833,14 +836,12 @@ class MentorshipController extends Controller
               return null;
           }
   
-          $rating = DB::table('adm_tran_mentor_diractory_rating')
-              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+          $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
               ->where('student_id', $student_id)
               ->where('client_id', Auth::user()->client_id)
               ->value('number_of_rating');
   
-          $incidents = DB::table('adm_tran_mentor_diractory_medical_details')
-              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+          $incidents = MentorDiractoryMedicalDetails::where('mentor_diractory_id', $dir->mentor_diractory_id)
               ->orderBy('incident_date','desc')
               ->get()
               ->map(function($incident) {
@@ -869,8 +870,7 @@ class MentorshipController extends Controller
   
       // NEW: Create timeline version for better UI
       $mentorship_sessions_timeline = $completed_sessions->values()->map(function ($row, $index) use ($student_id, $sessionNumberMap) {
-          $dir = DB::table('adm_tran_mentor_diractory')
-              ->where('routine_id', $row->routine_id)
+          $dir = MentorDiractory::where('routine_id', $row->routine_id)
               ->where('student_id', $student_id)
               ->where('teacher_id', $row->user_id)
               ->where('client_id', Auth::user()->client_id)
@@ -880,14 +880,12 @@ class MentorshipController extends Controller
               return null;
           }
   
-          $rating = DB::table('adm_tran_mentor_diractory_rating')
-              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+          $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
               ->where('student_id', $student_id)
               ->where('client_id', Auth::user()->client_id)
               ->value('number_of_rating');
   
-          $incidents = DB::table('adm_tran_mentor_diractory_medical_details')
-              ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+          $incidents = MentorDiractoryMedicalDetails::where('mentor_diractory_id', $dir->mentor_diractory_id)
               ->orderBy('incident_date','desc')
               ->get()
               ->map(function($incident) {
@@ -919,7 +917,7 @@ class MentorshipController extends Controller
       ->values();
   
       // Get ALL mentor assignments for this student to track changes
-      $all_mentor_assignments = DB::table('adm_tran_mentor_assign as ma')
+      $all_mentor_assignments = MentorAssign::from('adm_tran_mentor_assign as ma')
           ->join('users as u', 'u.id', 'ma.teacher__id')
           ->where('ma.student_id', $student_id)
           ->where('ma.client_id', Auth::user()->client_id)
@@ -976,7 +974,7 @@ class MentorshipController extends Controller
   
       // Alternative approach if the above doesn't capture all changes
       if ($mentor_change_items->isEmpty()) {
-        $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
+        $mentor_changes_direct = MentorAssign::from('adm_tran_mentor_assign as ma1')
             ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
             ->where('ma1.student_id', $student_id)
             ->where('ma1.client_id', Auth::user()->client_id)
@@ -1003,7 +1001,7 @@ class MentorshipController extends Controller
             ->get();
     
         $mentor_change_items = $mentor_changes_direct->map(function ($change) use ($student_id) {
-            $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+            $new_mentor = MentorAssign::from('adm_tran_mentor_assign as ma')
                 ->join('users as u', 'u.id', 'ma.teacher__id')
                 ->where('ma.student_id', $student_id)
                 ->where('ma.client_id', Auth::user()->client_id)
@@ -1018,7 +1016,7 @@ class MentorshipController extends Controller
                 ->first();
     
             if (!$new_mentor) {
-                $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+                $new_mentor = MentorAssign::from('adm_tran_mentor_assign as ma')
                     ->join('users as u', 'u.id', 'ma.teacher__id')
                     ->where('ma.student_id', $student_id)
                     ->where('ma.client_id', Auth::user()->client_id)
@@ -1079,8 +1077,7 @@ class MentorshipController extends Controller
       }
   
       // Get current session details
-      $this->data['session_details'] = DB::table('adm_tran_mentor_diractory')
-          ->where('routine_id', $routine_id)
+      $this->data['session_details'] = MentorDiractory::where('routine_id', $routine_id)
           ->where('student_id', $student_id)
           ->where('teacher_id', Auth::id())
           ->where('client_id', Auth::user()->client_id)
@@ -1088,8 +1085,7 @@ class MentorshipController extends Controller
   
       $this->data['medical_incidents'] = [];
       if ($this->data['session_details']) {
-          $this->data['medical_incidents'] = DB::table('adm_tran_mentor_diractory_medical_details')
-              ->where('mentor_diractory_id', $this->data['session_details']->mentor_diractory_id)
+          $this->data['medical_incidents'] = MentorDiractoryMedicalDetails::where('mentor_diractory_id', $this->data['session_details']->mentor_diractory_id)
               ->orderBy('incident_date','desc')
               ->get();
       }
@@ -1113,16 +1109,14 @@ class MentorshipController extends Controller
   
       DB::beginTransaction();
       try {
-          $mentorDirectory = DB::table('adm_tran_mentor_diractory')
-              ->where('routine_id', $routine_id)
+          $mentorDirectory = MentorDiractory::where('routine_id', $routine_id)
               ->where('student_id', $student_id)
               ->where('teacher_id', Auth::id())
               ->where('client_id', Auth::user()->client_id)
               ->first();
   
           if ($mentorDirectory) {
-              DB::table('adm_tran_mentor_diractory')
-                  ->where('mentor_diractory_id', $mentorDirectory->mentor_diractory_id)
+              MentorDiractory::where('mentor_diractory_id', $mentorDirectory->mentor_diractory_id)
                   ->update([
                       'agenda_desc' => $request->agenda_desc,
                       'notes'       => $request->notes,
@@ -1131,7 +1125,8 @@ class MentorshipController extends Controller
                   ]);
               $mentor_diractory_id = $mentorDirectory->mentor_diractory_id;
           } else {
-              $mentor_diractory_id = DB::table('adm_tran_mentor_diractory')->insertGetId([
+
+              $mentorDiractory = MentorDiractory::create([
                   'routine_id'  => $routine_id,
                   'student_id'  => $student_id,
                   'teacher_id'  => Auth::id(),
@@ -1141,10 +1136,12 @@ class MentorshipController extends Controller
                   'created_by'  => Auth::id(),
                   'created_at'  => now(),
               ]);
+
+              $mentor_diractory_id = $mentorDiractory->mentor_diractory_id;
+
           }
   
-          DB::table('adm_tran_mentor_diractory_medical_details')
-              ->where('mentor_diractory_id', $mentor_diractory_id)
+         MentorDiractoryMedicalDetails::where('mentor_diractory_id', $mentor_diractory_id)
               ->delete();
   
           if ($request->has('medical_incidents')) {
@@ -1160,7 +1157,7 @@ class MentorshipController extends Controller
 
   
                       if ($explanation !== '' || !empty($date)) {
-                          DB::table('adm_tran_mentor_diractory_medical_details')->insert([
+                          MentorDiractoryMedicalDetails::create([
                               'mentor_diractory_id'    => $mentor_diractory_id,
                               'medical_incidant_desc'  => $explanation,
                               'incident_date'          => $date,
@@ -1364,7 +1361,7 @@ class MentorshipController extends Controller
     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
 
-    $this->data['back_log_routine_enabled_data'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
+    $this->data['back_log_routine_enabled_data'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
   
     return view(theme_teacher.'.mentor.add_session',$this->data);
   }
@@ -1372,8 +1369,7 @@ class MentorshipController extends Controller
     public function CreateRoutineByInsertId($routineInsertId)
     {
       try {
-          $routineHeader = DB::table('adm_tran_routine_header')
-              ->where('routine_header_id', $routineInsertId)
+          $routineHeader = RoutineHeaderModel::where('routine_header_id', $routineInsertId)
               ->first();
   
           if (!$routineHeader) {
@@ -1385,7 +1381,7 @@ class MentorshipController extends Controller
           $endTime = $startTime->copy()->addMinutes($routineHeader->duration);
           $endTimeFormatted = $endTime->format('H:i:s');
   
-          $incrCount = DB::table('adm_incr')->count();
+          $incrCount = Incr::count();
           if ($incrCount == 0) {
               Log::error("adm_incr table is empty");
               return false;
@@ -1465,8 +1461,7 @@ class MentorshipController extends Controller
           WHERE t1.active_day = 1", [$endTimeFormatted, $routineInsertId]);
   
           if ($insertResult) {
-              $insertedCount = DB::table('adm_tran_routine')
-                  ->where('routine_header_id', $routineInsertId)
+              $insertedCount = RoutineModel::where('routine_header_id', $routineInsertId)
                   ->count();
               
               Log::info("Inserted {$insertedCount} routine records for routine_header_id: {$routineInsertId}");

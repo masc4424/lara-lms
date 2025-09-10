@@ -28,7 +28,7 @@ class MarksheetController extends Controller
     $university_program_id = $request->university_program_id;
     $program_id = $request->program_id;
 
-    $query = DB::table('adm_tran_marksheet_course_student as mis')
+    $query = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mis')
     ->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mis.program_student_id')
     ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
     ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
@@ -90,7 +90,7 @@ class MarksheetController extends Controller
 		$program_id = $request->input('program_id');
 		$status = $request->input('status');
 
-		$students = DB::table('adm_tran_program_student as ats')
+		$students = ProgramStudentModel::from('adm_tran_program_student as ats')
 		    ->select([
 		        'ats.university_program_id',
 		        'ats.program_id',
@@ -230,7 +230,7 @@ class MarksheetController extends Controller
 	{
 		if ($request->ajax()) {
 			try {
-				$data = DB::table('adm_tran_marksheet_course_student as mis')
+				$data = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mis')
 					->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mis.program_student_id')
 					->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
 					->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
@@ -293,9 +293,9 @@ class MarksheetController extends Controller
 	        $this->data['university_program_id'] = $request->university_program_id;
 	        $this->data['program_id'] = $request->program_id;
 
-			$this->data['term'] = DB::table('adm_trn_term')->where('term_id', $request->term_id)->first();
-	        $this->data['university_program'] = DB::table('adm_mst_university_program')->where('university_program_id', $request->university_program_id)->first();
-	        $this->data['program'] = DB::table('adm_mst_program')->where('program_id', $request->program_id)->first();
+			$this->data['term'] = Terms::where('term_id', $request->term_id)->first();
+	        $this->data['university_program'] = UniversityProgramModel::where('university_program_id', $request->university_program_id)->first();
+	        $this->data['program'] = ProgramModel::where('program_id', $request->program_id)->first();
 
 			return view(theme_admin . '.marksheet.student_list_new_marksheet', $this->data);
 		}
@@ -373,9 +373,9 @@ class MarksheetController extends Controller
 						DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
 					)->first();
 
-				$selectedStudent = DB::table('adm_tran_program_student')->select('university_program_id', 'term_id', 'program_id')->where('program_student_id', $program_student_id)->first();
+				$selectedStudent = ProgramStudentModel::select('university_program_id', 'term_id', 'program_id')->where('program_student_id', $program_student_id)->first();
 
-				$this->data['program_students'] = DB::table('adm_tran_program_student as ps')
+				$this->data['program_students'] = ProgramStudentModel::from('adm_tran_program_student as ps')
 				    ->join('users as u', 'u.id', '=', 'ps.user_id')
 				    ->where('ps.university_program_id', $selectedStudent->university_program_id)
 				    ->where('ps.term_id', $selectedStudent->term_id)

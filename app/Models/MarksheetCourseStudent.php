@@ -12,19 +12,21 @@ class MarksheetCourseStudent extends Model
   protected $table = 'adm_tran_marksheet_course_student';
   protected $primaryKey = 'marksheet_course_student_id';
 
-  protected $fillable = [
-    'active_course_student_grade_id', 
-    'course_id', 
-    'program_student_id', 
-    'actual_get_score', 
-    'credit_score',
-    'name', 
-    'data_origin', 
-    'client_id', 
-    'created_by', 
-    'is_active', 
-    'updated_by'
-  ];
+    protected $fillable = [
+        'active_course_student_grade_id',
+        'course_id',
+        'program_student_id',
+        'actual_get_score',
+        'credit_score',
+        'grade_point',
+        'name',
+        'data_origin',
+        'client_id',
+        'erp_id',
+        'is_active',
+        'created_by',
+        'updated_by'
+    ];
 
 
   public static function insertMarksheetCourseStudent($marksheetHeaderId)
