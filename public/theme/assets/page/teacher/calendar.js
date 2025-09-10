@@ -209,7 +209,14 @@ $( document ).ready(function() {
       if((startDiff>=0) && (routineCategory=='Class')) {
         if(eventToUpdate.extendedProps.teacher_routine_mark_attendance_button == 'y')
         {
-          markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
+          if(eventToUpdate.extendedProps.teacher_routine_graceday_over == 'n')
+          {
+            markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
+          }
+          else
+          {
+            markAttendance.innerHTML = '<a data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="Grace period expired" data-action="" data-title="Grace period expired" class="btn btn-label-secondary btn-sm me-2" href="javascript:void(0)">Mark Attendance</a>';
+          }
         }
       }
 
@@ -456,6 +463,7 @@ $( document ).ready(function() {
       },
       eventClick: function (info) {
         eventClick(info);
+        loadPophover();
       },
       datesSet: function () {
         modifyToggler();
