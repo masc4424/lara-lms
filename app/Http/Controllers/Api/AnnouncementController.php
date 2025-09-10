@@ -13,6 +13,7 @@ use Validator;
 use App\Models\Api\AnnouncementModel;
 use App\Models\Api\AnnouncementUserModel;
 use App\Models\ActivityLog;
+use App\Helpers\ImageHelper;
 
 class AnnouncementController extends BaseController
 {
