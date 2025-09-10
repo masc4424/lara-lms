@@ -887,7 +887,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['reports_student_activity_attandance','All Permission']))
+      @if(permissionCheck(['reports_student_activity_attandance','reports_student_activity_course_performance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/student-activity') }}">
           <a href="{{route('reports.student_activity_attandance')}}" class="menu-link">
