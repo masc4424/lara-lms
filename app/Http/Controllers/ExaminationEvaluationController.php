@@ -648,7 +648,7 @@ class ExaminationEvaluationController extends Controller
               // Only proceed if it's offline exam
               if ($exam_method != 'on') {
                   // Get exam summary (same structure as evaluation_marking for offline)
-                  $exam_summary = AssignExamStudent::fromSub(function ($query) use ($assignExamStudentId) {
+                  $exam_summary = AssignExamStudentModel::fromSub(function ($query) use ($assignExamStudentId) {
                     $query->select(
                         'aes.assign_exam_student_id',
                         'e.question_paper_uploaded_file',

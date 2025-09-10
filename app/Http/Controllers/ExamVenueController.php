@@ -49,7 +49,7 @@ class ExamVenueController extends Controller
       try
       {
         sleep(1);
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('en.name as exam_name', 'es.schedule_title', 'esd.examination_schedule_details_id', 'c.title as course_name')
         ->selectRaw('GROUP_CONCAT(v.name) as venue_name')
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
@@ -219,7 +219,7 @@ class ExamVenueController extends Controller
       try
       {
         sleep(1);
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('en.name as exam_name', 'es.schedule_title', 'esd.examination_schedule_details_id', 'c.title as course_name')
         ->selectRaw('GROUP_CONCAT(v.name) as venue_name')
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
