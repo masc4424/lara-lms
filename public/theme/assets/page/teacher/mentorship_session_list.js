@@ -55,24 +55,24 @@ $(function () {
         {data: 'total_mentee', name: 'total_mentee', width: '10%'},
         {data: 'start_time', name: 'start_time', width: '20%'},
         {data: 'end_time', name: 'end_time', width: '20%'},
-        {data: 'status', name: 'status', width: '5%'},
+        // {data: 'status', name: 'status', width: '5%'},
         {data: 'action', name: 'action', width: '15%'},
       ],
       columnDefs  : [
-        {
-          targets: 4,
-          render: function (data, type, row) {
-            if (data === 'r') {
-              return '<span class="badge bg-label-danger">Running</span>';
-            } else if (data === 'u') {
-              return '<span class="badge bg-label-info">Upcoming</span>';
-            } else {
-              return '<span class="badge bg-label-success">Completed</span>';
-            }
-          }
-        },
+        // {
+        //   targets: 4,
+        //   render: function (data, type, row) {
+        //     if (data === 'r') {
+        //       return '<span class="badge bg-label-danger">Running</span>';
+        //     } else if (data === 'u') {
+        //       return '<span class="badge bg-label-info">Upcoming</span>';
+        //     } else {
+        //       return '<span class="badge bg-label-success">Completed</span>';
+        //     }
+        //   }
+        // },
         { 
-          targets: 5, 
+          targets: 4, 
           orderable:  false,
         }
       ],
@@ -100,7 +100,7 @@ $(function () {
           targets: 4,
           render: function (data, type, row) {
             if (data === 'r') {
-              return '<span class="badge bg-label-danger">Running</span>';
+              return '<span class="badge bg-label-success">Running</span>';
             } else if (data === 'u') {
               return '<span class="badge bg-label-info">Upcoming</span>';
             } else {

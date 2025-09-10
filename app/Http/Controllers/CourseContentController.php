@@ -40,7 +40,7 @@ class CourseContentController extends Controller
 
   public function content(Request $request, $id)
   {
-
+    
     $this->data['id'] = $id;
 
     $userId = Auth::User()->id;

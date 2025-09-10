@@ -815,6 +815,15 @@ class MentorController extends Controller
         ->values();
 
     $this->data['mentorship_timeline'] = $timeline_items;
+
+    $currentMentor = DB::table('adm_tran_mentor_assign as ma')
+    ->where('ma.student_id', $student_id)
+    ->where('ma.client_id', Auth::user()->client_id)
+    ->where('ma.is_active', 'y')
+    ->select('ma.teacher__id as mentor_id')
+    ->first();
+
+    $this->data['current_mentor_id'] = $currentMentor ? $currentMentor->mentor_id : null;
     
     return view(theme_admin.'.mentor.mentor_student_details', $this->data);
   }
@@ -833,6 +842,7 @@ class MentorController extends Controller
             ->where('teacher__id', $mentor_id)
             ->where('student_id', $student_id)
             ->where('is_active', 'y')
+            ->where('client_id',Auth::user()->client_id)
             ->update([
                 'is_active' => 'n',
                 'end_date'  => now(),
@@ -842,6 +852,7 @@ class MentorController extends Controller
             ]);
 
         $nullSlot = DB::table('adm_tran_mentor_assign')
+            ->where('client_id',Auth::user()->client_id)
             ->where('teacher__id', $newMentorId)
             ->whereNull('student_id')
             ->where('is_active', 'y')
@@ -1023,6 +1034,7 @@ class MentorController extends Controller
                 ->where('teacher__id', $mentor_id)
                 ->where('student_id', $student_id)
                 ->where('is_active', 'y')
+                ->where('client_id',Auth::user()->client_id)
                 ->update([
                     'is_active'             => 'n',
                     'end_date'              => now(),
@@ -1317,6 +1329,7 @@ class MentorController extends Controller
     
           DB::table('adm_tran_mentor_assign')
           ->where('teacher__id', $id)
+          ->where('client_id',Auth::user()->client_id)
           ->update(['is_active' => 'n']);
 
           ActivityLog::create_activity_log('delete', 'Mentor', $id);

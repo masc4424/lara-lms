@@ -14,10 +14,16 @@ use DataTables;
 use Avatar;
 use App\ExaminationModel;
 use App\StudentExaminationModel;
+use App\ExaminationConfigurationModel;
 use App\ExaminationConfigurationDetailsModel;
 use App\RoleModel;
 use App\Models\ActivityLog;
 use App\AssignExamTeacherStudentModel;
+use App\AssignExamTeacherModel;
+use App\Models\Tab2;
+use App\CourseUser;
+use App\Models\ExamScheduleFoilModel;
+use App\Models\ExaminationQuestionModel;
 
 class ExaminationSegrigationController extends Controller
 {
@@ -25,18 +31,17 @@ class ExaminationSegrigationController extends Controller
     {
         $this->data['id'] = $id;
         
-        if(!DB::table('adm_tran_examination')->where('examination_id',$id)->exists()) {
+        if(!ExaminationModel::where('examination_id',$id)->exists()) {
             return redirect()->route('admin.index')->withErrors('No examination found from this id');
         }
         
-        $exam_method = DB::table('adm_tran_examination')->where('examination_id',$id)->first('exam_method')->exam_method;
+        $exam_method = ExaminationModel::where('examination_id',$id)->first('exam_method')->exam_method;
         // dd($exam_method);
 
         if($exam_method == 'off')
         {
             // Get teacher_id directly from adm_tran_assign_exam_teacher table
-            $assigned_teacher = DB::table('adm_tran_assign_exam_teacher')
-                ->where('examination_id', $id)
+            $assigned_teacher = AssignExamTeacherModel::where('examination_id', $id)
                 ->first(['teacher_id', 'assign_exam_teacher_id']);
                 
             if(!$assigned_teacher) {
@@ -46,7 +51,7 @@ class ExaminationSegrigationController extends Controller
             $teacher_id = $assigned_teacher->teacher_id;
             $assign_exam_teacher_id = $assigned_teacher->assign_exam_teacher_id;
             
-            $exam_details = DB::table('adm_tran_examination as e')
+            $exam_details = ExaminationModel::from('adm_tran_examination as e')
                 ->selectRaw("
                     e.examination_id,
                     e.name,
@@ -71,14 +76,14 @@ class ExaminationSegrigationController extends Controller
                 ->groupBy('e.examination_id')
                 ->first();
             // dd($exam_details);
-            $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
+            $question_groups = ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
                 ->join('adm_mst_examination_configuration as ec', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
                 ->join('adm_tran_examination as e', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
                 ->where('e.examination_id',$id)
                 ->get(['ecd.examination_configuration_details_id','ecd.group_name','ecd.max_attempt_question','ecd.total_number_question']);
 
             // Check if this is a foil-based examination
-            $has_foils = DB::table('adm_tran_exam_schedule_foil as esf')
+            $has_foils = ExamScheduleFoilModel::from('adm_tran_exam_schedule_foil as esf')
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
                 ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
@@ -241,7 +246,7 @@ class ExaminationSegrigationController extends Controller
             })->values();
 
             // Get all questions for this exam
-            $questions = DB::table('adm_tran_examination_question')->where('examination_id', $id)->get();
+            $questions = ExaminationQuestionModel::where('examination_id', $id)->get();
         }
         
         $this->data['exam_details'] = $exam_details;
@@ -250,8 +255,7 @@ class ExaminationSegrigationController extends Controller
         $this->data['students_given_exam'] = $students_given_exam;
         $this->data['teacher_id'] = $teacher_id;
 
-        $exam_schedule_details_id = DB::table('adm_mst_examination_configuration')
-            ->where('examination_configuration_id', $exam_details->exam_configuration_id)
+        $exam_schedule_details_id = ExaminationConfigurationModel::where('examination_configuration_id', $exam_details->exam_configuration_id)
             ->value('examination_schedule_details_id');
 
 
@@ -262,7 +266,7 @@ class ExaminationSegrigationController extends Controller
 
         $this->data['examination_schedule_details_id'] = $exam_schedule_details_id;
         
-        $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+        $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                         ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                         ->join('users', 'users.id', '=', 'cu.user_id')
                         ->where('cu.client_id', Auth::user()->client_id)
@@ -277,7 +281,7 @@ class ExaminationSegrigationController extends Controller
                         ->select('cu.section_id', 'sec.name')
                         ->get();
                         
-        $this->data['result_details'] = DB::table('adm_tran_assign_exam_teacher_student as aets')
+        $this->data['result_details'] = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
                                 ->where('aets.examination_id',$id)
                                 ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                                 ->first();
@@ -323,7 +327,7 @@ class ExaminationSegrigationController extends Controller
                         continue;
                     }
 
-                    $existing = DB::table('adm_tran_tab2')->where([
+                    $existing = Tab2::where([
                         'registration_no' => $registration_no,
                         'examination_schedule_details_id' => $exam_schedule_details_id,
                         'client_id' => $client_id,
@@ -345,14 +349,14 @@ class ExaminationSegrigationController extends Controller
                     if ($existing) {
                         // dd(123);
                         // Update only marks and updated fields
-                        DB::table('adm_tran_tab2')->where('tab2_id', $existing->tab2_id)->update($data);
+                        Tab2::where('tab2_id', $existing->tab2_id)->update($data);
                     } else {
                         // dd(1234);
                         // Insert new mark entry
                         $data['created_by'] = $user_id;
                         $data['created_at'] = now();
 
-                        DB::table('adm_tran_tab2')->insert(array_merge([
+                        Tab2::insert(array_merge([
                             'registration_no' => $registration_no,
                             'examination_schedule_details_id' => $exam_schedule_details_id,
                             'client_id' => $client_id,

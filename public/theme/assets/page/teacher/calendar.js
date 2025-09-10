@@ -394,16 +394,21 @@ $( document ).ready(function() {
       // // }
     }
     function refreshCalendar() {
+      // if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
+      //   var info = {
+      //     start: calendar.view.activeStart, 
+      //     end: calendar.view.activeEnd
+      //   };
+      //   fetchEvents(info, function(events) {
+      //     calendar.removeAllEvents(); 
+      //     calendar.addEventSource(events);
+      //   });
+      // }
+
       if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
-        var info = {
-          start: calendar.view.activeStart, 
-          end: calendar.view.activeEnd
-        };
-        fetchEvents(info, function(events) {
-          calendar.removeAllEvents(); 
-          calendar.addEventSource(events);
-        });
-      }
+        calendar.removeAllEvents(); // Move it here instead
+        calendar.refetchEvents(); // Use refetchEvents instead of manual fetch
+       }
     }
 
     // Debounce function to prevent multiple rapid calls

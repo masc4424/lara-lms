@@ -579,7 +579,6 @@ use App\Course;
         Route::any('/checkGrammar/{assign_exam_student_id}','AjaxController@checkGrammar')->name('ajax.checkGrammar');
 
         Route::any('/getTermCategoryByProgram','AjaxController@getTermCategoryByProgram')->name('ajax.getTermCategoryByProgram');
-        Route::any('/getTermCategoryByUnivProgram','AjaxController@getTermCategoryByUnivProgram')->name('ajax.getTermCategoryByUnivProgram');
         Route::any('/getScheduleByTerm','AjaxController@getScheduleByTerm')->name('ajax.getScheduleByTerm');
         Route::any('/getUniversityProgramBySchedule','AjaxController@getUniversityProgramBySchedule')->name('ajax.getUniversityProgramBySchedule');
         Route::any('/getUnivProgrambyExamSchedule','AjaxController@getUnivProgrambyExamSchedule')->name('ajax.getUnivProgrambyExamSchedule');
@@ -590,6 +589,10 @@ use App\Course;
         Route::any('/getTermCategoryByProgram_for_assigned_student','AjaxController@getTermCategoryByProgram_for_assigned_student')->name('ajax.getTermCategoryByProgram_for_assigned_student');
 
         Route::any('/getTeachersByDepartment','AjaxController@getTeachersByDepartment')->name('ajax.getTeachersByDepartment');
+
+        Route::any('/getErpTermCategoryByProgram','AjaxController@getErpTermCategoryByProgram')->name('ajax.getErpTermCategoryByProgram');
+
+        Route::any('/getErpSectionBySemTermCategory','AjaxController@getErpSectionBySemTermCategory')->name('ajax.getErpSectionBySemTermCategory');
 
     
 

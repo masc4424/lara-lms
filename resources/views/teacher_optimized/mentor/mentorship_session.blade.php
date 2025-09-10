@@ -52,7 +52,7 @@
                 data-table="1"
                 aria-controls="nav-upcoming-session"
                 aria-selected="true">
-                {{ __('adminstaticword.Upcoming')}}
+                {{ __('adminstaticword.Scheduled')}}
               </button>
             </li>
             <li class="nav-item">
@@ -110,7 +110,7 @@
                       <th>{{ __('adminstaticword.number_of') }} {{ __('adminstaticword.Mentee') }}</th>
                       <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Time') }}</th>
                       <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Time') }}</th>
-                      <th>{{ __('adminstaticword.Status') }}</th>
+                      {{-- <th>{{ __('adminstaticword.Status') }}</th> --}}
                       <th>{{ __('adminstaticword.Action') }}</th>
                     </tr>
                   </thead>

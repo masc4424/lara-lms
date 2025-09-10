@@ -28,6 +28,7 @@ use App\ProgramStudentModel;
 use App\ExaminationScheduleApplication;
 use App\ApplicationSendAlert;
 use App\Models\ExamScheduleModel;
+use App\Models\ExaminationScheduleApplicntCourse;
 use App\Models\ActivityLog;
 
 class ExamEnrollmentController extends Controller
@@ -824,16 +825,14 @@ class ExamEnrollmentController extends Controller
                 }
                 
                 // Check if record exists before deleting
-                $record = DB::table('adm_tran_examination_schedule_applicnt_course')
-                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                $record = ExaminationScheduleApplicntCourse::where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
                     ->first();
                     
                 if (!$record) {
                     throw new \Exception('Course record not found with ID: ' . $examination_schedule_applicnt_course_id);
                 }
                 
-                $is_delete = DB::table('adm_tran_examination_schedule_applicnt_course')
-                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                $is_delete = ExaminationScheduleApplicntCourse::where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
                     ->delete();
                     
                 if($is_delete)
