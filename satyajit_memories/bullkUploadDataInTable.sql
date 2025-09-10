@@ -3683,7 +3683,45 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
-/*end adm_mst_award*/
+/*end adm_mst_question_type_label*/
+
+
+/*start question_type_bulk_data_modify*/
+WHEN 'question_type_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_question_type_label as g on g.question_type_label_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+     -- DELETE adm_mst_question_type_label records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_question_type_label as g on g.question_type_label_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c8 = 'Yes';
+
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end question_type_bulk_data_modify */
 
 
  /*student_profile_image*/
