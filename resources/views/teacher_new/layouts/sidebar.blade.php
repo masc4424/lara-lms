@@ -318,7 +318,7 @@
   </li>
   @endif
 
-  {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
+  @if(permissionCheck(['under_development','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 2, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon tf-icons ti ti-vocabulary"></i>
@@ -348,7 +348,7 @@
         @endif --}}
       </ul>
     </li>
-  {{-- @endif --}}
+  @endif
   
   <!-- Notification -->
   @if(permissionCheck(['teacher_notification_create_button','teacher_notification_default','teacher_notification_inbox_list','All Permission']))

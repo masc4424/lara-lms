@@ -92,6 +92,14 @@ window.onload = (function () {
       });
     }
   });
+
+  $.validator.addMethod("correctGivenCheck", function(value, element) {
+    var numCorrect = parseInt($('#num_correct_op').val()) || 0;
+    var givenCorrect = parseInt($('#indi_current_given_ans').val()) || 0;
+
+    // Fail validation if given correct > total correct
+    return givenCorrect <= numCorrect;
+  }, "Given correct options cannot be greater than total correct options");
   
   $('#validation-form').validate({
     rules: {
@@ -100,6 +108,7 @@ window.onload = (function () {
       },
       indi_current_given_ans: {
         required: true,
+        correctGivenCheck: true
       },
       indi_incurrent_given_ans: {
         required: true,

@@ -26,6 +26,7 @@ use App\CommonModel;
 use App\Models\ActivityLog;
 use App\OMPDetailsModel;
 use App\UniversityProgramModel;
+use DateTime;
 
 
 class RoutineController extends Controller
@@ -187,7 +188,8 @@ class RoutineController extends Controller
                               program.name as program_name,
                               courses.title as course_name,
                               GROUP_CONCAT( DISTINCT section.name) as section_name,
-                              GROUP_CONCAT( DISTINCT g.name) as group_name
+                              GROUP_CONCAT( DISTINCT g.name) as group_name,
+                              routine.date as routine_start_date
                           ")->groupBy('routine.routine_id')->get();
 
 
@@ -244,6 +246,8 @@ class RoutineController extends Controller
     //->limit(5)
     ->get();
 
+   
+
 
     $calendar_events = $class_event->merge($exam_event);   
     
@@ -267,6 +271,29 @@ class RoutineController extends Controller
           {
             $calendar_event->teacher_routine_mark_attendance_button = 'y';
           }
+
+           $client_attendance_grace_period = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->select('attendance_grace_period_for_teacher')->first();
+          $max_grace_period = $client_attendance_grace_period->attendance_grace_period_for_teacher + 1;
+
+
+          $now = new DateTime();
+
+          // Combine date and end time
+          $routineEndDateTime = new DateTime($calendar_event->routine_start_date);
+
+          // Add days to the original date
+          $routineDatePlusgraceDays = new DateTime($calendar_event->routine_start_date);
+          $routineDatePlusgraceDays->modify('+'.$max_grace_period.' days');
+
+          if ($now > $routineDatePlusgraceDays) {
+              $calendar_event->teacher_routine_graceday_over = 'y';
+          }
+          else
+          {
+            $calendar_event->teacher_routine_graceday_over = 'n';
+          }
+
+
         }
         return $calendar_event;
       });
