@@ -11,6 +11,34 @@ class ExamScheduleModel extends Model
   protected $table = 'adm_tran_examination_schedule';
 
   protected $primaryKey = 'examination_schedule_id';
+  protected $fillable = [
+        'examination_name_id',
+        'is_graded_exam',
+        'schedule_title',
+        'start_date',
+        'end_date',
+        'application_end_date',
+        'publish_date',
+        'term_id',
+        'degree_type_id',
+        'is_modified_schedule',
+        'is_rejected_application_completion_allow',
+        'modified_schedule_id',
+        'schedule_dec',
+        'schedule_pdf',
+        'academic_group_id',
+        'academic_struct_id',
+        'pre_exam_automation_status',
+        'pre_exam_automation_failure_reason',
+        'admit_card_generate_status',
+        'is_result_process',
+        'client_id',
+        'erp_id',
+        'is_active',
+        'is_enrollment_finalise',
+        'created_by',
+        'updated_by',
+    ];
 
   public static function getScheduleList(){
     $result = ExamScheduleModel::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get(['schedule_title','examination_schedule_id']);
