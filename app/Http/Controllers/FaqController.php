@@ -17,7 +17,7 @@ class FaqController extends Controller
 {
      public function faq_details(Request $request, $faq_id)
      {
-        $this->data['faq_details'] =  DB::table('adm_tran_faq as f')
+        $this->data['faq_details'] =  FaqModel::from('adm_tran_faq as f')
                             ->join('adm_mst_faq_categories as fc','fc.faq_categories_id','=','f.faq_categories_id')
                             ->where('f.faq_id',$faq_id)
                             ->first();
@@ -281,7 +281,7 @@ class FaqController extends Controller
 
      public function master_setupfaq_details(Request $request, $faq_id)
      {
-        $this->data['faq_details'] =  DB::table('adm_tran_faq as f')
+        $this->data['faq_details'] =  FaqModel::from('adm_tran_faq as f')
                             ->join('adm_mst_faq_categories as fc','fc.faq_categories_id','=','f.faq_categories_id')
                             ->where('f.faq_id',$faq_id)
                             ->first();
@@ -566,7 +566,7 @@ class FaqController extends Controller
         // }
 
         // Fetch existing order
-        $existingOrder = DB::table('adm_tran_faq')
+        $existingOrder = FaqModel::from('adm_tran_faq')
             ->orderBy('ordering')
             ->pluck('faq_id')
             ->toArray();
@@ -583,7 +583,7 @@ class FaqController extends Controller
         // Update the ordering column based on the new order
         try {
             foreach ($newOrder as $index => $id) {
-                DB::table('adm_tran_faq')
+                FaqModel::from('adm_tran_faq')
                     ->where('faq_id', $id)
                     ->update(['ordering' => $index + 1]); // Index starts from 0, so add 1
             }

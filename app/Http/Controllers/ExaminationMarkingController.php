@@ -38,7 +38,7 @@ class ExaminationMarkingController extends Controller
     $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assignExamStudentId)->first('e.exam_method')->exam_method;
     
     if($exam_method == 'on') {
-      $exam_summary = AssignExamTeacherStudent::fromSub(function ($query) use ($assignExamStudentId) {
+      $exam_summary = AssignExamStudentModel::fromSub(function ($query) use ($assignExamStudentId) {
         $query->select(
             'us.full_name as student_name',
             'us.user_img as student_img',
@@ -155,7 +155,7 @@ class ExaminationMarkingController extends Controller
 
 
 
-      $exam_summary = AssignExamStudent::fromSub(function ($query) use ($assignExamStudentId) {
+      $exam_summary = AssignExamStudentModel::fromSub(function ($query) use ($assignExamStudentId) {
         $query->select(
             'aes.assign_exam_student_id',
             'e.question_paper_uploaded_file',
@@ -244,18 +244,20 @@ class ExaminationMarkingController extends Controller
 
           
     }
+
     $serial_questions = [];
-    foreach($question_groups as $question_group)
-    {
-      foreach($questions as $question)
-      {
-        if($question->examination_configuration_details_id == $question_group->examination_configuration_details_id)
-        {
-          $question_group->questions[] = $question;
-          $serial_questions[] = $question;
+    $question_groups_array = $question_groups->toArray(); // convert collection to array
+
+    foreach ($question_groups_array as &$question_group) {
+        $question_group['questions'] = []; // initialize
+        foreach ($questions as $question) {
+            if ($question->examination_configuration_details_id == $question_group['examination_configuration_details_id']) {
+                $question_group['questions'][] = $question;
+                $serial_questions[] = $question;
+            }
         }
-      }
     }
+
 
     $assign_exam_student_details = AssignExamStudentModel::where('assign_exam_student_id', $assignExamStudentId)->first();
         
@@ -435,8 +437,12 @@ class ExaminationMarkingController extends Controller
         //dd(        $this->data['pdf_file']);
       }
       //dd($serial_questions);
-    $this->data['question_groups'] = $question_groups;
+    // $this->data['question_groups'] = $question_groups;
+    // $this->data['questions'] = $serial_questions;
+
+    $this->data['question_groups'] = $question_groups_array;
     $this->data['questions'] = $serial_questions;
+
     $this->data['assignExamStudentId'] = $assignExamStudentId;
     if(url()->current() != url()->previous())
     {

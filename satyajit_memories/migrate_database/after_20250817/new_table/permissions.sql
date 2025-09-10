@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Sep 03, 2025 at 10:42 AM
+-- Generation Time: Sep 10, 2025 at 08:55 AM
 -- Server version: 11.7.2-MariaDB
 -- PHP Version: 8.1.25
 
@@ -804,7 +804,12 @@ INSERT INTO `permissions` (`id`, `name`, `label_name`, `description`, `guard_nam
 (784, 'slot', 'Slot', 'Permission to access Slot.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
 (785, 'proctoring_list', 'Proctoring List', 'Permission to access Proctoring List.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
 (786, 'proctoring_action_value', 'Proctoring Action Value', 'Permission to access Proctoring Action Value.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
-(787, 'proctoring_response_value', 'Proctoring Response Value', 'Permission to access Proctoring Response Value.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL);
+(787, 'proctoring_response_value', 'Proctoring Response Value', 'Permission to access Proctoring Response Value.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
+(788, 'assign_student_subject_two', 'Assign Student Subject Two (AIS)', 'Permission to access filter Assign Student Subject Two.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
+(789, 'program_by_term', 'Program By Term', 'Permission to access Program by Term.', 'web', 1, 78, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(790, 'active_course_student_search_stream', 'Active Course Student Search Stream', 'Permission to access Active Course Student Search Stream.', 'web', 1, 57, 'y', 'n', 12, '2028-03-23 05:24:00', NULL),
+(791, 'teacher_routine_mark_attendance', 'Routine Mark Attendance', 'Permission for teachers to mark routine attendance.', 'web', 1, 251, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(792, 'reports_student_activity_course_performance', 'Report Student Activity Course Performance', 'Permission to access student activity course performance reports list.', 'web', 1, 89, 'n', 'y', 0, '2028-03-23 05:24:00', NULL);
 
 --
 -- Indexes for dumped tables
@@ -825,7 +830,7 @@ ALTER TABLE `permissions`
 -- AUTO_INCREMENT for table `permissions`
 --
 ALTER TABLE `permissions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=788;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=793;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
