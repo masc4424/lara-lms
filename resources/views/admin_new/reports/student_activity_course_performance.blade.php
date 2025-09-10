@@ -93,6 +93,7 @@
 
 <div class="nav-align-top nav-tabs-shadow mb-4">
   <ul class="nav nav-tabs" role="tablist">
+    @if(permissionCheck(['reports_student_activity_attandance','All Permission']))
     <li class="nav-item">
       <a
         href="{{route('reports.student_activity_attandance')}}{{$qparam}}"
@@ -103,6 +104,8 @@
         Attendance
       </a>
     </li>
+    @endif
+    @if(permissionCheck(['reports_student_activity_course_performance','All Permission']))
     <li class="nav-item">
       <button
         type="button"
@@ -113,6 +116,7 @@
         Course Performance
       </button>
     </li>
+    @endif
   </ul>
   <div class="tab-content">
     <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">

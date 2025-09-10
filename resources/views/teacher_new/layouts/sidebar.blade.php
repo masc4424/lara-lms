@@ -325,13 +325,13 @@
         <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
       </a>
       <ul class="menu-sub">
-        {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
+        @if(permissionCheck(['under_development','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['mentorship-session'], 3) }}">
             <a href="{{route(name: 'teacher.mentorship_session.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}">{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}</div>
             </a>
           </li>
-        {{-- @endif   --}}
+        @endif  
         {{-- @if(permissionCheck(['under_development','All Permission']))  
           <li class="menu-item {{ Nav::hasSegment(['mentorship-report'], 3) }}">
             <a href="{{route('teacher.mentorship_report.index')}}" class="menu-link">

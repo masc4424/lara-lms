@@ -10,8 +10,23 @@ class ProgramStudentModel extends Model
 
     protected $table = 'adm_tran_program_student';
     protected $primaryKey = 'program_student_id';
-    protected $fillable = ['program_id','user_id', 'client_id', 'is_active', 'created_by', 'updated_by','roll_no','section_id','section_id_2','section_id_3']; 
-
+    protected $fillable = [
+        'academic_struct_id',
+        'university_program_id',
+        'user_id',
+        'term_id',
+        'program_id',
+        'section_id',
+        'roll_no',
+        'promote_from',
+        'client_id',
+        'erp_id',
+        'is_active',
+        'created_by',
+        'updated_by',
+        'section_id_2',
+        'section_id_3',
+    ];
 
     
     public static function studentUnRegistration($student_id)

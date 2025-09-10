@@ -27,6 +27,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleSlotModel;
 
 use App\CommonModel;
+use App\ClientSettingsValueModel;
 
 use App\AwardModel;
 use App\UniversityProgramModel;
@@ -77,8 +78,7 @@ class ExamScheduleController extends Controller
         }
 
         // Get the minimise_exam_implementation setting for the current client
-        $minimiseExamSetting = DB::table('adm_client_settings_value')
-                                ->where('client_id', Auth::User()->client_id)
+        $minimiseExamSetting = ClientSettingsValueModel::where('client_id', Auth::User()->client_id)
                                 ->value('minimise_exam_implementation');
 
         return DataTables::of($exam_schedules)
@@ -314,8 +314,7 @@ class ExamScheduleController extends Controller
 
           // $createExamSheduleDetails = DB::select('call AutoApplicationScheduleExam('.$ExamScheduleId.')');
 
-          $examScheduleDetails = DB::table('adm_tran_examination_schedule_details')
-          ->where('examination_schedule_id', $ExamScheduleId)
+          $examScheduleDetails = ExamScheduleDetailsModel::where('examination_schedule_id', $ExamScheduleId)
           ->pluck('examination_schedule_details_id');
 
           foreach ($examScheduleDetails as $exam_schedule_details_id) {
@@ -542,8 +541,7 @@ class ExamScheduleController extends Controller
   
           DB::beginTransaction();
   
-          $deleted = DB::table('adm_tran_examination_schedule_details')
-                       ->where('examination_schedule_id', $scheduleId)
+          $deleted = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
                        ->where('mst_courses_id', $courseId)
                        ->delete();
   
