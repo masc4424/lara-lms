@@ -443,14 +443,14 @@ public function import($subfolder, $courseContentId)
           $relativePath = str_replace($aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder . '/', '', $s3File);
           $localPath = $tempPath . '/' . $relativePath;
           File::ensureDirectoryExists(dirname($localPath));
-          Storage::disk('s3')->put($localPath, Storage::disk('s3')->get($s3File));
+          File::put($localPath, Storage::disk('s3')->get($s3File));
+          //Storage::disk('s3')->put($localPath, Storage::disk('s3')->get($s3File));
       }
       $extractPath = $tempPath;
     } else {
       // Use local SCORM folder directly
       $extractPath = public_path('lms_media/' . $scorm_folder . '/' . $subfolder);
     }
-
     if (!is_dir($extractPath)) {
         throw new \Exception("SCORM files not found in extracted directory.");
     }
