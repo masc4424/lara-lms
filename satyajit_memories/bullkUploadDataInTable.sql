@@ -3724,6 +3724,91 @@ set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 /*end question_type_bulk_data_modify */
 
 
+/*start adm_mst_section*/ 
+WHEN 'section' THEN
+
+INSERT INTO `adm_mst_section`(`client_id`, `name`, `academic_struct_id`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c1 as `name`,
+    t1.academic_struct_id as `academic_struct_id`,
+    t1.c3 as `erp_id`,
+    t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c1,
+        tas.academic_struct_id,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    left JOIN adm_tran_academic_struct as tas 
+    ON 
+        tas.name = bid.c2 
+         and tas.client_id = bih.client_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock
+     ) as t1
+    left JOIN adm_mst_section as ms on ms.client_id = t1.client_id 
+     and ms.name = t1.c1
+     
+    WHERE ms.section_id is null;
+
+    
+    update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+ 
+/*end adm_mst_section*/
+
+/*start section_bulk_data_modify*/
+WHEN 'section_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_section as g on g.section_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c4,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+     -- DELETE adm_mst_question_type_label records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_section as g on g.section_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c5 = 'Yes';
+
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end section_bulk_data_modify */
+
+
  /*student_profile_image*/
 
 WHEN 'student_profile_image' THEN
