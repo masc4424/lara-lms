@@ -40,7 +40,7 @@ class AnnouncementController extends BaseController
 				$attachment = '';
 				$attachmentType = '';
 				if($result->announcement_file) {
-					$attachment = AWS_PATH_SHOW.'/announcements/'.$result->announcement_file;
+					$attachment = ImageHelper::file_get_path('announcements/'.$result->announcement_file);
 					$attachmentType = pathinfo(basename($result->announcement_file), PATHINFO_EXTENSION);
 				}
 				$this->data['lists'][] = array(
