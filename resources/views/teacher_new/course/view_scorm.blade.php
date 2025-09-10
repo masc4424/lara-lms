@@ -17,7 +17,9 @@
         itemId: '{{ $item_id }}',
         //scormUrl: '{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}/{{ $launch_url }}',
         // scormUrl: '{{ \App\Helpers\ImageHelper::file_get_path("scorm_packages/" . $course_structure_content_session->media_path . "/" . $launch_url) }}',
-        scormUrl: '{{ URL::to("lms_media") }}/scorm_packages/{{$course_structure_content_session->media_path}}/{{ $launch_url }}',
+        // scormUrl: '{{ URL::to("lms_media") }}/scorm_packages/{{$course_structure_content_session->media_path}}/{{ $launch_url }}',
+        scormUrl: '{{ \App\Helpers\ImageHelper::scorm_file_get_path("scorm_packages/" . $course_structure_content_session->media_path . "/" . $launch_url) }}',
+
         scormVersion: '{{ $scorm_version }}'  
     };
 
