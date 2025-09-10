@@ -434,27 +434,22 @@ public function import($subfolder, $courseContentId)
     $extractPath = null;
     $tempPath = null;
 
-    //if ($use_s3 == 'y') {
-        // Download SCORM files from S3 to local temporary folder
-        // $tempPath = storage_path('app/temp_scorm_import/' . uniqid());
-        // File::makeDirectory($tempPath, 0755, true);
-
-        // $s3Files = Storage::disk('s3')->allFiles($aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder);
-        // foreach ($s3Files as $s3File) {
-        //     $relativePath = str_replace($aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder . '/', '', $s3File);
-        //     $localPath = $tempPath . '/' . $relativePath;
-        //     File::ensureDirectoryExists(dirname($localPath));
-        //     Storage::disk('s3')->put($localPath, Storage::disk('s3')->get($s3File));
-        // }
-
-        // $extractPath = $tempPath;
-        //$extractPath = ImageHelper::file_get_path( $scorm_folder . '/' . $subfolder);
-        //dd($extractPath);
-    // } else {
-    //     // Use local SCORM folder directly
-    $extractPath = public_path('lms_media/' . $scorm_folder . '/' . $subfolder);
-    //dd($extractPath);
-    // }
+    if ($use_s3 == 'y') {
+      // Download SCORM files from S3 to local temporary folder
+      $tempPath = storage_path('app/temp_scorm_import/' . uniqid());
+      File::makeDirectory($tempPath, 0755, true);
+      $s3Files = Storage::disk('s3')->allFiles($aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder);
+      foreach ($s3Files as $s3File) {
+          $relativePath = str_replace($aws_sub_bucket . '/' . $scorm_folder . '/' . $subfolder . '/', '', $s3File);
+          $localPath = $tempPath . '/' . $relativePath;
+          File::ensureDirectoryExists(dirname($localPath));
+          Storage::disk('s3')->put($localPath, Storage::disk('s3')->get($s3File));
+      }
+      $extractPath = $tempPath;
+    } else {
+      // Use local SCORM folder directly
+      $extractPath = public_path('lms_media/' . $scorm_folder . '/' . $subfolder);
+    }
 
     if (!is_dir($extractPath)) {
         throw new \Exception("SCORM files not found in extracted directory.");
