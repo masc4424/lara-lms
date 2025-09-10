@@ -55,6 +55,22 @@ Route::get('/files/{path}', function ($path) {
   return redirect($url);
 })->where('path', '.*')->name('files.proxy');
 
+Route::get('/scorm-files/{path}', function ($path) {
+    if (!Storage::disk('s3')->exists($path)) {
+        abort(404);
+    }
+
+    $mime = Storage::disk('s3')->mimeType($path) ?? 'application/octet-stream';
+    $stream = Storage::disk('s3')->readStream($path);
+
+    return response()->stream(function () use ($stream) {
+        fpassthru($stream);
+    }, 200, [
+        'Content-Type' => $mime,
+        'Cache-Control' => 'no-store, no-cache, must-revalidate',
+    ]);
+})->where('path', '.*')->name('files.proxy2');
+
 
 
 
