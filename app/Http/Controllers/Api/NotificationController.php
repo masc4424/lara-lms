@@ -13,6 +13,7 @@ use Validator;
 use App\FaqCategoryModel;
 use App\FaqModel;
 use App\Models\NotificationUser;
+use App\Helpers\ImageHelper;
 
 class NotificationController extends BaseController
 {
