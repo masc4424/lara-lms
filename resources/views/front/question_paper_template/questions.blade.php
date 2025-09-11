@@ -119,7 +119,7 @@
 					@if($question->question_hint_txt)
 						<small class="text-muted">
 							<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
-							<strong>Hint:</strong> <b>{!! $question->question_hint_txt !!}</p>
+							<strong>Hint:</strong> <b>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_hint_txt ) !!}</p>
 						</small>
 					@else
 						<small class="text-muted">
