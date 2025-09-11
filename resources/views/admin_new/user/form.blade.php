@@ -210,7 +210,7 @@
           <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail" maxlength="150">@if(!empty($row->detail)) {{$row->detail}} @endif</textarea>
+              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail" maxlength="150">{{ old('detail', $row->detail ?? '') }}</textarea>
             </div>
           </div>
           @if($is_edit == 'y')
@@ -365,7 +365,9 @@
                         <option value="">{{ __('adminstaticword.Select') }}</option>
                         @if(isset($programs))
                         @foreach ($programs as $program)
-                        <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id ?? '') && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                        <option value="{{ $program->university_program_id }}" 
+                          {{ (old('university_program_id', $program_students->university_program_id ?? '') == $program->university_program_id) ? 'selected' : '' }}
+                        >{{ $program->name }}</option>
                         @endforeach
                         @endif
                       </select>

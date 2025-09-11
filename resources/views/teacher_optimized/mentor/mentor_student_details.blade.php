@@ -44,7 +44,7 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
         <div class="d-flex mb-2">
-            <a href="{{route('teacher.mentors.session_index',$routine_header_id)}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+            <a href="{{route('teacher.mentors.session_index',$routine_id)}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
             <h4 class="card-header">{{ $student->full_name }} {{ $mentorship_name }}</h4>
         </div>
     </div>
@@ -97,7 +97,7 @@
             <li class="timeline-item timeline-item-transparent ps-4">
                 <span class="timeline-point bg-warning"></span>
                 <div class="timeline-event">
-                    <div class="card p-3 border-0 shadow-sm">
+                    {{-- <div class="card p-3 border-0 shadow-sm">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="mb-0">{{$mentorship_name}}</h6>
                             <small class="text-muted">
@@ -156,7 +156,83 @@
                                 </button>
                             </div>
                         </form>
+                    </div> --}}
+                    <div class="card p-3 border-0 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">{{$mentorship_name}}</h6>
+                            <small class="text-muted">
+                                {{ __('adminstaticword.TimeStamp') }} : 
+                                <span class="text-primary" id="session-timestamp">
+                                    @if(!empty($session_details))
+                                        {{ \Carbon\Carbon::parse($session_details->created_at)->format('H:i:s') }}
+                                    @endif
+                                </span>
+                                <span id="session-date">
+                                    @if(!empty($session_details))
+                                        {{ \Carbon\Carbon::parse($session_details->created_at)->format('d-M-Y') }}
+                                    @endif
+                                </span>
+                            </small>                            
+                        </div>
+                    
+                        <form method="post" action="{{ route('teacher.mentors.save_session_details', [$student_id, $routine_id]) }}">
+                            {{ csrf_field() }}
+                            
+                            {{-- Hidden field to carry timestamp --}}
+                            <input type="hidden" name="ts" id="ts" 
+                                value="{{ !empty($session_details) ? \Carbon\Carbon::parse($session_details->created_at)->timestamp : '' }}">
+                    
+                            <h6 class="mb-2">{{ __('adminstaticword.Write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
+                            
+                            <div class="mb-3">
+                                <textarea name="agenda_desc" class="form-control border-primary-subtle" rows="2"
+                                    placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}">{{ old('agenda_desc', $session_details->agenda_desc ?? '') }}</textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <textarea name="notes" class="form-control border-primary-subtle" rows="2"
+                                    placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}">{{ old('notes', $session_details->notes ?? '') }}</textarea>
+                            </div>
+                            
+                            <div id="medical-incident-container" class="mt-3">
+                                @if(!empty($medical_incidents) && count($medical_incidents) > 0)
+                                    @foreach($medical_incidents as $incident)
+                                        <div class="row medical-incident-item mb-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Explain Medical Incident</label>
+                                                <textarea name="medical_incidents[explain][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Incident Date</label>
+                                                <input type="date" 
+                                                    name="medical_incidents[date][]" 
+                                                    class="form-control"
+                                                    value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}" />
+                                            </div>
+                                            <div class="col-12 mt-2">
+                                                <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident">Remove</button>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                @endif
+                            </div>
+                            
+                            <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
+                                <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}
+                            </a>
+                            
+                            <div class="d-flex justify-content-end mt-2">
+                                <button type="submit" class="btn btn-danger btn-sm" id="end-session-btn">
+                                    @if(!empty($session_details))
+                                        {{ __('adminstaticword.Save') }}
+                                    @else
+                                        {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
+                                    @endif
+                                </button>
+                            </div>
+                        </form>
                     </div>
+                    
                 </div>
             </li>
     
