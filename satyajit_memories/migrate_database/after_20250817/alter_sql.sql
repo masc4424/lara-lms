@@ -80,3 +80,5 @@ UPDATE `master_setup_header` SET `has_add_option` = 'n' WHERE `master_setup_head
 ALTER TABLE adm_tran_program_student ADD COLUMN is_delete ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_active;
 
 ALTER TABLE `adm_client_settings_value` ADD `attendance_grace_period_for_teacher` INT NULL DEFAULT '2' AFTER `is_section_order`;
+
+ALTER TABLE `adm_tran_matching_option` CHANGE `left_option` `left_option` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL, CHANGE `right_option` `right_option` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL;
