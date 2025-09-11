@@ -218,7 +218,7 @@ public function preview(Request $request, $encrypted)
     $launch_url = $this->data['launch_url'];  
 
     $filepath = 'scorm_packages/' . $folder . '/' . $launch_url;
-    $scorm_file_url = ImageHelper::file_get_path($filepath, $clientId);  
+    $scorm_file_url = ImageHelper::scorm_file_get_path($filepath, $clientId);  
 
     $this->data['scorm_file_url'] = $scorm_file_url;
     $this->data['scorm_version'] = $scormVersion;  
