@@ -49,7 +49,7 @@ class RoutineController extends Controller
   public function fetch_events(Request $request)
   {
 
-      $calendar_events = DB::table('adm_tran_routine as routine')
+      $calendar_events = RoutineModel::from('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->join('users as u', 'u.id', 'routine_head.user_id');
                             if($request->programId)

@@ -26,6 +26,7 @@ use App\Setting;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
 
 class SchoolController extends Controller
 {
@@ -63,8 +64,7 @@ class SchoolController extends Controller
           $school = $school->get();
         }
 
-        $enableGps = DB::table('adm_client_settings_value')
-          ->where('client_id', Auth::user()->client_id)
+        $enableGps = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
           ->value('enable_gps_for_attendance');
 
         //dd($school);

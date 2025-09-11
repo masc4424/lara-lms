@@ -46,7 +46,7 @@ class OmpController extends Controller
       {
         sleep(1);
 
-      $pages = DB::table('adm_tran_omp_details as od')
+      $pages = OMPDetailsModel::from('adm_tran_omp_details as od')
                       ->Join('adm_mst_omp as mo','mo.omp_id','od.omp_id')
                     
 
@@ -255,8 +255,7 @@ class OmpController extends Controller
 			try {
 					$data = OMPDetailsModel::findOrFail($id);
 
-          $ompTitle = DB::table('adm_mst_omp')
-                ->where('omp_id', $data->omp_id)
+          $ompTitle = OMPModel::where('omp_id', $data->omp_id)
                 ->value('name');
           // Remove if file exist
           $announcement_file = $data->announcement_file;

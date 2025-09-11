@@ -68,6 +68,8 @@ use App\RubricModel;
 use App\RapaScheduleModel;
 use App\Models\RapaScheduleDetails;
 use App\Models\ActivityLog;
+use App\Models\RapaScheduleDetailsExamTime;
+use App\ProgramStudentModel;
 
 class PersonalInterviewController extends Controller
 {
@@ -445,7 +447,7 @@ class PersonalInterviewController extends Controller
   public function panel(Request $request, $ra_scdtls_id = null)
   {
     $this->data['ra_scdtls_id'] = $ra_scdtls_id;
-    $scheduleDetails = DB::table('adm_tran_rapa_schedule_details as sd')
+    $scheduleDetails = RapaScheduleDetails::from('adm_tran_rapa_schedule_details as sd')
                          ->join('adm_mst_examination_configuration as ec','ec.rapa_schedule_details_id','sd.ra_pa_schedule_details_id')
                          ->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id')
                          ->join('adm_tran_rapa_schedule_details_exam_time as sdet','sdet.examination_id','e.examination_id')
@@ -484,7 +486,7 @@ class PersonalInterviewController extends Controller
     }
     $this->data['scheduleDetails'] = $panels;
  
-    $panelCountQuery = DB::table('adm_mst_examination_configuration as ec')
+    $panelCountQuery = ExaminationConfigurationModel::from('adm_mst_examination_configuration as ec')
                          ->join('adm_tran_examination as e', 'e.exam_configuration_id', 'ec.examination_configuration_id')
                          ->where('ec.rapa_schedule_details_id', $ra_scdtls_id)
                          ->count('e.examination_id');
@@ -507,8 +509,7 @@ class PersonalInterviewController extends Controller
           $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       }
 
-      $examConfiguration = DB::table('adm_mst_examination_configuration')
-          ->where('rapa_schedule_details_id', $ra_scdtls_id)
+      $examConfiguration = ExaminationConfigurationModel::where('rapa_schedule_details_id', $ra_scdtls_id)
           ->first();
 
       if (!$examConfiguration) {
@@ -531,8 +532,7 @@ class PersonalInterviewController extends Controller
               return response()->json(['errors' => $validator->errors()->all()]);
           }
 
-          $lastSet = DB::table('adm_tran_examination')
-              ->where('exam_configuration_id', $exam_configuration_id)
+          $lastSet = ExaminationModel::where('exam_configuration_id', $exam_configuration_id)
               ->orderByDesc('set_name_id')
               ->first();
 
@@ -557,27 +557,30 @@ class PersonalInterviewController extends Controller
               ActivityLog::create_activity_log('create', 'Exam',$examId);                                            
               $this->data['exam_name'] = $panelName;
 
+
               foreach ($request->teacher_id as $teacherId) {
-                          $examTeacherId = DB::table('adm_tran_assign_exam_teacher')->insertGetId([
-                              'examination_id' => $examId,
-                              'teacher_id' => $teacherId,
-                              'client_id' => Auth::user()->client_id,
-                              'created_by' => Auth::user()->id,
-                            ]);
-                            ActivityLog::create_activity_log('create', 'Assign Exam Teacher',$examTeacherId);                                            
+                    $examTeacher = AssignExamTeacherModel::create([
+                        'examination_id' => $examId,
+                        'teacher_id'     => $teacherId,
+                        'client_id'      => Auth::user()->client_id,
+                        'created_by'     => Auth::user()->id,
+                    ]);
 
-                      }
+                    ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $examTeacher->assign_exam_teacher_id);                                            
+                }
 
-                      foreach ($request->start_on as $key => $startTime) {
-                        $examTimeId = DB::table('adm_tran_rapa_schedule_details_exam_time')->insertGetId([
-                            'client_id' => Auth::user()->client_id,
-                            'created_by' => Auth::user()->id,
-                            'start_on' => Carbon::parse($startTime),
-                            'end_at' => Carbon::parse($request->end_at[$key]),
+                    foreach ($request->start_on as $key => $startTime) {
+                        $examTime = RapaScheduleDetailsExamTime::create([
+                            'client_id'      => Auth::user()->client_id,
+                            'created_by'     => Auth::user()->id,
+                            'start_on'       => Carbon::parse($startTime),
+                            'end_at'         => Carbon::parse($request->end_at[$key]),
                             'examination_id' => $examId,
-                      ]);
-                      ActivityLog::create_activity_log('create', 'Assign Exam RPA Schedule Details Exam Time',$examTimeId);                                            
+                        ]);
+
+                        ActivityLog::create_activity_log('create', 'Assign Exam RPA Schedule Details Exam Time', $examTime->rapa_schedule_details_exam_time_id);
                     }
+
 
               DB::commit();
 
@@ -595,8 +598,7 @@ class PersonalInterviewController extends Controller
           }
       }
 
-      $lastSet = DB::table('adm_tran_examination')
-              ->where('exam_configuration_id', $exam_configuration_id)
+      $lastSet = ExaminationModel::where('exam_configuration_id', $exam_configuration_id)
               ->orderByDesc('set_name_id')
               ->first();
 
@@ -619,8 +621,7 @@ class PersonalInterviewController extends Controller
         $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
     }
 
-    $examConfiguration = DB::table('adm_mst_examination_configuration')
-        ->where('examination_configuration_id', $rapa_schedule_details_id)
+    $examConfiguration = ExaminationConfigurationModel::where('examination_configuration_id', $rapa_schedule_details_id)
         ->first(); 
 
     $examMethod = $examConfiguration->exam_method;
@@ -632,8 +633,7 @@ class PersonalInterviewController extends Controller
         return redirect()->back()->withErrors(['error' => 'Examination not found']);
     }
 
-    $assignedTeachers = DB::table('adm_tran_assign_exam_teacher')
-        ->where('examination_id', $examination_id)
+    $assignedTeachers = AssignExamTeacherModel::where('examination_id', $examination_id)
         ->pluck('teacher_id')->toArray();
 
     $timeData = RapaScheduleExamTime::where('examination_id', $examination_id)->get();
@@ -664,38 +664,39 @@ class PersonalInterviewController extends Controller
             $examId = ExaminationModel::where('examination_id',$examination_id)->update($examData);
             ActivityLog::create_activity_log('update', 'Exam',$examination_id);                                            
 
-            DB::table('adm_tran_assign_exam_teacher')
-                ->where('examination_id', $examination_id)
+            AssignExamTeacherModel::where('examination_id', $examination_id)
                 ->delete();
             ActivityLog::create_activity_log('delete', 'Assign Exam Teacher','-100');                                            
 
+
             foreach ($request->teacher_id as $teacherId) {
-              $examTeacherId =  DB::table('adm_tran_assign_exam_teacher')->insertGetId([
+                $examTeacher = AssignExamTeacherModel::create([
                     'examination_id' => $examination_id,
-                    'teacher_id' => $teacherId,
-                    'client_id' => Auth::user()->client_id,
-                    'created_by' => Auth::user()->id,
-                    'created_at' => now(),
+                    'teacher_id'     => $teacherId,
+                    'client_id'      => Auth::user()->client_id,
+                    'created_by'     => Auth::user()->id,
+                    'created_at'     => now(),
                 ]);
-                ActivityLog::create_activity_log('create', 'Assign Exam Teacher',$examTeacherId);                                            
+
+                ActivityLog::create_activity_log('create', 'Assign Exam Teacher', $examTeacher->assign_exam_teacher_id);                                            
             }
 
-            DB::table('adm_tran_rapa_schedule_details_exam_time')
-                  ->where('examination_id', $examination_id)
+            RapaScheduleDetailsExamTime::where('examination_id', $examination_id)
                   ->delete();
                   ActivityLog::create_activity_log('delete', 'Assign Exam RPA Schedule Details Exam Time','-100');                                            
 
 
-              foreach ($request->start_on as $key => $startTime) {
-                $examTimeId = DB::table('adm_tran_rapa_schedule_details_exam_time')->insertGetId([
-                      'client_id' => Auth::user()->client_id,
-                      'updated_by' => Auth::user()->id,
-                      'updated_at' => now(),
-                      'start_on' => Carbon::parse($startTime),
-                      'end_at' => Carbon::parse($request->end_at[$key]),
-                      'examination_id' => $examination_id,
-                  ]);
-                  ActivityLog::create_activity_log('create', 'Assign Exam RPA Schedule Details Exam Time',$examTimeId);                                            
+                foreach ($request->start_on as $key => $startTime) {
+                    $examTime = RapaScheduleDetailsExamTime::create([
+                        'client_id'      => Auth::user()->client_id,
+                        'updated_by'     => Auth::user()->id,
+                        'updated_at'     => now(),
+                        'start_on'       => Carbon::parse($startTime),
+                        'end_at'         => Carbon::parse($request->end_at[$key]),
+                        'examination_id' => $examination_id,
+                    ]);
+
+                    ActivityLog::create_activity_log('create', 'Assign Exam RPA Schedule Details Exam Time', $examTime->rapa_schedule_details_exam_time_id);
                 }
 
             DB::commit();
@@ -4133,8 +4134,8 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           DB::beginTransaction();
           foreach($request->assign_exam_student_id as $assign_exam_student_id)
           {
-            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+            AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
           ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
@@ -4171,7 +4172,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
           {
             $counter++;
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            AssignExamStudentModel::where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
@@ -5115,7 +5116,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
           {
             $counter++;
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            AssignExamStudentModel::where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
@@ -5232,8 +5233,8 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           DB::beginTransaction();
           foreach($request->assign_exam_student_id as $assign_exam_student_id)
           {
-            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+            AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
@@ -5598,7 +5599,7 @@ ON
     s2.section_id = ps.section_id_3");
 */
 
-      $subquery = DB::table('adm_tran_result_details AS rd')
+      $subquery = ExaminationResultDetailsModel::from('adm_tran_result_details AS rd')
     ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_details_id', '=', 'rd.examination_configuration_details_id')
     ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'ecd.examination_configuration_id')
     ->join('adm_tran_examination_question AS eq', function ($join) {
@@ -5634,15 +5635,22 @@ ON
     ->orderBy('rd.assign_exam_student_id');
 
 
-    $this->data['examination_info'] = DB::table(DB::raw("({$subquery->toSql()}) AS t1"))
-    ->mergeBindings($subquery) // Merge the bindings from the subquery
-    ->join('adm_tran_assign_exam_student AS aes', 'aes.assign_exam_student_id', '=', 't1.assign_exam_student_id')
-    ->join('users AS u', 'u.id', '=', 'aes.student_id')
-    ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
-    ->join('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
-    ->leftJoin('adm_mst_section AS s2', 's2.section_id', '=', 'ps.section_id_2')
-    ->leftJoin('adm_mst_section AS s3', 's3.section_id', '=', 'ps.section_id_3')
-    ->select('s.name AS group_name', 's2.name AS section', 's3.name AS stream', 'u.full_name', 'u.email', 't1.*')
+   $this->data['examination_info'] = AssignExamStudentModel::from(DB::raw("({$subquery->toSql()}) as t1"))
+    ->mergeBindings($subquery) 
+    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 't1.assign_exam_student_id')
+    ->join('users as u', 'u.id', '=', 'aes.student_id')
+    ->join('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
+    ->join('adm_mst_section as s', 's.section_id', '=', 'ps.section_id')
+    ->leftJoin('adm_mst_section as s2', 's2.section_id', '=', 'ps.section_id_2')
+    ->leftJoin('adm_mst_section as s3', 's3.section_id', '=', 'ps.section_id_3')
+    ->select(
+        's.name as group_name',
+        's2.name as section',
+        's3.name as stream',
+        'u.full_name',
+        'u.email',
+        't1.*'
+    )
     ->get();
 
 
@@ -5713,7 +5721,7 @@ ON
   {
     //$examination_array = implode(',', $request->examination_id);dd($examination_array);
     $examination_ids = $request->examination_id; 
-    $results = DB::table('adm_tran_program_student AS ps')
+    $results = ProgramStudentModel::from('adm_tran_program_student AS ps')
     ->join('users AS u', 'u.id', '=', 'ps.user_id')
     ->join('adm_mst_university_program AS up', 'ps.university_program_id', '=', 'up.university_program_id')
     ->join('adm_mst_section AS s', 'ps.section_id', '=', 's.section_id')
