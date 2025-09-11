@@ -43,7 +43,7 @@ class ProgramController extends Controller
     if ($request->ajax()) {
       try
       {
-        $programs = DB::table('adm_mst_program as p1')->leftJoin('adm_mst_semester_type as em','em.semester_type_id','p1.semester_type_id')
+        $programs = ProgramModel::from('adm_mst_program as p1')->leftJoin('adm_mst_semester_type as em','em.semester_type_id','p1.semester_type_id')
                                 //->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','p1.academic_struct_id')
                                 ->leftJoin('adm_mst_program as p2','p2.program_id','p1.promote_from_id')
                                 ->where('p1.client_id', '=' , Auth::User()->client_id);
@@ -1053,7 +1053,7 @@ class ProgramController extends Controller
               //dd($subinput);
               $insertProgramId = ProgramStudentModel::insertGetId($subinput);
 
-              $uodateRecord = DB::table('adm_tran_program_student')->where('program_student_id',$program_student_id)->update(['is_active' => 'n']);
+              $uodateRecord = ProgramStudentModel::where('program_student_id',$program_student_id)->update(['is_active' => 'n']);
             }         
           }     
           DB::commit();

@@ -52,6 +52,11 @@ use App\CommonModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use App\Models\BloomsTaxonomyLevel;
+use App\CoModel;
+use App\Models\QuestionBtlTagging;
+use App\Models\QuestionCoTagging;
+use App\Models\UniversityProgramCourseModel;
 
 
 
@@ -822,12 +827,12 @@ class QuestionController extends Controller
         }
         if(!empty($saveBtlData))
         {
-          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          $is_btl_data = QuestionBtlTagging::insert($saveBtlData);
           ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
         }
         if(!empty($saveCOData))
         {
-          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          $is_co_data = QuestionCoTagging::insert($saveCOData);
           ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
@@ -961,7 +966,7 @@ class QuestionController extends Controller
               $this->data['course_structure_opt'][$key][$key1] = $lavel_option;
           }
           $courses_id = $value->courses_id;
-          $this->data['btl_array'][$key] = DB::table('adm_mst_blooms_taxonomy_level as btl')
+          $this->data['btl_array'][$key] = BloomsTaxonomyLevel::from('adm_mst_blooms_taxonomy_level as btl')
                           ->leftJoin('adm_tran_question_btl_tagging as qbt',function($join) use ($question_id,$courses_id){
                             $join->on('btl.blooms_taxonomy_level_id','qbt.blooms_taxonomy_level_id')
                               ->where('qbt.courses_id',$courses_id)
@@ -971,7 +976,7 @@ class QuestionController extends Controller
                           ->orderBy('btl.blooms_taxonomy_level_id')
                           ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->get();
 
-          $this->data['co_array'][$key] = DB::table('adm_mst_co as co')
+          $this->data['co_array'][$key] = CoModel::from('adm_mst_co as co')
                           ->leftJoin('adm_tran_question_co_tagging as qct',function($join) use ($question_id,$courses_id){
                             $join->on('qct.co_id','co.co_id')
                               ->where('qct.courses_id',$courses_id)
@@ -1285,10 +1290,10 @@ class QuestionController extends Controller
           ];
 
           /* Trancate all previous entered question blooms_taxonomy_level */
-          DB::table('adm_tran_question_btl_tagging')->where('question_id',$question_id)->delete();
+          QuestionBtlTagging::where('question_id',$question_id)->delete();
           ActivityLog::create_activity_log('delete', 'Question Btl Tagging', '-100');
           /* Trancate all previous entered Co */
-          DB::table('adm_tran_question_co_tagging')->where('question_id',$question_id)->delete();
+          QuestionCoTagging::where('question_id',$question_id)->delete();
           ActivityLog::create_activity_log('delete', 'Question CO Tagging', '-100');
 
 
@@ -1322,12 +1327,12 @@ class QuestionController extends Controller
         }
         if(!empty($saveBtlData))
         {
-          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          $is_btl_data = QuestionBtlTagging::insert($saveBtlData);
           ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
         }
         if(!empty($saveCOData))
         {
-          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          $is_co_data = QuestionCoTagging::insert($saveCOData);
           ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
@@ -1755,7 +1760,7 @@ class QuestionController extends Controller
       $university_program_id = $request['university_program_id'];
 
 
-      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
 
@@ -1780,7 +1785,7 @@ class QuestionController extends Controller
       //$university_program_id = $request['university_program_id'];
 
 
-      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
 

@@ -145,7 +145,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
 
 
                 // Start field protection //
-                $event->sheet->getStyle("A2:O{$row_count}")
+        /*        $event->sheet->getStyle("A2:O{$row_count}")
                 ->getProtection()
                 ->setLocked(\PhpOffice\PhpSpreadsheet\Style\Protection::PROTECTION_UNPROTECTED);
 
@@ -172,7 +172,7 @@ class CourseMasterBulkDataModifyExport implements FromCollection,WithHeadings,Wi
                     ->getStartColor()
                     ->setRGB('D9D9D9'); // Light Gray
 
-                $sheet->getProtection()->setSheet(true);
+                $sheet->getProtection()->setSheet(true);*/
                 // End field protection //
 
 

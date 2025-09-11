@@ -27,8 +27,8 @@ class ClientSettingsValueModel extends Model
         'examination_max_time',
         'activity_log_enable_with_third_party_api_enable',
         'lesson_plan_assesment_quiz_assign_student_manually',
-        'enable_gps_for_attendance',
         'is_slot_specific_schedule',
+        'enable_gps_for_attendance',
         's3_sub_bucket',
         'is_active',
         'is_program_tagging',
@@ -49,9 +49,11 @@ class ClientSettingsValueModel extends Model
         'student_assign_course_section',
         'password_format',
         'is_section_order',
+        'attendance_grace_period_for_teacher',
         'created_at',
         'created_by',
         'updated_at',
         'updated_by',
     ];
+
 }

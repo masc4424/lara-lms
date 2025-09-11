@@ -782,7 +782,29 @@ class MasterSetupController extends Controller
 		} else {
 			$this->data['header_code'] = $request->header_code;
       if($request->header_code == 'master_setup_question_type') {
-        $this->data['mst_question_type'] = QuestionTypeModel::where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+          try {
+              // Try to query with current user's client_id
+              $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                  ->where('client_id', Auth::User()->client_id)
+                  ->distinct()
+                  ->orderBy('menual_order')
+                  ->get(['question_type_id', 'name']);
+                  
+              // If no records found for current client, try client_id = 1
+              if ($this->data['mst_question_type']->isEmpty()) {
+                  $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                      ->where('client_id', 1)
+                      ->distinct()
+                      ->orderBy('menual_order')
+                      ->get(['question_type_id', 'name']);
+              }
+          } catch (\Exception $e) {
+              // If client_id column doesn't exist or any error, get all active records
+              $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                  ->distinct()
+                  ->orderBy('menual_order')
+                  ->get(['question_type_id', 'name']);
+          }
       }
       if($request->header_code == 'master_setup_semester_type') {
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
