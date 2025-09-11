@@ -247,6 +247,7 @@ class MentorController extends Controller
           ->where('users.user_type','s')
           ->where('users.client_id',Auth::User()->client_id)
           ->where('users.is_deleted','n')
+          ->groupBy('users.id')
           ->orderBy('users.id', 'desc')
           ->select([
             'users.*',
