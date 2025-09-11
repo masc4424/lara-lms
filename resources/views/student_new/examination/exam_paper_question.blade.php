@@ -372,16 +372,18 @@
 	</div>
 	<div class="question_review mt-2"></div>
 
-	@if($question->question_hint_txt)
-	<hr class="my-0">
-
-  <div class="custom-option">
-    <h5 class="question-heading text-uppercase">Hint -</h5>
-    <p>Use the concept of Simultaneous Equations.</p>
-    <h5 class="question-heading text-uppercase">SOLUTION -</h5>
-  </div>
-
-  @endif
+	<div class="question-hint mb-3">
+		@if($question->question_hint_txt)
+			<small class="text-muted">
+				<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
+				<strong>Hint:</strong> <b>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_hint_txt ) !!}</p>
+			</small>
+		@else
+			<small class="text-muted">
+				<strong>No answer available</strong>
+			</small>
+		@endif
+	</div>
 
 
 
