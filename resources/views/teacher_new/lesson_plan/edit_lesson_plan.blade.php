@@ -114,7 +114,7 @@
                                     class="form-control unit-description" 
                                     id="description_{{ $index }}" 
                                     rows="4"
-                                    placeholder="Enter unit description">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( old('description', $unit->description)) !!}}</textarea>
+                                    placeholder="Enter unit description">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( old('description', $unit->description)) !!}</textarea>
                             </div>
 
                              
