@@ -51,143 +51,152 @@ class MentorshipController extends Controller
 				return view(theme_teacher.'.mentor.mentorship_session', $this->data);
 	}
 
-  private function getAllMentorSessions()
-  {
-      $sessions = RoutineHeaderModel::join('users as u', 'u.id', 'adm_tran_routine_header.user_id')
-          ->join('adm_tran_mentor_assign as ma', 'ma.teacher__id', 'adm_tran_routine_header.user_id')
-          ->select([
-              'adm_tran_routine_header.*',
-              'u.full_name as user_name',
-              'u.created_at as user_created_at',
-              'ma.created_at as mentor_assign_created_at'
-          ])
-          ->where('ma.is_active', 'y')
-          ->where('adm_tran_routine_header.user_id', Auth::user()->id)
-          ->where(['adm_tran_routine_header.routine_categories' => 'Mentor Session'])
-          ->groupBy('adm_tran_routine_header.routine_header_id')   
-          ->orderBy('adm_tran_routine_header.start_date')
-          ->orderBy('adm_tran_routine_header.start_time')
-          ->get();
-  
-      return $sessions->values()->map(function ($row, $index) {
-          $row->session_number = $index + 1;   
-          return $row;
-      });
-  }
-  
-  public function upcomingSessionAjax(Request $request)
-  {
-    if ($request->ajax()) {
-        Carbon::setLocale('en');
-
-        $sessions = $this->getAllMentorSessions();
-
-        $pending_list = $sessions->filter(function ($row) {
-            try {
-                $startDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $row->start_date . ' ' . $row->start_time);
-                $endDateTime = $startDateTime->copy()->addMinutes($row->duration ?? 60);
-
-                $row->start_datetime = $startDateTime;
-                $row->end_datetime = $endDateTime;
-
-                return $endDateTime->greaterThan(now());
-            } catch (Exception $e) {
-                Log::error("DateTime error: " . $e->getMessage());
-                return false;
-            }
-        });
-
-        $pending_list = $pending_list->map(function ($row) {
-            $row->status = now()->between($row->start_datetime, $row->end_datetime) ? 'r' : 'u';
-            return $row;
-        });
-
-        return DataTables::of($pending_list)
-            ->addIndexColumn()
-            ->addColumn('session_name', fn($row) => 'Mentorship Session No. ' . $row->session_number)
-            ->addColumn('total_mentee', fn($row) => MentorAssign::where('teacher__id', $row->user_id)
-                ->where('is_active', 'y')
-                ->count('student_id'))
-            ->addColumn('start_time', fn($row) =>
-                $row->start_datetime->format('h:i:s A') .
-                '<br><small class="text-muted">on ' . $row->start_datetime->format('d-M-Y') . '</small>'
-            )
-            ->addColumn('end_time', fn($row) =>
-                $row->end_datetime->format('h:i:s A') .
-                '<br><small class="text-muted">on ' . $row->end_datetime->format('d-M-Y') . '</small>'
-            )
-            ->addColumn('status', fn($row) => $row->status)
-            ->addColumn('action', function ($row) {
-                if ($row->status === 'r') {
-                    return '<a href="' . route("teacher.mentors.session_index",$row->routine_header_id) . '" class="btn btn-sm btn-primary">Enter Session</a>';
-                } else {
-                    return '<a href="' . route("teacher.mentors.session_index", $row->routine_header_id) . '" class="btn btn-sm btn-outline-primary disabled">View Details</a>';
-                }
-            })
-            ->rawColumns(['action', 'start_time', 'end_time'])
-            ->make(true);
+    private function getAllMentorSessions()
+    {
+        $sessions = RoutineHeaderModel::join('users as u', 'u.id', 'adm_tran_routine_header.user_id')
+            ->join('adm_tran_mentor_assign as ma', 'ma.teacher__id', 'adm_tran_routine_header.user_id')
+            ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
+            ->select([
+                'r.*',
+                'adm_tran_routine_header.duration as duration',
+                'u.full_name as user_name',
+                'u.created_at as user_created_at',
+                'ma.created_at as mentor_assign_created_at'
+            ])
+            ->where('ma.is_active', 'y')
+            ->where('adm_tran_routine_header.user_id', Auth::user()->id)
+            ->where(['adm_tran_routine_header.routine_categories' => 'Mentor Session'])
+            ->groupBy('r.routine_id')   
+            ->orderBy('r.date','desc')
+            ->orderBy('r.start_time','desc')
+            ->get();
+    
+            $total = $sessions->count();
+            return $sessions->values()->map(function ($row, $index) use ($total) {
+                $row->session_number = $total - $index;   
+                return $row;
+            });
+            
     }
-  }
+  
+    public function upcomingSessionAjax(Request $request)
+    {
+        if ($request->ajax()) {
+            Carbon::setLocale('en');
 
-  public function completedSessionAjax(Request $request)
-  {
-      if ($request->ajax()) {
-          Carbon::setLocale('en');
+            $sessions = $this->getAllMentorSessions();
 
-          $sessions = $this->getAllMentorSessions();
+            $pending_list = $sessions->filter(function ($row) {
+                try {
+                    $startDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $row->date . ' ' . $row->start_time);
+                    $endDateTime = $startDateTime->copy()->addMinutes($row->duration ?? 60);
 
-          // Filter completed sessions
-          $pending_list = $sessions->filter(function ($row) {
-              try {
-                  $startDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $row->start_date . ' ' . $row->start_time);
-                  $endDateTime = $startDateTime->copy()->addMinutes($row->duration ?? 60);
+                    $row->start_datetime = $startDateTime;
+                    $row->end_datetime = $endDateTime;
 
-                  $row->start_datetime = $startDateTime;
-                  $row->end_datetime = $endDateTime;
+                    return $endDateTime->greaterThan(now());
+                } catch (Exception $e) {
+                    Log::error("DateTime error: " . $e->getMessage());
+                    return false;
+                }
+            });
 
-                  return $endDateTime->lessThanOrEqualTo(now());
-              } catch (Exception $e) {
-                  Log::error("DateTime error: " . $e->getMessage());
-                  return false;
-              }
-          });
+            $pending_list = $pending_list->map(function ($row) {
+                $row->status = now()->between($row->start_datetime, $row->end_datetime) ? 'r' : 'u';
+                return $row;
+            });
 
-          $pending_list = $pending_list->map(function ($row) {
-              $row->status = 'c';
-              return $row;
-          });
+            $pending_list = $pending_list->sortByDesc(function ($row) {
+                return $row->status === 'r' ? 1 : 0;
+            })->values();
+            
 
-          return DataTables::of($pending_list)
-              ->addIndexColumn()
-              ->addColumn('session_name', fn($row) => 'Mentorship Session No. ' . $row->session_number)
-              ->addColumn('total_mentee', fn($row) =>MentorAssign::where('teacher__id', $row->user_id)
-                  ->where('is_active', 'y')
-                  ->count('student_id'))
-              ->addColumn('start_time', fn($row) =>
-                  $row->start_datetime->format('h:i:s A') .
-                  '<br><small class="text-muted">on ' . $row->start_datetime->format('d-M-Y') . '</small>'
-              )
-              ->addColumn('end_time', fn($row) =>
-                  $row->end_datetime->format('h:i:s A') .
-                  '<br><small class="text-muted">on ' . $row->end_datetime->format('d-M-Y') . '</small>'
-              )
-              ->addColumn('status', fn($row) => $row->status)
-              ->addColumn('action', fn($row) =>
-                  '<a href="' . route("teacher.mentors.session_index",$row->routine_header_id) . '" class="btn btn-sm btn-outline-primary">View Details</a>'
-              )
-              ->rawColumns(['action', 'start_time', 'end_time'])
-              ->make(true);
-      }
-  }
+            return DataTables::of($pending_list)
+                ->addIndexColumn()
+                ->addColumn('session_name', fn($row) => 'Mentorship Session No. ' . $row->session_number)
+                ->addColumn('total_mentee', fn($row) => MentorAssign::where('teacher__id', $row->user_id)
+                    ->where('is_active', 'y')
+                    ->count('student_id'))
+                ->addColumn('start_time', fn($row) =>
+                    $row->start_datetime->format('h:i:s A') .
+                    '<br><small class="text-muted">on ' . $row->start_datetime->format('d-M-Y') . '</small>'
+                )
+                ->addColumn('end_time', fn($row) =>
+                    $row->end_datetime->format('h:i:s A') .
+                    '<br><small class="text-muted">on ' . $row->end_datetime->format('d-M-Y') . '</small>'
+                )
+                ->addColumn('status', fn($row) => $row->status)
+                ->addColumn('action', function ($row) {
+                    if ($row->status === 'r') {
+                        return '<a href="' . route("teacher.mentors.session_index",$row->routine_id) . '" class="btn btn-sm btn-primary">Enter Session</a>';
+                    } else {
+                        return '<a href="' . route("teacher.mentors.session_index", $row->routine_id) . '" class="btn btn-sm btn-outline-primary disabled">View Details</a>';
+                    }
+                })
+                ->rawColumns(['action', 'start_time', 'end_time'])
+                ->make(true);
+        }
+    }
+
+    public function completedSessionAjax(Request $request)
+    {
+        if ($request->ajax()) {
+            Carbon::setLocale('en');
+
+            $sessions = $this->getAllMentorSessions();
+
+            // Filter completed sessions
+            $pending_list = $sessions->filter(function ($row) {
+                try {
+                    $startDateTime = Carbon::createFromFormat('Y-m-d H:i:s', $row->date . ' ' . $row->start_time);
+                    $endDateTime = $startDateTime->copy()->addMinutes($row->duration ?? 60);
+
+                    $row->start_datetime = $startDateTime;
+                    $row->end_datetime = $endDateTime;
+
+                    return $endDateTime->lessThanOrEqualTo(now());
+                } catch (Exception $e) {
+                    Log::error("DateTime error: " . $e->getMessage());
+                    return false;
+                }
+            });
+
+            $pending_list = $pending_list->map(function ($row) {
+                $row->status = 'c';
+                return $row;
+            });
+
+            return DataTables::of($pending_list)
+                ->addIndexColumn()
+                ->addColumn('session_name', fn($row) => 'Mentorship Session No. ' . $row->session_number)
+                ->addColumn('total_mentee', fn($row) =>MentorAssign::where('teacher__id', $row->user_id)
+                    ->where('is_active', 'y')
+                    ->count('student_id'))
+                ->addColumn('start_time', fn($row) =>
+                    $row->start_datetime->format('h:i:s A') .
+                    '<br><small class="text-muted">on ' . $row->start_datetime->format('d-M-Y') . '</small>'
+                )
+                ->addColumn('end_time', fn($row) =>
+                    $row->end_datetime->format('h:i:s A') .
+                    '<br><small class="text-muted">on ' . $row->end_datetime->format('d-M-Y') . '</small>'
+                )
+                ->addColumn('status', fn($row) => $row->status)
+                ->addColumn('action', fn($row) =>
+                    '<a href="' . route("teacher.mentors.session_index",$row->routine_id) . '" class="btn btn-sm btn-outline-primary">View Details</a>'
+                )
+                ->rawColumns(['action', 'start_time', 'end_time'])
+                ->make(true);
+        }
+    }
 
   
-  public function session_index(Request $request, $routine_header_id)
+  public function session_index(Request $request, $routine_id)
 	{
-    $routine = RoutineModel::where('routine_header_id', $routine_header_id)->first();
-    $routine_id = $routine->routine_id;
+    //$routine = RoutineModel::where('routine_header_id', $routine_header_id)->first();
+    //$routine_id = $routine->routine_id;
     $sessions = $this->getAllMentorSessions();
 
-    $currentSession = $sessions->firstWhere('routine_header_id', $routine_header_id);
+    $currentSession = $sessions->firstWhere('routine_id', $routine_id);
 
     $this->data['dt_ajax_url_all'] = route('teacher.mentors.allStudentSessionAjax',$routine_id);
     $this->data['dt_ajax_url_not_started'] = route('teacher.mentors.NotstartedStudentSessionAjax', $routine_id);
@@ -222,10 +231,11 @@ class MentorshipController extends Controller
       ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
       ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
       ->leftJoin('adm_tran_mentor_diractory as md', function($join) use ($routine_id){
-        $join->on('md.student_id','ma.student_id')
-        ->where('md.routine_id',$routine_id)
-        ->where('md.teacher_id', Auth::user()->id);
-      })
+        $join->on('md.student_id','=','ma.student_id')
+             ->where('md.routine_id',$routine_id)
+             ->where('md.teacher_id', Auth::id())
+             ->where('md.client_id', Auth::user()->client_id);
+        })    
       ->where('ma.is_active','y')
       ->where('ma.teacher__id',Auth::user()->id)
       ->where('users.user_type','s')
@@ -258,16 +268,17 @@ class MentorshipController extends Controller
           return $row->semester_name;
         })
         ->addColumn('action', function($row) use ($routine_id) {
-          if ($row->mentor_diractory_id) {
-              return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id]).'"
-                          class="btn btn-sm btn-warning">
-                          Edit Session
-                      </a>';
+            if (!empty($row->mentor_diractory_id)) {
+                return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id]).'"
+                            class="btn btn-sm btn-outline-primary">
+                            Edit Session
+                        </a>';
           } else {
-              return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id]).'"
-                          class="btn btn-sm btn-primary">
-                          Start Session
-                      </a>';
+            $timestamp = now()->timestamp; 
+            return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id, 'ts' => $timestamp]).'"
+                        class="btn btn-sm btn-primary">
+                        Start Session
+                    </a>';
           }
         })
         ->rawColumns(['action', 'student_name'])
@@ -324,10 +335,11 @@ class MentorshipController extends Controller
           return $row->semester_name;
         })
         ->addColumn('action', function($row) use($routine_id) {
-              return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id]).'"
-                          class="btn btn-sm btn-primary">
-                          Start Session
-                      </a>';
+            $timestamp = now()->timestamp; // generate at click time
+            return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id, 'ts' => $timestamp]).'"
+                        class="btn btn-sm btn-primary">
+                        Start Session
+                    </a>';
           
         })
         ->rawColumns(['action', 'student_name'])
@@ -385,7 +397,7 @@ class MentorshipController extends Controller
         })
         ->addColumn('action', function($row) use($routine_id) {
               return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id]).'"
-            class="btn btn-sm btn-warning">
+            class="btn btn-sm btn-outline-primary">
             Edit Session
           </a>';
           
@@ -743,7 +755,24 @@ class MentorshipController extends Controller
   
     public function student_details(Request $request, $student_id, $routine_id)
     {
-      $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
+        $sessiontime = MentorDiractory::where('routine_id', $routine_id)
+        ->where('student_id', $student_id)
+        ->where('teacher_id', Auth::id())
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+        if ($sessiontime) {
+            $this->data['session_timestamp'] = $sessiontime->created_at->format('d-M-Y H:i:s');
+        } else {
+            $ts = $request->get('ts');
+            $this->data['session_timestamp'] = $ts 
+                ? Carbon::createFromTimestamp($ts)->format('d-M-Y H:i:s')
+                : now()->format('d-M-Y H:i:s');
+        }
+
+        $this->data['session_details'] = $sessiontime;
+
+        $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
               $join->on('ps.user_id', '=', 'users.id')
                    ->where('ps.is_active', 'y');
           })
@@ -776,34 +805,34 @@ class MentorshipController extends Controller
       if (!$routine) {
           abort(404, 'Routine not found');
       }
-      $routine_header_id = $routine->routine_header_id;
+      //$routine_header_id = $routine->routine_header_id;
   
-      $all_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
-          ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
+      $all_sessions = RoutineModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine.user_id')
+          //->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
           ->where('ma.student_id', $student_id)
           ->where('ma.client_id', Auth::user()->client_id)
           ->where('ma.teacher__id', Auth::user()->id) // Add this filter for current teacher only
-          ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
+          ->where('adm_tran_routine.routine_categories', 'Mentor Session')
           ->select([
-              'adm_tran_routine_header.routine_header_id',
-              'adm_tran_routine_header.start_date as header_start_date',
-              'adm_tran_routine_header.user_id',
-              'r.routine_id',
-              'r.date as date',
-              'r.end_time'
+              'adm_tran_routine.routine_id',
+              'adm_tran_routine.date as header_start_date',
+              'adm_tran_routine.user_id',
+              'adm_tran_routine.routine_id',
+              'adm_tran_routine.date as date',
+              'adm_tran_routine.end_time'
           ])
-          ->groupBy('r.routine_id')
-          ->orderBy('r.date')
+          ->groupBy('adm_tran_routine.routine_id')
+          ->orderBy('adm_tran_routine.date')
           ->get();
   
       try {
           $sessions = $this->getAllMentorSessions();
-          $currentSession = $sessions->firstWhere('routine_header_id', $routine_header_id);
+          $currentSession = $sessions->firstWhere('routine_id', $routine_id);
           
           $sessionNumberMap = [];
           foreach ($sessions as $session) {
               foreach ($all_sessions as $allSession) {
-                  if ($allSession->routine_header_id == $session->routine_header_id) {
+                  if ($allSession->routine_id == $session->routine_id) {
                       $sessionNumberMap[$allSession->routine_id] = $session->session_number;
                       break;
                   }
@@ -858,7 +887,7 @@ class MentorshipController extends Controller
               'routine_id'          => $row->routine_id,
               'teacher_id'          => $row->user_id,
               'title'               => 'Mentorship Session No. ' . $sessionNumber,
-              'date'                => Carbon::parse($row->date)->format('d-M-Y'),
+              'date'                => Carbon::parse($dir->created_at)->format('d-M-Y'),
               'agenda'              => $dir->agenda_desc ?? 'No agenda recorded',
               'solution'            => $dir->notes ?? 'No notes recorded',
               'rating'              => $rating,
@@ -896,7 +925,7 @@ class MentorshipController extends Controller
               });
   
           $sessionNumber = $sessionNumberMap[$row->routine_id] ?? ($index + 1);
-          $sessionDate = Carbon::parse($row->date);
+          $sessionDate = Carbon::parse($dir->created_at);
   
           return [
               'type' => 'session',
@@ -972,7 +1001,6 @@ class MentorshipController extends Controller
           }
       }
   
-      // Alternative approach if the above doesn't capture all changes
       if ($mentor_change_items->isEmpty()) {
         $mentor_changes_direct = MentorAssign::from('adm_tran_mentor_assign as ma1')
             ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
@@ -1092,7 +1120,7 @@ class MentorshipController extends Controller
   
       $this->data['student_id'] = $student_id;
       $this->data['routine_id'] = $routine_id;
-      $this->data['routine_header_id'] = $routine_header_id;
+      //$this->data['routine_header_id'] = $routine_header_id;
   
       return view(theme_teacher.'.mentor.mentor_student_details', $this->data);
     }
@@ -1126,6 +1154,11 @@ class MentorshipController extends Controller
               $mentor_diractory_id = $mentorDirectory->mentor_diractory_id;
           } else {
 
+            $startTimestamp = $request->input('ts');
+            $createdAt = $startTimestamp
+                ? Carbon::createFromTimestamp($startTimestamp)
+                : now();
+
               $mentorDiractory = MentorDiractory::create([
                   'routine_id'  => $routine_id,
                   'student_id'  => $student_id,
@@ -1134,7 +1167,7 @@ class MentorshipController extends Controller
                   'agenda_desc' => $request->agenda_desc,
                   'notes'       => $request->notes,
                   'created_by'  => Auth::id(),
-                  'created_at'  => now(),
+                  'created_at'  => $createdAt,
               ]);
 
               $mentor_diractory_id = $mentorDiractory->mentor_diractory_id;
@@ -1329,7 +1362,7 @@ class MentorshipController extends Controller
             
             $validator = Validator::make($request->all(),[], []);
               $validator->after(function ($validator){
-              $validator->errors()->add('OMP', 'Your Routine shedule is conficted');
+              $validator->errors()->add('OMP', 'Your Routine shedule is conflicted');
             });
             if($validator->fails()) {
               return back()->withErrors($validator)->withInput();
