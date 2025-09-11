@@ -766,7 +766,7 @@ window.onload = (function () {
         action = $(this).attr('action');
     Swal.fire({
       title: 'Are You Sure ?',
-      html: '<p>Deleting POs will also remove COs mapped in the courses assigned in all the programs of '+ text +' Degree.</p>',
+      html: '<p>Deleting POs will also remove COs mapped in the courses assigned in the programs of '+ text +' Degree.</p>',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Remove it',
