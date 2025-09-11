@@ -16,7 +16,38 @@ class ClientModel extends Model
     protected $primaryKey = 'client_id';
 
     protected $fillable = [
-        'name','primary_color','secondary_color'
+        'erp_id',
+        'parent_client_id',
+        'code',
+        'name',
+        'domain',
+        'parent_domain',
+        'ums_domain',
+        'web_secret_key',
+        'is_active',
+        'width_demo_data',
+        'release_status',
+        'active_from',
+        'active_to',
+        'completed_step',
+        'details',
+        'logomark',
+        'logomark_dimension',
+        'logo_2',
+        'logo_2_dimension',
+        'full_logo',
+        'full_logo_dimension',
+        'fav_icon',
+        'fav_icon_dimension',
+        'mobile_logo',
+        'mobile_logo_dimension',
+        'is_schedule_exam_internal',
+        'schedule_exam_in_singale_venue',
+        'copyright',
+        'support_email',
+        'support_phone',
+        'created_by',
+        'updated_by'
     ]; 
 
     public static function getPerInfo($client_id=null)

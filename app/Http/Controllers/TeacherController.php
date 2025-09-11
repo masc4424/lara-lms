@@ -263,7 +263,7 @@ class TeacherController extends Controller
 
   public function assessment(Request $request,$assign_exam_teacher_student_id)
   {
-    $assign_exam_student_id =  DB::table('adm_tran_assign_exam_teacher_student as aets')
+    $assign_exam_student_id =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
                       ->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','aets.assign_exam_student_id')
                       ->where('aets.assign_exam_teacher_student_id',$assign_exam_teacher_student_id)
                       ->first('aes.assign_exam_student_id')->assign_exam_student_id;

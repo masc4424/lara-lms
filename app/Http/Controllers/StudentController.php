@@ -63,6 +63,10 @@ use GuzzleHttp;
 use Laravel\Passport\Client;
 
 use App\Models\ChangeAcadmicInfoModel;
+use App\ClientSettingsValueModel;
+use App\Models\UniversityProgramCourseModel;
+use App\Models\UserGenerateId;
+use App\Models\AdmStudent;
 
 class StudentController extends Controller
 {
@@ -312,7 +316,7 @@ class StudentController extends Controller
       $this->data['program_id'] = $program_id;
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
 
-      $updatePasswordSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+      $updatePasswordSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
       $this->data['update_password_settings'] = $updatePasswordSetting->password_format;
 
 
@@ -368,7 +372,7 @@ class StudentController extends Controller
           $input = $request->all();
 
 
-          $updatePasswordSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+          $updatePasswordSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
           $update_password_settings = $updatePasswordSetting->password_format;
 
 
@@ -411,17 +415,17 @@ class StudentController extends Controller
           $insertData['client_id'] = Auth::user()->client_id;
           $insertData['user_type'] = 's'; 
           $insertData['user_type_mobile'] = 's';
-          $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
+          $insertData['role']=$request->role ? $request->role : RoleModel::where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $insertData['status'] = 1; 
           $insertData['verified'] = 0;
           $insertData['detail'] = $request->detail;
           $data = User::create($insertData);
           $data->save();
           /*Generate student Id*/
-          $lastStudentId = DB::table('adm_user_generate_id')->where('is_active','y')->first();
+          $lastStudentId = UserGenerateId::where('is_active','y')->first();
           $system_generte_id = $lastStudentId->student_id_prefix.''.str_pad($lastStudentId->last_student_id, 4, '0', STR_PAD_LEFT);
-          DB::table('adm_user_generate_id')->where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
-          DB::table('adm_student')->insert(['system_generte_id'=>$system_generte_id,'user_id'=>$data->id]);
+          UserGenerateId::where('is_active','y')->update(['last_student_id'=>$lastStudentId->last_student_id+1]);
+          AdmStudent::create(['system_generte_id'=>$system_generte_id,'user_id'=>$data->id]);
           $insertId = $data->id;
           //$role_array = $request->input('role');            
           /*Assign role*/
@@ -480,7 +484,7 @@ class StudentController extends Controller
             ];
 
             // API call to sync user data to central domain start
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
               $response = User::syncUser($insertId); 
@@ -527,8 +531,7 @@ class StudentController extends Controller
         ->orderBy("adm_mst_university_program.name")
         ->get();
 
-        $this->data['sections'] = DB::table('adm_mst_section')
-          ->where('client_id', Auth::User()->client_id)
+        $this->data['sections'] = SectionModel::where('client_id', Auth::User()->client_id)
           ->where('is_active', 'y')
           ->orderBy('name')
           ->get();
@@ -824,7 +827,7 @@ class StudentController extends Controller
             // API call to sync user data to central domain start
             $insertData['user_type'] = 's';
 
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
 
@@ -871,7 +874,7 @@ class StudentController extends Controller
         $this->data['required_role'] = false;
         $this->data['is_edit'] = "y";
         $this->data['gender_list'] = GenderModel::getClientGender();
-        $this->data['program_students'] = DB::table('adm_tran_program_student as ps')
+        $this->data['program_students'] = ProgramStudentModel::from('adm_tran_program_student as ps')
           ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
           ->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
           ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
@@ -888,8 +891,7 @@ class StudentController extends Controller
           )
           ->get();
 
-      $this->data['sections'] = DB::table('adm_mst_section')
-          ->where('client_id', Auth::User()->client_id)
+      $this->data['sections'] = SectionModel::where('client_id', Auth::User()->client_id)
           ->where('is_active', 'y')
           ->orderBy('name')
           ->get();
@@ -906,8 +908,7 @@ class StudentController extends Controller
               $programStudentId = $request->program_student_id;
               $sectionId = $request->section_id;
 
-              DB::table('adm_tran_program_student')
-                  ->where('program_student_id', $programStudentId)
+              ProgramStudentModel::where('program_student_id', $programStudentId)
                   ->update([
                       'section_id' => $sectionId,
                       'updated_at' => now(),
@@ -1010,7 +1011,7 @@ class StudentController extends Controller
             ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             // API call to sync user data to central domain start
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
               $response = User::syncUser($id);
@@ -1296,7 +1297,7 @@ class StudentController extends Controller
      */
     public function courseDetails(Request $request, $id)
     {
-        $result = DB::table('users AS u')
+        $result = User::from('users AS u')
                     ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
                     ->join('adm_trn_term AS t',function($join){
                         $join->on('t.term_id','=','ps.term_id')
@@ -1442,7 +1443,7 @@ class StudentController extends Controller
 
     public function basic_information(Request $request, $id)
     {
-        $result = DB::table('users AS u')
+        $result = User::from('users AS u')
                     ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
                     ->join('adm_trn_term AS t',function($join){
                         $join->on('t.term_id','=','ps.term_id')
@@ -1598,11 +1599,11 @@ class StudentController extends Controller
 
     public function procedurePasswordChange(Request $request,$lock_id=null)
     {
-      $updatePasswordSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();
+      $updatePasswordSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
       $update_password_settings = $updatePasswordSetting->password_format;
 
       $limit = 100;
-      $list_data = DB::table('users');
+      $list_data = User::query();
       if($lock_id)
       {
         $list_data = $list_data->where('bulk_data_transfer_lock',$lock_id);
@@ -1855,7 +1856,7 @@ class StudentController extends Controller
   public function student_course_allocation(Request $request)
   {
 
-    $results = DB::table('adm_tran_program_student AS tps')
+    $results = ProgramStudentModel::from('adm_tran_program_student AS tps')
     ->join('adm_mst_university_program AS mup', 'mup.university_program_id', '=', 'tps.university_program_id')
     ->join('users as u','u.id','tps.user_id')
     ->leftJoin('adm_mst_program as p','p.program_id','tps.program_id')
@@ -1881,7 +1882,7 @@ class StudentController extends Controller
 
   public function student_list(Request $request)
   {
-    $results = DB::table('users as u')
+    $results = User::from('users as u')
     ->join('adm_tran_program_student as ps', function ($join) {
         $join->on('ps.user_id', '=', 'u.id')
              ->where('ps.is_active', '=', 'y');
@@ -2067,7 +2068,7 @@ class StudentController extends Controller
         */
 
 
-        $course_list = DB::table('adm_tran_program_student as ps')
+        $course_list = ProgramStudentModel::from('adm_tran_program_student as ps')
         ->join('adm_mst_university_program_course as upc', 'ps.university_program_id', '=', 'upc.university_program_id')
         ->join('adm_mst_university_program_course_semester as upcs', function($join) {
             $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
@@ -2089,7 +2090,7 @@ class StudentController extends Controller
         ->select('c.id as course_id','c.title as course_name','c.term_id')
         ->get();
                   $section_set = array();
-                    $section_list_new = DB::table('adm_tran_program_student as ps')
+                    $section_list_new = ProgramStudentModel::from('adm_tran_program_student as ps')
                     ->join('adm_mst_university_program_course as upc', 'ps.university_program_id', '=', 'upc.university_program_id')
                     ->join('courses as c', function ($join) {
                         $join->on('c.term_id', '=', 'ps.term_id')
@@ -2283,7 +2284,7 @@ class StudentController extends Controller
 
           if (!empty($sectionId)) {
               // Fetch courses for a specific section
-              $filteredCourses = DB::table('adm_mst_university_program_course as upc')
+              $filteredCourses = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc')
                   ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
                   ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
                   ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
@@ -2315,7 +2316,7 @@ class StudentController extends Controller
               $courses = $filteredCourses;
           } else {
               // Fetch courses without section
-              $availableCourses = DB::table('adm_mst_university_program_course as upc')
+              $availableCourses = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc')
                   ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
                   ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
                   ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
@@ -2446,7 +2447,7 @@ class StudentController extends Controller
           $this->data['result'] = [];
 
         foreach ($program_students as $program_student) {
-            $filteredCourses = DB::table('adm_mst_university_program_course as upc')
+            $filteredCourses = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc')
                 ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
                 ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
                 ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
