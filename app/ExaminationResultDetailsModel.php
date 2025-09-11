@@ -9,6 +9,23 @@ use DB;
 class ExaminationResultDetailsModel extends Model
 {
 	protected $table = 'adm_tran_result_details';
+	protected $primaryKey = 'result_details_id';
+
+	protected $fillable = [
+        'assign_exam_student_id',
+        'examination_id',
+        'exam_configuration_id',
+        'examination_configuration_details_id',
+        'student_id',
+        'question_id',
+        'question_type_id',
+        'answer_status',
+        'weightage',
+        'negative_marks',
+        'status',
+        'created_by',
+        'updated_by',
+    ];
 
 	public Static function prepare_student_exam_result($assign_exam_student_id)
 	{

@@ -32,7 +32,11 @@ use App\HolyDayCalendar;
 use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 use App\UniversityProgramModel;
-
+use App\Models\RoutineHeaderSection;
+use App\Models\RoutineHeaderGroup;
+use App\AcademicStructModel;
+use App\CourseUser;
+use App\ClientSettingsValueModel;
 class RoutineController extends Controller
 {
   /**
@@ -67,8 +71,7 @@ class RoutineController extends Controller
         })
         ->pluck('name','university_program_id')
         ->all();
-    $this->data['departments'] = DB::table('adm_tran_academic_struct')
-      ->where('client_id', Auth::user()->client_id)
+    $this->data['departments'] = AcademicStructModel::where('client_id', Auth::user()->client_id)
       ->where('academic_type_id', 2)
       ->where('is_active', 'y')
       ->get(['academic_struct_id', 'name']);
@@ -93,7 +96,7 @@ class RoutineController extends Controller
     $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     //dd($parentChildAccount);
-    $class_event = DB::table('adm_tran_routine as routine')
+    $class_event = RoutineModel::from('adm_tran_routine as routine')
                           ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
 
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
@@ -224,14 +227,15 @@ class RoutineController extends Controller
                           GROUP_CONCAT( DISTINCT section.name) as section_name,
                           GROUP_CONCAT( DISTINCT g.name) as group_name
                       ")
-                      ->groupBy('routine.routine_id')    
+                      ->groupBy('routine.routine_id')   
+                       ->toBase() 
                       ->get();
 
         //dd($class_event);
 
 
          $exam_event = array();            
-         $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+         $exam_event = ExaminationModel::join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
 
         //->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
 
@@ -281,7 +285,8 @@ class RoutineController extends Controller
         $exam_event = $exam_event->where('adm_tran_examination.client_id',Auth::User()->client_id)
                                  ->where('adm_tran_examination.exam_type', 'e')
                                  ->groupBy('adm_tran_examination.examination_id')
-                                 ->get();                     
+                                 ->get();
+                                                   
         $calendar_events = $class_event->merge($exam_event);                       
 
 
@@ -464,7 +469,7 @@ class RoutineController extends Controller
             $sections = $sections->groupBy('adm_mst_section.section_id');
             $sections = $sections->pluck('adm_mst_section.section_id')->all();*/
 
-            $course_sections = DB::table('adm_trn_course_user as cu')
+            $course_sections = CourseUser::from('adm_trn_course_user as cu')
               ->select([
                   'up.university_program_id',
                   'cu.course_user_id',
@@ -538,7 +543,7 @@ class RoutineController extends Controller
           }
           if(!empty($input_data)) {
             //dd($input_data);
-            DB::table('adm_tran_routine_header_section')->insert($input_data);
+            RoutineHeaderSection::insert($input_data);
 
           }
 
@@ -552,7 +557,7 @@ class RoutineController extends Controller
             );
           }
           if(!empty($group_input_data)) {
-            DB::table('adm_tran_routine_header_group')->insert($group_input_data);
+            RoutineHeaderGroup::insert($group_input_data);
           }
         
 
@@ -607,7 +612,7 @@ class RoutineController extends Controller
     // $this->data['venues'] = VenueModel::all();
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
 
-    $this->data['back_log_routine_enabled_data'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
+    $this->data['back_log_routine_enabled_data'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
     //dd($this->data['back_log_routine_enabled_data']);
     //return view('admin.routine.create',$this->data);
   

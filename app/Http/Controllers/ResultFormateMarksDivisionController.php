@@ -62,7 +62,7 @@ class ResultFormateMarksDivisionController extends Controller
 
 	public function update(Request $request, $mid, $hid, $id)
 	{
-    $grading_scheme = DB::table('adm_mst_result_formate_header')->where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$hid)->first();
+    $grading_scheme = ResultFormateHeaderModel::where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$hid)->first();
 		if($request->isMethod('post')) {
 			$rule  =  array(
 				'name' => 'required',
@@ -103,7 +103,7 @@ class ResultFormateMarksDivisionController extends Controller
 
   public function update_scale(Request $request, $hid, $id)
   {
-    $grading_scheme = DB::table('adm_mst_result_formate_header')->where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->first();
+    $grading_scheme = ResultFormateHeaderModel::where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->first();
     if($request->isMethod('post')) {
       $rule  =  array(
 				'result_formate_marks' => 'required|Array'
