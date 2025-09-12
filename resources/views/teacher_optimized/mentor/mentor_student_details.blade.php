@@ -204,9 +204,9 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label">Incident Date</label>
-                                                <input type="text" 
+                                                <input type="date" 
                                                     name="medical_incidents[date][]" 
-                                                    class="form-control datePickerDisableFuture"
+                                                    class="form-control"
                                                     value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}" />
                                             </div>
                                             <div class="col-12 mt-2">

@@ -5,7 +5,7 @@
   </div>
   <div class="col-md-6">
     <label class="form-label">{{ __('adminstaticword.Incident') }} {{ __('adminstaticword.Date') }}</label>
-    <input type="text" name="medical_incidents[][date]" class="form-control datePickerDisableFuture" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Incident') }} {{ __('adminstaticword.Date') }}" />
+    <input type="date" name="medical_incidents[][date]" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Incident') }} {{ __('adminstaticword.Date') }}" />
   </div>
   <div class="col-12 mt-2 d-flex float-end">
     <button type="button" class="btn btn-sm btn-danger remove-medical-incident">
