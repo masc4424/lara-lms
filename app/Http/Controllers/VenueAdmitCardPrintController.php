@@ -35,6 +35,9 @@ use App\Country;
 
 use App\VenueModel;
 use App\ClientModel;
+use App\Models\ExamScheduleVenueModel;
+use App\Models\ExamScheduleFoilModel;
+use App\Models\ExamScheduleStudent;
 
 class VenueAdmitCardPrintController extends Controller
 {
@@ -47,7 +50,7 @@ class VenueAdmitCardPrintController extends Controller
           sleep(1);
           
             //$schedule = ExamScheduleModel::all();
-          $schedule = DB::table('adm_tran_examination_schedule as es')
+          $schedule = ExamScheduleModel::from('adm_tran_examination_schedule as es')
           ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
           ->where('es.client_id', Auth::user()->client_id)
@@ -103,7 +106,7 @@ class VenueAdmitCardPrintController extends Controller
   }
   public function all_card_print(Request $request, $id)
   { 
-      $this->data['schedule_array'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
+      $this->data['schedule_array'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
         // ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
         // ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
         // ->leftJoin('users as u','u.id','ast.user_id')
@@ -123,7 +126,7 @@ class VenueAdmitCardPrintController extends Controller
   }
   public function get_venue_by_schedule_details_id(Request $request)
   {      
-        $venues_result = DB::table('adm_tran_exam_schedule_venue as esv')
+        $venues_result = ExamScheduleVenueModel::from('adm_tran_exam_schedule_venue as esv')
         ->join('adm_tran_venue as v', 'v.venue_id', '=', 'esv.venue_id')
         ->select('v.name as venue_name', 'v.venue_id')
         ->where('esv.examination_schedule_details_id', $request->examination_schedule_details_id)
@@ -149,8 +152,7 @@ class VenueAdmitCardPrintController extends Controller
   }
   public function get_foil_by_venue_id(Request $request)
   {
-    $foil_result = DB::table('adm_tran_exam_schedule_foil')
-    ->where('examination_schedule_details_id', $request->examination_schedule_details_id)
+    $foil_result = ExamScheduleFoilModel::where('examination_schedule_details_id', $request->examination_schedule_details_id)
     ->where('venue_id', $request->foil_id)
     ->get();
     if(!empty($foil_result))
@@ -187,7 +189,7 @@ class VenueAdmitCardPrintController extends Controller
           
             //$schedule = ExamScheduleModel::all();
 
-          $schedule = DB::table('adm_tran_exam_schedule_student as ess')
+          $schedule = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
           ->join('adm_tran_examination_schedule as es', 'ess.examination_schedule_id', '=', 'es.examination_schedule_id')
           ->select('ess.*', 'es.schedule_title')
           ->where('ess.examination_schedule_id', $id)
@@ -248,7 +250,7 @@ class VenueAdmitCardPrintController extends Controller
     //   ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
     //   ->first();
 
-    $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')
+    $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
     ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
     ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')

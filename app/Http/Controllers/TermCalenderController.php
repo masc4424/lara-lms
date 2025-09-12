@@ -23,6 +23,9 @@ use App\ProgramModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
 use App\Models\TermCalendar;
+use App\Models\TermCalenderProgram;
+use App\Models\CategoryCalenderActivity;
+
 class TermCalenderController extends Controller
 {
 	public function index(Request $request)
@@ -157,8 +160,7 @@ public function create(Request $request)
     }
     $this->data['terms'] = Terms::getClientTerms();
 
-    $this->data['categories'] = DB::table('adm_mst_category_calender_activity')
-        ->where('client_id', auth()->user()->client_id)
+    $this->data['categories'] = CategoryCalenderActivity::where('client_id', auth()->user()->client_id)
         ->where('is_active', 'y')
         ->get();
 
@@ -187,7 +189,7 @@ public function create(Request $request)
             $categoryId = $request->category_calender_activity_id;
             $programIds = $request->program_ids;
 
-            $query = DB::table('adm_mst_university_program as up')
+            $query = UniversityProgramModel::from('adm_mst_university_program as up')
                 ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
                 ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
                 ->leftJoin('adm_tran_term_calender_program as cp', 'cp.university_program_id', '=', 'up.university_program_id')
@@ -265,7 +267,7 @@ public function store(Request $request)
 
             foreach ($request->program_ids as $programId) {
 
-                $termCalenderId = DB::table('adm_tran_term_calender')->insertGetId([
+                $termCalender = TermCalendar::create([
                     'term_id' => $request->term_id,
                     'program_id' => $programId,
                     'category_calender_activity_id' => $request->category_calender_activity_id,
@@ -276,18 +278,19 @@ public function store(Request $request)
                     'created_by' => $userId,
                     'created_at' => now()
                 ]);
+                $termCalenderId = $termCalender->term_calender_id;
+                
 
                 foreach ($request->university_programs as $uniProgId) {
-                    $has_data_exit = DB::table('adm_tran_term_calender_program')
-                        ->join('adm_tran_term_calender as tc','tc.term_calender_id','adm_tran_term_calender_program.term_calender_id')
+                    $has_data_exit = TermCalenderProgram::join('adm_tran_term_calender as tc','tc.term_calender_id','adm_tran_term_calender_program.term_calender_id')
                         ->where('tc.term_id',$request->term_id)
                         ->where('tc.program_id',$programId)
                         ->where('tc.category_calender_activity_id',$request->category_calender_activity_id)
                         ->where('adm_tran_term_calender_program.university_program_id',$uniProgId)
                         ->where('tc.is_active','y');
 
-                    if($has_data_exit->count() == 0) { // ✅ only insert if not exists
-                        DB::table('adm_tran_term_calender_program')->insert([
+                    if($has_data_exit->count() == 0) {
+                        TermCalenderProgram::create([
                             'term_calender_id' => $termCalenderId,
                             'university_program_id' => $uniProgId,
                             'client_id' => $clientId,
@@ -296,6 +299,7 @@ public function store(Request $request)
                             'created_at' => now()
                         ]);
                         $ins_calender_program++;
+
                     }
                 }
             }
@@ -334,12 +338,10 @@ public function deleteTermCalendar(Request $request, $id)
     if($request->ajax()) {
         DB::beginTransaction();
         try {
-            DB::table('adm_tran_term_calender_program')
-                ->where('term_calender_id', $id)
+           TermCalenderProgram::where('term_calender_id', $id)
                 ->delete();
 
-            DB::table('adm_tran_term_calender')
-                ->where('term_calender_id', $id)
+            TermCalendar::where('term_calender_id', $id)
                 ->delete();
 
             ActivityLog::create_activity_log('delete', 'TermCalendar', $id);

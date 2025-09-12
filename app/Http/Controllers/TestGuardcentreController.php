@@ -19,6 +19,7 @@ use App\ExaminationModel;
 use App\TestGuardExamCentreModel;
 use Exception;
 use App\Models\ActivityLog;
+use App\Models\ExaminationLessonPlanSchedule;
 
 
 class TestGuardcentreController extends Controller
@@ -106,7 +107,7 @@ class TestGuardcentreController extends Controller
                     ];
 
                     // Insert or update start_time & end_time into lesson plan schedule
-                    DB::table('adm_tran_examination_lesson_plan_schedule')->updateOrInsert(
+                    ExaminationLessonPlanSchedule::updateOrCreate(
                         ['examination_id' => $examination_id],
                         [
                             'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
@@ -143,7 +144,7 @@ class TestGuardcentreController extends Controller
             $this->data['academic_structure'] = collect(AcademicStructModel::get_acccount_structure());
 
             // Fetch slots with start_time and end_time from lesson plan schedule
-            $this->data['slots'] = DB::table('adm_tran_examination as e')
+            $this->data['slots'] = ExaminationModel::from('adm_tran_examination as e')
                 ->leftJoin('adm_tran_examination_lesson_plan_schedule as s', 's.examination_id', '=', 'e.examination_id')
                 ->select(
                     'e.name',

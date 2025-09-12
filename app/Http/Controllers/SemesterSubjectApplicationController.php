@@ -18,6 +18,8 @@ use App\SectionModel;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
+use App\ProgramStudentModel;
+use App\CourseStudentModel;
 
 use App\Models\ActivityLog;
 
@@ -35,7 +37,7 @@ class SemesterSubjectApplicationController extends Controller
 
         if ($request->ajax()) {
             try {
-                $query = DB::table('adm_tran_student_semester_subject_application as ssa')
+                $query = StudentSemesterSubjectApplication::from('adm_tran_student_semester_subject_application as ssa')
                     ->join('users as u', 'u.id', '=', 'ssa.user_id')
                     ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ssa.university_program_id')
                     ->join('adm_trn_term as t', 't.term_id', '=', 'ssa.term_id')
@@ -134,7 +136,7 @@ class SemesterSubjectApplicationController extends Controller
         
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $core_program_student = DB::table('adm_tran_program_student as ps')
+        $core_program_student = ProgramStudentModel::from('adm_tran_program_student as ps')
             ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_university_program_course_semester as upcs', function($join){
@@ -212,7 +214,7 @@ class SemesterSubjectApplicationController extends Controller
             // dd($core_program_student);
 
         $this->data['core_program_student'] = $core_program_student;
-        $sections = DB::table('adm_tran_program_student as ps')
+        $sections = ProgramStudentModel::from('adm_tran_program_student as ps')
             ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_section as s', 's.section_id', '=', 'ps.section_id')
             ->where('ps.is_active', 'y')
@@ -238,21 +240,20 @@ class SemesterSubjectApplicationController extends Controller
 
             DB::beginTransaction();
             try {
-                $application = DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->first();
+                $application = StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)->first();
 
                 if (!$application) {
                     return response()->json(['error' => 'Application not found.']);
                 }
 
-                DB::table('adm_tran_student_semester_subject_application')
-                    ->where('student_semester_subject_application_id', $id)
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)
                     ->update([
                         'status' => 'ap',
                         'section_id' => $request->section_id
                     ]);
 
                 // Insert into adm_tran_course_student
-                DB::table('adm_tran_course_student')->insert([
+                CourseStudentModel::create([
                     'course_id' => $application->course_id,
                     'section_id' => $request->section_id,
                     'user_id' => $application->user_id,
@@ -265,7 +266,7 @@ class SemesterSubjectApplicationController extends Controller
                 ]);
 
                 // Delete the record from application table
-                DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->delete();
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)->delete();
 
                 DB::commit();
                 return response()->json([
@@ -291,7 +292,7 @@ class SemesterSubjectApplicationController extends Controller
 
     public function reject($id)
     {
-        DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->update(['status' => 'r']);
+        StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)->update(['status' => 'r']);
         return redirect()->route('semester_subject_application.index')->with('success', 'Application rejected.');
     }
 
@@ -318,18 +319,17 @@ class SemesterSubjectApplicationController extends Controller
                 $applicationId = $applicationData['application_id'];
                 $sectionId = $applicationData['section_id'];
 
-                $application = DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $applicationId)->first();
+                $application = StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $applicationId)->first();
 
                 // Update adm_tran_student_semester_subject_application
-                DB::table('adm_tran_student_semester_subject_application')
-                    ->where('student_semester_subject_application_id', $applicationId)
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $applicationId)
                     ->update([
                         'status' => 'ap',
                         'section_id' => $sectionId,
                     ]);
 
                 // Insert into adm_tran_course_student
-                DB::table('adm_tran_course_student')->insert([
+                CourseStudentModel::create([
                     'course_id' => $application->course_id,
                     'section_id' => $sectionId,
                     'user_id' => $application->user_id,
@@ -344,7 +344,7 @@ class SemesterSubjectApplicationController extends Controller
                 ]);
 
                 // Delete the record from application table
-                DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $applicationId)->delete();
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $applicationId)->delete();
 
                 $approvedCount++;
             }

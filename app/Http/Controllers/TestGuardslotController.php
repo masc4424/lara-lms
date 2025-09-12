@@ -10,6 +10,8 @@ use Validator;
 use App\ExaminationConfigurationModel;
 use Auth;
 use App\Models\ActivityLog;
+use App\Models\ExaminationLessonPlanSchedule;
+
 class TestGuardslotController extends Controller
 {
 
@@ -99,7 +101,7 @@ class TestGuardslotController extends Controller
                     $examination_id = ExaminationModel::insertGetId($examInput);
 
                     // Insert lesson plan schedule
-                    DB::table('adm_tran_examination_lesson_plan_schedule')->insert([
+                    ExaminationLessonPlanSchedule::create([
                         'examination_id' => $examination_id,
                         'start_time' => date('Y-m-d H:i:s', strtotime($request->start_time)),
                         'end_time' => date('Y-m-d H:i:s', strtotime($request->end_at)),

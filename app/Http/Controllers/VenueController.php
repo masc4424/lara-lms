@@ -443,10 +443,7 @@ class VenueController extends Controller
       {
          $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id'])->get();
 
-        $this->data['row'] = DB::table('adm_tran_venue as ven')
-        ->select('*')
-        ->where('ven.venue_id',$id)
-        ->first();
+        $this->data['row'] = VenueModel::where('venue_id',$id)->first();
 
         $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->get();
         $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->get();

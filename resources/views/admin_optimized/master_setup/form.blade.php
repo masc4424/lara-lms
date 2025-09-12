@@ -200,9 +200,12 @@
 @if($header_code == "master_setup_semester_nature")
 <div class="col-md-12 mb-3">
   <label for="duration_unit_in_months" class="form-label">Duration (in months) <span class="text-danger">*</span></label>
-  <input type="number" id="duration_unit_in_months" name="duration_unit_in_months" class="form-control" 
-         placeholder="Enter duration in months" min="1"
-         value="{{ isset($row) ? $row->duration_unit_in_months : '' }}" required>
+<input type="number" id="duration_unit_in_months" name="duration_unit_in_months" class="form-control"
+       placeholder="Enter duration in months"
+       min="1" max="99"
+       oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(this.value.length > 2) this.value = this.value.slice(0,2);"
+       value="{{ isset($row) ? $row->duration_unit_in_months : '' }}"
+       required>
 </div>
 @endif
 
