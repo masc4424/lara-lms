@@ -35,7 +35,7 @@ class MentorshipLogsController extends Controller
                                         'users.*',
                                     ])
                                     ->first();
-    dd($this->data['mentor']);
+    
     $this->data['mentor_data'] =
     [
         'name' => $this->data['mentor']->full_name,
@@ -99,7 +99,6 @@ class MentorshipLogsController extends Controller
         ->orderBy('r.date')
         ->get();
 
-    // Keep original mentorship_sessions for backward compatibility
     $this->data['mentorship_sessions'] = $completed_sessions->map(function ($row) {
         $dir = MentorDiractory::where('routine_id', $row->routine_id)
             ->where('student_id', Auth::id())
@@ -302,16 +301,16 @@ class MentorshipLogsController extends Controller
     return view(theme_student.'.mentormetorship_logs.index', $this->data);
   }
 
-  public function rating(Request $request) 
-  {
-    $mentor_diractory_id = $request->get('mentor_diractory_id'); 
+    public function rating(Request $request) 
+    {
+        $mentor_diractory_id = $request->get('mentor_diractory_id'); 
 
-    $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
-        'mentor_diractory_id' => $mentor_diractory_id
-    ])->render();
+        $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
+            'mentor_diractory_id' => $mentor_diractory_id
+        ])->render();
 
-    return response()->json(['success' => true, 'html' => $returnHTML]);
-}
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+    }
 
 
   public function storeRating(Request $request)
