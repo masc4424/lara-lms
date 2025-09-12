@@ -11,6 +11,7 @@ use Auth;
 use App\Course;
 use App\CoursePageModel;
 use Avatar;
+use App\CourseStudentModel;
 
 
 use App\Helpers\ImageHelper;
@@ -33,7 +34,7 @@ class CourseController extends Controller
     // dd(Auth::User()->student_view_id);
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
-    $courses = DB::table('adm_tran_course_student as course_students')->select(
+    $courses = CourseStudentModel::from('adm_tran_course_student as course_students')->select(
         
         'courses.*',
       
@@ -185,7 +186,7 @@ class CourseController extends Controller
   public function page(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
+      $pages = CoursePageModel::from('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)

@@ -18,6 +18,7 @@ use App\ProgramModel;
 use App\Models\UniversityProgramCourseModel;
 use App\Models\CourseSurveyHeaderModel;
 use App\Models\SurveyExam;
+use App\CourseStudentModel;
 
 use App\Helpers\ImageHelper;
 
@@ -146,7 +147,7 @@ class CourseController extends Controller
 
 
 
-    $courses = DB::table('adm_tran_course_student as course_students')
+    $courses = CourseStudentModel::from('adm_tran_course_student as course_students')
     ->join('users', 'course_students.user_id', '=', 'users.id')
     ->join('courses', 'course_students.course_id', '=', 'courses.id')
     // ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
@@ -368,7 +369,7 @@ class CourseController extends Controller
   public function page(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
+      $pages = CoursePageModel::from('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
@@ -465,7 +466,7 @@ class CourseController extends Controller
      */
   public function get_semester_by_program(Request $request)
   {
-    $programName = DB::table('adm_mst_university_program_course as upc')
+    $programName = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc')
     ->join('adm_mst_university_program_course_semester as upcs','upc.university_program_course_id','upcs.university_program_course_id')
     ->join('adm_mst_program as amp', 'amp.program_id', '=', 'upcs.program_id')
     ->join('adm_mst_university_program as amup', 'amup.university_program_id', '=', 'upc.university_program_id')    
@@ -482,7 +483,7 @@ class CourseController extends Controller
      */
   public function get_course_by_semester(Request $request)
   {
-    $courses = DB::table('adm_mst_university_program_course as upc')
+    $courses = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc')
     ->join('adm_mst_university_program_course_semester as upcs','upc.university_program_course_id','upcs.university_program_course_id')
     ->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'upc.mst_courses_id')    
     ->where('upcs.program_id', $request->program_id)

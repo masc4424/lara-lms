@@ -23,6 +23,8 @@ use App\StudentAttendenceModel;
 use App\Models\ExamLessonPlan;
 use App\Models\LessonPlan;
 use App\Models\RoutineLessonPlanSession;
+use App\CourseStudentModel;
+use App\Models\ExaminationLessonPlan;
 
 use Illuminate\Http\Request;
 
@@ -237,7 +239,7 @@ class MyClassController extends Controller
           $this->data['programs'] = UniversityProgramModel::getClientProgram();
           $this->data['semester'] = ProgramModel::getClientProgram();
       
-          $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
+          $this->data['courses'] = CourseStudentModel::from('adm_tran_course_student as course_students')
           ->join('courses', 'course_students.course_id', '=', 'courses.id')
           ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
           ->where('courses.is_active', '=', 'y')
@@ -433,7 +435,7 @@ class MyClassController extends Controller
           $this->data['programs'] = UniversityProgramModel::getClientProgram();
           $this->data['semester'] = ProgramModel::getClientProgram();
       
-          $this->data['courses'] =   DB::table('adm_tran_course_student as course_students')
+          $this->data['courses'] =   CourseStudentModel::from('adm_tran_course_student as course_students')
                         ->join('courses', 'course_students.course_id', '=', 'courses.id')
                         ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
                         ->where('courses.is_active', '=', 'y')
@@ -580,7 +582,7 @@ class MyClassController extends Controller
   public function getMeetingDetails(Request $request)
   {
       $routineId = $request->query('routine_id');
-      $routine = DB::table('adm_tran_omp_routine')->where('routine_id', $routineId)->first();
+      $routine = RoutineModel::where('routine_id', $routineId)->first();
   
       if (!$routine) {
           return response()->json(['error' => 'Routine not found'], 404);
@@ -633,8 +635,7 @@ class MyClassController extends Controller
     if ($lesson_plan_id) {
       $client_id = Auth::user()->client_id;
 
-      $pop_quizzes = DB::table('adm_mst_examination_lesson_plan')
-      ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+      $pop_quizzes = ExaminationLessonPlan::join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
       ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "e.examination_id")
       ->join('adm_tran_examination_lesson_plan_schedule as elps', function($join){
           $join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id');
@@ -672,8 +673,7 @@ class MyClassController extends Controller
       // dd($pop_quizzes);
 
         
-        $assessments = DB::table('adm_mst_examination_lesson_plan')
-          ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+        $assessments = ExaminationLessonPlan::join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
           ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "e.examination_id")
           ->join('adm_tran_examination_lesson_plan_schedule as elps', function($join){
               $join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id');
@@ -761,8 +761,7 @@ class MyClassController extends Controller
     if ($lesson_plan_id) {
       $client_id = Auth::user()->client_id;
 
-      $pop_quizzes = DB::table('adm_mst_examination_lesson_plan')
-      ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+      $pop_quizzes = ExaminationLessonPlan::join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
       ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "e.examination_id")
       ->join('adm_tran_examination_lesson_plan_schedule as elps', function($join){
           $join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id');
@@ -797,8 +796,7 @@ class MyClassController extends Controller
       ->get();
 
         
-        $assessments = DB::table('adm_mst_examination_lesson_plan')
-          ->join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
+        $assessments =ExaminationLessonPlan::join('adm_tran_examination as e', 'adm_mst_examination_lesson_plan.examination_id', '=', 'e.examination_id')
           ->join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "e.examination_id")
           ->join('adm_tran_examination_lesson_plan_schedule as elps', function($join){
               $join->on('elps.routine_lesson_plan_session_id','asgn_exm.routine_lesson_plan_session_id');
@@ -839,12 +837,10 @@ class MyClassController extends Controller
     $this->data['PopQuiz'] = $pop_quizzes;
     $this->data['assesment'] = $assessments;
 
-    $this->data['teacher_lesson_plan_course_session_id'] = DB::table('adm_mst_routine_lesson_plan_session')
-      ->where('routine_id', $routine_id)
+    $this->data['teacher_lesson_plan_course_session_id'] = RoutineLessonPlanSession::where('routine_id', $routine_id)
       ->value('teacher_lesson_plan_course_session_id');
 
-    $this->data['course_id'] = DB::table('adm_tran_routine')
-      ->where('routine_id', $routine_id)
+    $this->data['course_id'] = RoutineModel::where('routine_id', $routine_id)
       ->value('course_id');
 
     //dd($this->data);
@@ -862,9 +858,9 @@ class MyClassController extends Controller
     
     $this->data['teacher_lesson_plan_course_session_id'] = $tlpcs_id;
 
-    $this->data['routine_id'] = DB::table('adm_mst_routine_lesson_plan_session')->where('teacher_lesson_plan_course_session_id', $tlpcs_id)->value('routine_id');
+    $this->data['routine_id'] = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $tlpcs_id)->value('routine_id');
     
-    $this->data['course_title'] = DB::table('courses')->where('id', $course_id)->value('title');
+    $this->data['course_title'] = Course::where('id', $course_id)->value('title');
 
     $this->data['lesson_details'] = LessonPlan::view_leaderboard($course_id, $tlpcs_id);
 
