@@ -36,21 +36,31 @@ class MentorshipLogsController extends Controller
                                     ])
                                     ->first();
     
-    $this->data['mentor_data'] =
-    [
-        'name' => $this->data['mentor']->full_name,
-        'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
-                        ->filter() 
-                        ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
-                        ->join(''),
-        'dob' => $this->data['mentor']->dob,
-        'phone' => $this->data['mentor']->mobile,
-        'email' => $this->data['mentor']->email,
-        'department' => $this->data['mentor']->program_name,
-        'semester' => $this->data['mentor']->semester_name,
-        'user_img' => $this->data['mentor']->user_img,
-        'role' => 'Teacher',
-    ];
+                                    $this->data['mentor'] = User::join('adm_tran_mentor_assign as ma', 'ma.teacher__id','users.id')
+                                    ->where('ma.student_id', Auth::user()->id)
+                                    ->where('ma.is_active', 'y')
+                                    ->where('ma.client_id', Auth::user()->client_id)
+                                    ->select(['users.*'])
+                                    ->first();
+                                
+                                if ($this->data['mentor']) {
+                                    $this->data['mentor_data'] = [
+                                        'name'       => $this->data['mentor']->full_name,
+                                        'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
+                                                          ->filter()
+                                                          ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                                                          ->join(''),
+                                        'dob'        => $this->data['mentor']->dob,
+                                        'phone'      => $this->data['mentor']->mobile,
+                                        'email'      => $this->data['mentor']->email,
+                                        'department' => $this->data['mentor']->program_name ?? '',
+                                        'semester'   => $this->data['mentor']->semester_name ?? '',
+                                        'user_img'   => $this->data['mentor']->user_img,
+                                        'role'       => 'Teacher',
+                                    ];
+                                } else {
+                                    $this->data['mentor_data'] = null; 
+                                }
 
     $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
         $join->on('ps.user_id', '=', 'users.id')

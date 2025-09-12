@@ -64,7 +64,7 @@
 </div>
 @endif
 
-@if($mentor)
+@if($mentor_data)
   <div class="row mb-3">
     <div class="col-12">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
