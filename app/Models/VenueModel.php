@@ -15,7 +15,36 @@ class VenueModel extends Model
 	protected $table = 'adm_tran_venue';
 	protected $primaryKey = 'venue_id';
 
-	protected $fillable = ['name','code'];
+	protected $fillable = [
+        'account_struct_id',
+        'venue_type_id',
+        'code',
+        'code_numeric',
+        'name',
+        'is_default_venue',
+        'is_exam_venue',
+        'total_capacity',
+        'actual_capacity',
+        'contact_person',
+        'phone',
+        'altenative_phone',
+        'email',
+        'alternative_email',
+        'camera_id',
+        'rfid_id',
+        'country',
+        'state_id',
+        'city',
+        'district_id',
+        'address_1',
+        'address_2',
+        'pincode',
+        'client_id',
+        'erp_id',
+        'is_active',
+        'created_by',
+        'updated_by',
+    ];
 
 	public static function updateVenueByErpId($update_data,$update_by) 
   {
