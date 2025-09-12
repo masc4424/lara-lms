@@ -346,11 +346,11 @@ $(document).ready(function () {
     // Function to delete academic info via programStudentId
     function deleteAcademicInfo(programStudentId, studentName) {
         Swal.fire({
-            title: 'Are you sure you want to delete academic information for ' + studentName + '?',
-            text: "This will deactivate the student's program enrollment and all related course enrollments.",
+            title: 'Are you absolutely sure?',
+            html: "You are about to <b><span class='text-danger'>PERMANENTLY DELETE</span></b> academic information for " + studentName + ". This action <b><span class='text-danger'>CANNOT</span></b> be undone and you will NOT be able to retrieve this data again.",
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonText: 'Yes, Delete',
+            confirmButtonText: 'Yes, Permanently Delete',
             cancelButtonText: 'Cancel',
             customClass: {
                 confirmButton: 'btn btn-danger me-3',
@@ -360,7 +360,7 @@ $(document).ready(function () {
         }).then(function (result) {
             if (result.value) {
                 $.ajax({
-                    url: ajax_route_delete || "{{ route('student.DeleteAcademicInfo') }}", // Set your route
+                    url: ajax_route_delete || "{{ route('student.DeleteAcademicInfo') }}",
                     type: 'POST',
                     data: {
                         program_student_id: programStudentId,
@@ -395,61 +395,6 @@ $(document).ready(function () {
         });
     }
     window.deleteAcademicInfo = deleteAcademicInfo;
-
-    // Optional: Delete via form submission pattern
-    $(document).on('submit', '.form-delete-academic', function(event) {
-        event.preventDefault();
-        
-        var studentName = $(this).data('student-name') || 'this student',
-            data = $(this).serialize(),
-            action = $(this).attr('action');
-            
-        Swal.fire({
-            title: 'Are you sure you want to delete academic information for ' + studentName + '?',
-            text: "This will deactivate the student's program enrollment and all related course enrollments.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Delete',
-            cancelButtonText: 'Cancel',
-            customClass: {
-                confirmButton: 'btn btn-danger me-3',
-                cancelButton: 'btn btn-label-secondary'
-            },
-            buttonsStyling: false
-        }).then(function (result) {
-            if (result.value) {
-                $.ajax({
-                    url: action,
-                    data: data,
-                    type: 'POST',
-                    success: function(response) {
-                        if (response.success) {
-                            Swal.fire({
-                                title: 'Deleted!',
-                                text: response.success_details || response.message,
-                                icon: 'success',
-                                customClass: {
-                                    confirmButton: 'btn btn-success'
-                                },
-                                buttonsStyling: false
-                            }).then(function() {
-                                location.reload();
-                            });
-                        } else {
-                            toastr.error(response.error || 'Delete operation failed');
-                        }
-                    },
-                    error: function(xhr) {
-                        let errorMessage = 'Something went wrong! Please try again.';
-                        if (xhr.responseJSON && xhr.responseJSON.error) {
-                            errorMessage = xhr.responseJSON.error;
-                        }
-                        toastr.error(errorMessage);
-                    }
-                });
-            }
-        });
-    });
 
     $(document).on('change', '.section-required', function() {
         var form = $(this).closest('form');

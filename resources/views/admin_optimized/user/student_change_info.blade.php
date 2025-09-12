@@ -190,11 +190,18 @@
                         {{ __('adminstaticword.Reset') }}
                       </button>
 
-                      <button type="button" class="btn btn-outline-danger" 
-                              onclick="deleteAcademicInfo('{{ $program_student->program_student_id }}', '{{ $user->full_name ?? 'this student' }}')">
-                        <i class="ti ti-trash me-1"></i>
-                        {{ __('adminstaticword.Delete') }}
-                      </button>
+                      {{-- Only show delete button if there are multiple active records --}}
+                      @php
+                        $activeRecordsCount = $program_students->where('is_active', 'y')->where('is_delete', 'n')->count();
+                      @endphp
+                      
+                      @if($activeRecordsCount > 1)
+                        <button type="button" class="btn btn-outline-danger" 
+                                onclick="deleteAcademicInfo('{{ $program_student->program_student_id }}', '{{ $user->full_name ?? 'this student' }}')">
+                          <i class="ti ti-trash me-1"></i>
+                          {{ __('adminstaticword.Delete') }}
+                        </button>
+                      @endif
                     </div>
                   </div>
 
