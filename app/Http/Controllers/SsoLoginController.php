@@ -9,6 +9,8 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use App\Models\SsoLogin;
 use App\Models\User;
+use App\ClientModel;
+use App\Models\OauthClients;
 
 class SsoLoginController extends Controller
 {
@@ -27,8 +29,7 @@ class SsoLoginController extends Controller
             $user->save();
 
             // Get domain from adm_mst_client table
-            $clientDomain = DB::table('adm_mst_client')
-            ->where('client_id', $user->client_id)
+            $clientDomain = ClientModel::where('client_id', $user->client_id)
             ->value('domain');
     
             // Prepare user data for encryption
@@ -46,8 +47,7 @@ class SsoLoginController extends Controller
             $encryptedData = Crypt::encrypt($userData);
     
                 // Query the oauth_clients table directly using query builder
-                $oauthClient = DB::table('oauth_clients')
-                    ->where('lms_client_id', $user->client_id)
+                $oauthClient = OauthClients::where('lms_client_id', $user->client_id)
                     ->where('type', 's')
                     ->where('app_type', 'sso')
                     ->first();
@@ -89,8 +89,7 @@ class SsoLoginController extends Controller
         $domain = $userDetails['domain'] ?? null;
 
         // Fetch client secret from the database using client_id
-        $client = DB::table('oauth_clients')
-            ->where('lms_client_id', $clientId)
+        $client = OauthClients::where('lms_client_id', $clientId)
             ->where('type', 'r')
             ->where('app_type', 'sso')
             ->first();

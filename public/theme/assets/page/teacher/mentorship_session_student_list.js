@@ -105,6 +105,21 @@ $(function () {
     }
   });
 
+  document.addEventListener("DOMContentLoaded", function () {
+    const timestampField = document.getElementById("ts");
+    const timestampSpan = document.getElementById("session-timestamp");
+    const dateSpan = document.getElementById("session-date");
+
+    document.getElementById("end-session-btn").addEventListener("click", function () {
+        if (!timestampField.value) {
+            const now = new Date();
+            timestampField.value = Math.floor(now.getTime() / 1000);
+
+            timestampSpan.innerText = now.toLocaleTimeString('en-GB');
+            dateSpan.innerText = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+    });
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

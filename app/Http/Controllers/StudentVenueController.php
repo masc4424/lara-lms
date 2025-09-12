@@ -39,6 +39,8 @@ use App\Models\ExamScheduleVenueModel;
 use App\VenueSelectionModel;
 use App\Models\VenueSelectionTempModel;
 use App\Models\ActivityLog;
+use App\ExaminationScheduleApplication;
+
 class StudentVenueController extends Controller
 {
   /**
@@ -53,7 +55,7 @@ class StudentVenueController extends Controller
       {
         sleep(1);
         
-          $result = DB::table('adm_tran_examination_schedule as es')
+          $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
             ->select('en.name as exam_name', 'es.schedule_title', 'esd.examination_schedule_details_id', 'c.title as course_name','v.code','v.total_capacity','v.district_id','v.pincode')
             //->selectRaw('GROUP_CONCAT(v.name) as venue_name')
             ->selectRaw('v.name as venue_name')
@@ -108,7 +110,7 @@ class StudentVenueController extends Controller
         {
           sleep(1);
           
-            $result = DB::table('adm_tran_examination_schedule_details as esd')
+            $result = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
                     ->join('adm_tran_examination_schedule_application as esa', 'esd.examination_schedule_id', '=', 'esa.examination_schedule_id')
                     ->join('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
                         $join->on('esac.mst_courses_id', '=', 'esd.mst_courses_id')
@@ -160,7 +162,7 @@ class StudentVenueController extends Controller
 
   public function get_venue_by_schedule(Request $request)
   {
-    $venues_result = DB::table('adm_tran_examination_schedule_details AS esd')
+    $venues_result = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details AS esd')
     ->select('esv.venue_id', 'v.code', 'v.name as venue_name')
     ->join('adm_tran_exam_schedule_venue AS esv', 'esv.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
     ->join('adm_tran_venue AS v', 'v.venue_id', '=', 'esv.venue_id')
@@ -196,7 +198,7 @@ class StudentVenueController extends Controller
             $examination_schedule_venue_id = $request->esv;
             $university_program_id = $request->up;  
 
-            $query = DB::table('adm_tran_examination_schedule_application as esa')
+            $query = ExaminationScheduleApplication::from('adm_tran_examination_schedule_application as esa')
                 ->join('adm_tran_examination_schedule_applicnt_course as esac', 'esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id')
                 ->join('adm_tran_exam_schedule_student as ess', function($join) {
                     $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
@@ -281,7 +283,7 @@ class StudentVenueController extends Controller
                     $examination_schedule_venue_id = $request->input('examination_schedule_venue_add');
                     $university_program_id = $request->input('university_program_id_add');
 
-                    $detailsIds = DB::table('adm_tran_examination_schedule_details as esd')
+                    $detailsIds = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
                         ->join('adm_tran_examination_schedule_application as esa', 'esa.examination_schedule_id', '=', 'esd.examination_schedule_id')
                         ->join('adm_tran_examination_schedule_applicnt_course as esac', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
                         ->leftJoin('adm_mst_venue_selection as vs', 'vs.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
@@ -346,19 +348,18 @@ class StudentVenueController extends Controller
                     // Else do manual insert into adm_mst_venue_selection (because $detailsIds was fetched)
                     foreach ($detailsIds as $detailsId) {
                         foreach ($student_array as $userId) {
-                            $registrationNo = DB::table('adm_tran_examination_schedule_application as esa')
+                            $registrationNo = ExaminationScheduleApplication::from('adm_tran_examination_schedule_application as esa')
                                 ->join('adm_tran_examination_schedule_applicnt_course as esac', 'esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id')
                                 ->where('esac.examination_schedule_applicnt_course_id', $userId)
                                 ->value('registration_no');
 
-                            $exists = DB::table('adm_mst_venue_selection')
-                                ->where('examination_schedule_details_id', $detailsId)
+                            $exists = VenueSelectionModel::where('examination_schedule_details_id', $detailsId)
                                 ->where('venue_id', $venue_id)
                                 ->where('registration_no', $registrationNo)
                                 ->exists();
 
                             if (!$exists) {
-                                DB::table('adm_mst_venue_selection')->insert([
+                                VenueSelectionModel::create([
                                     'examination_schedule_id' => $request->input('examination_schedule_id_add'),
                                     'examination_schedule_details_id' => $detailsId,
                                     'venue_id' => $venue_id,
@@ -398,7 +399,7 @@ class StudentVenueController extends Controller
             $examination_schedule_venue_id = $request->esv;
             $university_program_id = $request->up;
 
-            $query = DB::table('adm_tran_examination_schedule_application as esa')
+            $query = ExaminationScheduleApplication::from('adm_tran_examination_schedule_application as esa')
                 ->join('adm_tran_examination_schedule_applicnt_course as esac', 'esa.examination_schedule_application_id', '=', 'esac.examination_schedule_application_id')
                 ->join('adm_tran_exam_schedule_student as ess', function ($join) {
                     $join->on('esa.examination_schedule_id', '=', 'ess.examination_schedule_id');
@@ -490,8 +491,7 @@ class StudentVenueController extends Controller
                     foreach ($student_array as $user_id) {
                         // If detailsIds empty, you may want to fetch all relevant details_ids or handle as needed
                         // Example: fetch all related examination_schedule_details_id for this venue_id and user
-                        $detailsList = DB::table('adm_mst_venue_selection')
-                            ->where('venue_id', $venue_id)
+                        $detailsList = VenueSelectionModel::where('venue_id', $venue_id)
                             ->where('registration_no', function ($query) use ($user_id) {
                                 $query->select('esa.registration_no')
                                       ->from('adm_tran_examination_schedule_applicnt_course as esac')
@@ -502,8 +502,7 @@ class StudentVenueController extends Controller
                             ->pluck('examination_schedule_details_id');
 
                         foreach ($detailsList as $detailId) {
-                            DB::table('adm_mst_venue_selection')
-                                ->where('examination_schedule_details_id', $detailId)
+                            VenueSelectionModel::where('examination_schedule_details_id', $detailId)
                                 ->where('venue_id', $venue_id)
                                 ->where('registration_no', function ($query) use ($user_id) {
                                     $query->select('esa.registration_no')

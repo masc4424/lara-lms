@@ -38,6 +38,8 @@ use App\PoAccountModel;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProgramReportExport;
 use App\Models\ActivityLog;
+use App\Models\TermSellProgram;
+use App\Models\UniversityProgramDetails;
 
 use App\Helpers\ImageHelper;
 
@@ -208,8 +210,7 @@ class SellProgramController extends Controller
             $createdBy = Auth::User()->id;
 
             // Check if the program is already assigned to this term
-            $existingRecord = DB::table('adm_tran_term_sell_program')
-                ->where('term_id', $termId)
+            $existingRecord = TermSellProgram::where('term_id', $termId)
                 ->where('university_program_id', $programId)
                 ->where('client_id', $clientId)
                 ->first();
@@ -222,16 +223,18 @@ class SellProgramController extends Controller
             }
 
             // Insert the new record
-            $termSellProgramId = DB::table('adm_tran_term_sell_program')->insertGetId([
-                'term_id' => $termId,
-                'university_program_id' => $programId,
-                'client_id' => $clientId,
-                'is_active' => 'y',
-                'created_by' => $createdBy,
-                'created_at' => now(),
-                'updated_by' => $createdBy,
-                'updated_at' => now()
+            $termSellProgram = TermSellProgram::create([
+                'term_id'              => $termId,
+                'university_program_id'=> $programId,
+                'client_id'            => $clientId,
+                'is_active'            => 'y',
+                'created_by'           => $createdBy,
+                'created_at'           => now(),
+                'updated_by'           => $createdBy,
+                'updated_at'           => now()
             ]);
+
+            $termSellProgramId = $termSellProgram->term_sell_program_id;
 
             return response()->json([
                 'success' => true,
@@ -260,21 +263,19 @@ class SellProgramController extends Controller
 
     public function programDetails($term_sell_program_id)
     {
-        $record = DB::table('adm_tran_term_sell_program')->where('term_sell_program_id', $term_sell_program_id)->first();
+        $record = TermSellProgram::where('term_sell_program_id', $term_sell_program_id)->first();
 
         if (!$record) {
             return redirect()->back()->withErrors('No program found for the given ID.');
         }
 
-        $existingDetails = DB::table('adm_mst_university_program_details')
-            ->where('term_sell_program_id', $term_sell_program_id)
+        $existingDetails = UniversityProgramDetails::where('term_sell_program_id', $term_sell_program_id)
             ->first();
         // dd($existingDetails);    
 
         $university_program_id = $record->university_program_id;
 
-        $universityProgramData = DB::table('adm_mst_university_program')
-            ->where('university_program_id', $university_program_id)
+        $universityProgramData = UniversityProgramModel::where('university_program_id', $university_program_id)
             ->first();
         
         // dd($universityProgramData);
@@ -314,8 +315,7 @@ class SellProgramController extends Controller
             $userId = Auth::id();
 
             // Check if details already exist for this term_sell_program_id
-            $existingDetails = DB::table('adm_mst_university_program_details')
-                ->where('term_sell_program_id', $term_sell_program_id)
+            $existingDetails = UniversityProgramDetails::where('term_sell_program_id', $term_sell_program_id)
                 ->first();
 
             // Prepare data array
@@ -402,8 +402,7 @@ class SellProgramController extends Controller
 
             if ($existingDetails) {
                 // Update existing record
-                DB::table('adm_mst_university_program_details')
-                    ->where('term_sell_program_id', $term_sell_program_id)
+                UniversityProgramDetails::where('term_sell_program_id', $term_sell_program_id)
                     ->update($data);
                 
                 $message = 'Program details updated successfully.';
@@ -414,7 +413,7 @@ class SellProgramController extends Controller
                 $data['created_at'] = now();
                 $data['erp_id'] = null;
                 
-                DB::table('adm_mst_university_program_details')->insert($data);
+                UniversityProgramDetails::create($data);
                 $message = 'Program details saved successfully.';
             }
 
@@ -444,13 +443,11 @@ class SellProgramController extends Controller
             DB::beginTransaction();
 
             // First, delete from adm_mst_university_program_details table
-            $detailsDeleted = DB::table('adm_mst_university_program_details')
-                ->where('term_sell_program_id', $termSellProgramId)
+            $detailsDeleted = UniversityProgramDetails::where('term_sell_program_id', $termSellProgramId)
                 ->delete();
 
             // Then, delete from adm_tran_term_sell_program table
-            $assignmentDeleted = DB::table('adm_tran_term_sell_program')
-                ->where('term_sell_program_id', $termSellProgramId)
+            $assignmentDeleted = TermSellProgram::where('term_sell_program_id', $termSellProgramId)
                 ->delete();
 
             // Check if the assignment record was found and deleted
