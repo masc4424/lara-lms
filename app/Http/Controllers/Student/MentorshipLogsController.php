@@ -109,7 +109,7 @@ class MentorshipLogsController extends Controller
             return null;
         }
 
-        $rating = MentorDiractory::where('mentor_diractory_id', $dir->mentor_diractory_id)
+        $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
             ->where('student_id', Auth::id())
             ->where('client_id', Auth::user()->client_id)
             ->value('number_of_rating'); 
