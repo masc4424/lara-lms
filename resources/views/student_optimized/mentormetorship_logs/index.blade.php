@@ -276,13 +276,10 @@
 @else
 
   <div class="card d-flex align-items-center justify-content-center mb-2">
-    <h5 class="text-center mb-2 mt-4">{{ __("adminstaticword.no_mentor") }}</h5>
+    <h5 class="text-center mb-2 mt-4">No mentors assigned yet.</h5>
     <div class="text-center mb-1 mt-2">      
       <img class="h-px-250" src="{{ asset('images/mentor/no_mentor.png') }}" alt="no_mentor">
     </div>
-    <a href="{{ route('mentors.mentor_add')}}" class="btn btn-primary waves-effect waves-light mb-5">
-      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Mentor") }}
-    </a>
   </div>
 @endif
 
