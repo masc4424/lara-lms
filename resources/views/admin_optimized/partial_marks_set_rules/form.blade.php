@@ -30,7 +30,7 @@
     <div class="col mb-3">
       <div class="form-group">
         <label for="weightage" class="form-label">{{ __('adminstaticword.Weightage') }} <span class="text-danger">*</span></label>
-        <input type="number" step=2 name="weightage" value="{{ old('weightage', $data->weightage ?? '') }}" id="weightage" class="form-control" placeholder="Enter correct option number">
+        <input type="number" step=2 name="weightage" value="{{ old('weightage', isset($data->weightage) ? number_format($data->weightage, 0, '', '') : '') }}" id="weightage" class="form-control" placeholder="Enter correct option number">
       </div>
     </div>
   </div>
