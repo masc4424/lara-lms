@@ -67,7 +67,7 @@
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
             @if(!empty($student_profile_data['user_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student_profile_data['user_img']))
-              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$student_profile_data['user_img']}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+              <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student_profile_data['user_img']) }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
               {!! default_user_profile_image($student_profile_data['short_name'],'w-px-100 h-px-100','uploadedAvatar') !!}
             @endif
@@ -316,7 +316,7 @@
                             <div class="d-flex align-items-center me-5">
                               <div class="avatar avatar-xs d-flex">
                                 @if(!empty($item['old_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['old_mentor_img']))
-                                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$item['old_mentor_img']}}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
+                                  <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['old_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
                                 @else
                                   {!! default_user_profile_image($item['short_old_name'],'rounded-circle me-1','uploadedAvatar') !!}
                                 @endif
@@ -329,7 +329,7 @@
                             <div class="d-flex align-items-center gap-2">
                               <div class="avatar avatar-xs d-flex">
                                 @if(!empty($item['new_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['new_mentor_img']))
-                                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$item['new_mentor_img']}}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
+                                  <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['new_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
                                 @else
                                   {!! default_user_profile_image($item['short_new_name'],'rounded-circle me-1','uploadedAvatar') !!}
                                 @endif
