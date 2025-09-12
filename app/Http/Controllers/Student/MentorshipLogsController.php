@@ -35,6 +35,7 @@ class MentorshipLogsController extends Controller
                                         'users.*',
                                     ])
                                     ->first();
+    dd($this->data['mentor']);
     $this->data['mentor_data'] =
     [
         'name' => $this->data['mentor']->full_name,
