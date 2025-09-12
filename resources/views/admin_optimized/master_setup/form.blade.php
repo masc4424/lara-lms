@@ -55,7 +55,7 @@
   <div class="col mb-3">
     <div class="form-group">
       <label for="manual_order" class="form-label">Manual Order <span class="text-danger">*</span></label>
-      <input type="number" min=0 id="manual_order" name="manual_order" class="form-control" placeholder="Enter the manual number" value="{{isset($row) ? $row->manual_order : ''}}" required>
+      <input type="number" min="0" max="99" id="manual_order" name="manual_order" class="form-control" placeholder="Enter the manual number" value="{{isset($row) ? $row->manual_order : ''}}" required>
     </div>
   </div>
 </div>
