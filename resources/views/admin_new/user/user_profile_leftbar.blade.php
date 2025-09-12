@@ -3,7 +3,7 @@
     <div class="customer-avatar-section">
       <div class="d-flex align-items-center flex-column">
         @if(!empty($row->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$row->user_img))
-          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+          <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$row->user_img)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
         @else
           {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100','uploadedAvatar') !!}
         @endif

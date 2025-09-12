@@ -48,7 +48,7 @@ class RoutineController extends BaseController
       $enable_gps = checkMailConfiguration('enable_gps_for_attendance',Auth::user()->client_id);
 			foreach($result['classes'] as $class)
 			{
-				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
+				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? ImageHelper::file_get_content('profile_img/'.$class->teacher_image) : NULL;
 				$this->data['classList'][] = array(
 					"termId" => (int)$class->term_id,
 					"termName" => $class->term_name,
@@ -109,7 +109,7 @@ class RoutineController extends BaseController
         foreach($result as $student)
         {
           if($student->user_img && ImageHelper::file_exists_check('profile_img/'.$student->user_img)) {
-            $user_img = AWS_PATH_SHOW.'/profile_img/'.$student->user_img;
+            $user_img = ImageHelper::file_get_content('profile_img/'.$student->user_img);
           } else {
             $user_img = NULL;
           }
@@ -192,7 +192,7 @@ class RoutineController extends BaseController
         $this->data['eventList'] = [];
         foreach($calendar_events as $calendar_event)
         {
-          $teacherImage = (!empty($calendar_event->teacherImage) && ImageHelper::file_exists_check('profile_img/'.$calendar_event->teacherImage)) ? AWS_PATH_SHOW.'/profile_img/'.$calendar_event->teacherImage : NULL;
+          $teacherImage = (!empty($calendar_event->teacherImage) && ImageHelper::file_exists_check('profile_img/'.$calendar_event->teacherImage)) ? ImageHelper::file_get_content('profile_img/'.$calendar_event->teacherImage) : NULL;
           $this->data['eventList'][] = [
             "id"            => (int)$calendar_event->id,
             "eventCategory" => $calendar_event->eventCategory,

@@ -236,7 +236,7 @@ class CourseController extends Controller
 
                     if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
                     {
-                      $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
+                      $image_path = ImageHelper::file_get_path('profile_img/'.$instructor[2]);
                        $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
                     }
                     else

@@ -59,7 +59,7 @@ class SlotController extends Controller
   {
       if($request->ajax()) {
           try {
-              $query = ExamSlotModel::where('adm_tran_exam_slot.client_id', '=', Auth::User()->client_id);
+              $query = ExamSlotModel::where('adm_tran_exam_slot.client_id', '=', Auth::User()->client_id)->orderBy('exam_slot_id','DESC');
               
               // Apply filter based on request parameter
               if ($request->has('filter')) {

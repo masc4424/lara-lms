@@ -15,7 +15,7 @@
       <h5 class="card-header">{{$row->name}}</h5>
 
       @if($row->announcement_file!="")
-      <a url="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink" class="btn btn-primary waves-effect waves-light" target="_blank">
+      <a url="{{App\Helpers\ImageHelper::file_get_path('announcements/'.$row->announcement_file)}}" id="downloadLink" class="btn btn-primary waves-effect waves-light" target="_blank">
         <i class="ti ti-download me-1"></i>{{ __('adminstaticword.Download') }} Attachment
       </a>
       @endif
@@ -29,7 +29,7 @@
   <div class="col-12 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
       <div class="card-body announcements-container">
-        {!!$row->description!!}
+        {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $row->description)!!}
       </div>
     </div>
   </div>

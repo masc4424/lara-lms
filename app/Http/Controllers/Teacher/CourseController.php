@@ -1849,7 +1849,7 @@ class CourseController extends Controller
             //dd($input);
             //$data = Course::findOrFail($id);
             $data->update($input);
-            ActivityLog::create_activity_log('update', 'Active Course', $id);
+            ActivityLog::create_activity_log('update', 'Active Course', $course_id);
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Image')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title. ' ' . __('adminstaticword.Course').' '.__('adminstaticword.Image')]));

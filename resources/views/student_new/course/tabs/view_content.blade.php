@@ -70,10 +70,10 @@
               $file_name = pathinfo($media_path, PATHINFO_FILENAME).'.'.$ext;
             @endphp
             @if(in_array($ext,['jpg','png','jpeg','jfif']))
-              <img src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" style="width:100%; height:auto;">
+              <img src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" style="width:100%; height:auto;">
             @elseif(in_array($ext,['pdf','txt']))
 
-              <object data="{{ AWS_PATH_SHOW }}/course_content/{{ $course_structure_content_session->media_path }}" type="application/pdf" width="100%" height="800px">
+              <object data="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="application/pdf" width="100%" height="800px">
                 <img src="{{ asset('images/errors/obj404error.png') }}" alt="Login Limit Reached Illustration" class="d-block m-auto"><br>
                 <p class="text-center fs-4">File not found</p>
               </object>
@@ -84,7 +84,7 @@
               <iframe id="courseContent" src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}#toolbar=0&navpanes=0&scrollbar=0" frameBorder="0" scrolling="auto" width="100%" height="800px"></iframe> -->
             @elseif(in_array($ext,['mp3']))
             <audio class="w-100" id="plyr-audio-player" controls>
-              <source src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}" type="audio/mp3">
+              <source src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}" type="audio/mp3">
               Your browser does not support the video tag.
             </audio>
             @elseif(in_array($ext,['mp4']))
@@ -94,7 +94,7 @@
               playsinline
               controls>
               <source
-                src="{{AWS_PATH_SHOW}}/course_content/{{$course_structure_content_session->media_path}}"
+                src="{{App\Helpers\ImageHelper::file_get_path('course_content/'.$course_structure_content_session->media_path)}}"
                 type="video/mp4" />
                 Your browser does not support the video tag.
             </video>

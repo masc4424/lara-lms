@@ -14,7 +14,7 @@
           <i class="ti ti-download me-1"></i>{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Attachment') }}
         </a> --}}
 
-        <a href="{{AWS_PATH_SHOW}}/announcements/{{$row->announcement_file}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light" title="Download Attachment" target="_blank">
+        <a href="{{App\Helpers\ImageHelper::file_get_path('announcements/'.$row->announcement_file)}}" id="downloadLink"  class="btn btn-xs btn-primary waves-effect waves-light" title="Download Attachment" target="_blank">
           <i class="ti ti-download me-1"></i>{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Attachment') }}
         </a>
       @endif
@@ -29,7 +29,7 @@
   <div class="col-12 mb-md-0 mb-4">
     <div class="card invoice-preview-card">
       <div class="card-body announcements-container">
-        {!!$row->description!!}
+        {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $row->description )!!}
       </div>
     </div>
   </div>
