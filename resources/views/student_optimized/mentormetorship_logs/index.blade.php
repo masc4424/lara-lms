@@ -91,7 +91,11 @@
           <div class="text-muted small">{{ __('adminstaticword.Mentor') }} {{ __('adminstaticword.Name') }}</div>
           <div class="d-flex align-items-center gap-2">
             @if(!empty($mentor_data['user_img']))
-              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $mentor_data['user_img'] }}" alt="Avatar" class="rounded-circle" width="40" height="40" >
+            <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/' . $mentor_data['user_img']) }}" 
+              alt="Avatar" 
+              class="rounded-circle" 
+              width="40" 
+              height="40">
             @else
               <div class="d-flex align-items-center justify-content-center rounded-circle bg-label-primary text-white p-2" style="font-size: 1rem;">
                 {{ strtoupper($mentor_data['short_name']) }}
@@ -124,7 +128,7 @@
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
             @if(!empty($student_profile_data['user_img']))
-              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{ $student_profile_data['user_img'] }}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+              <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student_profile_data['user_img']) }}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
             @else
               <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
                 {{ strtoupper($student_profile_data['short_name']) }}
@@ -232,7 +236,7 @@
                                                 <div class="d-flex align-items-center me-5">
                                                     <div class="avatar avatar-xs d-flex">
                                                         @if(!empty($item['old_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['old_mentor_img']))
-                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$item['old_mentor_img']}}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
+                                                            <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['old_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
                                                         @else
                                                             {!! default_user_profile_image($item['short_old_name'],'rounded-circle me-1','uploadedAvatar') !!}
                                                         @endif
@@ -245,7 +249,7 @@
                                                 <div class="d-flex align-items-center gap-2">
                                                     <div class="avatar avatar-xs d-flex">
                                                         @if(!empty($item['new_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['new_mentor_img']))
-                                                            <img src="{{AWS_PATH_SHOW}}/profile_img/{{$item['new_mentor_img']}}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
+                                                            <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['new_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
                                                         @else
                                                             {!! default_user_profile_image($item['short_new_name'],'rounded-circle me-1','uploadedAvatar') !!}
                                                         @endif
