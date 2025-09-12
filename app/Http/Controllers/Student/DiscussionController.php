@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 use Auth;
 use Session;
@@ -121,7 +122,7 @@ class DiscussionController extends Controller
                     $currentUser = Auth::user();
                     $otherLikesCount = $totalLikes - 1;
                     $likedUsersText = $currentUser->full_name;
-                    $likerImage = $currentUser->user_img ?? null;
+                    $likerImage = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img) ?? null;
                     $likerName = $currentUser->full_name;
                     if ($otherLikesCount > 0) {
                         $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -136,7 +137,7 @@ class DiscussionController extends Controller
 
                     $otherLikesCount = $totalLikes - 1;
                     $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-                    $likerImage = $latestLiker->user_img ?? null;
+                    $likerImage = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ?? null;
                     $likerName = $latestLiker->full_name ?? 'Unknown';
                     if ($otherLikesCount > 0) {
                         $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -239,7 +240,7 @@ class DiscussionController extends Controller
                 $currentUser = Auth::user();
                 $otherLikesCount = $totalLikes - 1;
                 $likedUsersText = $currentUser->full_name;
-                $likerImage = $currentUser->user_img ?? null;
+                $likerImage = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img) ?? null;
                 $likerName = $currentUser->full_name;
                 
                 if ($otherLikesCount > 0) {
@@ -255,7 +256,7 @@ class DiscussionController extends Controller
 
                 $otherLikesCount = $totalLikes - 1;
                 $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-                $likerImage = $latestLiker->user_img ?? null;
+                $likerImage = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ?? null;
                 $likerName = $latestLiker->full_name ?? 'Unknown';
 
                 if ($otherLikesCount > 0) {
@@ -837,7 +838,7 @@ class DiscussionController extends Controller
             
                 $otherLikesCount = $totalLikes - 1;
                 $responseData['liked_users_text'] = $currentUser->full_name;
-                $responseData['liker_image'] = $currentUser->user_img;
+                $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img);
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
                     $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -854,7 +855,7 @@ class DiscussionController extends Controller
 
                     $otherLikesCount = $totalLikes - 1;
                     $responseData['liked_users_text'] = $latestLiker->full_name;
-                    $responseData['liker_image'] = $latestLiker->user_img;
+                    $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img);
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
                         $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -929,7 +930,7 @@ class DiscussionController extends Controller
             
                 $otherLikesCount = $totalLikes - 1;
                 $responseData['liked_users_text'] = $currentUser->full_name;
-                $responseData['liker_image'] = $currentUser->user_img;
+                $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img);
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
                     $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -946,7 +947,7 @@ class DiscussionController extends Controller
 
                     $otherLikesCount = $totalLikes - 1;
                     $responseData['liked_users_text'] = $latestLiker->full_name;
-                    $responseData['liker_image'] = $latestLiker->user_img;
+                    $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img);
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
                         $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -956,6 +957,7 @@ class DiscussionController extends Controller
                     $responseData['liker_image'] = null;
                     $responseData['liker_name'] = '';
                 }
+
             }
 
             return response()->json($responseData);

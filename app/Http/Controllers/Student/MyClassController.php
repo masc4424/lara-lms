@@ -27,6 +27,7 @@ use App\CourseStudentModel;
 use App\Models\ExaminationLessonPlan;
 
 use Illuminate\Http\Request;
+use App\Helpers\ImageHelper;
 
 class MyClassController extends Controller
 {
@@ -568,10 +569,10 @@ class MyClassController extends Controller
     $this->data['recordings'] = OmpTransactionModel::getRecordings($routine_id);
     if($omp_transaction_id != null){
       $recording = OmpTransactionModel::where('omp_transaction_id', $omp_transaction_id)->first('recording_file');
-      $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$recording->recording_file;
+      $this->data['media_path'] = ImageHelper::file_get_path('zoom_recordings/'.$recording->recording_file);
     } else {
       if(isset($this->data['recordings'][0]->recording_file) && !empty($this->data['recordings'][0]->recording_file)){
-        $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$this->data['recordings'][0]->recording_file;
+        $this->data['media_path'] = ImageHelper::file_get_path('zoom_recordings/'.$this->data['recordings'][0]->recording_file);
       }
     }
 

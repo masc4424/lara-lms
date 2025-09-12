@@ -18,6 +18,7 @@ use Illuminate\Support\Str;
 use App\AcademicStructureUserRoleModel;
 use Illuminate\Support\Facades\Storage;
 use App\ChatBlockUserModel;
+use App\Helpers\ImageHelper;
 
 
 class MessagesController extends Controller
@@ -121,7 +122,7 @@ class MessagesController extends Controller
 
         return Response::json([
             'firstchar' => substr(strtoupper($fetch->fname), 0, 1),
-            'awspath_show' => AWS_PATH_SHOW . '/profile_img/',
+            'awspath_show' => ImageHelper::file_get_path('profile_img/' . ($userAvatar ?? '')),
             'favorite' => $favorite,
             'fetch' => $fetch ?? null,
             'user_avatar' => $userAvatar ?? '',

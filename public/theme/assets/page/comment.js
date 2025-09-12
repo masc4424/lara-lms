@@ -790,10 +790,10 @@ $('.like-btn_post').click(function () {
                             avatarContainer.remove(); 
                             
                             if (imageContainer.length) {
-                                imageContainer.attr('src', AWS_PATH_SHOW + response.liker_image);
+                                imageContainer.attr('src',response.liker_image);
                             } else {
                                 var newImage = $('<img>').attr({
-                                    'src': AWS_PATH_SHOW + response.liker_image,
+                                    'src': response.liker_image,
                                     'alt': 'user-avatar',
                                     'class': 'avatar me-2 rounded-circle',
                                     'id': 'uploadedAvatar',
@@ -807,7 +807,7 @@ $('.like-btn_post').click(function () {
                             createDefaultAvatar();
                         };
                         
-                        tempImg.src = AWS_PATH_SHOW + response.liker_image;
+                        tempImg.src = response.liker_image;
                     } else {
                         createDefaultAvatar();
                     }

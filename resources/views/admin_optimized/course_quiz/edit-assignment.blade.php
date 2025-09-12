@@ -294,7 +294,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 			<div class="col-md-6 col-xs-12">
 				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
-					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->instruction}}</textarea>
+					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($per_info->instruction) !!}</textarea>
 				</div>
 			</div>
 			</div>

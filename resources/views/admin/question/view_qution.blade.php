@@ -1,7 +1,7 @@
 
 
         @foreach($question_array as $key=>$value)
-          <h3><b>{!! $value->question_txt !!} </b></h3>
+          <h3><b>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->question_txt) !!} </b></h3>
           @php
          
 
@@ -21,7 +21,7 @@
               <div class="col-md-6">
               
                 @if($value->$courrect == 'on')<i class="fa fa-check fa-lg" aria-hidden="true" style="color:green"></i>@endif
-                <label for=""> {!! $value->$option !!}</label>
+                <label for=""> {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->$option) !!}</label>
                 
               </div>
               @endif
@@ -35,7 +35,7 @@
               @if($value->$option)
               <div class="col-md-6">
                 
-                @if($value->$courrect == 'on')<i class="fa fa-check fa-lg" aria-hidden="true" style="color:green"></i>@endif<label for="">{!! $value->$option !!}</label>
+                @if($value->$courrect == 'on')<i class="fa fa-check fa-lg" aria-hidden="true" style="color:green"></i>@endif<label for="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->$option) !!}</label>
                 
               </div>
               @endif
@@ -56,7 +56,7 @@
             <div class="row">
               <div class="col-md-6">
                
-                @if($value->$courrect == 'on')<i class="fa fa-check fa-lg" aria-hidden="true" style="color:green"></i>@endif<label for="">{!! $value->$option !!}</label>
+                @if($value->$courrect == 'on')<i class="fa fa-check fa-lg" aria-hidden="true" style="color:green"></i>@endif<label for="">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value->$option) !!}</label>
                 
               </div>
             </div>

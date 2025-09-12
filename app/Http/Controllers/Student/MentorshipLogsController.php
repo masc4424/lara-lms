@@ -35,21 +35,32 @@ class MentorshipLogsController extends Controller
                                         'users.*',
                                     ])
                                     ->first();
-    $this->data['mentor_data'] =
-    [
-        'name' => $this->data['mentor']->full_name,
-        'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
-                        ->filter() 
-                        ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
-                        ->join(''),
-        'dob' => $this->data['mentor']->dob,
-        'phone' => $this->data['mentor']->mobile,
-        'email' => $this->data['mentor']->email,
-        'department' => $this->data['mentor']->program_name,
-        'semester' => $this->data['mentor']->semester_name,
-        'user_img' => $this->data['mentor']->user_img,
-        'role' => 'Teacher',
-    ];
+    
+                                    $this->data['mentor'] = User::join('adm_tran_mentor_assign as ma', 'ma.teacher__id','users.id')
+                                    ->where('ma.student_id', Auth::user()->id)
+                                    ->where('ma.is_active', 'y')
+                                    ->where('ma.client_id', Auth::user()->client_id)
+                                    ->select(['users.*'])
+                                    ->first();
+                                
+                                if ($this->data['mentor']) {
+                                    $this->data['mentor_data'] = [
+                                        'name'       => $this->data['mentor']->full_name,
+                                        'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
+                                                          ->filter()
+                                                          ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                                                          ->join(''),
+                                        'dob'        => $this->data['mentor']->dob,
+                                        'phone'      => $this->data['mentor']->mobile,
+                                        'email'      => $this->data['mentor']->email,
+                                        'department' => $this->data['mentor']->program_name ?? '',
+                                        'semester'   => $this->data['mentor']->semester_name ?? '',
+                                        'user_img'   => $this->data['mentor']->user_img,
+                                        'role'       => 'Teacher',
+                                    ];
+                                } else {
+                                    $this->data['mentor_data'] = null; 
+                                }
 
     $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
         $join->on('ps.user_id', '=', 'users.id')
@@ -98,7 +109,6 @@ class MentorshipLogsController extends Controller
         ->orderBy('r.date')
         ->get();
 
-    // Keep original mentorship_sessions for backward compatibility
     $this->data['mentorship_sessions'] = $completed_sessions->map(function ($row) {
         $dir = MentorDiractory::where('routine_id', $row->routine_id)
             ->where('student_id', Auth::id())
@@ -109,7 +119,7 @@ class MentorshipLogsController extends Controller
             return null;
         }
 
-        $rating = MentorDiractory::where('mentor_diractory_id', $dir->mentor_diractory_id)
+        $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
             ->where('student_id', Auth::id())
             ->where('client_id', Auth::user()->client_id)
             ->value('number_of_rating'); 
@@ -301,16 +311,16 @@ class MentorshipLogsController extends Controller
     return view(theme_student.'.mentormetorship_logs.index', $this->data);
   }
 
-  public function rating(Request $request) 
-  {
-    $mentor_diractory_id = $request->get('mentor_diractory_id'); 
+    public function rating(Request $request) 
+    {
+        $mentor_diractory_id = $request->get('mentor_diractory_id'); 
 
-    $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
-        'mentor_diractory_id' => $mentor_diractory_id
-    ])->render();
+        $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
+            'mentor_diractory_id' => $mentor_diractory_id
+        ])->render();
 
-    return response()->json(['success' => true, 'html' => $returnHTML]);
-}
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+    }
 
 
   public function storeRating(Request $request)

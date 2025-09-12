@@ -212,12 +212,12 @@ class TeacherController extends Controller
     $this->data['pdf_file'] = '';
     if(!empty($this->data['per_info']->annoted_file)){
       if(ImageHelper::file_exists_check('/'.$this->data['per_info']->annoted_file)){
-        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$this->data['per_info']->annoted_file;
+        $this->data['pdf_file'] = URL::to('/').ImageHelper::file_get_path($this->data['per_info']->annoted_file);
       }
     }
     else if(!empty($this->data['per_info']->all_question_one_file_upload)){
       if(ImageHelper::file_exists_check('/'.$this->data['per_info']->all_question_one_file_upload)){
-        $this->data['pdf_file'] = URL::to('/').AWS_PATH_SHOW.'/'.$this->data['per_info']->all_question_one_file_upload;
+        $this->data['pdf_file'] = URL::to('/').ImageHelper::file_get_path($this->data['per_info']->all_question_one_file_upload);
       }
     }
 

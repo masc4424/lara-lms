@@ -32,7 +32,7 @@ window.onload = (function () {
               
           ],
           
-          order: [],
+          order: [[5, 'asc']],
       };
 
       loadDT(dt_ajax_table, config);

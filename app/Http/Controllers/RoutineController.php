@@ -615,6 +615,11 @@ class RoutineController extends Controller
     $this->data['back_log_routine_enabled_data'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
     //dd($this->data['back_log_routine_enabled_data']);
     //return view('admin.routine.create',$this->data);
+
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+    $firstTerm = $this->data['terms']->first();
+    $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
   
     return view(theme_admin.'.routine.form',$this->data);
   }
@@ -970,7 +975,7 @@ class RoutineController extends Controller
             ->addColumn('teacher', function($row){
               // Check for teacher image
               if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
-                  $image_path = '<img src="'.AWS_PATH_SHOW.'/profile_img/'.$row->teacher_image.'" alt="Avatar" class="rounded-circle">';
+                  $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->teacher_image).'" alt="Avatar" class="rounded-circle">';
               } else {
                   $shortname = strtoupper(substr($row->teacher, 0, 1));
                   $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
