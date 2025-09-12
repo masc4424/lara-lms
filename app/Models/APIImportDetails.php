@@ -40,7 +40,7 @@ class APIImportDetails extends Model
 
 
   public static function getSuccessDataSet($param = array()){
-    $fetchData = APIImportDetails::where(['rand_upload_lock' => $param['rand_no'], 'record_status' => 'y'])->get();
+    $fetchData = APIImportDetails::where(['rand_upload_lock' => $param['rand_no'], 'record_status' => 'y'])->order_by('api_import_details_id','asc')->get();
     return $fetchData;
   }
 
