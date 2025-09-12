@@ -396,7 +396,7 @@ use Carbon\Carbon;
           <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
             <a href="{{route('teacher.course.content',$value->id)}}">
               @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
-              <img class="img-fluid h-100  rounded-top" src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+              <img class="img-fluid h-100  rounded-top" src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" alt="{{$value->title}}"/>
               @else
               {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
               @endif

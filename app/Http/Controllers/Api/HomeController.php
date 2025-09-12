@@ -44,7 +44,7 @@ class HomeController extends BaseController
 				'projectTitle' => $defaultSettings->project_title,
 				'copyRightText' => $defaultSettings->cpy_txt,
         'clientName'  => $clientInfo->name,
-				'clientLogo' => (!empty($clientInfo->logo_2) && ImageHelper::file_exists_check('client_logo/'.$clientInfo->logo_2)) ? AWS_PATH_SHOW.'/client_logo/'.$clientInfo->logo_2 : NULL,
+				'clientLogo' => (!empty($clientInfo->logo_2) && ImageHelper::file_exists_check('client_logo/'.$clientInfo->logo_2)) ? URL::to('').'/client_logo/'.$clientInfo->logo_2 : NULL,
 				'defaultLogo' => (!empty($defaultSettings->logo) && file_exists(public_path().'/images/logo/'.$defaultSettings->logo)) ? URL::to('').'/images/logo/'.$defaultSettings->logo : NULL
 			];
 			return $this->sendResponse($this->data,'', 'array');
@@ -62,7 +62,7 @@ class HomeController extends BaseController
 		}
 		try {
 			$user = Auth::user();
-			$user_img = (!empty($user->user_img) && ImageHelper::file_exists_check('profile_img/'.$user->user_img)) ? AWS_PATH_SHOW.'/profile_img/'.$user->user_img : NULL;
+			$user_img = (!empty($user->user_img) && ImageHelper::file_exists_check('profile_img/'.$user->user_img)) ? ImageHelper::file_get_path('profile_img/'.$user->user_img) : NULL;
 			$this->data = [
 				'user_id' => $user->id,
 				'fname' => $user->fname,
@@ -173,7 +173,7 @@ class HomeController extends BaseController
       }
 			foreach($result['classes'] as $class)
 			{
-				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? AWS_PATH_SHOW.'/profile_img/'.$class->teacher_image : NULL;
+				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? ImageHelper::file_get_path('profile_img/'.$class->teacher_image) : NULL;
 				$this->data['classes'][] = array(
 					"termId" => (int)$class->term_id,
 					"termName" => $class->term_name,
@@ -314,7 +314,7 @@ class HomeController extends BaseController
 						$teacherDetails[$i]['name'] = $teacher_name;
 						if($teacher_image){
 							if(ImageHelper::file_exists_check('profile_img/'.$teacher_image)) {
-								$user_img = AWS_PATH_SHOW.'/profile_img/'.$teacher_image;
+								$user_img = ImageHelper::file_get_path('profile_img/'.$teacher_image);
 							} else {
 								$user_img = $default_profile_img;
 							}
@@ -329,7 +329,7 @@ class HomeController extends BaseController
 						$preview_image = NULL;
 					} else {
 						if(ImageHelper::file_exists_check('course/'.$val->preview_image)) {
-							$preview_image = AWS_PATH_SHOW.'/course/'.$val->preview_image;
+							$preview_image = ImageHelper::file_get_path('course/'.$val->preview_image);
 						} else {
 							$preview_image = $default_course_img;
 						}

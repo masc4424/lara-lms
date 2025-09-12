@@ -5,7 +5,7 @@
 	</tr>
 	<tr>
 		<td class="column-left align-top">
-      {!! $general_instruction !!}
+      {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $general_instruction) !!}
 		</td>
 		<td class="column-right align-top">
       <p class="mb-3">While uploading your answer file, follow these steps -</p>

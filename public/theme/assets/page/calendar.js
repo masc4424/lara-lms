@@ -943,11 +943,13 @@ $( document ).ready(function() {
 });
 $(document).ready(function () {
     function autoSelect($select) {
-        if ($select.length > 0 && $select.find("option").length > 1) {
-            $select.val($select.find("option:eq(1)").val()).trigger("change");
-            return true;
-        }
-        return false;
+        setTimeout(function () {
+            if ($select.length > 0 && $select.find("option").length > 1) {
+                $select.val($select.find("option:eq(1)").val()).trigger("change");
+                return true;
+            }
+         }, 400);
+      return false;
     }
 
     $("#term_id_1").on("change", function () {
@@ -955,15 +957,16 @@ $(document).ready(function () {
             if (autoSelect($("#university_program"))) {
                 $("#university_program").one("change", function () {
                     setTimeout(function () {
-                        if (autoSelect($("#course"))) {
-                            $("#course").one("change", function () {
-                                setTimeout(function () {
-                                    if (autoSelect($("#section"))) {
-                                        refreshCalendar();
-                                    }
-                                }, 400);
-                            });
-                        }
+                      refreshCalendar();
+                      //  if (autoSelect($("#program"))) {
+                          //  $("#program").one("change", function () {
+                               // setTimeout(function () {
+                                  //  if (autoSelect($("#section"))) {
+                                        //refreshCalendar();
+                                   // }
+                               // }, 400);
+                          //  });
+                      //  }
                     }, 400);
                 });
             }

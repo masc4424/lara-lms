@@ -113,7 +113,7 @@
                                 <p>{{ $comment->comment }}</p>
                                 @if($comment->audio_blob)
                                     <audio class="w-75 mt-4" id="plyr-audio-player" controls>
-                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $comment->audio_blob }}" type="audio/mp3">
+                                        <source src="{{ App\Helpers\ImageHelper::file_exists_check('comment_audio/' . $comment->audio_blob) }}" type="audio/mp3">
                                         Your browser does not support the audio tag.
                                     </audio>
                                 @endif
@@ -181,7 +181,7 @@
                                                         <p>{{ $reply->comment }}</p>
                                                         @if($reply->audio_blob)
                                                             <audio class="w-75 mt-4" id="plyr-audio-player" controls>
-                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $reply->audio_blob }}" type="audio/mp3">
+                                                                <source src="{{ App\Helpers\ImageHelper::file_exists_check('comment_audio/' . $comment->audio_blob) }}" type="audio/mp3">
                                                                 Your browser does not support the audio tag.
                                                             </audio>
                                                         @endif
@@ -243,7 +243,7 @@
                                                                                 <p>{{ $subReply->comment }}</p>
                                                                                 @if($subReply->audio_blob)
                                                                                     <audio class="w-75 mt-4" id="plyr-audio-player" controls>
-                                                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $subReply->audio_blob }}" type="audio/mp3">
+                                                                                        <source src="{{ App\Helpers\ImageHelper::file_exists_check('comment_audio/' . $comment->audio_blob) }}" type="audio/mp3">
                                                                                         Your browser does not support the audio tag.
                                                                                     </audio>
                                                                                 @endif
@@ -304,7 +304,7 @@
                                                                                                         <p>{{ $fourthReply->comment }}</p>
                                                                                                         @if($fourthReply->audio_blob)
                                                                                                             <audio class="w-75 mt-4" id="plyr-audio-player" controls>
-                                                                                                                <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fourthReply->audio_blob }}" type="audio/mp3">
+                                                                                                                <source src="{{ App\Helpers\ImageHelper::file_exists_check('comment_audio/' . $comment->audio_blob) }}" type="audio/mp3">
                                                                                                                 Your browser does not support the audio tag.
                                                                                                             </audio>
                                                                                                         @endif
@@ -365,7 +365,7 @@
                                                                                                                                 <p>{{ $fifthReply->comment }}</p>
                                                                                                                                 @if($fifthReply->audio_blob)
                                                                                                                                     <audio class="w-75 mt-4" id="plyr-audio-player" controls>
-                                                                                                                                        <source src="{{ AWS_PATH_SHOW }}/comment_audio/{{ $fifthReply->audio_blob }}" type="audio/mp3">
+                                                                                                                                        <source src="{{ App\Helpers\ImageHelper::file_exists_check('comment_audio/' . $comment->audio_blob) }}" type="audio/mp3">
                                                                                                                                         Your browser does not support the audio tag.
                                                                                                                                     </audio>
                                                                                                                                 @endif
