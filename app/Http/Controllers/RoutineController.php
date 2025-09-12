@@ -615,6 +615,11 @@ class RoutineController extends Controller
     $this->data['back_log_routine_enabled_data'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
     //dd($this->data['back_log_routine_enabled_data']);
     //return view('admin.routine.create',$this->data);
+
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+    $firstTerm = $this->data['terms']->first();
+    $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
   
     return view(theme_admin.'.routine.form',$this->data);
   }

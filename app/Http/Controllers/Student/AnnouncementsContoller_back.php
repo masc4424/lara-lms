@@ -16,6 +16,7 @@ use App\Course;
 use App\AnnouncementModel;
 use App\ProgramModel;
 use App\Terms;
+use App\CourseStudentModel;
 
 
 class AnnouncementsContoller extends Controller
@@ -39,14 +40,12 @@ class AnnouncementsContoller extends Controller
     $clientId = Auth::User()->client_id;
 
     // Retrieve course_id and section_id based on user_id
-    $courseIds = DB::table('adm_tran_course_student')
-        ->where('user_id', $userId)
+    $courseIds = CourseStudentModel::where('user_id', $userId)
         ->where('is_active', 'y')
         ->pluck('course_id')
         ->toArray();
 
-    $sectionIds = DB::table('adm_tran_course_student')
-        ->where('user_id', $userId)
+    $sectionIds = CourseStudentModel::where('user_id', $userId)
         ->where('is_active', 'y')
         ->pluck('section_id')
         ->toArray();

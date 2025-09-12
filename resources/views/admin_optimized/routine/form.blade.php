@@ -64,9 +64,13 @@
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Terms') }} <span class="text-danger">*</span></label>
                 <select id="term_id" name="term_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getRoutineProgramListByTerm')}}" data-next-value="{{old('program_id')}}" data-placeholder="Select {{ __('adminstaticword.Terms') }}">
-                  <option value="" selected>{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Terms') }}</option>
                   @foreach($term_list as $value)
-                  <option @if(old('term_id') == $value->term_id) {{ 'selected' }} @endif value="{{$value->term_id}}">{{$value->term_name}}</option>
+                  <option value="{{$value->term_id}}"
+
+                    @if(old('term_id', $selected_term_id) == $value->term_id) selected @endif
+
+                    >{{$value->term_name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -301,6 +305,11 @@
 <script>
 var page = "{{ $parent_title }}",
     ajaxUrl = "{{ $route_list }}";
+$( document ).ready(function() {
+    if ($("#term_id").val()) {
+        $("#term_id").trigger("change");
+    }
+});
 </script>
 <script src='{{asset(theme."assets/page/routine.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

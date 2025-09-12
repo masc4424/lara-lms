@@ -30,6 +30,10 @@ use DataTables;
 use App\ProgramModel;
 use App\UniversityProgramModel;
 use App\Models\ExamLessonPlan;
+use App\ExaminationNameModel;
+use App\Models\StudentExamAnswerSheetIndividualUpload;
+use App\Models\ExaminationLessonPlanSchedule;
+use App\Models\ExamSlotInvigilatorStudentModel;
 
 use App\Helpers\ImageHelper;
 
@@ -294,7 +298,7 @@ class StudentExaminationController extends Controller
     public function index(Request $request)
     {
         $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
-        $exams = DB::table('adm_tran_examination as e')
+        $exams = ExaminationModel::from('adm_tran_examination as e')
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
         ->join('users as u','aes.student_id','u.id')
@@ -310,7 +314,7 @@ class StudentExaminationController extends Controller
         $data['exams'] = $exams->pluck('e.name','e.examination_id','aes.assign_exam_student_id')->all();
 
         // Get exam types for dropdown
-        $examTypes = DB::table('adm_mst_examination_name as en')
+        $examTypes = ExaminationNameModel::from('adm_mst_examination_name as en')
             ->join('adm_tran_examination as e', 'e.examination_name_id', '=', 'en.examination_name_id')
             ->join('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 'e.examination_id')
             ->where('e.client_id', Auth::User()->client_id)
@@ -395,12 +399,10 @@ class StudentExaminationController extends Controller
                     $status = '';
 
                     // Get exam student data for PDF processing check
-                    $examStudent = DB::table('adm_tran_assign_exam_student')
-                        ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                    $examStudent = AssignExamStudentModel::where('assign_exam_student_id', $row->assign_exam_student_id)
                         ->first();
                     
-                    $hasIndividualUploads = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
-                        ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                    $hasIndividualUploads = StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id', $row->assign_exam_student_id)
                         ->exists();
                     
                     // Check if PDF conversion is complete
@@ -517,12 +519,10 @@ class StudentExaminationController extends Controller
                         // Add answer sheet link if uploaded
                         if ($row->is_answer_sheet_upload == 'y') {
                             // Check if PDF conversion is complete
-                            $examStudent = DB::table('adm_tran_assign_exam_student')
-                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                            $examStudent = AssignExamStudentModel::where('assign_exam_student_id', $row->assign_exam_student_id)
                                 ->first();
                             
-                            $hasIndividualUploads = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
-                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                            $hasIndividualUploads = StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id', $row->assign_exam_student_id)
                                 ->exists();
                             
                             $isPdfReady = ($examStudent->all_question_one_file_upload != null && 
@@ -592,12 +592,10 @@ class StudentExaminationController extends Controller
                         // Check if answer sheet is uploaded
                         if($row->is_answer_sheet_upload == 'y') {
                             // Verify if PDF is ready or still in conversion process
-                            $examStudent = DB::table('adm_tran_assign_exam_student')
-                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                            $examStudent = AssignExamStudentModel::where('assign_exam_student_id', $row->assign_exam_student_id)
                                 ->first();
                             
-                            $hasIndividualUploads = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')
-                                ->where('assign_exam_student_id', $row->assign_exam_student_id)
+                            $hasIndividualUploads = StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id', $row->assign_exam_student_id)
                                 ->exists();
                             
                             // Check if PDF conversion is complete
@@ -773,7 +771,7 @@ class StudentExaminationController extends Controller
     public function simple_online_exam(Request $request)
     {
         $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
-        $exams = DB::table('adm_tran_examination as e')
+        $exams = ExaminationModel::from('adm_tran_examination as e')
         ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
         ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
         ->join('users as u','aes.student_id','u.id')
@@ -1803,8 +1801,7 @@ class StudentExaminationController extends Controller
         'created_by'=>$student_id
         ];
         AssignExamStudentModel::insert($assign_exam_data);
-        $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->where('examination_id', $examination_id)
+        $scheduleDetail = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
             ->first();
         $current_exam = StudentExaminationModel::get_student_examination($student_id, $examination_id)->first();
         //dd($current_exam->toArray());
@@ -1880,8 +1877,7 @@ class StudentExaminationController extends Controller
             
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
-            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->where('examination_id', $examination_id)
+            $scheduleDetail = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
             ->first();
         
             $this->data['scheduleDetail'] = $scheduleDetail;
@@ -2355,8 +2351,7 @@ class StudentExaminationController extends Controller
             'full_marks' => $examination_info->total_marks
             ];
 
-            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->where('examination_id', $examination_id)
+            $scheduleDetail = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
             ->first();
 
             $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
@@ -2582,8 +2577,7 @@ class StudentExaminationController extends Controller
         $examinationId = $request->query('examination_id');
         $assignExamStudentId = $request->query('assign_exam_student_id');
 
-        $examSlotInvigilator = DB::table('adm_tran_exam_slot_invigilator_student')
-            ->where('assign_exam_student_id', $assignExamStudentId)
+        $examSlotInvigilator = DExamSlotInvigilatorStudentModel::where('assign_exam_student_id', $assignExamStudentId)
             ->first();
 
         if (!$examSlotInvigilator) {
@@ -2593,8 +2587,7 @@ class StudentExaminationController extends Controller
         $invigilatorId = $examSlotInvigilator->exam_slot_invigilator_id;
 
         // Try to get the examination using invigilator ID
-        $examination = DB::table('adm_tran_omp_examination')
-            ->where('exam_slot_invigilator_id', $invigilatorId)
+        $examination = OMPExaminationModel::where('exam_slot_invigilator_id', $invigilatorId)
             ->first();
 
         // If no meeting exists, create one
@@ -2605,8 +2598,7 @@ class StudentExaminationController extends Controller
             }
 
             // ✅ Re-fetch the meeting from DB instead of using return data
-            $examination = DB::table('adm_tran_omp_examination')
-                ->where('exam_slot_invigilator_id', $invigilatorId)
+            $examination = OMPExaminationModel::where('exam_slot_invigilator_id', $invigilatorId)
                 ->first();
 
             if (!$examination) {
@@ -2614,8 +2606,7 @@ class StudentExaminationController extends Controller
             }
         }
 
-        $ompDetails = DB::table('adm_tran_omp_details')
-            ->where('omp_details_id', $examination->omp_details_id)
+        $ompDetails = OMPDetailsModel::where('omp_details_id', $examination->omp_details_id)
             ->first();
 
         if (!$ompDetails) {
@@ -2930,7 +2921,7 @@ class StudentExaminationController extends Controller
         $exam_data = [];
         if($examination_id) {
             // Fetch exam details from database
-            $exam_data = DB::table('adm_tran_examination as e')
+            $exam_data = ExaminationModel::from('adm_tran_examination as e')
                 ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
                 ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
                 ->where('e.examination_id', $examination_id)

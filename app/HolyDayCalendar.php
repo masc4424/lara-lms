@@ -10,8 +10,20 @@ class HolyDayCalendar extends Model
 {
   protected $table = 'adm_tran_holy_day_calendar';
   protected $primaryKey = 'holy_day_calendar_id';
-  protected $fillable = [ 'client_id', 'name', 'holy_type_id', 'start_day', 'end_day' ];
-  protected $appends = ['expires_on'];
+  protected $fillable = [
+      'client_id',
+      'erp_id',
+      'name',
+      'holy_type_id',
+      'term_id',
+      'is_multiple_days',
+      'start_day',
+      'end_day',
+      'is_active',
+      'created_by',
+      'updated_by'
+  ];
+  // protected $appends = ['expires_on'];
 
   public Static function getHolidaysForRoutine($client_id)
   {
