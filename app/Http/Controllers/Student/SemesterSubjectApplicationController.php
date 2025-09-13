@@ -15,6 +15,8 @@ use Session;
 use DB;
 use Auth;
 use DataTables;
+use App\ProgramStudentModel;
+use App\Models\StudentSemesterSubjectApplication;
 
 use App\Models\ActivityLog;
 
@@ -260,7 +262,7 @@ class SemesterSubjectApplicationController extends Controller
         $user_id = Auth::user()->id;
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $data = DB::table('adm_tran_program_student as ps')
+        $data = ProgramStudentModel::from('adm_tran_program_student as ps')
             ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_university_program_course_semester as upcs', function($join){
@@ -384,8 +386,7 @@ class SemesterSubjectApplicationController extends Controller
             'university_program_id' => 'required',
         ]);
 
-        $programStudent = DB::table('adm_tran_program_student')
-            ->where('user_id', $user_id)
+        $programStudent = ProgramStudentModel::where('user_id', $user_id)
             ->where('university_program_id', $request->university_program_id)
             ->where('is_active', 'y')
             ->first();
@@ -397,8 +398,7 @@ class SemesterSubjectApplicationController extends Controller
         DB::beginTransaction();
         try {
             foreach ($request->course_ids as $courseId) {
-                $existing = DB::table('adm_tran_student_semester_subject_application')
-                    ->where('program_student_id', $programStudent->program_student_id)
+                $existing = StudentSemesterSubjectApplication::where('program_student_id', $programStudent->program_student_id)
                     ->where('course_id', $courseId)
                     ->where('user_id', $user_id)
                     ->where('university_program_id', $programStudent->university_program_id)
@@ -406,15 +406,14 @@ class SemesterSubjectApplicationController extends Controller
 
                 if ($existing) {
                     if ($existing->status === 'r') {
-                        DB::table('adm_tran_student_semester_subject_application')
-                            ->where('student_semester_subject_application_id', $existing->student_semester_subject_application_id)
+                        StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $existing->student_semester_subject_application_id)
                             ->update([
                                 'status' => 'a',
                                 'updated_by' => $user_id,
                             ]);
                     }
                 } else {
-                    DB::table('adm_tran_student_semester_subject_application')->insert([
+                    StudentSemesterSubjectApplication::create([
                         'program_student_id'    => $programStudent->program_student_id,
                         'course_id'             => $courseId,
                         'user_id'               => $user_id,

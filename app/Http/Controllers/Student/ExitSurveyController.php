@@ -119,7 +119,7 @@ class ExitSurveyController extends Controller
         return redirect()->route('student.course.index');
         }
         
-        $examData = DB::table('adm_tran_assign_exam_student as aes')
+        $examData = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
             ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
             ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
             ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')
@@ -267,7 +267,7 @@ class ExitSurveyController extends Controller
         if(!permissionCheck(['student_exit_survey','All Permission'])){
             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }
-      $questions = DB::table('adm_tran_assign_exam_student as aes')
+      $questions = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
             ->leftJoin('adm_tran_student_examination as eq', 'eq.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
             ->leftJoin('adm_tran_question as q','q.question_id','eq.question_id')
             ->leftJoin('adm_tran_question_option as qo', 'qo.question_option_id', 'eq.ans1')
@@ -293,7 +293,7 @@ class ExitSurveyController extends Controller
       ->groupBy('qo.course_survey_answer_id')
       ->get();
 
-       $examData = DB::table('adm_tran_assign_exam_student as aes')
+       $examData = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
             ->leftJoin('adm_tran_course_survey_header as csh', 'csh.course_survey_header_id', '=', 'aes.course_survey_header_id')
             ->leftJoin('courses', 'courses.id', '=', 'csh.course_id')
             ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', 'elps.course_survey_header_id', '=', 'csh.course_survey_header_id')

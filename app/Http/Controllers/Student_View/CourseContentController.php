@@ -28,7 +28,7 @@ class CourseContentController extends Controller
     $userId = Course::randCourseStudent($id);
     $course = Course::find($id);
     $section_id = NULL;
-    if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+    if($course->contain_seperation == 'n' && CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->exists())
     {
       if(isset($sec_id) && ($sec_id != ""))
       {
@@ -36,7 +36,7 @@ class CourseContentController extends Controller
       }
       else
       {
-        $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+        $section_id = CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->first()->section_id;
       }      
     }
     $this->data['row'] = Course::find($id);
@@ -360,9 +360,9 @@ class CourseContentController extends Controller
     $clientId = Auth::user()->client_id;
     $course = Course::find($id);
     $section_id = NULL;
-    if($course->contain_seperation == 'n' && DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->exists())
+    if($course->contain_seperation == 'n' && CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->exists())
     {
-      $section_id = DB::table('adm_tran_course_student')->where('course_id', $id)->where('user_id', $userId)->first()->section_id;
+      $section_id = CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->first()->section_id;
     }
     $course_structure_content_session_id = $cid;
     $get_media_title = CourseStructureContentSessionModel::join('adm_tran_course_content', 'adm_tran_course_structure_content_session.course_content_id', '=', 'adm_tran_course_content.course_content_id')
