@@ -43,6 +43,11 @@ use App\CoModel;
 use Illuminate\Support\Facades\Log;
 use App\Models\ExamLessonPlan;
 use App\Models\RoutineLessonPlanSession;
+use App\ClientSettingsValueModel;
+use App\Models\BloomsTaxonomyLevel;
+use App\Models\TeacherLessonPlanCourse;
+use App\Models\TeacherLessonPlanCourseSession;
+
 
 class LessonPlanController extends Controller
 {
@@ -52,7 +57,7 @@ class LessonPlanController extends Controller
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['courses'] = DB::table('adm_tran_teacher_lesson_plan_course as lp')
+    $this->data['courses'] = TeacherLessonPlanCourse::from('adm_tran_teacher_lesson_plan_course as lp')
         ->join('adm_mst_courses as mc', 'lp.mst_courses_id', '=', 'mc.mst_courses_id')
         ->leftJoin('adm_tran_teacher_lesson_plan_course_session as ls', 'lp.teacher_lesson_plan_course_id', '=', 'ls.teacher_lesson_plan_course_id')
         ->where('lp.client_id', Auth::user()->client_id)
@@ -109,8 +114,7 @@ class LessonPlanController extends Controller
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
 
-     $lessonPlanCourse = DB::table('adm_tran_teacher_lesson_plan_course')
-        ->where('teacher_lesson_plan_course_id', $tlpc_id)
+     $lessonPlanCourse = TeacherLessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)
         ->where('user_id', Auth::id())
         ->where('client_id', Auth::user()->client_id)
         ->first();
@@ -124,7 +128,7 @@ class LessonPlanController extends Controller
 
     // $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
 
-    $this->data['lesson_plans'] = DB::table('adm_tran_teacher_lesson_plan_course as tlc')
+    $this->data['lesson_plans'] = TeacherLessonPlanCourse::from('adm_tran_teacher_lesson_plan_course as tlc')
       ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'tlc.teacher_lesson_plan_course_id', '=', 'cs.teacher_lesson_plan_course_id')
       ->join('adm_tran_lesson_plan as lp', 'cs.lesson_plan_id', '=', 'lp.lesson_plan_id')
       ->leftJoin('adm_tran_lesson_plan_units as lu', 'lp.lesson_plan_id', '=', 'lu.lesson_plan_id')
@@ -157,8 +161,7 @@ class LessonPlanController extends Controller
 
   public function create_lesson_plan(Request $request, $tlpc_id)
   {
-    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
-      ->where('client_id', Auth::user()->client_id)
+    $this->data['is_blooms_required'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
       ->value('is_blooms_required');
     if ($request->isMethod('post')) {
       $request->validate([
@@ -286,18 +289,17 @@ class LessonPlanController extends Controller
         $this->data['course'] = MstCourse::find($mst_courses_id);
         $this->data['tlpc_id'] = $tlpc_id;
 
-        $this->data['cos'] = DB::table('adm_mst_co as co')
-          ->where('co.client_id',Auth::User()->client_id)
-          ->where('co.mst_courses_id',$mst_courses_id)
-          ->groupBy('co.co_id')
-          ->orderBy('co.co_order', 'asc')
-          ->selectRaw("
-            co.co_id,
-            CONCAT('CO', co.co_order) as name
-          ")
-          ->get();
-          
-        $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
+        $this->data['cos'] = CoModel::where('client_id', Auth::user()->client_id)
+            ->where('mst_courses_id', $mst_courses_id)
+            ->groupBy('co_id')
+            ->orderBy('co_order', 'asc')
+            ->selectRaw("
+                co_id,
+                CONCAT('CO', co_order) as name
+            ")
+            ->get();
+
+        $this->data['blooms_taxonomy_levels'] = BloomsTaxonomyLevel::where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
         $this->data['mst_courses_id'] = $mst_courses_id;
         // $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
         
@@ -307,8 +309,7 @@ class LessonPlanController extends Controller
 
   public function edit_lesson_plan(Request $request, $tlpc_id, $id)
   {
-    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
-      ->where('client_id', Auth::user()->client_id)
+    $this->data['is_blooms_required'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
       ->value('is_blooms_required');
     if ($request->isMethod('post')) {
       $request->validate([
@@ -501,7 +502,7 @@ class LessonPlanController extends Controller
 
       $mst_courses_id = $lessonPlanCourse->mst_courses_id;
 
-      $this->data['lesson_plan_cos'] = DB::table('adm_mst_co as co')->leftJoin('adm_tran_lesson_plan_cos',function($join) use($id){
+      $this->data['lesson_plan_cos'] = CoModel::from('adm_mst_co as co')->leftJoin('adm_tran_lesson_plan_cos',function($join) use($id){
         $join->on('co.co_id','adm_tran_lesson_plan_cos.co_id')
         ->where('adm_tran_lesson_plan_cos.lesson_plan_id',$id);
       })
@@ -527,7 +528,7 @@ class LessonPlanController extends Controller
 
         // dd($this->data['cos']);
 
-      $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
+      $this->data['blooms_taxonomy_levels'] = BloomsTaxonomyLevel::where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
       $this->data['module_blooms_taxonomy'] = LessonPlanBloomsTaxonomy::where('lesson_plan_id', $id)
           ->whereNull('lesson_plan_units_id')
           ->pluck('blooms_taxonomy_level_id')
@@ -635,9 +636,8 @@ class LessonPlanController extends Controller
   public function getUnitBox(Request $request)
   {
     $this->data['index'] = $request->input('index', 0);
-    $this->data['blooms_taxonomy_levels'] = DB::table('adm_mst_blooms_taxonomy_level')->where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
-    $this->data['is_blooms_required'] = DB::table('adm_client_settings_value')
-      ->where('client_id', Auth::user()->client_id)
+    $this->data['blooms_taxonomy_levels'] = BloomsTaxonomyLevel::where('client_id', Auth::User()->client_id)->get(['blooms_taxonomy_level_id', 'name']);
+    $this->data['is_blooms_required'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
       ->value('is_blooms_required');
     return view(view_teacher.'.lesson_plan.unit_box', $this->data)->render();
   }
@@ -650,15 +650,14 @@ class LessonPlanController extends Controller
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
 
-    $mst_course_id = DB::table('adm_tran_teacher_lesson_plan_course')
-        ->where('teacher_lesson_plan_course_id', $tlpc_id)
+    $mst_course_id = TeacherLessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)
         ->value('mst_courses_id');
 
     // dd($mst_course_id);
 
     // $this->data['course'] = MstCourse::where('mst_courses_id', $mst_courses_id)->first();
     $this->data['lesson_plan'] = LessonPlan::find($lesson_plan_id);
-    $this->data['lesson_plan_units_blooms'] = DB::table('adm_tran_lesson_plan_units as atlp')
+    $this->data['lesson_plan_units_blooms'] = LessonPlanUnits::from('adm_tran_lesson_plan_units as atlp')
       ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')
       ->leftJoin('adm_mst_blooms_taxonomy_level as btl', 'atlpbt.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
       ->select(
@@ -697,7 +696,7 @@ class LessonPlanController extends Controller
 
       // dd($this->data['lesson_plan_cos']);
 
-    $this->data['lesson_plan_reason'] = DB::table('adm_tran_teacher_lesson_plan_course_session as atlpcs')
+    $this->data['lesson_plan_reason'] = TeacherLessonPlanCourseSession::from('adm_tran_teacher_lesson_plan_course_session as atlpcs')
       ->join('adm_mst_routine_lesson_plan_session as arlps', 'atlpcs.teacher_lesson_plan_course_session_id', '=', 'arlps.teacher_lesson_plan_course_session_id')
       ->join('adm_mst_lesson_plan_reason as alpr', 'arlps.routine_lesson_plan_session_id', '=', 'alpr.routine_lesson_plan_session_id')
       ->where('atlpcs.lesson_plan_id', $lesson_plan_id)
@@ -726,7 +725,7 @@ class LessonPlanController extends Controller
 
     // dd($this->data['course']);
 
-    $moduleTitle = DB::table('adm_tran_lesson_plan as lp')
+    $moduleTitle = LessonPlan::from('adm_tran_lesson_plan as lp')
       ->join('adm_tran_teacher_lesson_plan_course_session as ls', 'lp.lesson_plan_id', '=', 'ls.lesson_plan_id')
       ->join('adm_tran_teacher_lesson_plan_course as lc', 'ls.teacher_lesson_plan_course_id', '=', 'lc.teacher_lesson_plan_course_id')
       ->where('lp.lesson_plan_id', $lesson_plan_id)
@@ -1348,7 +1347,7 @@ class LessonPlanController extends Controller
 				// }
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               //->where('c.id', $cid)
@@ -1829,7 +1828,7 @@ class LessonPlanController extends Controller
 				// }
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               //->where('c.id', $cid)
@@ -2464,8 +2463,7 @@ class LessonPlanController extends Controller
     {
 
       $per_info=ExaminationQuestionModel::find($examination_question_id);
-      $question = DB::table('adm_tran_question')
-                    ->where('question_id', $per_info->question_id)
+      $question = QuestionModel::where('question_id', $per_info->question_id)
                     ->first();
       DB::beginTransaction();
       try {
@@ -2656,7 +2654,7 @@ class LessonPlanController extends Controller
       $mst_courses_id = $request->input('mst_courses_id');
       $lesson_plan_id = $request->input('lesson_plan_id');
 
-      $lesson_plan_cos = DB::table('adm_mst_co as co')
+      $lesson_plan_cos = CoModel::from('adm_mst_co as co')
           ->Leftjoin('adm_tran_lesson_plan_cos', function($join) use ($lesson_plan_id) {
               $join->on('co.co_id', '=', 'adm_tran_lesson_plan_cos.co_id')
                 ->where('adm_tran_lesson_plan_cos.lesson_plan_id', $lesson_plan_id);

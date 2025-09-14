@@ -35,6 +35,9 @@ use App\CourseStudentModel;
 use DataTables;
 use Validator;
 use App\Models\ActivityLog;
+use App\Models\ClientSettingsValueModel;
+use App\ExaminationModel;
+use App\CoModel;
 
 use App\Helpers\ImageHelper;
 
@@ -136,7 +139,7 @@ class SurveyController extends Controller
                 ->first();
 
                 if (!$existingContent) {
-                    $mediaType = DB::table('adm_mst_media_type')->where('code', 'survey')->first();
+                    $mediaType = MediaTypeModel::where('code', 'survey')->first();
 
                     if (!$mediaType) {
                         throw new \Exception("Media type 'survey' not found.");
@@ -150,12 +153,10 @@ class SurveyController extends Controller
                     $courseContent->created_by = Auth::user()->id;
                     $courseContent->save();
 
-                    $maxOrdering = DB::table('adm_tran_course_structure_content_session')
-                        ->where('course_structure_id', $sid)
+                    $maxOrdering = CourseStructureContentSessionModel::where('course_structure_id', $sid)
                         ->max('ordering');
 
-                    $term = DB::table('courses')
-                        ->where('id', $cid)
+                    $term = Course::where('id', $cid)
                         ->where('is_active', 'y')
                         ->where('client_id', Auth::user()->client_id)
                         ->first();
@@ -257,8 +258,7 @@ class SurveyController extends Controller
                     ->with('error', 'Please create answer options first before adding questions.');
             } 
         }
-        $clientSettings = DB::table('adm_client_settings_value')
-            ->where('client_id', Auth::user()->client_id)
+        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
             ->first();
 
         $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
@@ -357,8 +357,7 @@ class SurveyController extends Controller
             ->get();
 
         foreach ($questions as $question) {
-            $question->cos = DB::table('adm_tran_course_survey_question_cos')
-                ->where('course_survey_question_id', $question->course_survey_question_id)
+            $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
                 ->pluck('co_id')
                 ->toArray();
         }
@@ -373,8 +372,7 @@ class SurveyController extends Controller
         $structureTitle = $structure->title;
         $this->data['structureTitle'] = $structureTitle;
  
-        $this->data['co_list'] = DB::table('adm_mst_co as co')
-        ->where('co.is_active', 'y')
+        $this->data['co_list'] = CoModel::where('co.is_active', 'y')
         ->where('co.mst_courses_id', $course->mst_courses_id)
         ->orderBy('co.co_order', 'asc')
         ->selectRaw("
@@ -495,8 +493,7 @@ class SurveyController extends Controller
                 DB::commit();
                 DB::select('CALL prepare_exam_through_course_survey(?,?)', [$course_survey_headerModel->course_survey_header_id, 0]);
                 // dd($course_survey_headerModel->course_survey_header_id);
-                $examination = DB::table('adm_tran_examination')
-                    ->where('course_survey_id', $course_survey_headerModel->course_survey_id)
+                $examination = ExaminationModel::where('course_survey_id', $course_survey_headerModel->course_survey_id)
                     ->orderBy('created_at', 'desc')
                     ->first();
 
@@ -640,8 +637,7 @@ class SurveyController extends Controller
                 $this->data['days_remaining'] = $now->diffInDays($endDate);
             }
         }
-        $clientSettings = DB::table('adm_client_settings_value')
-            ->where('client_id', Auth::user()->client_id)
+        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
             ->first();
 
         $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
@@ -786,8 +782,7 @@ class SurveyController extends Controller
      $index = $request->get('index', 1);
      $this->data['index'] = $index;
 
-     $clientSettings = DB::table('adm_client_settings_value')
-        ->where('client_id', Auth::user()->client_id)
+     $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
         ->first();
 
     $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';

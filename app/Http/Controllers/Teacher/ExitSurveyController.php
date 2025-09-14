@@ -34,6 +34,7 @@ use Carbon\Carbon;
 use Validator;
 use App\Models\ActivityLog;
 use App\Models\CourseSurveyHeaderModel;
+use App\ExaminationModel;
 
 use App\Helpers\ImageHelper;
 
@@ -244,8 +245,7 @@ class ExitSurveyController extends Controller
         ->get();
 
     foreach ($questions as $question) {
-        $question->cos = DB::table('adm_tran_course_survey_question_cos')
-            ->where('course_survey_question_id', $question->course_survey_question_id)
+        $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
             ->pluck('co_id')
             ->toArray();
     }
@@ -253,7 +253,7 @@ class ExitSurveyController extends Controller
     $hasQuestions = $questions->count() > 0;
     $course = Course::findOrFail($course_survey_headerModel->course_id);
     $this->data['course'] = $course;
-    $this->data['co_list'] = DB::table('adm_mst_co as co')
+    $this->data['co_list'] = CoModel::from('adm_mst_co as co')
     ->where('co.is_active', 'y')
     ->where('co.mst_courses_id', $course->mst_courses_id)
     ->orderBy('co.co_order', 'asc')
@@ -363,8 +363,7 @@ public function settings(Request $request, $id)
             
             DB::commit();
             DB::select('CALL prepare_exam_through_course_survey(?,?)', [$course_survey_headerModel->course_survey_header_id,0]);
-            $examination = DB::table('adm_tran_examination')
-                    ->where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            $examination = ExaminationModel::where('course_survey_id', $course_survey_headerModel->course_survey_id)
                     ->orderBy('created_at', 'desc')
                     ->first();
 

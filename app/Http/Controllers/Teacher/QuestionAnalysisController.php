@@ -11,6 +11,7 @@ use Auth;
 use DataTables;
 use App\Course;
 use App\Terms;
+use App\ExaminationModel;
 
 class QuestionAnalysisController extends Controller
 {   
@@ -37,8 +38,7 @@ class QuestionAnalysisController extends Controller
         // Fetch selected exam name if an assessment_id is passed
         $selectedExam = null;
         if (!empty($assessment_id)) {
-            $selectedExam = DB::table('adm_tran_examination')
-                ->where('examination_id', $assessment_id)
+            $selectedExam = ExaminationModel::where('examination_id', $assessment_id)
                 ->where('client_id', $client_id)
                 ->value('name');
         }
@@ -69,7 +69,7 @@ class QuestionAnalysisController extends Controller
         if (in_array($assessmentType, ['q', 'a'])) {
             $mediaTypeId = ($assessmentType === 'q') ? 6 : 7;
     
-            $exams = DB::table('courses as c')
+            $exams = Course::from('courses as c')
                 ->join('adm_tran_course_structure as cs', 'cs.course_id', '=', 'c.id')
                 ->join('adm_tran_course_structure_content_session as cses', 'cses.course_structure_id', '=', 'cs.course_structure_id')
                 ->join('adm_trn_term as t', 't.term_id', '=', 'cses.term_id')
@@ -103,7 +103,7 @@ class QuestionAnalysisController extends Controller
                               ->all();
     
         } else {
-            $exams = DB::table('adm_tran_examination as e')
+            $exams = ExaminationModel::from('adm_tran_examination as e')
                 ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
                 ->join('adm_mst_examination_configuration_details as ed', 'ed.examination_configuration_id', '=', 'ec.examination_configuration_id')
                 ->where('ed.course_id', $id)
@@ -130,8 +130,7 @@ class QuestionAnalysisController extends Controller
         $assessment_id = $request->input('assessment_id');
         $course_id = $request->input('course_id');
 
-        $assessment_name = DB::table('adm_tran_examination')
-            ->where('examination_id', $assessment_id)
+        $assessment_name = ExaminationModel::where('examination_id', $assessment_id)
             ->value('name');
     
         // Pass assessment_id and course_id to the model method
