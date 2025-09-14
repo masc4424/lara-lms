@@ -600,7 +600,7 @@ class ExaminationContoller extends Controller
 
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
           ->selectRaw("
               e.examination_id,
               e.name,
@@ -637,9 +637,10 @@ class ExaminationContoller extends Controller
           ->first();      
       //dd($this->data['exam_details']);
 
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
-                            ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
-                            ->first();
+      $this->data['result_details'] = AssignExamTeacherStudentModel::where('examination_id', $id)
+        ->where('paper_checking_status', 'c')
+        ->count();
+
       return view(view_teacher.'.examination.student_exam',$this->data);
     }  
 

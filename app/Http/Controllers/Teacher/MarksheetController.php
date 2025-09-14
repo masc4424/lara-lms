@@ -108,7 +108,7 @@ class MarksheetController extends Controller
 		$program_id = $request->input('program_id');
 		$status = $request->input('status');
 
-		$students = DB::table('adm_tran_program_student as ats')
+		$students = ProgramStudentModel::from('adm_tran_program_student as ats')
     ->select([
         'ats.university_program_id',
         'ats.program_id',

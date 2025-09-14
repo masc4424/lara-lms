@@ -7,6 +7,7 @@ use App\CourseStudentModel;
 use App\RoutineModel;
 use App\StudentAttendenceModel;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
 use Hash;
 use Session;
 use Image;
@@ -29,7 +30,7 @@ class TeacherRoutineAttandanceController extends Controller
     public function attandance(Request $request,$routine_id)
     {
 
-      $client_attendance_grace_period = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->select('attendance_grace_period_for_teacher')->first();
+      $client_attendance_grace_period = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->select('attendance_grace_period_for_teacher')->first();
           $max_grace_period = $client_attendance_grace_period->attendance_grace_period_for_teacher + 1;
 
       
@@ -78,7 +79,7 @@ class TeacherRoutineAttandanceController extends Controller
         DB::beginTransaction();
         try {
           //Class Conducted
-          DB::table('adm_tran_routine')->where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
+          RoutineModel::where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
           $saveData = array();
           $is_insert = 0;
           foreach($request->input('attendance') as $key=>$value)
@@ -137,7 +138,7 @@ class TeacherRoutineAttandanceController extends Controller
         }
 
       else{
-        $course_student_list = DB::table('adm_tran_routine as r')
+        $course_student_list = RoutineModel::from('adm_tran_routine as r')
                             ->join('adm_tran_routine_header as routine_head','r.routine_header_id','routine_head.routine_header_id')
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
                             

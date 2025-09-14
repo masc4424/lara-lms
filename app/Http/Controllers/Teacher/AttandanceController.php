@@ -55,7 +55,7 @@ class AttandanceController extends Controller
         DB::beginTransaction();
         try {
           //Class Conducted
-          DB::table('adm_tran_routine')->where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
+          RoutineModel::where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
           $saveData = array();
           $is_insert = 0;
           foreach($request->input('attendance') as $key=>$value)
@@ -113,7 +113,7 @@ class AttandanceController extends Controller
         }
 
       else{
-        $course_student_list = DB::table('adm_tran_routine as r')
+        $course_student_list = RoutineModel::from('adm_tran_routine as r')
                             ->join('adm_tran_routine_header as routine_head','r.routine_header_id','routine_head.routine_header_id')
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
                             ->Join('courses','r.course_id','courses.id')
