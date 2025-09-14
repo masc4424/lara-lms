@@ -1726,4 +1726,5 @@ return [
     'CentreAccount' => 'Account',
     'CentreCampus' => 'Campus',
     'Scheduled' => 'Scheduled',
+    'StudentRequest' => 'Student Request',
 ];

@@ -93,6 +93,8 @@ class MentorController extends Controller
               return $row->student_count;
             })
             ->addColumn('action', function($row){
+              $btn = '';
+              if(permissionCheck(['mentor_delete','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="text-primary ti ti-dots-vertical"></i>
@@ -104,9 +106,11 @@ class MentorController extends Controller
                             </form>
                           </div>
                         </div>';
- 
+              }
+              if(permissionCheck(['mentor_student_list','All Permission'])) {
+
                 $btn .= '<a href="'.route("mentors.students", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
- 
+              }
                 return $btn;
               })
             ->rawColumns(['action', 'teacher_name'])
@@ -381,6 +385,8 @@ class MentorController extends Controller
           //             </div>';
           // })
             ->addColumn('action', function($row) use ($mentor_id) {
+              $btn = '';
+              if(permissionCheck(['change_mentor','All Permission'])){
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
@@ -392,9 +398,10 @@ class MentorController extends Controller
                             <i class="text-primary ti ti-pencil me-1"></i>'.__('adminstaticword.Change').' '.__('adminstaticword.Mentor').'</a>
                         </div>
                       </div>';
- 
+              }
+            if(permissionCheck(['mentee_details','All Permission'])){
               $btn .= '<a href="'.route("mentors.student_details", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
- 
+            }
               return $btn;
             })
  
@@ -1235,12 +1242,14 @@ class MentorController extends Controller
           return '';
         })
         ->addColumn('action', function($row) {
+          $btn = '';
+          if(permissionCheck(['change_mentor','All Permission'])){
           $btn = '<a href="javascript:void(0);"
                       data-action="'.route("mentors.change_mentor_with_reason",[$row->teacher_id, $row->id]).'" data-title="'.__('adminstaticword.Change').' '.__('adminstaticword.Mentor').'"
                       class="btn btn-sm btn-icon btn-label-primary form-open">
                       <i class="text-primary ti ti-arrow-right"></i>
                     </a>';
- 
+          }
           return $btn;
       })
       ->rawColumns(['action', 'mentee_name', 'current_mentor', 'date_time'])

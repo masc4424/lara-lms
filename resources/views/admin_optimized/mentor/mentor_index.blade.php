@@ -49,7 +49,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h4 class="card-header">{{__('adminstaticword.Mentor')}}</h4>
       <div class="d-flex justify-content-md-between gap-2">
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['mentor_add','All Permission']))
           <a href="{{ route('mentors.mentor_add')}}" class="btn btn-outline-primary waves-effect waves-light">
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Mentor") }}
           </a>
@@ -70,9 +70,11 @@
     <div class="text-center mb-1 mt-2">      
       <img class="h-px-250" src="{{ asset('images/mentor/no_mentor.png') }}" alt="no_mentor">
     </div>
+    @if(permissionCheck(['mentor_add','All Permission']))
     <a href="{{ route('mentors.mentor_add')}}" class="btn btn-primary waves-effect waves-light mb-5">
       <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Mentor") }}
     </a>
+    @endif
   </div>
 @else
 <div class="row g-2 mb-2">
