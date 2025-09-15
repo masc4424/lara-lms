@@ -80,7 +80,7 @@ class GradeBookController extends Controller
             $this->data['instructors'] = CourseUser::join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
                 ->where('adm_trn_course_user.course_id', $course_id)
                 ->where('adm_trn_course_user.section_id', $up_sec[0])
-                ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*')
+                ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*','users.user_img')
                 ->groupBy('adm_trn_course_user.user_id')
                 ->get();
 

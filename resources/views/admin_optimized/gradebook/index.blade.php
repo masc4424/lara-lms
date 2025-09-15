@@ -104,7 +104,7 @@
             <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
                 @php
                   // Extract the profile image and teacher name
-                  $profileImg = $value_t['profile_img'] ?? null;
+                  $profileImg = $instructor['user_img'] ?? null;
                   $instructorName = $instructor->full_name  ?? 'User';
                   
               @endphp
