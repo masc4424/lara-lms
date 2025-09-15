@@ -35,7 +35,7 @@ use App\CourseStudentModel;
 use DataTables;
 use Validator;
 use App\Models\ActivityLog;
-use App\Models\ClientSettingsValueModel;
+use App\ClientSettingsValueModel;
 use App\ExaminationModel;
 use App\CoModel;
 
@@ -372,14 +372,14 @@ class SurveyController extends Controller
         $structureTitle = $structure->title;
         $this->data['structureTitle'] = $structureTitle;
  
-        $this->data['co_list'] = CoModel::where('co.is_active', 'y')
-        ->where('co.mst_courses_id', $course->mst_courses_id)
-        ->orderBy('co.co_order', 'asc')
+        $this->data['co_list'] = CoModel::where('is_active', 'y')
+        ->where('mst_courses_id', $course->mst_courses_id)
+        ->orderBy('co_order', 'asc')
         ->selectRaw("
-            co.co_id,
-            co.name,
-            co.co_order,
-            CONCAT('CO', co.co_order) as co_name
+            co_id,
+            name,
+            co_order,
+            CONCAT('CO', co_order) as co_name
         ")
         ->get();
         $this->data['survey'] = $survey;
