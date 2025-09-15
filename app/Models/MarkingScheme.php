@@ -15,13 +15,14 @@ class MarkingScheme extends Model
         'nevigate_type',
         'examination_name_id',
         'custom_name',
+        'category_calender_activity_id',
         'custom_nevigate_id',
         'weightage',
         'client_id',
+        'erp_id',
         'is_active',
         'created_by',
         'updated_by',
-        'category_calender_activity_id',
     ];
 
     public static function getMarschemeDetails($msh_id = null, $course_id = null){

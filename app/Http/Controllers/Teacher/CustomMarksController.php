@@ -26,6 +26,16 @@ use App\SemesterTypeModel;
 use App\Models\MarkingScheme;
 use App\SectionModel;
 use App\Models\IndGradeBook;
+use App\RubricModel;
+use App\Models\GcMarkingSchemeCustomMarksIndicators;
+use App\CoModel;
+use App\CourseUser;
+use App\Models\IndStudentCustomMarkingSchemeVal;
+use App\Models\GcIndiMarkingSchemeCustomMarksIndicator;
+use App\Models\GcMarkingSchemeIndTotalCustomMarks;
+use App\Models\TermCalendar;
+use App\CourseStudentModel;
+use App\Models\MarkingSchemeCourse;
 
 class CustomMarksController extends Controller
 {
@@ -198,11 +208,10 @@ class CustomMarksController extends Controller
                     $routeName_view = 'teacher.custom-marks.assesment_student_view';
 
                     if (permissionCheck(['teacher_custom_marks_course_view','All Permission'])) { 
-                        $rubricExists = DB::table('adm_tran_rubric')
-                            ->where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
+                        $rubricExists = RubricModel::where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
                             ->exists();
 
-                        $customMarkExists = DB::table('adm_mst_ind_student_custom_marking_scheme_val as scmsv')
+                        $customMarkExists = IndStudentCustomMarkingSchemeVal::from('adm_mst_ind_student_custom_marking_scheme_val as scmsv')
                             ->join('adm_tran_course_student as cs', function ($join) {
                                 $join->on('scmsv.student_id', '=', 'cs.user_id')
                                     ->on('scmsv.course_id', '=', 'cs.course_id');
@@ -282,7 +291,7 @@ class CustomMarksController extends Controller
             $this->data['course_title'] = $course->title;
             $teacherid = Auth::user()->id;
 
-            $course_sections = DB::table('adm_trn_course_user as cu')
+            $course_sections = CourseUser::from('adm_trn_course_user as cu')
                 ->select([
                     'up.university_program_id',
                     'up.name',
@@ -365,7 +374,7 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
     if (!$sid || !$up_id) {
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         
-        $firstSection = DB::table('adm_trn_course_user as cu')
+        $firstSection = CourseUser::from('adm_trn_course_user as cu')
             ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
                 $join->on('cu.section_id', '=', 'sec.section_id');
                 if(!empty($parentChildAccount)) {
@@ -394,13 +403,12 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
 
     $teacherid = Auth::user()->id;
     $course = Course::find($cid);
-    $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-        ->where('tran_gc_marking_scheme_id', $msid)
+    $marking_scheme = MarkingScheme::where('tran_gc_marking_scheme_id', $msid)
         ->first();
     
     $now = \Carbon\Carbon::now();
 
-    $termCalender = DB::table('adm_tran_term_calender as tc')
+    $termCalender = TermCalendar::from('adm_tran_term_calender as tc')
         ->join('courses as c', 'c.term_id', '=', 'tc.term_id')
         ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
@@ -434,7 +442,7 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-    $course_sections = DB::table('adm_trn_course_user as cu')
+    $course_sections = CourseUser::from('adm_trn_course_user as cu')
         ->select([
             'up.university_program_id',
             'up.name',
@@ -496,7 +504,7 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
     $this->data['selectedSectionId'] = $sid;
     $this->data['selectedUniversityProgramId'] = $up_id;
 
-    $students = DB::table('adm_tran_course_student as cs')
+    $students = CourseStudentModel::from('adm_tran_course_student as cs')
         ->join('courses as c', 'c.id', 'cs.course_id')
         ->join('users as u', 'u.id', 'cs.user_id')
         ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
@@ -546,7 +554,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
     if (!$sid || !$up_id) {
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         
-        $firstSection = DB::table('adm_trn_course_user as cu')
+        $firstSection = CourseUser::from('adm_trn_course_user as cu')
             ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
                 $join->on('cu.section_id', '=', 'sec.section_id');
                 if(!empty($parentChildAccount)) {
@@ -575,8 +583,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
     $teacherid = Auth::user()->id;
     $course = Course::find($cid);
-    $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-        ->where('tran_gc_marking_scheme_id', $msid)
+    $marking_scheme = MarkingScheme::where('tran_gc_marking_scheme_id', $msid)
         ->first();
 
     $this->data['cid'] = $cid;
@@ -588,7 +595,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-    $course_sections = DB::table('adm_trn_course_user as cu')
+    $course_sections = CourseUser::from('adm_trn_course_user as cu')
         ->select([
             'up.university_program_id',
             'up.name',
@@ -650,7 +657,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
     $this->data['selectedSectionId'] = $sid;
     $this->data['selectedUniversityProgramId'] = $up_id;
 
-    $students = DB::table('adm_tran_course_student as cs')
+    $students = CourseStudentModel::from('adm_tran_course_student as cs')
         ->join('courses as c', 'c.id', 'cs.course_id')
         ->join('users as u', 'u.id', 'cs.user_id')
         ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
@@ -748,16 +755,14 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                         $gd_data_set['client_id'] = $client_id;   
                         $gd_data_set['created_by'] = $user_id;             
 
-                        $checkDuplicate = DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-                            ->where([
+                        $checkDuplicate = IndStudentCustomMarkingSchemeVal::where([
                                 'student_id' => $student_id, 
                                 'tran_gc_marking_scheme_id' => $key1, 
                                 'course_id' => $course_id
                             ])->exists();
 
                         if($checkDuplicate) {
-                            DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-                                ->where([
+                            IndStudentCustomMarkingSchemeVal::where([
                                     'student_id' => $student_id, 
                                     'tran_gc_marking_scheme_id' => $key1, 
                                     'course_id' => $course_id
@@ -770,8 +775,9 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                         } else { 
                             $gd_data_set['updated_by'] = null;
                             $gd_data_set['updated_at'] = null;
-                            DB::table('adm_mst_ind_student_custom_marking_scheme_val')->insert($gd_data_set);
+                            IndStudentCustomMarkingSchemeVal::create($gd_data_set);
                         }
+                        
                     }
                 }
                 
@@ -835,7 +841,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                             'updated_at' => now()
                         ];
 
-                        DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')->updateOrInsert(
+                        GcIndiMarkingSchemeCustomMarksIndicator::updateOrCreate(
                             [
                                 'student_id' => $request->student_id,
                                 'rubric_id' => $request->rubric_id,
@@ -862,27 +868,23 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
         $teacherid = Auth::user()->id;
         $course = Course::find($cid);
-        $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-            ->where('tran_gc_marking_scheme_id', $msid)
+        $marking_scheme = MarkingScheme::where('tran_gc_marking_scheme_id', $msid)
             ->first();
 
-        $gc_course = DB::table('adm_gc_marking_scheme_course')
-            ->where('gc_marking_scheme_header_id', $mshid)
+        $gc_course = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mshid)
             ->where('course_id', $cid)
             ->where('is_active', 'y')
             ->first();
 
         $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
 
-        $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-            ->where('tran_gc_marking_scheme_id', $msid)
+        $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
             ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
             ->where('is_active', 'y')
             ->first();
 
         if (!$custom_mark_record) {
-            $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-                ->where('tran_gc_marking_scheme_id', $msid)
+            $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
                 ->whereNull('gc_marking_scheme_course_id')
                 ->where('is_active', 'y')
                 ->first();
@@ -894,14 +896,12 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
         $custom_marks_id = $custom_mark_record->gc_marking_scheme_ind_total_custom_marks_id;
 
-        $rubrics = DB::table('adm_tran_rubric')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+        $rubrics = RubricModel::where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
             ->orderBy('orders', 'asc')
             ->get();
         
-        $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+        $indicators = GcMarkingSchemeCustomMarksIndicators::where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
             ->orderBy('orders', 'asc')
             ->get();
@@ -960,7 +960,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         
-        $course_sections = DB::table('adm_trn_course_user as cu')
+        $course_sections = CourseUser::from('adm_trn_course_user as cu')
             ->select([
                 'up.university_program_id',
                 'up.name',
@@ -1031,7 +1031,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         $this->data['selectedSectionId'] = $selectedSectionId;
         $this->data['selectedUniversityProgramId'] = $selectedUniversityProgramId;
 
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
             ->join('courses as c', 'c.id', 'cs.course_id')
             ->join('users as u', 'u.id', 'cs.user_id')
             ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
@@ -1076,27 +1076,23 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             try {
                 $formType = $request->input('form_type', 'submit');
 
-                $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-                    ->where('tran_gc_marking_scheme_id', $msid)
+                $marking_scheme = MarkingScheme::where('tran_gc_marking_scheme_id', $msid)
                     ->first();
 
-                $gc_course = DB::table('adm_gc_marking_scheme_course')
-                    ->where('gc_marking_scheme_header_id', $mshid)
+                $gc_course = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mshid)
                     ->where('course_id', $cid)
                     ->where('is_active', 'y')
                     ->first();
 
                 $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
 
-                $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-                    ->where('tran_gc_marking_scheme_id', $msid)
+                $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
                     ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
                     ->where('is_active', 'y')
                     ->first();
 
                 if (!$custom_mark_record) {
-                    $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-                        ->where('tran_gc_marking_scheme_id', $msid)
+                    $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
                         ->whereNull('gc_marking_scheme_course_id')
                         ->where('is_active', 'y')
                         ->first();
@@ -1108,8 +1104,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                 $custom_marks_id = $custom_mark_record->gc_marking_scheme_ind_total_custom_marks_id;
 
-                $rubrics = DB::table('adm_tran_rubric')
-                    ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+                $rubrics = RubricModel::where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
                     ->where('is_active', 'y')
                     ->get();
 
@@ -1119,7 +1114,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 $selectedUniversityProgramId = $up_id;
 
                 $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-                $students = DB::table('adm_tran_course_student as cs')
+                $students = CourseStudentModel::from('adm_tran_course_student as cs')
                     ->join('courses as c', 'c.id', 'cs.course_id')
                     ->join('users as u', 'u.id', 'cs.user_id')
                     ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
@@ -1158,14 +1153,12 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 if ($formType === 'cancel') {
                     DB::beginTransaction();
 
-                    DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-                        ->whereIn('student_id', $students->pluck('id'))
+                    GcIndiMarkingSchemeCustomMarksIndicator::whereIn('student_id', $students->pluck('id'))
                         ->whereIn('rubric_id', $rubric_ids)
                         ->where('is_active', 'y')
                         ->delete();
 
-                    DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-                        ->whereIn('student_id', $students->pluck('id'))
+                    IndStudentCustomMarkingSchemeVal::whereIn('student_id', $students->pluck('id'))
                         ->where('course_id', $cid)
                         ->where('tran_gc_marking_scheme_id', $msid)
                         ->where('is_active', 'y')
@@ -1180,8 +1173,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                 foreach ($student_ids as $student_id) {
                     foreach ($rubric_ids as $rubric_id) {
-                        $assessment_exists = DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-                            ->where('student_id', $student_id)
+                        $assessment_exists = GcIndiMarkingSchemeCustomMarksIndicator::where('student_id', $student_id)
                             ->where('rubric_id', $rubric_id)
                             ->where('is_active', 'y')
                             ->exists();
@@ -1203,8 +1195,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                 DB::beginTransaction();
 
-                $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-                    ->where('tran_gc_marking_scheme_id', $msid)
+                $marking_scheme = MarkingScheme::where('tran_gc_marking_scheme_id', $msid)
                     ->first();
 
                 $gc_header_id = $marking_scheme->gc_marking_scheme_header_id ?? 0;
@@ -1246,12 +1237,10 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         $formType = $request->input('form_type', 'view');
         $teacherid = Auth::user()->id;
         $course = Course::find($cid);
-        $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-            ->where('tran_gc_marking_scheme_id', $msid)
+        $marking_scheme = MarkingScheme::where('tran_gc_marking_scheme_id', $msid)
             ->first();
 
-        $gc_course = DB::table('adm_gc_marking_scheme_course')
-            ->where('gc_marking_scheme_header_id', $mshid)
+        $gc_course = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mshid)
             ->where('course_id', $cid)
             ->where('is_active', 'y')
             ->first();
@@ -1261,15 +1250,13 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         }
         $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
 
-        $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-            ->where('tran_gc_marking_scheme_id', $msid)
+        $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
             ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
             ->where('is_active', 'y')
             ->first();
 
         if (!$custom_mark_record) {
-            $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-                ->where('tran_gc_marking_scheme_id', $msid)
+            $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
                 ->whereNull('gc_marking_scheme_course_id')
                 ->where('is_active', 'y')
                 ->first();
@@ -1281,8 +1268,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
         $custom_marks_id = $custom_mark_record->gc_marking_scheme_ind_total_custom_marks_id;
 
-        $rubrics = DB::table('adm_tran_rubric')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+        $rubrics = RubricModel::where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
             ->get();
 
@@ -1291,7 +1277,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         // Get course sections similar to reference code
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         
-        $course_sections = DB::table('adm_trn_course_user as cu')
+        $course_sections = CourseUser::from('adm_trn_course_user as cu')
             ->select([
                 'up.university_program_id',
                 'up.name',
@@ -1362,7 +1348,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         $this->data['selectedSectionId'] = $selectedSectionId;
         $this->data['selectedUniversityProgramId'] = $selectedUniversityProgramId;
 
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
             ->join('courses as c', 'c.id', 'cs.course_id')
             ->join('users as u', 'u.id', 'cs.user_id')
             ->join('adm_mst_section as sec', function($join) use ($parentChildAccount) {
@@ -1393,14 +1379,12 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             try {
                 DB::beginTransaction();
 
-                DB::table('adm_tran_gc_indi_marking_scheme_custom_marks_indicator')
-                    ->whereIn('student_id', $student_ids)
+                GcIndiMarkingSchemeCustomMarksIndicator::whereIn('student_id', $student_ids)
                     ->whereIn('rubric_id', $rubric_ids)
                     ->where('is_active', 'y')
                     ->delete();
 
-                DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-                    ->whereIn('student_id', $student_ids)
+                IndStudentCustomMarkingSchemeVal::whereIn('student_id', $student_ids)
                     ->where('course_id', $cid)
                     ->where('tran_gc_marking_scheme_id', $msid)
                     ->where('is_active', 'y')
@@ -1424,8 +1408,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             }
         }
 
-        $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+        $indicators = GcMarkingSchemeCustomMarksIndicators::where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
             ->orderBy('orders', 'asc')
             ->get();
@@ -1482,7 +1465,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         $this->data['up_id'] = $university_program_id;
         $this->data['marking_scheme'] = $marking_scheme;
 
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
             ->join('courses as c', 'c.id', 'cs.course_id')
             ->join('users as u', 'u.id', 'cs.user_id')
             ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
@@ -1533,12 +1516,10 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
       $course_title = $request->course_title;
       $custom_name = $request->custom_name;
 
-      $marking_scheme = DB::table('adm_tran_gc_marking_scheme')
-            ->where('tran_gc_marking_scheme_id', $msid)
+      $marking_scheme = MarkingScheme::where('tran_gc_marking_scheme_id', $msid)
             ->first();
 
-        $gc_course = DB::table('adm_gc_marking_scheme_course')
-            ->where('gc_marking_scheme_header_id', $mshid)
+        $gc_course = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mshid)
             ->where('course_id', $cid)
             ->where('is_active', 'y')
             ->first();
@@ -1546,14 +1527,12 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         $gc_marking_scheme_course_id = $gc_course->gc_marking_scheme_course_id;
 
 
-        $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-            ->where('tran_gc_marking_scheme_id', $msid)
+        $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
             ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
             ->where('is_active', 'y')
             ->first();
         if (!$custom_mark_record) {
-            $custom_mark_record = DB::table('adm_tran_gc_marking_scheme_ind_total_custom_marks')
-                ->where('tran_gc_marking_scheme_id', $msid)
+            $custom_mark_record = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $msid)
                 ->whereNull('gc_marking_scheme_course_id')
                 ->where('is_active', 'y')
                 ->first();
@@ -1566,14 +1545,12 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
         $custom_marks_id = $custom_mark_record->gc_marking_scheme_ind_total_custom_marks_id;
 
-        $rubrics = DB::table('adm_tran_rubric')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+        $rubrics = RubricModel::where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
             ->orderBy('orders', 'asc')
             ->get();
 
-        $indicators = DB::table('adm_tran_gc_marking_scheme_custom_marks_indicators')
-            ->where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
+        $indicators = GcMarkingSchemeCustomMarksIndicators::where('gc_marking_scheme_ind_total_custom_marks_id', $custom_marks_id)
             ->where('is_active', 'y')
             ->orderBy('orders', 'asc')
             ->get();
@@ -1612,7 +1589,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 		} else {
             $course = Course::findOrFail($cid);
             $this->data['course'] = $course;
-			$this->data['co_list'] = DB::table('adm_mst_co as co')
+			$this->data['co_list'] = CoModel::from('adm_mst_co as co')
                 ->where('co.is_active', 'y')
                 ->where('co.mst_courses_id', $course->mst_courses_id)
                 ->orderBy('co.co_order', 'asc')
@@ -1636,8 +1613,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 $courseId = $request->course_id;
                
 
-                DB::table('adm_trn_course_user')
-                    ->where('course_id', $courseId)
+                CourseUser::where('course_id', $courseId)
                     ->where('user_id', Auth::id())
                     ->update(['is_marking_scheme_final_submit' => 'y']);
 
@@ -1670,8 +1646,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 $tran_gc_marking_scheme_id = $request->msid;
                 $gc_marking_scheme_header_id = $request->mshid;
 
-                $courseUser = DB::table('adm_trn_course_user')
-                    ->where('course_id', $course_id)
+                $courseUser = CourseUser::where('course_id', $course_id)
                     ->where('user_id', Auth::id())
                     ->first();
 

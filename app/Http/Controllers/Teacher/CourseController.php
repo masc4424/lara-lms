@@ -71,6 +71,7 @@ use App\Terms;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
+use App\AnnouncementModel;
 
 use App\Helpers\ImageHelper;
 
@@ -855,7 +856,7 @@ class CourseController extends Controller
                                                     ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                                                     ->where('course_structure_content_session_id', '=' ,$cid)
                                                     ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path']);
-          $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
+          $content_data = CourseContentModel::where('course_content_id', $data->course_content_id);
           // Remove if file exist
           $media_path = $data->media_path;
           if(!empty($media_path)){
@@ -1001,7 +1002,7 @@ class CourseController extends Controller
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
                       ->join('courses as c', 'c.id', 'cs.course_id')
                       ->join('users as u', 'u.id', 'cs.user_id')
 
@@ -1096,7 +1097,7 @@ class CourseController extends Controller
   public function announcement(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_tran_announcements as ca')
+      $pages = AnnouncementModel::from('adm_tran_announcements as ca')
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->where('ca.client_id', Auth::User()->client_id)
@@ -1151,7 +1152,7 @@ class CourseController extends Controller
   public function page(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
+      $pages = CoursePageModel::from('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
@@ -1409,7 +1410,7 @@ class CourseController extends Controller
       $this->data['row'] = Course::find($id);
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
+      $this->data['course_users'] = CourseUser::from('adm_trn_course_user as cu')
                                       ->join('users','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
                                       ->where('cu.course_id',$id)

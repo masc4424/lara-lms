@@ -32,6 +32,7 @@ use App\QuestionTypeModel;
 use App\Terms;
 use App\QuestionModel;
 use App\QuestionOptionModel;
+use App\Models\TeacherLessonPlanCourse;
 
 class CourseLessonPlanController extends Controller
 {
@@ -41,7 +42,7 @@ class CourseLessonPlanController extends Controller
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['lesson_plans'] = DB::table('adm_tran_teacher_lesson_plan_course as tlpc')
+    $this->data['lesson_plans'] = TeacherLessonPlanCourse::from('adm_tran_teacher_lesson_plan_course as tlpc')
       ->join('adm_mst_courses as mst_courses', 'mst_courses.mst_courses_id', '=', 'tlpc.mst_courses_id') 
       ->join('courses', 'courses.mst_courses_id', '=', 'mst_courses.mst_courses_id')
       ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'tlpc.teacher_lesson_plan_course_id', '=', 'cs.teacher_lesson_plan_course_id') 
