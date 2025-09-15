@@ -23,7 +23,7 @@ class HolyDayCalendar extends Model
       'created_by',
       'updated_by'
   ];
-  // protected $appends = ['expires_on'];
+  protected $appends = ['expires_on'];
 
   public Static function getHolidaysForRoutine($client_id)
   {
