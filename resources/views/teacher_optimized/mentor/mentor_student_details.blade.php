@@ -84,9 +84,9 @@
         </div>
 
         <div class="text-center mt-3 px-2">
-          <p>DOB: {{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</p>
-          <p>Contact: {{ $student_profile_data['phone'] }}</p>
-          <p>Email: {{ $student_profile_data['email'] }}</p>
+          <p>DOB: <b>{{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</b></p>
+          <p>Contact: <b>{{ $student_profile_data['phone'] }}</b></p>
+          <p>Email: <b>{{ $student_profile_data['email'] }}</b></p>
         </div>
       </div>
 
@@ -175,7 +175,7 @@
                             </small>                            
                         </div>
                     
-                        <form method="post" action="{{ route('teacher.mentors.save_session_details', [$student_id, $routine_id]) }}">
+                        <form method="post" id="validation-form" action="{{ route('teacher.mentors.save_session_details', [$student_id, $routine_id]) }}">
                             {{ csrf_field() }}
                             
                             {{-- Hidden field to carry timestamp --}}
@@ -204,9 +204,9 @@
                                             </div>
                                             <div class="col-md-6">
                                                 <label class="form-label">Incident Date</label>
-                                                <input type="text" 
+                                                <input type="date" 
                                                     name="medical_incidents[date][]" 
-                                                    class="form-control datePickerDisableFuture"
+                                                    class="form-control"
                                                     value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}" />
                                             </div>
                                             <div class="col-12 mt-2">
@@ -222,13 +222,15 @@
                             </a>
                             
                             <div class="d-flex justify-content-end mt-2">
-                                <button type="submit" class="btn btn-danger btn-sm" id="end-session-btn">
                                     @if(!empty($session_details))
-                                        {{ __('adminstaticword.Save') }}
+                                        <button type="submit" class="btn btn-primary btn-sm" id="end-session-btn">
+                                            {{ __('adminstaticword.Save') }}
+                                        </button>
                                     @else
-                                        {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
+                                        <button type="submit" class="btn btn-danger btn-sm" id="end-session-btn">
+                                            {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
+                                        </button>
                                     @endif
-                                </button>
                             </div>
                         </form>
                     </div>

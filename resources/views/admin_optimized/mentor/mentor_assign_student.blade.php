@@ -51,16 +51,18 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex mb-2">
-        <a href="{{route('mentors.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        @if(permissionCheck(['mentors_list','All Permission']))
+          <a href="{{route('mentors.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        @endif
         <h4 class="card-header">Mentor Name: {{$mentor_name}}</h4>
       </div>
       
       <div class="d-flex justify-content-md-between gap-2">
-        {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
+        @if(permissionCheck(['mentor_add_student','All Permission']))
           <a href="{{ route('mentors.student_add', $mentor_id) }}" class="btn btn-outline-primary waves-effect waves-light">
             <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Student") }}
           </a>
-        {{-- @endif --}}
+        @endif
         @if(permissionCheck(['under_development','All Permission']))
           <a href="{{ route('bulkimport.index')}}" class="btn btn-primary waves-effect waves-light">
             {{ __("adminstaticword.bulk_upload") }}
@@ -77,9 +79,11 @@
     <div class="text-center mb-1 mt-2">      
       <img class="h-px-250" src="{{ asset('images/mentor/no_student.png') }}" alt="no_student">
     </div>
-    <a href="{{ route('mentors.student_add', $mentor_id) }}" class="btn btn-primary waves-effect waves-light mb-5">
-      <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
-    </a>
+    @if(permissionCheck(['mentor_add_student','All Permission']))
+      <a href="{{ route('mentors.student_add', $mentor_id) }}" class="btn btn-primary waves-effect waves-light mb-5">
+        <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Students") }}
+      </a>
+    @endif
   </div>
 @else
   <div class="row g-2 mb-2">

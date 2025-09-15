@@ -29,9 +29,11 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h4 class="card-header">{{__('adminstaticword.Mentorship')}} {{__('adminstaticword.Sessions')}}</h4>
+      @if(permissionCheck(['teacher_add_mentor_session','All Permission']))
       <a href="{{route('teacher.mentors.addSession')}}" class="btn btn-primary waves-effect waves-light" data-action="" data-title="{{ __('adminstaticword.New') }} Session">
         <i class="ti ti-plus me-1"></i>Add Session
       </a>
+      @endif
     </div>
   </div>
 </div>
@@ -110,7 +112,7 @@
                       <th>{{ __('adminstaticword.number_of') }} {{ __('adminstaticword.Mentee') }}</th>
                       <th>{{ __('adminstaticword.Start') }} {{ __('adminstaticword.Time') }}</th>
                       <th>{{ __('adminstaticword.End') }} {{ __('adminstaticword.Time') }}</th>
-                      {{-- <th>{{ __('adminstaticword.Status') }}</th> --}}
+                      <th>{{ __('adminstaticword.Status') }}</th>
                       <th>{{ __('adminstaticword.Action') }}</th>
                     </tr>
                   </thead>

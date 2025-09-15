@@ -318,14 +318,14 @@
   </li>
   @endif
 
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 2, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon tf-icons ti ti-vocabulary"></i>
         <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
       </a>
       <ul class="menu-sub">
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['mentorship-session'], 3) }}">
             <a href="{{route(name: 'teacher.mentorship_session.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}">{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}</div>
