@@ -2878,7 +2878,7 @@ class CourseContainExamSetupController extends Controller
 				  $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
 				});
 
-
+        $questions = $questions->where('qutype.name', '!=', 'Survey');
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
