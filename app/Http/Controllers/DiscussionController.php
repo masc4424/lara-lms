@@ -81,12 +81,16 @@ class DiscussionController extends Controller
             $query->where('adm_forum_post.created_by', $selectedCreator);
         }
         if (!empty($startDate)) {
-            $formattedStartDate = \Carbon\Carbon::createFromFormat('d-m-Y', $startDate)->startOfDay()->format('Y-m-d H:i:s');
+            $formattedStartDate = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $startDate)
+                ->startOfDay()
+                ->format('Y-m-d H:i:s');
             $query->where('adm_forum_post.created_at', '>=', $formattedStartDate);
         }
-        
+
         if (!empty($endDate)) {
-            $formattedEndDate = \Carbon\Carbon::createFromFormat('d-m-Y', $endDate)->endOfDay()->format('Y-m-d H:i:s');
+            $formattedEndDate = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $endDate)
+                ->endOfDay()
+                ->format('Y-m-d H:i:s');
             $query->where('adm_forum_post.created_at', '<=', $formattedEndDate);
         }
         if (!empty($topics)) {
