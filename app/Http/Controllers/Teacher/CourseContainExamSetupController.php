@@ -2823,6 +2823,7 @@ class CourseContainExamSetupController extends Controller
 				}
 
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+        $questions = $questions->where('qutype.name', '!=', 'Survey');
 
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
 				$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
