@@ -39,7 +39,7 @@ class GradeBookController extends Controller
         // dd($course_id);
         $this->data['instructors'] = CourseUser::join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
         ->where('adm_trn_course_user.course_id', $course_id)
-        ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*')
+        ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*','users.user_img')
         ->get();
         $instructor_id = optional($this->data['instructors']->first())->user_id;
         // dd($instructor_id);
