@@ -96,7 +96,7 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.title') }}</th>  
-          <th>{{ __('adminstaticword.subject') }}</th>        
+          <th>{{ __('adminstaticword.Message') }}</th>        
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
