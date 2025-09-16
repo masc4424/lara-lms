@@ -42,7 +42,9 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex mb-2">
-        <a href="{{route('teacher.mentorship_session.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+          <a href="{{route('teacher.mentorship_session.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        @endif
         <h4 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Session')}}</h4>
       </div>
     </div>
@@ -188,7 +190,9 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" name="create_routine" value="save">
           Save
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+        @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+          <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+        @endif
       </div>
     </form>
   </div>
