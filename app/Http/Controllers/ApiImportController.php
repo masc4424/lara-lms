@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use App\User;
 use App\Terms;
 use App\ProgramModel;
+use App\UniversityProgramModel;
 use App\SectionModel;
 use App\MstCourse;
 use App\Course;
@@ -33,7 +34,9 @@ use App\SemesterNatureModel;
 use App\HoliDay;
 use App\QuestionTypeModel;
 use App\FaqCategoryModel;
-
+use App\Models\APIImportHeader;
+use App\Models\BulkImportValidationRule;
+use App\Models\BulkImportValidation;
 use App\Models\APIImportDetails;
 
 
@@ -55,7 +58,7 @@ class ApiImportController extends Controller
     {
       try 
       {
-        $results =  DB::table('adm_tran_api_import_header as t1')
+        $results =  APIImportHeader::from('adm_tran_api_import_header as t1')
                       ->join('users as t2','t1.created_by','=','t2.id')
                       ->join('adm_tran_api_import_details as bid','bid.api_import_header_id','t1.api_import_header_id')
                       ->select('t1.api_import_header_id','t2.full_name as created_by','t1.created_at','t1.status')
@@ -135,7 +138,7 @@ class ApiImportController extends Controller
     { 
       try 
       {
-        $rs = DB::table('adm_tran_api_import_details as t1')
+        $rs = APIImportDetails::from('adm_tran_api_import_details as t1')
           ->join("adm_tran_api_import_header as t2",'t2.api_import_header_id','=','t1.api_import_header_id')
           ->leftJoin('adm_trn_api_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.api_import_details_id','t3.api_import_details_id')
@@ -325,6 +328,10 @@ class ApiImportController extends Controller
               {
                 $btn.= '<a href="'.route('development_mode.editExternaLink', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
+              elseif($row->slug == 'student_academic_api')
+              {
+                $btn.= '<a href="'.route('development_mode.editStudentAcademicInfo', $row->api_import_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
+              }
               return $btn;
           })
           ->rawColumns(['errors','action'])
@@ -373,6 +380,10 @@ class ApiImportController extends Controller
       elseif($slug=='course_master_api')
       {
         return view(theme_admin.'.api_import.log_course_master',$this->data);
+      }
+      elseif($slug=='student_academic_api')
+      {
+        return view(theme_admin.'.api_import.log_student_academic_info',$this->data);
       }
       elseif($slug=='course_program_semester_api')
       {
@@ -835,14 +846,14 @@ class ApiImportController extends Controller
     $this->data['field_name'] = $this->ApiImportConfigurationArray($slug);
 
     /*Start Fetch validation rule */
-    $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
+    $select_type = BulkImportValidationRule::from('adm_mst_bulk_import_validation_rule as ambivr')
           ->select('ambivr.*')
           ->get();
             
     /*End Fetch validation rule */
 
     /*Start Fetch validation rule selected for particular field */
-    $select_validation = DB::table('adm_trn_bulk_import_validation as atbiv')
+    $select_validation = BulkImportValidation::from('adm_trn_bulk_import_validation as atbiv')
           ->Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','atbiv.rule_id')
           ->select('atbiv.*','ambivr.rule_name','ambivr.rule_id as rid')
           ->where('atbiv.module_name', '=' , $slug)
@@ -886,7 +897,7 @@ class ApiImportController extends Controller
                             'status'       => $decidetorecord,
                             'client_id'       => Auth::User()->client_id
                           );
-            DB::table('adm_trn_bulk_import_validation')->insert($input);
+            BulkImportValidation::insert($input);
           }
           else
           {
@@ -902,9 +913,8 @@ class ApiImportController extends Controller
                             'status'       => $decidetorecord,
                             'client_id'       => Auth::User()->client_id
                           );
-            DB::table('adm_trn_bulk_import_validation')
-          ->where('fieldvalidation_id', $validation_id)
-          ->update($input);
+            BulkImportValidation::where('fieldvalidation_id', $validation_id)
+            ->update($input);
           }
         }
 
@@ -1249,7 +1259,7 @@ class ApiImportController extends Controller
   {
     $slug = $request->input('slug');
     $field_name = $this->ApiImportConfigurationArray($slug);
-    $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
+    $select_type = BulkImportValidationRule::from('adm_mst_bulk_import_validation_rule as ambivr')
           ->select('ambivr.*')
           ->get();
 
@@ -1327,7 +1337,7 @@ class ApiImportController extends Controller
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
-          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = APIImportHeader::where('api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
          // $rand_number_is_unique = Str::uuid()->toString();
           //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -1358,24 +1368,21 @@ class ApiImportController extends Controller
       $client_id = Auth::User()->client_id;
 
       /*Select Program*/
-      $this->data['program'] = DB::table('adm_mst_university_program as t1')
-        ->select('t1.erp_id', 't1.name')
-        ->where('t1.client_id',$client_id)
-       // ->where('t1.program_id',$program_id)
+      $this->data['program'] = UniversityProgramModel::select('erp_id', 'name')
+        ->where('client_id', $client_id)
+        // ->where('program_id', $program_id)
         ->get();
+
 
      /*Select Tearm*/
 
-      $this->data['term'] = DB::table('adm_trn_term as t1')
-      ->select('t1.erp_id','t1.term_name')
-      ->where('t1.client_id',$client_id)
-      ->where('t1.is_active','y')
-      ->get();
+      $this->data['term'] = Terms::select('erp_id', 'term_name')
+        ->where('client_id', $client_id)
+        ->where('is_active', 'y')
+        ->get();
 
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
-      ->first();
+
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
       
      //dd($this->data['term']);
 
@@ -1383,10 +1390,7 @@ class ApiImportController extends Controller
       $this->data['sections'] = SectionModel::getClientSection();
 
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Student');
@@ -1402,7 +1406,7 @@ class ApiImportController extends Controller
 
   public function editRoutine(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1456,7 +1460,8 @@ class ApiImportController extends Controller
         }
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id', $id)
+          ->update($import_details);
 
         if($isUpdate)
         {
@@ -1482,7 +1487,7 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+      $this->data['row'] = APIImportDetails::from('adm_tran_api_import_details as aid')
                               ->leftJoin('adm_mst_program as p',function($join){
                                 $join->on('p.erp_id','aid.c9')
                                 ->where('p.is_active','y')
@@ -1498,7 +1503,7 @@ class ApiImportController extends Controller
                               })
                               ->where('aid.api_import_details_id',$id)->first(['aid.*','p.name as semester_name','c.title as course_name']);
       //dd($this->data['row']);
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['term_list'] = Terms::getClientTerms();
       $this->data['courses'] = Course::getClientCourse();
@@ -1558,7 +1563,7 @@ class ApiImportController extends Controller
 
   public function editExamination(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1580,7 +1585,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -1605,8 +1610,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id', $id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Examination Type';
       $this->data['parent_title'] = __('adminstaticword.Examination') . ' ' . __('adminstaticword.type');
@@ -1617,7 +1622,7 @@ class ApiImportController extends Controller
 
   public function editQuestionDifficulty(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1639,7 +1644,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -1664,8 +1669,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id', $id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Question Difficulty';
       $this->data['parent_title'] = __('adminstaticword.QuestionDifficulty');
@@ -1676,7 +1681,7 @@ class ApiImportController extends Controller
 
   public function editQuestionCategories(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1698,7 +1703,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -1724,8 +1729,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Question Category';
       $this->data['parent_title'] = __('adminstaticword.QuestionCategories');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -1735,7 +1740,7 @@ class ApiImportController extends Controller
 
   public function editQuestionType(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1761,7 +1766,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -1787,9 +1792,9 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
-      $this->data['question_type'] = DB::table('adm_mst_question_type')->whereNotNull('erp_id')->get();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['question_type'] = QuestionTypeModel::whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Question Type';
       $this->data['parent_title'] = __('adminstaticword.question_type');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -1799,7 +1804,7 @@ class ApiImportController extends Controller
 
   public function editGradingScheme(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1821,7 +1826,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -1847,8 +1852,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Grading Scheme';
       $this->data['parent_title'] = __('adminstaticword.Grading_Scheme');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -1858,7 +1863,7 @@ class ApiImportController extends Controller
 
   public function editPartialMarkRules(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1880,7 +1885,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -1906,8 +1911,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Partial Mark Rules';
       $this->data['parent_title'] = __('adminstaticword.PartialMarkRules');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -1917,7 +1922,7 @@ class ApiImportController extends Controller
 
   public function editGender(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1940,7 +1945,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -1966,8 +1971,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Gender';
       $this->data['parent_title'] = __('adminstaticword.Gender');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -1977,7 +1982,7 @@ class ApiImportController extends Controller
 
   public function editDegreeType(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -1999,7 +2004,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2025,8 +2030,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Degree Type';
       $this->data['parent_title'] = __('adminstaticword.Degree_Type');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -2036,7 +2041,7 @@ class ApiImportController extends Controller
 
   public function editCourseType(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2059,7 +2064,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2084,8 +2089,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Course Type';
       $this->data['parent_title'] = __('adminstaticword.course_type');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -2095,7 +2100,7 @@ class ApiImportController extends Controller
 
   public function editCourseCategories(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2117,7 +2122,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2142,8 +2147,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Course Category';
       $this->data['parent_title'] = __('adminstaticword.course_category');
@@ -2154,7 +2159,7 @@ class ApiImportController extends Controller
 
   public function editLevelofStudy(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2176,7 +2181,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2201,8 +2206,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Level of Study';
       $this->data['parent_title'] = __('adminstaticword.Award');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -2212,7 +2217,7 @@ class ApiImportController extends Controller
 
   public function editCamera(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2234,7 +2239,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2259,8 +2264,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Camera';
       $this->data['parent_title'] = __('adminstaticword.camera');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -2270,7 +2275,7 @@ class ApiImportController extends Controller
 
   public function editRfid(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2292,7 +2297,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2317,8 +2322,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update RFID';
       $this->data['parent_title'] = __('adminstaticword.rfid');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -2328,7 +2333,7 @@ class ApiImportController extends Controller
 
   public function editTermNature(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2350,7 +2355,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2376,8 +2381,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update Term Nature';
       $this->data['parent_title'] = __('adminstaticword.semester_nature');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -2387,7 +2392,7 @@ class ApiImportController extends Controller
 
   public function editTermType(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2411,7 +2416,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2436,8 +2441,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Term Type';
       $this->data['parent_title'] = __('adminstaticword.TermType');
@@ -2448,7 +2453,7 @@ class ApiImportController extends Controller
 
   public function editPO(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2472,7 +2477,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2498,8 +2503,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['degree_types'] = DegreeTypeModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Program Outcomes';
       $this->data['parent_title'] = __('adminstaticword.ProgramOutcomes');
@@ -2510,7 +2515,7 @@ class ApiImportController extends Controller
 
   public function editFaq(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2540,7 +2545,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2566,8 +2571,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['faq_category'] = FaqCategoryModel::whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update FAQs';
       $this->data['parent_title'] = __('adminstaticword.Faq');
@@ -2578,7 +2583,7 @@ class ApiImportController extends Controller
 
   public function editExternaLink(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2606,7 +2611,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2632,8 +2637,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = 'Update External Link';
       $this->data['parent_title'] = __('adminstaticword.external_link');
       $this->data['route_list'] = route('development_mode.api_import');
@@ -2643,7 +2648,7 @@ class ApiImportController extends Controller
 
   public function editRoutineCategory(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2665,7 +2670,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2690,8 +2695,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Routine Categories';
       $this->data['parent_title'] = __('adminstaticword.routine_categories');
@@ -2702,7 +2707,7 @@ class ApiImportController extends Controller
 
   public function editHolidayType(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2724,7 +2729,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2749,8 +2754,8 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['semester_natures'] = SemesterNatureModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Holiday Type';
       $this->data['parent_title'] = __('adminstaticword.holiday_type');
@@ -2761,7 +2766,7 @@ class ApiImportController extends Controller
 
   public function editSection(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2785,7 +2790,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2811,7 +2816,7 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+      $this->data['row'] = APIImportDetails::from('adm_tran_api_import_details as aid')
                               ->leftJoin('adm_tran_academic_struct as atas',function($join){
                                 $join->on('atas.erp_id','aid.c3')
                                 ->where('atas.is_active','y')
@@ -2819,7 +2824,7 @@ class ApiImportController extends Controller
                               })
                               ->where('aid.api_import_details_id',$id)->first(['aid.*','atas.name as section_name']);
       //dd($this->data['row']);
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['accounts'] = AcademicStructModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Section';
       $this->data['parent_title'] = __('adminstaticword.Section');
@@ -2830,7 +2835,7 @@ class ApiImportController extends Controller
 
   public function editTermCategory(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2855,7 +2860,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2881,7 +2886,7 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+      $this->data['row'] = APIImportDetails::from('adm_tran_api_import_details as aid')
                               ->leftJoin('adm_mst_semester_type as st',function($join){
                                 $join->on('st.erp_id','aid.c4')
                                 ->where('st.is_active','y')
@@ -2889,7 +2894,7 @@ class ApiImportController extends Controller
                               })
                               ->where('aid.api_import_details_id',$id)->first(['aid.*','st.name as semester_type_name']);
       //dd($this->data['row']);
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['semesterType'] = SemesterTypeModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['promoteFrom'] = ProgramModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Term Category';
@@ -2901,7 +2906,7 @@ class ApiImportController extends Controller
 
   public function editVenue(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -2942,7 +2947,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -2968,7 +2973,7 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as aid')
+      $this->data['row'] = APIImportDetails::from('adm_tran_api_import_details as aid')
                               ->leftJoin('adm_tran_academic_struct as atas',function($join){
                                 $join->on('atas.erp_id','aid.c3')
                                 ->where('atas.is_active','y')
@@ -2976,7 +2981,7 @@ class ApiImportController extends Controller
                               })
                               ->where('aid.api_import_details_id',$id)->first(['aid.*','atas.name as section_name']);
       //dd($this->data['row']);
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereNotNull('erp_id')->get();    
       $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
       $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
@@ -3021,7 +3026,7 @@ class ApiImportController extends Controller
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
-          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = APIImportHeader::where('api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
          // $rand_number_is_unique = Str::uuid()->toString();
           //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -3054,20 +3059,15 @@ class ApiImportController extends Controller
 
      
 
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
-      ->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)
+        ->first();
       
      //dd($this->data['term']);
 
       
 
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Teacher');
@@ -3112,7 +3112,7 @@ class ApiImportController extends Controller
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$request->c1.' '.$request->c3]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
-          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = APIImportHeader::where('api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
          // $rand_number_is_unique = Str::uuid()->toString();
           //$update_id = BulkImportDetailsModel::where('api_import_details_id',$id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
@@ -3144,9 +3144,7 @@ class ApiImportController extends Controller
 
      
 
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)
       ->first();
       
      //dd($this->data['term']);
@@ -3154,10 +3152,7 @@ class ApiImportController extends Controller
       
 
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = __('adminstaticword.Staff');
@@ -3173,7 +3168,7 @@ class ApiImportController extends Controller
 
   public function editProgram(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -3200,7 +3195,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -3226,12 +3221,10 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)
         ->first();
       //dd($this->data['row']);
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['department'] = AcademicStructModel::where('academic_type_id', 2)->where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['degreeType'] = DegreeTypeModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
       $this->data['award'] = AwardModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
@@ -3245,7 +3238,7 @@ class ApiImportController extends Controller
 
   public function editCourseMaster(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -3276,7 +3269,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -3302,12 +3295,10 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
-        ->select('*')
-        ->where('atbid.api_import_details_id',$id)
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)
         ->first();
       //dd($this->data['row']);
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['accounts'] = AcademicStructModel::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['department'] = AcademicStructModel::where('academic_type_id', 2)->where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['award'] = AwardModel::where('client_id',Auth::User()->client_id)->whereNotNull('erp_id')->get();
@@ -3346,7 +3337,7 @@ class ApiImportController extends Controller
           Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=> "Univesity program course student"]));
           $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)'); // SP is not working 
 
-          $import_header_data = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$user->api_import_header_id)->first();
+          $import_header_data = APIImportHeader::where('api_import_header_id',$user->api_import_header_id)->first();
           $slug = $import_header_data->module_name;
 
           return redirect()->route('development_mode.viewLogdata', ['course_program_semester_api', $user->api_import_header_id]);
@@ -3370,28 +3361,23 @@ class ApiImportController extends Controller
       $client_id = Auth::User()->client_id;
 
       /*Select Program*/
-      $this->data['program'] = DB::table('adm_mst_university_program as t1')
+      $this->data['program'] = UniversityProgramModel::from('adm_mst_university_program as t1')
         ->select('t1.erp_id', 't1.name')
         ->where('t1.client_id',$client_id)
        // ->where('t1.program_id',$program_id)
         ->get();
 
 
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')
-      ->select('*')
-      ->where('atbid.api_import_details_id',$id)
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)
       ->first();
       
      //dd($this->data['term']);
 
       $this->data['semesters'] = ProgramModel::getClientProgram();
       $this->data['sections'] = SectionModel::getClientSection();
-      $this->data['courses'] = DB::table('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
+      $this->data['courses'] = Course::from('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')
-        ->select('*')
-        ->where('header.api_import_header_id',$this->data['row']->api_import_header_id)
-        ->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
 
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = 'Univesity program course student';
@@ -3421,7 +3407,7 @@ class ApiImportController extends Controller
         ];
 
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -3448,10 +3434,10 @@ class ApiImportController extends Controller
     else 
     {
       $client_id = Auth::User()->client_id;
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
       $this->data['sections'] = SectionModel::getClientSection();
-      $this->data['courses'] = DB::table('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['courses'] = Course::from('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = 'Course section teacher mapping';
       $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_section_teacher_mapping_api', 'id' => $this->data['row']->api_import_header_id]);      
@@ -3461,7 +3447,7 @@ class ApiImportController extends Controller
 
   public function editCourseSectionStudentMapping(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -3485,7 +3471,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -3512,10 +3498,10 @@ class ApiImportController extends Controller
     else 
     {
       $client_id = Auth::User()->client_id;
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
       $this->data['sections'] = SectionModel::getClientSection();
-      $this->data['courses'] = DB::table('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header as header')->select('*')->where('header.api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['courses'] = Course::from('adm_mst_courses as t1')->select('t1.erp_id', 't1.name')->where('t1.client_id',$client_id)->get();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['title'] = $this->data['row']->c1;
       $this->data['parent_title'] = 'Course section student mapping';
       $this->data['route_list'] = route('development_mode.viewLogdata', ['type' => 'course_section_student_mapping_api', 'id' => $this->data['row']->api_import_header_id]);      
@@ -3525,7 +3511,7 @@ class ApiImportController extends Controller
 
   public function editHoliday(Request $request ,$id )
   {
-    $user = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->first();
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
     if($request->isMethod('post')) {
       /*Validation*/
       $data = [
@@ -3553,7 +3539,7 @@ class ApiImportController extends Controller
         ];
       
         $import_details['updated_at'] = date('Y-m-d H:i:s');
-        $isUpdate = DB::table('adm_tran_api_import_details')->where('api_import_details_id',$id)->update($import_details);
+        $isUpdate = APIImportDetails::where('api_import_details_id',$id)->update($import_details);
 
         if($isUpdate)
         {
@@ -3579,13 +3565,112 @@ class ApiImportController extends Controller
     } 
     else 
     {
-      $this->data['row'] = DB::table('adm_tran_api_import_details as atbid')->select('*')->where('atbid.api_import_details_id',$id)->first();
-      $this->data['breadcrumbs'] = DB::table('adm_tran_api_import_header')->where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['row'] = APIImportDetails::where('api_import_details_id',$id)->first();
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
       $this->data['holiday_type'] = HoliDay::where('client_id', Auth::user()->client_id)->whereNotNull('erp_id')->get();
       $this->data['title'] = 'Update Holiday';
       $this->data['parent_title'] = __('adminstaticword.Holiday');
       $this->data['route_list'] = route('development_mode.api_import');
       return view(theme_admin.'.api_import.form_holiday',$this->data);
+    }
+  }
+
+  public function editStudentAcademicInfo(Request $request ,$id )
+  {
+    $user = APIImportDetails::where('api_import_details_id',$id)->first();
+    if($request->isMethod('post')) {
+      /*Validation*/
+      $data = [
+        'termErpId'=>'required',
+        'courseErpId' => 'required',
+        'teacherEmail'=>'required',
+        'class_mode' => 'required',
+        'startDate'=>'required',
+        'endDate'=>'required',
+        'startTime'=>'required',
+        'duration'=>'required'
+      ];
+      $validator = Validator::make($request->all(),$data, []);
+      if($validator->fails()) {
+        return back()->withErrors($validator)->withInput();
+      }
+      //DB::beginTransaction();
+      try {
+        $value = $request->all();
+        $import_details = [
+          'api_import_header_id'=> $user->api_import_header_id,
+          'c1'                  => $value['termErpId'],
+          'c2'                  => $value['courseErpId'],
+          'c3'                  => $value['teacherEmail'],
+          'c4'                  => $value['startDate'],
+          'c5'                  => $value['endDate'],
+          'c6'                  => $value['startTime'],
+          'c7'                  => $value['duration'],
+          'c8'                  => NULL,
+          'c9'                  => NULL,
+          'c10'                 => $value['class_mode'] ? $value['class_mode'] : 'off',
+          'c11'                 => $value['online_platform'],
+          'c12'                 => $value['class_joining_link'],
+          'c13'                 => $value['venueErpId'],
+          'c14'                 => $request->input('sun') == 'y' ? 'sun' : NULL,
+          'c15'                 => $request->input('mon') == 'y' ? 'mon' : NULL,
+          'c16'                 => $request->input('tue') == 'y' ? 'tue' : NULL,
+          'c17'                 => $request->input('wed') == 'y' ? 'wed' : NULL,
+          'c18'                 => $request->input('thu') == 'y' ? 'thu' : NULL,
+          'c19'                 => $request->input('fri') == 'y' ? 'fri' : NULL,
+          'c20'                 => $request->input('sat') == 'y' ? 'sat' : NULL,
+          'updated_by'          => Auth::User()->id,
+        ];
+
+        $sectionErpIdStart = 0;
+        for($i=21; $i<=46;$i++)
+        {
+          $import_details['c'.$i] = (isset($value['sectionErpId'][$sectionErpIdStart]) && $value['sectionErpId'][$sectionErpIdStart] ? $value['sectionErpId'][$sectionErpIdStart] : NULL);
+          $sectionErpIdStart++;
+        }
+      
+        $import_details['updated_at'] = date('Y-m-d H:i:s');
+        $isUpdate = APIImportDetails::where('api_import_details_id', $id)
+          ->update($import_details);
+
+        if($isUpdate)
+        {
+          DB::commit();
+          Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Routine')]));
+          Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>__('adminstaticword.Routine')]));
+          $validation_exicution = DB::select('call ApiValidation('.$id.','.'0)');
+          return redirect()->route('development_mode.viewLogdata', ['routine_api', $user->api_import_header_id]);
+        }
+        else
+        {
+          Session::flash('delete', trans('flash.NotCreatedSuccessfully'));
+          DB::rollback();
+          return back()->withInput();
+        }
+
+      }
+      catch(Exception $e) {
+      
+        DB::rollback(); 
+        return back();
+      }
+    } 
+    else 
+    {
+      $this->data['row'] = APIImportDetails::from('adm_tran_api_import_details as aid')
+                                            ->where('aid.api_import_details_id',$id)->first(['aid.*']);
+      //dd($this->data['row']);
+      $this->data['breadcrumbs'] = APIImportHeader::where('api_import_header_id',$this->data['row']->api_import_header_id)->first();
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();
+      //dd($this->data['programs']->toArray());
+      $this->data['semesters'] = ProgramModel::getClientProgram();
+      $this->data['term_list'] = Terms::getClientTerms();
+      $this->data['sections'] = SectionModel::getClientSection();
+      $this->data['users'] = User::getTeacher(Auth::User()->client_id);
+      $this->data['title'] = 'Update Routine';
+      $this->data['parent_title'] = __('adminstaticword.Routine');
+      $this->data['route_list'] = route('development_mode.api_import');
+      return view(theme_admin.'.api_import.form_student_academic_information',$this->data);
     }
   }
 

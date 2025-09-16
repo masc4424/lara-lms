@@ -6,7 +6,7 @@ use App\common\Utils;
   <div class="d-flex">
     <div class="w-px-40 fw-bold">{{$question->off_line_question_sl}}</div>
     <h6 class="question-preview-text mb-0">
-      {!! $question->question_txt !!}
+      {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_txt) !!}
     </h6>
   </div>
   <div class="d-flex">
@@ -32,7 +32,7 @@ use App\common\Utils;
             @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
             @if($question->$option_id)
             <div class="col-md-{{$option_columns_no}} mb-3">
-              {{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
+              {{NUMTOALPHACAP[$i]}}) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!}
             </div>
             @endif
           @endfor
@@ -42,7 +42,7 @@ use App\common\Utils;
             @php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; $ans = 'ans'.$i @endphp
             @if($question->$option_id)
             <div class="col-md-{{$option_columns_no}} mb-3">
-              {{NUMTOALPHACAP[$i]}}) {!! Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value)) !!}
+              {{NUMTOALPHACAP[$i]}}) {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( Utils::lastRemovePTag(str_replace(["<ol>","</ol>","<ul>","</ul>","<li>","</li>"],["","","","","",""],$question->$option_value))) !!}
             </div>
             @endif
           @endfor
@@ -57,7 +57,7 @@ use App\common\Utils;
                   @if($question->question_type_label_id == 217)
                     {{NUMTOALPHACAP[$i]}})
                   @endif
-                  {!! strip_tags($question->$option_value,'<img>') !!}
+                  {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( strip_tags($question->$option_value,'<img>')) !!}
                   </div>
                 @endif
               @endif

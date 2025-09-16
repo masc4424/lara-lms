@@ -101,10 +101,21 @@
               tabindex="-1">
               {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
             </a>
-          </li>
+          </li>          
           @endif
         </ul>
       </div>
+      @if($is_student)
+      <div class="col-12">
+              <a class="btn btn-label-primary mt-3" 
+                href="{{$route_change_academic_info}}"
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-certificate ti-xs me-1"></i>
+                Change Academic Info.
+              </a>
+      </div>
+      @endif
     </div>
     @if(isset($profileData))
     <!-- Personal Information -->

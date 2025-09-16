@@ -529,6 +529,208 @@ where ps.program_student_id is null;
 
 
 
+WHEN 'student_profile_bulk_data_modify' THEN
+
+    UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_sync_student_profile_data as p on p.student_profile_data_id = bid.c71
+    SET
+      --  g.name = bid.c1,
+       -- g.erp_id = bid.c2,
+
+            p.class_roll_no = bid.c1,
+            p.name = bid.c2,
+            p.enrollment_no = bid.c3,
+            p.rank = bid.c4,
+            p.entrance_exam = bid.c5,
+            p.registration_no = bid.c6,
+            p.university_roll = bid.c7,
+            p.lateral_entry = bid.c8,
+            p.caste_name = bid.c9,
+            p.pwd = bid.c10,
+            p.course_name = bid.c11,
+            p.core_subject_name = bid.c12,
+            p.semester = bid.c13,
+            p.mobile = bid.c14,
+            p.email = bid.c15,
+            p.class_roll_year = bid.c16,
+            p.dob = bid.c17,
+            p.fathers_name = bid.c18,
+            p.fathers_occupation = bid.c19,
+            p.mothers_name = bid.c20,
+            p.mothers_occupation = bid.c21,
+            p.parents_name = bid.c22,
+            p.parents_mobile = bid.c23,
+            p.parents_email = bid.c24,
+            p.family_income = bid.c25,
+            p.gender = bid.c26,
+            p.gender_name = bid.c27,
+            p.nationality_name = bid.c28,
+            p.aadhar_card_no = bid.c29,
+            p.religion_name = bid.c30,
+            p.blood_group = bid.c31,
+            p.domicle_state_name = bid.c32,
+            p.perm_address = bid.c33,
+            p.perm_country_name = bid.c34,
+            p.perm_state = bid.c35,
+            p.perm_district = bid.c36,
+            p.perm_ps = bid.c37,
+            p.perm_po = bid.c38,
+            p.perm_pincode = bid.c39,
+            p.mail_as_permanent = bid.c40,
+            p.mail_address = bid.c41,
+            p.mail_country_name = bid.c42,
+            p.mail_state = bid.c43,
+            p.mail_district = bid.c44,
+            p.mail_po = bid.c45,
+            p.mail_ps = bid.c46,
+            p.mail_pincode = bid.c47,
+            p.breakIn_studies = bid.c48,
+            p.breakIn_studies_reason = bid.c49,
+            p.makaut_registered = bid.c50,
+            p.other_university_name = bid.c51,
+            p.course_type = bid.c52,
+            p.allotted_branch = bid.c53,
+            p.allotted_category = bid.c54,
+            p.is_approved = bid.c55,
+            p.is_form_submitted = bid.c56,
+            p.hs_regn_no = bid.c57,
+            p.application_id_1 = bid.c58,
+            p.total_marks_ug = bid.c59,
+            p.total_marks_class_10 = bid.c60,
+            p.total_marks_class_12 = bid.c61,
+            p.total_marks_diploma = bid.c62,
+            p.marks_obtained_ug = bid.c63,
+            p.marks_obtained_class_10 = bid.c64,
+            p.marks_obtained_class_12 = bid.c65,
+            p.marks_obtained_diploma = bid.c66,
+            p.percentage_ug = bid.c67,
+            p.percentage_class_10 = bid.c68,
+            p.percentage_class_12 = bid.c69,
+            p.percentage_diploma = bid.c70,
+          --  p.updated_by = bid.client_id,
+
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+  /*      UPDATE adm_sync_student_profile_data AS p
+        JOIN (
+            SELECT
+                bih.client_id,
+                bid.c1,  bid.c2,  bid.c3,  bid.c4,  bid.c5,  bid.c6,  bid.c7,  bid.c8,  bid.c9,
+                bid.c10, bid.c11, bid.c12, bid.c13, bid.c14, bid.c15, bid.c16, bid.c17, bid.c18, bid.c19,
+                bid.c20, bid.c21, bid.c22, bid.c23, bid.c24, bid.c25, bid.c26, bid.c27, bid.c28, bid.c29,
+                bid.c30, bid.c31, bid.c32, bid.c33, bid.c34, bid.c35, bid.c36, bid.c37, bid.c38, bid.c39,
+                bid.c40, bid.c41, bid.c42, bid.c43, bid.c44, bid.c45, bid.c46, bid.c47, bid.c48, bid.c49,
+                bid.c50, bid.c51, bid.c52, bid.c53, bid.c54, bid.c55, bid.c56, bid.c57, bid.c58, bid.c59,
+                bid.c60, bid.c61, bid.c62, bid.c63, bid.c64, bid.c65, bid.c66, bid.c67, bid.c68, bid.c69,
+                bid.c70, bid.c71
+            FROM `adm_tran_bulk_import_details` AS bid
+            JOIN `adm_tran_bulk_import_header` AS bih
+                ON bih.bulk_import_header_id = bid.bulk_import_header_id
+            WHERE bid.rand_upload_lock = var_rand_upload_lock
+              AND bid.is_active = 'y'
+        ) AS t1
+        ON p.student_profile_data_id = t1.c71
+        SET
+            p.class_roll_no = t1.c1,
+            p.name = t1.c2,
+            p.enrollment_no = t1.c3,
+            p.rank = t1.c4,
+            p.entrance_exam = t1.c5,
+            p.registration_no = t1.c6,
+            p.university_roll = t1.c7,
+            p.lateral_entry = t1.c8,
+            p.caste_name = t1.c9,
+            p.pwd = t1.c10,
+            p.course_name = t1.c11,
+            p.core_subject_name = t1.c12,
+            p.semester = t1.c13,
+            p.mobile = t1.c14,
+            p.email = t1.c15,
+            p.class_roll_year = t1.c16,
+            p.dob = t1.c17,
+            p.fathers_name = t1.c18,
+            p.fathers_occupation = t1.c19,
+            p.mothers_name = t1.c20,
+            p.mothers_occupation = t1.c21,
+            p.parents_name = t1.c22,
+            p.parents_mobile = t1.c23,
+            p.parents_email = t1.c24,
+            p.family_income = t1.c25,
+            p.gender = t1.c26,
+            p.gender_name = t1.c27,
+            p.nationality_name = t1.c28,
+            p.aadhar_card_no = t1.c29,
+            p.religion_name = t1.c30,
+            p.blood_group = t1.c31,
+            p.domicle_state_name = t1.c32,
+            p.perm_address = t1.c33,
+            p.perm_country_name = t1.c34,
+            p.perm_state = t1.c35,
+            p.perm_district = t1.c36,
+            p.perm_ps = t1.c37,
+            p.perm_po = t1.c38,
+            p.perm_pincode = t1.c39,
+            p.mail_as_permanent = t1.c40,
+            p.mail_address = t1.c41,
+            p.mail_country_name = t1.c42,
+            p.mail_state = t1.c43,
+            p.mail_district = t1.c44,
+            p.mail_po = t1.c45,
+            p.mail_ps = t1.c46,
+            p.mail_pincode = t1.c47,
+            p.breakIn_studies = t1.c48,
+            p.breakIn_studies_reason = t1.c49,
+            p.makaut_registered = t1.c50,
+            p.other_university_name = t1.c51,
+            p.course_type = t1.c52,
+            p.allotted_branch = t1.c53,
+            p.allotted_category = t1.c54,
+            p.is_approved = t1.c55,
+            p.is_form_submitted = t1.c56,
+            p.hs_regn_no = t1.c57,
+            p.application_id_1 = t1.c58,
+            p.total_marks_ug = t1.c59,
+            p.total_marks_class_10 = t1.c60,
+            p.total_marks_class_12 = t1.c61,
+            p.total_marks_diploma = t1.c62,
+            p.marks_obtained_ug = t1.c63,
+            p.marks_obtained_class_10 = t1.c64,
+            p.marks_obtained_class_12 = t1.c65,
+            p.marks_obtained_diploma = t1.c66,
+            p.percentage_ug = t1.c67,
+            p.percentage_class_10 = t1.c68,
+            p.percentage_class_12 = t1.c69,
+            p.percentage_diploma = t1.c70,
+            p.updated_by = t1.client_id;
+
+            */
+
+
+        -- DELETE gender records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_sync_student_profile_data as g on g.student_profile_data_id = bid.c71
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c72 = 'yes';
+
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
 
 
        
@@ -1963,7 +2165,100 @@ UPDATE
         bid.rand_upload_lock = var_rand_upload_lock;
 
 
-INSERT INTO `adm_mst_gender`(`client_id`, `name`, `erp_id`, `created_by`)
+    INSERT INTO `adm_mst_gender`(`client_id`, `name`, `erp_id`, `created_by`)
+    SELECT
+
+
+        t1.`client_id`,
+        t1.c1 as `name`,
+        t1.c2 as erp_id,
+       t1.client_id as `created_by`
+        
+      
+    FROM
+        (
+        SELECT
+         
+            bih.client_id,
+            bid.c1,
+            bid.c2
+      
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+        ON
+            bih.bulk_import_header_id = bid.bulk_import_header_id
+
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c3='0'  
+         ) as t1
+        left JOIN adm_mst_gender as p on p.client_id = t1.client_id 
+         and p.name = t1.c1
+         
+        WHERE p.gender_id is null;
+
+
+/*    UPDATE adm_mst_gender AS p
+    JOIN (
+        SELECT
+            bih.client_id,
+            bid.c1 AS name,
+            bid.c2 AS erp_id,
+            bid.c3 AS gender_id,
+            bih.client_id AS created_by
+        FROM adm_tran_bulk_import_details AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        WHERE bid.rand_upload_lock = var_rand_upload_lock
+          AND bid.is_active = 'y'
+    ) AS t1
+    ON p.client_id = t1.client_id AND p.gender_id = t1.gender_id
+    SET
+        p.name = t1.name,
+        p.erp_id = t1.erp_id;*/
+
+
+        -- DELETE gender records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_gender AS g
+            ON g.gender_id = bid.c3 AND bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'yes';
+
+
+    update adm_tran_bulk_import_details as bid
+    set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end gender_bulk_data_modify */
+
+
+
+
+/*start examination_bulk_data_modify*/
+WHEN 'examination_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_examination_name as g on g.examination_name_id = bid.c3 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c1,
+        g.erp_id = bid.c2,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_mst_examination_name`(`client_id`, `name`, `erp_id`, `created_by`)
 SELECT
 
 
@@ -1990,73 +2285,35 @@ FROM
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c3='0'  
      ) as t1
-    left JOIN adm_mst_gender as p on p.client_id = t1.client_id 
+    left JOIN adm_mst_examination_name as p on p.client_id = t1.client_id 
      and p.name = t1.c1
      
-    WHERE p.gender_id is null;
-
-
-update adm_tran_bulk_import_details as bid
-set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
-
-/*end gender_bulk_data_modify */
-
-/*start examination_bulk_data_modify*/
-WHEN 'examination_bulk_data_modify' THEN
-
-UPDATE
-
-        `adm_tran_bulk_import_details` AS bid
-    JOIN adm_tran_bulk_import_header AS bih
-    ON
-        bih.bulk_import_header_id = bid.bulk_import_header_id
-    JOIN adm_mst_examination_name as g on g.examination_name_id = bid.c1 and bih.client_id = g.client_id
-    SET
-        g.name = bid.c2,
-        g.erp_id = bid.c3,
-        bid.is_active = 'n'
-
-    WHERE
-        bid.rand_upload_lock = var_rand_upload_lock;
-
-
-INSERT INTO `adm_mst_examination_name`(`client_id`, `name`, `erp_id`, `created_by`)
-SELECT
-
-
-    t1.`client_id`,
-    t1.c2 as `name`,
-    t1.c3 as erp_id,
-   t1.client_id as `created_by`
-    
-  
-FROM
-    (
-    SELECT
-     
-        bih.client_id,
-        bid.c2,
-        bid.c3
-  
-    FROM
-        `adm_tran_bulk_import_details` AS bid
-    JOIN adm_tran_bulk_import_header AS bih
-    ON
-        bih.bulk_import_header_id = bid.bulk_import_header_id
-
-    WHERE
-        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
-     ) as t1
-    left JOIN adm_mst_examination_name as p on p.client_id = t1.client_id 
-     and p.name = t1.c2
-     
     WHERE p.examination_name_id is null;
+
+
+
+        -- DELETE examination records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_examination_name as g on g.examination_name_id = bid.c3 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
 
 
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end examination_bulk_data_modify */
+
+
+
+
 
 /*start question_difficulty_bulk_data_modify*/
 WHEN 'question_difficulty_bulk_data_modify' THEN
@@ -2067,10 +2324,10 @@ UPDATE
     JOIN adm_tran_bulk_import_header AS bih
     ON
         bih.bulk_import_header_id = bid.bulk_import_header_id
-    JOIN adm_mst_question_difficulty as g on g.question_difficulty_id = bid.c1 and bih.client_id = g.client_id
+    JOIN adm_mst_question_difficulty as g on g.question_difficulty_id = bid.c3 and bih.client_id = g.client_id
     SET
-        g.name = bid.c2,
-        g.erp_id = bid.c3,
+        g.name = bid.c1,
+        g.erp_id = bid.c2,
         bid.is_active = 'n'
 
     WHERE
@@ -2082,8 +2339,8 @@ SELECT
 
 
     t1.`client_id`,
-    t1.c2 as `name`,
-    t1.c3 as erp_id,
+    t1.c1 as `name`,
+    t1.c2 as erp_id,
    t1.client_id as `created_by`
     
   
@@ -2092,8 +2349,8 @@ FROM
     SELECT
      
         bih.client_id,
-        bid.c2,
-        bid.c3
+        bid.c1,
+        bid.c2
   
     FROM
         `adm_tran_bulk_import_details` AS bid
@@ -2102,18 +2359,33 @@ FROM
         bih.bulk_import_header_id = bid.bulk_import_header_id
 
     WHERE
-        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c3='0'  
      ) as t1
     left JOIN adm_mst_question_difficulty as p on p.client_id = t1.client_id 
-     and p.name = t1.c2
+     and p.name = t1.c1
      
     WHERE p.question_difficulty_id is null;
+
+
+     -- DELETE question difficulty records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_question_difficulty as g on g.question_difficulty_id = bid.c3 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
 
 
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end question_difficulty_bulk_data_modify */
+
+
+
 
 /*start question_categories_bulk_data_modify*/
 WHEN 'question_categories_bulk_data_modify' THEN
@@ -2124,10 +2396,10 @@ UPDATE
     JOIN adm_tran_bulk_import_header AS bih
     ON
         bih.bulk_import_header_id = bid.bulk_import_header_id
-    JOIN adm_mst_question_categories as g on g.question_categories_id = bid.c1 and bih.client_id = g.client_id
+    JOIN adm_mst_question_categories as g on g.question_categories_id = bid.c3 and bih.client_id = g.client_id
     SET
-        g.name = bid.c2,
-        g.erp_id = bid.c3,
+        g.name = bid.c1,
+        g.erp_id = bid.c2,
         bid.is_active = 'n'
 
     WHERE
@@ -2139,8 +2411,8 @@ SELECT
 
 
     t1.`client_id`,
-    t1.c2 as `name`,
-    t1.c3 as erp_id,
+    t1.c1 as `name`,
+    t1.c2 as erp_id,
    t1.client_id as `created_by`
     
   
@@ -2149,8 +2421,8 @@ FROM
     SELECT
      
         bih.client_id,
-        bid.c2,
-        bid.c3
+        bid.c1,
+        bid.c2
   
     FROM
         `adm_tran_bulk_import_details` AS bid
@@ -2159,18 +2431,35 @@ FROM
         bih.bulk_import_header_id = bid.bulk_import_header_id
 
     WHERE
-        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0'  
+        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c3='0'  
      ) as t1
     left JOIN adm_mst_question_categories as p on p.client_id = t1.client_id 
-     and p.name = t1.c2
+     and p.name = t1.c1
      
     WHERE p.question_categories_id is null;
+
+
+    -- DELETE question categories records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_question_categories as g on g.question_categories_id = bid.c3 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
 
 
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end question_categories_bulk_data_modify */
+
+
+
+
+
 
 /*start grading_scheme_bulk_data_modify*/
 WHEN 'grading_scheme_bulk_data_modify' THEN
@@ -2207,7 +2496,8 @@ FROM
      
         bih.client_id,
         bid.c2,
-        bid.c3
+        bid.c3,
+        bid.c1
   
     FROM
         `adm_tran_bulk_import_details` AS bid
@@ -2224,10 +2514,26 @@ FROM
     WHERE p.result_formate_header_id is null;
 
 
+    -- DELETE question categories records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_result_formate_header as g on g.result_formate_header_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end grading_scheme_bulk_data_modify */
+
+
+
 
 /*start course_type_bulk_data_modify*/
 WHEN 'course_type_bulk_data_modify' THEN
@@ -2281,10 +2587,28 @@ FROM
     WHERE p.course_type_id is null;
 
 
+
+    -- DELETE course type records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_course_type as g on g.course_type_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end course_type_bulk_data_modify */
+
+
+
 
 /*start degree_type_bulk_data_modify*/
 WHEN 'degree_type_bulk_data_modify' THEN
@@ -2338,10 +2662,31 @@ FROM
     WHERE p.degree_type_id is null;
 
 
+
+
+     -- DELETE degree type records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_degree_type as g on g.degree_type_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end degree_type_bulk_data_modify */
+
+
+
+
 
 /*start course_category_bulk_data_modify*/
 WHEN 'course_category_bulk_data_modify' THEN
@@ -2395,10 +2740,28 @@ FROM
     WHERE p.course_category_id is null;
 
 
+
+    -- DELETE course category records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_course_categories as g on g.course_category_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end course_category_bulk_data_modify */
+
+
+
 
 /*start award_bulk_data_modify*/
 WHEN 'award_bulk_data_modify' THEN
@@ -2452,10 +2815,29 @@ FROM
     WHERE p.award_id is null;
 
 
+
+    -- DELETE award records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_award as g on g.award_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end award_bulk_data_modify */
+
+
+
+
 
 /*start semester_nature_bulk_data_modify*/
 WHEN 'semester_nature_bulk_data_modify' THEN
@@ -2509,10 +2891,30 @@ FROM
     WHERE p.semester_nature_id is null;
 
 
+
+     -- DELETE semester nature records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_semester_nature as g on g.semester_nature_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end semester_nature_bulk_data_modify */
+
+
+
+
 
 /*start holiday_type_bulk_data_modify*/
 WHEN 'holiday_type_bulk_data_modify' THEN
@@ -2566,10 +2968,29 @@ FROM
     WHERE p.holy_type_id is null;
 
 
+
+    -- DELETE holyday type records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_holy_day_type as g on g.holy_type_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end holiday_type_bulk_data_modify */
+
+
+
 
 /*start routine_categories_bulk_data_modify*/
 WHEN 'routine_categories_bulk_data_modify' THEN
@@ -2623,10 +3044,28 @@ FROM
     WHERE p.category_id is null;
 
 
+
+
+     -- DELETE routine categories records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_routine_categories as g on g.category_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end routine_categories_bulk_data_modify */
+
+
 
 /*start camera_bulk_data_modify*/
 WHEN 'camera_bulk_data_modify' THEN
@@ -2678,6 +3117,21 @@ FROM
      and p.name = t1.c2
      
     WHERE p.camera_id is null;
+
+
+
+     -- DELETE camera records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_camera as g on g.camera_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
 
 
 update adm_tran_bulk_import_details as bid
@@ -2737,6 +3191,20 @@ FROM
     WHERE p.rfid_id is null;
 
 
+
+     -- DELETE rfid records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_rfid as g on g.rfid_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c4 = 'Yes';
+
+
+
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
@@ -2774,68 +3242,266 @@ UPDATE
         bid.rand_upload_lock = var_rand_upload_lock;
 
 
-INSERT INTO `adm_mst_university_program`( `name`,`award_id`,`degree_type_id`,`code`,`duration`,`description`, `academic_group_id`,`academic_struct_id`,`client_id`,  `is_active`,`created_by`,`erp_id`)
-SELECT
 
 
-        t1.c2,
-        t1.award_id,
-        t1.degree_type_id,
-        
-        t1.c5,
-        t1.program_id,
-        t1.c7,
-        t1.academic_group_id,
-        t1.academic_struct_id,
-        
-        t1.client_id,
-        t1.is_active,
-        t1.created_by,
-        t1.c8
-    
-  
-FROM
-    (
-    SELECT
-     
-        bid.c2,
-        aw.award_id,
-        dt.degree_type_id,
-        
-        bid.c5,
-        ppp.program_id,
-        bid.c7,
-        bih.academic_group_id,
-        if(tas.academic_struct_id,tas.academic_struct_id,bih.academic_struct_id) as academic_struct_id,
-        bih.client_id,
-        'y' as is_active,
-        bih.created_by as created_by,
-        bid.c8
-  
-    FROM
-        `adm_tran_bulk_import_details` AS bid
-    JOIN adm_tran_bulk_import_header AS bih
-    ON
-        bih.bulk_import_header_id = bid.bulk_import_header_id
 
-    JOIN users as u on bih.created_by = u.id
-    JOIN adm_mst_program as ppp on ppp.name=bid.c6 and ppp.client_id =u.client_id   
-        
-    LEFT JOIN adm_mst_award as aw on aw.name = bid.c3 and u.client_id = aw.client_id
-    LEFT JOIN adm_mst_degree_type as dt on dt.name = bid.c4 and u.client_id = dt.client_id
-    LEFT JOIN adm_tran_academic_struct as tas on tas.name=bid.c1 and u.client_id=tas.client_id and tas.academic_type_id = 2
+        -- DELETE programs records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN `adm_mst_university_program` as g on g.university_program_id = bid.c9 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c10 = 'Yes';
 
-    WHERE
-        bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c9='0'  
-     ) as t1
-    left JOIN adm_mst_university_program as p on p.client_id = t1.client_id and p.name = t1.c2
-        WHERE p.university_program_id is null;
 
 
     update adm_tran_bulk_import_details as bid
         set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end programs_bulk_data_modify */
+
+
+
+
+/*Start staff_bulk_data_modify */
+WHEN 'staff_bulk_data_modify' THEN
+
+    UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN `users` as u on u.id = bid.c1 and bih.client_id = u.client_id
+    left JOIN adm_tran_academic_struct as acs on acs.name = bid.c11 and acs.client_id = bih.client_id
+    left JOIN adm_mst_gender as g on g.name = bid.c5 and g.client_id = u.client_id
+    JOIN adm_trn_client_role as cr on cr.role_name = bid.c9
+    JOIN roles on roles.client_role_id = cr.client_role_id and roles.client_id = bih.client_id
+    SET
+        u.fname = bid.c2, 
+        u.mname = bid.c3, 
+        u.lname = bid.c4, 
+        u.full_name = concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')),
+        u.username = concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')), 
+        u.dob = bid.c8, 
+        u.mobile = bid.c7, 
+        u.email = bid.c6,
+        u.role = roles.id,
+        u.client_id = bih.client_id,
+        u.academic_struct_id = acs.academic_struct_id,
+        u.last_login_auth_struct = acs.academic_struct_id,
+        u.gender_id = g.gender_id,
+        u.gender = g.name,
+        u.employee_id = bid.c10
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock AND bid.is_active = 'y' and u.id = bid.c1;
+    
+
+    /*
+    INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`
+    , `email`, `password`, `role`,`user_type`,`client_id`,`last_login_role`
+    ,academic_struct_id,last_login_auth_struct,`verified`
+    ,`braintree_id`,`bulk_data_transfer_lock`,gender_id,gender,employee_id)
+
+    SELECT
+        bid.c2 as fname
+        ,bid.c3 as mname
+        ,bid.c4 as lname
+        ,concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')) as full_name
+        ,concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')) as username
+        ,bid.c8 as dob
+        ,bid.c7 as mobile
+        ,bid.c6 as email
+        ,'$2y$10$PHd1TXxmuMJXOQHh5.zzdODe/oilJNEkSKJMs2W.j2XQpyesBkcY6' as password
+        ,roles.id as role
+        ,'op' as user_type
+        ,bih.client_id as client_id
+        ,roles.name as last_login_role
+        ,acs.academic_struct_id
+        ,acs.academic_struct_id
+        
+        ,0 as verified
+        ,1 as braintree_id
+        ,var_rand_upload_lock as bulk_data_transfer_lock
+         ,g.gender_id as gender_id
+        ,g.name as gender_name
+        ,bid.c10
+     
+      
+    FROM
+        `adm_tran_bulk_import_details` as bid
+        JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN users on users.id = bih.created_by
+
+        left JOIN adm_tran_academic_struct as acs on acs.name = bid.c11 and acs.client_id = bih.client_id
+
+        left JOIN adm_mst_gender as g on g.name = bid.c5 and g.client_id = users.client_id
+
+        JOIN adm_trn_client_role as cr on cr.role_name = bid.c9
+        JOIN roles on roles.client_role_id = cr.client_role_id
+        and roles.client_id = bih.client_id 
+    WHERE
+         bid.rand_upload_lock = var_rand_upload_lock and bid.is_active ='y' and bid.c1='0';
+
+    
+    INSERT INTO `model_has_roles`(`role_id`, `model_type`, `model_id`)
+    SELECT  role,'App\\User' as model_type,u.id
+    FROM users as u 
+    WHERE u.bulk_data_transfer_lock = var_rand_upload_lock; 
+
+
+    INSERT INTO `adm_trn_academic_structure_user_role`(
+        `academic_group_id`,
+        `academic_struct_id`,
+        `user_id`,
+        `role_id`,
+        `client_id`,
+        `created_by`
+    )
+
+    SELECT  academic_group_id,academic_struct_id,id,role,client_id,client_id
+    FROM users
+    WHERE bulk_data_transfer_lock = var_rand_upload_lock; 
+    */
+
+
+    -- UPDATE user records is_deleted where delete_flag 'yes'
+        UPDATE
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN `users` as u on u.id = bid.c1 and bih.client_id = u.client_id
+        SET
+        u.is_deleted = 'y',
+        u.status = 0 
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c13 = 'Yes';
+ 
+    
+    update adm_tran_bulk_import_details as bid
+    set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock; 
+
+/*end staff_bulk_data_modify */
+
+/*start teacher_bulk_data_modify */
+WHEN 'teacher_bulk_data_modify' THEN
+
+    UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN `users` as u on u.id = bid.c1 and bih.client_id = u.client_id
+    left JOIN adm_tran_academic_struct as acs on acs.name = bid.c11 and acs.client_id = bih.client_id
+    left JOIN adm_mst_gender as g on g.name = bid.c5 and g.client_id = u.client_id
+    JOIN adm_trn_client_role as cr on cr.role_name = bid.c10
+    JOIN roles on roles.client_role_id = cr.client_role_id and roles.client_id = bih.client_id
+    SET
+        u.fname = bid.c2, 
+        u.mname = bid.c3, 
+        u.lname = bid.c4, 
+        u.full_name = concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')),
+        u.username = concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')), 
+        u.dob = bid.c8, 
+        u.mobile = bid.c7, 
+        u.email = bid.c6,
+        u.role = roles.id,
+        u.client_id = bih.client_id,
+        u.academic_struct_id = acs.academic_struct_id,
+        u.last_login_auth_struct = acs.academic_struct_id,
+        u.gender_id = g.gender_id,
+        u.gender = g.name,
+        u.employee_id = bid.c10,
+        u.erp_id = bid.c12
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock AND bid.is_active = 'y' and u.id = bid.c1;
+
+
+
+        -- UPDATE teacher records is_deleted where delete_flag 'yes'
+        UPDATE
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN `users` as u on u.id = bid.c1 and bih.client_id = u.client_id
+        SET
+        u.is_deleted = 'y',
+        u.status = 0 
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c13 = 'Yes';
+    
+    
+    update adm_tran_bulk_import_details as bid
+    set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end teacher_bulk_data_modify */
+
+/*start student_bulk_data_modify */
+WHEN 'student_bulk_data_modify' THEN
+
+    UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN `users` as u on u.id = bid.c1 and bih.client_id = u.client_id
+    left JOIN adm_tran_academic_struct as acs on acs.name = bid.c11 and acs.client_id = bih.client_id
+    left JOIN adm_mst_gender as g on g.name = bid.c5 and g.client_id = u.client_id
+  /*  JOIN adm_trn_client_role as cr on cr.role_name = bid.c9
+    JOIN roles on roles.client_role_id = cr.client_role_id and roles.client_id = bih.client_id */
+    SET
+        u.fname = bid.c2, 
+        u.mname = bid.c3, 
+        u.lname = bid.c4, 
+        u.full_name = concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')),
+        u.username = concat(bid.c2,' ',if(bid.c3 is NOT null,bid.c3,' '),' ',if(bid.c4 is NOT null,bid.c4,' ')), 
+        u.dob = bid.c8, 
+        u.mobile = bid.c7, 
+        u.email = bid.c6,
+    /*    u.role = roles.id, */
+        u.client_id = bih.client_id,
+        u.academic_struct_id = acs.academic_struct_id,
+        u.last_login_auth_struct = acs.academic_struct_id,
+        u.gender_id = g.gender_id,
+        u.gender = g.name,
+        u.employee_id = bid.c9,
+        u.erp_id = bid.c10
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock AND bid.is_active = 'y' and u.id = bid.c1;
+    
+
+    
+        -- UPDATE teacher records is_deleted where delete_flag 'yes'
+        UPDATE
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN `users` as u on u.id = bid.c1 and bih.client_id = u.client_id
+        SET
+        u.is_deleted = 'y',
+        u.status = 0 
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c11 = 'Yes';
+
+
+
+ 
+    
+    update adm_tran_bulk_import_details as bid
+    set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock; 
+
+/*end student_bulk_data_modify */
 
 /*start course_master_bulk_data_modify*/
 WHEN 'course_master_bulk_data_modify' THEN
@@ -2859,7 +3525,8 @@ UPDATE
         ON csd.name = bid.c12 AND csd.client_id = bih.client_id
     SET
         g.name = bid.c1,
-        g.course_code = bid.c1,
+        g.course_code = bid.c2,
+        g.course_credits = bid.c3,
         g.academic_struct_id = acs.academic_struct_id,
         g.department_id = csd.academic_struct_id,
         g.course_template_header_id = th.course_template_header_id,
@@ -2950,10 +3617,288 @@ FROM
         WHERE p.mst_courses_id is null;
 
 
+    -- DELETE courses_master records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN `adm_mst_courses` as g on mst_courses_id = bid.c14 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c15 = 'Yes';
+
+
     update adm_tran_bulk_import_details as bid
         set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
 /*end course_master_bulk_data_modify */
+
+
+/*start adm_mst_question_type_label*/ 
+WHEN 'question_type' THEN
+
+INSERT INTO `adm_mst_question_type_label`(`client_id`, `name`, `question_type_id`, `menual_order`, `is_numeric_or_single_word`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c1 as `name`,
+    t1.question_type_id as `question_type_id`,
+    0,
+    t1.c3 as `is_numeric_or_single_word`,
+    t1.c4 as `erp_id`,
+    t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c1,
+        qt.question_type_id,
+        bid.c3,
+        bid.c4
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    left JOIN adm_mst_question_type as qt 
+    ON 
+        qt.name = bid.c2 
+        -- and qt.client_id = bih.client_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock
+     ) as t1
+    left JOIN adm_mst_question_type_label as qtl on qtl.client_id = t1.client_id 
+     and qtl.name = t1.c1
+     
+    WHERE qtl.question_type_label_id is null;
+
+    
+    update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+ 
+/*end adm_mst_question_type_label*/
+
+
+/*start question_type_bulk_data_modify*/
+WHEN 'question_type_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_question_type_label as g on g.question_type_label_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c3,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+     -- DELETE adm_mst_question_type_label records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_question_type_label as g on g.question_type_label_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c8 = 'Yes';
+
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end question_type_bulk_data_modify */
+
+
+/*start adm_mst_section*/ 
+WHEN 'section' THEN
+
+INSERT INTO `adm_mst_section`(`client_id`, `name`, `academic_struct_id`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c1 as `name`,
+    t1.academic_struct_id as `academic_struct_id`,
+    t1.c3 as `erp_id`,
+    t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c1,
+        tas.academic_struct_id,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    left JOIN adm_tran_academic_struct as tas 
+    ON 
+        tas.name = bid.c2 
+         and tas.client_id = bih.client_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock
+     ) as t1
+    left JOIN adm_mst_section as ms on ms.client_id = t1.client_id 
+     and ms.name = t1.c1
+     
+    WHERE ms.section_id is null;
+
+    
+    update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+ 
+/*end adm_mst_section*/
+
+/*start section_bulk_data_modify*/
+WHEN 'section_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_section as g on g.section_id = bid.c1 and bih.client_id = g.client_id
+    SET
+        g.name = bid.c2,
+        g.erp_id = bid.c4,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+     -- DELETE adm_mst_question_type_label records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_section as g on g.section_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c5 = 'Yes';
+
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end section_bulk_data_modify */
+
+
+/*start adm_mst_semester_type*/ 
+WHEN 'term_type' THEN
+
+INSERT INTO `adm_mst_semester_type`(`client_id`, `name`, `semester_nature_id`, `erp_id`, `created_by`)
+SELECT
+
+
+    t1.`client_id`,
+    t1.c1 as `name`,
+    t1.semester_nature_id as `semester_nature_id`,
+    t1.c3 as `erp_id`,
+    t1.client_id as `created_by`
+    
+  
+FROM
+    (
+    SELECT
+     
+        bih.client_id,
+        bid.c1,
+        sn.semester_nature_id,
+        bid.c3
+  
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    left JOIN adm_mst_semester_nature as sn 
+    ON 
+        sn.name = bid.c2 
+         and sn.client_id = bih.client_id
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock
+     ) as t1
+    left JOIN adm_mst_semester_type as mst on mst.client_id = t1.client_id 
+     and mst.name = t1.c1
+     
+    WHERE mst.semester_type_id is null;
+
+    
+    update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+ 
+/*end adm_mst_section*/
+
+
+/*start term_type_bulk_data_modify*/
+WHEN 'term_type_bulk_data_modify' THEN
+
+UPDATE
+
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header AS bih
+    ON
+        bih.bulk_import_header_id = bid.bulk_import_header_id
+    JOIN adm_mst_semester_type as g on g.semester_type_id = bid.c1 and bih.client_id = g.client_id
+    left JOIN adm_mst_semester_nature as sn ON sn.name = bid.c3 and sn.client_id = bih.client_id
+    SET
+        g.name = bid.c2,
+        g.semester_nature_id = sn.semester_nature_id,
+        g.erp_id = bid.c4,
+        bid.is_active = 'n'
+
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock;
+
+
+     -- DELETE adm_mst_question_type_label records where delete_flag 'yes'
+        DELETE g
+        FROM
+            `adm_tran_bulk_import_details` AS bid
+        JOIN adm_tran_bulk_import_header AS bih
+            ON bih.bulk_import_header_id = bid.bulk_import_header_id
+        JOIN adm_mst_semester_type as g on g.semester_type_id = bid.c1 and bih.client_id = g.client_id
+        WHERE
+            bid.rand_upload_lock = var_rand_upload_lock
+            AND bid.c5 = 'Yes';
+
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
+
+/*end term_type_bulk_data_modify */
+
+
+
+
 
  /*student_profile_image*/
 

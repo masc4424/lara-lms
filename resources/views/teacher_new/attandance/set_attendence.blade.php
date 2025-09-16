@@ -48,7 +48,7 @@
           <i class="ti ti-arrow-left"></i>
         </a>
         <h5 class="mb-0">
-          {{ $routine_details->title }} [{{ $routine_details->se_name }}] ({{ \Carbon\Carbon::parse($routine_details->date)->format('d-m-y') }})
+          {{ $routine_details->title }} [{{ $routine_details->se_name }}] @if($routine_details->group_name)[{{$routine_details->group_name}}] @endif  ({{ \Carbon\Carbon::parse($routine_details->date)->format('d-m-y') }})
         </h5>
       </div>
       <span class="badge bg-label-primary">
@@ -60,8 +60,16 @@
 <form  id="validation-form" class="g-3" method="post">
   @csrf
   <div class="card">                       
-    <div class="card-body">
-      <div class="text-center">
+    <div class="card-body d-flex align-items-center gap-3 flex-wrap">
+      <div class="mb-2 d-flex">
+        <label for="sortBy" class="me-2 w-px-100 mt-2">Sort By:</label>
+        <select id="sortBy" class="form-select select2">
+          <option value="">Default</option>
+          <option value="name">Sort By Name</option>
+          <option value="id">Sort By ID</option>
+        </select>
+      </div>
+      <div class="d-flex text-center align-items-center gap-2">
         <label class="switch">
           <input type="radio" class="switch-input all-present" name="all_present_absent" value="1">
           <span class="switch-toggle-slider">
@@ -82,7 +90,7 @@
     </div>
 
     <div class="card-datatable table-responsive">
-      <table class="table">
+      <table class="table attendanceTable">
         <thead>
         <tr class="text-nowrap">
           <th style="width:65%">{{ __('adminstaticword.Student') }}</th>

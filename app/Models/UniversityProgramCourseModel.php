@@ -15,7 +15,17 @@ class UniversityProgramCourseModel extends Model
 
 	protected $table = 'adm_mst_university_program_course';
 	protected $primaryKey = 'university_program_course_id';
-
+	protected $fillable = [
+        'university_program_id',
+        'mst_courses_id',
+        'alternative_course_id',
+        'client_id',
+        'erp_id',
+        'is_mandatory',
+        'is_active',
+        'created_by',
+        'updated_by',
+  ];
 
 	public static function getCourseWithSameTemplateUnvProgramTerm($university_program_id,$term_id,$cur_course_id=null,$select_teacher_id=null)
 	{

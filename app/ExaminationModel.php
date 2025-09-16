@@ -17,9 +17,48 @@ class ExaminationModel extends Model
 
 
 	protected $fillable = [
-	'name',
-	];
-
+        'examination_name_id',
+        'exam_configuration_id',
+        'exam_type',
+        'exam_method',
+        'require_attendance_in_centre',
+        'name',
+        'set_name_id',
+        'have_grace_time',
+        'grace_time',
+        'is_fixed_end_time',
+        'duration',
+        'pop_quiz_duration',
+        'is_end_time_alert',
+        'endtimealert_duration',
+        'is_publish',
+        'is_examination_paper_generate',
+        'examination_step_complete',
+        'schedule_id',
+        'remark',
+        'instruction',
+        'question_paper_uploaded_file',
+        'result_publish_type',
+        'result_process_status',
+        'publish_time',
+        'client_id',
+        'erp_id',
+        'status',
+        'off_line_examination_paper_status',
+        'approver_id',
+        'approver_status',
+        'sms_gate_data_approve_status',
+        'is_active',
+        'is_scheduled_selective_exam_paper',
+        'is_proctoring_exam',
+        'has_manual_submit',
+        'is_lesson_plan',
+        'course_survey_id',
+        'created_by',
+        'updated_by',
+        'mercy_misbehaviour',
+        'exam_slot_id',
+    ];
 	public Static function getExamCourse($examination_id)
   {
     $client_id = Auth::User()->client_id;
@@ -189,6 +228,7 @@ class ExaminationModel extends Model
 
 		$result_samary = DB::select("SELECT 
 		users.id,
+		users.identification_number,
 		users.full_name,
 		users.dob,
 		users.email,

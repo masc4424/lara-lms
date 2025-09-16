@@ -8,7 +8,7 @@ let fv, offCanvasEl;
 var collapsedGroups = {};
 
 // datatable (jquery)
-$(function () {
+window.onload = (function () {
   var dt_row_grouping_table = $('.dt-row-grouping'),
     dt_basic;
 
@@ -353,6 +353,38 @@ $(function () {
         data: {
           program_id: program_id,
           slug:'student'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
+  $(document).on('change','#program_id_student_modify',function(){
+    //var role=$(this).val();
+    var program_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var term_id=$('#term_id').find(":selected").val();
+    var university_program_id=$('#university_program_id').find(":selected").val();
+    
+    if (program_id) {
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          program_id: program_id,
+          term_id:term_id,
+          university_program_id:university_program_id,
+          slug:'student_bulk_data_modify'
         },
         type: 'get',
         success: function(response) {

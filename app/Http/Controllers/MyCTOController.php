@@ -44,6 +44,7 @@ use App\AcademicStructureUserRoleModel;
 use App\AcademicStructModel;
 use App\GenderModel;
 use App\Terms;
+use App\ClientSettingsValueModel;
 use App\UniversityProgramModel;
 use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
@@ -54,6 +55,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
+use App\Exports\MyCTOReportExport;
 use App\Models\ActivityLog;
 use GuzzleHttp;
 use Laravel\Passport\Client;
@@ -234,7 +236,7 @@ class MyCTOController extends Controller
               return redirect()->back()->withErrors(trans('flash.NoPermission'));
           }
           
-          $this->data['title'] = 'My CTOs';
+          $this->data['title'] = 'Dean Academics';
           $this->data['user_type'] = 'cto';
           $this->data['route_list'] = route('cto.index'); // You'll need to define this route
           
@@ -382,7 +384,7 @@ class MyCTOController extends Controller
           // API call to sync user data to central domain start
           $insertData['user_type'] = 'op';
 
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($insertId);
@@ -435,7 +437,7 @@ class MyCTOController extends Controller
       }        
       $this->data['employeeDetails'] = EmployeeDetailsModel::where('user_id',$id)->first();
       $this->data['title'] = $this->data['row']->full_name;
-      $this->data['parent_title'] = 'My CTO';
+      $this->data['parent_title'] = 'Dean Academic';
       $this->data['route_list'] = route('cto.index');
       $this->data['is_student'] = false;
       $this->data['required_role'] = ($this->data['row']->user_type == 'op') ? true : false;
@@ -614,7 +616,7 @@ class MyCTOController extends Controller
             ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             // API call to sync user data to central domain start
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
               $response = User::syncUser($id);
@@ -701,6 +703,6 @@ class MyCTOController extends Controller
       $file_name="cto_report_".time().".xls";
       ob_end_clean();
       ob_start();
-      return Excel::download(new StaffReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+      return Excel::download(new MyCTOReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 }

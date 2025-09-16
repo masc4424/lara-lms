@@ -59,11 +59,11 @@
                 </div>
                 <div class="form-group col-md-6 mb-3">
                     <label for="learning_outcome" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                    <textarea rows="1" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome">{{ old('learning_outcome', $lesson_plan->learning_outcome) }}</textarea>
+                    <textarea rows="1" name="learning_outcome" id="learning_outcome" class="form-control" placeholder="Enter learning outcome">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( old('learning_outcome', $lesson_plan->learning_outcome)) !!}</textarea>
                 </div>
                 <div class="form-group col-md-6 mb-3">
-                    <label for="blooms_taxonomy_level_id" class="form-label">Module Blooms Taxonomy</label>
-                    <select name="blooms_taxonomy_level_id[]" id="blooms_taxonomy_level_id" class="form-select select2" multiple data-placeholder="No Data Selected">
+                    <label for="blooms_taxonomy_level_id" class="form-label">Module Blooms Taxonomy  @if($is_blooms_required === 'y') <span class="text-danger">*</span> @endif</label>
+                    <select name="blooms_taxonomy_level_id[]" id="blooms_taxonomy_level_id" class="form-select select2" multiple data-placeholder="No Data Selected"  @if($is_blooms_required === 'y') required @endif>
                         @foreach($blooms_taxonomy_levels as $bloom)
                             <option value="{{ $bloom->blooms_taxonomy_level_id }}" 
                                 {{ in_array($bloom->blooms_taxonomy_level_id, $lesson_plan_blooms_taxonomy->where('lesson_plan_units_id', null)->pluck('blooms_taxonomy_level_id')->toArray()) ? 'selected' : '' }}>
@@ -93,11 +93,11 @@
                             </div>
                             <div class="form-group col-md-8 mb-3">
                                 <label for="learning_outcome_{{ $index }}" class="form-label">Learning Outcome <span class="text-danger">*</span></label>
-                                <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome">{{ old('learning_outcome', $unit->learning_outcome) }}</textarea>
+                                <textarea rows="1" name="unit_learning_outcome[]" class="form-control" placeholder="Enter learning outcome">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade('learning_outcome', $unit->learning_outcome) !!}</textarea>
                             </div>
                             <div class="form-group col-md-4">
-                                <label class="form-label">Unit Blooms Taxonomy</label>
-                                <select name="unit_blooms_taxonomy_level_id[{{ $index }}][]" class="form-select select2 unit-bloom-taxonomy" multiple data-placeholder="No Data Selected">
+                                <label class="form-label">Unit Blooms Taxonomy  @if($is_blooms_required === 'y') <span class="text-danger">*</span> @endif</label>
+                                <select name="unit_blooms_taxonomy_level_id[{{ $index }}][]" class="form-select select2 unit-bloom-taxonomy" multiple data-placeholder="No Data Selected"  @if($is_blooms_required === 'y') required @endif>
                                     @foreach($blooms_taxonomy_levels as $bloom)
                                         <option value="{{ $bloom->blooms_taxonomy_level_id }}" 
                                             {{ in_array($bloom->blooms_taxonomy_level_id, $lesson_plan_blooms_taxonomy->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->pluck('blooms_taxonomy_level_id')->toArray()) ? 'selected' : '' }}>
@@ -106,6 +106,18 @@
                                     @endforeach
                                 </select>
                             </div>
+                          
+                            <div class="form-group mb-3">
+                                <label for="description_{{ $index }}" class="form-label">Description</label>
+                                <textarea 
+                                    name="description[]" 
+                                    class="form-control unit-description" 
+                                    id="description_{{ $index }}" 
+                                    rows="4"
+                                    placeholder="Enter unit description">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( old('description', $unit->description)) !!}</textarea>
+                            </div>
+
+                             
                         </div>
                     </div>
                     @empty
@@ -132,6 +144,14 @@
                                     @endforeach
                                 </select>
                             </div>
+                            <div class="form-group">
+                                <label for="description">Unit Description</label>
+                                <textarea  name="description[]" 
+                                    class="form-control unit-description" 
+                                    id="description_0" 
+                                    rows="4">
+                                </textarea>
+                            </div>
                         </div>
                     </div>
                     @endforelse
@@ -143,7 +163,7 @@
     <div class="card">
         <div class="form-group card-body">
             <label for="resource" class="form-label">Resource</label>
-            <textarea id="resource" rows="4" class="form-control" name="resource" placeholder="Enter resource details...">{{ $lesson_plan->resource }}</textarea>
+            <textarea id="resource" rows="4" class="form-control" name="resource" placeholder="Enter resource details...">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $lesson_plan->resource) !!}</textarea>
         </div>
     </div>
     

@@ -27,6 +27,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleSlotModel;
 
 use App\CommonModel;
+use App\ClientSettingsValueModel;
 
 use App\AwardModel;
 use App\UniversityProgramModel;
@@ -77,8 +78,7 @@ class ExamScheduleController extends Controller
         }
 
         // Get the minimise_exam_implementation setting for the current client
-        $minimiseExamSetting = DB::table('adm_client_settings_value')
-                                ->where('client_id', Auth::User()->client_id)
+        $minimiseExamSetting = ClientSettingsValueModel::where('client_id', Auth::User()->client_id)
                                 ->value('minimise_exam_implementation');
 
         return DataTables::of($exam_schedules)
@@ -250,12 +250,16 @@ class ExamScheduleController extends Controller
             'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
             'application_end_date' => Carbon::createFromFormat('d-m-Y',$request->application_end_date)->format('Y-m-d'),
-            'is_rejected_application_completion_allow' =>  $request->is_rejected_application_completion_allow,
+            'is_rejected_application_completion_allow' => $request->has('is_rejected_application_completion_allow')
+                ? $request->is_rejected_application_completion_allow
+                : 'n',
             'term_id' => $request->term_id,
             'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
             'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),
             'publish_date' => (($request->publish_date) ? Carbon::createFromFormat('d-m-Y',$request->publish_date)->format('Y-m-d') : NULL),
-            'is_modified_schedule' => $request->is_modified_schedule,
+            'is_modified_schedule' => $request->has('is_modified_schedule')
+                ? $request->is_modified_schedule
+                : 'n',
             'modified_schedule_id' => ((isset($request->modified_schedule_id) && $request->is_modified_schedule == 'y') ? $request->modified_schedule_id : NULL),
             'academic_group_id' => $academic_group_id,
             'academic_struct_id' => $academic_struct_id,
@@ -310,8 +314,7 @@ class ExamScheduleController extends Controller
 
           // $createExamSheduleDetails = DB::select('call AutoApplicationScheduleExam('.$ExamScheduleId.')');
 
-          $examScheduleDetails = DB::table('adm_tran_examination_schedule_details')
-          ->where('examination_schedule_id', $ExamScheduleId)
+          $examScheduleDetails = ExamScheduleDetailsModel::where('examination_schedule_id', $ExamScheduleId)
           ->pluck('examination_schedule_details_id');
 
           foreach ($examScheduleDetails as $exam_schedule_details_id) {
@@ -356,7 +359,7 @@ class ExamScheduleController extends Controller
     } else {
       $this->data['title'] = __('adminstaticword.Schedule');
       //$this->data['terms'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
       $this->data['schedules'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['schedule_names'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['award_list'] = AwardModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
@@ -538,8 +541,7 @@ class ExamScheduleController extends Controller
   
           DB::beginTransaction();
   
-          $deleted = DB::table('adm_tran_examination_schedule_details')
-                       ->where('examination_schedule_id', $scheduleId)
+          $deleted = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
                        ->where('mst_courses_id', $courseId)
                        ->delete();
   

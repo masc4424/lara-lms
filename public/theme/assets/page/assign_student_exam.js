@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
 
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
@@ -367,6 +367,7 @@ $(document).on('click', '.student-form-open', function() {
       university_program_id : $('#university_program_id_for_assigned').val(),
       program_id : $('#program_id_for_assigned').val(),
       course_id : $('#assign_student_course_id').val(),
+      course_id2 : $('#assign_student_course_id_two').val(),
       section_id : $('#assign_student_section_id').val(),
       section_id2 : $('#assign_student_section_id2').val(),
       section_id3 : $('#assign_student_section_id3').val(),
@@ -383,6 +384,7 @@ $(document).on('click', '.student-form-open', function() {
       university_program_id : $('#university_program_id').val(),
       program_id : $('#program_id').val(),
       course_id : $('#course_id').val(),
+      course_id2 : $('#course_id_two').val(),
       section_id : $('#section_id').val(),
       section_id2 : $('#section_id2').val(),
       section_id3 : $('#section_id3').val(),
@@ -461,9 +463,33 @@ $(document).on('click', '.student-form-open', function() {
     });   
   });
 
+  $(document).on('submit', '#validation-form-reset-exam', function(e) {
+    e.preventDefault();
+    var form = $(this),
+        actionUrl = form.attr('action'),
+        formData = form.serialize();
 
-  
-
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "POST",
+      url: actionUrl,
+      data: formData,
+      dataType: "json",
+      success: function (data) {
+        if (data.errors) {
+          toastr.error(data.errors);
+        } else if (data.success_details) {
+          toastr.success(data.success_details, data.success);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        }
+      },
+      error: function() {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

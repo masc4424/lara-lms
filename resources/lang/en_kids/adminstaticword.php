@@ -1198,5 +1198,16 @@ return [
     'admission' => 'Admission',
     'student_profile_bulk_data_modify' => 'Student profile bulk data modify',
     'ShowFilesstudent_profile_bulk_data_modify' => 'Student profile bulk data modify',
-
+    'Fundamental' => 'Fundamental',
+    'student_bulk_data_modify' => 'Student bulk data modify',
+    'ShowFilesstudent_bulk_data_modify' => 'Show files student bulk data modify',
+    'backlog_student_data_result_entry' => 'Backlog student data result entry',
+    'Enrollment' => 'Enrollment',
+    'sync_with_ERP_ID' => 'Sync With ERP-ID',
+    'referral' => 'Referral',
+    'with' => 'with',
+    'calender' => 'Calendar',
+    'evaluate_result_parameter' => 'Evaluate Result Parameter',
+    'CentreAccount' => 'Account',
+    'CentreCampus' => 'Campus',
 ];

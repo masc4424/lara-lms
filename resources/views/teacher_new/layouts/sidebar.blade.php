@@ -17,7 +17,7 @@
   @endif
   
   @if(permissionCheck(['teacher_custom_marks_list','All Permission']))
-  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student', 'teacher.custom-marks.rubric_assessment_student', 'teacher.custom-marks.after_submit_fetch_data']) }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student', 'teacher.custom-marks.rubric_assessment_student', 'teacher.custom-marks.after_submit_fetch_data', 'teacher.custom-marks.assesment_student_view']) }}">
     <a href="{{route('teacher.custom-marks.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-list-numbers" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.custommarks') }}">{{ __('adminstaticword.custommarks') }}</div>
@@ -316,6 +316,38 @@
       @endif
     </ul>
   </li>
+  @endif
+
+  @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 2, 'active open') }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons ti ti-vocabulary"></i>
+        <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
+      </a>
+      <ul class="menu-sub">
+        @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['mentorship-session'], 3) }}">
+            <a href="{{route(name: 'teacher.mentorship_session.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}">{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}</div>
+            </a>
+          </li>
+        @endif  
+        {{-- @if(permissionCheck(['under_development','All Permission']))  
+          <li class="menu-item {{ Nav::hasSegment(['mentorship-report'], 3) }}">
+            <a href="{{route('teacher.mentorship_report.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.report') }}">{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Report') }}</div>
+            </a>
+          </li>
+        @endif
+        @if(permissionCheck(['under_development','All Permission']))  
+          <li class="menu-item {{ Nav::hasSegment(['parent-teacher-meeting'], 3) }}">
+            <a href="{{route('teacher.mentorship.parent_teacher_meeting')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Parent') }} {{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Meeting') }}">{{ __('adminstaticword.Parent') }} {{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Meeting') }}</div>
+            </a>
+          </li>
+        @endif --}}
+      </ul>
+    </li>
   @endif
   
   <!-- Notification -->

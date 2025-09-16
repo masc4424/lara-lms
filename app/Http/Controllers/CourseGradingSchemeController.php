@@ -21,7 +21,7 @@ class CourseGradingSchemeController extends Controller
       // Add a static row at the end
       $staticRow = [
         'result_formate_marks_divition_id' => -1,
-        'name' => 'Ab',
+        'name' => 'AB',
         'marks_from' => 'Absent',
         'marks_to' => 'Absent',
         'credit'  => 'Absent',
@@ -41,7 +41,7 @@ class CourseGradingSchemeController extends Controller
 				->rawColumns(['action'])
 				->make(true);
     } else {
-      $this->data['row'] =  DB::table('courses as c')
+      $this->data['row'] =  Course::from('courses as c')
                               ->join('adm_mst_courses as cm','c.mst_courses_id','cm.mst_courses_id')
                               ->where('c.id',$id)
                               ->first(['c.id','c.mst_courses_id','c.title','cm.result_formate_header_id']);

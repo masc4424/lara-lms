@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   var validateForm = false;
 
@@ -297,14 +297,14 @@ $(function () {
     messages: {
       fname: {
         required: "Please enter first name",
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       mname: {
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       lname: {
         required: "Please enter last name",
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       gender: {
         required: "Please choose gender",
@@ -772,5 +772,32 @@ $(function () {
     });
   })
 
+  $("select[name^='program_sections']").on("change", function () {
+        let programStudentId = $(this).attr("name").match(/\[(\d+)\]/)[1]; // extract id
+        let sectionId = $(this).val();
+
+        $.ajax({
+             headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+            url: updateSection,
+            type: "POST",
+            data: {
+               
+                program_student_id: programStudentId,
+                section_id: sectionId
+            },
+            success: function (response) {
+                if (!response.success) {
+                    alert("Error: " + response.msg);
+                }
+                // Optional: small confirmation (silent otherwise)
+                // console.log("Section updated for Program Student ID: " + programStudentId);
+            },
+            error: function (xhr) {
+                console.error("AJAX Error:", xhr.responseText);
+            }
+        });
+    });
 
 });

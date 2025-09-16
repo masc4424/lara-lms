@@ -36,6 +36,7 @@ $( document ).ready(function() {
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
       btnJoin = document.querySelector('.btn-join'),
+      markAttendance = document.querySelector('.mark-attendance'),
       btnLessonPlan = document.querySelector('.btn-lesson-plan'),
       eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
@@ -49,6 +50,7 @@ $( document ).ready(function() {
       eventProgram = document.querySelector('#eventProgram'),
       eventCourse = document.querySelector('#eventCourse'),
       eventSection = document.querySelector('#eventSection'),
+      eventGroup = document.querySelector('#eventGroup'),
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
       eventLocation = document.querySelector('#eventLocation'),
@@ -147,6 +149,18 @@ $( document ).ready(function() {
         }
       });
     }
+    let dateRangePicker;
+    if (document.getElementById('flatpickr-multi')) {
+      dateRangePicker = flatpickr("#flatpickr-multi", {
+        mode: "range",
+        dateFormat: "Y-m-d",
+        defaultDate: [new Date(), new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)], // Default to current date + 30 days
+        onChange: function(selectedDates, dateStr, instance) {
+          console.log('Date range changed:', dateStr);
+          debouncedRefreshCalendar();
+        }
+      });
+    }
 
     // Inline sidebar calendar (flatpicker)
     if (inlineCalendar) {
@@ -191,6 +205,22 @@ $( document ).ready(function() {
         }
       }
 
+      markAttendance.innerHTML = '';
+      if((startDiff>=0) && (routineCategory=='Class')) {
+        if(eventToUpdate.extendedProps.teacher_routine_mark_attendance_button == 'y')
+        {
+          if(eventToUpdate.extendedProps.teacher_routine_graceday_over == 'n')
+          {
+            markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
+          }
+          else
+          {
+            markAttendance.innerHTML = '<a data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="Grace period expired" data-action="" data-title="Grace period expired" class="btn btn-label-secondary btn-sm me-2" href="javascript:void(0)">Mark Attendance</a>';
+          }
+        }
+      }
+
+
       btnLessonPlan.innerHTML = '';
       if(eventToUpdate) {
         var lessonPlanUrl = lessonplan.replace(':routine_id', eventToUpdate.id);
@@ -220,6 +250,11 @@ $( document ).ready(function() {
       eventSection.innerHTML = '';
       if(eventToUpdate.extendedProps.section_name) {
         eventSection.innerHTML = eventToUpdate.extendedProps.section_name;
+      }
+
+      eventGroup.innerHTML = '';
+      if(eventToUpdate.extendedProps.group_name) {
+        eventGroup.innerHTML = eventToUpdate.extendedProps.group_name;
       }
 
       // start.setDate(eventToUpdate.start, true, 'Y-m-d');
@@ -277,17 +312,52 @@ $( document ).ready(function() {
     // * This will be called by fullCalendar to fetch events. Also this can be used to refetch events.
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
-      // Fetch Events from API endpoint reference
-      var course = $('#course').val();
-      var section = $('#section').val();
+      
 
+      var termId = null;
+      var universityProgram = null;
+      var programId = null;
+    
+      var course = null;
+      var section = null;
+      var group_id = null;
+      var department = null;
+      var dateRange = $('#flatpickr-multi').val();
+      var startDate = null;
+      var endDate = null;
+
+      if (dateRange && dateRange.includes(' to ')) {
+        var dates = dateRange.split(' to ');
+        startDate = dates[0];
+        endDate = dates[1];
+      }
+
+
+      
+        termId = $('#term_id_1').val();
+        universityProgram = $('#university_program').val();
+        programId = $('#program').val();
+        course = $('#course').val();
+        section = $('#section').val();
+        group_id = $('#group_id').val();
+      
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         url: APP_URL+'/teacher/routine/fetch-events',
         type:"get",
-        data:{course:course,section:section},
+        data: {
+          termId: termId,
+          programId: programId,
+        
+          course: course,
+          section: section,
+          group_id: group_id,
+          department: department,
+          start_date: startDate,
+          end_date: endDate
+        },
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -322,6 +392,30 @@ $( document ).ready(function() {
       // // if (selectedEvents.length > 0) {
       // successCallback(selectedEvents);
       // // }
+    }
+    function refreshCalendar() {
+      // if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
+      //   var info = {
+      //     start: calendar.view.activeStart, 
+      //     end: calendar.view.activeEnd
+      //   };
+      //   fetchEvents(info, function(events) {
+      //     calendar.removeAllEvents(); 
+      //     calendar.addEventSource(events);
+      //   });
+      // }
+
+      if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
+        calendar.removeAllEvents(); // Move it here instead
+        calendar.refetchEvents(); // Use refetchEvents instead of manual fetch
+       }
+    }
+
+    // Debounce function to prevent multiple rapid calls
+    var calendarRefreshTimeout;
+    function debouncedRefreshCalendar() {
+      clearTimeout(calendarRefreshTimeout);
+      calendarRefreshTimeout = setTimeout(refreshCalendar, 300);
     }
 
     // Init FullCalendar
@@ -374,6 +468,7 @@ $( document ).ready(function() {
       },
       eventClick: function (info) {
         eventClick(info);
+        loadPophover();
       },
       datesSet: function () {
         modifyToggler();
@@ -428,6 +523,19 @@ $( document ).ready(function() {
         btnCancel.classList.remove('d-none');
       });
     }
+    $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #group_id, #flatpickr-multi', function() {
+      console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
+      debouncedRefreshCalendar();
+    });
+
+    // Only for cascading dropdowns that might not be covered above
+    $(document).on('change', 'select.filter_data, select.filter_multi', function() {
+      var id = $(this).attr('id');
+      if (['term_id_1', 'course', 'section', 'group_id'].includes(id)) {
+        console.log('Filter dropdown changed:', id, $(this).val());
+        debouncedRefreshCalendar();
+      }
+    });
 
     // Add Event
     // ------------------------------------------------
@@ -657,4 +765,54 @@ $( document ).ready(function() {
   $(function () {
     loadSelect2()
   })
+ 
+});
+  
+
+$(document).ready(function () {
+    function autoSelect($select) {
+        if ($select.length > 0 && $select.find("option").length > 1) {
+            $select.val($select.find("option:eq(1)").val()).trigger("change");
+            return true;
+        }
+        return false;
+    }
+
+    $("#term_id_1").on("change", function () {
+        setTimeout(function () {
+            if (autoSelect($("#university_program"))) {
+                $("#university_program").one("change", function () {
+                    setTimeout(function () {
+                        if (autoSelect($("#course"))) {
+                            $("#course").one("change", function () {
+                                setTimeout(function () {
+                                    if (autoSelect($("#section"))) {
+                                        refreshCalendar();
+                                    }
+                                }, 400);
+                            });
+                        }
+                    }, 400);
+                });
+            }
+            
+            autoSelect($("#program"));
+            
+        }, 400);
+    });
+
+    $("#department").on("change", function () {
+        setTimeout(function () {
+            if (autoSelect($("#teacher"))) {
+                refreshCalendar();
+            }
+        }, 400);
+    });
+
+    if ($("#term_id_1").val()) {
+        $("#term_id_1").trigger("change");
+    }
+    // if ($("#department").val()) {
+    //     $("#department").trigger("change");
+    // }
 });

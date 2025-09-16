@@ -13,7 +13,10 @@ class RoutineLessonPlanSession extends Model
     'teacher_lesson_plan_course_session_id',
     'routine_id',
     'client_id',
+    'erp_id',
     'is_active',
+    'is_leaderboard_publish',
+    'partial_status',
     'created_by',
     'updated_by'
   ];

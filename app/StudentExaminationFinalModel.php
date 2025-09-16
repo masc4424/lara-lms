@@ -15,6 +15,27 @@ class StudentExaminationFinalModel extends Model
 {
 	protected $table = 'adm_tran_student_examination_final';
 	protected $primaryKey = 'student_examination_id';
+	protected $fillable = [
+        'examination_configuration_details_id',
+        'assign_exam_student_id',
+        'student_id',
+        'sequence_number',
+        'question_id',
+        'is_student_answered',
+        'ans1',
+        'ans2',
+        'ans3',
+        'ans4',
+        'ans5',
+        'desc_ans1',
+        'desc_ans2',
+        'doc_ans1',
+        'doc_ans2',
+        'student_remark',
+        'teacher_remark',
+        'created_by',
+        'updated_by',
+    ];
 
 	public Static function get_student_examination_final($student_id,$search_param=array(),$exam_type=NULL)
 	{

@@ -257,14 +257,12 @@ class ExamEnrollmentController extends Controller
         $user = Auth::user();
         
         try {
-            $existingApplication = DB::table('adm_tran_examination_schedule_application')
-                ->where('examination_schedule_id', $examination_schedule_id)
+            $existingApplication = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
                 ->where('student_id', $user->id)
                 ->first();
 
             if ($existingApplication) {
-                $submittedCourses = DB::table('adm_tran_examination_schedule_applicnt_course')
-                    ->where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
+                $submittedCourses = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
                     ->count();
 
                 if ($submittedCourses > 0) {
@@ -274,7 +272,7 @@ class ExamEnrollmentController extends Controller
                 }
             }
 
-            DB::table('adm_tran_examination_schedule_application')->insert([
+            ExaminationScheduleApplication::create([
                 'examination_schedule_id' => $examination_schedule_id,
                 'student_id' => $user->id,
                 'registration_no' => $user->identification_number ?? '',
@@ -423,16 +421,14 @@ class ExamEnrollmentController extends Controller
                     throw new \Exception('Missing examination_schedule_applicnt_course_id parameter');
                 }
                 
-                $record = DB::table('adm_tran_examination_schedule_applicnt_course')
-                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                $record = ExaminationScheduleApplicantCourse::where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
                     ->first();
                     
                 if (!$record) {
                     throw new \Exception('Course record not found with ID: ' . $examination_schedule_applicnt_course_id);
                 }
                 
-                $is_delete = DB::table('adm_tran_examination_schedule_applicnt_course')
-                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                $is_delete = ExaminationScheduleApplicantCourse::where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
                     ->delete();
                     
                 if($is_delete)
@@ -630,11 +626,14 @@ class ExamEnrollmentController extends Controller
         if (!$examinationSchedule) {
             return redirect()->back()->with('error', 'Examination schedule not found.');
         }
-        
-        $selectedCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
+        $studentId = Auth::user()->id;
+        $selectedCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
             ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
             ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
-            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', function ($join) use ($studentId) {
+                $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
+                     ->where('acsg.student_id', '=', $studentId);
+            })
             ->where(function ($query) {
                 $query->where('acsg.is_active', '=', 'y')
                       ->orWhereNull('acsg.is_active');
@@ -650,10 +649,13 @@ class ExamEnrollmentController extends Controller
             ->where('esac.examination_schedule_application_id', $application->examination_schedule_application_id)
             ->get();
 
-        $selectedBacklogCourses = DB::table('adm_tran_examination_schedule_applicnt_course as esac')
+        $selectedBacklogCourses = ExaminationScheduleApplicantCourse::from('adm_tran_examination_schedule_applicnt_course as esac')
             ->join('adm_tran_examination_schedule_application as esa', 'esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
             ->join('adm_mst_courses as mc', 'esac.mst_courses_id', '=', 'mc.mst_courses_id')    
-            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esac.mst_courses_id')
+            ->leftJoin('adm_tran_active_course_student_grade as acsg', function ($join) use ($studentId) {
+                $join->on('acsg.mst_course_id', '=', 'esac.mst_courses_id')
+                     ->where('acsg.student_id', '=', $studentId);
+            })
             ->where('acsg.is_active','=','y')
             ->where(function ($query) {
                 $query->where('acsg.name', '=', 'F')

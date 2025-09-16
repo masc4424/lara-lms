@@ -37,10 +37,9 @@ class GradeBookController extends Controller
         $this->data['gd_scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
         $course_id = $request->input('course_id');
         // dd($course_id);
-        $this->data['instructors'] = DB::table('adm_trn_course_user')
-        ->join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
+        $this->data['instructors'] = CourseUser::join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
         ->where('adm_trn_course_user.course_id', $course_id)
-        ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*')
+        ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*','users.user_img')
         ->get();
         $instructor_id = optional($this->data['instructors']->first())->user_id;
         // dd($instructor_id);
@@ -78,11 +77,10 @@ class GradeBookController extends Controller
 
             $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc', 'msc.gc_marking_scheme_header_id', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $course_id)->first();
 
-            $this->data['instructors'] = DB::table('adm_trn_course_user')
-                ->join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
+            $this->data['instructors'] = CourseUser::join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
                 ->where('adm_trn_course_user.course_id', $course_id)
                 ->where('adm_trn_course_user.section_id', $up_sec[0])
-                ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*')
+                ->select('users.full_name', 'users.id as user_id', 'adm_trn_course_user.*','users.user_img')
                 ->groupBy('adm_trn_course_user.user_id')
                 ->get();
 

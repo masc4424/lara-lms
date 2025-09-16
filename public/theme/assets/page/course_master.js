@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if (dt_ajax_table.length>0) {
@@ -14,7 +14,7 @@ $(function () {
         // {data: 'mst_courses_id', width: '5%'},
         {data: 'sl_no', name: 'sl_no', width: '5%', searchable: false},
         {data: 'course_code', name: 'course_code', width: '15%'},
-        {data: 'title', name: 'course_name', width: '40%'},
+        {data: 'course_name', name: 'course_name', width: '40%'},
         {data: 'account_name', name: 'account_name', width: '30%'},
         {data: 'is_active', name: 'is_active', width: '5%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
@@ -70,6 +70,7 @@ $(function () {
       name: $('#name').val(),
       code: $('#code').val(),
       course_type : $('#course_type').val(),
+      course_category_id : $('#course_category_id').val(),
       academic_struct_id : $('#academic_struct_id').val(),
     
       datatable:true
@@ -173,7 +174,10 @@ $(function () {
       },
       course_template_header_id: {
         required: true,
-      }
+      },
+      section_create_methode: {
+        required: true,
+      },
     },
     messages: {
       title: {
@@ -190,7 +194,10 @@ $(function () {
       },
       course_template_header_id: {
         required: "Choose one template",
-      }
+      },
+      section_create_methode: {
+        required: "Choose an option",
+      },
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {

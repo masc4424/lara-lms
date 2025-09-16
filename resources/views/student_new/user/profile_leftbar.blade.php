@@ -3,7 +3,7 @@
     <div class="customer-avatar-section">
       <div class="d-flex align-items-center flex-column">
         @if(!empty($row->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$row->user_img))
-          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
+          <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$row->user_img)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
         @else
         @if($row->short_name)
           <img src="{{ Avatar::create($row->short_name)->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded my-3">
@@ -29,6 +29,7 @@
         <div class="gap-0 d-flex flex-column">
           <p class="mb-0 fw-medium">{{$row->program_name}}</p>
           <small>{{$row->semester_name}}</small>
+          <small>{{$row->section_name}}</small>
         </div>
       </div>
       @endif

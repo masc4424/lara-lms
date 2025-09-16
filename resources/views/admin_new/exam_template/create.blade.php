@@ -54,7 +54,7 @@
 
 				    		<div class="form-group mb-3">
 
-								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}}</label>
+								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}}<span class="text-danger">*</span></label>
 								<input type="text" name="name" value="" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}" required >
 							</div>
 

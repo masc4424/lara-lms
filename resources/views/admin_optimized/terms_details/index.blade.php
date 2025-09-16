@@ -66,17 +66,21 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center1">
-            <div class="col-md-3 mb-4">
-              <input type="text" name="term_name" id="term_name" value="" placeholder="{{ __('adminstaticword.Term') }}" class="form-control">
+          <form method="GET" action="{{ route('terms_details.index') }}">
+            <div class="row justify-content-center1">
+              <div class="col-md-3 mb-4">
+                <input type="text" name="term_name" id="term_name" value="{{ request('term_name') }}" placeholder="{{ __('adminstaticword.Term') }}" class="form-control">
+              </div>
             </div>
-          </div>
-          <div class="justify-content-center mt-3 text-center">
-            <a href="" class="btn btn-label-primary waves-effect">
-              Reset
-            </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
-          </div>
+            <div class="justify-content-center mt-3 text-center">
+              <a href="{{ route('terms_details.index') }}" class="btn btn-label-primary waves-effect">
+                Reset
+              </a>
+              <button type="submit" class="btn btn-primary waves-effect waves-light m-1">
+                {{ __('adminstaticword.Search') }}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </div>

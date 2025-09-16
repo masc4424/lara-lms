@@ -690,16 +690,14 @@ class ExamReviewEnrollmentController extends Controller
                 }
                 
                 // Check if record exists before deleting
-                $record = DB::table('adm_tran_examination_schedule_review_applicnt_course')
-                    ->where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
+                $record = ExaminationScheduleReviewApplicantCourse::where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
                     ->first();
                     
                 if (!$record) {
                     throw new \Exception('Course record not found with ID: ' . $examination_schedule_review_applicnt_course_id);
                 }
                 
-                $is_delete = DB::table('adm_tran_examination_schedule_review_applicnt_course')
-                    ->where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
+                $is_delete = ExaminationScheduleReviewApplicantCourse::where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
                     ->delete();
                     
                 if($is_delete)

@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 @php
+  $language = Session::get('changed_language');
   $met = App\Setting::first();
   $client_info = App\ClientModel::getPerInfo();
   $lastRoleName = getUserRolll(Auth::user()->last_login_role);
   $customLinkList = App\CustomLinkModel::where('is_admin','y')->where('is_active','y')->get();
+  $client_id = Auth::user()->client_id ?? null; // Assuming user has client_id field
+  $languages = App\Language::where('client_id', $client_id)->get();
   use Carbon\Carbon;
 @endphp
 
@@ -165,6 +168,27 @@
                 </div>
                 @endif               
                 <ul class="navbar-nav flex-row align-items-center">
+                  <!-- Language -->
+                  {{-- <li class="nav-item dropdown-language dropdown me-2 me-xl-0">
+                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      <i class="ti ti-language rounded-circle ti-md"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      @if($languages && $languages->count() > 0)
+                        @foreach($languages as $lang)
+                          <li>
+                            <a class="dropdown-item {{ $language == $lang->local ? 'active' : '' }}" 
+                              href="{{ route('switch.lang', $lang->local) }}" 
+                              data-language="{{ $lang->local }}"
+                              onclick="">
+                              <span class="align-middle">{{ $lang->name }}</span>
+                            </a>
+                          </li>
+                        @endforeach
+                      @endif
+                    </ul>
+                  </li> --}}
+                  <!--/ Language -->
                   <!-- Notification -->
 
                   @php 
@@ -238,7 +262,7 @@
                               <div class="flex-shrink-0 me-3">
                                 <div class="avatar">
                                   @if($notification->user_img != null && $notification->user_img !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$notification->user_img))
-                                  <img src='{{AWS_PATH_SHOW}}/profile_img/{{$notification->user_img}}' alt class="h-auto rounded-circle" />
+                                  <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$notification->user_img)}}' alt class="h-auto rounded-circle" />
                                   @else
                                   <img src='{{ Avatar::create($notification->full_name)->toBase64() }}' alt class="rounded-circle" />
                                   @endif
@@ -297,7 +321,7 @@
                     <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                       <div class="avatar avatar-online">
                         @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
-                        <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                        <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()['user_img'])}}' alt class="rounded-circle" />
                         @else
                         <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                         @endif
@@ -310,7 +334,7 @@
                             <div class="flex-shrink-0 me-3">
                               <div class="avatar avatar-online">
                                 @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
-                                <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                                <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::user()['user_img'])}}' alt class="rounded-circle" />
                                 @else
                                 <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                                 @endif
@@ -612,6 +636,9 @@
         'accountLevel': '{{ route("academic_structure.level.index","id") }}',
       };
       var maxFileUploadSize = {{MAX_FILE_UPLOAD_SIZE}};
+    </script>
+    <script>
+        window.changedLanguage = "{{ session('changed_language') }}";
     </script>
     <script src='{{asset(theme."assets/js/main.js?v=".RELEASE_VERSION)}}'></script>
     <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>

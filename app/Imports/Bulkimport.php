@@ -153,12 +153,13 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c6' => trim($row['email']),
                 'c7' => trim($row['mobile']),
                 'c8' => is_numeric($row['date_of_birth_dd_mm_yyyy']) ? date_format(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($row['date_of_birth_dd_mm_yyyy']),'Y-m-d') : ($row['date_of_birth_dd_mm_yyyy'] ? Carbon::createFromFormat('d-m-Y',trim($row['date_of_birth_dd_mm_yyyy']))->format('Y-m-d') : ''),
-                'c9' => trim($row['program']),
-                'c10' => trim($row['admission_term']),
-                'c11' => trim($row['semester']),
-                'c12' => trim($row['section']),
-                'c13'=> trim($row['identification_number']),
-                'c14' => trim($row['erp_id']),
+             //   'c9' => trim($row['program']),
+             //   'c10' => trim($row['admission_term']),
+             //   'c11' => trim($row['semester']),
+             //   'c12' => trim($row['section']),
+                'c9'=> trim($row['identification_number']),
+                'c10' => trim($row['erp_id']),
+                'c11'=> trim($row['delete']),
                 //'rand_upload_lock'=> rand()
                 // Add more columns as needed
             ]);
@@ -837,7 +838,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
             'c69'=> trim($row['percentage_class_12']),
             'c70'=> trim($row['percentage_diploma']),
             'c71'=> trim($row['student_profile_data_id']),
-            'c71'=> trim($row['delete']),
+            'c72'=> trim($row['delete']),
             ]);
 
 
@@ -1090,6 +1091,17 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c3' => trim($row['term_category_nature']),
                 'c4' => trim($row['erp_id']),
                 'c5' => trim($row['delete'])
+            ]);
+        }
+        else if($per_info->module_name == 'backlog_student_data_result_entry')
+        {
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['studentname']),
+                'c2' => trim($row['email']),
+                'c3' => trim($row['roll']),
+                'c4' => trim($row['course']),
+                'c5' => trim($row['marks'])
             ]);
         }
     }

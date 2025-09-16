@@ -29,6 +29,8 @@ use Illuminate\Support\Facades\Log;
 use App\Models\ExamLessonPlan;
 use App\ClientSettingsValueModel;
 use App\ExaminationResultDetailsModel;
+use App\ExaminationModel;
+use App\AssignExamTeacherStudentModel;
 use Session;
 
 use App\Models\Api\LessonPlanModel;
@@ -780,10 +782,10 @@ class MyClassController extends Controller
     $this->data['recordings'] = OmpTransactionModel::getRecordings($routine_id);
     if($omp_transaction_id != null){
       $recording = OmpTransactionModel::where('omp_transaction_id', $omp_transaction_id)->first('recording_file');
-      $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$recording->recording_file;
+      $this->data['media_path'] = ImageHelper::file_get_path('zoom_recordings/' . $recording->recording_file);
     } else {
       if(isset($this->data['recordings'][0]->recording_file) && !empty($this->data['recordings'][0]->recording_file)){
-        $this->data['media_path'] = AWS_PATH_SHOW.'/zoom_recordings/'.$this->data['recordings'][0]->recording_file;
+        $this->data['media_path'] = ImageHelper::file_get_path('zoom_recordings/' . $this->data['recordings'][0]->recording_file);
       }
     }
     return view(view_teacher.'.myclass.play_recording', $this->data);
@@ -792,8 +794,7 @@ class MyClassController extends Controller
   public function myclass_lessonPlan(Request $request, $routine_id)
   {
 
-    $routines = DB::table('adm_tran_routine')
-    ->select(
+    $routines = RoutineModel::select(
         'routine_id',
         'routine_header_id',
         'date',
@@ -829,8 +830,7 @@ class MyClassController extends Controller
     $this->data['routine_id'] = $routine_id;
     $this->data['routine_details'] = $routine_details;
     $this->data['routine_lesson_plan'] = RoutineLessonPlanSession::where(['client_id' => Auth::user()->client_id,'routine_id' => $routine_id])->count();
-    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
-      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+    $this->data['last_reason'] = LessonPlanReason::where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
       ->where('client_id', Auth::user()->client_id)
       ->orderBy('created_at', 'desc')
       ->first();
@@ -949,8 +949,7 @@ class MyClassController extends Controller
     $this->data['routine_lesson_plan'] = $this->data['lesson_plans']->count();
     $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
     $this->data['settings'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
-    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
-      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+    $this->data['last_reason'] = LessonPlanReason::where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
       ->where('client_id', Auth::user()->client_id)
       ->orderBy('created_at', 'desc')
       ->first();
@@ -984,8 +983,7 @@ class MyClassController extends Controller
 
       if ($request->ajax()) {
 
-       $t_s_status = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+       $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
         ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -1015,7 +1013,7 @@ class MyClassController extends Controller
         ->having('adm_tran_examination.examination_id', $id);
 
         // Step 2: Main Query
-        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('adm_mst_routine_lesson_plan_session as rlps','rlps.routine_lesson_plan_session_id','aes.routine_lesson_plan_session_id')
           ->join('adm_tran_routine as r', function($join) use($routine_id){
@@ -1078,8 +1076,7 @@ class MyClassController extends Controller
     $this->data['session'] = RoutineLessonPlanSession::where('client_id', Auth::user()->client_id)->where('routine_id', $routine_id)->first();
     $this->data['settings'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
     $this->data['routine_lesson_plan'] = $this->data['lesson_plans']->count();
-    $this->data['last_reason'] = DB::table('adm_mst_lesson_plan_reason')
-      ->where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
+    $this->data['last_reason'] = LessonPlanReason::where('routine_lesson_plan_session_id', $this->data['session']->routine_lesson_plan_session_id ?? null)
       ->where('client_id', Auth::user()->client_id)
       ->orderBy('created_at', 'desc')
       ->first();
@@ -1249,7 +1246,7 @@ class MyClassController extends Controller
     $routine_details = LessonPlan::getLessonPlansByRoutine($routine_id);
     $course_id = $routine_details->course_id;
     
-    $this->data['lesson_plans'] = DB::table('adm_tran_lesson_plan as lp')
+    $this->data['lesson_plans'] = LessonPlan::from('adm_tran_lesson_plan as lp')
       ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
       ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
       ->join('courses as c', 'c.mst_courses_id', '=', 'tlc.mst_courses_id')
@@ -1278,8 +1275,7 @@ class MyClassController extends Controller
     if ($request->ajax()) 
     {
       // Step 1: Subquery for t_s_status
-      $t_s_status = DB::table('adm_tran_examination')
-      ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+      $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
       ->join('adm_tran_assign_exam_teacher as et', function ($join) {
           $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -1291,9 +1287,9 @@ class MyClassController extends Controller
 
              ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
 
-             ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id')
+             ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id');
 
-             ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
+            //  ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
 
      })
       ->select(
@@ -1309,7 +1305,7 @@ class MyClassController extends Controller
       ->having('adm_tran_examination.examination_id', $id);
 
       // Step 2: Main Query
-      $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+      $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
       ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
       ->join('users as u', 'u.id', '=', 'aes.student_id')
       ->joinSub($t_s_status, 't_s_status', function ($join) {
@@ -1331,7 +1327,15 @@ class MyClassController extends Controller
           'aes.end_at',
           't_s_status.result_process_status',
           DB::raw("SUM(rd.weightage) as student_marks"),
-          DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+          // DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks")
+          DB::raw("
+            CONCAT(
+                TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM ROUND(SUM(rd.weightage), 1))),
+                '/',
+                TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM ROUND(t_s_status.marks, 1)))
+            ) as marks
+          ")
+
       )
       ->where('tc_al.examination_id', $id);
       $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
@@ -1386,7 +1390,7 @@ class MyClassController extends Controller
               }
               else
               {
-                $btn = '<span class="badge bg-label-success">Marked</span>';
+                $btn = '<span class="badge bg-label-success">Submitted</span>';
               } 
               return $btn;
             })
@@ -1396,12 +1400,12 @@ class MyClassController extends Controller
                 if($row->end_at)
                 {
                   $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Check</button>
                   </a>';
                 }
                 else
                 {
-                  $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
+                  $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Check</button>';
                 }
               }
               elseif($row->is_active == 'p')
@@ -1419,7 +1423,7 @@ class MyClassController extends Controller
               else
               {
                 $btn = ' <a href="'.route("teacher.assessment",$row->assign_exam_teacher_student_id).'">
-                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
+                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Re-Check</button>
                 </a>';
               }
                 
@@ -1429,12 +1433,12 @@ class MyClassController extends Controller
           ->make(true);
     } else{
 
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
           e.examination_id,
           e.name,
           elps.start_time,
-          elps.end_time,
+          elps.end_time as end_at,
           e.status,
           e.result_publish_type,
           e.result_process_status,
@@ -1471,8 +1475,8 @@ class MyClassController extends Controller
       ->groupBy('e.examination_id')
       ->first();
 
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
-      ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
+     $this->data['result_details'] = AssignExamTeacherStudentModel::where('examination_id', $id)
+      ->selectRaw('SUM(IF(paper_checking_status = "c", 1, 0)) as total_student_result_publish')
       ->first();
 
       $this->data['routine_details'] = $routine_details;
@@ -1583,8 +1587,8 @@ class MyClassController extends Controller
     if ($request->ajax()) {
       DB::beginTransaction();
       try {
-        $routineLessonPlan = DB::table('adm_mst_routine_lesson_plan_session')->where('routine_lesson_plan_session_id', $id)->first();
-        DB::table('adm_mst_routine_lesson_plan_session')->where('routine_lesson_plan_session_id', $routineLessonPlan->routine_lesson_plan_session_id)->delete();
+        $routineLessonPlan = RoutineLessonPlanSession::where('routine_lesson_plan_session_id', $id)->first();
+        RoutineLessonPlanSession::where('routine_lesson_plan_session_id', $routineLessonPlan->routine_lesson_plan_session_id)->delete();
         ActivityLog::create_activity_log('delete', 'Routine Lesson Plan Mapping', $routineLessonPlan->routine_lesson_plan_session_id);
         DB::commit();
         return response()->json([

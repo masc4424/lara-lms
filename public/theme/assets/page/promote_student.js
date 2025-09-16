@@ -2,7 +2,7 @@
 var exam_type = 'e';
 var dt_ajax_table = '.datatables-ajax-e';
 //Datatable
-$(function () {
+window.onload = (function () {
   var page = $('.card-datatable[data-exam-type="e"]').data('page');
   if (dt_ajax_table.length>0) {
     var config = {

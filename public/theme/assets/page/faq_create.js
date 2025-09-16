@@ -66,6 +66,10 @@ $(function () {
     }
   });
 
+  $.validator.addMethod("notEmptyOrSpaces", function(value, element) {
+    return $.trim(value).length > 0;
+  }, "This field is required.");
+
   $('#validation-form').validate({
     rules: {
       question_category: {
@@ -73,6 +77,7 @@ $(function () {
       },
       question: {
         required: true,
+        notEmptyOrSpaces: true 
       }
     },
     messages: {
@@ -81,6 +86,7 @@ $(function () {
       },
       question: {
         required: "Please enter Question",
+        notEmptyOrSpaces: "Question cannot be only spaces"
       }
     },
     errorElement: 'span',

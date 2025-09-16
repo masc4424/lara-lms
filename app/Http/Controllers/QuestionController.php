@@ -15,6 +15,7 @@ use Cookie;
 use Validator;
 use DataTables;
 use App\Setting;
+use Illuminate\Support\Str;
 
 
 use App\common\Utils;
@@ -51,6 +52,11 @@ use App\CommonModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use App\Models\BloomsTaxonomyLevel;
+use App\CoModel;
+use App\Models\QuestionBtlTagging;
+use App\Models\QuestionCoTagging;
+use App\Models\UniversityProgramCourseModel;
 
 
 
@@ -157,7 +163,32 @@ class QuestionController extends Controller
             $questions = $questions->whereIn('c.academic_struct_id',$parentChildAccount);
           }
 
-          $programs = $questions->groupBy('adm_tran_question.question_id')->orderBy('pg_question_type_id','DESC')->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
+              if ($request->has('order')) {
+              $orderColumn = $request->order[0]['column'];
+              $orderDir = $request->order[0]['dir'];
+              
+              // Define column mapping for sorting (adjust based on your DataTable structure)
+              $columns = [
+                  0 => 'adm_tran_question.question_id', // checkbox/index column
+                  1 => 'adm_tran_question.question_id', // ID column
+                  2 => 'adm_tran_question.question_txt', // question column
+                  3 => 'qutype.name', // question_type column
+                  4 => 'adm_tran_question.is_active', // status column
+                  5 => 'action' // action column - not sortable
+              ];
+              
+              if (isset($columns[$orderColumn]) && $columns[$orderColumn] !== 'action') {
+                  $columnName = $columns[$orderColumn];
+                  $questions = $questions->orderBy($columnName, $orderDir);
+              }
+          } else {
+              // Default sorting - keep existing logic
+              $questions = $questions->orderBy('pg_question_type_id','DESC');
+          }
+
+          $programs = $questions->groupBy('adm_tran_question.question_id')
+                                // ->orderBy('pg_question_type_id','DESC')
+                                ->select('adm_tran_question.question_id','adm_tran_question.question_txt as question_db','adm_tran_question.is_active','qutype.name as question_type','pc.contain',DB::raw("if(`pc`.`paragraph_contain_id` is not null,minpgqt.min_question_id,`tqt`.`question_id`) as pg_question_type_id"),'tqt.question_id as actual_question_id');
           if($request->search['value'])
           {
              
@@ -188,7 +219,7 @@ class QuestionController extends Controller
 
                 }
                 if(permissionCheck(['question.delete'])){
-                  $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.$row->name.'" action="'.route("question.delete",$row->question_id).'" method="post">
+                  $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.strip_tags($row->question_db).'" action="'.route("question.delete",$row->question_id).'" method="post">
                   '.csrf_field().'
                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                   </form>';
@@ -796,12 +827,12 @@ class QuestionController extends Controller
         }
         if(!empty($saveBtlData))
         {
-          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          $is_btl_data = QuestionBtlTagging::insert($saveBtlData);
           ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
         }
         if(!empty($saveCOData))
         {
-          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          $is_co_data = QuestionCoTagging::insert($saveCOData);
           ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
@@ -850,8 +881,6 @@ class QuestionController extends Controller
 
     public function edit(Request $request,$question_id,$sourse_from_id=null)
     {
-
-
 
       $this->data['question_header'] = QuestionModel::getInfo($question_id);
 
@@ -935,7 +964,7 @@ class QuestionController extends Controller
               $this->data['course_structure_opt'][$key][$key1] = $lavel_option;
           }
           $courses_id = $value->courses_id;
-          $this->data['btl_array'][$key] = DB::table('adm_mst_blooms_taxonomy_level as btl')
+          $this->data['btl_array'][$key] = BloomsTaxonomyLevel::from('adm_mst_blooms_taxonomy_level as btl')
                           ->leftJoin('adm_tran_question_btl_tagging as qbt',function($join) use ($question_id,$courses_id){
                             $join->on('btl.blooms_taxonomy_level_id','qbt.blooms_taxonomy_level_id')
                               ->where('qbt.courses_id',$courses_id)
@@ -945,7 +974,7 @@ class QuestionController extends Controller
                           ->orderBy('btl.blooms_taxonomy_level_id')
                           ->select(['qbt.question_btl_tagging_id','btl.blooms_taxonomy_level_id','btl.name'])->get();
 
-          $this->data['co_array'][$key] = DB::table('adm_mst_co as co')
+          $this->data['co_array'][$key] = CoModel::from('adm_mst_co as co')
                           ->leftJoin('adm_tran_question_co_tagging as qct',function($join) use ($question_id,$courses_id){
                             $join->on('qct.co_id','co.co_id')
                               ->where('qct.courses_id',$courses_id)
@@ -1259,10 +1288,10 @@ class QuestionController extends Controller
           ];
 
           /* Trancate all previous entered question blooms_taxonomy_level */
-          DB::table('adm_tran_question_btl_tagging')->where('question_id',$question_id)->delete();
+          QuestionBtlTagging::where('question_id',$question_id)->delete();
           ActivityLog::create_activity_log('delete', 'Question Btl Tagging', '-100');
           /* Trancate all previous entered Co */
-          DB::table('adm_tran_question_co_tagging')->where('question_id',$question_id)->delete();
+          QuestionCoTagging::where('question_id',$question_id)->delete();
           ActivityLog::create_activity_log('delete', 'Question CO Tagging', '-100');
 
 
@@ -1296,12 +1325,12 @@ class QuestionController extends Controller
         }
         if(!empty($saveBtlData))
         {
-          $is_btl_data = DB::table('adm_tran_question_btl_tagging')->insert($saveBtlData);
+          $is_btl_data = QuestionBtlTagging::insert($saveBtlData);
           ActivityLog::create_activity_log('create', 'Question Btl Tagging', '-100');
         }
         if(!empty($saveCOData))
         {
-          $is_co_data = DB::table('adm_tran_question_co_tagging')->insert($saveCOData);
+          $is_co_data = QuestionCoTagging::insert($saveCOData);
           ActivityLog::create_activity_log('create', 'Question CO Tagging', '-100');
         }
         if($request->input('library_id'))
@@ -1552,10 +1581,25 @@ class QuestionController extends Controller
       
       if($request->isMethod('post'))
       {
-
-        
         DB::beginTransaction();
         try {
+          // Get the question text before deleting with proper null checking
+          $question = QuestionModel::find($question_id);
+          
+          if (!$question) {
+            DB::rollback();
+            if($request->ajax()) {
+              return response()->json(['error' => 'Question not found']);
+            }
+            Session::flash('error', 'Question not found');
+            return redirect(Route('question.index'));
+          }
+          
+          $questionText = strip_tags($question->question_txt ?? 'Question ID '.$question_id);
+          
+          // Limit the text length for better display
+          $questionTitle = Str::limit($questionText, 50);
+          
           $is_delete = QuestionModel::deleteQuestion($question_id);
 
           if($is_delete)
@@ -1565,7 +1609,10 @@ class QuestionController extends Controller
 
             if($request->ajax())
             {
-              return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Question')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.Question').' ID '.$question_id])]);
+              return response()->json([
+                'success' => trans('flash.Deleted',['module'=>__('adminstaticword.Question')]), 
+                'success_details' => trans('flash.DeletedSuccessfully',['title'=> $questionTitle])
+              ]);
             }
             else
             {
@@ -1575,14 +1622,24 @@ class QuestionController extends Controller
           }
           else
           {
+            DB::rollback();
+            if($request->ajax()) {
+              return response()->json(['error' => trans('flash.DeletedError')]);
+            }
             Session::flash('error',trans('flash.DeletedError'));
             return redirect(Route('question.index'));
           }  
 
         }
         catch(\Throwable  $e){ 
-       
           DB::rollback(); 
+          
+          // Log the error for debugging
+          \Log::error('Question delete error: ' . $e->getMessage() . ' at line ' . $e->getLine() . ' in file ' . $e->getFile());
+          
+          if($request->ajax()) {
+            return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()]);
+          }
           return back();
         }
       }
@@ -1591,7 +1648,6 @@ class QuestionController extends Controller
         Session::flash('error',trans('flash.DeletedError'));
         return redirect(Route('question.index'));
       }
-
     }
 
     public function move(Request $request,$question_id)
@@ -1702,7 +1758,7 @@ class QuestionController extends Controller
       $university_program_id = $request['university_program_id'];
 
 
-      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
 
@@ -1727,7 +1783,7 @@ class QuestionController extends Controller
       //$university_program_id = $request['university_program_id'];
 
 
-      $sql = DB::table('adm_mst_university_program_course as upc');
+      $sql = UniversityProgramCourseModel::from('adm_mst_university_program_course as upc');
       $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
       $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
 

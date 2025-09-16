@@ -168,6 +168,7 @@ class CourseStructureHelper
       $me_class = '';
       $route_view_content = 'teacher.course.view_content';
       $route_add_structure = 'teacher.course.content_structure';
+      $route_view_structure = 'course.view_structure';
       $route_change_structure_status = 'teacher.course.structure_change_status';
       $route_delete_structure = 'teacher.course.delete_structure';
       $route_add_content = 'teacher.course.content_data';
@@ -184,6 +185,7 @@ class CourseStructureHelper
       $me_class = 'me-2';
       $route_view_content = 'student.course.view_content';
       $route_add_structure = 'teacher.course.content_structure';
+      $route_view_structure = '';
       $route_change_structure_status = 'teacher.course.structure_change_status';
       $route_delete_structure = 'teacher.course.delete_structure';
       $route_add_content = 'teacher.course.content_data';
@@ -199,6 +201,7 @@ class CourseStructureHelper
       $me_class = 'me-2';
       $route_view_content = 'teacher_student_view.course.view_content';
       $route_add_structure = 'teacher.course.content_structure';
+      $route_view_structure = '';
       $route_change_structure_status = 'teacher.course.structure_change_status';
       $route_delete_structure = 'teacher.course.delete_structure';
       $route_add_content = 'teacher.course.content_data';
@@ -214,6 +217,7 @@ class CourseStructureHelper
       $me_class = '';
       $route_view_content = 'course.view_content';
       $route_add_structure = 'course.content_structure';
+      $route_view_structure = 'course.view_structure';
       $route_change_structure_status = 'course.structure_change_status';
       $route_delete_structure = 'course.delete_structure';
       $route_add_content = 'course.content_data';
@@ -569,12 +573,29 @@ class CourseStructureHelper
                                                                 data-type=""
                                                                 data-title="'.__('adminstaticword.Edit').' '.$itemBranch['template_name'].'">
                                                                 Edit
-                                                                </a>
+                                                                </a>';
+                                                            if($itemBranch['parent_course_template_id'] == '0')
+                                                            {
+                                                              CourseStructureHelper::$html .= '
                                                                 <div class="dropdown-divider"></div>
-                                                                <form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['course_structure_id'].'" data-title="'.$itemBranch['title'].'" data-template-id="'.$itemBranch['course_template_id'].'" data-parent-structure="'.$itemBranch['parent_course_structure_id'].'" data-parent-template-id="'.$itemBranch['parent_course_template_id'].'" data-course-structure="'.$itemBranch['course_structure_id'].'" action="'.route($route_delete_structure,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'" method="post">
-                                                                '.csrf_field().'
-                                                                <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                                                </form>
+                                                                <a href="javascript:void(0);" 
+                                                                class="form-view dropdown-item" 
+                                                                data-action="'.route($route_view_structure,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'"
+                                                                data-template-id="'.$itemBranch['course_template_id'].'" 
+                                                                data-parent-structure="'.$itemBranch['parent_course_structure_id'].'" 
+                                                                data-parent-template-id="'.$itemBranch['parent_course_template_id'].'"
+                                                                data-course-structure="'.$itemBranch['course_structure_id'].'"
+                                                                data-type=""
+                                                                data-title="'.__('adminstaticword.View').' '.$itemBranch['template_name'].'">
+                                                                View
+                                                                </a>';
+                                                            } 
+                                                            CourseStructureHelper::$html .= '
+                                                              <div class="dropdown-divider"></div>
+                                                              <form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['course_structure_id'].'" data-title="'.$itemBranch['title'].'" data-template-id="'.$itemBranch['course_template_id'].'" data-parent-structure="'.$itemBranch['parent_course_structure_id'].'" data-parent-template-id="'.$itemBranch['parent_course_template_id'].'" data-course-structure="'.$itemBranch['course_structure_id'].'" action="'.route($route_delete_structure,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'" method="post">
+                                                              '.csrf_field().'
+                                                              <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                                              </form>
                                                             </div>
                                                           </div>';
                                                         }

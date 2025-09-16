@@ -1,6 +1,5 @@
-'use strict';
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
@@ -23,20 +22,6 @@ $(function () {
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-        // {
-        //   // For Checkboxes
-        //   targets: 0,
-        //   searchable: false,
-        //   orderable: false,
-        //   render: function (data, type, full, meta) {
-        //     return '<input type="checkbox" class="dt-checkboxes form-check-input" name="term_id[]" data-tab="#navs-justified-profile" value="'+data+'">';
-        //   },
-        //   checkboxes: {
-        //     selectRow: false,
-        //     selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
-        //   }
-        // },
-
         {
           targets: 5,
           render: function (data, type, full, meta) {
@@ -53,7 +38,6 @@ $(function () {
             );
           }
         },
-
         {
           targets: 6,
           render: function (data, type, full, meta) {
@@ -69,11 +53,6 @@ $(function () {
               '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
             );
           }
-        },
-        
-        { 
-          targets: 6, 
-          orderable:  false
         }
       ],
       order: [],
@@ -81,8 +60,8 @@ $(function () {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
       }
-    };
-    loadDT(dt_ajax_table, config);
+    };   
+      loadDT(dt_ajax_table, config);
   }
 
 
@@ -206,27 +185,52 @@ $(function () {
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.error) {
+          
+          // Handle validation errors
+          if(response.errors) {
+            // Clear previous validation errors
+            $('.is-invalid').removeClass('is-invalid');
+            $('.invalid-feedback').remove();
+            
+            // Display each validation error
+            $.each(response.errors, function(field, messages) {
+              var fieldElement = $('[name="' + field + '"]');
+              fieldElement.addClass('is-invalid');
+              
+              // Create error message element
+              var errorElement = $('<span class="invalid-feedback">' + messages[0] + '</span>');
+              fieldElement.closest('.form-group').append(errorElement);
+              
+              // Also show toast notification for the first error
+              if(field === Object.keys(response.errors)[0]) {
+                toastr.error(messages[0]);
+              }
+            });
+            
+            // Reopen the modal if it was closed
+            $('.modal[data-id="commonModal"]').modal('show');
+          } 
+          // Handle single error message
+          else if(response.error) {
             toastr.error(response.error);
-          } else {
+          } 
+          // Handle success
+          else {
             loadDT(dt_ajax_table, config);
             Swal.fire({
               title: response.success,
-              text:  response.success_details,
+              text: response.success_details,
               icon: 'success',
               customClass: {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
             }).then(function() {
-              if(response.success)
-              {
+              if(response.success) {
                 // window.location = response.redirect_url;
               }
-              
             });
           }
-           
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
@@ -234,7 +238,7 @@ $(function () {
       });
     }
   });
-  
+    
   $('#validation-form').validate({
     rules: {
       term_name: {

@@ -24,7 +24,8 @@ class PrivacyController extends Controller
 {
 	public function privacy_policy()
 	{
-		return view('privacy');
+		$this->data['htmlContent'] = view('privacy_new_content')->render();
+		return view('privacy_new', $this->data);
 	}
 	public function terms_of_use()
 	{

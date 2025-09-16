@@ -74,7 +74,7 @@ class PollController extends BaseController
                 $vote_user = explode('|',$option_user);
                 $image_path = NULL;
                 if(!empty($vote_user[1]) && ImageHelper::file_exists_check('profile_img/'.$vote_user[1])) {
-                  $image_path = AWS_PATH_SHOW.'/profile_img/'.$vote_user[1];
+                  $image_path = ImageHelper::file_get_path('profile_img/'.$vote_user[1]);
                 }
                 $voting_users[] = array(
                   'name'  => $vote_user[0],

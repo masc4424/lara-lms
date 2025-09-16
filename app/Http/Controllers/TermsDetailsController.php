@@ -25,6 +25,10 @@ use App\UniversityProgramModel;
 use App\TermUpProgramSemesterModel;
 use App\CommonModel;
 use App\Course;
+use App\ProgramStudentModel;
+use App\CourseStudentModel;
+use App\CourseUser;
+use App\Models\UniversityProgramCourseSemesterModel;
 
 class TermsDetailsController extends Controller
 {
@@ -141,7 +145,7 @@ class TermsDetailsController extends Controller
         
       $program_name = UniversityProgramModel::find($program_id);
 
-      $query = DB::table('adm_mst_university_program_course_semester as upcs')
+      $query = UniversityProgramCourseSemesterModel::from('adm_mst_university_program_course_semester as upcs')
       ->join('adm_mst_university_program_course as upc', function ($join) use ($program_id) {
       $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
       ->where('upc.university_program_id', $program_id);
@@ -176,7 +180,7 @@ class TermsDetailsController extends Controller
 			$term = Terms::where(['is_active' => 'y', 'is_admission' => 'y', 'client_id' => Auth::user()->client_id])->first('term_id');
       $program_name = UniversityProgramModel::find($program_id);
       $this->data['program_name'] = $program_name;
-      $semester_wise_courses =  DB::table('adm_trn_term as t')
+      $semester_wise_courses =  Terms::from('adm_trn_term as t')
       ->join('adm_mst_program as p', 't.semester_type_id', '=', 'p.semester_type_id')
       ->join('adm_mst_university_program_course_semester as upcs', 'upcs.program_id', '=', 'p.program_id')
       ->join('adm_mst_university_program_course as upc', function ($join) use($program_id) {
@@ -208,7 +212,7 @@ class TermsDetailsController extends Controller
 
       /*Student get course in a term*/
 
-      $results = DB::table('adm_tran_program_student as ps')
+      $results = ProgramStudentModel::from('adm_tran_program_student as ps')
       ->select(
         'u.full_name',
         'u.email',
@@ -229,7 +233,7 @@ class TermsDetailsController extends Controller
              ->on('cs.term_id', '=', 'ps.term_id');
     })
     ->joinSub(
-        DB::table('adm_tran_program_student as ps')
+        ProgramStudentModel::from('adm_tran_program_student as ps')
             ->select(
                 'ps.program_student_id',
                 'cc.number_of_core_course',
@@ -294,7 +298,7 @@ class TermsDetailsController extends Controller
 	{
       $course_name = Course::find($course_id);
 
-        $section = DB::table('adm_tran_course_student as cu')
+        $section = CourseStudentModel::from('adm_tran_course_student as cu')
                   ->Join('adm_tran_program_student as ps', function($join) use($un_program_id) {
                   $join->on('ps.user_id', 'cu.user_id')
                   ->on('cu.term_id', 'ps.term_id')
@@ -319,7 +323,7 @@ class TermsDetailsController extends Controller
   public function getStudentsBySection(Request $request, $id, $sid,$university_program_id=null)
   {
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
               ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
@@ -353,7 +357,7 @@ class TermsDetailsController extends Controller
   public function getTeacherBySection(Request $request, $id, $sid)
   {
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-    $this->data['teacher_list'] = DB::table('adm_trn_course_user as cu')->join('users as u', 'u.id', 'cu.user_id')
+    $this->data['teacher_list'] = CourseUser::from('adm_trn_course_user as cu')->join('users as u', 'u.id', 'cu.user_id')
     ->select(
         'cu.course_user_id',
         'cu.section_id',
@@ -384,7 +388,7 @@ class TermsDetailsController extends Controller
 
     $course_name = Course::find($course_id);
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
               ->join('adm_mst_section as sec',function($join) use($parentChildAccount){

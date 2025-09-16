@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
 
   $('.datatables-basic').each(function() {
       var table = $(this).DataTable({

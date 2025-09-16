@@ -30,8 +30,17 @@ use App\PoAccountModel;
 use App\DegreeTypeModel;
 use App\FileFormat;
 use App\CustomLinkModel;
+use App\GroupModel;
 use App\ClientSettingsValueModel;
 use App\Models\MasterSetupTableCheck;
+use App\CategoryCalenderActivityModel;
+use App\VenueTypeModel;
+use App\QuestionTypeModel;
+use App\CourseTypeModel;
+use App\Models\MasterSetupHeader;
+use App\Models\MasterSetupHeaderGroup;
+use App\Models\ResultFormateMarksDivision;
+use App\Models\CoursetypeDegreetypeMapping;
 
 class MasterSetupController extends Controller
 {
@@ -39,7 +48,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession', 'All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession','master_setup_groups','master_setup_category_calender_activity', 'master_setup_venue_type', 'All Permission'];
   }
   
   /**
@@ -100,8 +109,7 @@ class MasterSetupController extends Controller
           return $this->master_setup_data($request);
       }
       
-      $all_headers = DB::table('master_setup_header')
-          ->where('is_active', 'y')
+      $all_headers = MasterSetupHeader::where('is_active', 'y')
           ->orderBy('ordering', 'asc')
           ->get();
   
@@ -112,8 +120,7 @@ class MasterSetupController extends Controller
           }
       }
   
-      $group_headers = DB::table('master_setup_header_group')
-          ->where('is_active', 'y')
+      $group_headers = MasterSetupHeaderGroup::where('is_active', 'y')
           ->whereIn('group_code', array_keys($accessible_group_codes))
           ->orderBy('ordering', 'asc')
           ->get();
@@ -126,8 +133,7 @@ class MasterSetupController extends Controller
   
       $selected_group_code = $request->has('group_code') ? $request->get('group_code') : ($this->data['group_headers'][0]->group_code ?? '');
   
-      $headers = DB::table('master_setup_header')
-          ->where('is_active', 'y')
+      $headers = MasterSetupHeader::where('is_active', 'y')
           ->where('master_setup_group_code', $selected_group_code)
           ->orderBy('ordering', 'asc')
           ->get();
@@ -200,8 +206,7 @@ class MasterSetupController extends Controller
       }
 
       // Get headers for current group
-      $headers = DB::table('master_setup_header')
-          ->where('is_active', 'y')
+      $headers = MasterSetupHeader::where('is_active', 'y')
           ->where('master_setup_group_code', $group_code)
           ->orderBy('ordering', 'asc')
           ->get();
@@ -215,8 +220,7 @@ class MasterSetupController extends Controller
       }
 
       // Get ALL headers to determine which groups have accessible headers
-      $all_headers = DB::table('master_setup_header')
-          ->where('is_active', 'y')
+      $all_headers = MasterSetupHeader::where('is_active', 'y')
           ->get();
 
       // Filter headers by permission and collect group codes
@@ -228,8 +232,7 @@ class MasterSetupController extends Controller
       }
 
       // Get group headers only for groups that have accessible headers
-      $group_headers = DB::table('master_setup_header_group')
-          ->where('is_active', 'y')
+      $group_headers = MasterSetupHeaderGroup::where('is_active', 'y')
           ->whereIn('group_code', array_keys($accessible_group_codes))
           ->orderBy('ordering', 'asc')
           ->get();
@@ -252,7 +255,7 @@ class MasterSetupController extends Controller
   {
     // if ($request->ajax()) {
       $header_code = $request->header_code;
-      $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+      $master_setup = MasterSetupHeader::where('code',$header_code)->first();
       $model_name = $master_setup->model_name;
       $primary_key = app("App\\".$model_name)->getKeyName();
       if($header_code=='omp'){
@@ -275,7 +278,7 @@ class MasterSetupController extends Controller
       }
       /////////////////////////////// Start For FAQ Section ////////////////////////////////
       else if($header_code=='master_setup_faq'){
-        $results = DB::table('adm_tran_faq AS atf')->join('adm_mst_faq_categories as amfc','amfc.faq_categories_id','=','atf.faq_categories_id')->select(
+        $results = FaqModel::from('adm_tran_faq AS atf')->join('adm_mst_faq_categories as amfc','amfc.faq_categories_id','=','atf.faq_categories_id')->select(
           'amfc.name AS category_name'
           ,'atf.faq_id AS faq_id'
           ,'atf.client_id AS client_id'
@@ -319,7 +322,7 @@ class MasterSetupController extends Controller
         // ->where('ampo.is_pso', 'n');
 
         //dd($request);
-        $results = DB::table('adm_mst_degree_type as dt')
+        $results = DegreeTypeModel::from('adm_mst_degree_type as dt')
         ->leftJoin('adm_mst_po as mp', 'mp.degree_type_id', '=', 'dt.degree_type_id')
         ->where('dt.client_id', Auth::User()->client_id);
 
@@ -347,7 +350,7 @@ class MasterSetupController extends Controller
       }
       /////////////////////////////// End For CO PO Section ///////////////////////
       else if($header_code=='master_setup_external_link'){
-        $results = DB::table('adm_mst_custom_link as cl')
+        $results = CustomLinkModel::from('adm_mst_custom_link as cl')
         ->where('cl.client_id', Auth::User()->client_id)
         ->select('cl.*',
           'cl.display_text AS name'
@@ -666,12 +669,37 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
+      
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['duration_unit_in_months'] = 'required';
       }
        else {
           $rule['name'] = 'required';
+      }
+      $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
+      $model_name = $master_setup->model_name;
+      $model_class = "App\\".$model_name;
+
+      // Case-insensitive duplicate name checking (except for external_link which doesn't use name)
+      if($request->header_code != 'master_setup_external_link' && !empty($request->name)) {
+          $duplicate_check_query = $model_class::where('client_id', Auth::User()->client_id)
+              ->whereRaw('LOWER(name) = ?', [strtolower($request->name)]);
+          $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+          // Special handling for sections with parent structure
+          if($request->header_code == 'master_setup_section') {
+              $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+          }
+          
+          $exists = $duplicate_check_query->exists();
+          
+          if ($exists) {
+              $display_name = $request->name;
+              return \Response::json([
+                  'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+              ]);
+          }
       }
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
@@ -724,6 +752,10 @@ class MasterSetupController extends Controller
           {
             $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
           } 
+          if($request->header_code == 'master_setup_category_calender_activity')
+          {
+            $input['code'] = $request->code;
+          }
           if($request->header_code == 'master_setup_external_link') {
             $input['display_text'] = $request->display_text;
             $input['custom_link'] = $request->custom_link;
@@ -734,7 +766,7 @@ class MasterSetupController extends Controller
             $input['is_active'] = $request->has('is_active') ? 'y' : 'n';
             
          }
-          $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+          $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
           $model_name = $master_setup->model_name;
 					$data = app("App\\".$model_name)::create($input);
 					$data->save();
@@ -750,7 +782,29 @@ class MasterSetupController extends Controller
 		} else {
 			$this->data['header_code'] = $request->header_code;
       if($request->header_code == 'master_setup_question_type') {
-        $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+          try {
+              // Try to query with current user's client_id
+              $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                  ->where('client_id', Auth::User()->client_id)
+                  ->distinct()
+                  ->orderBy('menual_order')
+                  ->get(['question_type_id', 'name']);
+                  
+              // If no records found for current client, try client_id = 1
+              if ($this->data['mst_question_type']->isEmpty()) {
+                  $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                      ->where('client_id', 1)
+                      ->distinct()
+                      ->orderBy('menual_order')
+                      ->get(['question_type_id', 'name']);
+              }
+          } catch (\Exception $e) {
+              // If client_id column doesn't exist or any error, get all active records
+              $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                  ->distinct()
+                  ->orderBy('menual_order')
+                  ->get(['question_type_id', 'name']);
+          }
       }
       if($request->header_code == 'master_setup_semester_type') {
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
@@ -772,7 +826,7 @@ class MasterSetupController extends Controller
 	public function update(Request $request, $id)
 	{
     $header_code = $request->header_code;
-    $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+    $master_setup = MasterSetupHeader::where('code',$header_code)->first();
     $model_name = $master_setup->model_name;
 		if($request->isMethod('post')) { 
 			$rule  =  array(
@@ -782,9 +836,11 @@ class MasterSetupController extends Controller
       if($header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['duration_unit_in_months'] = 'required';
+
       }
       else {
           $rule['name'] = 'required';
@@ -795,6 +851,30 @@ class MasterSetupController extends Controller
 			} else {
           $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
 
+          if($header_code != 'master_setup_external_link' && !empty($request->name)) {
+              // Get the model instance to find the primary key
+              $model_instance = app("App\\".$model_name);
+              $primary_key = $model_instance->getKeyName();
+              
+              $duplicate_check_query = $model_instance::where('client_id', Auth::User()->client_id)
+                  ->whereRaw('LOWER(name) = ?', [strtolower($request->name)])
+                  ->where($primary_key, '!=', $id); // Exclude current record from duplicate check
+              
+              // Special handling for sections with parent structure
+              if($header_code == 'master_setup_section') {
+                  $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+              }
+              
+              $exists = $duplicate_check_query->exists();
+              
+              if ($exists) {
+                  $display_name = $request->name;
+                  return \Response::json([
+                      'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+                  ]);
+              }
+          }
+
 				 DB::beginTransaction();
 				try {
 					$data = app("App\\".$model_name)::findOrFail($id);
@@ -804,6 +884,14 @@ class MasterSetupController extends Controller
 					);
           if($header_code != 'master_setup_external_link') {
             $input['name'] = $request->name;
+          }
+          if($request->header_code == 'master_setup_course_type')
+          {
+              $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          }
+          if($request->header_code == 'master_setup_category_calender_activity')
+          {
+            $input['code'] = $request->code;
           }
           if($request->header_code == 'master_setup_question_type')
           {
@@ -857,7 +945,7 @@ class MasterSetupController extends Controller
 			$this->data['row'] = app("App\\".$model_name)::findOrFail($id);
       $this->data['header_code'] = $header_code;
       if($request->header_code == 'master_setup_question_type') {
-        $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+        $this->data['mst_question_type'] = QuestionTypeModel::where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
       }
       if($request->header_code == 'master_setup_semester_type') {
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
@@ -878,7 +966,7 @@ class MasterSetupController extends Controller
 
   public function details(Request $request, $hid, $id)
   {
-    $master_setup = DB::table('master_setup_header')->where('id',$hid)->first();
+    $master_setup = MasterSetupHeader::where('id',$hid)->first();
     if(!permissionCheck([$master_setup->code,'All Permission']))
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
@@ -892,7 +980,7 @@ class MasterSetupController extends Controller
     $this->data['id'] = $id;
     if($master_setup->code == 'master_setup_result_formate_header')
     {
-      $this->data['marks_divisions'] = DB::table('adm_mst_result_formate_marks_divition')->where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->whereNull('course_id')->groupBy('marks_from', 'marks_to', 'name', 'client_id')->orderBy('marks_to','asc')->get();
+      $this->data['marks_divisions'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->whereNull('course_id')->groupBy('marks_from', 'marks_to', 'name', 'client_id')->orderBy('marks_to','asc')->get();
     }
     return view(theme_admin.'.master_setup.'.$master_setup->code, $this->data);
   }
@@ -920,7 +1008,7 @@ class MasterSetupController extends Controller
           DB::beginTransaction();
           try {
               $header_code = $request->header_code;
-              $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+              $master_setup = MasterSetupHeader::where('code',$header_code)->first();
               $model_name = $master_setup->model_name;
               $data = app("App\\".$model_name)::findOrFail($request->id);
               $data->is_active = $request->status;
@@ -1065,7 +1153,7 @@ class MasterSetupController extends Controller
           DB::beginTransaction();
           try {
               $header_code = $request->header_code;
-              $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+              $master_setup = MasterSetupHeader::where('code',$header_code)->first();
               $model_name = $master_setup->model_name;
               $data = app("App\\".$model_name)::findOrFail($request->id);
               $old_data = $data;
@@ -1088,7 +1176,7 @@ class MasterSetupController extends Controller
 
               if (!empty($foreignKeyReferences)) {
                   DB::rollback();
-                  $errorMessage = "Cannot delete this as it is being used in another table. Please remove or update these references before deleting.";
+                  $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
                   return \Response::json([
                       'status' => 'false', 
                       'error' => $errorMessage,
@@ -1134,7 +1222,7 @@ class MasterSetupController extends Controller
             'client_id'           => Auth::User()->client_id,
             'created_by'          => Auth::User()->id 
           );
-          $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+          $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
           $data = PoModel::create($input);
 
           
@@ -1172,7 +1260,7 @@ class MasterSetupController extends Controller
     } else {
       $this->data['header_code'] = $request->header_code;
 
-      $results = DB::table('adm_mst_po AS ampo')       
+      $results = PoModel::from('adm_mst_po AS ampo')       
         ->where('ampo.client_id', '=' , Auth::User()->client_id)
         ->where('ampo.is_pso', 'n')
         ->orderBy('ampo.po_order','desc')->limit(1)->first();
@@ -1271,7 +1359,7 @@ class MasterSetupController extends Controller
           $poRecord->update($input);
 
         }
-        $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+        $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
           
          // $data->save();
           DB::commit();
@@ -1282,8 +1370,7 @@ class MasterSetupController extends Controller
             if(isset($academicStructIds))
             {
 
-              $po_account_foradd = DB::table('adm_mst_po_account')
-              ->where('po_id',$request->po_id)
+              $po_account_foradd = PoAccountModel::where('po_id',$request->po_id)
               ->where('client_id', '=' , Auth::User()->client_id)
               ->pluck('academic_struct_id')
               ->toArray();
@@ -1305,8 +1392,7 @@ class MasterSetupController extends Controller
 
               
 
-              $po_account = DB::table('adm_mst_po_account')
-              ->where('po_id',$request->po_id)
+              $po_account = PoAccountModel::where('po_id',$request->po_id)
               ->where('client_id', '=' , Auth::User()->client_id)
               ->select('po_account_id','po_id','academic_struct_id')
               ->get();
@@ -1358,12 +1444,10 @@ class MasterSetupController extends Controller
     } else {
       $this->data['header_code'] = $request->header_code;
 
-      $results = DB::table('adm_mst_po')       
-        ->where('client_id', '=' , Auth::User()->client_id)
+      $results = PoModel::where('client_id', '=' , Auth::User()->client_id)
         ->where('po_id', $po_id)->first();
 
-      $results_po_account = DB::table('adm_mst_po_account')       
-        ->where('client_id', '=' , Auth::User()->client_id)
+      $results_po_account = PoAccountModel::where('client_id', '=' , Auth::User()->client_id)
         ->where('po_id', $po_id)
         ->pluck('academic_struct_id')
     ->toArray();
@@ -1559,10 +1643,10 @@ class MasterSetupController extends Controller
             ];
           }
           // Use upsert to insert or update records
-          DB::table('adm_tran_coursetype_degreetype_mapping')->upsert($upsertData, ['client_id', 'degree_type_id', 'course_type_id'],['updated_by']);
+          CoursetypeDegreetypeMapping::upsert($upsertData, ['client_id', 'degree_type_id', 'course_type_id'],['updated_by']);
 
           // Step 2: Delete degrees that were unchecked
-          DB::table('adm_tran_coursetype_degreetype_mapping')->where('client_id', Auth::User()->client_id)->where('degree_type_id', $id)->whereNotIn('course_type_id', $course_types)->delete();
+          CoursetypeDegreetypeMapping::where('client_id', Auth::User()->client_id)->where('degree_type_id', $id)->whereNotIn('course_type_id', $course_types)->delete();
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Degree Type']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Course Type Mapping'])]);
 				}
@@ -1572,7 +1656,7 @@ class MasterSetupController extends Controller
 				}
 			}
 		} else {
-      $this->data['course_types'] = DB::table('adm_mst_course_type as ct')
+      $this->data['course_types'] = CourseTypeModel::from('adm_mst_course_type as ct')
                                       ->leftJoin('adm_tran_coursetype_degreetype_mapping as cdm',function($join) use($id){
                                         $join->on('cdm.course_type_id','=','ct.course_type_id')
                                             ->where('cdm.client_id',Auth::User()->client_id)

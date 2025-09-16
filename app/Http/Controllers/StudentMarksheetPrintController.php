@@ -144,7 +144,7 @@ class StudentMarksheetPrintController extends Controller
   {
     if($request->ajax()) {
       try {
-        $results = DB::table('adm_tran_examination_schedule as es')
+        $results = ExamScheduleModel::from('adm_tran_examination_schedule as es')
                     ->select(
                         'es.examination_schedule_id',
                         'es.schedule_title',

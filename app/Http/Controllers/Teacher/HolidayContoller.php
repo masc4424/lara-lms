@@ -13,6 +13,7 @@ use DataTables;
 use Illuminate\Http\Request;
 
 use App\Course;
+use App\HolyDayCalendar;
 
 
 
@@ -33,7 +34,7 @@ class HolidayContoller extends Controller
       }
 
       if ($request->ajax()) {
-        $pages = DB::table('adm_tran_holy_day_calendar as ca')
+        $pages = HolyDayCalendar::from('adm_tran_holy_day_calendar as ca')
         ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id')
         ->select('ca.*','u.name as type')
 

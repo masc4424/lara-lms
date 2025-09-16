@@ -1,12 +1,12 @@
 <div class="card-header bg-white question-number">
 	@if($question->contain)
 	<div class="question_passage">
-		<h5 class="question-heading text-uppercase">Passage : </h5>{!! $question->contain !!}
+		<h5 class="question-heading text-uppercase">Passage : </h5>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->contain) !!}
 	</div>
 	@endif
 	<div class="question_number pull-left">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$question->sequence_number}}</h5>
-		<div class="question">{!! $question->question_txt !!}</div>
+		<div class="question">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_txt) !!}</div>
 	</div>
 	<div class="pull-right">
 		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-answered">+{{(int)$question->weightage}}</button>
@@ -32,7 +32,7 @@
 							<div class="form-group mb-2">
 								<div class="form-check answer-option-block">
 									<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 								</div>
 							</div>
 							@endif
@@ -47,7 +47,7 @@
 							<div class="form-group mb-2">
 								<div class="form-check answer-option-block">
 									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}][]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
-									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+									<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 								</div>
 							</div>
 							@endif
@@ -74,11 +74,11 @@
 											<tr>
 												<td>{{$i}}.</td>
 												<td>
-													{!! $question->$left_matching !!}
+													{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$left_matching) !!}
 												</td>
 												<td>{{NUMTOALPHACAP[$i]}}.</td>
 												<td>
-													{!! $question->$right_matching !!}
+													{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$right_matching) !!}
 												</td>
 											</tr>
 											@endif
@@ -95,7 +95,7 @@
 									<div class="form-group mb-2">
 										<div class="form-check answer-option-block">
 											<input type="radio" class="answer-option form-check-input" id="answer_option{{$question->sequence_number}}{{$i}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-											<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+											<label class="form-check-label" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 										</div>
 									</div>
 									@endif

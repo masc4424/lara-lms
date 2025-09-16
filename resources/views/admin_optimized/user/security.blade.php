@@ -103,6 +103,17 @@
           @endif
         </ul>
       </div>
+      @if($is_student)
+      <div class="col-12">
+              <a class="btn btn-label-primary mt-3" 
+                href="{{$route_change_academic_info}}"
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-certificate ti-xs me-1"></i>
+                Change Academic Info.
+              </a>
+      </div>
+      @endif
     </div>
     <div class="row">
       <div class="col-12">
@@ -138,7 +149,12 @@
                         type="password"
                         name="confirm_password"
                         id="confirmPassword"
-                        placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" />
+                        placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;"
+                        oncopy="return false"
+                        onpaste="return false"
+                        oncut="return false"
+                        ondragstart="return false"
+                        ondrop="return false" />
                       <span class="input-group-text cursor-pointer"><i class="ti ti-eye-off"></i></span>
                     </div>
                   </div>

@@ -15,6 +15,11 @@ use DataTables;
 use App\CommonModel;
 use App\Models\StudentSemesterSubjectApplication;
 use App\SectionModel;
+use App\UniversityProgramModel;
+use App\ProgramModel;
+use App\Terms;
+use App\ProgramStudentModel;
+use App\CourseStudentModel;
 
 use App\Models\ActivityLog;
 
@@ -22,26 +27,27 @@ class SemesterSubjectApplicationController extends Controller
 {
     public function index(Request $request)
     {
-        if(!permissionCheck(['semester_subject_application_list','All Permission']))
-        {
-          return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        if (!permissionCheck(['semester_subject_application_list', 'All Permission'])) {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
         }
+
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         if ($request->ajax()) {
             try {
-                $data = DB::table('adm_tran_student_semester_subject_application as ssa')
+                $query = StudentSemesterSubjectApplication::from('adm_tran_student_semester_subject_application as ssa')
                     ->join('users as u', 'u.id', '=', 'ssa.user_id')
                     ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ssa.university_program_id')
                     ->join('adm_trn_term as t', 't.term_id', '=', 'ssa.term_id')
-                    ->join('adm_tran_program_student as ps', function($join) {
+                    ->join('adm_tran_program_student as ps', function ($join) {
                         $join->on('ps.user_id', '=', 'ssa.user_id')
                             ->on('ps.university_program_id', '=', 'ssa.university_program_id')
                             ->on('ps.term_id', '=', 'ssa.term_id');
                     })
                     ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+                    ->join('courses as c', 'c.id', '=', 'ssa.course_id')
                     ->select(
                         'ssa.student_semester_subject_application_id',
                         'ssa.user_id',
@@ -52,12 +58,37 @@ class SemesterSubjectApplicationController extends Controller
                         't.term_name',
                         't.start_date',
                         't.end_date',
+                        'ps.program_student_id',
                         'ps.program_id',
                         'p.name as semester_name',
-                        DB::raw('COUNT(*) as total_subject')
+                        DB::raw('GROUP_CONCAT(c.course_code ORDER BY c.course_code SEPARATOR ", ") as course_codes')
                     )
                     ->where('ssa.client_id', $client_id)
                     ->whereNotIn('ssa.status', ['r', 'ap'])
+                    ->whereIn('up.academic_struct_id', $parentChildAccount);
+
+                if ($request->student_name) {
+                    $search = preg_replace('/\s+/', ' ', trim($request->student_name));
+                    $query->whereRaw('REPLACE(REPLACE(CONCAT(u.full_name), "  ", " "), "  ", " ") LIKE ?',['%' . $search . '%']);
+                }
+
+                if ($request->code) {
+                    $query->where('c.course_code', 'like', '%' . $request->code . '%');
+                }
+
+                if ($request->term_id) {
+                    $query->where('t.term_id', $request->term_id);
+                }
+
+                if ($request->university_program_id) {
+                    $query->where('up.university_program_id', $request->university_program_id);
+                }
+
+                if ($request->program_id) {
+                    $query->where('p.program_id', $request->program_id);
+                }
+
+                $data = $query
                     ->groupBy(
                         'ssa.user_id',
                         'ssa.university_program_id',
@@ -66,27 +97,36 @@ class SemesterSubjectApplicationController extends Controller
                         'up.name',
                         't.term_name',
                         't.start_date',
-                        't.end_date'
+                        't.end_date',
+                        'ps.program_id',
+                        'p.name'
                     )
                     ->get();
 
                 return DataTables::of($data)
                     ->addIndexColumn()
-                    ->addColumn('term_name', function($row){
+                    ->addColumn('term_name', function ($row) {
                         return $row->term_name . '<br><small>(' . date('d-m-Y', strtotime($row->start_date)) . ' to ' . date('d-m-Y', strtotime($row->end_date)) . ')</small>';
                     })
-                    ->addColumn('action', function($row){
-                        $btn = '<a href="'.route('semester_subject_application.view_application',$row->user_id).'" class="btn btn-primary btn-sm">View</a>';
-                        return $btn;
+                    ->addColumn('course_codes', function ($row) {
+                        return $row->course_codes;
                     })
-                    ->rawColumns(['action', 'term_name'])
+                    ->addColumn('action', function ($row) {
+                        if (permissionCheck(['semester_subject_application_view', 'All Permission'])) {
+                        return '<a href="' . route('semester_subject_application.view_application', $row->user_id) . '" class="btn btn-primary btn-sm">View</a>';
+                        }
+                    })
+                    ->rawColumns(['action', 'term_name', 'course_codes'])
                     ->make(true);
 
             } catch (Exception $e) {
                 return null;
             }
         } else {
-            return view(theme_admin . '.semester_subject_application.index');
+            $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+            $this->data['programs'] = ProgramModel::getClientProgram();
+            $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+            return view(theme_admin . '.semester_subject_application.index', $this->data);
         }
     }
 
@@ -96,7 +136,7 @@ class SemesterSubjectApplicationController extends Controller
         
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $core_program_student = DB::table('adm_tran_program_student as ps')
+        $core_program_student = ProgramStudentModel::from('adm_tran_program_student as ps')
             ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_university_program_course_semester as upcs', function($join){
@@ -133,6 +173,7 @@ class SemesterSubjectApplicationController extends Controller
                 'up.name as university_program_name',
                 'cs.course_student_id',
                 'amc.is_elective_course',
+                'amc.course_code as course_code',
                 'c.id as course_id',
                 'ssa.student_semester_subject_application_id as application_id',
                 'ssa.status',
@@ -143,11 +184,12 @@ class SemesterSubjectApplicationController extends Controller
                 $first = $group->first();
 
                 $elective_courses = $group->filter(function ($course) {
-                    return $course->is_elective_course === 'y' && !empty($course->application_id &&  $course->status !== 'ap');
+                    return $course->is_elective_course === 'y' && !empty($course->application_id &&  $course->status == 'a');
                 })->map(function ($course) {
                     return [
                         'mst_courses_id' => $course->mst_courses_id,
                         'course_name' => $course->course_name,
+                        'course_code' => $course->course_code,
                         'course_student_id' => $course->course_student_id,
                         'course_id' => $course->course_id,
                         'application_id' => $course->application_id,
@@ -172,7 +214,7 @@ class SemesterSubjectApplicationController extends Controller
             // dd($core_program_student);
 
         $this->data['core_program_student'] = $core_program_student;
-        $sections = DB::table('adm_tran_program_student as ps')
+        $sections = ProgramStudentModel::from('adm_tran_program_student as ps')
             ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
             ->join('adm_mst_section as s', 's.section_id', '=', 'ps.section_id')
             ->where('ps.is_active', 'y')
@@ -198,21 +240,20 @@ class SemesterSubjectApplicationController extends Controller
 
             DB::beginTransaction();
             try {
-                $application = DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->first();
+                $application = StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)->first();
 
                 if (!$application) {
                     return response()->json(['error' => 'Application not found.']);
                 }
 
-                DB::table('adm_tran_student_semester_subject_application')
-                    ->where('student_semester_subject_application_id', $id)
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)
                     ->update([
                         'status' => 'ap',
                         'section_id' => $request->section_id
                     ]);
 
                 // Insert into adm_tran_course_student
-                DB::table('adm_tran_course_student')->insert([
+                CourseStudentModel::create([
                     'course_id' => $application->course_id,
                     'section_id' => $request->section_id,
                     'user_id' => $application->user_id,
@@ -225,7 +266,7 @@ class SemesterSubjectApplicationController extends Controller
                 ]);
 
                 // Delete the record from application table
-                DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->delete();
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)->delete();
 
                 DB::commit();
                 return response()->json([
@@ -251,14 +292,172 @@ class SemesterSubjectApplicationController extends Controller
 
     public function reject($id)
     {
-        DB::table('adm_tran_student_semester_subject_application')->where('student_semester_subject_application_id', $id)->update(['status' => 'r']);
+        StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $id)->update(['status' => 'r']);
         return redirect()->route('semester_subject_application.index')->with('success', 'Application rejected.');
     }
-
 
     public function show(Request $request)
     {
         $formHtml = view(theme_admin.'.semester_subject_application.form')->render();
         return \Response::json(['html'=>$formHtml, 'action'=>route('semester_subject_application.show')]);
+    }
+
+    public function bulkApprove(Request $request)
+    {
+        $request->validate([
+            'applications' => 'required|array',
+            'applications.*.application_id' => 'required',
+            'applications.*.section_id' => 'required',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $approvedCount = 0;
+            $errors = [];
+
+            foreach ($request->applications as $applicationData) {
+                $applicationId = $applicationData['application_id'];
+                $sectionId = $applicationData['section_id'];
+
+                $application = StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $applicationId)->first();
+
+                // Update adm_tran_student_semester_subject_application
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $applicationId)
+                    ->update([
+                        'status' => 'ap',
+                        'section_id' => $sectionId,
+                    ]);
+
+                // Insert into adm_tran_course_student
+                CourseStudentModel::create([
+                    'course_id' => $application->course_id,
+                    'section_id' => $sectionId,
+                    'user_id' => $application->user_id,
+                    'term_id' => $application->term_id,
+                    'client_id' => Auth::user()->client_id,
+                    'university_program_id' => $application->university_program_id,
+                    'erp_id' => $application->erp_id,
+                    'is_active' => $application->is_active,
+                    'created_by' => Auth::user()->id,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]);
+
+                // Delete the record from application table
+                StudentSemesterSubjectApplication::where('student_semester_subject_application_id', $applicationId)->delete();
+
+                $approvedCount++;
+            }
+
+            DB::commit();
+
+            if ($approvedCount > 0) {
+                $message = $approvedCount === 1 ? 'Successfully approved 1 application.' : "Successfully approved {$approvedCount} applications.";
+
+                return response()->json([
+                    'status' => 'true',
+                    'success' => $message,
+                    'approved_count' => $approvedCount,
+                    'errors' => $errors,
+                    'redirect_url' => route('semester_subject_application.index')
+                ]);
+            } else {
+                return response()->json([
+                    'status' => 'false',
+                    'error' => 'No applications could be approved. ' . implode(', ', $errors)
+                ]);
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            
+            return response()->json([
+                'status' => 'false',
+                'error' => 'Something went wrong. Please try again.'
+            ]);
+        }
+    }
+
+    public function assignToCourse(Request $request)
+    {
+        $request->validate([
+            'program_student_id' => 'required',
+        ]);
+
+        $program_student_id = $request->program_student_id;
+
+        if ($request->ajax()) {
+            try {
+                DB::transaction(function () use ($program_student_id) {
+
+                    DB::statement("
+                        CREATE TEMPORARY TABLE IF NOT EXISTS temp_my_data (
+                            program_student_id VARCHAR(255)
+                        )
+                    ");
+
+                    $temp_store_data = [];
+                    foreach ($program_student_id as $key => $value) {
+                        $temp_store_data[] = ['program_student_id' => $value];
+                    }
+
+                    if (!empty($temp_store_data)) {
+                        DB::table('temp_my_data')->insert($temp_store_data);
+                    }
+
+                    DB::statement("
+                        INSERT INTO `adm_tran_course_student`(
+                            `course_id`,
+                            `section_id`,
+                            `user_id`,
+                            `term_id`,
+                            `client_id`,
+                            `university_program_id`,
+                            `created_by`
+                        )
+                        SELECT 
+                            sssa.`course_id`,
+                            ps.`section_id`,
+                            sssa.`user_id`,
+                            sssa.`term_id`,
+                            sssa.`client_id`,
+                            sssa.`university_program_id`,
+                            sssa.`client_id` as `created_by`
+                        FROM `adm_tran_student_semester_subject_application` as sssa
+                        join adm_tran_program_student as ps 
+                            on ps.program_student_id = sssa.program_student_id
+                        join adm_trn_course_user as cu 
+                            on ps.section_id = cu.section_id 
+                            and cu.course_id = sssa.course_id  
+                            and (if(cu.university_program_id is not null, cu.university_program_id = sssa.university_program_id, 1=1))
+                        join temp_my_data 
+                            on temp_my_data.program_student_id = sssa.program_student_id
+                        left join adm_tran_course_student as cs 
+                            on cs.course_id = sssa.course_id 
+                            and cs.section_id = cu.section_id 
+                            and cs.user_id = sssa.user_id
+                        where cs.course_id is null;
+
+                        DELETE t1.* 
+                        from adm_tran_student_semester_subject_application as t1 
+                        JOIN temp_my_data  
+                            on t1.program_student_id = temp_my_data.program_student_id;
+                    ");
+                });
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Assigned to course successfully'
+                ]);
+
+            } catch (\Exception $e) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Something went wrong: ' . $e->getMessage()
+                ], 500);
+            }
+        } else {
+            return view(theme_admin . '.semester_subject_application.index', $this->data);
+        }
     }
 }

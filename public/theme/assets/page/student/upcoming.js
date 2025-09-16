@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   loadDateTimePickerDisablePreviousDay();
   loadDateTimePicker();
   loadDatePicker();
@@ -59,7 +59,7 @@ $(function () {
               // }
           ],
           
-          order: [],
+          order: [[5, 'asc']],
           // select: {
           //     style: 'multi',
           //     selector: 'td:first-child .dt-checkboxes'

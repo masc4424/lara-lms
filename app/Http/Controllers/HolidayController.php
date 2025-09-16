@@ -19,6 +19,7 @@ use Carbon\Carbon;
 
 use App\HolyDayCalendar;
 use App\Models\ActivityLog;
+use App\Models\HolyDayType;
 
 class HolidayController extends Controller
 {
@@ -34,7 +35,7 @@ class HolidayController extends Controller
       try
       {
         sleep(1);
-        $pages = DB::table('adm_tran_holy_day_calendar as ca')
+        $pages = HolyDayCalendar::from('adm_tran_holy_day_calendar as ca')
         ->join('adm_mst_holy_day_type as u','u.holy_type_id','ca.holy_type_id');
         if($request->name)
         {
@@ -61,7 +62,7 @@ class HolidayController extends Controller
                           }
                           if(permissionCheck(['holiday_delete','All Permission'])){
                           $btn.= '<div class="dropdown-divider"></div>
-                          <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'"  action="'.route("holiday.delete",$row->holy_day_calendar_id).'" method="post">
+                          <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'"  action="'.route("holiday.delete",$row->holy_day_calendar_id).'" method="post" data-title="'.$row->name.'">
                           '.csrf_field().'
                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                           </form>';
@@ -144,7 +145,7 @@ class HolidayController extends Controller
       }
     } else {
       $this->data = array();
-      $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
+      $this->data['holiday_type'] = HolyDayType::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       $formHtml = view(theme_admin.'.holiday.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.create')]);
     }
@@ -195,7 +196,7 @@ class HolidayController extends Controller
       }
     } else {
       $this->data['title'] = __('adminstaticword.Update').' '.__('adminstaticword.Holiday');
-      $this->data['holiday_type'] = DB::table('adm_mst_holy_day_type')->where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
+      $this->data['holiday_type'] = HolyDayType::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       $this->data['row'] = HolyDayCalendar::where('client_id',Auth::user()->client_id)->where('holy_day_calendar_id',$id)->first();
       $formHtml = view(theme_admin.'.holiday.form', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('holiday.update',$id)]);

@@ -268,9 +268,19 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   /* ================== semester subject application ========================= */
   Route::prefix('semester_subject_application')->group(function () {
     Route::any('/','SemesterSubjectApplicationController@index')->name('student.semester_subject_application.index');
+    // Route::any('/elective-form/{program_student_id}','SemesterSubjectApplicationController@form')->name('student.semester_subject_application.form');
+    Route::any('/elective-form','SemesterSubjectApplicationController@form')->name('student.semester_subject_application.form');
     Route::any('/show','SemesterSubjectApplicationController@show')->name('student.semester_subject_application.show');
     Route::any('/apply-course','SemesterSubjectApplicationController@apply_course')->name('student.semester_subject_application.apply_course');
   });
+
+    // Mentorship Logs
+    Route::prefix('mentorship-logs')->group(function () {
+      Route::any('/','MentorshipLogsController@index')->name('student.mentorship.index');
+      Route::any('/ratings','MentorshipLogsController@rating')->name('student.mentorship.rating');
+      Route::any('/student/mentorship/rating', 'MentorshipLogsController@storeRating')->name('student.mentorship.rating.store');
+      Route::any('/reason','MentorshipLogsController@reason')->name('student.mentorship.reason');
+    });
 
 
 });

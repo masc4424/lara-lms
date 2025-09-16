@@ -807,11 +807,23 @@ class User extends Authenticatable implements MustVerifyEmail
         
         if($city_id==null && $state_id==null && $country_id==null)
         {
-            $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
+            // $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
 
-            ->where('academic_type_id', 9)
-            ->orderBy('name','asc')
-            ->first()->academic_struct_id;
+            // ->where('academic_type_id', 9)
+            // ->orderBy('name','asc')
+            // ->first()->academic_struct_id;
+
+            $countryStruct = AcademicStructModel::where('client_id', Auth::user()->client_id)
+                ->where('academic_type_id', 9)
+                ->orderBy('name','asc')
+                ->first();
+            if ($countryStruct) {
+                // dd("in if");
+                $country_id = $countryStruct->academic_struct_id;
+            } else {
+                // dd("in else");
+                $country_id = null;
+            }
         }
      
         
@@ -883,6 +895,16 @@ class User extends Authenticatable implements MustVerifyEmail
       $obj_1 = $obj_1->where('academic_struct_id',$country_id);  
     }
     $first_country = $obj_1->first();
+
+    if (!$first_country) {
+        return [
+            'error' => true,
+            'message' => 'No country found',
+            'country' => ['info' => null, 'count' => []],
+            'state' => [],
+            'center_details' => []
+        ];
+    }
 
 
     $result = array();
@@ -1143,6 +1165,16 @@ class User extends Authenticatable implements MustVerifyEmail
                       ]                                   
                   ];
       return $city_data;
+    }
+
+    public static function getIdByEnrolmentId($identification_number,$client_id)
+    {
+      if(!empty($identification_number)) {
+        if(User::where('client_id',$client_id)->where('identification_number',$identification_number)->exists()) {
+          return User::where('client_id',$client_id)->where('identification_number',$identification_number)->first('id')->id;
+        }
+      }
+      return NULL;
     }
 
 

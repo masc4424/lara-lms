@@ -7,7 +7,7 @@
 let fv, offCanvasEl;
 
 // datatable (jquery)
-$(function () {
+window.onload = (function () {
   var dt_basic_table = $('.datatables-basic'),
     dt_basic;
 
@@ -382,4 +382,35 @@ $(function () {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 300);
+
+  $.validator.setDefaults({
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      window.location.href = $(form).attr('action')+'?'+data;
+    }
+  });
+  $('#validation-form').validate({
+    rules: {
+      section_id: {
+        required: true,
+      },
+    },
+    messages: {
+      section_id: {
+        required: "Please select a section",
+      },
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
 });

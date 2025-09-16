@@ -65,14 +65,28 @@
     </li>
   @endif
 
-  {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
   @if(permissionCheck(['student_exam_enrollment','All Permission']))
-    <li class="menu-item {{ Nav::isRoute('student.exam-enrollment.index') }}">
-      {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
-        <a href="{{route('student.exam-enrollment.index')}}" class="menu-link">
-        <i class="menu-icon tf-icons ti ti ti-clock" aria-hidden="true"></i>
-        <div data-i18n="{{ __('adminstaticword.Examination_Enrollment') }}">{{ __('adminstaticword.Examination_Enrollment') }}</div>
+    <li class="menu-item {{ Nav::hasSegment(['exam-enrollment', 'semester_subject_application'], 2, 'active open') }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
+        <div data-i18n="{{ __('adminstaticword.Enrollment') }}">{{ __('adminstaticword.Enrollment') }}</div>
       </a>
+      <ul class="menu-sub">
+        @if(permissionCheck(['student_semester_subject_application_list','All Permission']))
+          <li class="menu-item {{ Nav::isRoute('student.semester_subject_application.form') }}">
+            <a href="{{route('student.semester_subject_application.form')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.elective') }}">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</div>
+            </a>
+          </li>
+        @endif
+        @if(permissionCheck(['student_exam_enrollment','All Permission']))
+          <li class="menu-item {{ Nav::isRoute('student.exam-enrollment.index') }}">
+            <a href="{{route('student.exam-enrollment.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Examination_Enrollment') }}">{{ __('adminstaticword.Examination_Enrollment') }}</div>
+            </a>
+          </li>
+        @endif
+      </ul>
     </li>
   @endif
 
@@ -123,15 +137,6 @@
     <a href="{{route('student.holiday.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-calendar" aria-hidden="true"></i>
       <div data-i18n="{{ __('adminstaticword.Holiday') }}">{{ __('adminstaticword.Holiday') }}</div>
-    </a>
-  </li>
-  @endif
-
-  @if(permissionCheck(['student_semester_subject_application_list','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment('semester_subject_application', 2, 'active open') }}">
-    <a href="{{route('student.semester_subject_application.index')}}" class="menu-link">
-      <i class="menu-icon tf-icons ti ti-clipboard-list" aria-hidden="true"></i>
-      <div data-i18n="{{ __('adminstaticword.semester_subject_application') }}">{{ __('adminstaticword.semester_subject_application') }}</div>
     </a>
   </li>
   @endif
@@ -191,6 +196,17 @@
     </ul>
   </li>
   @endif
+
+  <!--Mentorship-->
+  @if(permissionCheck(['student_mentorship_logs','All Permission']))
+  <li class="menu-item {{ Nav::isRoute('student.mentorship.index') }}">
+    <a href="{{route('student.mentorship.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti-vocabulary" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.MentorshipLogs') }}">{{ __('adminstaticword.MentorshipLogs') }}</div>
+    </a>
+  </li>
+  @endif
+  
   <!-- Notification -->
   @if(permissionCheck(['student_notification_inbox_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['notification'], 2, 'active open') }}">

@@ -38,6 +38,9 @@ use App\PoAccountModel;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProgramReportExport;
 use App\Models\ActivityLog;
+use App\Models\UniversityProgramCourseSemesterModel;
+use App\Models\UniversityProgramSemesterElectiveGroup;
+
 class UniversityProgramController extends Controller
 {
   /**
@@ -115,11 +118,11 @@ class UniversityProgramController extends Controller
                               }
 
                               
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if(permissionCheck(['student_enroll_program','All Permission'])) {
                                 $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                               }
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if(permissionCheck(['student_enroll_program','All Permission'])) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
@@ -741,33 +744,42 @@ class UniversityProgramController extends Controller
     if($request->ajax()) {
       DB::beginTransaction();
       try {
-          $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->first();
+        $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->firstOrFail();
 
-          //echo $data->mst_courses_id;dd();
-          $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
+        //echo $data->mst_courses_id;dd();
+        $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
-          /* ========== We need in feature ============*/
-          /*
-            // Check if the course is active in the courses table
-            $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
+        /* ========== We need in feature ============*/
+        /*
+          // Check if the course is active in the courses table
+          $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
 
-            if ($activeCourse) {
-                throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
-            }
-          */
-            $data->delete();
-            ActivityLog::create_activity_log('delete', 'University Program Course', $university_program_course_id);          
-            DB::commit();
+          if ($activeCourse) {
+              throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
+          }
+        */
+          $upcs_id = UniversityProgramCourseSemesterModel::where('university_program_course_id', $university_program_course_id)->pluck('university_program_course_semester_id');
 
-            return \Response::json([
-                'status' => 'true',
-                'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Course')]),
-                'success_details' => trans('flash.DeletedSuccessfully', ['title' => $course_data->name])
-            ]);
-        } catch (Exception $e) {
-            DB::rollback();
-            return \Response::json(['error' => $e->getMessage()]);
-        }
+          if ($upcs_id->isNotEmpty()) {
+            // Delete from adm_mst_university_program_semester_elective_group_course first
+            UniversityProgramSemesterElectiveGroup::whereIn('university_program_course_semester_id', $upcs_id)->delete();
+
+            // Then delete from course semesters
+            UniversityProgramCourseSemesterModel::whereIn('university_program_course_semester_id', $upcs_id)->delete();
+          }
+          $data->delete();
+          ActivityLog::create_activity_log('delete', 'University Program Course', $university_program_course_id);          
+          DB::commit();
+
+          return \Response::json([
+              'status' => 'true',
+              'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Course')]),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => $course_data->name])
+          ]);
+      } catch (Exception $e) {
+          DB::rollback();
+          return \Response::json(['error' => $e->getMessage()]);
+      }
     }
   }
 
@@ -884,7 +896,7 @@ class UniversityProgramController extends Controller
     else
     {
 
-      $results = DB::table('adm_mst_po AS ampo')
+      $results = PoModel::from('adm_mst_po AS ampo')
         ->join('adm_mst_po_program as  pop','pop.po_id','ampo.po_id')       
         ->where('ampo.client_id', '=' , Auth::User()->client_id)
         ->where('pop.university_program_id', '=' , $university_program_id)
@@ -938,7 +950,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
     $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
 
-      $results = DB::table('adm_mst_po as po')
+      $results = PoModel::from('adm_mst_po as po')
     // ->join('adm_mst_po_account as poa', function ($join) use ($parent_academic_structure_id) {
     //     $join->on('po.po_id', '=', 'poa.po_id');
     //     if(!empty($parent_academic_structure_id))
@@ -1010,7 +1022,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
       $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
 
-      $results = DB::table('adm_mst_po AS po')
+      $results = PoModel::from('adm_mst_po AS po')
     // ->join('adm_mst_po_account AS poa', function ($join) use ($parent_academic_structure_id) {
 
     //     $join->on('po.po_id', '=', 'poa.po_id');
@@ -1359,7 +1371,7 @@ DB::commit();
           DB::commit();
 
           DB::beginTransaction();
-          $result = DB::table('adm_mst_po_program as pop')          
+          $result = PoProgramModel::from('adm_mst_po_program as pop')          
           ->join('adm_mst_university_program as up','up.university_program_id','pop.university_program_id')
           ->where('pop.university_program_id',$request->university_program_id)
           ->select('pop.po_program_id','pop.po_id','pop.po_order','pop.university_program_id')
@@ -1372,7 +1384,7 @@ DB::commit();
                 if(isset($po_val->po_program_id))
                 {
                     $newind = $ind + 1;
-                    $re = DB::table('adm_mst_po_program as po')
+                    $re = PoProgramModel::from('adm_mst_po_program as po')
                       ->where('po.po_id', $po_val->po_id)
                       ->where('po.client_id', Auth::User()->client_id)
                       ->where('po.university_program_id', $request->university_program_id)

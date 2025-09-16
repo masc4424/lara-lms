@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Validator;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Gate;
@@ -80,12 +81,16 @@ class DiscussionController extends Controller
             $query->where('adm_forum_post.created_by', $selectedCreator);
         }
         if (!empty($startDate)) {
-            $formattedStartDate = \Carbon\Carbon::createFromFormat('d-m-Y', $startDate)->startOfDay()->format('Y-m-d H:i:s');
+            $formattedStartDate = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $startDate)
+                ->startOfDay()
+                ->format('Y-m-d H:i:s');
             $query->where('adm_forum_post.created_at', '>=', $formattedStartDate);
         }
-        
+
         if (!empty($endDate)) {
-            $formattedEndDate = \Carbon\Carbon::createFromFormat('d-m-Y', $endDate)->endOfDay()->format('Y-m-d H:i:s');
+            $formattedEndDate = \Carbon\Carbon::createFromFormat('d-m-Y H:i', $endDate)
+                ->endOfDay()
+                ->format('Y-m-d H:i:s');
             $query->where('adm_forum_post.created_at', '<=', $formattedEndDate);
         }
         if (!empty($topics)) {
@@ -127,7 +132,7 @@ class DiscussionController extends Controller
                     $currentUser = Auth::user();
                     $otherLikesCount = $totalLikes - 1;
                     $likedUsersText = $currentUser->full_name;
-                    $likerImage = $currentUser->user_img ?? null;
+                    $likerImage = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img) ?? null;
                     $likerName = $currentUser->full_name;
                     if ($otherLikesCount > 0) {
                         $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -142,7 +147,7 @@ class DiscussionController extends Controller
 
                     $otherLikesCount = $totalLikes - 1;
                     $likedUsersText = $latestLiker->full_name ?? 'Unknown';
-                    $likerImage = $latestLiker->user_img ?? null;
+                    $likerImage = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ?? null;
                     $likerName = $latestLiker->full_name ?? 'Unknown';
                     if ($otherLikesCount > 0) {
                         $likedUsersText .= " & {$otherLikesCount} others liked";
@@ -167,11 +172,10 @@ class DiscussionController extends Controller
 
             return $discussion;
         });
-        $creators = \DB::table('adm_forum_post as fp')
-            ->join('users as u', 'fp.created_by', '=', 'u.id')
+        $creators = ForumPost::join('users as u', 'adm_forum_post.created_by', '=', 'u.id')
             ->select('u.id', 'u.full_name')
-            ->where('fp.is_active', 1)
-            ->where('fp.client_id', $clientId)
+            ->where('adm_forum_post.is_active', 1)
+            ->where('adm_forum_post.client_id', $clientId)
             ->groupBy('u.id', 'u.full_name')
             ->get();
         if ($request->ajax() || $request->has('ajax')) {
@@ -962,7 +966,7 @@ class DiscussionController extends Controller
             
                 $otherLikesCount = $totalLikes - 1;
                 $responseData['liked_users_text'] = $currentUser->full_name;
-                $responseData['liker_image'] = $currentUser->user_img;
+                $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img);
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
                     $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -979,7 +983,7 @@ class DiscussionController extends Controller
 
                     $otherLikesCount = $totalLikes - 1;
                     $responseData['liked_users_text'] = $latestLiker->full_name;
-                    $responseData['liker_image'] = $latestLiker->user_img;
+                    $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img) ;
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
                         $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -1055,7 +1059,7 @@ class DiscussionController extends Controller
             
                 $otherLikesCount = $totalLikes - 1;
                 $responseData['liked_users_text'] = $currentUser->full_name;
-                $responseData['liker_image'] = $currentUser->user_img;
+                $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$currentUser->user_img);
                 $responseData['liker_name'] = $currentUser->full_name;
                 if ($otherLikesCount > 0) {
                     $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";
@@ -1072,7 +1076,7 @@ class DiscussionController extends Controller
 
                     $otherLikesCount = $totalLikes - 1;
                     $responseData['liked_users_text'] = $latestLiker->full_name;
-                    $responseData['liker_image'] = $latestLiker->user_img;
+                    $responseData['liker_image'] = ImageHelper::file_get_path('profile_img/'.$latestLiker->user_img);
                     $responseData['liker_name'] = $latestLiker->full_name;
                     if ($otherLikesCount > 0) {
                         $responseData['liked_users_text'] .= " & {$otherLikesCount} others liked";

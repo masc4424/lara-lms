@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -34,6 +34,12 @@ $(function () {
         //     selectAllRender: '<input type="checkbox" class="form-check-input">'
         //   }
         // },
+        {
+          targets: 4,
+          render: function(data, type, full, meta) {
+            return data ? data : '-';
+          }
+        },
         {
           targets: 5,
             render: function (data, type, full, meta) {
@@ -158,6 +164,9 @@ $(function () {
       term_id: {
         required: true,
       },
+      publish_date: {
+        required: true,
+      },
       /*program_id: {
         required: true,
       },*/
@@ -188,6 +197,9 @@ $(function () {
       },
       program_id: {
         required: "Select a program",
+      },
+      publish_date :{
+        required: "Please Select a publish Date"
       },
       schedule_pdf: {
         required: "Please select a file",

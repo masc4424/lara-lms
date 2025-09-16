@@ -14,8 +14,19 @@ class AssignExamTeacherModel extends Model
     protected $primaryKey = 'assign_exam_teacher_id';
 
     protected $fillable = [
-        
-    ]; 
+        'examination_id',
+        'teacher_id',
+        'role_id',
+        'start_time',
+        'end_at',
+        'schedule_user_type',
+        'client_id',
+        'erp_id',
+        'routine_lesson_plan_session_id',
+        'course_structure_content_session_id',
+        'created_by',
+        'updated_by'
+    ];
 
     public static function getExamTeacherStudentCount($examination_id,$teacher_id=null){
 

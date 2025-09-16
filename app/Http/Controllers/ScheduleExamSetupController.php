@@ -375,11 +375,35 @@ class ScheduleExamSetupController extends Controller
                 }
                 return $btn;
               })
-              ->addColumn('assign_teacher', function($row){
+              // ->addColumn('assign_teacher', function($row){
 
+              //   $btn = '';
+              //   if(permissionCheck(['admin_schedule_details_wise_paper_assignTeacherExam_button', 'All Permission'])){
+              //     $btn .= ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+              //   }
+              //   return $btn;
+              // })
+              ->addColumn('assign_teacher', function($row){
                 $btn = '';
                 if(permissionCheck(['admin_schedule_details_wise_paper_assignTeacherExam_button', 'All Permission'])){
-                  $btn .= ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                    // Check if there are students assigned to this examination
+                    if($row->total_student > 0) {
+                        // Students are assigned, show normal assign teacher functionality
+                        $btn .= ($row->total_teacher ? 
+                            '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'">
+                                <i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'
+                            </a>' : 
+                            '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'">
+                                '. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'
+                            </a>'
+                        );
+                    } else {
+                        // No students assigned, show disabled button with message
+                        $btn .= '<button class="btn btn-secondary btn-sm" disabled title="'.__('adminstaticword.NoStudentsAssigned').'">
+                                    '. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'
+                                </button>
+                                <small class="text-muted d-block">'.__('adminstaticword.NoStudentsMessage').'</small>';
+                    }
                 }
                 return $btn;
               })
@@ -755,7 +779,7 @@ class ScheduleExamSetupController extends Controller
     			'description'=>$request->input('instruction'),
     			'question_navigation'=>$request->input('question_navigation'),
 
-          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : null,
+          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : 'n',
 
     			'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>$request->input('exam_review_by_student'),
@@ -2064,8 +2088,7 @@ class ScheduleExamSetupController extends Controller
         return DataTables::of([])->make(true);
       }
 
-      $result = DB::table('users')
-      ->select('users.id','users.fname','users.lname','users.email')
+      $result = User::select('users.id','users.fname','users.lname','users.email')
       ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
       ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
       ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
@@ -4526,7 +4549,7 @@ class ScheduleExamSetupController extends Controller
         {
           sleep(1);
           
-            $result = DB::table('adm_tran_examination_schedule as es')
+            $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', 'c.id', '=', 'esd.courses_id')
@@ -4569,8 +4592,7 @@ class ScheduleExamSetupController extends Controller
       {
 
 
-        $results = DB::table('users')
-        ->select('users.*')
+        $results = User::select('users.*')
         ->join('model_has_roles as mhr', 'mhr.model_id', '=', 'users.id')
         ->join('roles as r', 'r.id', '=', 'mhr.role_id')
         ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
@@ -4626,7 +4648,7 @@ class ScheduleExamSetupController extends Controller
                     ->whereNotNull('vs.venue_selection_id')
                     ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']); */
 
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
@@ -4757,7 +4779,7 @@ class ScheduleExamSetupController extends Controller
         //             ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']);
 
         //dd($request);
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
@@ -4825,7 +4847,7 @@ class ScheduleExamSetupController extends Controller
             $data = VenueSelectionTempModel::create($input);
             $data->save(); */
 
-            DB::table('shedule_paper_allot_hod')->where('examination_schedule_details_id', $val)->delete();
+            ShedulePaperAllotHodModel::where('examination_schedule_details_id', $val)->delete();
             ActivityLog::create_activity_log('delete', 'Schedule Paper Allot HOD', '-100');         
 
           }

@@ -14,8 +14,19 @@ class CourseStudentModel extends Model
 
     protected $table = 'adm_tran_course_student';
     protected $primaryKey = 'course_student_id';
-    protected $fillable = ['course_id', 'section_id', 'user_id', 'term_id', 'client_id', 'is_active', 'created_by', 'updated_by','university_program_id']; 
-
+		protected $fillable = [
+				'course_id',
+				'section_id',
+				'group_id',
+				'user_id',
+				'term_id',
+				'client_id',
+				'university_program_id',
+				'erp_id',
+				'is_active',
+				'created_by',
+				'updated_by',
+		];
 
 
     public static function insertStudentCourse($user_id=null,$program_id=null,$term_id=null)

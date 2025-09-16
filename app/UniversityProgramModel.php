@@ -99,6 +99,16 @@ class UniversityProgramModel extends Model
 
     }
 
+    public static function getProgramIdByErpId($erp_id,$client_id)
+    {
+      if(!empty($erp_id)) {
+        if(UniversityProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return UniversityProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('university_program_id')->university_program_id;
+        }
+      }
+      return NULL;
+    }
+
     public static function insertProgramByErpId($insert_data) 
     {
       UniversityProgramModel::insert($insert_data);

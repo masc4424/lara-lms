@@ -28,7 +28,7 @@ class AdmissionFormController extends Controller
         if ($request->ajax()) {
 
             try {
-                $query = DB::table('adm_tran_program_existing_student as ps')
+                $query = ProgramExistingStudentModel::from('adm_tran_program_existing_student as ps')
                         ->leftJoin('users as u', 'u.id', 'ps.user_id')
                         ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'ps.university_program_id')
                         ->leftJoin("adm_trn_term as t", 't.term_id', 'ps.term_id')
