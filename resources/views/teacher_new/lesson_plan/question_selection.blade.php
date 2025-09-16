@@ -13,7 +13,15 @@
 @endsection
 @section('title', $per_info->name)
 @section('body')
-
+@section('stylesheets')
+<style>
+#backDropModal img
+{
+  max-width: 100%;
+  height: auto !important;
+}
+</style>
+@endsection
 @if ($errors->any())
 <div class="alert alert-danger">
     <strong>Whoops!</strong> There were some problems with your input.<br><br>
