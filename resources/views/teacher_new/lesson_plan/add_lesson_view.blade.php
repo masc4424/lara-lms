@@ -164,7 +164,9 @@
           <div class="accordion-body">
             <div class="row justify-content-center1">
               <div class="col-md-12 mb-3">
-                <small>{{ strip_tags($lesson_plan->resource) }}</small>
+                <small>
+                  {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($lesson_plan->resource) !!}
+                </small>              
               </div>
             </div>
           </div>
