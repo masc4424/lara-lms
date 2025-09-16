@@ -22,6 +22,7 @@ use App\CoursePageModel;
 use App\Course;
 use App\Terms;
 use App\SectionModel;
+use App\CourseStudentModel;
 
 
 class CourseProgressController extends Controller
@@ -40,8 +41,7 @@ class CourseProgressController extends Controller
     $this->data['custom_js'] = 'progress.js';
     $this->data['sections'] = SectionModel::courseSection($id, Auth::user()->id);
     //dd($this->data['sections']);
-    $this->data['students'] = DB::table('adm_tran_course_student')
-    ->join('users', 'adm_tran_course_student.user_id', '=', 'users.id')
+    $this->data['students'] = CourseStudentModel::join('users', 'adm_tran_course_student.user_id', '=', 'users.id')
     ->where('adm_tran_course_student.course_id', $id)
     ->select('users.full_name', 'users.id as user_id', 'adm_tran_course_student.*')
     ->get();

@@ -11,7 +11,9 @@ class MarkingSchemeCourse extends Model
     protected $fillable = [
         'gc_marking_scheme_header_id',
         'course_id',
+        'grading_process',
         'client_id',
+        'erp_id',
         'is_active',
         'created_by',
         'created_at',
