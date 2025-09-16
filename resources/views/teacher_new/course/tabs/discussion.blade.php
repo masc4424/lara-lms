@@ -222,7 +222,9 @@
                                 id="uploadedAvatar"  
                                 style="width:20px; height:20px">
                         @else
-                            {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}
+                            @if(!empty($discussion->likerName))
+                                {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar') !!}                            
+                            @endif
                         @endif
 
                         <small class="text-black liked-users-{{ $discussion->forum_post_id }}">
