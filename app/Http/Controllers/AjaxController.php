@@ -503,7 +503,8 @@ class AjaxController extends Controller
         // $img_name = 'con_'.time().'.png';
         $folder = 'equation_save';
         $img_name = ImageHelper::ckeditorfile_upload($base64_string, $folder);
-        $img_url = AWS_PATH_SHOW . '/' . $folder . '/' . $img_name;
+        $img_url = ImageHelper::file_get_path($folder.'/'.$img_name);
+        //AWS_PATH_SHOW . '/' . $folder . '/' . $img_name
 
         // Check if S3 is enabled
         // $use_s3 = checkMailConfiguration('enable_s3_configuration');
@@ -2062,7 +2063,7 @@ class AjaxController extends Controller
               $courses[] = array(
                   'name' => $each_course->title,
                   'subtitle' => $each_course->course_code,
-                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? ImageHelper::file_get_path('course/'.$each_course->preview_image) : Avatar::create($shortname)->toBase64(),
                   'url'  => route('teacher.course.content',$each_course->id)
               ); 
           }
@@ -2111,7 +2112,7 @@ class AjaxController extends Controller
               $courses[] = array(
                   'name' => $each_course->title,
                   'subtitle' => $each_course->course_code,
-                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? ImageHelper::file_get_path('course/'.$each_course->preview_image) : Avatar::create($shortname)->toBase64(),
                   'url'  => route('teacher.course.content',$each_course->id)
               ); 
           }
@@ -2153,7 +2154,7 @@ class AjaxController extends Controller
               $users[] = array(
                   'name' => $each_user->fname.' '.$each_user->lname,
                   'subtitle' => $subtitle,
-                  'src' => ($each_user->user_img && ImageHelper::file_exists_check('profile_img/'.$each_user->user_img)) ? AWS_PATH_SHOW."/profile_img/".$each_user->user_img : Avatar::create($each_user->short_name)->toBase64(),
+                  'src' => ($each_user->user_img && ImageHelper::file_exists_check('profile_img/'.$each_user->user_img)) ? ImageHelper::file_get_path('profile_img/'.$each_user->user_img) : Avatar::create($each_user->short_name)->toBase64(),
                   'url'  => route($route_profile,$each_user->id)
               ); 
           }
@@ -2169,7 +2170,7 @@ class AjaxController extends Controller
               $courses[] = array(
                   'name' => $each_course->title,
                   'subtitle' => $each_course->course_code,
-                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? AWS_PATH_SHOW."/course/".$each_course->preview_image : Avatar::create($shortname)->toBase64(),
+                  'src' => ($each_course->preview_image && ImageHelper::file_exists_check('course/'.$each_course->preview_image)) ? ImageHelper::file_get_path('course/'.$each_course->preview_image) : Avatar::create($shortname)->toBase64(),
                   'url'  => route('course.content',$each_course->id)
               ); 
           }
@@ -2851,17 +2852,93 @@ class AjaxController extends Controller
         }
     }
     
+    // public function getTermCategoryByProgram(Request $request)
+    // {
+    //     $program_id = $request->university_program_id;
+    //     $program_details = UniversityProgramModel::where('client_id',Auth::User()->client_id)->where('university_program_id',$program_id)->first();
+    //     $duration = $program_details->duration;
+    //     $results = ProgramModel::where('client_id',Auth::User()->client_id)
+    //                   ->where('program_id','<=', $duration)
+    //                   ->orderBy('program_id','asc')
+    //                   ->pluck('name', 'program_id');
+    //     return response()->json($results);
+    // }
+
     public function getTermCategoryByProgram(Request $request)
     {
-        $program_id = $request->university_program_id;
-        $program_details = UniversityProgramModel::where('client_id',Auth::User()->client_id)->where('university_program_id',$program_id)->first();
+        // Try to get university_program_id safely
+        $program_id = null;
+
+        // First, check directly
+        if ($request->has('university_program_id')) {
+            $program_id = $request->university_program_id;
+        }
+
+        // If not found, fallback: search any key starting with "university_program_id"
+        if (!$program_id) {
+            foreach ($request->all() as $key => $value) {
+                if (strpos($key, 'university_program_id') === 0 && !empty($value)) {
+                    $program_id = $value;
+                    break;
+                }
+            }
+        }
+
+        // Log for debugging
+        \Log::info('All request parameters (getTermCategoryByProgram): ' . json_encode($request->all()));
+        \Log::info('Extracted program_id (getTermCategoryByProgram): ' . $program_id);
+
+        // Handle missing program_id
+        if (!$program_id) {
+            return response()->json([
+                'error' => 'Program ID not found in request',
+                'debug' => $request->all()
+            ], 400);
+        }
+
+        // Fetch program details
+        $program_details = UniversityProgramModel::where('client_id', Auth::User()->client_id)
+                                                ->where('university_program_id', $program_id)
+                                                ->first();
+
+        if (!$program_details) {
+            return response()->json([
+                'error' => 'Program not found',
+                'message' => 'No program found with the given ID for this client'
+            ], 404);
+        }
+
         $duration = $program_details->duration;
-        $results = ProgramModel::where('client_id',Auth::User()->client_id)
-                      ->where('program_id','<=', $duration)
-                      ->orderBy('program_id','asc')
-                      ->pluck('name', 'program_id');
+
+        $results = ProgramModel::where('client_id', Auth::User()->client_id)
+                            ->where('program_id', '<=', $duration)
+                            ->orderBy('program_id', 'asc')
+                            ->pluck('name', 'program_id');
+
         return response()->json($results);
     }
+
+    public function getErpTermCategoryByProgram(Request $request)
+    {
+        $program_id = $request->university_program_id;
+        $program_details = UniversityProgramModel::where('client_id',Auth::User()->client_id)->where('erp_id',$program_id)->first();
+        if (!$program_details) {
+            return response()->json([
+                'error' => 'Program ID not found in request',
+                'debug' => $request->all()
+            ], 400);
+        }
+        $duration = $program_details->duration;
+        $results =  ProgramModel::where('client_id',Auth::User()->client_id)
+                                ->whereNotNull('erp_id')
+                                ->when(!empty($duration), function ($query) use ($duration) {
+                                    $query->where('program_id','<=', $duration);
+                                })
+                                ->orderBy('program_id','asc')
+                                ->pluck('name', 'erp_id');
+        return response()->json($results);
+    }
+
 
     public function getScheduleByTerm(Request $request){
         $term_id = $request->input('term_id');
@@ -3016,7 +3093,145 @@ class AjaxController extends Controller
         return response()->json($sections);
     }
 
+    public function getSectionBySemTermCategory(Request $request)
+    {
+        $sections = [];
+        
+        // Handle both correct and incorrect parameter names for program_id
+        $program_id = null;
+        
+        // First, try the correct parameter name
+        if ($request->has('program_id') && $request->filled('program_id')) {
+            $program_id = $request->input('program_id');
+        }
+        
+        // If not found, search through all parameters for ones starting with 'program_id'
+        if (!$program_id) {
+            foreach ($request->all() as $key => $value) {
+                if (strpos($key, 'program_id') === 0 && !empty($value)) {
+                    $program_id = $value;
+                    break;
+                }
+            }
+        }
+        
+        // Log for debugging
+        \Log::info('getSectionByTermCategory - All request parameters: ' . json_encode($request->all()));
+        \Log::info('getSectionByTermCategory - Extracted program_id: ' . $program_id);
+        
+        if ($program_id) {
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+            
+            $sectionsQuery = SectionModel::join('adm_trn_course_user as cs', 'cs.section_id', 'adm_mst_section.section_id')
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'c.mst_courses_id')
+                ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
+                ->join('adm_mst_university_program as up', 'up.university_program_id', 'upc.university_program_id')
+                ->leftJoin('adm_tran_academic_struct as ast', 'ast.academic_struct_id', 'adm_mst_section.academic_struct_id')
+                ->where('adm_mst_section.is_program_section', 'n')
+                ->where('adm_mst_section.client_id', Auth::user()->client_id)
+                ->where('upcs.program_id', $program_id)
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.is_active', 'y')
+                ->where('c.is_active', 'y');
 
+            // Apply parent-child account structure filter
+            if (!empty($parentChildAccount)) {
+                $sectionsQuery = $sectionsQuery->where(function($con) use($parentChildAccount) {
+                    $con->whereIn('ast.academic_struct_id', $parentChildAccount)
+                        ->orWhereNull('ast.academic_struct_id');
+                });
+            }
+
+            // Filter by user if user is a teacher
+            if (Auth::User()->user_type == 't') {
+                $sectionsQuery = $sectionsQuery->where('cs.user_id', Auth::User()->id);
+            }
+
+            $sections = $sectionsQuery->pluck('adm_mst_section.name', 'adm_mst_section.section_id')->all();
+            
+            \Log::info('getSectionByTermCategory - Sections found: ' . count($sections));
+        } else {
+            \Log::warning('getSectionByTermCategory - No program_id found in request', [
+                'all_params' => $request->all(),
+                'url' => $request->url(),
+                'user_id' => Auth::id()
+            ]);
+        }
+
+        return response()->json($sections);
+    }
+
+    public function getErpSectionBySemTermCategory(Request $request)
+    {
+        $sections = [];
+        
+        // Handle both correct and incorrect parameter names for program_id
+        $program_id = null;
+        
+        // First, try the correct parameter name
+        if ($request->has('program_id') && $request->filled('program_id')) {
+            $program_id = $request->input('program_id');
+        }
+        
+        // If not found, search through all parameters for ones starting with 'program_id'
+        if (!$program_id) {
+            foreach ($request->all() as $key => $value) {
+                if (strpos($key, 'program_id') === 0 && !empty($value)) {
+                    $program_id = $value;
+                    break;
+                }
+            }
+        }
+        
+        // Log for debugging
+        \Log::info('getSectionByTermCategory - All request parameters: ' . json_encode($request->all()));
+        \Log::info('getSectionByTermCategory - Extracted program_id: ' . $program_id);
+        
+        if ($program_id) {
+            $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+            
+            $sectionsQuery = SectionModel::join('adm_trn_course_user as cs', 'cs.section_id', 'adm_mst_section.section_id')
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'c.mst_courses_id')
+                ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
+                ->join('adm_mst_university_program as up', 'up.university_program_id', 'upc.university_program_id')
+                ->join('adm_mst_program as p', 'p.program_id', 'upcs.program_id')
+                ->leftJoin('adm_tran_academic_struct as ast', 'ast.academic_struct_id', 'adm_mst_section.academic_struct_id')
+                ->where('adm_mst_section.is_program_section', 'n')
+                ->whereNotNull('adm_mst_section.erp_id')
+                ->where('adm_mst_section.client_id', Auth::user()->client_id)
+                ->where('p.erp_id', $program_id)
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('adm_mst_section.is_active', 'y')
+                ->where('c.is_active', 'y');
+
+            // Apply parent-child account structure filter
+            if (!empty($parentChildAccount)) {
+                $sectionsQuery = $sectionsQuery->where(function($con) use($parentChildAccount) {
+                    $con->whereIn('ast.academic_struct_id', $parentChildAccount)
+                        ->orWhereNull('ast.academic_struct_id');
+                });
+            }
+
+            // Filter by user if user is a teacher
+            if (Auth::User()->user_type == 't') {
+                $sectionsQuery = $sectionsQuery->where('cs.user_id', Auth::User()->id);
+            }
+
+            $sections = $sectionsQuery->pluck('adm_mst_section.name', 'adm_mst_section.erp_id')->all();
+            
+            \Log::info('getSectionByTermCategory - Sections found: ' . count($sections));
+        } else {
+            \Log::warning('getSectionByTermCategory - No program_id found in request', [
+                'all_params' => $request->all(),
+                'url' => $request->url(),
+                'user_id' => Auth::id()
+            ]);
+        }
+
+        return response()->json($sections);
+    }
     
 } 
 

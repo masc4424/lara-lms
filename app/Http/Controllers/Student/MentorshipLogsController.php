@@ -16,6 +16,10 @@ use DataTables;
 use App\RoutineHeaderModel;
 use App\MentorDiractoryRatingModel;
 use App\Models\ActivityLog;
+use App\Models\MentorDiractory;
+use App\Models\MentorDiractoryRating;
+use App\Models\MentorAssign;
+use App\Models\MentorChangeApplication;
 
 use Illuminate\Support\Facades\Log;
 
@@ -31,21 +35,32 @@ class MentorshipLogsController extends Controller
                                         'users.*',
                                     ])
                                     ->first();
-    $this->data['mentor_data'] =
-    [
-        'name' => $this->data['mentor']->full_name,
-        'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
-                        ->filter() 
-                        ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
-                        ->join(''),
-        'dob' => $this->data['mentor']->dob,
-        'phone' => $this->data['mentor']->mobile,
-        'email' => $this->data['mentor']->email,
-        'department' => $this->data['mentor']->program_name,
-        'semester' => $this->data['mentor']->semester_name,
-        'user_img' => $this->data['mentor']->user_img,
-        'role' => 'Teacher',
-    ];
+    
+                                    $this->data['mentor'] = User::join('adm_tran_mentor_assign as ma', 'ma.teacher__id','users.id')
+                                    ->where('ma.student_id', Auth::user()->id)
+                                    ->where('ma.is_active', 'y')
+                                    ->where('ma.client_id', Auth::user()->client_id)
+                                    ->select(['users.*'])
+                                    ->first();
+                                
+                                if ($this->data['mentor']) {
+                                    $this->data['mentor_data'] = [
+                                        'name'       => $this->data['mentor']->full_name,
+                                        'short_name' => collect(explode(' ', $this->data['mentor']->full_name))
+                                                          ->filter()
+                                                          ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
+                                                          ->join(''),
+                                        'dob'        => $this->data['mentor']->dob,
+                                        'phone'      => $this->data['mentor']->mobile,
+                                        'email'      => $this->data['mentor']->email,
+                                        'department' => $this->data['mentor']->program_name ?? '',
+                                        'semester'   => $this->data['mentor']->semester_name ?? '',
+                                        'user_img'   => $this->data['mentor']->user_img,
+                                        'role'       => 'Teacher',
+                                    ];
+                                } else {
+                                    $this->data['mentor_data'] = null; 
+                                }
 
     $this->data['student'] = User::join('adm_tran_program_student as ps', function($join) {
         $join->on('ps.user_id', '=', 'users.id')
@@ -94,10 +109,8 @@ class MentorshipLogsController extends Controller
         ->orderBy('r.date')
         ->get();
 
-    // Keep original mentorship_sessions for backward compatibility
     $this->data['mentorship_sessions'] = $completed_sessions->map(function ($row) {
-        $dir = DB::table('adm_tran_mentor_diractory')
-            ->where('routine_id', $row->routine_id)
+        $dir = MentorDiractory::where('routine_id', $row->routine_id)
             ->where('student_id', Auth::id())
             ->where('teacher_id', $row->user_id)
             ->where('client_id', Auth::user()->client_id)
@@ -106,8 +119,7 @@ class MentorshipLogsController extends Controller
             return null;
         }
 
-        $rating = DB::table('adm_tran_mentor_diractory_rating')
-            ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+        $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
             ->where('student_id', Auth::id())
             ->where('client_id', Auth::user()->client_id)
             ->value('number_of_rating'); 
@@ -126,10 +138,8 @@ class MentorshipLogsController extends Controller
     ->filter() 
     ->values();
 
-    // NEW: Create timeline version with consistent structure
     $mentorship_sessions_timeline = $completed_sessions->map(function ($row) {
-        $dir = DB::table('adm_tran_mentor_diractory')
-            ->where('routine_id', $row->routine_id)
+        $dir = MentorDiractory::where('routine_id', $row->routine_id)
             ->where('student_id', Auth::id())
             ->where('teacher_id', $row->user_id)
             ->where('client_id', Auth::user()->client_id)
@@ -139,8 +149,7 @@ class MentorshipLogsController extends Controller
             return null;
         }
 
-        $rating = DB::table('adm_tran_mentor_diractory_rating')
-            ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+        $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
             ->where('student_id', Auth::id())
             ->where('client_id', Auth::user()->client_id)
             ->value('number_of_rating');
@@ -164,8 +173,7 @@ class MentorshipLogsController extends Controller
     ->filter()
     ->values();
 
-    // Get all mentor assignments for this student in chronological order
-    $all_mentor_assignments = DB::table('adm_tran_mentor_assign as ma')
+    $all_mentor_assignments = MentorAssign::from('adm_tran_mentor_assign as ma')
         ->join('users as u', 'u.id', 'ma.teacher__id')
         ->where('ma.student_id', Auth::id())
         ->where('ma.client_id', Auth::user()->client_id)
@@ -182,14 +190,12 @@ class MentorshipLogsController extends Controller
         ->orderBy('ma.start_date')
         ->get();
 
-    // Process mentor changes by comparing consecutive assignments
     $mentor_change_items = collect();
 
     for ($i = 0; $i < count($all_mentor_assignments) - 1; $i++) {
         $current = $all_mentor_assignments[$i];
         $next = $all_mentor_assignments[$i + 1];
         
-        // If current mentor ended and next mentor started, it's a change
         if ($current->end_date && $current->change_mentor_request === 'c') {
             $changeDate = Carbon::parse($current->end_date);
             
@@ -217,9 +223,8 @@ class MentorshipLogsController extends Controller
         }
     }
 
-    // Alternative approach if the above doesn't work
     if ($mentor_change_items->isEmpty()) {
-        $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
+        $mentor_changes_direct = MentorAssign::from('adm_tran_mentor_assign as ma1')
             ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
             ->where('ma1.student_id', Auth::id())
             ->where('ma1.client_id', Auth::user()->client_id)
@@ -236,8 +241,7 @@ class MentorshipLogsController extends Controller
             ->get();
 
         $mentor_change_items = $mentor_changes_direct->map(function($change) {
-            // Find the next mentor after this change
-            $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+            $new_mentor = MentorAssign::from('adm_tran_mentor_assign as ma')
                 ->join('users as u', 'u.id', 'ma.teacher__id')
                 ->where('ma.student_id', Auth::id())
                 ->where('ma.client_id', Auth::user()->client_id)
@@ -251,9 +255,8 @@ class MentorshipLogsController extends Controller
                 ])
                 ->first();
 
-            // If no next mentor found, check current active mentor
             if (!$new_mentor) {
-                $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+                $new_mentor = MentorAssign::from('adm_tran_mentor_assign as ma')
                     ->join('users as u', 'u.id', 'ma.teacher__id')
                     ->where('ma.student_id', Auth::id())
                     ->where('ma.client_id', Auth::user()->client_id)
@@ -293,26 +296,31 @@ class MentorshipLogsController extends Controller
         });
     }
 
-    // Combine timeline items and sort by date (newest first)
     $timeline_items = $mentorship_sessions_timeline->concat($mentor_change_items)
         ->sortByDesc('sort_timestamp')
         ->values();
 
+    $hasPendingRequest = MentorChangeApplication::where('created_by', Auth::user()->id)
+        ->where('is_active', 'y')
+        ->where('change_mentor_request', 'a') 
+        ->exists();
+
     $this->data['mentorship_timeline'] = $timeline_items;
+    $this->data['hasPendingRequest'] = $hasPendingRequest;
     
     return view(theme_student.'.mentormetorship_logs.index', $this->data);
   }
 
-  public function rating(Request $request) 
-  {
-    $mentor_diractory_id = $request->get('mentor_diractory_id'); 
+    public function rating(Request $request) 
+    {
+        $mentor_diractory_id = $request->get('mentor_diractory_id'); 
 
-    $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
-        'mentor_diractory_id' => $mentor_diractory_id
-    ])->render();
+        $returnHTML = view(theme_student.'.mentormetorship_logs.rating', [
+            'mentor_diractory_id' => $mentor_diractory_id
+        ])->render();
 
-    return response()->json(['success' => true, 'html' => $returnHTML]);
-}
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+    }
 
 
   public function storeRating(Request $request)
@@ -345,15 +353,14 @@ class MentorshipLogsController extends Controller
       DB::beginTransaction();
       try {
           $reason = $request->change_mentor_reason;
-          $mentor_assign = DB::table('adm_tran_mentor_assign')
+          $mentor_assign = MentorAssign::from('adm_tran_mentor_assign')
             ->where('student_id', Auth::user()->id)
             ->where('is_active', 'y')
             ->select('mentor_assign_id')->first();
 
           $mentor_assign_id = $mentor_assign ? $mentor_assign->mentor_assign_id : null;
 
-            DB::table('adm_tran_mentor_change_application')
-              ->where('student_id', Auth::user()->id)
+            MentorChangeApplication::where('student_id', Auth::user()->id)
               ->where('is_active', 'y')
               ->insert([
                   'mentor_assign_id' => $mentor_assign_id,
@@ -362,7 +369,7 @@ class MentorshipLogsController extends Controller
                   'created_by' => Auth::user()->id,
               ]);
 
-          DB::table('adm_tran_mentor_assign')
+          MentorAssign::from('adm_tran_mentor_assign')
               ->where('student_id', Auth::user()->id)
               ->where('is_active', 'y')
               ->update([

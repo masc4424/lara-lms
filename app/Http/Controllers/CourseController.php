@@ -198,7 +198,7 @@ class CourseController extends Controller
 
                   if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
                   {
-                    $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
+                    $image_path = ImageHelper::file_get_path('profile_img/'.$instructor[2]);
                     $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
                   }
                   else
@@ -1119,7 +1119,7 @@ class CourseController extends Controller
     $this->data['row'] = Course::find($id);
     
 
-    $course_sections = DB::table('adm_trn_course_user as cu')
+    $course_sections = CourseUser::from('adm_trn_course_user as cu')
         ->select([
             'up.university_program_id',
             'up.name',
@@ -1274,7 +1274,7 @@ class CourseController extends Controller
         $this->data['course_sections'] = $course_sections->get();
         $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();*/
 
-        $course_sections = DB::table('adm_trn_course_user as cu')
+        $course_sections = CourseUser::from('adm_trn_course_user as cu')
         ->select([
             'up.university_program_id',
             'up.name',
@@ -1405,7 +1405,7 @@ class CourseController extends Controller
 
         //dd($sid);
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
               ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
@@ -1475,8 +1475,7 @@ class CourseController extends Controller
         ->make(true); 
       } else {
    
-          $students =  DB::table('users')
-          ->select('users.*')
+          $students =  User::select('users.*')
           ->join('adm_student', 'adm_student.user_id', '=', 'users.id')
           ->join('adm_tran_program_student AS ps', function ($join) {
               $join->on('ps.user_id', '=', 'adm_student.user_id')
@@ -1549,7 +1548,7 @@ class CourseController extends Controller
     } else {
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['row'] = Course::find($id);
-      $course_sections = DB::table('adm_trn_course_user as cu')
+      $course_sections = CourseUser::from('adm_trn_course_user as cu')
         ->select([
             'up.university_program_id',
             'up.name',
@@ -1830,7 +1829,7 @@ class CourseController extends Controller
     public function getSectionsByCourse(Request $request)
     {
       $courseId = $request['courseId'];
-      $course_sections = DB::table('adm_trn_course_user as cu')
+      $course_sections = CourseUser::from('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$courseId)
@@ -2210,7 +2209,7 @@ class CourseController extends Controller
           $this->data['up_id'] = $up_id;
           $this->data['groups'] = GroupModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
           $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-          $students = DB::table('adm_tran_course_student as cs')
+          $students = CourseStudentModel::from('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
               ->join('adm_mst_section as sec',function($join) use($parentChildAccount){

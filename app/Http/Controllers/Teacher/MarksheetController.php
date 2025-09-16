@@ -108,7 +108,7 @@ class MarksheetController extends Controller
 		$program_id = $request->input('program_id');
 		$status = $request->input('status');
 
-		$students = DB::table('adm_tran_program_student as ats')
+		$students = ProgramStudentModel::from('adm_tran_program_student as ats')
     ->select([
         'ats.university_program_id',
         'ats.program_id',
@@ -146,7 +146,7 @@ class MarksheetController extends Controller
 					$image_path = default_user_profile_image($shortname, "rounded-circle");
 
 					if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-							$image_path = '<img src="' . AWS_PATH_SHOW . '/profile_img/' . $row->user_img . '" alt="Avatar" class="rounded-circle">';
+							$image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img).'" alt="Avatar" class="rounded-circle">';
 					} else {
 							$image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
 					}

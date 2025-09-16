@@ -90,7 +90,7 @@
                     <!-- Created From Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="start_on" class="form-label">Created From</label>
-                        <div class="input-group datepicker" id="datepickerStart">
+                        <div class="input-group datetimepicker has-end-datetimepicker" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
                             <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
@@ -99,12 +99,12 @@
                     <!-- Created To Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="end_at" class="form-label">Created To</label>
-                        <div class="input-group datepicker" id="datepickerEnd">
+                        <div class="input-group datetimepicker" id="dateTimePickerEnd">
                             <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                     </div>
-
+                  
                     <div class="col-md-3">
                         <label for="topics" class="form-label">Topic</label>
                         <input type="text" id="topics" name="topics" class="form-control" placeholder="Topic" autocomplete="off">
@@ -336,8 +336,8 @@
                     <!-- Created From Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="start_on" class="form-label">Created From</label>
-                        <div class="input-group datepicker" id="datepickerStart">
-                            <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                        <div class="input-group datetimepicker datetimepicker-disable-past has-end-datetimepicker" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
+                            <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{ isset($row) ? date('d-m-Y H:i', strtotime($row->start_on)) : '' }}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                     </div>
@@ -345,8 +345,8 @@
                     <!-- Created To Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="end_at" class="form-label">Created To</label>
-                        <div class="input-group datepicker" id="datepickerEnd">
-                            <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
+                        <div class="input-group datetimepicker" id="dateTimePickerEnd">
+                            <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{ isset($row) ? date('d-m-Y H:i', strtotime($row->end_at)) : '' }}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                     </div>
@@ -430,7 +430,7 @@
                     <div class="d-flex align-items-center">
                 
                     @if(!empty($discussion->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->user_img))
-                        <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->user_img}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
+                        <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$discussion->user_img)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar">
                     @else
                         {!! default_user_profile_image($discussion->original_name[0],'avatar me-2 rounded-circle','uploadedAvatar') !!}
                     @endif
@@ -453,7 +453,7 @@
                 @if(!empty($discussion->img) && App\Helpers\ImageHelper::file_exists_check('forum_posts/'.$discussion->img))
                     <div class="d-flex justify-content-center mt-3 bg-label-secondary">
                         <div class="d-flex justify-content-center align-items-center w-100" style="max-width: 500px; max-height: 400px; overflow: hidden;">
-                            <img src="{{ AWS_PATH_SHOW }}/forum_posts/{{ $discussion->img }}" 
+                            <img src="{{ App\Helpers\ImageHelper::file_get_path('forum_posts/'.$discussion->img) }}" 
                                 alt="Post Image" 
                                 class="img-fluid mw-100 mh-100">
                         </div>
@@ -482,8 +482,13 @@
                 @if(permissionCheck(['view_likers','All Permission']))
                     <div class="d-flex align-items-center">
                         @if($discussion->totalLikes > 0)
-                            @if(!empty($discussion->likerImage) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$discussion->likerImage))
-                                <img src="{{AWS_PATH_SHOW}}/profile_img/{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
+
+                            @php
+                                $likerImageFile = $discussion->likerImage ?? null;
+                            @endphp
+                                       
+                            @if(!empty($likerImageFile))
+                                <img src="{{ $likerImageFile }}" alt="user-avatar" class="avatar me-2 rounded-circle" style="width:20px; height:20px">
                             @else
                                 {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
                             @endif

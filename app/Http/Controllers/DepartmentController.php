@@ -26,8 +26,12 @@ use App\Setting;
 use App\UniversityProgramModel;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
+use App\SemesterTypeModel;
+use App\Models\UniversityProgramSemesterElectiveGroup;
+use App\Models\UniversityProgramSemesterElectiveGroupCourse;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\ActivityLog;
+use App\Models\AlphaNumaric;
 
 class DepartmentController extends Controller
 {
@@ -60,12 +64,12 @@ class DepartmentController extends Controller
         
         $department = $department->orderBy('adm_tran_academic_struct.academic_struct_id', 'desc');
 
-        $department = $department->select(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'is_active']);
+        $department = $department->select(['academic_type_id','name as department_name', 'code','academic_struct_id as department_id', 'erp_id', 'is_active']);
         
         if($request->input('search.value')){
           $department = $department->get();
         }
-        //dd($department);
+        //dd($department->get()->toArray());
         return DataTables::of($department)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -223,7 +227,7 @@ class DepartmentController extends Controller
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         //Get Semester Nature ID
-        $semesterNatureId = DB::table('adm_mst_program as p')
+        $semesterNatureId = ProgramModel::from('adm_mst_program as p')
                               ->join('adm_mst_university_program as up', 'p.program_id', '=', 'up.duration')
                               ->join('adm_mst_semester_type as st', 'p.semester_type_id', '=', 'st.semester_type_id')
                               ->where('up.university_program_id', $program_id)
@@ -232,16 +236,15 @@ class DepartmentController extends Controller
                               ->value('st.semester_nature_id');
 
         //Get Semester Type IDs
-        $semesterTypeIds =  DB::table('adm_mst_semester_type')->where('semester_nature_id', $semesterNatureId)->pluck('semester_type_id')->toArray();
+        $semesterTypeIds =  SemesterTypeModel::where('semester_nature_id', $semesterNatureId)->pluck('semester_type_id')->toArray();
 
         //Get Semester Lists
-        $programList = DB::table('adm_mst_program')
-              ->whereIn('semester_type_id', $semesterTypeIds)
+        $programList = ProgramModel::whereIn('semester_type_id', $semesterTypeIds)
               ->where('client_id', Auth::user()->client_id)
               ->where('is_active', 'y')
               ->get();
 
-        $assign_new_course  = DB::table('adm_mst_courses as mc')
+        $assign_new_course  = MstCourse::from('adm_mst_courses as mc')
                                 ->leftJoin('adm_mst_university_program_course as upc', function($join) use ($program_id) {
                                   $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
                                       ->where('upc.university_program_id', '=', $program_id);
@@ -559,7 +562,7 @@ class DepartmentController extends Controller
           return redirect()->back();
       }
 
-      $elective_courses = DB::table('adm_mst_university_program AS up')
+      $elective_courses = UniversityProgramModel::from('adm_mst_university_program AS up')
           ->join('adm_mst_university_program_course AS upc', 'upc.university_program_id', '=', 'up.university_program_id')
           ->join('adm_mst_university_program_course_semester AS upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
           ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
@@ -574,25 +577,26 @@ class DepartmentController extends Controller
           )
           ->get();
 
-        $alphaNames = DB::table('alpha_numaric')->pluck('id')->toArray();
+        $alphaNames = AlphaNumaric::pluck('id')->toArray();
+        
         $alphaIndex = 0;
 
       foreach ($elective_courses as $row) {
-        $exists = DB::table('adm_mst_university_program_semester_elective_group')
-            ->where('university_program_id', $row->university_program_id)
+        $exists = UniversityProgramSemesterElectiveGroup::where('university_program_id', $row->university_program_id)
             ->where('program_id', $row->program_id)
             ->exists();
 
         if (!$exists) {
-          $alphaId = $alphaNames[$alphaIndex] ?? null;
-          DB::table('adm_mst_university_program_semester_elective_group')->insert([
-              'university_program_id' => $row->university_program_id,
-              'program_id' => $row->program_id,
-              'group_name' => $alphaId,
-              'number_of_selectrive_subject' => 1,
-              'client_id' => Auth::user()->client_id,
-              'created_by' => Auth::user()->id,
-          ]);
+            $alphaId = $alphaNames[$alphaIndex] ?? null;
+
+            UniversityProgramSemesterElectiveGroup::create([
+                'university_program_id'        => $row->university_program_id,
+                'program_id'                   => $row->program_id,
+                'group_name'                   => $alphaId,
+                'number_of_selectrive_subject' => 1,
+                'client_id'                    => Auth::user()->client_id,
+                'created_by'                   => Auth::user()->id,
+            ]);
         }
       }
 
@@ -612,18 +616,18 @@ class DepartmentController extends Controller
         ->get();
 
       foreach ($notallignCourses as $course) {
-        $data = DB::table('adm_mst_university_program_semester_elective_group')
-          ->where('university_program_id', $course->university_program_id)
+        $data = UniversityProgramSemesterElectiveGroup::where('university_program_id', $course->university_program_id)
           ->where('program_id', $course->program_id)
           ->first();
 
+
         if ($data) {
-          DB::table('adm_mst_university_program_semester_elective_group_course')->insert([
-              'university_program_semester_elective_group_id' => $data->university_program_semester_elective_group_id,
-              'university_program_course_semester_id' => $course->university_program_course_semester_id,
-              'client_id' => Auth::user()->client_id,
-              'created_by' => Auth::user()->id,
-          ]);
+            UniversityProgramSemesterElectiveGroupCourse::create([
+                'university_program_semester_elective_group_id' => $data->university_program_semester_elective_group_id,
+                'university_program_course_semester_id'         => $course->university_program_course_semester_id,
+                'client_id'                                     => Auth::user()->client_id,
+                'created_by'                                    => Auth::user()->id,
+            ]);
         }
       }
 
@@ -963,8 +967,7 @@ class DepartmentController extends Controller
       try {
         DB::beginTransaction();
 
-        $update = DB::table('adm_mst_university_program_semester_elective_group')
-            ->where('university_program_id', $program_id)
+        $update = UniversityProgramSemesterElectiveGroup::where('university_program_id', $program_id)
             ->where('program_id', $sem_id)
             ->where('university_program_semester_elective_group_id', $elective_group_id)
             ->update([
@@ -985,7 +988,7 @@ class DepartmentController extends Controller
     } else {
         $this->data['program_id'] = $program_id;
         $this->data['sem_id'] = $sem_id;
-        $electiveGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->where('university_program_semester_elective_group_id', $elective_group_id)->first();
+        $electiveGroup = UniversityProgramSemesterElectiveGroup::where('university_program_id', $program_id)->where('program_id', $sem_id)->where('university_program_semester_elective_group_id', $elective_group_id)->first();
         $this->data['number_of_selectrive_subject'] = $electiveGroup->number_of_selectrive_subject ?? null;
         $formHtml = view(theme_admin .'.department.update_elective_group_form', $this->data)->render();
         return response()->json(['html' => $formHtml,'action' => route('universityprogram.elective_group_update', [$program_id, $sem_id, $elective_group_id])]);
@@ -1061,8 +1064,7 @@ class DepartmentController extends Controller
 
         $upcsId = $courseSemester->university_program_course_semester_id;
 
-        DB::table('adm_mst_university_program_semester_elective_group_course')
-            ->where('university_program_course_semester_id', $upcsId)
+        UniversityProgramSemesterElectiveGroupCourse::where('university_program_course_semester_id', $upcsId)
             ->update([
                 'university_program_semester_elective_group_id' => $groupId,
                 'updated_by' => Auth::id(),
@@ -1096,7 +1098,7 @@ class DepartmentController extends Controller
     if ($course) {
       $courseSemesterData = DB::table('adm_mst_university_program_course_semester')->where('university_program_course_id', $course->university_program_course_id)->first();
 
-      $groups = DB::table('adm_mst_university_program_semester_elective_group as upseg')
+      $groups = UniversityProgramSemesterElectiveGroup::from('adm_mst_university_program_semester_elective_group as upseg')
           ->join('alpha_numaric as an', 'an.id', '=', 'upseg.group_name')
           ->where('upseg.program_id', $courseSemesterData->program_id)
           ->where('upseg.university_program_id', $course->university_program_id)
@@ -1183,8 +1185,7 @@ class DepartmentController extends Controller
     if ($request->isMethod('post')) {
         DB::beginTransaction();
         try {
-            $courseSemesterIds = DB::table('adm_mst_university_program_semester_elective_group_course')
-              ->where('university_program_semester_elective_group_id', $group_id)
+            $courseSemesterIds = UniversityProgramSemesterElectiveGroupCourse::where('university_program_semester_elective_group_id', $group_id)
               ->pluck('university_program_course_semester_id')
               ->toArray();
 
@@ -1196,8 +1197,7 @@ class DepartmentController extends Controller
                     ->toArray();
             }
 
-            DB::table('adm_mst_university_program_semester_elective_group_course')
-                ->where('university_program_semester_elective_group_id', $group_id)
+            UniversityProgramSemesterElectiveGroupCourse::where('university_program_semester_elective_group_id', $group_id)
                 ->delete();
 
             if (!empty($courseSemesterIds)) {
@@ -1212,8 +1212,7 @@ class DepartmentController extends Controller
                     ->delete();
             }
 
-            DB::table('adm_mst_university_program_semester_elective_group')
-                ->where('university_program_semester_elective_group_id', $group_id)
+            UniversityProgramSemesterElectiveGroup::where('university_program_semester_elective_group_id', $group_id)
                 ->delete();
 
             DB::commit();
@@ -1228,18 +1227,19 @@ class DepartmentController extends Controller
   public function addElectiveGroups(Request $request, $program_id, $sem_id)
   {
     try {
-      $lastGroup = DB::table('adm_mst_university_program_semester_elective_group')->where('university_program_id', $program_id)->where('program_id', $sem_id)->max('group_name');
+      $lastGroup = UniversityProgramSemesterElectiveGroup::where('university_program_id', $program_id)->where('program_id', $sem_id)->max('group_name');
 
       // dd($lastGroup);
       $nextGroup = $lastGroup ? ((int)$lastGroup + 1) : 1;
-      $id = DB::table('adm_mst_university_program_semester_elective_group')->insertGetId([
-          'university_program_id' => $program_id,
-          'program_id' => $sem_id,
-          'group_name' => $nextGroup,
-          'number_of_selectrive_subject' => 1,
-          'client_id' => Auth::user()->client_id,
-          'created_by' => Auth::user()->id
-      ]);
+
+      $id = UniversityProgramSemesterElectiveGroup::create([
+        'university_program_id'       => $program_id,
+        'program_id'                  => $sem_id,
+        'group_name'                  => $nextGroup,
+        'number_of_selectrive_subject'=> 1,
+        'client_id'                   => Auth::user()->client_id,
+        'created_by'                  => Auth::user()->id,
+    ])->university_program_semester_elective_group_id;
 
       DB::commit();
       return response()->json(['status' => true, 'message' => 'Elective group added successfully.']);

@@ -28,7 +28,9 @@ use App\ProgramStudentModel;
 use App\ExaminationScheduleApplication;
 use App\ApplicationSendAlert;
 use App\Models\ExamScheduleModel;
+use App\Models\ExaminationScheduleApplicntCourse;
 use App\Models\ActivityLog;
+use App\Helpers\ImageHelper;
 
 class ExamEnrollmentController extends Controller
 {
@@ -78,6 +80,7 @@ class ExamEnrollmentController extends Controller
                             'u.full_name as name',
                             'u.identification_number as student_id',
                             'u.email as email',
+                            'u.user_img as user_img',
                             'u.mobile as phone',
                             'esa.application_status as status',
                             'sa.send_application_alert_id as alert_id',
@@ -111,7 +114,15 @@ class ExamEnrollmentController extends Controller
                         })
                         ->addColumn('name', function ($row) use ($request) {
                             $shortName = strtoupper(substr($row['name'], 0, 1));
-                            $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                        
+                            if (!empty($row['user_img']) && ImageHelper::file_exists_check('profile_img/' . $row['user_img'])) {
+                                $imagePath = ImageHelper::file_get_path('profile_img/' . $row['user_img']);
+                                $avatarHtml = '<img src="' . $imagePath . '" alt="' . $row['name'] . '" 
+                                                class="rounded-circle pull-up" 
+                                                style="width:30px; height:30px; object-fit:cover;">';
+                            } else {
+                                $avatarHtml = default_user_profile_image($shortName, "rounded-circle pull-up");
+                            }
                         
                             $examination_schedule_id = $request->input('examination_schedule_id');
                         
@@ -127,14 +138,13 @@ class ExamEnrollmentController extends Controller
                                 : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
                         
                             return '<div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
-                                            ' . $imagePath . '
+                                        <div class="avatar avatar-sm me-2" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                                            ' . $avatarHtml . '
                                         </div>
-                                        <div class="ms-2 text-primary">
-                                            <div>' . $nameHtml . '</div>
-                                        </div>
+                                        <div>' . $nameHtml . '</div>
                                     </div>';
                         })
+                        
                         
                         ->addColumn('student_id', fn($row) => $row['student_id'])
                         ->addColumn('email', fn($row) => $row['email'])
@@ -824,16 +834,14 @@ class ExamEnrollmentController extends Controller
                 }
                 
                 // Check if record exists before deleting
-                $record = DB::table('adm_tran_examination_schedule_applicnt_course')
-                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                $record = ExaminationScheduleApplicntCourse::where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
                     ->first();
                     
                 if (!$record) {
                     throw new \Exception('Course record not found with ID: ' . $examination_schedule_applicnt_course_id);
                 }
                 
-                $is_delete = DB::table('adm_tran_examination_schedule_applicnt_course')
-                    ->where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
+                $is_delete = ExaminationScheduleApplicntCourse::where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
                     ->delete();
                     
                 if($is_delete)

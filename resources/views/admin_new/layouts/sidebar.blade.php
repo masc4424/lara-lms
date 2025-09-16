@@ -252,24 +252,24 @@
   </li>
   @endif
 
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['mentors_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
         <i class="menu-icon tf-icons ti ti-users"></i>
         <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
       </a>
       <ul class="menu-sub">
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['mentors_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('mentors', 2) }}">
             <a href="{{route('mentors.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Mentors') }}">{{ __('adminstaticword.Mentors') }}</div>
             </a>
           </li>
         @endif  
-        @if(permissionCheck(['under_development','All Permission']))  
+        @if(permissionCheck(['mentors_student_request','All Permission']))  
         <li class="menu-item {{ Nav::hasSegment('change-mentor-request', 2) }}">
           <a href="{{route('mentors.change_mentor_request')}}" class="menu-link">
-            <div data-i18n="{{ __('adminstaticword.ChangeMentorRequest') }}">{{ __('adminstaticword.ChangeMentorRequest') }}</div>
+            <div data-i18n="{{ __('adminstaticword.StudentRequest') }}">{{ __('adminstaticword.StudentRequest') }}</div>
           </a>
         </li>
         @endif
@@ -887,7 +887,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['reports_student_activity_attandance','All Permission']))
+      @if(permissionCheck(['reports_student_activity_attandance','reports_student_activity_course_performance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/student-activity') }}">
           <a href="{{route('reports.student_activity_attandance')}}" class="menu-link">

@@ -66,7 +66,12 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">{{__('adminstaticword.Add')}}  {{__('adminstaticword.Mentor')}}</h4>
+      <div class="d-flex mb-2">
+        @if(permissionCheck(['mentors_list','All Permission']))
+          <a href="{{route('mentors.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        @endif
+        <h4 class="card-header">{{__('adminstaticword.Add')}}  {{__('adminstaticword.Mentor')}}</h4>
+      </div>
     </div>
   </div>
 </div>
@@ -82,7 +87,7 @@
           <tr>
             <th></th>
             <th>{{ __('adminstaticword.Name') }}</th>
-            <th>Department/Campus</th>
+            <th>{{ __('adminstaticword.Account') }}</th>
             <th>{{ __('adminstaticword.Email') }}</th>
             <th>{{ __('adminstaticword.mobile') }}</th>
           </tr>
@@ -92,12 +97,12 @@
   </div>
 
   <div class="d-flex justify-content-end gap-2 mb-4 mt-4 mx-2">
-    <button type="reset" class="btn btn-label-secondary waves-effect waves-light">
+    <a href="{{route('mentors.index')}}" type="reset" class="btn btn-label-secondary waves-effect waves-light">
       {{ __("adminstaticword.cancel") }}
-    </button>
-    <button type="submit" class="btn btn-primary waves-effect waves-light">
+    </a>
+    <button type="submit" class="btn btn-primary waves-effect waves-light" id="assignBtn" disabled>
       {{ __("adminstaticword.assign_mentors") }}
-    </button>
+    </button>    
   </div>
 </form>
 

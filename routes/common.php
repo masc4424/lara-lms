@@ -590,6 +590,10 @@ use App\Course;
 
         Route::any('/getTeachersByDepartment','AjaxController@getTeachersByDepartment')->name('ajax.getTeachersByDepartment');
 
+        Route::any('/getErpTermCategoryByProgram','AjaxController@getErpTermCategoryByProgram')->name('ajax.getErpTermCategoryByProgram');
+
+        Route::any('/getErpSectionBySemTermCategory','AjaxController@getErpSectionBySemTermCategory')->name('ajax.getErpSectionBySemTermCategory');
+
     
 
 
@@ -637,3 +641,4 @@ Route::prefix('cron')->group(function (){
 
 Route::any('/createUserSecretKey','AjaxController@createUserSecretKey')->name('createUserSecretKey');
 Route::any('/getSectionByTermCategory','AjaxController@getSectionByTermCategory')->name('ajax.getSectionByTermCategory');
+Route::any('/getSectionBySemTermCategory','AjaxController@getSectionBySemTermCategory')->name('ajax.getSectionBySemTermCategory');

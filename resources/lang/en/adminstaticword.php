@@ -1654,6 +1654,7 @@ return [
     'Mentor' => 'Mentor',
     'ChangeMentorRequest' => 'Change Mentor Request',
     'no_mentor' => 'No Mentors added yet. Click on the button below to add a new one',
+    'no_student' => 'No Students added yet. Click on the button below to add a new one',
     'Mentee' => 'Mentee',
     'assign_student' => 'Assign Students',
     'assign_mentors' => 'Assign Mentors',
@@ -1722,4 +1723,8 @@ return [
     'calender' => 'Calendar',
     'NoStudentsMessage' => 'No Student Available',
     'evaluate_result_parameter' => 'Evaluate Result Parameter',
+    'CentreAccount' => 'Account',
+    'CentreCampus' => 'Campus',
+    'Scheduled' => 'Scheduled',
+    'StudentRequest' => 'Student Request',
 ];

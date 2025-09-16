@@ -28,10 +28,25 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Session')}}</h4>
+      <div class="d-flex mb-2">
+        @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+          <a href="{{route('teacher.mentorship_session.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
+        @endif
+        <h4 class="card-header">{{__('adminstaticword.New')}} {{__('adminstaticword.Session')}}</h4>
+      </div>
     </div>
   </div>
 </div>
@@ -121,6 +136,15 @@
                 </div>
               </div>
             </div>
+            <div class="col-md-6 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+              <label for="end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <div class="input-group {{($back_log_routine_enabled_data->back_log_routine_enabled == 'n') ? 'datepicker-disable-past' : 'datepicker'}} end-datepicker" id="datepickerEnd">
+                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{ old('end_date') }}" autocomplete="off" data-input required>
+                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="row">
             <div class="col-md mb-md-0">
@@ -166,7 +190,9 @@
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit" name="create_routine" value="save">
           Save
         </button>
-        <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+        @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+          <a href="{{ $route_list }}" class="btn btn-label-primary waves-effect me-2 mt-3 float-end">Cancel</a>
+        @endif
       </div>
     </form>
   </div>

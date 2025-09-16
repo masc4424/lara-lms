@@ -188,7 +188,7 @@ class ResultProcessController extends Controller
   public function paperSpecificResultpage(Request $request, $var_examination_schedule_id)
   {
       if ($request->ajax()) {
-        $data = DB::table('adm_tran_examination_schedule_details as esd')
+        $data = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
           ->join('adm_mst_courses as course', 'course.mst_courses_id', '=', 'esd.mst_courses_id')
           ->where('esd.examination_schedule_id', $var_examination_schedule_id)
           ->where('esd.is_active', 'y')

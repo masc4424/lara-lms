@@ -183,6 +183,9 @@ Route::prefix('arivoo-app')->group(function () {
     Route::post('user/createTeachers', 'RestApi\UserController@createTeachers');
     Route::post('user/createStaff', 'RestApi\UserController@createStaff');
 
+    /*Update Program Semster Course for students*/
+    Route::post('student/updateAcademicInfo', 'RestApi\StudentAcademicInfoController@updateStudentAcademicInfo');
+
     /*Program Couse Semester*/
     Route::prefix('programcoursesemester')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ProgramCourseSemesterController@getTerms');

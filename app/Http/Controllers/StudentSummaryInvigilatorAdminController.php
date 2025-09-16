@@ -18,6 +18,10 @@ use App\ExaminationResultDetailsModel;
 use App\AssignExamStudentModel;
 use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
+use App\ExaminationModel;
+use App\Models\ExamSlotModel;
+use App\CourseUser;
+use App\AssignExamStudentActivity;
 
 class StudentSummaryInvigilatorAdminController extends Controller
 {
@@ -37,7 +41,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
       try
       {
        
-         $examinations = DB::table('adm_tran_examination AS e')
+         $examinations = ExaminationModel::from('adm_tran_examination AS e')
          ->join('adm_tran_exam_slot AS es', 'es.exam_slot_id','=','e.exam_slot_id')
          ->join('adm_tran_exam_slot_invigilator AS esi', function($join) use($id, $slot_invigilator_id){
 
@@ -240,19 +244,18 @@ class StudentSummaryInvigilatorAdminController extends Controller
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       $this->data['slot_invigilator_id'] = $slot_invigilator_id;
-      $this->data['exam_details'] = DB::table('adm_tran_exam_slot as s')
+      $this->data['exam_details'] = ExamSlotModel::from('adm_tran_exam_slot as s')
         ->join('adm_tran_exam_slot_invigilator as si', 'si.exam_slot_id', '=', 's.exam_slot_id')
         ->where('si.exam_slot_invigilator_id', $slot_invigilator_id)
         ->select('s.*')
         ->first();
 
-      $this->data['exam_info'] = DB::table('adm_tran_examination as e')
-          ->where('e.examination_id', $id)
-          ->select('e.examination_id', 'e.name')
+      $this->data['exam_info'] = ExaminationModel::where('adm_tran_examination.examination_id', $id)
+          ->select('adm_tran_examination.examination_id', 'adm_tran_examination.name')
           ->first();
 
       
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -266,7 +269,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
 
@@ -283,13 +286,13 @@ class StudentSummaryInvigilatorAdminController extends Controller
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
       $this->data['id'] = $id;
-      if(!DB::table('adm_tran_examination')->where('examination_id',$id)->exists()) {
+      if(!ExaminationModel::where('examination_id',$id)->exists()) {
         return redirect()->route('admin.index')->withErrors('No examination found from this id');
       }
-      $exam_method = DB::table('adm_tran_examination')->where('examination_id',$id)->first('exam_method')->exam_method;
+      $exam_method = ExaminationModel::where('examination_id',$id)->first('exam_method')->exam_method;
       if($exam_method == 'on')
       {
-        $exam_details = DB::table('adm_tran_examination as e')
+        $exam_details = ExaminationModel::from('adm_tran_examination as e')
                           ->selectRaw("
                             e.examination_id,
                             e.name,
@@ -367,13 +370,13 @@ class StudentSummaryInvigilatorAdminController extends Controller
           return $data;
         })->values();
 
-        $questions = DB::table('adm_tran_examination_question')->where('examination_id', $id)->get();
+        $questions = ExaminationQuestionModel::where('examination_id', $id)->get();
       }
       //dd($students_given_exam);
       $this->data['exam_details'] = $exam_details;
       $this->data['questions'] = $questions;
       $this->data['students_given_exam'] = $students_given_exam;
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -387,7 +390,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
       return view(theme_admin.'.live_exam_admin.bulk_papers_live',$this->data);
@@ -396,10 +399,10 @@ class StudentSummaryInvigilatorAdminController extends Controller
   public function checkEditBulkPapers(Request $request, $exam_type, $id)
   {
     $this->data['id'] = $id;
-    $exam_method = DB::table('adm_tran_examination')->where('examination_id',$id)->first('exam_method')->exam_method;
+    $exam_method = ExaminationModel::where('examination_id',$id)->first('exam_method')->exam_method;
     if($exam_method == 'on')
     {
-      $exam_details = DB::table('adm_tran_examination as e')
+      $exam_details = ExaminationModel::from('adm_tran_examination as e')
                         ->selectRaw("
                           e.examination_id,
                           e.name,
@@ -485,7 +488,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
         return $data;
       })->values();
 
-      $questions = DB::table('adm_tran_examination_question as eq')
+      $questions = ExaminationQuestionModel::from('adm_tran_examination_question as eq')
                      ->join('adm_tran_question as q', 'q.question_id','eq.question_id')
                      ->where('eq.examination_id', $id)->get(['eq.*','q.question_type_id']);
     }
@@ -493,7 +496,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
     $this->data['exam_details'] = $exam_details;
     $this->data['questions'] = $questions;
     $this->data['students_given_exam'] = $students_given_exam;
-    $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+    $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                     ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                     ->join('users', 'users.id', '=', 'cu.user_id')
                     ->where('cu.client_id', Auth::user()->client_id)
@@ -507,7 +510,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                     ->groupBy('cu.section_id', 'sec.name')
                     ->select('cu.section_id', 'sec.name')
                     ->get();
-    $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+    $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                           ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                           ->first();
     return view(theme_admin.'.live_exam_admin.edit_bulk_papers_live',$this->data);
@@ -515,7 +518,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
 
   public function saveBulkPapers(Request $request, $exam_type, $id)
   {
-    $exam_details = DB::table('adm_tran_examination')->where('examination_id',$id)->first();
+    $exam_details = ExaminationModel::where('examination_id',$id)->first();
     if($request->isMethod('post')) {
       DB::beginTransaction();
       try {
@@ -549,7 +552,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                 'answer_status' => $answer_status,
                 'updated_by' => $teacherId
               ];
-              $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('question_id',$question['question_id']);
+              $result_object = ExaminationResultDetailsModel::where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('question_id',$question['question_id']);
               if($result_object->exists())
               {
                 //dd($update_inputs);
@@ -559,7 +562,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               }
               else
               {
-                $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+                $insertId = ExaminationResultDetailsModel::create($insert_inputs)->result_details_id;
                 //ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
               }
             }
@@ -597,8 +600,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           DB::beginTransaction();
           
           // Update the escalation status
-          $updated = DB::table('adm_tran_assign_exam_student')
-              ->where('assign_exam_student_id', $assignExamStudentId)
+          $updated = AssignExamStudentModel::where('assign_exam_student_id', $assignExamStudentId)
               ->update([
                   'is_excalate' => $isEscalate, // Fixed typo: was is_excalate
                   'updated_at' => now()
@@ -614,8 +616,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           
           // If de-escalating (is_excalate = 'n'), remove record from activity table
           if ($isEscalate === 'n') {
-              $deleted = DB::table('adm_tran_assign_exam_student_activity')
-                  ->where('assign_exam_student_id', $assignExamStudentId)
+              $deleted = AssignExamStudentActivity::where('assign_exam_student_id', $assignExamStudentId)
                   ->delete();
               
               // Log for debugging (optional)

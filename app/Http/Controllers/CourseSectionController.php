@@ -23,8 +23,13 @@ use App\Course;
 use App\SectionModel;
 use App\CourseUser;
 use App\CommonModel;
+use App\CourseStudentModel;
+use App\AnnouncementModel;
 use App\UniversityProgramModel;
+use App\CourseStructureModel;
 use App\CourseSectionUnprogramModel;
+use App\ClientSettingsValueModel;
+use App\RoutineHeaderModel;
 use App\Models\ActivityLog;
 
 class CourseSectionController extends Controller
@@ -35,7 +40,7 @@ class CourseSectionController extends Controller
     {
       try {
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $course_sections =  DB::table('adm_trn_course_user as cu')
+        $course_sections =  CourseUser::from('adm_trn_course_user as cu')
                               ->select(
                                 'cu.course_user_id',
                                 'cu.section_id',
@@ -110,7 +115,7 @@ class CourseSectionController extends Controller
     else 
     {
       $this->data['row'] = Course::find($id);
-      $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();      
+      $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();      
       $this->data['syncSetting'] = $syncSetting;
       $this->data['title'] = __('adminstaticword.Sections');
       $this->data['custom_js'] = 'course_sections.js';
@@ -236,7 +241,7 @@ class CourseSectionController extends Controller
       
       $this->data['sections'] = $section_list;
 
-      $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();  
+      $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();  
       // sabir da     
       $this->data['syncSetting'] = $syncSetting;
       $formHtml = view(theme_admin.'.course.tabs.form_section', $this->data)->render();
@@ -394,7 +399,7 @@ class CourseSectionController extends Controller
       
       $this->data['sections'] = $section_list;
 
-      $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->first();  
+      $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();  
       // sabir da     
       $this->data['syncSetting'] = $syncSetting;
       $formHtml = view(theme_admin.'.course.tabs.form_section_update', $this->data)->render();
@@ -420,23 +425,22 @@ class CourseSectionController extends Controller
           $data = SectionModel::findOrFail($section_id);
           if(CourseUser::where('client_id',Auth::user()->client_id)->where('section_id',$section_id)->where('course_id',$id)->exists()) // deleted code (by sabir) revert back from previous pushed by satyajit - AMIT
           {
-            if(DB::table('adm_tran_course_student')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$section_id)->exists())
+            if(CourseStudentModel::where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$section_id)->exists())
             {
               return \Response::json(['errors'=>'You cannot delete this section. Students are already aligned']);
             }
-            if(DB::table('adm_tran_course_structure')->where('course_id',$id)->where('section_id',$section_id)->exists())
+            if(CourseStructureModel::where('course_id',$id)->where('section_id',$section_id)->exists())
             {
               return \Response::json(['errors'=>'You cannot delete this section. Course Contents are already mapped']);
             }
-            if(DB::table('adm_tran_routine_header')
-              ->join('adm_tran_routine_header_section as  rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
+            if(RoutineHeaderModel::join('adm_tran_routine_header_section as  rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
               ->where('adm_tran_routine_header.client_id',Auth::user()->client_id)->where('adm_tran_routine_header.course_id',$id)->where('rhs.section_id',$section_id)
               ->where('adm_tran_routine_header.is_deleted','n')
               ->exists())
             {
               return \Response::json(['errors'=>'You cannot delete this section. Classes are already mapped']);
             }
-            DB::table('adm_tran_announcements')->where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$section_id)->delete();
+            AnnouncementModel::where('client_id',Auth::user()->client_id)->where('course_id',$id)->where('section_id',$section_id)->delete();
             //Delete All Teachers who are removed while editing
             CourseUser::where('client_id', Auth::user()->client_id)
                           ->where('course_id',$id)

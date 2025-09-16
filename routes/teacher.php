@@ -369,6 +369,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
         Route::prefix('routine')->group(function (){
             Route::any('/', 'RoutineController@index')->name('teacher.routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('teacher.routine.fetch_events');
+
+
+            Route::any('/attandance/{routine_id}','TeacherRoutineAttandanceController@attandance')->name('teacher.routine.attandance');
+
+            Route::any('/attandance_clear/{routine_id}','TeacherRoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
             
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('teacher.routine.join_online_class');
         });
@@ -782,7 +787,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
       Route::any('/running-session-list','MentorshipController@runningSessionAjax')->name('teacher.mentors.runningSessionAjax');
 			Route::any('/upcoming-session-list','MentorshipController@upcomingSessionAjax')->name('teacher.mentors.upcomingSessionAjax');
       Route::any('/completed-session-list','MentorshipController@completedSessionAjax')->name('teacher.mentors.completedSessionAjax');
-			Route::any('/session-list/{routine_header_id}','MentorshipController@session_index')->name('teacher.mentors.session_index');
+			Route::any('/session-list/{routine_id}','MentorshipController@session_index')->name('teacher.mentors.session_index');
+			Route::any('/comppleted-session-list/{routine_id}','MentorshipController@completed_session')->name('teacher.mentors.completed_session');
 			Route::any('/all-student-session-list/{routine_id}','MentorshipController@allStudentSessionAjax')->name('teacher.mentors.allStudentSessionAjax');
       Route::any('/not-started-student-session-list/{routine_id}','MentorshipController@NotstartedStudentSessionAjax')->name('teacher.mentors.NotstartedStudentSessionAjax');
       Route::any('/completed-student-session-list/{routine_id}','MentorshipController@completedStudentSessionAjax')->name('teacher.mentors.completedStudentSessionAjax');

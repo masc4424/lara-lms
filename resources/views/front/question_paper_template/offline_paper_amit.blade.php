@@ -10052,7 +10052,7 @@ span.answer.ml-2 {
 <div class="container">
 	<div id="exportContent">
 
-	{!! $examination_info->instruction !!}
+		{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $examination_info->instruction) !!}
 
 	<div class="row mt-3">
 		<div class="col-md-12">

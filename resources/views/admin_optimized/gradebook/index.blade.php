@@ -104,14 +104,14 @@
             <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
                 @php
                   // Extract the profile image and teacher name
-                  $profileImg = $value_t['profile_img'] ?? null;
+                  $profileImg = $instructor['user_img'] ?? null;
                   $instructorName = $instructor->full_name  ?? 'User';
                   
               @endphp
 
-              @if($profileImg && ImageHelper::file_exists_check('profile_img/' . $profileImg))
+              @if($profileImg && App\Helpers\ImageHelper::file_exists_check('profile_img/' . $profileImg))
                   @php
-                      $imagePath = AWS_PATH_SHOW . '/profile_img/' . $profileImg;
+                      $imagePath = App\Helpers\ImageHelper::file_get_path('profile_img/' . $profileImg);
                   @endphp
                   <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
                       <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">

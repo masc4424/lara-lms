@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Sep 03, 2025 at 10:42 AM
+-- Generation Time: Sep 15, 2025 at 01:05 AM
 -- Server version: 11.7.2-MariaDB
 -- PHP Version: 8.1.25
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `pisquare`
+-- Database: `rcciit_8`
 --
 
 -- --------------------------------------------------------
@@ -804,7 +804,29 @@ INSERT INTO `permissions` (`id`, `name`, `label_name`, `description`, `guard_nam
 (784, 'slot', 'Slot', 'Permission to access Slot.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
 (785, 'proctoring_list', 'Proctoring List', 'Permission to access Proctoring List.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
 (786, 'proctoring_action_value', 'Proctoring Action Value', 'Permission to access Proctoring Action Value.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
-(787, 'proctoring_response_value', 'Proctoring Response Value', 'Permission to access Proctoring Response Value.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL);
+(787, 'proctoring_response_value', 'Proctoring Response Value', 'Permission to access Proctoring Response Value.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
+(788, 'assign_student_subject_two', 'Assign Student Subject Two (AIS)', 'Permission to access filter Assign Student Subject Two.', 'web', 1, 503, 'y', 'n', 1, '2028-03-23 10:54:00', NULL),
+(789, 'program_by_term', 'Program By Term', 'Permission to access Program by Term.', 'web', 1, 78, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(790, 'active_course_student_search_stream', 'Active Course Student Search Stream', 'Permission to access Active Course Student Search Stream.', 'web', 1, 57, 'y', 'n', 12, '2028-03-23 05:24:00', NULL),
+(791, 'teacher_routine_mark_attendance', 'Routine Mark Attendance', 'Permission for teachers to mark routine attendance.', 'web', 1, 251, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(792, 'reports_student_activity_course_performance', 'Report Student Activity Course Performance', 'Permission to access student activity course performance reports list.', 'web', 1, 89, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(793, 'mentorship', 'Mentorship', 'Permission related to mentorship module.', 'web', 1, 0, 'n', 'n', 10, '2028-03-23 05:24:00', NULL),
+(794, 'mentors_list', 'Mentors List', 'Permission to access mentors list.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(795, 'mentors_student_request', 'Mentors Student Request', 'Permission to student request list.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(796, 'mentor_add', 'Add Mentors', 'Permission to add mentors.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(797, 'mentor_add_student', 'Assign Students to Mentor', 'Permission to assign students to mentors.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(798, 'mentor_delete', 'Delete Mentor', 'Permission to delete mentors.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(799, 'mentor_student_list', 'Mentor Student List', 'Permission to view students assigned to mentors.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(800, 'mentee_details', 'Mentee Details', 'Permission to view mentee details.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(801, 'change_mentor', 'Change Mentor', 'Permission to change mentor.', 'web', 1, 793, 'n', 'y', 0, '2028-03-23 05:24:00', NULL),
+(802, 'student_mentorship_logs', 'Mentorship Logs', 'Permission for students to view mentorship logs.', 'web', 1, 268, 'n', 'y', 0, '2028-03-23 10:54:00', NULL),
+(803, 'student_request_mentor_change', 'Request Mentor Change', 'Permission for students to request mentor change.', 'web', 1, 268, 'n', 'y', 0, '2028-03-23 10:54:00', NULL),
+(804, 'student_rate_mentor_session', 'Rate Mentor Session', 'Permission for students to rate mentor session.', 'web', 1, 268, 'n', 'y', 0, '2028-03-23 10:54:00', NULL),
+(805, 'teacher_mentorship_session_list', 'Mentorship Session List', 'Permission for teachers to access mentorship session list.', 'web', 1, 251, 'n', 'y', 0, '2028-03-23 10:54:00', NULL),
+(806, 'teacher_add_mentor_session', 'Add Mentor Session', 'Permission for teachers to add mentor sessions.', 'web', 1, 251, 'n', 'y', 0, '2028-03-23 10:54:00', NULL),
+(807, 'teacher_mentorship_enter_session', 'Enter Mentorship Session', 'Permission for teachers to enter mentorship sessions.', 'web', 1, 251, 'n', 'y', 0, '2028-03-23 10:54:00', NULL),
+(808, 'teacher_mentorship_view_session_details', 'View Mentorship Session Details', 'Permission for teachers to view mentorship session details.', 'web', 1, 251, 'n', 'y', 0, '2028-03-23 10:54:00', NULL),
+(809, 'teacher_mentorship_edit_or_start_session', 'Start/Edit Mentorship Session ', 'Permission for teachers to start/edit mentorship session.', 'web', 1, 251, 'n', 'y', 0, '2028-03-23 10:54:00', NULL);
 
 --
 -- Indexes for dumped tables
@@ -825,7 +847,7 @@ ALTER TABLE `permissions`
 -- AUTO_INCREMENT for table `permissions`
 --
 ALTER TABLE `permissions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=788;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=810;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -18,7 +18,12 @@ use App\AcademicStructModel;
 use App\ProgramModel;
 use App\UniversityProgramModel;
 use App\RoutineHeaderModel;
+use App\Models\MentorAssign;
+use App\Models\MentorDiractory;
+use App\Models\MentorDiractoryRating;
+use App\Models\MentorChangeApplication;
 use Carbon\Carbon;
+use App\Helpers\ImageHelper;
  
 class MentorController extends Controller
 {
@@ -88,6 +93,8 @@ class MentorController extends Controller
               return $row->student_count;
             })
             ->addColumn('action', function($row){
+              $btn = '';
+              if(permissionCheck(['mentor_delete','All Permission'])) {
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="text-primary ti ti-dots-vertical"></i>
@@ -99,9 +106,11 @@ class MentorController extends Controller
                             </form>
                           </div>
                         </div>';
- 
+              }
+              if(permissionCheck(['mentor_student_list','All Permission'])) {
+
                 $btn .= '<a href="'.route("mentors.students", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
- 
+              }
                 return $btn;
               })
             ->rawColumns(['action', 'teacher_name'])
@@ -199,7 +208,7 @@ class MentorController extends Controller
         DB::beginTransaction();
         try {
           foreach ($request->teacher__id as $teacherId) {
-              DB::table('adm_tran_mentor_assign')->insert([
+              MentorAssign::create([
                   'teacher__id'           => $teacherId,
                   'client_id'             => Auth::user()->client_id,
                   'created_by'            => Auth::id(),
@@ -211,13 +220,13 @@ class MentorController extends Controller
 
           DB::commit();
           return redirect()
-                ->route('mentors.mentor_add')
+                ->route('mentors.index')
                 ->with('success', 'Mentor(s) assigned successfully.');
 
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()
-                ->route('mentors.mentor_add')
+                ->route('mentors.index')
                 ->with('error', $e->getMessage());
         }
       }
@@ -226,6 +235,7 @@ class MentorController extends Controller
  
   public function students(Request $request, $mentor_id)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
       try {
         $mentee = User::join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
@@ -241,25 +251,79 @@ class MentorController extends Controller
           ->where('users.user_type','s')
           ->where('users.client_id',Auth::User()->client_id)
           ->where('users.is_deleted','n')
+          ->groupBy('users.id')
           ->orderBy('users.id', 'desc')
           ->select([
             'users.*',
+            'ps.term_id',
+            'ps.program_id',
+            'up.university_program_id as university_program_id1',
             'up.name as program_name',
             'p.name as semester_name',
             DB::raw('ast.name as account_name'),
+            DB::raw("CONCAT(SUBSTRING(users.fname, 1, 1), SUBSTRING(users.lname, 1, 1)) AS student_short_name"),
           ])
-          ->get();
+          ;
+          if($request->term_id)
+          {
+            $mentee = $mentee->where('ps.term_id',$request->term_id);
+          }
+          if($request->program_id)
+          {
+            $mentee = $mentee->where('ps.program_id',$request->program_id);
+          }
+          if($request->university_program_id)
+          {
+            $mentee = $mentee->where('up.university_program_id',$request->university_program_id);
+          }
+          if($request->mobile_no)
+          {
+          $mentee =$mentee->where('users.mobile','like','%'.$request->mobile_no.'%');
+          }
+          if($request->email)
+          {
+          $mentee =$mentee->where('users.email','like','%'.$request->email.'%');
+          }
+          if($request->full_name)
+          {
+            $mentee =$mentee->where('users.full_name','like','%'.$request->full_name.'%');
+          }
+          if($request->identification_number)
+          {
+            $mentee =$mentee->where('users.identification_number','like','%'.$request->identification_number.'%');
+          }
+          //$mentee = $mentee->get();
 
         return DataTables::of($mentee)
             ->addIndexColumn()
-            ->addColumn('student_name', function($row) {
-              return '<div class="d-flex justify-content-start align-items-center user-name">
-              <div class="d-flex flex-column">
-                <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
-                <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
-              </div>
-            </div>';
-            })
+            // ->addColumn('student_name', function($row) {
+            //   return '<div class="d-flex justify-content-start align-items-center user-name">
+            //   <div class="d-flex flex-column">
+            //     <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+            //     <small class="emp_post text-truncate text-muted">ID: '.(($row->identification_number) ? $row->identification_number : 'N/A').'</small>
+            //   </div>
+            // </div>';
+            // })
+            ->addColumn('student_name', function ($row) {
+              $shortname = strtoupper(substr($row->student_short_name, 0, 2));
+              $image_path = default_user_profile_image($shortname, "rounded-circle");
+    
+              if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+                $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
+              } else {
+                  $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+              }
+    
+              return '<div class="d-flex align-items-center gap-2">
+                          <div class="avatar-wrapper">
+                              <div class="avatar me-2">' . $image_path . '</div>
+                          </div>
+                          <div class="d-flex flex-column">
+                              <div class="fw-semibold text-decoration-none">' . $row->full_name . '</div>
+                              <small class="text-muted">ID: ' . $row->identification_number . '</small>
+                          </div>
+                      </div>';
+          })
             ->addColumn('program_name', function($row) {
               return $row->program_name;
             })
@@ -281,7 +345,7 @@ class MentorController extends Controller
           //     return $totalSessions;
           // })
           ->addColumn('total_session', function($row) use ($mentor_id) {
-              $completedSessions = DB::table('adm_tran_mentor_diractory as md')
+              $completedSessions = MentorDiractory::from('adm_tran_mentor_diractory as md')
                   ->join('adm_tran_routine as r', 'r.routine_id', 'md.routine_id')
                   ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', 'r.routine_header_id')
                   ->where('md.student_id', $row->id)
@@ -321,6 +385,8 @@ class MentorController extends Controller
           //             </div>';
           // })
             ->addColumn('action', function($row) use ($mentor_id) {
+              $btn = '';
+              if(permissionCheck(['change_mentor','All Permission'])){
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="text-primary ti ti-dots-vertical"></i>
@@ -332,9 +398,10 @@ class MentorController extends Controller
                             <i class="text-primary ti ti-pencil me-1"></i>'.__('adminstaticword.Change').' '.__('adminstaticword.Mentor').'</a>
                         </div>
                       </div>';
- 
+              }
+            if(permissionCheck(['mentee_details','All Permission'])){
               $btn .= '<a href="'.route("mentors.student_details", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
- 
+            }
               return $btn;
             })
  
@@ -362,6 +429,10 @@ class MentorController extends Controller
         $mentor = User::where('id', $mentor_id)->first();
         $mentor_name = $mentor ? $mentor->full_name : null;
         $this->data['mentor_name'] = $mentor_name;
+        $this->data['terms'] = Terms::getClientTerms();
+        $program_id = ProgramModel::getClientProgram();
+        $this->data['program_id'] = $program_id;
+        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
         return view(theme_admin.'.mentor.mentor_assign_student', $this->data);
     }
   }
@@ -424,8 +495,7 @@ class MentorController extends Controller
       } else {
         DB::beginTransaction();
         try {
-          $emptyAssignment = DB::table('adm_tran_mentor_assign')
-              ->where('teacher__id', $mentor_id)
+          $emptyAssignment = MentorAssign::where('teacher__id', $mentor_id)
               ->whereNull('student_id')
               ->where('client_id', Auth::user()->client_id)
               ->first();
@@ -433,8 +503,7 @@ class MentorController extends Controller
           $students = $request->student_id;
 
           if ($emptyAssignment && count($students) > 0) {
-              DB::table('adm_tran_mentor_assign')
-                  ->where('mentor_assign_id', $emptyAssignment->mentor_assign_id)
+              MentorAssign::where('mentor_assign_id', $emptyAssignment->mentor_assign_id)
                   ->update([
                       'student_id' => array_shift($students), // take first student
                       'start_date' => now(),
@@ -444,7 +513,7 @@ class MentorController extends Controller
           }
 
           foreach ($students as $studentId) {
-              DB::table('adm_tran_mentor_assign')->insert([
+              MentorAssign::create([
                   'teacher__id' => $mentor_id,
                   'student_id'  => $studentId,
                   'start_date'  => now(),
@@ -587,7 +656,6 @@ class MentorController extends Controller
         'user_img' => $this->data['student']->user_img,
     ];
 
-    // Get completed mentorship sessions
     $completed_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
         ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
         ->where('ma.student_id', $student_id)
@@ -606,8 +674,7 @@ class MentorController extends Controller
         ->get();
 
     $mentorship_sessions = $completed_sessions->map(function ($row) use ($student_id) {
-        $dir = DB::table('adm_tran_mentor_diractory')
-            ->where('routine_id', $row->routine_id)
+        $dir = MentorDiractory::where('routine_id', $row->routine_id)
             ->where('student_id', $student_id)
             ->where('teacher_id', $row->user_id)
             ->where('client_id', Auth::user()->client_id)
@@ -617,13 +684,11 @@ class MentorController extends Controller
             return null;
         }
 
-        $rating = DB::table('adm_tran_mentor_diractory_rating')
-            ->where('mentor_diractory_id', $dir->mentor_diractory_id)
+        $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
             ->where('student_id', $student_id)
             ->where('client_id', Auth::user()->client_id)
             ->value('number_of_rating'); 
 
-        // Ensure consistent date parsing
         $sessionDate = Carbon::parse($row->date);
         
         return [
@@ -643,8 +708,7 @@ class MentorController extends Controller
     ->filter()
     ->values();
 
-    // Get all mentor assignments for this student in chronological order
-    $all_mentor_assignments = DB::table('adm_tran_mentor_assign as ma')
+    $all_mentor_assignments = MentorAssign::from('adm_tran_mentor_assign as ma')
         ->join('users as u', 'u.id', 'ma.teacher__id')
         ->where('ma.student_id', $student_id)
         ->where('ma.client_id', Auth::user()->client_id)
@@ -661,14 +725,12 @@ class MentorController extends Controller
         ->orderBy('ma.start_date')
         ->get();
 
-    // Process mentor changes by comparing consecutive assignments
     $mentor_change_items = collect();
 
     for ($i = 0; $i < count($all_mentor_assignments) - 1; $i++) {
         $current = $all_mentor_assignments[$i];
         $next = $all_mentor_assignments[$i + 1];
         
-        // If current mentor ended and next mentor started, it's a change
         if ($current->end_date && $current->change_mentor_request === 'c') {
             $changeDate = Carbon::parse($current->end_date);
             
@@ -696,9 +758,8 @@ class MentorController extends Controller
         }
     }
 
-    // Alternative approach if the above doesn't work - try direct query method
     if ($mentor_change_items->isEmpty()) {
-        $mentor_changes_direct = DB::table('adm_tran_mentor_assign as ma1')
+        $mentor_changes_direct = MentorAssign::from('adm_tran_mentor_assign as ma1')
             ->join('users as old_mentor', 'old_mentor.id', 'ma1.teacher__id')
             ->where('ma1.student_id', $student_id)
             ->where('ma1.client_id', Auth::user()->client_id)
@@ -714,8 +775,7 @@ class MentorController extends Controller
             ->get();
 
         $mentor_change_items = $mentor_changes_direct->map(function($change) use ($student_id) {
-            // Find the next mentor after this change
-            $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+            $new_mentor = MentorAssign::from('adm_tran_mentor_assign as ma')
                 ->join('users as u', 'u.id', 'ma.teacher__id')
                 ->where('ma.student_id', $student_id)
                 ->where('ma.client_id', Auth::user()->client_id)
@@ -728,9 +788,8 @@ class MentorController extends Controller
                 ])
                 ->first();
 
-            // If no next mentor found, check current active mentor
             if (!$new_mentor) {
-                $new_mentor = DB::table('adm_tran_mentor_assign as ma')
+                $new_mentor = MentorAssign::from('adm_tran_mentor_assign as ma')
                     ->join('users as u', 'u.id', 'ma.teacher__id')
                     ->where('ma.student_id', $student_id)
                     ->where('ma.client_id', Auth::user()->client_id)
@@ -764,6 +823,15 @@ class MentorController extends Controller
         ->values();
 
     $this->data['mentorship_timeline'] = $timeline_items;
+
+    $currentMentor = MentorAssign::from('adm_tran_mentor_assign as ma')
+    ->where('ma.student_id', $student_id)
+    ->where('ma.client_id', Auth::user()->client_id)
+    ->where('ma.is_active', 'y')
+    ->select('ma.teacher__id as mentor_id')
+    ->first();
+
+    $this->data['current_mentor_id'] = $currentMentor ? $currentMentor->mentor_id : null;
     
     return view(theme_admin.'.mentor.mentor_student_details', $this->data);
   }
@@ -778,10 +846,10 @@ class MentorController extends Controller
     try {
         $newMentorId = $request->mentor_id;
 
-        DB::table('adm_tran_mentor_assign')
-            ->where('teacher__id', $mentor_id)
+        MentorAssign::where('teacher__id', $mentor_id)
             ->where('student_id', $student_id)
             ->where('is_active', 'y')
+            ->where('client_id',Auth::user()->client_id)
             ->update([
                 'is_active' => 'n',
                 'end_date'  => now(),
@@ -790,15 +858,14 @@ class MentorController extends Controller
                 'updated_by'=> Auth::id()
             ]);
 
-        $nullSlot = DB::table('adm_tran_mentor_assign')
+        $nullSlot = MentorAssign::where('client_id',Auth::user()->client_id)
             ->where('teacher__id', $newMentorId)
             ->whereNull('student_id')
             ->where('is_active', 'y')
             ->first();
 
         if ($nullSlot) {
-            DB::table('adm_tran_mentor_assign')
-                ->where('mentor_assign_id', $nullSlot->mentor_assign_id)
+            MentorAssign::where('mentor_assign_id', $nullSlot->mentor_assign_id)
                 ->update([
                     'student_id' => $student_id,
                     'start_date' => now(),
@@ -806,7 +873,7 @@ class MentorController extends Controller
                     'updated_by' => Auth::id()
                 ]);
         } else {
-            DB::table('adm_tran_mentor_assign')->insert([
+            MentorAssign::create([
                 'teacher__id'   => $newMentorId,
                 'student_id'    => $student_id,
                 'start_date'    => now(),
@@ -919,8 +986,7 @@ class MentorController extends Controller
 
         DB::beginTransaction();
         try {
-          $this->data['mentor_info'] = DB::table('adm_tran_mentor_assign')
-              ->where('teacher__id', $mentor_id)
+          $this->data['mentor_info'] = MentorAssign::where('teacher__id', $mentor_id)
               ->where('student_id', $student_id)
               ->where('is_active','y')
               ->where('client_id', Auth::user()->client_id)
@@ -931,8 +997,7 @@ class MentorController extends Controller
             if ($actionType === 'reject') {
               
                 // Reject case
-                DB::table('adm_tran_mentor_change_application')
-                    ->where('mentor_assign_id', $mentor_assign_id)
+                MentorChangeApplication::where('mentor_assign_id', $mentor_assign_id)
                     ->where('change_mentor_request','a')
                     ->where('is_active','y')
                     ->update([
@@ -942,8 +1007,7 @@ class MentorController extends Controller
                         'updated_by' => Auth::id()
                     ]);
 
-                DB::table('adm_tran_mentor_assign')
-                    ->where('mentor_assign_id', $mentor_assign_id)
+                MentorAssign::where('mentor_assign_id', $mentor_assign_id)
                     ->update([
                         'change_mentor_request' => 'r',
                         'updated_at' => now(),
@@ -968,10 +1032,10 @@ class MentorController extends Controller
             $newMentorId = $request->mentor_id;
 
             // 1) Update old mentor assign
-            DB::table('adm_tran_mentor_assign')
-                ->where('teacher__id', $mentor_id)
+            MentorAssign::where('teacher__id', $mentor_id)
                 ->where('student_id', $student_id)
                 ->where('is_active', 'y')
+                ->where('client_id',Auth::user()->client_id)
                 ->update([
                     'is_active'             => 'n',
                     'end_date'              => now(),
@@ -981,8 +1045,7 @@ class MentorController extends Controller
                 ]);
 
             // 2) Update change_application table also
-            DB::table('adm_tran_mentor_change_application')
-                ->where('mentor_assign_id', $mentor_assign_id)
+           MentorChangeApplication::where('mentor_assign_id', $mentor_assign_id)
                 ->where('change_mentor_request','a')
                 ->where('is_active','y')
                 ->update([
@@ -993,15 +1056,13 @@ class MentorController extends Controller
                 ]);
 
             // 3) New mentor assign logic
-            $nullSlot = DB::table('adm_tran_mentor_assign')
-                ->where('teacher__id', $newMentorId)
+            $nullSlot = MentorAssign::where('teacher__id', $newMentorId)
                 ->whereNull('student_id')
                 ->where('is_active', 'y')
                 ->first();
 
             if ($nullSlot) {
-                DB::table('adm_tran_mentor_assign')
-                    ->where('mentor_assign_id', $nullSlot->mentor_assign_id)
+                MentorAssign::where('mentor_assign_id', $nullSlot->mentor_assign_id)
                     ->update([
                         'student_id' => $student_id,
                         'start_date' => now(),
@@ -1009,7 +1070,7 @@ class MentorController extends Controller
                         'updated_by' => Auth::id()
                     ]);
             } else {
-                DB::table('adm_tran_mentor_assign')->insert([
+                MentorAssign::create([
                     'teacher__id'   => $newMentorId,
                     'student_id'    => $student_id,
                     'start_date'    => now(),
@@ -1038,8 +1099,7 @@ class MentorController extends Controller
 
     } else {
         // GET request = show modal
-        $this->data['mentor_info'] = DB::table('adm_tran_mentor_assign')
-            ->where('teacher__id', $mentor_id)
+        $this->data['mentor_info'] = MentorAssign::where('teacher__id', $mentor_id)
             ->where('student_id', $student_id)
             ->where('is_active','y')
             ->where('client_id', Auth::user()->client_id)
@@ -1145,6 +1205,7 @@ class MentorController extends Controller
     ->where('ma.change_mentor_request', 'a')
     ->where('mca.is_active', 'y')
     ->where('ma.is_active', 'y')
+    ->where('ma.client_id',Auth::user()->client_id)
     ->select([
         'users.*',                        
         'teacher.full_name as teacher_name',   
@@ -1181,12 +1242,14 @@ class MentorController extends Controller
           return '';
         })
         ->addColumn('action', function($row) {
+          $btn = '';
+          if(permissionCheck(['change_mentor','All Permission'])){
           $btn = '<a href="javascript:void(0);"
                       data-action="'.route("mentors.change_mentor_with_reason",[$row->teacher_id, $row->id]).'" data-title="'.__('adminstaticword.Change').' '.__('adminstaticword.Mentor').'"
                       class="btn btn-sm btn-icon btn-label-primary form-open">
                       <i class="text-primary ti ti-arrow-right"></i>
                     </a>';
- 
+          }
           return $btn;
       })
       ->rawColumns(['action', 'mentee_name', 'current_mentor', 'date_time'])
@@ -1203,6 +1266,7 @@ class MentorController extends Controller
             $join->on('mca.mentor_assign_id', '=', 'ma.mentor_assign_id')
                 ->on('mca.created_by', '=', 'ma.student_id');
         })
+        ->where('ma.client_id',Auth::user()->client_id)
         ->whereIn('ma.change_mentor_request', ['c','r'])
        ->whereIn('mca.change_mentor_request', ['c','r'])
         //->groupBy('ma.student_id')
@@ -1262,8 +1326,8 @@ class MentorController extends Controller
       try {
           $old_data = User::findOrFail($id);
     
-          DB::table('adm_tran_mentor_assign')
-          ->where('teacher__id', $id)
+          MentorAssign::where('teacher__id', $id)
+          ->where('client_id',Auth::user()->client_id)
           ->update(['is_active' => 'n']);
 
           ActivityLog::create_activity_log('delete', 'Mentor', $id);

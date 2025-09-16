@@ -113,6 +113,17 @@
           @endif
         </ul>
       </div>
+      @if($is_student)
+      <div class="col-12">
+              <a class="btn btn-label-primary mt-3" 
+               href="{{$route_change_academic_info}}"
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-certificate ti-xs me-1"></i>
+                Change Academic Info.
+              </a>
+      </div>
+      @endif
     </div>
     <div class="row">
       <div class="col-12">
@@ -145,20 +156,31 @@
                             </div>
                           </div>
                           <table class="table newtab">
-                            <thead>
-                                <tr>
-                                    <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
-                                    <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                              @foreach($row as $key1=>$value)
-                              <tr class="examsem_2">
-                                <td class="text-truncate" rowspan="">{{$value->term_name}}</td>
-                                <td class="text-truncate">{{$value->title}}</td>
-                              </tr>
-                              @endforeach
-                            </tbody>
+                              <thead>
+                                  <tr>
+                                      <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
+                                      <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
+                                  </tr>
+                              </thead>
+                              <tbody>
+                                  @php $hasActiveCourses = false; @endphp
+                                  @foreach($row as $key1=>$value)
+                                      @if($value->course_is_active == 'y' && $value->title)
+                                          @php $hasActiveCourses = true; @endphp
+                                          <tr class="examsem_2">
+                                              <td class="text-truncate" rowspan="">{{$value->term_name}}</td>
+                                              <td class="text-truncate">{{$value->title}}</td>
+                                          </tr>
+                                      @endif
+                                  @endforeach
+                                  @if(!$hasActiveCourses)
+                                      <tr>
+                                          <td colspan="2" class="text-center text-muted">
+                                              <em>No active courses available</em>
+                                          </td>
+                                      </tr>
+                                  @endif
+                              </tbody>
                           </table>
                         </div>
                       </div>

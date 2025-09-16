@@ -2078,8 +2078,7 @@ class ExamPaperAllotmentController extends Controller
       $from_role_id = $request->from_role_id;
       $assign_role_id = $request->role_id;
 
-      $result = DB::table('users')
-      ->select('users.id','users.fname','users.lname','users.email')
+      $result = User::select('users.id','users.fname','users.lname','users.email')
       ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
       ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
       ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
@@ -4717,7 +4716,7 @@ class ExamPaperAllotmentController extends Controller
 
    	if($request->ajax()) {
 
-      $result = DB::table('adm_tran_assign_exam_teacher_student as aets')
+      $result = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
               ->join('adm_tran_assign_exam_student as aes','aes.assign_exam_student_id','=', 'aets.assign_exam_student_id')
               ->join('adm_tran_foil_registration_question_papper as frqp', function($join) use($examination_id, $assigned_teacher_id) {
                 $join->on('frqp.examination_id','=','aets.examination_id');

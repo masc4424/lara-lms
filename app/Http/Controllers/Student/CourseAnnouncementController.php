@@ -36,7 +36,7 @@ class CourseAnnouncementController extends Controller
       $user_id = Auth::user()->id;
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       // Subquery for section
-      $sectionSubquery = DB::table('adm_tran_announcements as a')
+      $sectionSubquery = AnnouncementModel::from('adm_tran_announcements as a')
           ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
               $join->on('cu.course_id', '=', 'a.course_id')
                   ->on('cu.section_id', '=', 'a.section_id')
@@ -47,7 +47,7 @@ class CourseAnnouncementController extends Controller
           ->select('a.announcements_id');
 
       // Subquery for course
-      $courseSubquery = DB::table('adm_tran_announcements as a')
+      $courseSubquery = AnnouncementModel::from('adm_tran_announcements as a')
           ->leftJoin('adm_tran_course_student as cu', function($join) use($user_id) {
               $join->on('cu.course_id', '=', 'a.course_id')
                   ->on('cu.section_id', '=', 'a.section_id')
@@ -58,7 +58,7 @@ class CourseAnnouncementController extends Controller
           ->select('a.announcements_id');
 
       // Subquery for program
-      $programSubquery = DB::table('adm_tran_announcements as a')
+      $programSubquery = AnnouncementModel::from('adm_tran_announcements as a')
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'a.university_program_id')
         ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
         ->join('courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
@@ -74,7 +74,7 @@ class CourseAnnouncementController extends Controller
         ->select('a.announcements_id');
 
       // Main query
-      $results = DB::table('adm_tran_announcements as a')
+      $results = AnnouncementModel::from('adm_tran_announcements as a')
         ->join('users as u', 'u.id', '=', 'a.created_by')
         ->leftJoinSub($sectionSubquery, 'section', function($join) {
             $join->on('section.announcements_id', '=', 'a.announcements_id');

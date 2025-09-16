@@ -16,7 +16,49 @@ class RoutineHeaderModel extends Model
 
     protected $primaryKey = 'routine_header_id';
 
-
+    protected $fillable = [
+        'routine_type',
+        'online_platform',
+        'routine_categories',
+        'omp_details_id',
+        'term_id',
+        'program_id',
+        'course_id',
+        'user_id',
+        'class_joining_link',
+        'is_repeat',
+        'start_date',
+        'end_date',
+        'sun',
+        'mon',
+        'tue',
+        'wed',
+        'thu',
+        'fri',
+        'sat',
+        'start_time',
+        'duration',
+        'end_time',
+        'location',
+        'description',
+        'param1',
+        'param2',
+        'param3',
+        'param4',
+        'param5',
+        'param6',
+        'param7',
+        'param8',
+        'param9',
+        'param10',
+        'client_id',
+        'erp_id',
+        'created_by',
+        'updated_by',
+        'is_active',
+        'is_deleted',
+        'category_id',
+    ];
 
 
     public static function conflictCheck($routineInsertId)

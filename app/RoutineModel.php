@@ -12,7 +12,30 @@ class RoutineModel extends Model
 
     protected $table = 'adm_tran_routine';
     protected $primaryKey = 'routine_id';
-
+    protected $fillable = [
+        'routine_header_id',
+        'date',
+        'start_time',
+        'end_time',
+        'routine_type',
+        'online_platform',
+        'routine_categories',
+        'program_id',
+        'course_id',
+        'user_id',
+        'class_joining_link',
+        'location',
+        'description',
+        'is_conducted',
+        'category_id',
+        'client_id',
+        'erp_id',
+        'created_by',
+        'created_at',
+        'updated_by',
+        'updated_at',
+        'is_active',
+    ];
 
 
     public static function getMyClass($is_scheduled = null, $search_param = null){

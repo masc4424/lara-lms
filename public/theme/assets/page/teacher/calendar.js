@@ -36,6 +36,7 @@ $( document ).ready(function() {
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
       btnJoin = document.querySelector('.btn-join'),
+      markAttendance = document.querySelector('.mark-attendance'),
       btnLessonPlan = document.querySelector('.btn-lesson-plan'),
       eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
@@ -203,6 +204,22 @@ $( document ).ready(function() {
           }
         }
       }
+
+      markAttendance.innerHTML = '';
+      if((startDiff>=0) && (routineCategory=='Class')) {
+        if(eventToUpdate.extendedProps.teacher_routine_mark_attendance_button == 'y')
+        {
+          if(eventToUpdate.extendedProps.teacher_routine_graceday_over == 'n')
+          {
+            markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
+          }
+          else
+          {
+            markAttendance.innerHTML = '<a data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="Grace period expired" data-action="" data-title="Grace period expired" class="btn btn-label-secondary btn-sm me-2" href="javascript:void(0)">Mark Attendance</a>';
+          }
+        }
+      }
+
 
       btnLessonPlan.innerHTML = '';
       if(eventToUpdate) {
@@ -377,16 +394,21 @@ $( document ).ready(function() {
       // // }
     }
     function refreshCalendar() {
+      // if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
+      //   var info = {
+      //     start: calendar.view.activeStart, 
+      //     end: calendar.view.activeEnd
+      //   };
+      //   fetchEvents(info, function(events) {
+      //     calendar.removeAllEvents(); 
+      //     calendar.addEventSource(events);
+      //   });
+      // }
+
       if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
-        var info = {
-          start: calendar.view.activeStart, 
-          end: calendar.view.activeEnd
-        };
-        fetchEvents(info, function(events) {
-          calendar.removeAllEvents(); 
-          calendar.addEventSource(events);
-        });
-      }
+        calendar.removeAllEvents(); // Move it here instead
+        calendar.refetchEvents(); // Use refetchEvents instead of manual fetch
+       }
     }
 
     // Debounce function to prevent multiple rapid calls
@@ -446,6 +468,7 @@ $( document ).ready(function() {
       },
       eventClick: function (info) {
         eventClick(info);
+        loadPophover();
       },
       datesSet: function () {
         modifyToggler();

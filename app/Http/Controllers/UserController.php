@@ -55,11 +55,14 @@ use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
 use GuzzleHttp;
 use Laravel\Passport\Client;
 
 use App\Models\StudentProfileModel;
 use App\TeacherProfileData;
+use App\Models\SyncTeacherProfileData;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -568,7 +571,7 @@ class UserController extends Controller
           DB::select('call parent_to_child_account_structure('.$insertId.')');
 
 
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           // API call to sync user data to central domain start
           if ($syncSetting) {
@@ -758,7 +761,7 @@ class UserController extends Controller
           // API call to sync user data to central domain start
           $insertData['user_type'] = 'op';
 
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($insertId);
@@ -921,7 +924,7 @@ class UserController extends Controller
             ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             // API call to sync user data to central domain start
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
               $response = User::syncUser($id);
@@ -1463,7 +1466,7 @@ class UserController extends Controller
           ActivityLog::create_activity_log('update password', 'User', $id);          
           DB::commit();
           // API call to sync user data to central domain start
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($id);
@@ -1812,7 +1815,7 @@ class UserController extends Controller
           $new_academic_struct_id = $academic_struct_ids[0];
 
           // Determine user_type based on the role in the new academic structure
-          $roleData = DB::table('adm_trn_academic_structure_user_role as asur')
+          $roleData = AcademicStructureUserRoleModel::from('adm_trn_academic_structure_user_role as asur')
               ->join('roles as r', function($join) {
                   $join->on('r.id', '=', 'asur.role_id')
                         ->on('asur.client_id', '=', 'r.client_id');
@@ -2776,8 +2779,7 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
 
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3098,8 +3100,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3189,8 +3190,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3276,8 +3276,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3368,8 +3367,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3450,8 +3448,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3533,8 +3530,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3621,8 +3617,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3702,8 +3697,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
@@ -3785,8 +3779,7 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;

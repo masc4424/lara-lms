@@ -26,6 +26,8 @@ use App\Models\ExamScheduleModel;
 use App\ExaminationNameModel;
 use App\CourseTemplateHeaderModel;
 use App\CourseTemplateModel;
+use App\Models\ScheduleAdmitCard;
+use App\Models\ExamScheduleStudent;
 
 use App\User;
 
@@ -46,7 +48,7 @@ class VenueGenerateAdmitController extends Controller
     // ->groupBy('es.examination_schedule_id')
     // ->get();
 
-    $query = DB::table('adm_tran_exam_schedule_student AS ess')
+    $query = ExamScheduleStudent::from('adm_tran_exam_schedule_student AS ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
     ->leftJoin('adm_tran_schedule_admit_card as sac', function($join) {
         $join->on('sac.examination_schedule_id', '=', 'ess.examination_schedule_id')
@@ -88,8 +90,7 @@ class VenueGenerateAdmitController extends Controller
     // echo "</pre>";dd();
 
     // Get all examination_schedule_ids used in admit cards
-    $usedScheduleIds = DB::table('adm_tran_schedule_admit_card')
-        ->pluck('examination_schedule_id')
+    $usedScheduleIds = ScheduleAdmitCard::pluck('examination_schedule_id')
         ->toArray();
 
     // Check if any schedule is not yet used
@@ -144,7 +145,7 @@ class VenueGenerateAdmitController extends Controller
     try {
       $result = DB::select('CALL AdmitNoGererate(?)', [$id]);
 
-      DB::table('adm_tran_examination_schedule')->where('examination_schedule_id', $id)
+      ExamScheduleModel::where('examination_schedule_id', $id)
           ->update([
               'admit_card_generate_status' => 'c',
               'updated_at' => now(),
@@ -172,7 +173,7 @@ class VenueGenerateAdmitController extends Controller
         {
           sleep(1);
 
-          $student = DB::table('adm_tran_schedule_admit_card as sac')
+          $student = ScheduleAdmitCard::from('adm_tran_schedule_admit_card as sac')
           ->select('ess.registration_no','ess.full_name','ess.pincode','sac.schedule_admit_card_id')
           ->join('adm_tran_exam_schedule_student as ess', function ($join) {
               $join->on(DB::raw('ess.registration_no COLLATE utf8mb4_general_ci'), '=', DB::raw('sac.registration_no COLLATE utf8mb4_general_ci'));
@@ -213,7 +214,7 @@ class VenueGenerateAdmitController extends Controller
 
 
 
-        $this->data['section_details'] = DB::table('adm_tran_schedule_admit_card AS sac')
+        $this->data['section_details'] = ScheduleAdmitCard::from('adm_tran_schedule_admit_card AS sac')
         ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
         ->select('es.schedule_title')
         ->where('sac.examination_schedule_id', '=', $id)
@@ -247,8 +248,11 @@ class VenueGenerateAdmitController extends Controller
         Session::flash('success','Application Process finalized');
         Session::flash('success_details','Application Process finalized for Schedule : '.$schedule->schedule_title);
         return redirect()->back();
-      } else if($schedule->pre_exam_automation_status == 'f') {
-        return back()->withErrors('Application Process failed due to '.$pre_exam_automation_failure_reason)->withInput();
+      } else if ($schedule->pre_exam_automation_status == 'f') {
+            return back()
+                ->withErrors('Application Process failed due to '.$schedule->pre_exam_automation_failure_reason)
+                ->withInput();
+
       } else {
         return redirect()->back();
       }

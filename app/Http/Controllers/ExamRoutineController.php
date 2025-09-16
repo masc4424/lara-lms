@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ExamScheduleModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 Use Auth;
@@ -32,6 +31,7 @@ use App\ExaminationModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleSlotModel;
 use App\Models\ActivityLog;
+use App\Models\ExamScheduleModel;
 
 
 class ExamRoutineController extends Controller
@@ -62,7 +62,7 @@ class ExamRoutineController extends Controller
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     $exam_event = array();   
-    $exam_event = DB::table('adm_tran_examination_schedule_slot as slot')
+    $exam_event = ExamScheduleSlotModel::from('adm_tran_examination_schedule_slot as slot')
                           ->join('adm_tran_examination_schedule_details as details', 'slot.examination_schedule_details_id', '=', 'details.examination_schedule_details_id')
                           ->join('adm_tran_examination_schedule as schedule', 'details.examination_schedule_id', '=', 'schedule.examination_schedule_id')
                           ->leftjoin('courses',function($join) use($parentChildAccount)
@@ -133,8 +133,7 @@ class ExamRoutineController extends Controller
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
-    $schedule_titles = DB::table('adm_tran_examination_schedule')
-      ->where('client_id', Auth::user()->client_id)
+    $schedule_titles = ExamScheduleModel::where('client_id', Auth::user()->client_id)
       ->where('is_active', 'y')
       ->pluck('schedule_title', 'examination_schedule_id');
     $this->data['schedule_titles'] = $schedule_titles;

@@ -10,13 +10,16 @@ class MarkingSchemeHeader extends Model
   protected $table = 'adm_mst_gc_marking_scheme_header';
   protected $primaryKey = 'gc_marking_scheme_header_id';
   protected $fillable = [
+      'is_show_in_details',
       'name',
       'client_id',
       'course_category_id',
+      'erp_id',
       'is_active',
       'created_by',
       'updated_by',
   ];
+
 
   public static function getMarkingScheme(){
     $client_id = Auth::user()->client_id;

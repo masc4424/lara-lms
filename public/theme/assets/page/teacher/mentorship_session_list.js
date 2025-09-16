@@ -67,14 +67,14 @@ $(function () {
             } else if (data === 'u') {
               return '<span class="badge bg-label-info">Upcoming</span>';
             } else {
-              return '<span class="badge bg-label-success">Completed</span>';
+              return '<span class="badge bg-label-primary">Completed</span>';
             }
           }
         },
-        { 
-          targets: 5, 
-          orderable:  false,
-        }
+        // { 
+        //   targets: 4, 
+        //   orderable:  false,
+        // }
       ],
       order: [],
       select: {
@@ -100,7 +100,7 @@ $(function () {
           targets: 4,
           render: function (data, type, row) {
             if (data === 'r') {
-              return '<span class="badge bg-label-danger">Running</span>';
+              return '<span class="badge bg-label-success">Running</span>';
             } else if (data === 'u') {
               return '<span class="badge bg-label-info">Upcoming</span>';
             } else {

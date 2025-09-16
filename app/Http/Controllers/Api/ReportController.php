@@ -64,7 +64,7 @@ class ReportController extends BaseController
 					{
 						foreach($reportData['rankLists'] as $key => $rankList)
 						{
-							$user_img = (!empty($rankList->user_img) && ImageHelper::file_exists_check('profile_img/'.$rankList->user_img)) ? URL::to('').AWS_PATH_SHOW.'/profile_img/'.$rankList->user_img : NULL;
+							$user_img = (!empty($rankList->user_img) && ImageHelper::file_exists_check('profile_img/'.$rankList->user_img)) ? ImageHelper::file_get_content('profile_img/'.$rankList->user_img) : NULL;
 							$rankLists[] = [
 								'rank' => (int)($key+1),
 								'studentName' => (string)$rankList->full_name,
@@ -245,7 +245,7 @@ class ReportController extends BaseController
                 $preview_image = NULL;
               } else {
                 if(ImageHelper::file_exists_check('course/'.$value->preview_image)) {
-                  $preview_image = AWS_PATH_SHOW.'/course/'.$value->preview_image;
+                  $preview_image = ImageHelper::file_get_content('course/'.$value->preview_image);
                 } else {
                   $preview_image = $default_course_img;
                 }
@@ -323,7 +323,7 @@ class ReportController extends BaseController
                 $preview_image = NULL;
               } else {
                 if(ImageHelper::file_exists_check('course/'.$attendance->preview_image)) {
-                  $preview_image = AWS_PATH_SHOW.'/course/'.$attendance->preview_image;
+                  $preview_image = ImageHelper::file_get_content('course/'.$attendance->preview_image);
                 } else {
                   $preview_image = $default_course_img;
                 }

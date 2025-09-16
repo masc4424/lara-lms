@@ -3,7 +3,7 @@
     <p class="text-muted mb-1 fw-semibold">Student</p>
     <div class="d-flex align-items-center">
       @if(!empty($student_profile_data['user_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student_profile_data['user_img']))
-        <img src="{{AWS_PATH_SHOW}}/profile_img/{{$student_profile_data['user_img']}}" alt="user-avatar" class="rounded-circle me-2 w-px-40 h-px-40 rounded" id="uploadedAvatar">
+        <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student_profile_data['user_img']) }}" alt="user-avatar" class="rounded-circle me-2 w-px-40 h-px-40 rounded" id="uploadedAvatar">
       @else
         {!! default_user_profile_image($student_profile_data['short_name'],'rounded-circle me-2 w-px-40 h-px-40','uploadedAvatar') !!}
       @endif
@@ -18,7 +18,7 @@
     <p class="text-muted mb-1 fw-semibold">{{__('adminstaticword.Current')}} {{__('adminstaticword.Mentor')}}</p>
     <div class="d-flex align-items-center">
       @if(!empty($mentor_data['user_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$mentor_data['user_img']))
-        <img src="{{AWS_PATH_SHOW}}/profile_img/{{$mentor_data['user_img']}}" alt="user-avatar" class="rounded-circle me-2 w-px-40 h-px-40 rounded" id="uploadedAvatar">
+        <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$mentor_data['user_img']) }}" alt="user-avatar" class="rounded-circle me-2 w-px-40 h-px-40 rounded" id="uploadedAvatar">
       @else
         {!! default_user_profile_image($mentor_data['short_name'],'rounded-circle me-2 w-px-40 h-px-40','uploadedAvatar') !!}
       @endif

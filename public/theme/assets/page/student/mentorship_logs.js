@@ -68,9 +68,6 @@ $(document).on('submit', '.modal[data-id="commonModal"] form', function(e){
   });
 });
 
-// ==========================
-// SIDE MODAL AJAX
-// ==========================
 $(document).on('click', '.side_modal_open', function() {
   var ajaxFormUrl = $(this).data('action');
   $.ajax({
@@ -98,9 +95,6 @@ $(document).on('click', '.side_modal_open', function() {
   });   
 });
 
-// ==========================
-// ⭐ STAR RATING HANDLER
-// ==========================
 $(document).on("click", ".rate-star", function () {
   let value = $(this).data("value");
   $("#ratingValue").val(value);
@@ -114,9 +108,6 @@ $(document).on("click", ".rate-star", function () {
   });
 });
 
-// ==========================
-// 🏷️ TAG BUTTON HANDLER
-// ==========================
 $(document).on("click", ".tag-btn", function () {
   $(".tag-btn").removeClass("active");
   $(this).addClass("active");
@@ -128,3 +119,26 @@ $(document).on("click", ".side_modal_open", function () {
   $("#mentor_diractory_id").val(dirId);
 });
 
+$('#validation-form').validate({
+  rules: {
+    change_mentor_reason: {
+      required: true,
+    },
+  },
+  messages: {
+    change_mentor_reason: {
+      required: "Please enter a reason for change",
+    },
+  },
+  errorElement: 'span',
+  errorPlacement: function (error, element) {
+    error.addClass('invalid-feedback');
+    element.closest('.form-group').append(error);
+  },
+  highlight: function (element, errorClass, validClass) {
+    $(element).addClass('is-invalid');
+  },
+  unhighlight: function (element, errorClass, validClass) {
+    $(element).removeClass('is-invalid');
+  }
+});

@@ -74,6 +74,7 @@ use App\AwardModel;
 use App\ProgramStudentModel;
 use App\TempStudentRegistrationModel;
 use App\Models\ActivityLog;
+use App\Models\TempStudentProgramSwap;
 
 class StudentProgramChangeController extends Controller
 {
@@ -94,7 +95,7 @@ class StudentProgramChangeController extends Controller
         $program_id= $request->program_id;
         $client_id = Auth::user()->client_id;
 
-        $student_result = DB::table('adm_tran_program_student as ps')->join('users as u', 'u.id', '=', 'ps.user_id')
+        $student_result = ProgramStudentModel::from('adm_tran_program_student as ps')->join('users as u', 'u.id', '=', 'ps.user_id')
                 ->where(['ps.university_program_id' => $university_program_id, 'ps.term_id' => $term_id,'ps.program_id' => $program_id, 'u.status' => 1, 'ps.client_id' => $client_id])
                 ->select('ps.user_id','u.full_name',  'u.email', 'ps.program_student_id');
         
@@ -179,12 +180,12 @@ class StudentProgramChangeController extends Controller
 
           }
 
-          $deleteExistingData = DB::table('adm_trn_temp_student_program_swap')->where(['created_by' => $created_by, 'client_id' => $client_id])->delete();
-          $insertTermTable = DB::table('adm_trn_temp_student_program_swap')->insert($insert_data);
+          $deleteExistingData = TempStudentProgramSwap::where(['created_by' => $created_by, 'client_id' => $client_id])->delete();
+          $insertTermTable = TempStudentProgramSwap::insert($insert_data);
 
           if($insertTermTable){
             // Program Change //
-            DB::table('adm_tran_program_student')->insertUsing(
+             ProgramStudentModel::insertUsing(
                 [
                   'academic_struct_id',
                   'university_program_id',
@@ -195,7 +196,7 @@ class StudentProgramChangeController extends Controller
                   'client_id',
                   'created_by',
                 ],
-                DB::table('adm_tran_program_student as ps')
+                ProgramStudentModel::from('adm_tran_program_student as ps')
                     ->join('adm_trn_temp_student_program_swap as sps', function ($join) {
                     $join->on('sps.program_student_id', '=', 'ps.program_student_id')
                     ->whereColumn('sps.university_program_id', '!=', 'ps.university_program_id');

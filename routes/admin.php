@@ -94,6 +94,7 @@ Route::any('/api-import/edit-partial-mark-rules/{id}', 'ApiImportController@edit
 Route::any('/api-import/edit-po/{id}', 'ApiImportController@editPO')->name('development_mode.editPO');
 Route::any('/api-import/edit-faq/{id}', 'ApiImportController@editFaq')->name('development_mode.editFaq');
 Route::any('/api-import/edit-external-api/{id}', 'ApiImportController@editExternaLink')->name('development_mode.editExternaLink');
+Route::any('/api-import/edit-student-academic-info-api/{id}', 'ApiImportController@editStudentAcademicInfo')->name('development_mode.editStudentAcademicInfo');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -650,6 +651,9 @@ Route::prefix('question')->group(function (){
 
 
                 Route::any('basic_information/{id}','StudentController@basic_information')->name('student.basic_information');
+                Route::any('change-academic-info/{id}','StudentController@ChangeAcadmicInfo')->name('student.ChangeAcadmicInfo');
+                Route::post('update-academic-info', 'StudentController@UpdateAcadmicInfo')->name('student.UpdateAcadmicInfo');
+                Route::post('delete-academic-info', 'StudentController@DeleteAcademicInfo')->name('student.DeleteAcademicInfo');
                 
 
                 });

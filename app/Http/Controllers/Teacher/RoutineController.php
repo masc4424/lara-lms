@@ -26,6 +26,11 @@ use App\CommonModel;
 use App\Models\ActivityLog;
 use App\OMPDetailsModel;
 use App\UniversityProgramModel;
+use App\CourseUser;
+use App\AcademicStructModel;
+use App\ExaminationModel;
+use App\ClientSettingsValueModel;
+use DateTime;
 
 
 class RoutineController extends Controller
@@ -56,7 +61,7 @@ class RoutineController extends Controller
       $firstTerm = $this->data['terms']->first();
       $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
 
-      $this->data['courses'] = DB::table('adm_trn_course_user as cu')
+      $this->data['courses'] = CourseUser::from('adm_trn_course_user as cu')
           ->join('courses as c', 'c.id', '=', 'cu.course_id')
           ->where('cu.client_id', Auth::user()->client_id)
           ->where('cu.term_id', $this->data['selected_term_id'])  
@@ -76,8 +81,7 @@ class RoutineController extends Controller
           ->pluck('name','university_program_id')
           ->all();
 
-      $this->data['departments'] = DB::table('adm_tran_academic_struct')
-          ->where('client_id', Auth::user()->client_id)
+      $this->data['departments'] = AcademicStructModel::where('client_id', Auth::user()->client_id)
           ->where('academic_type_id', 2)
           ->where('is_active', 'y')
           ->get(['academic_struct_id', 'name']);
@@ -92,7 +96,7 @@ class RoutineController extends Controller
 
     public function fetch_events(Request $request)
     {
-      $class_event = DB::table('adm_tran_routine as routine')
+      $class_event = RoutineModel::from('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
                             ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
@@ -187,7 +191,8 @@ class RoutineController extends Controller
                               program.name as program_name,
                               courses.title as course_name,
                               GROUP_CONCAT( DISTINCT section.name) as section_name,
-                              GROUP_CONCAT( DISTINCT g.name) as group_name
+                              GROUP_CONCAT( DISTINCT g.name) as group_name,
+                              routine.date as routine_start_date
                           ")->groupBy('routine.routine_id')->get();
 
 
@@ -195,7 +200,7 @@ class RoutineController extends Controller
 
 
 
-     $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+     $exam_event = ExaminationModel::join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
     ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
     ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
     ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -244,6 +249,8 @@ class RoutineController extends Controller
     //->limit(5)
     ->get();
 
+   
+
 
     $calendar_events = $class_event->merge($exam_event);   
     
@@ -257,6 +264,39 @@ class RoutineController extends Controller
           $calendar_event->joinLink = route('myexams.preprocessing',['join-online-exam',$calendar_event->id]);
         } else {
           $calendar_event->joinLink = route('teacher.routine.join_online_class',$calendar_event->id); 
+          $calendar_event->attandenceLink = route('teacher.routine.attandance', $calendar_event->id);
+
+          
+          if(!permissionCheck(['teacher_routine_mark_attendance','All Permission'])){
+            $calendar_event->teacher_routine_mark_attendance_button = 'n';
+          }
+          else
+          {
+            $calendar_event->teacher_routine_mark_attendance_button = 'y';
+          }
+
+           $client_attendance_grace_period = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->select('attendance_grace_period_for_teacher')->first();
+          $max_grace_period = $client_attendance_grace_period->attendance_grace_period_for_teacher + 1;
+
+
+          $now = new DateTime();
+
+          // Combine date and end time
+          $routineEndDateTime = new DateTime($calendar_event->routine_start_date);
+
+          // Add days to the original date
+          $routineDatePlusgraceDays = new DateTime($calendar_event->routine_start_date);
+          $routineDatePlusgraceDays->modify('+'.$max_grace_period.' days');
+
+          if ($now > $routineDatePlusgraceDays) {
+              $calendar_event->teacher_routine_graceday_over = 'y';
+          }
+          else
+          {
+            $calendar_event->teacher_routine_graceday_over = 'n';
+          }
+
+
         }
         return $calendar_event;
       });
@@ -283,7 +323,7 @@ class RoutineController extends Controller
       try 
       {
         //Class Conducted
-        DB::table('adm_tran_routine')->where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
+        RoutineModel::where('routine_id', $routine_id)->update(['is_conducted'=>'y']);
         if($routine_details->online_platform == 3 && !empty($routine_details->class_joining_link))
         {
           return redirect($routine_details->class_joining_link);

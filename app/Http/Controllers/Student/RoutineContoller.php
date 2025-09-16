@@ -20,7 +20,8 @@ use App\RoutineHeaderModel;
 use App\RoutineModel;
 use App\OMPRoutineModel;
 use App\HolyDayCalendar;
-
+use App\CourseStudentModel;
+use App\ExaminationModel;
 
 
 class RoutineContoller extends Controller
@@ -37,7 +38,7 @@ class RoutineContoller extends Controller
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
       $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
-      $this->data['courses'] = DB::table('adm_tran_course_student as course_students')
+      $this->data['courses'] = CourseStudentModel::from('adm_tran_course_student as course_students')
                         ->join('courses', 'course_students.course_id', '=', 'courses.id')
                         ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
                         ->where('courses.is_active', '=', 'y')
@@ -51,7 +52,7 @@ class RoutineContoller extends Controller
     public function fetch_events(Request $request)
     {
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
-      $class_event = DB::table('adm_tran_routine as routine')
+      $class_event = RoutineModel::from('adm_tran_routine as routine')
                             ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
                             ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
                             ->Join('courses','routine.course_id','courses.id')
@@ -119,8 +120,8 @@ class RoutineContoller extends Controller
                               courses.title as course_name,
                               section.name as section_name,
                               g.name as group_name 
-                          ")->groupBy('routine.routine_id')->get();
-      $exam_event = DB::table('adm_tran_examination')->join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+                          ")->groupBy('routine.routine_id')->toBase()->get();
+      $exam_event = ExaminationModel::join('adm_mst_examination_configuration_details', 'adm_mst_examination_configuration_details.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
       ->leftJoin('courses', 'courses.id', '=', 'adm_mst_examination_configuration_details.course_id')
       ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
       ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 'adm_tran_examination.examination_id')
