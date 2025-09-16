@@ -130,6 +130,14 @@
                     {{ $bloom->description }}
                   </small>
                 </div>
+                @if(!empty($bloom->desc))
+                  <div class="col-md-12 mb-3">
+                    <small>DESCRIPTION</small>
+                    <small>
+                      {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($bloom->desc) !!}
+                    </small>
+                  </div>
+                @endif
               </div> 
             </div>
           </div>
