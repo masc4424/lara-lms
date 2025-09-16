@@ -318,7 +318,7 @@ class RoutineController extends Controller
    */
   public function create(Request $request)
   {
-
+    
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
@@ -366,7 +366,7 @@ class RoutineController extends Controller
       $startTime = date("H:i:s", strtotime($request->input('begin_at')));
       $endTime   = date("H:i:s", strtotime('+'.$request->input('duration').' minutes', strtotime($request->input('begin_at'))));
 
-      $conflictRoutine = RoutineHeaderModel::where('client_id', Auth::user()->client_id)
+      /*$conflictRoutine = RoutineHeaderModel::where('client_id', Auth::user()->client_id)
           ->where('start_date', $startDate)
           ->where('location', $request->input('location'))
           ->where(function($q) use ($startTime, $endTime) {
@@ -383,7 +383,7 @@ class RoutineController extends Controller
           $validator->after(function ($validator) {
               $validator->errors()->add('location', 'A routine already exists at this location and time.');
           });
-      }
+      }*/
 
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -562,7 +562,7 @@ class RoutineController extends Controller
         
 
 
-
+          
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
 
            //DB::commit();
