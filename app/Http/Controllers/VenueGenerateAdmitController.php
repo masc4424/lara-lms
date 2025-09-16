@@ -248,8 +248,11 @@ class VenueGenerateAdmitController extends Controller
         Session::flash('success','Application Process finalized');
         Session::flash('success_details','Application Process finalized for Schedule : '.$schedule->schedule_title);
         return redirect()->back();
-      } else if($schedule->pre_exam_automation_status == 'f') {
-        return back()->withErrors('Application Process failed due to '.$pre_exam_automation_failure_reason)->withInput();
+      } else if ($schedule->pre_exam_automation_status == 'f') {
+            return back()
+                ->withErrors('Application Process failed due to '.$schedule->pre_exam_automation_failure_reason)
+                ->withInput();
+
       } else {
         return redirect()->back();
       }

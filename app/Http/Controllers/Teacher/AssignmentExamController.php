@@ -14,7 +14,9 @@ use Redirect;
 use Session;
 use App\ExaminationResultDetailsModel;
 use App\Models\ActivityLog;
-
+use App\ExaminationModel;
+use App\CourseUser;
+use App\AssignExamTeacherStudentModel;
 class AssignmentExamController extends Controller
 {
   /**
@@ -27,7 +29,7 @@ class AssignmentExamController extends Controller
   public function index(Request $request)
   {
     if ($request->ajax()) {
-      $results = DB::table('adm_tran_examination as e')
+      $results = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
           e.examination_id,
           e.name,
@@ -111,15 +113,15 @@ class AssignmentExamController extends Controller
 
       $results = $results->groupBy('e.examination_id');
 
-      $examinations = DB::table(DB::raw("({$results->toSql()}) as t1"))
-      ->mergeBindings($results) // Ensures bindings are carried over
-      ->leftJoin('adm_tran_assign_exam_teacher_student as aets', 'aets.examination_id', '=', 't1.examination_id')
-      ->selectRaw('
-          t1.*,
-          SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish
-      ')
-      ->groupBy('t1.examination_id')
-      ->get();
+      $examinations = ExaminationModel::fromSub($results, 't1')
+        ->leftJoin('adm_tran_assign_exam_teacher_student as aets', 'aets.examination_id', '=', 't1.examination_id')
+        ->selectRaw('
+            t1.*,
+            SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish
+        ')
+        ->groupBy('t1.examination_id')
+        ->get();
+
       // dd($examinations);
 
       
@@ -212,8 +214,7 @@ class AssignmentExamController extends Controller
       try
       {
         // Step 1: Subquery for t_s_status
-        $t_s_status = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
         ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -243,7 +244,7 @@ class AssignmentExamController extends Controller
         ->having('adm_tran_examination.examination_id', $id);
 
         // Step 2: Main Query
-        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
           ->joinSub($t_s_status, 't_s_status', function ($join) {
@@ -377,7 +378,7 @@ class AssignmentExamController extends Controller
     {
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
           e.examination_id,
           e.name,
@@ -416,7 +417,7 @@ class AssignmentExamController extends Controller
       ->first();
 
       
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -430,7 +431,7 @@ class AssignmentExamController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
 
@@ -451,8 +452,7 @@ class AssignmentExamController extends Controller
       try
       {
         // Step 1: Subquery for t_s_status
-        $t_s_status = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
         ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -482,7 +482,7 @@ class AssignmentExamController extends Controller
         ->having('adm_tran_examination.examination_id', $id);
 
         // Step 2: Main Query
-        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
           ->joinSub($t_s_status, 't_s_status', function ($join) {
@@ -616,7 +616,7 @@ class AssignmentExamController extends Controller
     {
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
           e.examination_id,
           e.name,
@@ -648,7 +648,7 @@ class AssignmentExamController extends Controller
       ->first();
 
       
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -662,7 +662,7 @@ class AssignmentExamController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
 
@@ -683,8 +683,7 @@ class AssignmentExamController extends Controller
       try
       {
         // Step 1: Subquery for t_s_status
-        $t_s_status = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
         ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -714,7 +713,7 @@ class AssignmentExamController extends Controller
         ->having('adm_tran_examination.examination_id', $id);
 
         // Step 2: Main Query
-        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
           ->joinSub($t_s_status, 't_s_status', function ($join) {
@@ -848,7 +847,7 @@ class AssignmentExamController extends Controller
     {
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
           e.examination_id,
           e.name,
@@ -880,7 +879,7 @@ class AssignmentExamController extends Controller
       ->first();
 
       
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -894,7 +893,7 @@ class AssignmentExamController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
 
@@ -915,8 +914,7 @@ class AssignmentExamController extends Controller
       try
       {
         // Step 1: Subquery for t_s_status
-        $t_s_status = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
         ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -946,7 +944,7 @@ class AssignmentExamController extends Controller
         ->having('adm_tran_examination.examination_id', $id);
 
         // Step 2: Main Query
-        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
           ->joinSub($t_s_status, 't_s_status', function ($join) {
@@ -1080,7 +1078,7 @@ class AssignmentExamController extends Controller
     {
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
           e.examination_id,
           e.name,
@@ -1112,7 +1110,7 @@ class AssignmentExamController extends Controller
       ->first();
 
       
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -1126,7 +1124,7 @@ class AssignmentExamController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
 
@@ -1149,8 +1147,7 @@ class AssignmentExamController extends Controller
       try
       {
         // Step 1: Subquery for t_s_status
-        $t_s_status = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
         ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -1180,7 +1177,7 @@ class AssignmentExamController extends Controller
         ->having('adm_tran_examination.examination_id', $id);
 
         // Step 2: Main Query
-        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
           ->joinSub($t_s_status, 't_s_status', function ($join) {
@@ -1314,7 +1311,7 @@ class AssignmentExamController extends Controller
     {
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
           e.examination_id,
           e.name,
@@ -1346,7 +1343,7 @@ class AssignmentExamController extends Controller
       ->first();
 
       
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
@@ -1354,7 +1351,7 @@ class AssignmentExamController extends Controller
                                       ->groupBy('cu.section_id')
                                       ->select(['cu.section_id','sec.name'])
                                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
 
@@ -1370,7 +1367,7 @@ class AssignmentExamController extends Controller
     DB::beginTransaction();
     try {
        $examination_id = $request->examination_id;
-       $examination_details = DB::table('adm_tran_examination')->where('examination_id',$examination_id)->first();
+       $examination_details = ExaminationModel::where('examination_id',$examination_id)->first();
          /*$update_inputs = [
           'result_process_status' => 'c',
           'updated_by' => Auth::User()->id

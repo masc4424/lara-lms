@@ -54,6 +54,15 @@ use App\Course;
 use App\CommonModel;
 use App\Models\ActivityLog;
 use App\UniversityProgramModel;
+use App\Models\SystemDowloadGnFile;
+use App\Models\QuestionTypeLabel;
+use App\Models\BulkImportHeader;
+use App\AcademicStructModel;
+use App\Models\BulkImportValidation;
+use App\MstCourse;
+use App\Models\BulkImportValidationRule;
+use App\Models\HolyDayType;
+use App\Models\BulkQuestionTagging;
 
 
 
@@ -177,7 +186,7 @@ class BulkImportContoller extends Controller
       $this->data['question_difficulty_option'] = QuestionDifficultyModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
       $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
-      $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
+      $this->data['question_type_option'] = QuestionTypeLabel::where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
 
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
@@ -271,40 +280,41 @@ class BulkImportContoller extends Controller
       else if($slug=='student')
       {
         $file_name="student_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new StudentExport($role), $file_name);
       }
 
       else if($slug=='program')
       {
         $file_name="program_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new ProgramExport($role), $file_name);
       }
 
       else if($slug=='course_master')
       {
         $file_name="course_master_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new courseMasterExport($role), $file_name);
       }
 
       else if($slug=='active_course')
       {
         $file_name="active_course_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new activeCourseExport($role), $file_name);
       }
       else if($slug=='holiday')
       {
         $file_name="active_holiday_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new HolidayExport($role), $file_name);
       }
+      
       else if($slug=='question')
       {
         $file_name="question_".rand()."--.xlsx";
-        DB::table('adm_mst_system_dowload_gn_file')->insert(['name'=>$file_name,'parm_1'=>$role]);
+        SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
         return Excel::download(new QuestionyExport($role), $file_name);
       }
   }
@@ -360,8 +370,9 @@ class BulkImportContoller extends Controller
     }
    
 
-    $header_id=DB::table('adm_tran_bulk_import_header')->insertGetId($header_data);
+    $header = BulkImportHeader::create($header_data);
 
+    $header_id = $header->bulk_import_header_id;
     if($slug == 'question')
     {
       $label_array = isset($request->input('label')[1]) ? $request->input('label')[1] : [];
@@ -385,8 +396,9 @@ class BulkImportContoller extends Controller
 
       ];
 
-      $bqt_id=DB::table('adm_tran_bulk_question_tagging')->insertGetId($bqt);
-   
+      $bqtModel = BulkQuestionTagging::create($bqt);
+
+      $bqt_id = $bqtModel->bulk_question_tagging_id;
 
     }    
     
@@ -471,7 +483,7 @@ class BulkImportContoller extends Controller
         //$staff_results=$this->get_showfiles_record($slug);
         //dd($staff_results);
 
-        $staff_results = DB::table('adm_tran_bulk_import_header as t1')
+        $staff_results = BulkImportHeader::from('adm_tran_bulk_import_header as t1')
         ->join('users as t2','t1.created_by','=','t2.id')
 
         ->join('adm_tran_bulk_import_details as bid','bid.bulk_import_header_id','t1.bulk_import_header_id')
@@ -576,7 +588,7 @@ class BulkImportContoller extends Controller
 
         if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program')
         {
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          $rs = Bulkimportdetail::from('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
@@ -655,7 +667,7 @@ class BulkImportContoller extends Controller
         {
 
 
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          $rs = Bulkimportdetail::from('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
@@ -906,7 +918,7 @@ class BulkImportContoller extends Controller
       else 
       {
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
+        $this->data['row'] = Bulkimportdetail::from('adm_tran_bulk_import_details as atbid')
 
         ->join('adm_tran_bulk_question_tagging as tag','tag.bulk_import_header_id','atbid.bulk_import_header_id')
         ->join('adm_mst_question_type_label as qtl','tag.question_type_id','qtl.question_type_label_id')
@@ -916,10 +928,7 @@ class BulkImportContoller extends Controller
         ->where('atbid.bulk_import_details_id',$id)
         ->first();
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
-        ->first();
+        $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)->first();
 
         //dd($this->data['breadcrumbs']);
         // dd($this->data['employeeDetails']);
@@ -940,7 +949,7 @@ class BulkImportContoller extends Controller
     $rs=array();
     /*if($module_name == 'staff') 
     {*/
-      $rs = DB::table('adm_tran_bulk_import_header as t1')
+      $rs = BulkImportHeader::from('adm_tran_bulk_import_header as t1')
       ->join('users as t2','t1.created_by','=','t2.id')
       ->select('t1.bulk_import_header_id','t1.file_name','t2.full_name as created_by','t1.created_at','t1.status')
       ->where('t1.module_name',$module_name)
@@ -1090,15 +1099,10 @@ class BulkImportContoller extends Controller
         $this->data['countries'] = Country::all();
         $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $id);*/
 
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
-        ->first();
+        $this->data['row'] = Bulkimportdetail::where('bulk_import_details_id',$id)->first();
         // dd($this->data['employeeDetails']);
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
         $this->data['title'] = $this->data['row']->c1;
@@ -1178,15 +1182,10 @@ class BulkImportContoller extends Controller
     {
      
       $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id,null,null,'y');
-      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-      ->select('*')
-      ->where('atbid.bulk_import_details_id',$id)
-      ->first();
+      $this->data['row'] = Bulkimportdetail::where('bulk_import_details_id',$id)->first();
       // dd($this->data['row']);
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+      $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
       $this->data['title'] = $this->data['row']->c1;
@@ -1259,7 +1258,7 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id;
 
       /*Select Program*/
-      $this->data['program'] = DB::table('adm_mst_program as t1')
+      $this->data['program'] = ProgramModel::from('adm_mst_program as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
        // ->where('t1.program_id',$program_id)
@@ -1267,22 +1266,17 @@ class BulkImportContoller extends Controller
 
      /*Select Tearm*/
 
-      $this->data['term'] = DB::table('adm_trn_term as t1')
+      $this->data['term'] = Terms::from('adm_trn_term as t1')
       ->select('t1.term_name')
       ->where('t1.client_id',$client_id)
       ->where('t1.is_active','y')
       ->get();
 
-      $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-      ->select('*')
-      ->where('atbid.bulk_import_details_id',$id)
-      ->first();
+      $this->data['row'] = Bulkimportdetail::where('bulk_import_details_id',$id)->first();
      //dd($this->data['term']);
 
 
-      $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+      $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
       $this->data['title'] = $this->data['row']->c1;
@@ -1414,13 +1408,11 @@ class BulkImportContoller extends Controller
 
      
       /*Start Fetch validation rule */
-      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
-            ->select('ambivr.*')
-            ->get();
+      $select_type = BulkImportValidationRule::all();
       /*End Fetch validation rule */
 
       /*Start Fetch validation rule selected for particular field */
-      $select_validation = DB::table('adm_trn_bulk_import_validation as atbiv')
+      $select_validation = BulkImportValidation::from('adm_trn_bulk_import_validation as atbiv')
             ->Join('adm_mst_bulk_import_validation_rule as ambivr','ambivr.rule_id','=','atbiv.rule_id')
             ->select('atbiv.*','ambivr.rule_name','ambivr.rule_id as rid')
             ->where('atbiv.module_name', '=' , $slug)
@@ -1535,9 +1527,7 @@ class BulkImportContoller extends Controller
 
       
 
-      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
-            ->select('ambivr.*')
-            ->get();
+      $select_type = BulkImportValidationRule::all();
 
         $i = $request->input('i');
         $new_qua = '';
@@ -1602,7 +1592,9 @@ class BulkImportContoller extends Controller
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord
                           );
-            DB::table('adm_trn_bulk_import_validation')->insert($input);
+            BulkImportValidation::create($input);
+
+            
           }
           else
           {
@@ -1617,8 +1609,7 @@ class BulkImportContoller extends Controller
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord
                           );
-            DB::table('adm_trn_bulk_import_validation')
-          ->where('fieldvalidation_id', $validation_id)
+            BulkImportValidation::where('fieldvalidation_id', $validation_id)
           ->update($input);
           }
         }
@@ -1642,7 +1633,7 @@ class BulkImportContoller extends Controller
               return back()->with('delete','Bulk Import Configuration update successfully..');
           }
           else{
-              DB::table('adm_trn_bulk_import_validation')->where('fieldvalidation_id',$fieldvalidation_id)->delete();
+              BulkImportValidation::where('fieldvalidation_id',$fieldvalidation_id)->delete();
               return back()->with('delete',trans('flash.DeletedSuccessfully'));
           }
   }
@@ -1693,15 +1684,10 @@ class BulkImportContoller extends Controller
       else 
       {
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
-        ->first();
+        $this->data['row'] = Bulkimportdetail::where('bulk_import_details_id',$id)->first();
         // dd($this->data['employeeDetails']);
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
         $this->data['title'] = $this->data['row']->c1;
@@ -1763,17 +1749,14 @@ class BulkImportContoller extends Controller
       else 
       {
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
-        ->first();
+        $this->data['row'] = Bulkimportdetail::where('bulk_import_details_id',$id)->first();
         // dd($this->data['employeeDetails']);
 
        // $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
         /*Acadamic Structure*/
 
-        $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+        $academic_structure_group = AcademicGroupModel::from('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
        
@@ -1787,7 +1770,7 @@ class BulkImportContoller extends Controller
 
         /*Template*/
 
-        $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+        $this->data['templates'] = CourseTemplateHeaderModel::from('adm_tran_course_template_header as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -1795,7 +1778,7 @@ class BulkImportContoller extends Controller
 
         /*Level*/
 
-        $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+        $academic_structure_g = AcademicGroupModel::from('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.name',$this->data['row']->c4)
@@ -1804,16 +1787,14 @@ class BulkImportContoller extends Controller
 
      
 
-        $academic_structure = DB::table('adm_tran_academic_struct as t1')
+        $academic_structure = AcademicStructModel::from('adm_tran_academic_struct as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.academic_group_id',$academic_structure_g->academic_group_id)
         ->where('t1.is_active','y')
         ->get();
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
         $this->data['academic_structure'] = $academic_structure;
@@ -1881,9 +1862,7 @@ class BulkImportContoller extends Controller
       {
         $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
+        $this->data['row'] = Bulkimportdetail::where('bulk_import_details_id',$id)
         ->first();
         // dd($this->data['employeeDetails']);
 
@@ -1937,7 +1916,7 @@ class BulkImportContoller extends Controller
 
         */
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -1945,7 +1924,7 @@ class BulkImportContoller extends Controller
 
         $this->data['course_code'] = $course_code;
 
-        $term_name = DB::table('adm_trn_term as t1')
+        $term_name = Terms::from('adm_trn_term as t1')
         ->select('t1.term_name')
         ->where('t1.client_id',Auth::User()->client_id)
        
@@ -1955,7 +1934,7 @@ class BulkImportContoller extends Controller
         $this->data['term_name'] = $term_name;
 
 
-        $program_name = DB::table('adm_mst_program as t1')
+        $program_name = ProgramModel::from('adm_mst_program as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         
@@ -1964,9 +1943,7 @@ class BulkImportContoller extends Controller
 
         $this->data['program_name'] = $program_name;
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
 
         $this->data['title'] = $this->data['row']->c1;
@@ -1979,7 +1956,7 @@ class BulkImportContoller extends Controller
   }
   public function bulk_level_list(Request $request ,$id)
   {
-    $academic_structure = DB::table('adm_tran_academic_struct as t1')
+    $academic_structure = AcademicStructModel::from('adm_tran_academic_struct as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.academic_group_id',$id)
@@ -2042,18 +2019,13 @@ class BulkImportContoller extends Controller
       {
         $this->data['term_list'] = Terms::getClientTerms('client_id',Auth::User()->client_id);
        
-        $this->data['row'] = DB::table('adm_tran_bulk_import_details as atbid')
-        ->select('*')
-        ->where('atbid.bulk_import_details_id',$id)
-        ->first();
+        $this->data['row'] = Bulkimportdetail::where('bulk_import_details_id',$id)->first();
 
-        $this->data['breadcrumbs'] = DB::table('adm_tran_bulk_import_header as header')
-        ->select('*')
-        ->where('header.bulk_import_header_id',$this->data['row']->bulk_import_header_id)
+        $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
         ->first();
        
 
-         $holy_day_type = DB::table('adm_mst_holy_day_type as t1')
+         $holy_day_type = HolyDayType::from('adm_mst_holy_day_type as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -2080,7 +2052,7 @@ class BulkImportContoller extends Controller
     $this->data['question_difficulty_option'] = QuestionDifficultyModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['examination_name_list'] = ExaminationNameModel::getClientExaminationName();
     $this->data['question_categories_list'] = QuestionCategoriesModel::getCategoriesName();
-    $this->data['question_type_option'] = DB::table('adm_mst_question_type_label')->where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
+    $this->data['question_type_option'] = QuestionTypeLabel::where('is_active','y')->whereNotIn('question_type_id',[3,4,8])->where('client_id',Auth::User()->client_id)->select('name','question_type_label_id as question_type_id')->get();
 
     $this->data['course_list'] = Course::getClientCourse(); //getInfo();
     $this->data['program_list'] = ProgramModel::getClientProgram();      
@@ -2105,7 +2077,7 @@ class BulkImportContoller extends Controller
 
         if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='program')
         {
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          $rs = Bulkimportdetail::from('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')
@@ -2184,7 +2156,7 @@ class BulkImportContoller extends Controller
         {
 
 
-          $rs = DB::table('adm_tran_bulk_import_details as t1')
+          $rs = Bulkimportdetail::from('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
           ->leftJoin('adm_trn_bulk_import_validation_ind_status as t3',function($join ) use ($slug) {
             $join->on('t1.bulk_import_details_id','t3.bulk_import_details_id')

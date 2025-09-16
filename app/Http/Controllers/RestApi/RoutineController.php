@@ -41,7 +41,7 @@ class RoutineController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
     try {
       $errors = new MessageBag();
-      DB::beginTransaction();
+
       $header_data = [
         "module_name" =>  "routine_api",
         "status"      =>  1,
@@ -93,8 +93,6 @@ class RoutineController extends BaseController
       }
       //Insert details data into adm_tran_api_import_details table
       APIImportDetails::createAPIHeaderDetails($import_details);
-
-      DB::commit();
 
       //Validate API details data
       $validation_execution = DB::select('call ApiValidation(0,'.$header_id.')');
@@ -195,59 +193,59 @@ class RoutineController extends BaseController
             $inputData['param'.$customParamStart] = $val->$field;
             $customParamStart++;
           }
-        }
-        if($inputData)
-        {
-          //dd($inputData);
-          $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
-          if($routineInsertId)
+          if($inputData)
           {
-            //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
-            if(empty($val->c21)) {
-              $sections = DB::table('adm_trn_course_user as cu');
-              $sections = $sections->join('adm_mst_section',function($join) {
-                $join->on('cu.section_id','adm_mst_section.section_id');  
-              });
-              $sections = $sections->where('cu.course_id', $activeCourseId);
-              $sections = $sections->groupBy('adm_mst_section.section_id');
-              $sections = $sections->pluck('adm_mst_section.section_id')->all();
-            } else {
-              $sections = [];
-              for($i=21; $i<=46; $i++)
-              {
-                $field = 'c'.$i;
-                if(!empty($val->$field)) {
-                  $sections[] = SectionModel::getSectionIdByErpId($val->$field,$lmsClientId);
+            //dd($inputData);
+            $routineInsertId = RoutineHeaderModel::insertGetId($inputData);
+            if($routineInsertId)
+            {
+              //ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
+              if(empty($val->c21)) {
+                $sections = DB::table('adm_trn_course_user as cu');
+                $sections = $sections->join('adm_mst_section',function($join) {
+                  $join->on('cu.section_id','adm_mst_section.section_id');  
+                });
+                $sections = $sections->where('cu.course_id', $activeCourseId);
+                $sections = $sections->groupBy('adm_mst_section.section_id');
+                $sections = $sections->pluck('adm_mst_section.section_id')->all();
+              } else {
+                $sections = [];
+                for($i=21; $i<=46; $i++)
+                {
+                  $field = 'c'.$i;
+                  if(!empty($val->$field)) {
+                    $sections[] = SectionModel::getSectionIdByErpId($val->$field,$lmsClientId);
+                  }
                 }
               }
-            }
-            $inputSubData = [];
-            foreach($sections as $section_id) 
-            {
-              $inputSubData[] = array(
-                'routine_header_id' => $routineInsertId,
-                'section_id'        => $section_id,
-                'created_by'        => $lmsClientUserId
-              );
-            }
-            if(!empty($inputSubData)) {
-              DB::table('adm_tran_routine_header_section')->insert($inputSubData);
-            }
+              $inputSubData = [];
+              foreach($sections as $section_id) 
+              {
+                $inputSubData[] = array(
+                  'routine_header_id' => $routineInsertId,
+                  'section_id'        => $section_id,
+                  'created_by'        => $lmsClientUserId
+                );
+              }
+              if(!empty($inputSubData)) {
+                DB::table('adm_tran_routine_header_section')->insert($inputSubData);
+              }
 
-            $result = RoutineHeaderModel::conflictCheck($routineInsertId);
-            if($result[0]->is_confict > 0)
-            {
-              $customError++;
-              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
-              DB::select("
-                DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
-                DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
-              ");
-            } else {
-              RoutineModel::insertRoutineData($routineInsertId);
-              $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+              $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+              if($result[0]->is_confict > 0)
+              {
+                $customError++;
+                $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+                DB::select("
+                  DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
+                  DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
+                ");
+              } else {
+                RoutineModel::insertRoutineData($routineInsertId);
+                $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
+              }
+              
             }
-            
           }
         }
       }

@@ -166,7 +166,7 @@ class DiscussionController extends Controller
             return $discussion;
         });
 
-        $creators = \DB::table('adm_forum_post as fp')
+        $creators = ForumPost::from('adm_forum_post as fp')
             ->join('users as u', 'fp.created_by', '=', 'u.id')
             ->select('u.id', 'u.full_name')
             ->where('fp.is_active', 1)

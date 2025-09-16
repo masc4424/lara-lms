@@ -198,7 +198,7 @@
   @endif
 
   <!--Mentorship-->
-  @if(permissionCheck(['under_development','All Permission']))
+  @if(permissionCheck(['student_mentorship_logs','All Permission']))
   <li class="menu-item {{ Nav::isRoute('student.mentorship.index') }}">
     <a href="{{route('student.mentorship.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-vocabulary" aria-hidden="true"></i>

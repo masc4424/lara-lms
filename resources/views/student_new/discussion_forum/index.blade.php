@@ -462,7 +462,7 @@
                     <div class="d-flex align-items-center">
                         @if($discussion->totalLikes > 0)
                             @if(!empty($discussion->likerImage))
-                                <img src="{{$discussion->likerImage)}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
+                                <img src="{{$discussion->likerImage}}" alt="user-avatar" class="avatar me-2 rounded-circle" id="uploadedAvatar"  style="width:20px; height:20px">
                             @else
                                 {!! default_user_profile_image($discussion->likerName[0],'avatar me-2 rounded-circle avatar_size','uploadedAvatar',) !!}
                             @endif

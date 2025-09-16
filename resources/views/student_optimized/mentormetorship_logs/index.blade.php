@@ -75,12 +75,14 @@
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
-            <a href="javascript:void(0);" 
-              class="dropdown-item form-open {{ $hasPendingRequest ? 'disabled' : '' }}" 
-              data-action="{{ route('student.mentorship.reason') }}"
-              @if($hasPendingRequest) aria-disabled="true" onclick="return false;" @endif>
-                {{ __('adminstaticword.RequesttoChangeMentor') }}
-            </a>
+              @if(permissionCheck(['student_request_mentor_change','All Permission']))
+                <a href="javascript:void(0);" 
+                  class="dropdown-item form-open {{ $hasPendingRequest ? 'disabled' : '' }}" 
+                  data-action="{{ route('student.mentorship.reason') }}"
+                  @if($hasPendingRequest) aria-disabled="true" onclick="return false;" @endif>
+                    {{ __('adminstaticword.RequesttoChangeMentor') }}
+                </a>
+              @endif
             </li>
           </ul>
         </div>
@@ -198,12 +200,14 @@
                                                                   <span class="rating-number">{{ $item['rating'] }}</span>
                                                               </span>
                                                           @else
+                                                            @if(permissionCheck(['student_rate_mentor_session','All Permission']))
                                                               <a href="javascript:void(0);"
                                                                   class="btn btn-sm btn-outline-primary side_modal_open"
                                                                   aria-controls="offcanvasEnd1"
                                                                   data-action="{{ route('student.mentorship.rating', ['mentor_diractory_id' => $item['mentor_diractory_id']]) }}">
                                                                   Rate Session
                                                               </a>
+                                                            @endif
                                                           @endif
                                                           <small class="text-muted">{{ $item['date'] ?? '' }}</small>
                                                       </div>
