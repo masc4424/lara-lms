@@ -4,7 +4,8 @@
 //Datatable
 $(function () {
  
-  loadDatePicker();
+  loadDateTimePicker();
+
   loadSelect2();
 
 

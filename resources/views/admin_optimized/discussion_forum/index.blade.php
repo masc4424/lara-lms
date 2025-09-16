@@ -90,7 +90,7 @@
                     <!-- Created From Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="start_on" class="form-label">Created From</label>
-                        <div class="input-group datepicker" id="datepickerStart">
+                        <div class="input-group datetimepicker has-end-datetimepicker" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
                             <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
@@ -99,12 +99,12 @@
                     <!-- Created To Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="end_at" class="form-label">Created To</label>
-                        <div class="input-group datepicker" id="datepickerEnd">
+                        <div class="input-group datetimepicker" id="dateTimePickerEnd">
                             <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                     </div>
-
+                  
                     <div class="col-md-3">
                         <label for="topics" class="form-label">Topic</label>
                         <input type="text" id="topics" name="topics" class="form-control" placeholder="Topic" autocomplete="off">
@@ -336,8 +336,8 @@
                     <!-- Created From Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="start_on" class="form-label">Created From</label>
-                        <div class="input-group datepicker" id="datepickerStart">
-                            <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->start_on)) : ''}}" autocomplete="off" data-input>
+                        <div class="input-group datetimepicker datetimepicker-disable-past has-end-datetimepicker" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
+                            <input type="text" id="start_on" name="start_on" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{ isset($row) ? date('d-m-Y H:i', strtotime($row->start_on)) : '' }}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                     </div>
@@ -345,8 +345,8 @@
                     <!-- Created To Date -->
                     <div class="col-md-3 mb-4 form-group">
                         <label for="end_at" class="form-label">Created To</label>
-                        <div class="input-group datepicker" id="datepickerEnd">
-                            <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY" value="{{isset($row) ? date('d-m-Y H:i:s', strtotime($row->end_at)) : ''}}" autocomplete="off" data-input>
+                        <div class="input-group datetimepicker" id="dateTimePickerEnd">
+                            <input type="text" id="end_at" name="end_at" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{ isset($row) ? date('d-m-Y H:i', strtotime($row->end_at)) : '' }}" autocomplete="off" data-input>
                             <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                         </div>
                     </div>

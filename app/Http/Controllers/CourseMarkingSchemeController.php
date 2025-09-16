@@ -55,6 +55,7 @@ class CourseMarkingSchemeController extends Controller
 
       $gc_marking_scheme_course_id = $gcMarkingSchemeCourse->gc_marking_scheme_course_id ?? null;
 
+      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
       $this->data['initial_marking_scheme'] = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', [
           'marking_scheme' => $marking_scheme_data,
           'course_id' => $id,
