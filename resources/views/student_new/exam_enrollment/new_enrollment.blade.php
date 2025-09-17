@@ -140,8 +140,38 @@
                             </div>
                           </div>
                         @endforeach
-                      <div class="d-flex float-end mt-2">
+                      {{-- <div class="d-flex float-end mt-2">
                         <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                      </div> --}}
+                      <div class="d-flex justify-content-end mt-3">
+                        @php
+                          // Get current semester course IDs only (backlog will be separate application)
+                          $currentCourseIds = $courses->pluck('mst_courses_id')->toArray();
+                          
+                          // Find application IDs for this student and examination schedule
+                          $applicationIds = \App\ExaminationScheduleApplication::where('student_id', Auth::user()->id)
+                                            ->where('examination_schedule_id', request()->examination_schedule_id)
+                                            ->pluck('examination_schedule_application_id')
+                                            ->toArray();
+                          
+                          $hasAllCurrentCoursesApplied = false;
+                          
+                          if (!empty($applicationIds)) {
+                              // Get all applied course IDs from these applications
+                              $appliedCourseIds = \App\ExaminationScheduleApplicantCourse::whereIn('examination_schedule_application_id', $applicationIds)
+                                                  ->pluck('mst_courses_id')
+                                                  ->toArray();
+                              
+                              // Check if all current semester courses are already applied for
+                              $hasAllCurrentCoursesApplied = !empty($currentCourseIds) && empty(array_diff($currentCourseIds, $appliedCourseIds));
+                          }
+                        @endphp
+                        
+                        @if($hasAllCurrentCoursesApplied)
+                          <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
+                        @else
+                          <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                        @endif
                       </div>
                     </form>
                   </div>
