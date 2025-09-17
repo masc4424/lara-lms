@@ -664,6 +664,7 @@ class LessonPlanController extends Controller
           'atlp.lesson_plan_units_id',
           'atlp.unit_title as unit_name',
           'atlp.learning_outcome as description',
+          'atlp.description as desc',
           DB::raw('COALESCE(btl.name, "") as blooms_taxonomy_level_name')
       )
       ->where('atlp.lesson_plan_id', $lesson_plan_id)
