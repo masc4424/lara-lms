@@ -83,7 +83,7 @@
                   @endif
                 </th>
                 <th>Total Weightage Marks</th>
-                {{-- <th>total marks</th> --}}
+                <th>total marks</th>
                 {{-- <th>Weighted marks</th> --}}
               </tr>
             </thead>
@@ -97,7 +97,7 @@
                   <td>{{$key}}</td>
                   <td>{{$val['qw']}}</td>
                   <td>{{$val['qtm'] ?? 'N/A'}}</td>
-                  {{-- <td style="width:12px">{{ number_format($val['qaat'], 0)}}</td> --}}
+                  <td style="width:12px">{{ number_format($val['qaat'], 0)}}</td>
                   {{-- <td>{{ number_format($val['qwdm'], 2) }}</td> --}}
                 </tr>
 
@@ -105,13 +105,13 @@
               @endforeach
               
               @endif
-              <tr>
+              {{-- <tr>
                 <td class="fw-bold">Total</td>
                 <td></td>
                 <td></td>
-                {{-- <td style="width:12px"></td> --}}
-                {{-- <td><b>{{ number_format($tot_wdg, 2) }}</b> (Grade {{ isset($grade) && $grade != null ? $grade : 'N/A'}})</td> --}}
-              </tr>
+                <td style="width:12px"></td>
+                <td><b>{{ number_format($tot_wdg, 2) }}</b> (Grade {{ isset($grade) && $grade != null ? $grade : 'N/A'}})</td>
+              </tr> --}}
             </tbody>
           </table>
         </div>
