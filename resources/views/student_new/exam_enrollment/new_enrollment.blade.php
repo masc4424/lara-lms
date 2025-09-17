@@ -157,12 +157,10 @@
                           $hasAllCurrentCoursesApplied = false;
                           
                           if (!empty($applicationIds)) {
-                              // Get all applied course IDs from these applications
                               $appliedCourseIds = \App\ExaminationScheduleApplicantCourse::whereIn('examination_schedule_application_id', $applicationIds)
                                                   ->pluck('mst_courses_id')
                                                   ->toArray();
                               
-                              // Check if all current semester courses are already applied for
                               $hasAllCurrentCoursesApplied = !empty($currentCourseIds) && empty(array_diff($currentCourseIds, $appliedCourseIds));
                           }
                         @endphp
