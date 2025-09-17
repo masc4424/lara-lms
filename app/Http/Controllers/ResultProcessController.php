@@ -157,7 +157,7 @@ class ResultProcessController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
-              DB::beginTransaction();
+            //   DB::beginTransaction();
 
               $schedule_id = $request->schedule_id;
               
@@ -172,10 +172,10 @@ class ResultProcessController extends Controller
                   0                   
               ]);
 
-              DB::commit();
+            //   DB::commit();
               return response()->json(['status' => 'success', 'message' => 'Schedule specific result processed successfully.']);
           } catch (\Exception $e) {
-              DB::rollBack();
+            //   DB::rollBack();
               return response()->json(['status' => 'error', 'message' => 'Failed to execute SP.', 'error' => $e->getMessage()], 500);
           }
       }
@@ -188,7 +188,7 @@ class ResultProcessController extends Controller
   public function paperSpecificResultpage(Request $request, $var_examination_schedule_id)
   {
       if ($request->ajax()) {
-        $data = DB::table('adm_tran_examination_schedule_details as esd')
+        $data = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
           ->join('adm_mst_courses as course', 'course.mst_courses_id', '=', 'esd.mst_courses_id')
           ->where('esd.examination_schedule_id', $var_examination_schedule_id)
           ->where('esd.is_active', 'y')
@@ -230,7 +230,7 @@ class ResultProcessController extends Controller
   {
       if ($request->isMethod('post')) {
           try {
-              DB::beginTransaction();
+            //   DB::beginTransaction();
 
              $examScheduleDetailId = $request->examination_schedule_details_id;
               
@@ -245,10 +245,10 @@ class ResultProcessController extends Controller
                   0                   
               ]);
 
-              DB::commit();
+            //   DB::commit();
               return response()->json(['status' => 'success', 'message' => 'Schedule specific result processed successfully.']);
           } catch (\Exception $e) {
-              DB::rollBack();
+            //   DB::rollBack();
               return response()->json(['status' => 'error', 'message' => 'Failed to execute SP.', 'error' => $e->getMessage()], 500);
           }
       }

@@ -109,7 +109,7 @@ class CourseController extends BaseController
 						$mimeType = $content->code;
 					}
 				}
-        $content->media_path = (!empty($content->media_path) && ImageHelper::file_exists_check('course_content/'.$content->media_path)) ? AWS_PATH_SHOW.'/course_content/'.$content->media_path : NULL;
+        $content->media_path = (!empty($content->media_path) && ImageHelper::file_exists_check('course_content/'.$content->media_path)) ? ImageHelper::file_get_path('course_content/'.$content->media_path) : NULL;
         if($content->code == 'scorm') {
           $encrypted_url = Crypt::encryptString($courseId.'/'.$contentId.'/'.$studentId);
           $content->media_path = url('scorm/preview/'.$encrypted_url);

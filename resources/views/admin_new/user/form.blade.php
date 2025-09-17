@@ -63,7 +63,7 @@
           </div>
           <div class="d-flex align-items-start align-items-sm-center gap-4">
             @if(!empty($row->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$row->user_img))
-              <img src="{{AWS_PATH_SHOW}}/profile_img/{{$row->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+              <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$row->user_img)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
               {!! default_user_profile_image($row->short_name,'w-px-100 h-px-100','uploadedAvatar') !!}
             @endif
@@ -115,7 +115,17 @@
                 <select id="gender" name="gender" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Gender') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Gender') }}</option>
                   @foreach($gender_list as  $gender)
-                  <option value="{{$gender->gender_id}}" @if(!empty($row))  {{($row->gender_id==$gender->gender_id) ? 'selected="selected"' : ''}} @endif>{{$gender->name}} </option>
+                  <option value="{{$gender->gender_id}}" 
+                    
+
+                    @if(old('gender') !== null)
+            {{ old('gender') == $gender->gender_id ? 'selected' : '' }}
+          @elseif(!empty($row))
+            {{ $row->gender_id == $gender->gender_id ? 'selected' : '' }}
+          @endif
+
+
+                    >{{$gender->name}} </option>
                   @endforeach
                 </select>
               </div>
@@ -176,8 +186,21 @@
                   @foreach($availability as $value)
                   <option value="{{$value->availability_id}}" {{ (!empty($selected_availability) && $selected_availability == $value->availability_id) ? 'selected' : '' }}>{{$value->name}}</option>
                   @endforeach --}}
+
+                  @php
+        $selected_availability = old('availability', $row->availability ?? '');
+      @endphp
+                  
                   @foreach($availability as $value)
-                    <option value="{{$value->availability_id}}" {{(isset($row) && ($value->availability_id==$row->availability)) ? 'selected="selected"' : ''}}>{{$value->name}}</option>
+                    <option value="{{$value->availability_id}}" 
+
+                     
+
+
+                      {{ $selected_availability == $value->availability_id ? 'selected' : '' }}
+
+
+                      >{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -187,7 +210,7 @@
           <div class="col-md-12">
             <div class="form-group mb-3">
               <label class="form-label" for="detail">{{ __('adminstaticword.Description') }}</label>
-              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail" maxlength="150">@if(!empty($row->detail)) {{$row->detail}} @endif</textarea>
+              <textarea rows="3" class="form-control" placeholder="Please provide a description (if any)"  name="detail" maxlength="150">{{ old('detail', $row->detail ?? '') }}</textarea>
             </div>
           </div>
           @if($is_edit == 'y')
@@ -231,7 +254,16 @@
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</option>
                   @if(isset($academic_structure) && !empty($academic_structure))
                     @foreach($academic_structure as $strc)
-                    <option value="{{$strc->academic_struct_id}}" {{(isset($row) && ($strc->academic_struct_id==$row->academic_struct_id)) ? 'selected="selected"' : ''}}>{{$strc->name}}</option>
+                    <option value="{{$strc->academic_struct_id}}" 
+                      
+                      @if(old('academic_struct_id') !== null)
+                        {{ old('academic_struct_id') == $strc->academic_struct_id ? 'selected' : '' }}
+                      @elseif(isset($row) && $strc->academic_struct_id == $row->academic_struct_id)
+                        selected
+                      @endif
+
+
+                      >{{$strc->name}}</option>
                     @endforeach
                   @endif
                 </select>
@@ -333,7 +365,9 @@
                         <option value="">{{ __('adminstaticword.Select') }}</option>
                         @if(isset($programs))
                         @foreach ($programs as $program)
-                        <option value="{{ $program->university_program_id }}" {{ (!empty($program_students->university_program_id ?? '') && $program->university_program_id==$program_students->university_program_id) ? 'selected' : ''}}>{{ $program->name }}</option>
+                        <option value="{{ $program->university_program_id }}" 
+                          {{ (old('university_program_id', $program_students->university_program_id ?? '') == $program->university_program_id) ? 'selected' : '' }}
+                        >{{ $program->name }}</option>
                         @endforeach
                         @endif
                       </select>

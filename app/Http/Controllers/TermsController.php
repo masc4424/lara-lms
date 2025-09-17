@@ -25,6 +25,9 @@ use App\UniversityProgramModel;
 use App\TermUpProgramSemesterModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
+use App\Course;
+
 class TermsController extends Controller
 {
 	public function index(Request $request)
@@ -56,8 +59,10 @@ class TermsController extends Controller
 						->addIndexColumn()
 						->addColumn('term_name', function($row){
 							//$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
-
+              $title=$row->term_name;
+              if(permissionCheck(['program_by_term','All Permission'])){
 							$title = '<a href="'.route('terms.program_by_term',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
+              }
 							return $title;
 						})
 						->addColumn('action', function($row){
@@ -233,7 +238,7 @@ class TermsController extends Controller
 			$this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['show_referral_term'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
+      $this->data['show_referral_term'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
@@ -336,7 +341,7 @@ class TermsController extends Controller
 
         $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-      $this->data['show_referral_term'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
+      $this->data['show_referral_term'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
@@ -824,13 +829,12 @@ class TermsController extends Controller
         
 
 
-      $subQueryCourses = DB::table('courses as c')
+      $subQueryCourses = Course::from('courses as c')
       ->leftJoin('adm_tran_course_student as cs', 'c.id', '=', 'cs.course_id')
       ->select('c.id', 'c.term_id', 'c.mst_courses_id', 'c.title', DB::raw('COUNT(DISTINCT cs.user_id) AS course_n_student'))
       ->groupBy('c.id');
 
-      $query = DB::table('adm_mst_university_program')
-      ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
+      $query = UniversityProgramModel::join('adm_tran_academic_struct as as', 'as.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
       ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'adm_mst_university_program.university_program_id')
       ->joinSub($subQueryCourses, 'c', function ($join) {
           $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id');
@@ -924,7 +928,7 @@ class TermsController extends Controller
 
 
 
-      $this->data['term_details'] = DB::table('adm_trn_term')->select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
+      $this->data['term_details'] = Terms::select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
 
 
       $sub_con = '';

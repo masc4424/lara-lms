@@ -9,6 +9,8 @@ use Validator;
 use App\ResultFormateHeaderModel;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\ActivityLog;
+use App\Models\ScheduleResultTemplate;
+use App\ResultTemplateModel;
 
 class ScheduleResultTemplateController extends Controller
 {
@@ -16,7 +18,7 @@ class ScheduleResultTemplateController extends Controller
 	{
 		if($request->ajax()) {
 			try {
-				$results = DB::table('adm_tran_examination_schedule as es')
+				$results = ExamScheduleModel::from('adm_tran_examination_schedule as es')
 										->select(
 												'es.examination_schedule_id',
 												'es.schedule_title',
@@ -90,8 +92,7 @@ class ScheduleResultTemplateController extends Controller
 			} else {
 				DB::beginTransaction();
 				try {
-					$schedule_result_template_object = DB::table('adm_schedule_result_template')
-																				->where('examination_schedule_id', $esid)
+					$schedule_result_template_object = ScheduleResultTemplate::where('examination_schedule_id', $esid)
 																				->where('university_program_id', $upid)
 																				->where('program_id',$pid);
 					$unpdate_inputs = [
@@ -113,8 +114,8 @@ class ScheduleResultTemplateController extends Controller
 					}
 					else
 					{
-						$insertId = DB::table('adm_schedule_result_template')->insertGetId($insert_inputs);
-						ActivityLog::create_activity_log('create', 'Schedule Result Template', $insertId);
+						$insertId = ScheduleResultTemplate::create($insert_inputs)->schedule_result_template_id;
+    				ActivityLog::create_activity_log('create', 'Schedule Result Template', $insertId);
 					}
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=> 'Schedule Result Template']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=> 'Template'])]);
@@ -125,14 +126,12 @@ class ScheduleResultTemplateController extends Controller
 				}
 			}
 		} else {
-			$schedule_result_template = DB::table('adm_schedule_result_template')
-																		->where('examination_schedule_id', $esid)
+			$schedule_result_template = ScheduleResultTemplate::where('examination_schedule_id', $esid)
 																		->where('university_program_id', $upid)
 																		->where('program_id',$pid)
 																		->first();
 			$this->data['row'] = $schedule_result_template;
-			$this->data['result_templates'] = DB::table('adm_result_template')
-			->where('client_id', Auth::User()->client_id)
+			$this->data['result_templates'] = ResultTemplateModel::where('client_id', Auth::User()->client_id)
 			->get(['result_template_id','name']);
 			$formHtml = view(view_admin.'.schedule_result_template.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('schedule_result_template.update',[$esid, $upid, $pid])]);

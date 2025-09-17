@@ -27,6 +27,8 @@ use App\SectionModel;
 use App\CommonModel;
 use App\ProgramStudentModel;
 use App\ExaminationModel;
+use App\CourseUser;
+use App\CourseStudentModel;
 
 use App\Models\LessonPlan;
 
@@ -683,7 +685,7 @@ ON
     {
         $this->data['course_id'] = $course_id;
         $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
-        $this->data['course_sections'] = DB::table('adm_trn_course_user as cu')
+        $this->data['course_sections'] = CourseUser::from('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
@@ -3009,7 +3011,7 @@ ON
         $this->data['id'] = $id;
         if ($request->ajax()) {
             try {
-                $users = DB::table('adm_trn_course_user as cu')
+                $users = CourseUser::from('adm_trn_course_user as cu')
                 ->join('users as u', 'u.id', '=', 'cu.user_id')
                 ->join('courses as c', 'c.id', '=', 'cu.course_id')
                 ->join('adm_trn_term as t', function($join) {
@@ -3226,7 +3228,7 @@ ON
         // $teacher_id = $request->teacher_id;
 
         // $this->data['lesson_plan_details'] = LessonPlan::teacher_activity_lession_plan($university_program_id, $program_id, $teacher_id);
-        $teachers = DB::table('adm_tran_course_student as acs')
+        $teachers = CourseStudentModel::from('adm_tran_course_student as acs')
                 ->join('adm_trn_course_user as acu', function($join) {
                     $join->on('acs.course_id', '=', 'acu.course_id')
                          ->on('acs.section_id', '=', 'acu.section_id');
@@ -3399,16 +3401,14 @@ ON
                 $termEnd = Carbon::parse($termDates->end_date);
             }
             
-            $weeklyClasses = DB::table('adm_tran_routine')
-                ->where('course_id', $item->course_id)
+            $weeklyClasses = RoutineModel::where('course_id', $item->course_id)
                 ->where('user_id', $teacher_id)
                 ->where('routine_categories', 'Classes')
                 ->where('is_active', 'y')
                 ->whereBetween('date', [$weekStart->format('Y-m-d'), $currentDate->format('Y-m-d')])
                 ->count();
             
-            $monthlyClasses = DB::table('adm_tran_routine')
-                ->where('course_id', $item->course_id)
+            $monthlyClasses = RoutineModel::where('course_id', $item->course_id)
                 ->where('user_id', $teacher_id)
                 ->where('routine_categories', 'Classes')
                 ->where('is_active', 'y')
@@ -3417,8 +3417,7 @@ ON
             
             $termWiseClasses = 0;
             if ($termStart && $termEnd) {
-                $termWiseClasses = DB::table('adm_tran_routine')
-                    ->where('course_id', $item->course_id)
+                $termWiseClasses = RoutineModel::where('course_id', $item->course_id)
                     ->where('user_id', $teacher_id)
                     ->where('routine_categories', 'Classes')
                     ->where('is_active', 'y')
@@ -3576,7 +3575,7 @@ ON
 
     public function student_list(Request $request)
     {
-      $results =  DB::table('adm_tran_program_student as ps')
+      $results =  ProgramStudentModel::from('adm_tran_program_student as ps')
                     ->join('users as u', function ($join) {
                         $join->on('ps.user_id', '=', 'u.id')
                           ->where('u.is_deleted', '=', 'n')

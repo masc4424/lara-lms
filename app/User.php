@@ -1167,6 +1167,16 @@ class User extends Authenticatable implements MustVerifyEmail
       return $city_data;
     }
 
+    public static function getIdByEnrolmentId($identification_number,$client_id)
+    {
+      if(!empty($identification_number)) {
+        if(User::where('client_id',$client_id)->where('identification_number',$identification_number)->exists()) {
+          return User::where('client_id',$client_id)->where('identification_number',$identification_number)->first('id')->id;
+        }
+      }
+      return NULL;
+    }
+
 
 
 }

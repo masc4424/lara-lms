@@ -439,10 +439,10 @@ if (document.getElementById('layout-menu')) {
   });
 
   window.setTimeout(function(){
-    $(".alert").fadeTo(300,0).slideUp(4000, function(){
+    $(".alert").fadeTo(300,0).slideUp(2000, function(){
       $(this).remove();
     });
-  },5000);
+  },20000);
 
   let isExamStart = sessionStorage.getItem("isExamStart");
   if(isExamStart == 'y') {
@@ -1109,7 +1109,7 @@ function loadDT(table_id, config)
         "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }
     },
-    lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],
+    lengthMenu: [10, 20, 25, 50, 100],
     pageLength: config.pageLength,
     processing    : config.processing,
     serverSide    : true,

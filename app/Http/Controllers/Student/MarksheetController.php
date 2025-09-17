@@ -25,7 +25,7 @@ class MarksheetController extends Controller
 	{
     $userId = auth()->id();
 
-    $marksheets = DB::table('adm_tran_program_student as ps')
+    $marksheets = ProgramStudentModel::from('adm_tran_program_student as ps')
         ->leftJoin('adm_tran_marksheet_course_student as mcs', 'ps.program_student_id', '=', 'mcs.program_student_id')
         ->leftJoin('adm_mst_university_program as up', 'ps.university_program_id', '=', 'up.university_program_id')
         ->leftJoin('adm_mst_program as p', 'ps.program_id', '=', 'p.program_id')

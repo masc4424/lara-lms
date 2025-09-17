@@ -75,9 +75,12 @@ class NotificationPanelController extends Controller
 
                 ->addColumn('msg_body', function($row){
                     $msg_body = strip_tags($row->msg_body);
-                    return $this->truncateText($msg_body, 50);
-                })             
-               
+                    $truncated = $this->truncateText($msg_body, 50);
+
+                    return '<span title="'.e($msg_body).'">'.$truncated.'</span>';
+
+                })
+
                 ->addColumn('action', function($row){
                 $btn = '';               
                 $btn = '<div class="d-inline-block">
@@ -98,7 +101,7 @@ class NotificationPanelController extends Controller
                         </div>';
                     $file_path = '#';
                     if($row->attachment != null){
-                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                        $file_path = ImageHelper::file_get_path('notification_file/'.$row->attachment);
                     }
                     // if(permissionCheck(['admin_notification_inbox_attachment_download_button', 'All Permission'])){                        
                     //     $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
@@ -254,7 +257,7 @@ class NotificationPanelController extends Controller
 
                         $email_data['msg_title'] = $request->msg_title;
                         $email_data['msg_body'] = $request->msg_body;
-                        $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
+                        $email_data['filename'] = $filename != '' ? ImageHelper::file_get_path('notification_file/'.$filename) : '';
                         $email_data['email_list'] = $email_list;
 
                         $notify_email = Utils::sendNotificationEmail($email_data);
@@ -331,7 +334,7 @@ class NotificationPanelController extends Controller
                             $email_data['msg_title'] = $request->msg_title;
                             $email_data['msg_body'] = $request->msg_body;
                             //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
-                            $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
+                            $email_data['filename'] = $filename != '' ? ImageHelper::file_get_path('notification_file/'.$filename) : '';
                             $email_data['email_list'] = $email_list;
 
                             $notify_email = Utils::sendNotificationEmail($email_data);
@@ -399,7 +402,7 @@ class NotificationPanelController extends Controller
                                 $email_data['msg_title'] = $request->msg_title;
                                 $email_data['msg_body'] = $request->msg_body;
                                 //$email_data['filename'] = $filename != '' ? 'notification_file/'.$filename : '';
-                                $email_data['filename'] = $filename != '' ? AWS_PATH_SHOW.'/notification_file/'.$filename : '';
+                                $email_data['filename'] = $filename != '' ? ImageHelper::file_get_path('notification_file/'.$filename) : '';
                                 $email_data['email_list'] = $email_list;
 
                                 $notify_email = Utils::sendNotificationEmail($email_data);
@@ -648,11 +651,14 @@ class NotificationPanelController extends Controller
                 return DataTables::of($notification)
                 ->addIndexColumn()
 
+                          
                 ->addColumn('msg_body', function($row){
                     $msg_body = strip_tags($row->msg_body);
-                    return $this->truncateText($msg_body, 50);
-                })             
-               
+                    $truncated = $this->truncateText($msg_body, 50);
+
+                    return '<span title="'.e($msg_body).'">'.$truncated.'</span>';
+
+                })
                 ->addColumn('action', function($row){
                 $btn = '';               
                 $btn = '<div class="d-inline-block">
@@ -669,7 +675,7 @@ class NotificationPanelController extends Controller
                         </div>';
                     $file_path = '#';
                     if($row->attachment != null){
-                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
+                        $file_path = ImageHelper::file_get_path('notification_file/'.$row->attachment);
                     }
                     if (permissionCheck(['admin_notification_attachment_button','All Permission'])) {
                         if ($row->attachment != null) {

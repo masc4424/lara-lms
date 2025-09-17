@@ -65,6 +65,8 @@ use App\StudentExaminationModel;
 use App\ProctoringActionValueModel;
 use App\ProctoringResponseValueModel;
 use App\CommonModel;
+use App\ClientSettingsValueModel;
+use App\Models\ExamSlotModel;
 
 use App\Mail\StudentViewSolutionOnboard;
 use Illuminate\Support\Facades\Mail;
@@ -76,6 +78,7 @@ use App\Models\ExamLessonPlanSchedule;
 use App\OMPDetailsModel;
 use App\OMPExaminationModel;
 use App\Models\ExamSlotInvigilatorStudentModel;
+use App\Models\ExaminationLessonPlanSchedule;
 
 use App\ProgramStudentModel;
 
@@ -225,7 +228,7 @@ class ExamSetupController extends Controller
                                         
                                         END AS examination_step_complete_, 
                                         
-                                        CASE WHEN adm_tran_examination.status = "on" 
+                                        CASE WHEN adm_tran_examination.status = "on" AND COUNT(DISTINCT eq.question_id) > 0
                                         
                                         THEN "Generated" 
                                         
@@ -1071,7 +1074,7 @@ class ExamSetupController extends Controller
       }
     }
     $this->data['title']="Create new question paper";
-    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
+    $this->data['ai_image_proctoring'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
     $this->data['course_list'] = Course::getInfo();
     $this->data['client_courses'] = Course::getClientCourse();
     $this->data['exam_type'] = $request->type;
@@ -1115,7 +1118,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
     $this->data['exam_type_text'] = __('adminstaticword.exam');
-    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
+    $this->data['ai_image_proctoring'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -1247,8 +1250,7 @@ class ExamSetupController extends Controller
         //Insert exam configuration data and return insert id
         $examConfigurationId = ExaminationConfigurationModel::where('examination_configuration_id',$this->data['per_info']->examination_configuration_id)->update($examConfigurationData);
 
-        DB::table('adm_tran_assign_exam_student')
-            ->where('examination_id', $this->data['per_info']->examination_id)
+        AssignExamStudentModel::where('examination_id', $this->data['per_info']->examination_id)
             ->update([
                 'is_live_streaming_required' => $examConfigurationData['is_live_streaming_required'],
                 'is_photo_verification_required' => $examConfigurationData['is_photo_verification_required'],
@@ -1418,7 +1420,7 @@ class ExamSetupController extends Controller
     $this->data['exam_type_text'] = __('adminstaticword.exam');
 
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
-    $this->data['ai_image_proctoring'] = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
+    $this->data['ai_image_proctoring'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('ai_image_proctoring');
 
     if($this->data['per_info']->exam_type == 'q') {
       $this->data['exam_type_text'] = __('adminstaticword.Quiz');
@@ -1496,24 +1498,24 @@ class ExamSetupController extends Controller
       DB::beginTransaction();
 
       try {
-        DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id', $examination_id)->delete();
+        ExaminationLessonPlanSchedule::where('examination_id', $examination_id)->delete();
 
-        $exam = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->first();
+        $exam = ExaminationModel::where('examination_id', $examination_id)->first();
         
         $is_updated = true;
 
         // $is_updated = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
 
         if ($exam && $exam->exam_slot_id !== null) {
-          $updateResult = DB::table('adm_tran_examination')->where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
+          $updateResult = ExaminationModel::where('examination_id', $examination_id)->update(['exam_slot_id' => null]);
 
           $is_updated = $updateResult > 0;
         }
 
-        $assignExamStudentIds = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->pluck('assign_exam_student_id');
+        $assignExamStudentIds = AssignExamStudentModel::where('examination_id', $examination_id)->pluck('assign_exam_student_id');
 
         if ($assignExamStudentIds->isNotEmpty()) {
-          DB::table('adm_tran_exam_slot_invigilator_student')->whereIn('assign_exam_student_id', $assignExamStudentIds)->delete();
+          ExamSlotInvigilatorStudentModel::whereIn('assign_exam_student_id', $assignExamStudentIds)->delete();
         }
 
         if ($is_updated) {
@@ -1633,8 +1635,7 @@ class ExamSetupController extends Controller
     try {
       $parsedDate = Carbon::parse($date)->format('Y-m-d');
 
-        $slots = DB::table('adm_tran_exam_slot')
-            ->whereDate('exam_start_at', $parsedDate)
+        $slots = ExamSlotModel::whereDate('exam_start_at', $parsedDate)
             ->where('is_active', 'y')
             ->select('exam_slot_id as id', 'exam_start_at', 'exam_end_at', 'name')
             ->orderBy('exam_start_at')
@@ -1777,18 +1778,16 @@ class ExamSetupController extends Controller
     DB::beginTransaction();
 
     try {
-      DB::table('adm_tran_examination')
-          ->where('examination_id', $request->examination_id)
+      ExaminationModel::where('examination_id', $request->examination_id)
           ->update([
               'exam_slot_id' => $request->exam_slot_id,
               'client_id' =>Auth::user()->client_id,
               'updated_by' => Auth::user()->id,
           ]);
 
-        $slot = DB::table('adm_tran_exam_slot')->where('exam_slot_id', $request->exam_slot_id)->first();
+        $slot = ExamSlotModel::where('exam_slot_id', $request->exam_slot_id)->first();
 
-        DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->updateOrInsert(
+        ExaminationLessonPlanSchedule::updateOrInsert(
                 ['examination_id' => $request->examination_id],
                 [
                   'max_instruction_page_time' => $slot->instruction_page_duration,
@@ -2180,12 +2179,12 @@ class ExamSetupController extends Controller
             //'max_instruction_page_time' => $request->max_instruction_page_time,
              //      'max_answer_sheet_upload_time' => $request->max_answer_sheet_upload_time,
 
-            $exam_info = DB::table('adm_tran_examination as e')
+            $exam_info = ExaminationModel::from('adm_tran_examination as e')
 
             ->where('e.examination_id',$request->examination_id)
             ->first();
 
-          $client_max_time = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->select('examination_max_time')->first();
+          $client_max_time = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->select('examination_max_time')->first();
           $max_time = $client_max_time->examination_max_time;
 
           $end_time_duration = $exam_info->duration+$request->max_instruction_page_time+$request->max_answer_sheet_upload_time+$max_time;
@@ -2281,7 +2280,7 @@ class ExamSetupController extends Controller
                   WHERE oe.omp_examination_id IS NULL
               ");
 
-              $teachersWithoutOmpExams = DB::table('adm_tran_assign_exam_teacher as aet')
+              $teachersWithoutOmpExams = AssignExamTeacherModel::from('adm_tran_assign_exam_teacher as aet')
                   ->leftJoin('adm_tran_omp_examination as oex', 'aet.assign_exam_teacher_id', '=', 'oex.assign_exam_teacher_id')
                   ->whereNull('oex.omp_examination_id')
                   ->where('aet.examination_id', $request->examination_id)
@@ -2637,8 +2636,7 @@ class ExamSetupController extends Controller
 
     $this->data['course_list'] = ExaminationModel::getExamCourse($examination_id);
 
-    $examSchedule = DB::table('adm_tran_examination_lesson_plan_schedule')
-                  ->where('examination_id', $examination_id)
+    $examSchedule = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
                   ->first();
     // dd($examSchedule);  
 
@@ -2749,8 +2747,7 @@ class ExamSetupController extends Controller
           $is_live_streaming_required = 'n';
 
           if ($exam && $exam->exam_configuration_id) {
-              $examConfig = DB::table('adm_mst_examination_configuration')
-                              ->select('is_photo_verification_required', 'is_live_streaming_required')
+              $examConfig = ExaminationConfigurationModel::select('is_photo_verification_required', 'is_live_streaming_required')
                               ->where('examination_configuration_id', $exam->exam_configuration_id)
                               ->first();
 
@@ -2894,68 +2891,69 @@ class ExamSetupController extends Controller
               $already_assigned = [];
               $errors = [];
 
-              $examination = DB::table('adm_tran_examination')
-                  ->where('examination_id', $examination_id)
+              $examination = ExaminationModel::where('examination_id', $examination_id)
                   ->where('client_id', $client_id)
                   ->first();
-              $exam_config = DB::table('adm_mst_examination_configuration')
-                  ->where('examination_configuration_id', $examination->exam_configuration_id)
+              $exam_config = ExaminationConfigurationModel::where('examination_configuration_id', $examination->exam_configuration_id)
                   ->where('client_id', $client_id)
                   ->first();
 
               $is_photo_verification_required = $exam_config->is_photo_verification_required;
 
               foreach ($student_ids as $student_id) {
-                  $existing_assignment = DB::table('adm_tran_assign_exam_student')
-                      ->where('examination_id', $examination_id)
+                  $existing_assignment = AssignExamStudentModel::where('examination_id', $examination_id)
                       ->where('student_id', $student_id)
                       ->where('client_id', $client_id)
                       ->first();
 
                   if ($existing_assignment) {
-                      $student = DB::table('users')->where('id', $student_id)->first();
+                      $student = User::where('id', $student_id)->first();
                       $already_assigned[] = $student->full_name ?? 'Student ID: ' . $student_id;
                       continue;
                   }
 
-                  $assign_exam_student_id = DB::table('adm_tran_assign_exam_student')->insertGetId([
-                      'examination_id' => $examination_id,
-                      'student_id' => $student_id,
-                      'client_id' => $client_id,
-                      'created_by' => $created_by,
-                      'created_at' => now(),
-                      'attendence_status' => 'i', 
-                      'attendence_status_in_centre' => 'i', 
-                      'is_result_publish' => 'n',
-                      'is_live_streaming_required' => 'y', 
-                      'is_photo_verification_required' => $is_photo_verification_required,
-                      'is_paused' => 'n', 
-                      'is_sent_mail' => 'n', 
-                      'is_excalate' => 'n', 
-                      'is_answer_sheet_upload' => 'n',
-                      'is_process_image_to_pdf' => 'n', 
-                      'is_apply_for_reupload_answersheet' => 'n', 
-                      'is_upload_one_pdf' => 'n' 
-                  ]);
+                  $assign_exam_student = AssignExamStudentModel::create([
+                     'examination_id' => $examination_id,
+                     'student_id' => $student_id,
+                     'client_id' => $client_id,
+                     'created_by' => $created_by,
+                     'created_at' => now(),
+                     'attendence_status' => 'i',
+                     'attendence_status_in_centre' => 'i',
+                     'is_result_publish' => 'n',
+                     'is_live_streaming_required' => 'y',
+                     'is_photo_verification_required' => $is_photo_verification_required,
+                     'is_paused' => 'n',
+                     'is_sent_mail' => 'n',
+                     'is_excalate' => 'n',
+                     'is_answer_sheet_upload' => 'n',
+                     'is_process_image_to_pdf' => 'n',
+                     'is_apply_for_reupload_answersheet' => 'n',
+                    'is_upload_one_pdf' => 'n'
+                ]);
 
-                  $assigned_teachers = DB::table('adm_tran_assign_exam_teacher')
-                      ->where('examination_id', $examination_id)
+                 $assign_exam_student_id = $assign_exam_student->assign_exam_student_id;
+
+
+                  $assigned_teachers = AssignExamTeacherModel::where('examination_id', $examination_id)
                       ->where('client_id', $client_id)
                       ->get();
 
                   if ($assigned_teachers->count() == 1) {
                       $teacher = $assigned_teachers->first();
-                      
-                      DB::table('adm_tran_assign_exam_teacher_student')->insert([
-                          'examination_id' => $examination_id,
-                          'assign_exam_teacher__id' => $teacher->assign_exam_teacher_id,
-                          'assign_exam_student_id' => $assign_exam_student_id,
-                          'paper_checking_status' => 'n', // default value
-                          'client_id' => $client_id,
-                          'created_by' => $created_by,
-                          'created_at' => now()
-                      ]);
+
+                     AssignExamTeacherStudent::create([
+                       'examination_id' => $examination_id,
+                       'assign_exam_teacher__id' => $teacher->assign_exam_teacher_id, 
+                       'assign_exam_student_id' => $assign_exam_student_id,
+                       'paper_checking_status' => 'n',
+                       'client_id' => $client_id,
+                       'created_by' => $created_by,
+                       'created_at' => now(),
+                    ]);
                   }
+
+                  
 
 
                   // END OF NEW INVIGILATOR ASSIGNMENT LOGIC
@@ -2984,7 +2982,7 @@ class ExamSetupController extends Controller
       else {
           $examination_info = ExaminationModel::getInfo($examination_id);
         
-          $students = DB::table('users as u')
+          $students = User::from('users as u')
               ->select(
                   'u.id',
                   'u.full_name',
@@ -3168,6 +3166,18 @@ class ExamSetupController extends Controller
 
       if(Auth::user()->client_id=='29')
       {
+
+        $questions = $questions->leftJoin('adm_mst_examination_configuration_details as ecd','ecd.examination_configuration_id','adm_tran_examination.exam_configuration_id');
+        $questions = $questions->leftJoin('courses as c',function($join){
+            $join->on('c.id','ecd.course_id')
+            ->orWhereNull('ecd.course_id');
+        });
+        $questions = $questions->leftjoin('adm_tran_course_student as cst','cst.course_id','c.id');
+
+
+
+
+
         $questions = $questions->Join('adm_tran_program_student as ps',function($join)
 
           {
@@ -3187,7 +3197,25 @@ class ExamSetupController extends Controller
           if($request->input('section_id3'))
           {
               $questions =  $questions->where('ps.section_id_3',$request->input('section_id3'));
+          }
+
+          if($request->input('course_id')) {
+              $questions = $questions->where('cst.course_id',$request->input('course_id'));
+          }
+          if($request->input('course_id2')) {
+              $questions = $questions->where('cst.course_id',$request->input('course_id2'));
           } 
+
+          // if($request->input('course_id') || $request->input('course_id2')) {
+          //   $questions = $questions->where(function($query) use ($request) {
+          //       if ($request->input('course_id')) {
+          //           $query->where('cst.course_id', $request->input('course_id'));
+          //       }
+          //       if ($request->input('course_id2')) {
+          //           $query->orWhere('cst.course_id', $request->input('course_id2'));
+          //       }
+          //   });
+          // }
       }
       else
       {
@@ -3310,7 +3338,7 @@ class ExamSetupController extends Controller
                   });
               }
 
-              if($request->input('course_id')) {
+              if($request->input('course_id') || $request->input('course_id2')) {
                   // Course-based query (original logic)
                   $questions = new ExaminationModel;
 
@@ -3372,6 +3400,20 @@ class ExamSetupController extends Controller
                   if($request->input('course_id')) {
                       $questions = $questions->where('cst.course_id',$request->input('course_id'));
                   }
+                  if($request->input('course_id2')) {
+                      $questions = $questions->where('cst.course_id',$request->input('course_id2'));
+                  }
+
+                  // if ($request->input('course_id') || $request->input('course_id2')) {
+                  //     $questions = $questions->where(function($query) use ($request) {
+                  //         if ($request->input('course_id')) {
+                  //             $query->where('cst.course_id', $request->input('course_id'));
+                  //         }
+                  //         if ($request->input('course_id2')) {
+                  //             $query->orWhere('cst.course_id', $request->input('course_id2'));
+                  //         }
+                  //     });
+                  // }
                   
                   if($request->input('section_id')) {
                       $questions = $questions->where('cst.section_id',$request->input('section_id'));
@@ -3390,10 +3432,9 @@ class ExamSetupController extends Controller
                   $questions = $questions->where('u.user_type','s');
 
                   $programs = $questions->selectRaw("u.id as user_id,concat(u.fname,' ',if(u.mname,u.mname,' '),' ',u.lname) as name,u.email,u.mobile,u.academic_struct_id")->get();
-
               } else {
                   // Program-based query (original logic)
-                  $questions = DB::table('adm_tran_program_student as tps');        
+                  $questions = ProgramStudentModel::from('adm_tran_program_student as tps');        
                   
                   $questions = $questions->join('users as u','u.id','tps.user_id');
                   $questions = $questions->leftJoin('adm_tran_assign_exam_student as aes',function($join) use($examination_id){
@@ -3671,7 +3712,7 @@ class ExamSetupController extends Controller
     $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
     $this->data['role_list'] = ClientRoleModel::getCLientRole();
     
-    $schedule_end_time = DB::table('adm_tran_examination_lesson_plan_schedule')->where('examination_id', $examination_id)->value('end_time');
+    $schedule_end_time = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)->value('end_time');
     $this->data['is_schedule_finished'] = Carbon::now() > Carbon::parse($schedule_end_time);
 
     $this->data['is_new'] = AssignExamTeacherModel::where('examination_id',$examination_id)->count() ? 'assing' : 'new';
@@ -5292,7 +5333,7 @@ class ExamSetupController extends Controller
       if (empty($ids)) {
           return response()->json(['error' => 'No question selected.']);
       }
-      DB::table('adm_tran_examination_question')->whereIn('examination_question_id', $ids)->delete();
+      ExaminationQuestionModel::whereIn('examination_question_id', $ids)->delete();
       return response()->json(['success' => 'Selected Question deleted successfully.']);
     } catch (Exception $e) {
         return response()->json(['error' => 'An error occurred while deleting.']);
@@ -5922,7 +5963,7 @@ class ExamSetupController extends Controller
           }
           if($request->input('course_id') && $request->input('term_id'))
           {
-            $course_id = DB::table('courses')->where('term_id',$request->input('term_id'))
+            $course_id = Course::where('term_id',$request->input('term_id'))
               ->where('mst_courses_id',$request->input('course_id'))->first()->id;
             $questions = $questions->where('tqt.courses_id',$course_id);
           }
@@ -6338,8 +6379,8 @@ class ExamSetupController extends Controller
           DB::beginTransaction();
           foreach($request->assign_exam_student_id as $assign_exam_student_id)
           {
-            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+            AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
           ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
@@ -6376,7 +6417,7 @@ class ExamSetupController extends Controller
           if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
           {
             $counter++;
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            AssignExamStudentModel::where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
@@ -7347,7 +7388,7 @@ class ExamSetupController extends Controller
           if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
           {
             $counter++;
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            AssignExamStudentModel::where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
@@ -7464,8 +7505,8 @@ class ExamSetupController extends Controller
           DB::beginTransaction();
           foreach($request->assign_exam_student_id as $assign_exam_student_id)
           {
-            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+            AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assign_exam_student_id);         
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
             ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
@@ -7840,7 +7881,7 @@ ON
     s2.section_id = ps.section_id_3");
 */
 
-      $subquery = DB::table('adm_tran_result_details AS rd')
+      $subquery = ExaminationResultDetailsModel::from('adm_tran_result_details AS rd')
     ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_details_id', '=', 'rd.examination_configuration_details_id')
     ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'ecd.examination_configuration_id')
     ->join('adm_tran_examination_question AS eq', function ($join) {
@@ -7876,7 +7917,7 @@ ON
     ->orderBy('rd.assign_exam_student_id');
 
 
-    $this->data['examination_info'] = DB::table(DB::raw("({$subquery->toSql()}) AS t1"))
+    $this->data['examination_info'] = AssignExamStudentModel::from(DB::raw("({$subquery->toSql()}) as t1"))
     ->mergeBindings($subquery) // Merge the bindings from the subquery
     ->join('adm_tran_assign_exam_student AS aes', 'aes.assign_exam_student_id', '=', 't1.assign_exam_student_id')
     ->join('users AS u', 'u.id', '=', 'aes.student_id')
@@ -7965,7 +8006,7 @@ ON
   {
     //$examination_array = implode(',', $request->examination_id);dd($examination_array);
     $examination_ids = $request->examination_id ?? [];
-    $results = DB::table('adm_tran_program_student AS ps')
+    $results = ProgramStudentModel::from('adm_tran_program_student AS ps')
     ->join('users AS u', 'u.id', '=', 'ps.user_id')
     ->join('adm_mst_university_program AS up', 'ps.university_program_id', '=', 'up.university_program_id')
     ->join('adm_mst_section AS s', 'ps.section_id', '=', 's.section_id')
@@ -8300,7 +8341,7 @@ ON
       try {
 
         $examdetails = ExaminationModel::where('examination_id', $examination_id)->first();
-          $is_delete =  DB::table('adm_tran_examination as t1')
+          $is_delete =  ExaminationModel::from('adm_tran_examination as t1')
           ->leftJoin('adm_tran_examination_question as eq', 'eq.examination_id', '=', 't1.examination_id')
           ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.examination_id', '=', 't1.examination_id')
           ->where('t1.examination_id', $examination_id)

@@ -1,3 +1,4 @@
+<input type="hidden" name="reason" class="form-control" value="{{$reason}}">
 <div class="row">
   <div class="col-md-6">
     <div class="col mb-3">
@@ -15,11 +16,11 @@
       </div>
     </div>
   </div>
-  <div class="col-md-6">
+  <div class="col-md-12">
     <div class="col mb-3">
       <div class="form-group datepicker-disable-future">
         <label for="term_name" class="form-label">Title of Thesis <span class="text-danger">*</span></label>
-        <input type="text" id="title_of_thesis" name="title_of_thesis" class="form-control" placeholder="Enter Title of Thesis" value="{{$profile_data->title_of_thesis ?? ''}}" required>
+        <textarea type="text" id="title_of_thesis" name="title_of_thesis" class="form-control" placeholder="Enter Title of Thesis" value="{{$profile_data->title_of_thesis ?? ''}}" required></textarea>
       </div>
     </div>
   </div>

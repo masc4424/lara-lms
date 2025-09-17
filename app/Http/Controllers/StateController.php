@@ -55,16 +55,12 @@ class StateController extends Controller
 
         if($states == NULL){
 
-          foreach($allstates as $state)
-          { 
-
-            DB::table('states')->insert(
-                  array(
-                      'state_id'  => $state->id,
-                      'name'      => $state->name,
-                      'country_id'=> $state->country_id,
-                  )
-              );
+          foreach ($allstates as $state) { 
+              State::create([
+                  'state_id'   => $state->id,
+                  'name'       => $state->name,
+                  'country_id' => $state->country_id,
+              ]);
           }
 
           session()->flash('success', trans('flash.AddedSuccessfully'));
@@ -159,17 +155,14 @@ class StateController extends Controller
             'country_id'=> $country->country_id,
             ]
         );
-           
-        if($created_state){
-          DB::table('states')->insert(
-                array(
-                    'name' => $request->name,
-                    'state_id'=> $created_state->id,
-                    'country_id'=> $created_state->country_id,
-                )
-            );
+      
+        if ($created_state) {
+            State::create([
+                'name'       => $request->name,
+                'state_id'   => $created_state->id,
+                'country_id' => $created_state->country_id,
+            ]);
         }
-
         Session::flash('success', trans('flash.AddedSuccessfully'));
         
         return redirect('admin/state');

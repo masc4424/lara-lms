@@ -2823,6 +2823,7 @@ class CourseContainExamSetupController extends Controller
 				}
 
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+        $questions = $questions->where('qutype.name', '!=', 'Survey');
 
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
 				$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
@@ -2849,7 +2850,7 @@ class CourseContainExamSetupController extends Controller
 				}
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               ->where('c.id', $cid)
@@ -3618,8 +3619,7 @@ class CourseContainExamSetupController extends Controller
     {
 
       $per_info=ExaminationQuestionModel::find($examination_question_id);
-      $question = DB::table('adm_tran_question')
-                    ->where('question_id', $per_info->question_id)
+      $question = QuestionModel::where('question_id', $per_info->question_id)
                     ->first();
       DB::beginTransaction();
       try {

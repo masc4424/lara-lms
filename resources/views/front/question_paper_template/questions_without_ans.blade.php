@@ -1,6 +1,6 @@
 @if($question->contain)
 <div class="question-passage">
-	<strong>Passage : </strong>{!! $question->contain !!}
+	<strong>Passage : </strong>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->contain) !!}
 </div>
 @endif
 
@@ -8,7 +8,7 @@
 {{-- <small> ({{$question->question_type_name}})</small> !--}}
 <div class="row">
 	<div class="col-md-6">
-			<div class="question">{!! $question->question_txt !!}</div>
+			<div class="question">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_txt) !!}</div>
 	</div>
 	<div class="col-md-6">
 		<div class="question-marks float-right">[{{(int)$question->weightage}}]</div>
@@ -24,7 +24,7 @@
 				@if($question->$option_id)
 				<div class="col-md-6">
 
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">   <b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!} </span></label>
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}">   <b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!} </span></label>
 				</div>
 				@endif
 			@endfor
@@ -37,7 +37,7 @@
 			@if($question->$option_id)
 
 				<div class="col-md-6">
-					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+					<label class="form-check-label d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 				</div>
 			@endif
 			@endfor
@@ -63,11 +63,11 @@
 							<tr>
 								<td>{{$i}}.</td>
 								<td>
-									{!! $question->$left_matching !!}
+									{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$left_matching) !!}
 								</td>
 								<td>{{NUMTOALPHACAP[$i]}}.</td>
 								<td>
-									{!! $question->$right_matching !!}
+									{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$right_matching) !!}
 								</td>
 							</tr>
 							@endif
@@ -80,7 +80,7 @@
 				@for($i=1;$i<=$question->maxoption;$i++)
 				@php $option_id = 'option_id_'.$i; $option_value = 'option_'.$i; @endphp
 				@if($question->$option_id)
-				<label class="form-check-label mb-4 d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! $question->$option_value !!}</span></label>
+				<label class="form-check-label mb-4 d-flex" for="answer_option{{$question->sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}})</b> <span class="answer ml-2">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 				@endif
 				@endfor
 			</div>

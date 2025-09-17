@@ -201,8 +201,8 @@
 	 		<div class="col-xl-4 col-lg-4 col-md-4">
 	 			<div class="instructor-img">
 	 				@if($user['user_img'] != null || $user['user_img'] !='')
-	 					<img src="{{ asset('images/user_img/'.$user['user_img']) }}" alt="img" class="img-fluid">
-	 				@else
+   						<img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$user['user_img'])}}' alt class="circle" />
+					@else
 	 					<img src="{{ asset('images/default/user.jpg')}}" alt="img" class="img-fluid">
                     @endif
 

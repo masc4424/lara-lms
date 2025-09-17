@@ -30,6 +30,7 @@ Use App\StudentExaminationMatchingOptionModel;
 use DataTables;
 use App\ProgramModel;
 use App\UniversityProgramModel;
+use App\StudentExaminationFinalModel;
 
 use App\Helpers\ImageHelper;
 
@@ -45,7 +46,7 @@ class AssignmentExamController extends Controller
   public function index(Request $request)
   {
       $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
-      $exams = DB::table('adm_tran_examination as e')
+      $exams = ExaminationModel::from('adm_tran_examination as e')
       ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
       ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
       ->join('users as u','aes.student_id','u.id')
@@ -445,7 +446,7 @@ class AssignmentExamController extends Controller
             }
             $this->data['chartData'] = json_encode($chartData);
 
-            $questions = DB::table('adm_tran_student_examination_final as ase')
+            $questions = StudentExaminationFinalModel::from('adm_tran_student_examination_final as ase')
             ->join('adm_tran_examination_question as eq', 'ase.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
             ->join('adm_tran_question as q', 'eq.question_id', '=', 'q.question_id')
             ->leftJoin('adm_tran_result_details as rd', function ($join) use ($assign_exam_student_id) {
@@ -463,8 +464,7 @@ class AssignmentExamController extends Controller
             ->distinct()
             ->get();
 
-            $exam = DB::table('adm_tran_assign_exam_student')
-                ->where('assign_exam_student_id', $assign_exam_student_id)
+            $exam = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
                 ->select('all_question_one_file_upload', 'annoted_file')
                 ->first();
 
@@ -484,8 +484,8 @@ class AssignmentExamController extends Controller
         $fileName = $request->get('file');
         
         $relativeFilePath = 'student_ans_files/' . $fileName;
-        if(ImageHelper::file_exists_check('student_ans_files/'.$relativeFilePath)){ 
-        $filePath = AWS_PATH_SHOW . '/student_ans_files/' . $fileName;;
+        if(ImageHelper::file_exists_check($relativeFilePath)){ 
+        $filePath = ImageHelper::file_get_path($relativeFilePath);
 
             return Storage::download($filePath);
         }

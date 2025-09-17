@@ -113,7 +113,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             <label class="form-label mb-1" for="course_default_image">Course default image:</label><br>
                                             <div class="d-flex align-items-start align-items-sm-center gap-4">
                                               @if(!empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check('course_default_image/'.$settings->course_default_image))
-                                                <img src="{{AWS_PATH_SHOW}}/course_default_image/{{$settings->course_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
+                                                <img src="{{App\Helpers\ImageHelper::file_get_path('course_default_image/'.$settings->course_default_image)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
                                               @else
                                               <img src="{{ Avatar::create('C')->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedCourseAvatar">
                                               @endif
@@ -140,7 +140,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             <label class="form-label mb-1" for="user_profile_default_image">User profile default image:</label><br>
                                             <div class="d-flex align-items-start align-items-sm-center gap-4">
                                               @if(!empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check('user_profile_default_image/'.$settings->user_profile_default_image))
-                                                <img src="{{AWS_PATH_SHOW}}/user_profile_default_image/{{$settings->user_profile_default_image}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
+                                                <img src="{{App\Helpers\ImageHelper::file_get_path('user_profile_default_image/'.$settings->user_profile_default_image)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
                                               @else
                                               <img src="{{ Avatar::create('U')->toBase64() }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedUserProfileAvatar">
                                               @endif
@@ -568,6 +568,15 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                                 <input class="form-check-input me-1" type="checkbox" name="back_log_routine_enabled" value="1" @if(isset($settings->back_log_routine_enabled) && ($settings->back_log_routine_enabled =='y')) checked @endif>
                                                 {{__('adminstaticword.BackLogRoutine')}} {{__('adminstaticword.create')}}
                                               </label>                                              
+                                            </div>
+                                          </div>
+
+                                          <div class="col-md-6">
+                                            <label for="examination_max_time">Attendance Grace period for teacher</label>
+                                            <div class="list-group">
+                                              <input name="attendance_grace_period_for_teacher" type="number" class="form-control" value="{{ old('attendance_grace_period_for_teacher', $settings->attendance_grace_period_for_teacher ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Attendance Grace period" min="0"              
+                                              onkeydown="return event.key !== '-'"
+                                              />
                                             </div>
                                           </div>
 

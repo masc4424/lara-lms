@@ -94,6 +94,7 @@ Route::any('/api-import/edit-partial-mark-rules/{id}', 'ApiImportController@edit
 Route::any('/api-import/edit-po/{id}', 'ApiImportController@editPO')->name('development_mode.editPO');
 Route::any('/api-import/edit-faq/{id}', 'ApiImportController@editFaq')->name('development_mode.editFaq');
 Route::any('/api-import/edit-external-api/{id}', 'ApiImportController@editExternaLink')->name('development_mode.editExternaLink');
+Route::any('/api-import/edit-student-academic-info-api/{id}', 'ApiImportController@editStudentAcademicInfo')->name('development_mode.editStudentAcademicInfo');
 
 Route::any('/api-import/APIImportIndividualData/student','RestApi\StudentController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.student');
 Route::any('/api-import/APIImportIndividualData/routine','RestApi\RoutineController@APIImportIndividualData')->name('bulkimportapi.APIImportIndividualData.routine');
@@ -650,6 +651,9 @@ Route::prefix('question')->group(function (){
 
 
                 Route::any('basic_information/{id}','StudentController@basic_information')->name('student.basic_information');
+                Route::any('change-academic-info/{id}','StudentController@ChangeAcadmicInfo')->name('student.ChangeAcadmicInfo');
+                Route::post('update-academic-info', 'StudentController@UpdateAcadmicInfo')->name('student.UpdateAcadmicInfo');
+                Route::post('delete-academic-info', 'StudentController@DeleteAcademicInfo')->name('student.DeleteAcademicInfo');
                 
 
                 });
@@ -2707,6 +2711,26 @@ Route::prefix('sell-program')->group(function () {
     Route::post('/unassign', 'SellProgramController@unassignProgram')->name('sell_program.unassign');
 });
 
+Route::prefix('mentorship-diary')->group(function () {
+    Route::prefix('mentors')->group(function () {
+        Route::any('/','MentorController@index')->name('mentors.index');
+        Route::any('/add-mentor','MentorController@mentor_add')->name('mentors.mentor_add');
+        Route::any('/assign-mentor','MentorController@assign_mentor')->name('mentors.assign_mentor');
+        Route::any('/students/{mentor_id}','MentorController@students')->name('mentors.students');
+        Route::any('/add-student/{mentor_id}','MentorController@student_add')->name('mentors.student_add');
+        Route::any('/assign-student/{mentor_id}','MentorController@assign_student')->name('mentors.assign_student');
+        Route::any('/mentee-details/{student_id}','MentorController@student_details')->name('mentors.student_details');
+        Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor')->name('mentors.change_mentor');
+        Route::any('/delete-mentor/{id}','MentorController@delete')->name('mentors.delete');
+    });
+ 
+    Route::prefix('change-mentor-request')->group(function () {
+        Route::any('/','MentorController@changeMentorRequest')->name('mentors.change_mentor_request');
+        Route::any('/review-student-list','MentorController@reviewStudentListAjax')->name('mentors.reviewStudentListAjax');
+        Route::any('/pending-student-list','MentorController@pendingStudentRequestAjax')->name('mentors.pendingStudentRequestAjax');
+        Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor_with_reason')->name('mentors.change_mentor_with_reason');
+    });
+});
 Route::prefix('term-calendar')->group(function (){
     Route::any('/','TermCalenderController@index')->name('term-calender.index');
     Route::any('/create','TermCalenderController@create')->name('term-calender.create');

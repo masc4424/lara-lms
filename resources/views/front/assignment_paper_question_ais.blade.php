@@ -1,12 +1,12 @@
 <div class="bg-white row">
 	@if($question->contain)
 	<div class="question_passage col-md-12">
-		<h5 class="question-heading text-uppercase">Passage : </h5>{!! $question->contain !!}
+		<h5 class="question-heading text-uppercase">Passage : </h5>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->contain) !!}
 	</div>
 	@endif
 	<div class="question_number col-md-9 col-sm-9">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
-		<div class="question">{!! $question->question_txt !!}</div>
+		<div class="question">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_txt) !!}</div>
 	</div>
 	<div class="col-md-3 col-sm-3 text-md-right">
 		{{ __('frontstaticword.marks') }} <button type="button" class="btn btn-question-number-block btn-question-marks btn-answered">+{{$question->weightage}}</button> &nbsp;

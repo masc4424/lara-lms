@@ -32,6 +32,11 @@ use App\StudentExaminationMatchingOptionFinalModel;
 use App\Models\IndGradeBook;
 use App\CourseStudentPerformanceModel;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
+use App\CourseStructureContentSessionModel;
+use App\Models\ExaminationLessonPlanSchedule;
+use App\ExaminationConfigurationModel;
+use App\Models\AssignExamStudentActivity;
 class OnlineExaminationController extends Controller
 {
   protected $route_exam;
@@ -64,7 +69,7 @@ class OnlineExaminationController extends Controller
       return redirect()->to($this->route_exam)->withErrors(trans('flash.AttendanceRequired'));
     }
     if(Auth::user()->user_type == 's' && $current_exam->course_structure_content_session_id) {
-      $course_id = DB::table('adm_tran_course_structure_content_session as cscs')
+      $course_id = CourseStructureContentSessionModel::from('adm_tran_course_structure_content_session as cscs')
                      ->join('adm_tran_course_structure as cs','cs.course_structure_id','cscs.course_structure_id')
                      ->where('cscs.course_structure_content_session_id',$current_exam->course_structure_content_session_id)
                      ->first('cs.course_id')->course_id;
@@ -102,8 +107,7 @@ class OnlineExaminationController extends Controller
   public function instruction(Request $request)
   {
     $client_id = Auth::user()->client_id;
-    $exam_screen_name = DB::table('adm_client_settings_value')
-      ->where('client_id', $client_id)
+    $exam_screen_name = ClientSettingsValueModel::where('client_id', $client_id)
       ->value('exam_screen_name');
 
     $student_id = Auth::user()->id;
@@ -204,7 +208,7 @@ class OnlineExaminationController extends Controller
     }
     $ins_duration = formatSecondsToMinutesSeconds($max_instruction_page_time);
     if($exam_session['exam_type']=='a') {
-      $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
+      $exam_config_details =  ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
                                   ->leftjoin('courses as c', 'c.id','ecd.course_id')
                                   ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
@@ -282,8 +286,7 @@ class OnlineExaminationController extends Controller
   public function start_exam()
   {
     $client_id = Auth::user()->client_id;
-    $exam_screen_name = DB::table('adm_client_settings_value')
-      ->where('client_id', $client_id)
+    $exam_screen_name = ClientSettingsValueModel::where('client_id', $client_id)
       ->value('exam_screen_name');
     
     // dd($exam_screen_name);
@@ -302,8 +305,7 @@ class OnlineExaminationController extends Controller
     ->value('duration');
     // dd($examination_duration);
 
-    $examination_start_time = DB::table('adm_tran_examination_lesson_plan_schedule')
-                                  ->where('examination_id', '=', $exam_session['examination_id'])
+    $examination_start_time = ExaminationLessonPlanSchedule::where('examination_id', '=', $exam_session['examination_id'])
                                   ->value('start_time');
     // dd($examination_start_time);
 
@@ -448,8 +450,7 @@ class OnlineExaminationController extends Controller
           }
         }
         $exam_info = ExaminationModel::find($exam_session['examination_id']);
-        $exam_config_details =  DB::table('adm_mst_examination_configuration')
-                                  ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
+        $exam_config_details =  ExaminationConfigurationModel::where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
                                   ->first(['total_marks', 'question_type', 'is_live_streaming_required', 'answer_sheet']);
           if($exam_screen_name == 'zoom_livestream_exam' && $exam_info->exam_type == 'e') {
             return view('front.exam_paper_sectional_non_timed_zoom_proctoring', compact('exam_session','exam_settings','examination_question_groups','all_question_one_file_upload','general_instruction','exam_config_details', 'exam_id', 'assign_exam_data_id','examination_name', 'formate_duration','exam_screen_name','exam_info'));
@@ -470,8 +471,7 @@ class OnlineExaminationController extends Controller
             }
             $duration = $duration+(int)$examination_question_group->duration_in_minutes;
         }
-        $exam_config_details =  DB::table('adm_mst_examination_configuration')
-                          ->where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
+        $exam_config_details =  ExaminationConfigurationModel::where('examination_configuration_id', '=', $exam_info->exam_configuration_id)
                           ->first(['total_marks', 'question_type', 'is_live_streaming_required', 'answer_sheet']);
         $exam_session['duration'] = (int)$duration.':00';
         Session::put('exam_session',$exam_session);
@@ -479,7 +479,7 @@ class OnlineExaminationController extends Controller
       }
     } else {
       $exam_info = ExaminationModel::find($exam_session['examination_id']);
-      $exam_config_details =  DB::table('adm_mst_examination_configuration_details as ecd')
+      $exam_config_details =  ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
                                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ecd.examination_configuration_id')
                                   ->leftjoin('courses as c', 'c.id','ecd.course_id')
                                   ->where('ecd.examination_configuration_id', '=', $exam_info->exam_configuration_id)
@@ -582,25 +582,21 @@ class OnlineExaminationController extends Controller
           $data['message'] = 'Successfully Cleared Answered';
       } 
       // Count records from adm_tran_assign_exam_student_activity table
-      $log_count = DB::table('adm_tran_assign_exam_student_activity')
-      ->where('assign_exam_student_id', $count_assign_exam_student_id)
+      $log_count = AssignExamStudentActivity::where('assign_exam_student_id', $count_assign_exam_student_id)
       ->count();
       $data['log_count'] = $log_count;
       $examination_id = $exam_session['examination_id'];
-      $mercy_misbehaviour = DB::table('adm_tran_examination')
-          ->where('examination_id', $examination_id)
+      $mercy_misbehaviour = ExaminationModel::where('examination_id', $examination_id)
           ->value('mercy_misbehaviour');
 
       // If log_count equals or exceeds mercy_misbehaviour, force leave exam
       if ($mercy_misbehaviour && $log_count >= $mercy_misbehaviour) {
         // Get student_id from adm_tran_assign_exam_student table
-        $student_id = DB::table('adm_tran_assign_exam_student')
-            ->where('assign_exam_student_id', $count_assign_exam_student_id)
+        $student_id = AssignExamStudentModel::where('assign_exam_student_id', $count_assign_exam_student_id)
             ->value('student_id');
         
         // Update adm_tran_assign_exam_student table to mark as exam left
-        DB::table('adm_tran_assign_exam_student')
-            ->where('assign_exam_student_id', $count_assign_exam_student_id)
+        AssignExamStudentModel::where('assign_exam_student_id', $count_assign_exam_student_id)
             ->update(['is_excalate' => 'y']); // Assuming the enum field is 'is_exam_left'
         
         
@@ -875,8 +871,7 @@ class OnlineExaminationController extends Controller
   public function end_exam()
   {
     $client_id = Auth::user()->client_id;
-    $exam_screen_name = DB::table('adm_client_settings_value')
-      ->where('client_id', $client_id)
+    $exam_screen_name = ClientSettingsValueModel::where('client_id', $client_id)
       ->value('exam_screen_name');
     
     $current_datetime = date('Y-m-d H:i:s');
@@ -899,8 +894,7 @@ class OnlineExaminationController extends Controller
         ->exam_configuration_id;
     
     // Get question_type from adm_mst_examination_configuration table
-    $question_type = DB::table('adm_mst_examination_configuration')
-        ->where('examination_configuration_id', '=', $exam_configuration_id)
+    $question_type = ExaminationConfigurationModel::where('examination_configuration_id', '=', $exam_configuration_id)
         ->first(['question_type'])
         ->question_type;
 
@@ -1030,7 +1024,7 @@ class OnlineExaminationController extends Controller
           'created_at'             => now(), // Laravel's current timestamp
       ];
 
-      DB::table('adm_tran_assign_exam_student_activity')->insert($insert_data);
+      AssignExamStudentActivity::create($insert_data);
 
       return response()->json(['status' => 'success', 'message' => 'Activity saved successfully.']);
   }

@@ -16,6 +16,7 @@ use App\AcademicStructModel;
 use App\Course;
 use App\CommonModel;
 use App\SectionModel;
+use App\CourseUser;
 use App\Helpers\ImageHelper;
 
 class AnnouncementsContoller extends Controller
@@ -105,7 +106,7 @@ class AnnouncementsContoller extends Controller
 
   */      
 
-      $announcements = DB::table('adm_trn_course_user as cu')
+      $announcements = CourseUser::from('adm_trn_course_user as cu')
       ->join('courses as c', 'cu.course_id', '=', 'c.id')
       ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
       //->join('adm_mst_section as s', 's.section_id','=', 'cu.section_id')

@@ -159,9 +159,9 @@ hr.top-divider {
 	<div id="exportContent">
 
 
-	{!!   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
+    {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade(   preg_replace('/<img(.*?)style="(.*?)height:(\d+(\.\d+)?)pt;\s*width:(\d+(\.\d+)?)pt(.*?)"(.*?)>/',
                       '<img$1height="$3" width="$5"$6>',
-                      $examination_info->instruction)  !!}
+                      $examination_info->instruction) ) !!}
 
 
                       

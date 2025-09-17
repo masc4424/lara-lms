@@ -2878,7 +2878,7 @@ class CourseContainExamSetupController extends Controller
 				  $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
 				});
 
-
+        $questions = $questions->where('qutype.name', '!=', 'Survey');
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
@@ -2901,7 +2901,7 @@ class CourseContainExamSetupController extends Controller
 				}
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               ->where('c.id', $cid)
@@ -3050,7 +3050,7 @@ class CourseContainExamSetupController extends Controller
         }
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               ->where('c.id', $cid)

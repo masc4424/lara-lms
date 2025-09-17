@@ -43,7 +43,7 @@
         aria-labelledby="headingTwo"
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
-          <div class="row justify-content-center">
+          <div class="row">
             @if(!$up_id)
             <div class="col-md-3 mb-3">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}">
@@ -62,6 +62,8 @@
                   @endforeach
               </select>
             </div>
+
+            @if(permissionCheck(['active_course_student_search_stream','All Permission']))
             <div class="col-md-3">
               <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">
                 <option value="">Select Stream</option>
@@ -70,6 +72,9 @@
                   @endforeach
               </select>
             </div>
+            @endif
+
+
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">

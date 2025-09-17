@@ -26,6 +26,7 @@ use App\ModuleModel;
 use Spatie\Permission\Models\Role;
 use App\PermissionsModel;
 use App\User;
+use App\AcademicStructureUserRoleModel;
 use App\Models\ActivityLog;
 
 
@@ -1238,8 +1239,7 @@ class RoleController extends Controller
         $user_type = Auth::user()->user_type;
         $suppot_user_type = Auth::user()->suppot_user_type;
         
-        $sur_info = DB::table('adm_trn_academic_structure_user_role as sur')
-            ->where('sur.academic_structure_user_role_id', $academic_structure_user_role_id)
+        $sur_info = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $academic_structure_user_role_id)
             ->first();
 
         if (!$sur_info) {

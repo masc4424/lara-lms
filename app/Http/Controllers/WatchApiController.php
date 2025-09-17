@@ -7,13 +7,13 @@ use DB;
 use App\Course;
 use App\CourseClass;
 use App\CourseChapter;
+use App\Models\OauthAccessTokens;
 
 class WatchApiController extends Controller
 {
     public function watch_course($user, $code, $id)
     {
-        $data = DB::table('oauth_access_tokens')
-            ->where('user_id', $user)
+        $data = OauthAccessTokens::where('user_id', $user)
             ->where('revoked', 0)
             ->where('id', $code)->get();
         $user = $user;
@@ -33,8 +33,7 @@ class WatchApiController extends Controller
     public function watch_class($user, $code, $id)
     {	
 
-        $data = DB::table('oauth_access_tokens')
-            ->where('user_id', $user)
+        $data = OauthAccessTokens::where('user_id', $user)
             ->where('revoked', 0)
             ->where('id', $code)->get();
         $user = $user;

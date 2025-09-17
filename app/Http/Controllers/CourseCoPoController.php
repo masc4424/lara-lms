@@ -20,6 +20,9 @@ use Cookie;
 use App\CoursePageModel;
 use App\Course;
 use App\Terms;
+use App\CoModel;
+use App\PoModel;
+use App\Models\CoPo;
 use App\Models\ActivityLog;
 use Carbon\Carbon;
 
@@ -35,7 +38,7 @@ class CourseCoPoController extends Controller
         $this->data['id'] = $id;
          
 
-        $sql_result = DB::table('courses as c')
+        $sql_result = Course::from('courses as c')
         ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
         ->join('adm_mst_university_program_course as upc', function ($join) {
             $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
@@ -192,7 +195,7 @@ class CourseCoPoController extends Controller
 
                     foreach ($cos as $co_name => $pos)
                     {
-                        $co = DB::table('adm_mst_co as co')->join('adm_mst_courses as mc','mc.mst_courses_id','co.mst_courses_id')
+                        $co = CoModel::from('adm_mst_co as co')->join('adm_mst_courses as mc','mc.mst_courses_id','co.mst_courses_id')
                         ->join('courses as c',function($join) use($id){
                             $join->on('c.mst_courses_id','mc.mst_courses_id')
                             ->where('c.id',$id);
@@ -205,7 +208,7 @@ class CourseCoPoController extends Controller
 
                           if(strpos($po_name, 'po') !== false)
                           {
-                              $po = DB::table('adm_mst_po')
+                              $po = PoModel::from('adm_mst_po')
                              ->join('adm_mst_po_program as pop',function($join) use($university_program_id){
                               $join->on('adm_mst_po.po_id','pop.po_id')
                               ->where('pop.university_program_id',$university_program_id);
@@ -216,7 +219,7 @@ class CourseCoPoController extends Controller
                           }
                           else
                           {
-                              $po = DB::table('adm_mst_po')
+                              $po = PoModel::from('adm_mst_po')
                              ->join('adm_mst_po_program as pop',function($join) use($university_program_id){
                               $join->on('adm_mst_po.po_id','pop.po_id')
                               ->where('pop.university_program_id',$university_program_id);
@@ -239,7 +242,7 @@ class CourseCoPoController extends Controller
 
                             $po_program_id = $po->po_program_id;
 
-                           $coPo = DB::table('adm_mst_co_po')->where('co_id', $co_id)
+                           $coPo = CoPo::where('co_id', $co_id)
                                      ->where('po_program_id', $po_program_id)
                                      ->where('client_id', Auth::User()->client_id)
                                      //->where('po_id', $po_id)
@@ -248,8 +251,7 @@ class CourseCoPoController extends Controller
                                     {
                                         //$coPo->points = $points;
                                         //$coPo->save();
-                                        DB::table('adm_mst_co_po')
-                                          ->where('co_po_id', $coPo->co_po_id)
+                                        CoPo::where('co_po_id', $coPo->co_po_id)
                                           ->where('client_id', Auth::User()->client_id)
                                           ->update(['points' => $points]);
 
@@ -262,7 +264,7 @@ class CourseCoPoController extends Controller
                                         
                                         if(isset($points) && $points!="")
                                         {
-                                          $insertId = DB::table('adm_mst_co_po')->insertGetId([
+                                          $insertId = CoPo::insertGetId([
                                               'co_id' => $co_id,
                                               'po_program_id' => $po_program_id,
                                               //'po_id' => $po_id,
@@ -304,7 +306,7 @@ class CourseCoPoController extends Controller
 
          
 
-        $sql_result = DB::table('courses as c')
+        $sql_result = Course::from('courses as c')
         ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
         ->join('adm_mst_university_program_course as upc', function ($join) {
             $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
@@ -448,21 +450,21 @@ class CourseCoPoController extends Controller
               {
                 $sequence_number_match +=1;
 
-                if(isset($co_id[$index]) && (DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->count() > 0))
+                if(isset($co_id[$index]) && (CoModel::where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->count() > 0))
                 {
                     $updateData = [
                     'co_order' => $sequence_number_match,
                     'description' => $request->description[$index],
                     'created_by' => Auth::User()->id,
                   ];
-                  DB::table('adm_mst_co')->where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->update($updateData); 
+                  CoModel::where('co_id',$co_id[$index])->where('client_id',Auth::User()->client_id)->where('mst_courses_id',$course->mst_courses_id)->update($updateData); 
                   ActivityLog::create_activity_log('update', 'CO', $co_id[$index]);
 
                 }
                 else
                 {
 
-                    $results = DB::table('adm_mst_co AS amco')       
+                    $results = CoModel::from('adm_mst_co AS amco')       
                                 ->where('amco.client_id', '=' , Auth::User()->client_id)
                                 ->where('amco.mst_courses_id', '=' , $course->mst_courses_id)
                                 ->orderBy('amco.co_order','desc')->limit(1)->first();
@@ -489,7 +491,7 @@ class CourseCoPoController extends Controller
                             ];
                                 if(!empty($forAddData))
                                 {              
-                                    $isPoInsert = DB::table('adm_mst_co')->insertGetId($forAddData);   
+                                    $isPoInsert = CoModel::insertGetId($forAddData);   
                                     ActivityLog::create_activity_log('create', 'CO', $isPoInsert);
                                 }
                 }
@@ -526,7 +528,7 @@ class CourseCoPoController extends Controller
     public function getCoOnLoad(Request $request)
     {
         $course_id = $request->course_id;
-        $this->data['getCo'] = DB::table('adm_mst_co As co')
+        $this->data['getCo'] = CoModel::from('adm_mst_co As co')
                                 ->join('courses as c', 'co.mst_courses_id', '=', 'c.mst_courses_id')
                                 ->where('c.id',$course_id)->get();
         $formHtml = view(theme_admin.'.course.tabs.get_co',$this->data)->render();
@@ -574,9 +576,9 @@ class CourseCoPoController extends Controller
               try {
           $header_code = $request->header_code;
           
-          $data = DB::table('adm_mst_co as c')->where('c.co_id',$request->id)->first();
+          $data = CoModel::from('adm_mst_co as c')->where('c.co_id',$request->id)->first();
           $old_data = $data;
-          DB::table('adm_mst_co')->where('co_id', $request->id)->delete();
+          CoModel::where('co_id', $request->id)->delete();
           $deleteId = $old_data->co_id;
           ActivityLog::create_activity_log('delete', 'CO', $deleteId);
 

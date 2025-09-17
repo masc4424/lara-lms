@@ -91,6 +91,7 @@
 
 <div class="nav-align-top nav-tabs-shadow mb-4">
   <ul class="nav nav-tabs" role="tablist">
+    @if(permissionCheck(['reports_student_activity_attandance','All Permission']))
     <li class="nav-item">
       <button
         type="button"
@@ -103,6 +104,8 @@
         Attendance
       </button>
     </li>
+    @endif
+    @if(permissionCheck(['reports_student_activity_course_performance','All Permission']))
     <li class="nav-item">
       <a
         href="{{route('reports.student_activity_course_performance')}}{{$qparam}}"
@@ -113,6 +116,7 @@
         Course Performance
       </a>
     </li>
+    @endif
   </ul>
   <div class="tab-content">
     <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
@@ -134,7 +138,7 @@
                   <div class="avatar-wrapper">
                     <div class="avatar me-2">
                       @if(!empty($r_data->student_image))
-                      <img src="{{AWS_PATH_SHOW}}/profile_img/{{$r_data->student_image}}" alt="Avatar" class="rounded-circle">
+                      <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$r_data->student_image)}}" alt="Avatar" class="rounded-circle">
                       @else
                       <span class="avatar-initial rounded-circle bg-label-success">{{strtoupper($r_data->student_short_name)}}</span>
                       @endif

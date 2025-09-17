@@ -12,6 +12,12 @@ use Illuminate\Support\Facades\Validator;
 use DataTables;
 
 use GuzzleHttp;
+use App\ClientModel;
+use App\Models\OauthClients;
+use App\Models\ExternalApiHeader;
+use App\Models\ExternalApiDetails;
+use App\Models\ExternalApiParameters;
+use App\Models\ExternalApiCalllog;
 
 class ClientAppController extends Controller
 {
@@ -37,8 +43,7 @@ class ClientAppController extends Controller
         $apps = $this->getApps($selectedAppType, $selectedType);
     
         // Check if sender app exists (optional, used in the view)
-        $hasSenderApp = DB::table('oauth_clients')
-            ->where('lms_client_id', Auth::user()->client_id)
+        $hasSenderApp = OauthClients::where('lms_client_id', Auth::user()->client_id)
             ->where('app_type', $selectedAppType)
             ->where('type', 's')
             ->exists();
@@ -79,8 +84,7 @@ class ClientAppController extends Controller
 
         // dd($title);
 
-        $hasSenderApps = DB::table('oauth_clients')
-            ->where('lms_client_id', Auth::user()->client_id)
+        $hasSenderApps = OauthClients::where('lms_client_id', Auth::user()->client_id)
             ->where('app_type', $appType)
             ->where('type', 's')
             ->exists();
@@ -153,7 +157,7 @@ class ClientAppController extends Controller
         $clientId = Auth::user()->client_id;
     
         if ($appType === 'external_api') {
-            $apps = DB::table('adm_mst_external_api_header as aeh')
+            $apps = ExternalApiHeader::from('adm_mst_external_api_header as aeh')
                 ->leftjoin('adm_tran_external_api_details as atead', 'aeh.external_api_code', '=', 'atead.external_api_code')
                 ->leftjoin('adm_tran_external_api_parameters as ateap', 'atead.external_api_details_id', '=', 'ateap.external_api_details_id')
                 ->select(
@@ -189,7 +193,7 @@ class ClientAppController extends Controller
                 });
             return $apps;
         } else {
-            $query = DB::table('oauth_clients as ca')
+            $query = OauthClients::from('oauth_clients as ca')
                 ->join('adm_mst_client as amc', 'ca.lms_client_id', '=', 'amc.client_id')
                 ->leftJoin('adm_mst_client as amr', 'ca.receiver_code', '=', 'amr.code') // Join for receiver client name
                 ->selectRaw("
@@ -252,7 +256,7 @@ class ClientAppController extends Controller
         $app = null;
 
         if ($request->has('id')) {
-            $app = DB::table('oauth_clients')->where('id', $request->input('id'))->first();
+            $app = OauthClients::where('id', $request->input('id'))->first();
         }
         
         $data = [
@@ -338,8 +342,7 @@ class ClientAppController extends Controller
             );
 
             // Fetch lms_client_code
-            $lmsClientCode = DB::table('adm_mst_client')
-            ->where('client_id', $lmsClientId)
+            $lmsClientCode = ClientModel::where('client_id', $lmsClientId)
             ->value('code');
 
             // Update the client record with specific fields
@@ -401,8 +404,7 @@ class ClientAppController extends Controller
             );
 
             // Fetch lms_client_code
-            $lmsClientCode = DB::table('adm_mst_client')
-            ->where('client_id', $lmsClientId)
+            $lmsClientCode = ClientModel::where('client_id', $lmsClientId)
             ->value('code');
 
             $newSecret = Str::random(40); // Generate a new secret for the sender
@@ -425,8 +427,7 @@ class ClientAppController extends Controller
             
         } elseif ($appType == 'rest_api' && $type == 'r' && $receiverType == 'central') {
             // Check if a receiver with the same receiver_code or register_key already exists for central
-            $existingCentralReceiver = DB::table('oauth_clients')
-                                  ->where('app_type', 'rest_api')
+            $existingCentralReceiver = OauthClients::where('app_type', 'rest_api')
                                   ->where('type', 'r')
                                   ->where(function ($query) use ($validated, $receiverCode, $lmsClientId) {
                                       $query->where(function ($q) use ($lmsClientId) {
@@ -489,8 +490,7 @@ class ClientAppController extends Controller
 
         } else if ($appType == 'rest_api' && $type == 'r' && $receiverType == 'others') {
             // Check if register_key is unique among Others
-            $existingWithSameKey = DB::table('oauth_clients')
-                ->where('app_type', 'rest_api')
+            $existingWithSameKey = OauthClients::where('app_type', 'rest_api')
                 ->where('type', 'r')
                 ->where('reciever', 'others')
                 ->where('reciver_secret', $validated['register_key'])
@@ -503,8 +503,7 @@ class ClientAppController extends Controller
             }
         
             // Check if receiver_code is unique among Others
-            $existingWithSameCode = DB::table('oauth_clients')
-                ->where('app_type', 'rest_api')
+            $existingWithSameCode = OauthClients::where('app_type', 'rest_api')
                 ->where('type', 'r')
                 ->where('reciever', 'others')
                 ->where('receiver_code', $validated['receiver_code'])
@@ -556,7 +555,7 @@ class ClientAppController extends Controller
     {
         $id = $request->id;
 
-        $deleted = DB::table('oauth_clients')->where('id', $id)->delete();
+        $deleted = OauthClients::where('id', $id)->delete();
 
         if ($deleted) {
             return response()->json(['success' => true]);
@@ -578,7 +577,7 @@ class ClientAppController extends Controller
             return response()->json(['error' => 'App ID is required.'], 400);
         }
     
-        $app = DB::table('oauth_clients')->where('id', $appId)->first();
+        $app = OauthClients::where('id', $appId)->first();
     
         if (!$app) {
             return response()->json(['error' => 'App not found.'], 404);
@@ -613,7 +612,7 @@ class ClientAppController extends Controller
         $appName = $validated['app_name'];
         
         // Get the app to check its type
-        $app = DB::table('oauth_clients')->where('id', $appId)->first();
+        $app = OauthClients::where('id', $appId)->first();
         
         if (!$app) {
             return response()->json(['error' => 'App not found'], 404);
@@ -622,8 +621,7 @@ class ClientAppController extends Controller
         // Validation for 'central' and 'others'
         if ($request->input('reciever') === 'central') {
             // Ensure only one app with 'central' receiver exists
-            $existingCentral = DB::table('oauth_clients')
-                ->where('reciever', 'central')
+            $existingCentral = OauthClients::where('reciever', 'central')
                 ->where('lms_client_id', $lmsClientId)
                 ->first();
             
@@ -635,8 +633,7 @@ class ClientAppController extends Controller
         if ($request->input('reciever') === 'others') {
             // Ensure unique receiver_code for "others"
             $receiverCode = $request->input('receiver_code');
-            $existingReceiverCode = DB::table('oauth_clients')
-                ->where('receiver_code', $receiverCode)
+            $existingReceiverCode = OauthClients::where('receiver_code', $receiverCode)
                 ->where('reciever', 'others')
                 ->where('id', '!=', $appId)
                 ->exists();
@@ -661,8 +658,7 @@ class ClientAppController extends Controller
         }
     
         // Perform the update
-        $updated = DB::table('oauth_clients')
-            ->where('id', $appId)
+        $updated = OauthClients::where('id', $appId)
             ->update($updateData);
         
         if ($updated) {
@@ -817,7 +813,7 @@ class ClientAppController extends Controller
                 'param_value.*' => 'required',
             ];
 
-            $title = DB::table('adm_mst_external_api_header')->where('external_api_code', $external_api_code)->first();
+            $title = ExternalApiHeader::where('external_api_code', $external_api_code)->first();
             $externalApititle = $title->external_api_name;
 
             $validator = Validator::make($request->all(), $rules);
@@ -828,13 +824,11 @@ class ClientAppController extends Controller
 
             DB::beginTransaction();
             try {
-                $detailsRow = DB::table('adm_tran_external_api_details')
-                    ->where('external_api_code', $external_api_code)
+                $detailsRow = ExternalApiDetails::where('external_api_code', $external_api_code)
                     ->first();
 
                 if ($detailsRow) {
-                    DB::table('adm_tran_external_api_details')
-                        ->where('external_api_code', $external_api_code)
+                    ExternalApiDetails::where('external_api_code', $external_api_code)
                         ->update([
                             'api_domain_name' => $request->api_domain_name,
                             'api_endpoint' => $request->api_endpoint,
@@ -843,13 +837,17 @@ class ClientAppController extends Controller
                         ]);
                     $externalApiDetailsId = $detailsRow->external_api_details_id;
                 } else {
-                    $externalApiDetailsId = DB::table('adm_tran_external_api_details')->insertGetId([
-                        'api_domain_name' => $request->api_domain_name,
-                        'api_endpoint' => $request->api_endpoint,
+
+                    $externalApiDetails = ExternalApiDetails::create([
+                        'api_domain_name'   => $request->api_domain_name,
+                        'api_endpoint'      => $request->api_endpoint,
                         'external_api_code' => $external_api_code,
-                        'client_id' => Auth::user()->client_id,
-                        'created_by' => Auth::id()
+                        'client_id'         => Auth::user()->client_id,
+                        'created_by'        => Auth::id(),
                     ]);
+
+                    $externalApiDetailsId = $externalApiDetails->external_api_details_id;
+
                 }
 
                 if (is_array($request->param_key)) {
@@ -857,8 +855,7 @@ class ClientAppController extends Controller
                     $submittedKeys = $request->param_key;
                     $submittedValues = $request->param_value;
 
-                    $existingIds = DB::table('adm_tran_external_api_parameters')
-                        ->where('external_api_details_id', $externalApiDetailsId)
+                    $existingIds = ExternalApiParameters::where('external_api_details_id', $externalApiDetailsId)
                         ->pluck('external_api_parameters_id')
                         ->toArray();
 
@@ -869,8 +866,7 @@ class ClientAppController extends Controller
                         $paramId = $submittedParamIds[$index] ?? null;
 
                         if ($paramId) {
-                            DB::table('adm_tran_external_api_parameters')
-                                ->where('external_api_parameters_id', $paramId)
+                            ExternalApiParameters::where('external_api_parameters_id', $paramId)
                                 ->update([
                                     'param_key' => $key,
                                     'param_value' => $value,
@@ -878,21 +874,23 @@ class ClientAppController extends Controller
                                 ]);
 
                             $processedIds[] = $paramId;
+
                         } else {
-                            $newId = DB::table('adm_tran_external_api_parameters')->insertGetId([
+                            $externalApiParam = ExternalApiParameters::create([
                                 'external_api_details_id' => $externalApiDetailsId,
-                                'param_key' => $key,
-                                'param_value' => $value,
-                                'created_by' => Auth::id()
+                                'param_key'               => $key,
+                                'param_value'             => $value,
+                                'created_by'              => Auth::id(),
                             ]);
+
+                            $newId = $externalApiParam->external_api_parameters_id; 
                             $processedIds[] = $newId;
                         }
                     }
 
                     $idsToDelete = array_diff($existingIds, $processedIds);
                     if (!empty($idsToDelete)) {
-                        DB::table('adm_tran_external_api_parameters')
-                            ->whereIn('external_api_parameters_id', $idsToDelete)
+                        ExternalApiParameters::whereIn('external_api_parameters_id', $idsToDelete)
                             ->delete();
                     }
                 }
@@ -913,15 +911,13 @@ class ClientAppController extends Controller
                 ], 500);
             }
         } else {
-            $this->data['row'] = DB::table('adm_tran_external_api_details')
-                ->where('external_api_code', $external_api_code)
+            $this->data['row'] = ExternalApiDetails::where('external_api_code', $external_api_code)
                 ->first();
 
             $this->data['param'] = [];
 
             if (!empty($this->data['row'])) {
-                $this->data['param'] = DB::table('adm_tran_external_api_parameters')
-                    ->where('external_api_details_id', $this->data['row']->external_api_details_id)
+                $this->data['param'] = ExternalApiParameters::where('external_api_details_id', $this->data['row']->external_api_details_id)
                     ->get();
             }
 
@@ -947,17 +943,14 @@ class ClientAppController extends Controller
             DB::beginTransaction();
 
             try {
-                $details = DB::table('adm_tran_external_api_details')
-                    ->where('external_api_code', $external_api_code)
+                $details = ExternalApiDetails::where('external_api_code', $external_api_code)
                     ->first();
 
                 if ($details) {
-                    DB::table('adm_tran_external_api_parameters')
-                        ->where('external_api_details_id', $details->external_api_details_id)
+                    ExternalApiParameters::where('external_api_details_id', $details->external_api_details_id)
                         ->delete();
 
-                    DB::table('adm_tran_external_api_details')
-                        ->where('external_api_code', $external_api_code)
+                    ExternalApiDetails::where('external_api_code', $external_api_code)
                         ->delete();
 
                     DB::commit();
@@ -995,7 +988,7 @@ class ClientAppController extends Controller
         if ($request->ajax()) {
             try {
 
-                $logs = DB::table('adm_tran_external_api_calllog as eacl')
+                $logs = ExternalApiParameters::from('adm_tran_external_api_calllog as eacl')
                     ->join('adm_tran_external_api_details as ead', 'ead.external_api_details_id', '=', 'eacl.external_api_details_id')
                     ->join('adm_mst_external_api_header as eah', 'eah.external_api_code', '=', 'ead.external_api_code')
                     ->join('users as u', 'u.id', '=', 'eacl.created_by')
@@ -1053,7 +1046,7 @@ class ClientAppController extends Controller
             }
         } else {
             $this->data['external_api_code'] = $external_api_code;
-            $this->data['apiName'] = DB::table('adm_mst_external_api_header')->select('external_api_name')->where('external_api_code', $external_api_code)->first();
+            $this->data['apiName'] = ExternalApiHeader::select('external_api_name')->where('external_api_code', $external_api_code)->first();
             return view(theme_admin . '.app_list.log', $this->data);
         }
     }
@@ -1061,7 +1054,7 @@ class ClientAppController extends Controller
     public function request_set(Request $request, $id)
     {
         try {
-            $logData = DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id', $id)->select('request_set')->first();
+            $logData = ExternalApiParameters::where('external_api_calllog_id', $id)->select('request_set')->first();
             $requestSet = $logData->request_set;
 
             if (is_string($requestSet)) {
@@ -1084,7 +1077,7 @@ class ClientAppController extends Controller
     public function response_set(Request $request, $id)
     {
         try {
-            $logData = DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id', $id)->select('response_set')->first();
+            $logData = ExternalApiParameters::where('external_api_calllog_id', $id)->select('response_set')->first();
             $responseSet = $logData->response_set;
 
             if (is_string($responseSet)) {
@@ -1109,7 +1102,7 @@ class ClientAppController extends Controller
         if($request->ajax()) {
             DB::beginTransaction();
             try {
-                $data = DB::table('adm_tran_external_api_calllog')->where('external_api_calllog_id', $id);
+                $data = ExternalApiParameters::where('external_api_calllog_id', $id);
                 $old_data = $data;
                 $data->delete();
                 DB::commit();
@@ -1129,7 +1122,7 @@ class ClientAppController extends Controller
             if (empty($ids)) {
                 return response()->json(['error' => 'No records selected.']);
             }
-            DB::table('adm_tran_external_api_calllog')->whereIn('external_api_calllog_id', $ids)->delete();
+            ExternalApiParameters::whereIn('external_api_calllog_id', $ids)->delete();
             return response()->json(['success' => 'Selected records deleted successfully.']);
         } catch (Exception $e) {
             return response()->json(['error' => 'An error occurred while deleting.']);
@@ -1138,7 +1131,7 @@ class ClientAppController extends Controller
 
     public function clearApiLog(Request $request)
     {
-        DB::table('adm_tran_external_api_calllog')->truncate();
+        ExternalApiCalllog::truncate();
         return redirect()->back()->with('success', 'All records deleted successfully');
     }
 }

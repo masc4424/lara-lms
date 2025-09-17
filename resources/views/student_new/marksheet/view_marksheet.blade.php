@@ -61,7 +61,7 @@
           <div class="customer-avatar-section">
             <div class="d-flex align-items-center flex-column">
               @if(!empty($student) && !empty($student->user_img))
-                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{$student->user_img}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+                <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student->user_img) }}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
               @else
                 <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
                 {{ strtoupper($student->student_short_name) }}

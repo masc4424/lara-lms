@@ -15,6 +15,7 @@ use Avatar;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Models\UniversityProgramCourseModel;
+use App\CoModel;
 
 
 
@@ -29,7 +30,7 @@ class CourseOutcomesController extends Controller
         $this->data['id'] = $id;
          
 
-          $sql_result = DB::table('courses as c')
+          $sql_result = Course::from('courses as c')
         ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
         ->join('adm_mst_university_program_course as upc', function ($join) {
             $join->on('upc.mst_courses_id', '=', 'mc.mst_courses_id')
@@ -159,7 +160,7 @@ class CourseOutcomesController extends Controller
     $this->data['row'] = Course::find($id);
         $this->data['id'] = $id;
          
-        $sql_result = DB::table('adm_mst_co as co')
+        $sql_result = CoModel::from('adm_mst_co as co')
             ->join('adm_mst_courses as mc', 'co.mst_courses_id', '=', 'mc.mst_courses_id')
             ->join('courses as c', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
             ->where('c.client_id', '=', Auth::User()->client_id)

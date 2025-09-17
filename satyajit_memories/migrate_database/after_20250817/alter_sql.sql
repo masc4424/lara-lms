@@ -59,3 +59,26 @@ CHANGE `course_category_id` `course_category_id` int(11) NULL AFTER `client_id`;
 
 ALTER TABLE `adm_tran_gc_marking_scheme`
 CHANGE `category_calender_activity_id` `category_calender_activity_id` int(11) NULL AFTER `custom_name`;
+
+ALTER TABLE `adm_tran_routine_header`
+	CHANGE COLUMN `routine_categories` `routine_categories` ENUM('Classes','Exams','Mentor Session') NOT NULL DEFAULT 'Classes' COLLATE 'latin1_swedish_ci' AFTER `online_platform`,
+	CHANGE COLUMN `course_id` `course_id` INT(11) NULL DEFAULT NULL AFTER `program_id`;
+
+ALTER TABLE `adm_tran_routine`
+	CHANGE COLUMN `routine_categories` `routine_categories` ENUM('Classes','Exams','Mentor Session') NOT NULL DEFAULT 'Classes' COLLATE 'latin1_swedish_ci' AFTER `online_platform`;
+
+DELETE cs.* FROM `adm_tran_course_student` as cs  LEFT JOIN users as u on u.id = cs.user_id where u.id is null;
+
+delete cs.* FROM `adm_trn_course_user` as cs LEFT JOIN users as u on u.id = cs.user_id where u.id is null;
+
+ALTER TABLE `adm_tran_api_import_details` ADD `process_loc_rand_number` INT NULL DEFAULT NULL AFTER `record_status`;
+
+ALTER TABLE `master_setup_header` ADD `has_add_option` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `model_name`;
+ 
+UPDATE `master_setup_header` SET `has_add_option` = 'n' WHERE `master_setup_header`.`id` = 11;
+
+ALTER TABLE adm_tran_program_student ADD COLUMN is_delete ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_active;
+
+ALTER TABLE `adm_client_settings_value` ADD `attendance_grace_period_for_teacher` INT NULL DEFAULT '2' AFTER `is_section_order`;
+
+ALTER TABLE `adm_tran_matching_option` CHANGE `left_option` `left_option` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL, CHANGE `right_option` `right_option` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL;

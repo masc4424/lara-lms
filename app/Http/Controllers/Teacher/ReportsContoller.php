@@ -2441,16 +2441,14 @@ WHERE
                 $termEnd = Carbon::parse($termDates->end_date);
             }
             
-            $weeklyClasses = DB::table('adm_tran_routine')
-                ->where('course_id', $item->course_id)
+            $weeklyClasses = RoutineModel::where('course_id', $item->course_id)
                 ->where('user_id', Auth::User()->id)
                 ->where('routine_categories', 'Classes')
                 ->where('is_active', 'y')
                 ->whereBetween('date', [$weekStart->format('Y-m-d'), $currentDate->format('Y-m-d')])
                 ->count();
             
-            $monthlyClasses = DB::table('adm_tran_routine')
-                ->where('course_id', $item->course_id)
+            $monthlyClasses = RoutineModel::where('course_id', $item->course_id)
                 ->where('user_id', Auth::User()->id)
                 ->where('routine_categories', 'Classes')
                 ->where('is_active', 'y')
@@ -2459,8 +2457,7 @@ WHERE
             
             $termWiseClasses = 0;
             if ($termStart && $termEnd) {
-                $termWiseClasses = DB::table('adm_tran_routine')
-                    ->where('course_id', $item->course_id)
+                $termWiseClasses = RoutineModel::where('course_id', $item->course_id)
                     ->where('user_id', Auth::User()->id)
                     ->where('routine_categories', 'Classes')
                     ->where('is_active', 'y')

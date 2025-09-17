@@ -55,11 +55,14 @@ use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\StaffReportExport;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
 use GuzzleHttp;
 use Laravel\Passport\Client;
 
 use App\Models\StudentProfileModel;
 use App\TeacherProfileData;
+use App\Models\SyncTeacherProfileData;
+
 class UserController extends Controller
 {
   public function __construct()
@@ -568,7 +571,7 @@ class UserController extends Controller
           DB::select('call parent_to_child_account_structure('.$insertId.')');
 
 
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           // API call to sync user data to central domain start
           if ($syncSetting) {
@@ -758,7 +761,7 @@ class UserController extends Controller
           // API call to sync user data to central domain start
           $insertData['user_type'] = 'op';
 
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($insertId);
@@ -921,7 +924,7 @@ class UserController extends Controller
             ActivityLog::create_activity_log('password update', 'User', $id);          
             DB::commit();
             // API call to sync user data to central domain start
-            $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+            $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
             if ($syncSetting) {
               $response = User::syncUser($id);
@@ -1463,7 +1466,7 @@ class UserController extends Controller
           ActivityLog::create_activity_log('update password', 'User', $id);          
           DB::commit();
           // API call to sync user data to central domain start
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($id);
@@ -1812,7 +1815,7 @@ class UserController extends Controller
           $new_academic_struct_id = $academic_struct_ids[0];
 
           // Determine user_type based on the role in the new academic structure
-          $roleData = DB::table('adm_trn_academic_structure_user_role as asur')
+          $roleData = AcademicStructureUserRoleModel::from('adm_trn_academic_structure_user_role as asur')
               ->join('roles as r', function($join) {
                   $join->on('r.id', '=', 'asur.role_id')
                         ->on('asur.client_id', '=', 'r.client_id');
@@ -2776,11 +2779,133 @@ class UserController extends Controller
       $this->data['ajaxUrlAccountRole'] = "";
 
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      if(!empty($syncProfileData->employer_name) || !empty($syncProfileData->designation) || !empty($syncProfileData->professional_experience_from) || !empty($syncProfileData->professional_experience_to) || !empty($syncProfileData->location) || !empty($syncProfileData->professional_experience_type))
+      {
+        $this->data['professional_experience_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['professional_experience_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->university_name) || !empty($syncProfileData->degree) || !empty($syncProfileData->specialisation) || !empty($syncProfileData->academic_qualification_year) || !empty($syncProfileData->class) || !empty($syncProfileData->academic_qualification_location))
+      {
+        $this->data['academic_qualifications_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['academic_qualifications_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->php_details_university_name) || !empty($syncProfileData->php_details_specialisation) || !empty($syncProfileData->title_of_thesis) || !empty($syncProfileData->php_details_duration))
+      {
+        $this->data['phd_detials_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['phd_detials_data_exist'] = 'n';
+      }
+
+
+
+      if(!empty($syncProfileData->postdoc_university_name) || !empty($syncProfileData->postdoc_position) || !empty($syncProfileData->postdoc_research_focus_advisor) || !empty($syncProfileData->postdoc_duration))
+      {
+        $this->data['postdoc_detials_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['postdoc_detials_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->publications_type) || !empty($syncProfileData->publications_title) || !empty($syncProfileData->publications_author) || !empty($syncProfileData->publications_name) || !empty($syncProfileData->publications_from) || !empty($syncProfileData->publications_to))
+      {
+        $this->data['publications_detials_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['publications_detials_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->awards_and_recognitions_award_type) || !empty($syncProfileData->awards_and_recognitions_year) || !empty($syncProfileData->awards_and_recognitions_award_name))
+      {
+        $this->data['awards_and_recognitions_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['awards_and_recognitions_data_exist'] = 'n';
+      }
+
+
+      if(!empty($syncProfileData->administrative_responsibility_designation) 
+        || !empty($syncProfileData->administrative_responsibility_department) 
+        || !empty($syncProfileData->administrative_responsibility_from) 
+        || !empty($syncProfileData->administrative_responsibility_to) 
+        || !empty($syncProfileData->administrative_responsibility_postion)
+      )
+      {
+        $this->data['administrative_responsibility_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['administrative_responsibility_data_exist'] = 'n';
+      }
+
+      if(!empty($syncProfileData->skills_and_certification_name) 
+        || !empty($syncProfileData->skills_and_certification_from) 
+        || !empty($syncProfileData->skills_and_certification_to) 
+        || !empty($syncProfileData->skills_and_certification_platform) 
+        || !empty($syncProfileData->skills_and_certification_sponsored_by)
+      )
+      {
+        $this->data['skills_and_certification_data_exist'] = 'y';
+      }
+      else
+      {
+        $this->data['skills_and_certification_data_exist'] = 'n';
+      }
+
+      $courses = Course::where('courses.client_id', '=' , Auth::User()->client_id)
+                    ->Join('adm_trn_course_user as cu','cu.course_id','courses.id')
+                    ->join('users as u','cu.user_id','u.id')
+
+                    ->join('adm_mst_program as p','p.program_id','courses.program_id')
+                    ->join('adm_mst_section as se','se.section_id','cu.section_id')
+
+
+                    ->where('cu.user_id',Auth::User()->id);
+                    if($request->is_elective_course)
+                    {
+                      $courses =$courses->where('courses.is_elective_course',$request->is_elective_course);
+                    }
+
+                    if(!empty($parentChildAccount))
+                    {
+                      $courses = $courses->whereIn('courses.academic_struct_id',$parentChildAccount);
+                    }
+                    
+                    
+        $courses =  $courses->select(['courses.id', 'course_code', 'title', 'courses.is_active', 'p.name as program','se.name as section'])
+                    ->selectRaw("'' as instructors")
+                    ->groupBy('courses.id');
+
+                    //if($request->input('search.value')){
+                      $courses = $courses->get();
+                   // }
+                      // echo "<pre>";
+                      // print_r($courses);
+                      // echo "</pre>";dd();
+        //dd($courses);
+
+        $this->data['course_handeling'] = $courses;
 
       // if($syncProfileData==null) {
       //   return redirect(Route('admin.index'))->withErrors('Profile data not found.');
@@ -2975,11 +3100,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
       $formHtml = view(view_teacher.'.teacher_profile.teacher_professional_experience', $this->data)->render();
@@ -3036,8 +3162,19 @@ class UserController extends Controller
             
           DB::commit();
 
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Professional Experience']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Professional Experience'])]);
+
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Professional Experience']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Professional Experience'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -3053,11 +3190,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_academic_qualifications', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_academic_qualifications')]);
@@ -3112,8 +3250,19 @@ class UserController extends Controller
            
           DB::commit();
 
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Academic Qualifications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Academic Qualifications'])]);
+
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Academic Qualifications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Academic Qualifications'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -3127,11 +3276,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_course_handeling', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_course_handeling')]);
@@ -3190,8 +3340,19 @@ class UserController extends Controller
             
           DB::commit();
 
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Course Handling']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Course Handling'])]);
+
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Course Handling']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Course Handling'])]);
         }
         catch(Exception $e) {dd($e);
           DB::rollback(); 
@@ -3206,11 +3367,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_phd_detials', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_phd_detials')]);
@@ -3259,8 +3421,19 @@ class UserController extends Controller
             
           DB::commit();
 
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'PHD Detials']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'PHD Detials'])]);
+
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'PHD Detials']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'PHD Detials'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -3275,11 +3448,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_postdoc_detials', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_postdoc_detials')]);
@@ -3329,7 +3503,18 @@ class UserController extends Controller
           DB::commit();
 
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Post doc']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Post doc'])]);
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
+
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Post doc']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Post doc'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -3345,11 +3530,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_publications_detials', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_publications_detials')]);
@@ -3405,7 +3591,18 @@ class UserController extends Controller
           DB::commit();
 
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Publications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Publications'])]);
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
+
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Publications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Publications'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -3420,11 +3617,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_awards_and_recognitions_detials', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_awards_and_recognitions_detials')]);
@@ -3472,8 +3670,18 @@ class UserController extends Controller
             
           DB::commit();
 
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
 
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Publications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Publications'])]);
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Publications']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Publications'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -3489,11 +3697,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_administrative_responsibility_detials', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_administrative_responsibility_detials')]);
@@ -3545,8 +3754,17 @@ class UserController extends Controller
             
           DB::commit();
 
-
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Administrative Responsibility']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Administrative Responsibility'])]);
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Administrative Responsibility']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Administrative Responsibility'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 
@@ -3561,11 +3779,12 @@ class UserController extends Controller
   {
     $id = Auth::user()->id;
 
-      $syncProfileData = DB::table('adm_sync_teacher_profile_data')
-      ->where('client_id', Auth::user()->client_id)
+      $syncProfileData = SyncTeacherProfileData::where('client_id', Auth::user()->client_id)
       ->where('user_id', $id)
       ->first();
       $this->data['profile_data'] = $syncProfileData;
+
+      $this->data['reason'] = $request->reason;
 
       $formHtml = view(view_teacher.'.teacher_profile.teacher_skills_and_certification_detials', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('user.update_teacher_skills_and_certification_detials')]);
@@ -3617,8 +3836,17 @@ class UserController extends Controller
             
           DB::commit();
 
-
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Skills & Certification']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Skills & Certification'])]);
+          if($request->reason == 'add')
+          {
+            $flash_success_mesage = 'flash.Added';
+            $flash_success_details_mesage = 'flash.AddedSuccessfully';
+          }
+          else
+          {
+            $flash_success_mesage = 'flash.Updated';
+            $flash_success_details_mesage = 'flash.UpdatedSuccessfully';
+          }
+          return \Response::json(['status' => 'true', 'success'=> trans($flash_success_mesage,['module'=>'Skills & Certification']), 'redirect_url'=>route('user.my_teacher_profile') ,'success_details'=> trans($flash_success_details_mesage,['title'=>'Skills & Certification'])]);
         }
         catch(Exception $e) {
           DB::rollback(); 

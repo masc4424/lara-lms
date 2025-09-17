@@ -15,7 +15,7 @@ class ExamScheduleFoilModel extends Model
 	protected $table = 'adm_tran_exam_schedule_foil';
 	protected $primaryKey = 'exam_schedule_foil_id';
 
-	protected $fillable = ['examination_schedule_details_id','venue_id','foil_no','is_active','created_by','updated_by'];
+	protected $fillable = ['examination_schedule_details_id','venue_id','foil_number','foil_no','foil_code','is_active','created_by','updated_by'];
 
 
 	public static function getExamPaperByFoil($foil_id = null){

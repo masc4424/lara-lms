@@ -21,6 +21,7 @@ use Cookie;
 use App\CoursePageModel;
 use App\Course;
 use App\Terms;
+use App\ExaminationModel;
 
 
 class CourseAssignmentController extends Controller
@@ -36,7 +37,7 @@ class CourseAssignmentController extends Controller
   {
     $current_datetime = date('Y-m-d H:i:s');
     if ($request->ajax()) {
-       $query = DB::table('adm_tran_examination as e')
+       $query = ExaminationModel::from('adm_tran_examination as e')
         ->join('adm_tran_assign_exam_student as asgn_exm', 'asgn_exm.examination_id', '=', 'e.examination_id')
         ->join('adm_tran_course_content as cc', 'e.examination_id', '=', 'cc.media_content')
         ->join('adm_tran_course_structure_content_session as cscs', 'cc.course_content_id', '=', 'cscs.course_content_id')

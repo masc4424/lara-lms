@@ -215,14 +215,12 @@ class ExamReviewEnrollmentController extends Controller
         $user = Auth::user();
         
         try {
-            $existingReviewApplication = DB::table('adm_tran_examination_schedule_review_application')
-                ->where('examination_schedule_id', $examination_schedule_id)
+            $existingReviewApplication = ExaminationScheduleReviewApplication::where('examination_schedule_id', $examination_schedule_id)
                 ->where('student_id', $user->id)
                 ->first();
 
             if ($existingReviewApplication) {
-                $submittedCourses = DB::table('adm_tran_examination_schedule_review_applicnt_course')
-                    ->where('examination_schedule_review_application_id', $existingReviewApplication->examination_schedule_review_application_id)
+                $submittedCourses = ExaminationScheduleReviewApplicantCourse::where('examination_schedule_review_application_id', $existingReviewApplication->examination_schedule_review_application_id)
                     ->count();
 
                 if ($submittedCourses > 0) {
@@ -232,7 +230,7 @@ class ExamReviewEnrollmentController extends Controller
                 }
             }
 
-            DB::table('adm_tran_examination_schedule_review_application')->insert([
+            ExaminationScheduleReviewApplication::create([
                 'examination_schedule_id' => $examination_schedule_id,
                 'student_id' => $user->id,
                 'registration_no' => $user->identification_number ?? '',
@@ -381,16 +379,14 @@ class ExamReviewEnrollmentController extends Controller
                     throw new \Exception('Missing examination_schedule_review_applicnt_course_id parameter');
                 }
                 
-                $record = DB::table('adm_tran_examination_schedule_review_applicnt_course')
-                    ->where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
+                $record = ExaminationScheduleReviewApplicantCourse::where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
                     ->first();
                     
                 if (!$record) {
                     throw new \Exception('Course record not found with ID: ' . $examination_schedule_review_applicnt_course_id);
                 }
                 
-                $is_delete = DB::table('adm_tran_examination_schedule_review_applicnt_course')
-                    ->where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
+                $is_delete = ExaminationScheduleReviewApplicantCourse::where('examination_schedule_review_applicnt_course_id', $examination_schedule_review_applicnt_course_id)
                     ->delete();
                     
                 if($is_delete)
@@ -586,7 +582,7 @@ class ExamReviewEnrollmentController extends Controller
             return redirect()->back()->with('error', 'Examination schedule not found.');
         }
         
-        $selectedCourses = DB::table('adm_tran_examination_schedule_review_applicnt_course as esrac')
+        $selectedCourses = ExaminationScheduleReviewApplicantCourse::from('adm_tran_examination_schedule_review_applicnt_course as esrac')
             ->join('adm_tran_examination_schedule_review_application as esra', 'esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
             ->join('adm_mst_courses as mc', 'esrac.mst_courses_id', '=', 'mc.mst_courses_id')    
             ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esrac.mst_courses_id')
@@ -605,7 +601,7 @@ class ExamReviewEnrollmentController extends Controller
             ->where('esrac.examination_schedule_review_application_id', $application->examination_schedule_review_application_id)
             ->get();
 
-        $selectedBacklogCourses = DB::table('adm_tran_examination_schedule_review_applicnt_course as esrac')
+        $selectedBacklogCourses = ExaminationScheduleReviewApplicantCourse::from('adm_tran_examination_schedule_review_applicnt_course as esrac')
             ->join('adm_tran_examination_schedule_review_application as esra', 'esrac.examination_schedule_review_application_id', '=', 'esra.examination_schedule_review_application_id')
             ->join('adm_mst_courses as mc', 'esrac.mst_courses_id', '=', 'mc.mst_courses_id')    
             ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esrac.mst_courses_id')
