@@ -32,6 +32,225 @@ use App\DegreeTypeModel;
 
 class ExamEnrollmentController extends Controller
 {
+    // public function index(Request $request)
+    // {
+    //     if(!permissionCheck(['student_exam_enrollment','All Permission']))
+    //     {
+    //         return redirect()->back()->withErrors(trans('flash.NoPermission'));
+    //     }
+    //     $client_id = Auth::user()->client_id;
+    //     $user_id = Auth::user()->id;
+    //     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    //     $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
+    //         ->where('is_active', 'y')
+    //         ->orderBy('ordering_key', 'DESC')
+    //         ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+    //     $this->data['term_id'] = $request->input('term_id');
+    //     $this->data['university_program_id'] = $request->input('university_program_id');  
+    //     $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    //     try {
+    //         if ($request->ajax()) {
+    //             $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+    //                 ->join('adm_tran_examination_schedule_details as esd','esd.mst_courses_id','=','c.mst_courses_id')
+    //                 ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
+    //                 ->join('adm_trn_term as t','t.term_id','=','es.term_id')
+    //                 ->join('adm_mst_examination_name as en','en.examination_name_id','=','es.examination_name_id')
+    //                 ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
+    //                     $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
+    //                         ->where('esa.student_id', '=', Auth::user()->id);
+    //                 })
+    //                 ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
+    //                 ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
+    //                 ->orderBy('es.examination_schedule_id','DESC')
+    //                 ->select([
+    //                     'es.examination_schedule_id', 
+    //                     'en.name as exam_type',
+    //                     't.term_name as term',
+    //                     'es.start_date as start_date',
+    //                     'es.end_date as end_date',
+    //                     'esa.application_status as status',
+    //                     'es.is_enrollment_finalise as final',
+    //                     'es.application_end_date as application_end_date' 
+    //                 ]);
+            
+    //                 return DataTables::of($courses)
+    //                 ->addIndexColumn()
+    //                 ->addColumn('exam_type', fn($row) => $row['exam_type'])
+    //                 ->addColumn('term', fn($row) => $row['term'])
+    //                 ->addColumn('start_date', function ($row) {
+    //                     return Carbon::parse($row['start_date'])->format('d-m-Y');
+    //                 })
+    //                 ->addColumn('end_date', function ($row) {
+    //                     return Carbon::parse($row['end_date'])->format('d-m-Y');
+    //                 })
+    //                 ->addColumn('status', function ($row) {
+    //                     $badgeClass = match (strtolower($row['status'])) {
+    //                         'p' => 'warning',
+    //                         'sa' => 'info',
+    //                         'wp'=> 'primary',
+    //                         'c' => 'success',
+    //                         'r' => 'danger',
+    //                         default => 'warning',
+    //                     };
+
+    //                     $statusName = match (strtolower($row['status'])) {
+    //                         'p' => 'Pending',
+    //                         'sa' => 'Sent for Approval',
+    //                         'wp'=> 'In Progress',
+    //                         'c' => 'Payment Success',
+    //                         'r' => 'Rejected',
+    //                         default => 'Pending',
+    //                     };
+                    
+    //                     return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
+    //                 })                   
+    //                 ->addColumn('actions', function ($row) {
+    //                     $btn = '<div class="btn-group" role="group">';
+                    
+    //                     if (strtolower($row['status']) == 'p') {
+                            
+    //                         if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+    //                             $btn .= '<a href="' . route('student.exam-enrollment.create', parameters: ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-warning">
+    //                                         Incomplete Form
+    //                                     </a>';
+    //                         }
+    //                         if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+    //                                     <i class="ti ti-info-circle"></i>
+    //                                 </a>';
+    //                         }
+    //                     } 
+    //                     elseif (strtolower($row['status']) == 'sa') {
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+    //                                     <i class="ti ti-eye"></i>
+    //                                 </a>';   
+    //                         if(permissionCheck(['student_view_schedule_info','All Permission'])) {  
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+    //                                 <i class="ti ti-info-circle"></i>
+    //                             </a>'; 
+    //                         }      
+    //                     }                      
+    //                     elseif (strtolower($row['status']) == 'wp') {
+    //                         if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+    //                             $btn .= '<a href="' . route('student.exam-enrollment.payment', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="btn btn-sm btn-success">
+    //                                         Pay Now
+    //                                     </a>';
+    //                         }
+                    
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+    //                                     <i class="ti ti-eye"></i>
+    //                                 </a>';
+    //                         if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+    //                                 <i class="ti ti-info-circle"></i>
+    //                             </a>';
+    //                         }
+    //                     }
+                    
+    //                     elseif (strtolower($row['status']) == 'c') {
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+    //                                     <i class="ti ti-eye"></i>
+    //                                 </a>';
+    //                         if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+    //                                 <i class="ti ti-info-circle"></i>
+    //                             </a>';
+    //                         }
+                    
+    //                         // $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download">
+    //                         //             <i class="ti ti-download"></i>
+    //                         //          </a>';
+    //                     }
+    //                     elseif (strtolower($row['status']) == 'r') {
+                            
+    //                         if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+    //                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-danger">
+    //                                         Re-fill Form
+    //                                     </a>';
+    //                         }
+                            
+    //                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
+    //                                     <i class="ti ti-eye"></i>
+    //                                 </a>';
+    //                         if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
+    //                                     <i class="ti ti-info-circle"></i>
+    //                                 </a>';
+    //                         }
+    //                     } 
+    //                     else{                        
+    //                         if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+    //                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+    //                                         Enrollment Form
+    //                                     </a>';
+    //                         }
+    //                         if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+    //                         $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
+    //                                     <i class="ti ti-info-circle"></i>
+    //                                 </a>';  
+    //                         }
+    //                     }
+                    
+    //                     $btn .= '</div>';
+                    
+    //                     return $btn;
+    //                 })
+                    
+                
+    //                 ->rawColumns(['status', 'actions'])
+    //                 ->make(true);
+    //         }            
+    
+    //         $this->data['title'] = 'Exam Enrollment';
+    //         $this->data['terms'] = Terms::getClientTerms();
+    //         $program_id = ProgramModel::getClientProgram();
+    //         $this->data['program_id'] = $program_id;
+    //         $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+    
+    //         return view(view_student . '.exam_enrollment.index', $this->data);     
+    //     } catch (Exception $e) {
+    //         return null;
+    //     }    
+    // }
+
+    // public function create(Request $request)
+    // {
+    //   $examination_schedule_id = $request->examination_schedule_id;
+    //   $user = Auth::user();
+      
+    //   try {
+  
+    //       $existingApplication = DB::table('adm_tran_examination_schedule_application')
+    //           ->where('examination_schedule_id', $examination_schedule_id)
+    //           ->where('student_id', $user->id)
+    //           ->first();
+  
+    //       if ($existingApplication) {
+    //           return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+    //       }
+            
+  
+    //       DB::table('adm_tran_examination_schedule_application')->insert([
+    //           'examination_schedule_id' => $examination_schedule_id,
+    //           'student_id' => $user->id,
+    //           'registration_no' => $user->identification_number ?? '',
+    //           'is_mig_student' => 'n',
+    //           'client_id' => $user->client_id,
+    //           'is_active' => 'y',
+    //           'ready_for_exam_enrolement' => 'n',
+    //           'created_by' => $user->id,
+    //           'created_at' => now()
+    //       ]);
+  
+    //       return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+    //   } catch (Exception $e) {
+    //       \Log::error("Exam enrollment creation error: " . $e->getMessage());
+    //       return redirect()->route('student.exam-enrollment.index')
+    //           ->with('error', 'Failed to submit enrollment application. Please try again later.');
+    //   }
+    // }
+
+    
     public function index(Request $request)
     {
         if(!permissionCheck(['student_exam_enrollment','All Permission']))
@@ -121,7 +340,7 @@ class ExamEnrollmentController extends Controller
                             }
                         } 
                         elseif (strtolower($row['status']) == 'sa') {
-                            $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                            $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                         <i class="ti ti-eye"></i>
                                     </a>';   
                             if(permissionCheck(['student_view_schedule_info','All Permission'])) {  
@@ -137,7 +356,7 @@ class ExamEnrollmentController extends Controller
                                         </a>';
                             }
                     
-                            $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                            $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                         <i class="ti ti-eye"></i>
                                     </a>';
                             if(permissionCheck(['student_view_schedule_info','All Permission'])) {
@@ -148,7 +367,7 @@ class ExamEnrollmentController extends Controller
                         }
                     
                         elseif (strtolower($row['status']) == 'c') {
-                            $btn .= '<a href="' . route('student.exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
+                            $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                         <i class="ti ti-eye"></i>
                                     </a>';
                             if(permissionCheck(['student_view_schedule_info','All Permission'])) {
@@ -169,9 +388,9 @@ class ExamEnrollmentController extends Controller
                                         </a>';
                             }
                             
-                            $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
-                                        <i class="ti ti-eye"></i>
-                                    </a>';
+                            // $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
+                            //             <i class="ti ti-eye"></i>
+                            //         </a>';
                             if(permissionCheck(['student_view_schedule_info','All Permission'])) {
                             $btn .= '<a href="' . route('student.exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                         <i class="ti ti-info-circle"></i>
@@ -212,42 +431,46 @@ class ExamEnrollmentController extends Controller
             return null;
         }    
     }
-
+    
     // public function create(Request $request)
     // {
-    //   $examination_schedule_id = $request->examination_schedule_id;
-    //   $user = Auth::user();
-      
-    //   try {
-  
-    //       $existingApplication = DB::table('adm_tran_examination_schedule_application')
-    //           ->where('examination_schedule_id', $examination_schedule_id)
-    //           ->where('student_id', $user->id)
-    //           ->first();
-  
-    //       if ($existingApplication) {
-    //           return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
-    //       }
-            
-  
-    //       DB::table('adm_tran_examination_schedule_application')->insert([
-    //           'examination_schedule_id' => $examination_schedule_id,
-    //           'student_id' => $user->id,
-    //           'registration_no' => $user->identification_number ?? '',
-    //           'is_mig_student' => 'n',
-    //           'client_id' => $user->client_id,
-    //           'is_active' => 'y',
-    //           'ready_for_exam_enrolement' => 'n',
-    //           'created_by' => $user->id,
-    //           'created_at' => now()
-    //       ]);
-  
-    //       return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
-    //   } catch (Exception $e) {
-    //       \Log::error("Exam enrollment creation error: " . $e->getMessage());
-    //       return redirect()->route('student.exam-enrollment.index')
-    //           ->with('error', 'Failed to submit enrollment application. Please try again later.');
-    //   }
+    //     $examination_schedule_id = $request->examination_schedule_id;
+    //     $user = Auth::user();
+        
+    //     try {
+    //         $existingApplication = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
+    //             ->where('student_id', $user->id)
+    //             ->first();
+
+    //         if ($existingApplication) {
+    //             $submittedCourses = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
+    //                 ->count();
+
+    //             if ($submittedCourses > 0) {
+    //                 return redirect()->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id]);
+    //             } else {
+    //                 return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+    //             }
+    //         }
+
+    //         ExaminationScheduleApplication::create([
+    //             'examination_schedule_id' => $examination_schedule_id,
+    //             'student_id' => $user->id,
+    //             'registration_no' => $user->identification_number ?? '',
+    //             'is_mig_student' => 'n',
+    //             'client_id' => $user->client_id,
+    //             'is_active' => 'y',
+    //             'ready_for_exam_enrolement' => 'n',
+    //             'created_by' => $user->id,
+    //             'created_at' => now()
+    //         ]);
+
+    //         return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+    //     } catch (Exception $e) {
+    //         \Log::error("Exam enrollment creation error: " . $e->getMessage());
+    //         return redirect()->route('student.exam-enrollment.index')
+    //             ->with('error', 'Failed to submit enrollment application. Please try again later.');
+    //     }
     // }
 
     
@@ -257,32 +480,32 @@ class ExamEnrollmentController extends Controller
         $user = Auth::user();
         
         try {
-            $existingApplication = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
-                ->where('student_id', $user->id)
-                ->first();
+            // $existingApplication = ExaminationScheduleApplication::where('examination_schedule_id', $examination_schedule_id)
+            //     ->where('student_id', $user->id)
+            //     ->first();
 
-            if ($existingApplication) {
-                $submittedCourses = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
-                    ->count();
+            // if ($existingApplication) {
+            //     $submittedCourses = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)
+            //         ->count();
 
-                if ($submittedCourses > 0) {
-                    return redirect()->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id]);
-                } else {
-                    return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
-                }
-            }
+                // if ($submittedCourses > 0) {
+                //     return redirect()->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id]);
+                // } else {
+                    // return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
+                //}
+            //}
 
-            ExaminationScheduleApplication::create([
-                'examination_schedule_id' => $examination_schedule_id,
-                'student_id' => $user->id,
-                'registration_no' => $user->identification_number ?? '',
-                'is_mig_student' => 'n',
-                'client_id' => $user->client_id,
-                'is_active' => 'y',
-                'ready_for_exam_enrolement' => 'n',
-                'created_by' => $user->id,
-                'created_at' => now()
-            ]);
+            // ExaminationScheduleApplication::create([
+            //     'examination_schedule_id' => $examination_schedule_id,
+            //     'student_id' => $user->id,
+            //     'registration_no' => $user->identification_number ?? '',
+            //     'is_mig_student' => 'n',
+            //     'client_id' => $user->client_id,
+            //     'is_active' => 'y',
+            //     'ready_for_exam_enrolement' => 'n',
+            //     'created_by' => $user->id,
+            //     'created_at' => now()
+            // ]);
 
             return redirect()->route('student.exam-enrollment.new_enrollment', ['examination_schedule_id' => $examination_schedule_id]);
         } catch (Exception $e) {
@@ -291,7 +514,7 @@ class ExamEnrollmentController extends Controller
                 ->with('error', 'Failed to submit enrollment application. Please try again later.');
         }
     }
-
+    
     public function student_details(Request $request)
     {
       try {
@@ -357,7 +580,7 @@ class ExamEnrollmentController extends Controller
         ])
         ->orderBy('mst_courses_id')
         ->get();
-
+            //dd($courses);
         $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
         ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
         ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -557,6 +780,7 @@ class ExamEnrollmentController extends Controller
     public function submitSelectedCourses(Request $request)
     {
         $student_id = Auth::user()->id;
+        $user = Auth::user();
         $examination_schedule_id = $request->input('examination_schedule_id');
         $mst_courses_ids = $request->input('mst_courses_ids', []);
 
@@ -574,14 +798,25 @@ class ExamEnrollmentController extends Controller
 
         DB::beginTransaction();
         try {
-          $application = ExaminationScheduleApplication::where('student_id', $student_id)
-          ->where('examination_schedule_id', $examination_schedule_id)
-          ->first();
+          $applicationId = ExaminationScheduleApplication::insertGetId([
+                'examination_schedule_id' => $examination_schedule_id,
+                'student_id' => $student_id,
+                'registration_no' => $user->identification_number ?? '',
+                'is_mig_student' => 'n',
+                'client_id' => $user->client_id,
+                'is_active' => 'y',
+                'ready_for_exam_enrolement' => 'n',
+                'created_by' => $user->id,
+                'created_at' => now()
+            ]);
+        //   ExaminationScheduleApplication::where('student_id', $student_id)
+        //   ->where('examination_schedule_id', $examination_schedule_id)
+        //   ->first();
 
             if (!empty($mst_courses_ids)) {
                 foreach ($mst_courses_ids as $mst_courses_id) {
                     ExaminationScheduleApplicantCourse::create([
-                        'examination_schedule_application_id' => $application->examination_schedule_application_id,
+                        'examination_schedule_application_id' => $applicationId,
                         'mst_courses_id' => (int) $mst_courses_id,
                         'university_program_id' => (int) $university_program_id,
                         'program_id' => (int) $program_id,
@@ -593,13 +828,17 @@ class ExamEnrollmentController extends Controller
                 }
             }
 
+            $application = ExaminationScheduleApplication::find($applicationId);
+
+            $application->application_status = 'wp';
+            $application->save();
             // $application->application_status = 'sa';
             // $application->save();
 
             DB::commit();
             return redirect()
-            ->route('student.exam-enrollment.review', ['examination_schedule_id' => $examination_schedule_id])
-            ->with('success', 'Courses selected successfully. Please review and confirm your selection.');
+            ->route('student.exam-enrollment.payment', ['examination_schedule_id' => $examination_schedule_id])
+            ->with('success', 'Applied successfully. Please make payment.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error: ' . $e->getMessage());
