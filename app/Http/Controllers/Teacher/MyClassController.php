@@ -32,6 +32,7 @@ use App\ExaminationResultDetailsModel;
 use App\ExaminationModel;
 use App\AssignExamTeacherStudentModel;
 use Session;
+use DateTime;
 
 use App\Models\Api\LessonPlanModel;
 
@@ -523,6 +524,10 @@ class MyClassController extends Controller
     $this->data['segment'] = request()->segment(2);
 
     if ($request->ajax()) {
+
+      $client_attendance_grace_period = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->select('attendance_grace_period_for_teacher')->first();
+      $max_grace_period = $client_attendance_grace_period->attendance_grace_period_for_teacher + 1;
+
       //$search_param = $request->all();
       $search_param['term_id'] = $request->input('term_id');
       $search_param['course_id'] = $request->input('course_id');
@@ -562,11 +567,23 @@ class MyClassController extends Controller
         })
 
 
-          ->addColumn('action', function($row) {
+          ->addColumn('action', function($row) use ($max_grace_period) {
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
             $hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
+
+            $now = new DateTime();
+            $routineDatePlusgraceDays = new DateTime($row->date);
+            $routineDatePlusgraceDays->modify('+'.$max_grace_period.' days');
+
+            if($now < $routineDatePlusgraceDays) {
+              $markattendance_graceday_over = 'y';
+            }
+            else
+            {
+              $markattendance_graceday_over = 'n';
+            }
 
             $btn = '<div class="d-inline-flex gap-1">';
             
@@ -654,7 +671,14 @@ class MyClassController extends Controller
                   $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">';
 
                   if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+                    if($markattendance_graceday_over == 'y')
+                    {
+                      $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
+                    }
+                    else
+                    {
                       $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>';
+                    }
                   }
 
                   $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Attendance Log</a>';
@@ -688,6 +712,8 @@ class MyClassController extends Controller
                           <i class="text-primary ti ti-dots-vertical"></i>
                        </a>';
 
+            
+
             if($row->is_conducted == 'y'){
               if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
                 $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
@@ -697,15 +723,34 @@ class MyClassController extends Controller
             }
             if($row->is_conducted == 'n'){
               if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
-                $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
-                </div>';
+
+                if($markattendance_graceday_over == 'y')
+                {
+                  $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
+                  </div>';
+                }
+                else
+                {
+                  $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
+                    </div>';
+                }                
               }
             } else {
               if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
-                $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
-                </div>';
+                if($markattendance_graceday_over == 'y')
+                {
+                  $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                    <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
+                  </div>';
+                }
+                else
+                {
+                  $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
+                      <a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Edit Attendance</a>
+                  </div>';
+                }
               }
             }
                     
