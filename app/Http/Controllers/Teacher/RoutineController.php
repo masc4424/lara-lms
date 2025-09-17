@@ -252,7 +252,7 @@ class RoutineController extends Controller
    
 
 
-    $calendar_events = $class_event->merge($exam_event);   
+    $calendar_events = collect($class_event)->merge(collect($exam_event));   
     
 
       $calendar_events = $calendar_events->map(function($calendar_event){

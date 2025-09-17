@@ -1239,7 +1239,7 @@ class RoleController extends Controller
         $user_type = Auth::user()->user_type;
         $suppot_user_type = Auth::user()->suppot_user_type;
         
-        $sur_info = AcademicStructureUserRoleModel::where('sur.academic_structure_user_role_id', $academic_structure_user_role_id)
+        $sur_info = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $academic_structure_user_role_id)
             ->first();
 
         if (!$sur_info) {
