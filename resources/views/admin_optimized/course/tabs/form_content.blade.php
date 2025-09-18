@@ -128,14 +128,18 @@
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
+        @if(permissionCheck(['course_content_video_file_upload','All Permission']))
         <div class="form-check form-check-inline mt-1">
           <input class="form-check-input" type="radio" name="media_path_mode" id="offline" value="off" checked>
           <label class="form-check-label" for="offline">File Upload</label>
         </div>
+        @endif
+        @if(permissionCheck(['course_content_video_url','All Permission']))
         <div class="form-check form-check-inline">
           <input class="form-check-input" type="radio" name="media_path_mode" id="online" value="on">
           <label class="form-check-label" for="online">URL</label>
         </div>
+        @endif
       </div>
     </div>
   </div>

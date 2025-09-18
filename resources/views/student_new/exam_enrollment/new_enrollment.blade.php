@@ -257,14 +257,21 @@
                                         ->first();
 
                                         $applicationStatus = $application->application_status ?? null;
+                                        $applicationId = $application->examination_schedule_application_id ?? null;
 
                                     @endphp
-
+                                  @if($application)
                                     @if($applicationStatus == 'c')
                                         <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
+                                        <a href="{{route('student.exam-enrollment.status', ['examination_schedule_id' => $row['examination_schedule_id']])}}" class="btn btn-sm btn-icon" title="Review">
+                                          <i class="ti ti-eye"></i>
+                                        </a>
                                     @else
                                         <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
                                     @endif
+                                  @else
+                                    <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                                  @endif
                                 </div>
                             </form>
                         </div>
