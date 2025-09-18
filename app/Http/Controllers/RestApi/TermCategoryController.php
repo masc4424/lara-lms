@@ -102,13 +102,23 @@ class TermCategoryController extends BaseController
             'client_id' => $lmsClientId,
             'erp_id'    => $val->c1,
           ];
+          $semester_type_id = SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId);
+          if(!$semester_type_id) {
+            APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
+          $semester_id = ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId);
+          if(!$semester_id) {
+            APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
           $exists = ProgramModel::where($match)->exists();
           if ($exists) {
             // Perform update
             $update_data = [
               'name'                => $val->c2,
-              'semester_type_id'    => SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId),
-              'promote_from_id'     => ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId),
+              'semester_type_id'    => $semester_type_id,
+              'promote_from_id'     => $semester_id,
               'updated_by'          => $lmsClientUserId
             ];
             //Update Records
@@ -116,8 +126,8 @@ class TermCategoryController extends BaseController
           } else {
             $insertData[] = [
               'name'                => $val->c2,
-              'semester_type_id'    => SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId),
-              'promote_from_id'     => ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId),
+              'semester_type_id'    => $semester_type_id,
+              'promote_from_id'     => $semester_id,
               'client_id'           => $lmsClientId,
               'created_by'          => $lmsClientUserId,
               'erp_id'              => $val->c1
