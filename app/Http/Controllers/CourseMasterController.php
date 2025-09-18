@@ -97,7 +97,7 @@ class CourseMasterController extends Controller
           $courses =$courses->where('adm_mst_courses.course_category_id',$request->course_category_id);
         }
 
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.course_name', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.non_academic_exam_paper', 'adm_mst_courses.course_name', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;  
@@ -113,6 +113,9 @@ class CourseMasterController extends Controller
         })
         ->addColumn('account_name', function($row){
           return $row->account_name;
+        })
+        ->addColumn('academic_exampaper', function($row){          
+          return $row->non_academic_exam_paper === 'y' ? '<span class="badge  bg-label-success">Yes</span>' : '<span class="badge  bg-label-warning">No</span>';
         })
         ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
           $btn = '';
@@ -134,6 +137,15 @@ class CourseMasterController extends Controller
                       if(permissionCheck(['co_view','All Permission'])) {
                       $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a><div class="dropdown-divider"></div>';
                       }
+
+
+                    //  if(permissionCheck(['course_master_update','All Permission'])) {
+
+                      $btn.= '<a href="javascript:;" class="dropdown-item change-academic-exam-paper" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->non_academic_exam_paper=='n' ? "y" : "n").'">'.($row->non_academic_exam_paper=='n' ? "Mark as Academic Paper" : "Mark as Non Academic Paper").'</a>
+                      <div class="dropdown-divider"></div>';
+                      
+                    //  }
+
                       if(permissionCheck(['course_master_delete','All Permission'])) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
                       '.csrf_field().'
@@ -149,7 +161,7 @@ class CourseMasterController extends Controller
         }
           return $btn;
         })
-        ->rawColumns(['sl_no','action','account_name'])
+        ->rawColumns(['sl_no','action','account_name','academic_exampaper'])
         ->make(true);
 
 
@@ -575,6 +587,40 @@ class CourseMasterController extends Controller
       }
     }
   }
+
+
+   public function change_academic_exam_paper_status(Request $request)
+  {
+    // if(!permissionCheck(['course_master_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = MstCourse::findOrFail($request->id);
+              $data->non_academic_exam_paper = $request->status;
+              $data->save();
+              ActivityLog::create_activity_log('change status', 'Academic Exam Paper', $request->id);
+
+              DB::commit();
+              $status_change = __('adminstaticword.Academic'). ' ' .__('adminstaticword.Exam'). ' ' .__('adminstaticword.Paper'). ' ' .__('adminstaticword.Status');
+              return response()->json(['success' => ($data->non_academic_exam_paper == 'y') ? $status_change.' : '.__('adminstaticword.Yes') : $status_change.' : '.__('adminstaticword.No')]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
 
   /**
    * Remove the specified resource from storage.

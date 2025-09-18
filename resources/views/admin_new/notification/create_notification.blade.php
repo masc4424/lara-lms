@@ -190,8 +190,8 @@
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="navs-top-home" role="tabpanel">
                             <div class="form-group mb-3">
-                                <label class="form-label" for="basic-default-subject">Subject <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control" id="basic-default-subject" name="msg_title" placeholder="Subject" />
+                                <label class="form-label" for="basic-default-subject">Title <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="basic-default-subject" name="msg_title" placeholder="Title" />
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="basic-default-message">Message <span class="text-danger">*</span></label>

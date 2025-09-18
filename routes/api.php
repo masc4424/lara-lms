@@ -208,6 +208,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('terms')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermController@getTerms');
       Route::post('upsert', 'RestApi\TermController@upsertTerms');
+      Route::post('delete', 'RestApi\TermController@deleteTerm');
     });
 
     /*Gender*/
@@ -220,6 +221,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('programs')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ProgramController@getPrograms');
       Route::post('upsert', 'RestApi\ProgramController@upsertPrograms');
+      Route::post('delete', 'RestApi\ProgramController@deleteProgram');
     });
 
     /*Course*/
