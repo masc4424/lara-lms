@@ -98,9 +98,6 @@
                 <div>
                   <h5 id="accordionHeaderText">Current Semester</h5>
                 </div>
-                {{-- <div>
-                  <span class="text-secondary">You have to select All Subjects</span>
-                </div> --}}
               </div>
             </button>
           </h6>
@@ -110,6 +107,8 @@
                     <form method="POST" action="{{ route('student.exam-enrollment.submit') }}">
                       @csrf
                       <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}">
+                      <input type="hidden" name="program_id" value="{{ $current_program_id }}">
+
                       @foreach($courses as $course)
                         <input type="hidden" name="mst_courses_ids[]" value="{{ $course->mst_courses_id }}">
                       @endforeach
@@ -130,25 +129,15 @@
                                         <h6>{{ $course->course_code }}</h6>
                                       </div>
                                     </div>
-                                    {{-- <div class="col-md-4">
-                                      <button type="button" class="btn btn-outline-primary select-btn {{ $course->is_approved == 'y' ? 'disabled' : '' }}" data-id="{{ $course->mst_courses_id }}">
-                                        Select
-                                      </button>
-                                    </div> --}}
                                   </div>
                               </div>
                             </div>
                           </div>
                         @endforeach
-                      {{-- <div class="d-flex float-end mt-2">
-                        <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
-                      </div> --}}
-                      <div class="d-flex justify-content-end mt-3">
+                      {{-- <div class="d-flex justify-content-end mt-3">
                         @php
-                          // Get current semester course IDs only (backlog will be separate application)
                           $currentCourseIds = $courses->pluck('mst_courses_id')->toArray();
                           
-                          // Find application IDs for this student and examination schedule
                           $applicationIds = \App\ExaminationScheduleApplication::where('student_id', Auth::user()->id)
                                             ->where('examination_schedule_id', request()->examination_schedule_id)
                                             ->pluck('examination_schedule_application_id')
@@ -170,6 +159,22 @@
                         @else
                           <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
                         @endif
+                      </div> --}}
+                      <div class="d-flex justify-content-end mt-3">
+                        @php
+
+                          $application = \App\ExaminationScheduleApplication::where('student_id', Auth::user()->id)
+                            ->where('examination_schedule_id',  request()->examination_schedule_id)
+                            ->where('program_id', $current_program_id)
+                            ->first();
+                            $applicationStatus = $application->application_status ?? null;
+                        @endphp
+                        
+                        @if($applicationStatus == 'c')
+                          <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
+                        @else
+                          <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                        @endif
                       </div>
                     </form>
                   </div>
@@ -180,65 +185,99 @@
     </div>
   </div>
   @if ($backlog_count > 0)
-  <div class="row g-2 mb-2">
-    <div class="col">
-      <div class="accordion" id="accordionExample">
-        <div class="card accordion-item">
-          <h6 class="accordion-header" id="headingTwo">
-            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
-              <div>
-                <div>
-                  <h5 id="accordionHeaderText">Backlog Subjects ({{$backlog_count}})</h5>
-                </div>
-              </div>
-            </button>
-          </h6>
-          <div id="accordionTwo1" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-              <div class="accordion-body">
-                  <div class="row justify-content-center1">
-                    <form method="POST" action="{{ route('student.exam-enrollment.submit') }}">
-                      @csrf
-                      <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}">
-                      @foreach($backlogcourses as $backlogcourse)
-                        <div class="col-md-12 mb-2">
-                          <div class="card">
-                            <div class="card-body">
-                              <div class="row">
-                                <div class="col-md-4">
-                                  <small class="text-secondary">Course Name</small>
-                                  <div>
-                                    <h6>{{ $backlogcourse->course_name }}</h6>
-                                  </div>
-                                </div>
-                                <div class="col-md-4">
-                                  <small class="text-secondary">Course Code</small>
-                                  <div>
-                                    <h6>{{ $backlogcourse->course_code }}</h6>
-                                  </div>
-                                </div>
-                                {{-- <div class="col-md-4">
-                                  <button type="button" class="btn btn-outline-primary select-btn {{ $backlogcourse->is_approved == 'y' ? 'disabled' : '' }}" data-id="{{ $backlogcourse->mst_courses_id }}">
-                                    Select
-                                  </button>
-                                </div> --}}
-                              </div>
+    <div class="card">
+      <div class="card-header">Semester Backlogs</div>
+      <div class="card-body">
+        <div class="row g-2 mb-2">
+          <div class="col">
+            <div class="accordion" id="backlogProgramsAccordion">
+              @foreach($backlog_result as $programId => $backlogCourses)
+                @php
+                    $programName = $backlogCourses[0]->semester_name ?? "Program {$programId}";
+                    $accordionId = 'prog_' . \Illuminate\Support\Str::slug($programName) . "_{$programId}";
+                @endphp
+
+                <div class="card accordion-item">
+                    <h6 class="accordion-header" id="heading-{{ $accordionId }}">
+                        <button class="accordion-button @if(!$loop->first) collapsed @endif"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#{{ $accordionId }}"
+                                aria-expanded="{{ $loop->first ? 'true' : 'false' }}"
+                                aria-controls="{{ $accordionId }}">
+                            <div>
+                                <h5 class="mb-0">{{ $programName }}</h5>
                             </div>
-                          </div>
+                        </button>
+                    </h6>
+
+                    <div id="{{ $accordionId }}"
+                        class="accordion-collapse collapse @if($loop->first) show @endif"
+                        aria-labelledby="heading-{{ $accordionId }}"
+                        data-bs-parent="#backlogProgramsAccordion">
+                        <div class="accordion-body">
+                            <form method="POST" action="{{ route('student.exam-enrollment.submit') }}">
+                                @csrf
+                                <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}">
+                                <input type="hidden" name="program_id" value="{{ $programId }}">
+
+
+                                @foreach($backlogCourses as $backlogCourse)
+                                    <input type="hidden" name="mst_courses_ids[]" value="{{ $backlogCourse->mst_courses_id }}">
+                                @endforeach
+
+                                @foreach($backlogCourses as $backlogCourse)
+                                    <div class="col-md-12 mb-2">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <div class="row align-items-center">
+                                                    <div class="col-md-4">
+                                                        <small class="text-secondary">Course Name</small>
+                                                        <h6 class="mb-0">{{ $backlogCourse->course_name }}</h6>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <small class="text-secondary">Course Code</small>
+                                                        <h6 class="mb-0">{{ $backlogCourse->course_code }}</h6>
+                                                    </div>
+                                                    {{-- <div class="col-md-3">
+                                                        <small class="text-secondary">Credits</small>
+                                                        <h6 class="mb-0">{{ $backlogCourse->course_credits }}</h6>
+                                                    </div> --}}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+
+                                <div class="d-flex justify-content-end mt-3">
+                                    @php
+                                        $application = \App\ExaminationScheduleApplication::where('student_id', Auth::user()->id)
+                                        ->where('examination_schedule_id', request()->examination_schedule_id)
+                                        ->where('program_id', $programId)
+                                        ->first();
+
+                                        $applicationStatus = $application->application_status ?? null;
+
+                                    @endphp
+
+                                    @if($applicationStatus == 'c')
+                                        <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
+                                    @else
+                                        <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                                    @endif
+                                </div>
+                            </form>
                         </div>
-                      @endforeach
-                      <div class="d-flex float-end mt-2">
-                        <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
-                      </div>
-                    </form>
-                  </div>
-              </div>
+                    </div>
+                </div>
+              @endforeach
+
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
   @endif
-  {{-- <div id="selected-courses-container"></div> --}}
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>

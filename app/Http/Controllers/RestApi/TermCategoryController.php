@@ -74,7 +74,7 @@ class TermCategoryController extends BaseController
         $import_details[] = [
           'api_import_header_id'=> $header_id,
           'c1'                  => $value['erpId'],
-          'c2'                  => $value['programName'],
+          'c2'                  => $value['semesterName'],
           'c3'                  => $value['semesterTypeErpId'],
           'c4'                  => $value['promoteFrom'],
           'created_by'          => $lmsClientUserId,
