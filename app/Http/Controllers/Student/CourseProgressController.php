@@ -9,6 +9,7 @@ use Artesaos\SEOTools\Facades\SEOTools;
 use Artesaos\SEOTools\Facades\SEOMeta;
 use Artesaos\SEOTools\Facades\OpenGraph;
 use App\CourseStudentModel;
+use App\ClientSettingsValueModel;
 
 use DataTables;
 use Validator;
@@ -66,6 +67,8 @@ class CourseProgressController extends Controller
     $result = array();
     //dd($course_id, $student_id, $section_id);
 
+    $marking_scheme_value = ClientSettingsValueModel::where('client_id', Auth::User()->client_id)->value('marking_scheme_value');
+
     $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.','.$section_id.')');
     //dd($grade_student_data);
     if(isset($grade_student_data) && !empty($grade_student_data)){
@@ -86,6 +89,7 @@ class CourseProgressController extends Controller
           $result['Quiz']['qw']=$quiz_weightage;
           $result['Quiz']['qaat']=$quiz_actual_marks;
           $result['Quiz']['qwdm']=$quiz_wed_marks;
+          $result['Quiz']['qtm']=$quiz_full_marks;
 
         }
 
@@ -103,6 +107,7 @@ class CourseProgressController extends Controller
             $result['Assesment']['qw']=$assesment_wedg;
             $result['Assesment']['qaat']=$assesment_actual_mrks;
             $result['Assesment']['qwdm']=$assesment_wedg_mrks;
+            $result['Assesment']['qtm']=$assesment_full_mrks;
 
         }
 
@@ -120,6 +125,7 @@ class CourseProgressController extends Controller
             $result['Exam']['qw']=$exam_wedg;
             $result['Exam']['qaat']=$exam_actual_mrks;
             $result['Exam']['qwdm']=$exam_wedg_mrks;
+            $result['Exam']['qtm']=$exam_full_mrks;
 
         }
         if($val->nevigate_type =='c')
@@ -140,6 +146,7 @@ class CourseProgressController extends Controller
             $result[$val->mc_hader_name]['qw']=$custom_wedg;
             $result[$val->mc_hader_name]['qaat']=$custom_actual_mrks;
             $result[$val->mc_hader_name]['qwdm']=$custom_wedg_marks;
+            $result[$val->mc_hader_name]['qtm']=$custom_full_mrks;
 
         }
 
@@ -154,6 +161,7 @@ class CourseProgressController extends Controller
 
       $this->data['grade_summary'] = $result;
       $this->data['grade_student_data'] = $grade_student_data;
+      $this->data['marking_scheme_value'] = $marking_scheme_value;
       //dd($this->data['grade_student_data']);
 
     $formHtml = view(view_student.'.course.tabs.std_progress_ajax', $this->data)->render();
