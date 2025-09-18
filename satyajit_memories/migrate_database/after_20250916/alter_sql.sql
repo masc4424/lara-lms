@@ -11,3 +11,11 @@ AFTER scrutinizer_reback_reason;
 
 ALTER TABLE adm_tran_top_sheet_details ADD COLUMN head_examiner_status ENUM('i','a','r','rb','s') NOT NULL DEFAULT 'i' 
 AFTER head_examiner_reback_reason;
+
+ALTER TABLE `adm_tran_top_sheet_details`
+CHANGE `evaluation_status` `evaluation_status` enum('i','a','r','rb','s') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'i' COMMENT 'i=Initial, a=Receipt, r=Accept, rb=Reback, s=Submit' AFTER `evaluator_reback_reason`,
+CHANGE `scrutinizer_status` `scrutinizer_status` enum('i','a','r','rb','s') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'i' COMMENT 'i=Initial, a=Receipt, r=Accept, rb=Reback, s=Submit' AFTER `scrutinizer_reback_reason`,
+CHANGE `head_examiner_status` `head_examiner_status` enum('i','a','r','rb','s') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'i' COMMENT 'i=Initial, a=Receipt, r=Accept, rb=Reback, s=Submit' AFTER `head_examiner_reback_reason`;
+
+ALTER TABLE `adm_client_settings_value` ADD `answersheet_upload_without_attendance` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_section_order`;
+
