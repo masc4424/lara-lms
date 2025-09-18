@@ -1359,6 +1359,7 @@ class CourseController extends Controller
 
         $this->data['program_list'] = UniversityProgramModel::getClientProgram();
         $this->data['section_list'] = SectionModel::getClientSection();
+        $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['sid'] = $sid;
         $this->data['up_id'] = $up_id;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
@@ -1505,6 +1506,7 @@ class CourseController extends Controller
                   ->where('cs.course_id', '=', $id);
           })
           ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
+          ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
           
 
           ->whereNull('cs.user_id')
@@ -1525,6 +1527,12 @@ class CourseController extends Controller
 
           $uni_var = $request->input('university_program_id') ? $request->input('university_program_id') : $up_id;         
           $students = $students->where('ps.university_program_id',$uni_var);
+
+          
+          if($request->input('program_id'))
+          {
+            $students = $students->where('p.program_id', $request->input('program_id'));
+          }
         
           if($request->input('section_id2'))
           {

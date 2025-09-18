@@ -171,4 +171,34 @@ class TermController extends BaseController
       return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
 	}
+
+  public function deleteTerm(Request $request)
+  {
+    $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+
+    try {
+      $validator = Validator::make($request->all(), [
+        'erpId' => 'required'
+      ]);
+
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+
+      $erpId = $request->erpId;
+      $term = Terms::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
+
+      if (!$term) {
+        return $this->sendError("Term not found for erpId: {$erpId}", 404);
+      }
+
+      $term_name = $term->term_name;
+      $term->delete();
+
+      return $this->sendResponse(['term_name' => $term_name], "Term deleted successfully", 'object');
+    } catch (\Exception $e) {
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
 }
