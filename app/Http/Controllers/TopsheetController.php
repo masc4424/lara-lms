@@ -382,53 +382,279 @@ class TopsheetController extends Controller
     }
   }
 
+  // public function updateDetail(Request $request)
+  // {
+  //   if ($request->ajax()) {
+  //     $validated = $request->validate([
+  //       'top_sheet_details_id'        => 'required',
+  //       'evaluator_recept_date'       => 'nullable',
+  //       'evaluator_submition_date'    => 'nullable',
+  //       'evaluator_reback_date'       => 'nullable',
+  //       'evaluation_status'           => 'nullable',
+  //       'scrutinizer_recept_date'     => 'nullable',
+  //       'scrutinizer_submition_date'  => 'nullable',
+  //       'scrutinizer_reback_date'     => 'nullable',
+  //       'scrutinizer_status'          => 'nullable',
+  //       'head_examiner_recept_date'   => 'nullable',
+  //       'head_examiner_submition_date'=> 'nullable',
+  //       'head_examiner_reback_date'   => 'nullable',
+  //       'head_examiner_status'        => 'nullable',
+  //     ]);
+
+  //     $topSheetDetail = TopSheetDetailModel::findOrFail($validated['top_sheet_details_id']);
+
+  //     $fields = [
+  //       'evaluator_recept_date'        => $validated['evaluator_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_recept_date'])->format('Y-m-d H:i:s') : null,
+  //       'evaluator_submition_date'     => $validated['evaluator_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_submition_date'])->format('Y-m-d H:i:s') : null,
+  //       'evaluator_reback_date'        => $validated['evaluator_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_reback_date'])->format('Y-m-d H:i:s') : null,
+  //       'evaluation_status'            => $validated['evaluation_status'] ?? 'i',
+  //       'scrutinizer_recept_date'      => $validated['scrutinizer_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_recept_date'])->format('Y-m-d H:i:s') : null,
+  //       'scrutinizer_submition_date'   => $validated['scrutinizer_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_submition_date'])->format('Y-m-d H:i:s') : null,
+  //       'scrutinizer_reback_date'      => $validated['scrutinizer_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_reback_date'])->format('Y-m-d H:i:s') : null,
+  //       'scrutinizer_status'           => $validated['scrutinizer_status'] ?? 'i',
+  //       'head_examiner_recept_date'    => $validated['head_examiner_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_recept_date'])->format('Y-m-d H:i:s') : null,
+  //       'head_examiner_submition_date' => $validated['head_examiner_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_submition_date'])->format('Y-m-d H:i:s') : null,
+  //       'head_examiner_reback_date'    => $validated['head_examiner_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_reback_date'])->format('Y-m-d H:i:s') : null,
+  //       'head_examiner_status'         => $validated['head_examiner_status'] ?? 'i',
+  //       'client_id'						         => Auth::User()->client_id,
+	// 			'created_by'					         => Auth::User()->id,
+  //     ];
+
+  //     $topSheetDetail->update($fields);
+
+  //     return response()->json([
+  //       'status'  => 'success',
+  //       'message' => 'Top Sheet details updated successfully.',
+  //     ]);
+  //   }
+  //   return response()->json(['status' => 'error', 'message' => 'Invalid request'], 400);
+  // }
+
+  // public function updateDetail(Request $request)
+  // {
+  //   if ($request->ajax()) {
+  //     $validated = $request->validate([
+  //       'top_sheet_details_id'        => 'required',
+  //       'evaluator_recept_date'       => 'nullable',
+  //       'evaluator_submition_date'    => 'nullable',
+  //       'evaluator_reback_date'       => 'nullable',
+  //       'evaluation_status'           => 'nullable',
+  //       'scrutinizer_recept_date'     => 'nullable',
+  //       'scrutinizer_submition_date'  => 'nullable',
+  //       'scrutinizer_reback_date'     => 'nullable',
+  //       'scrutinizer_status'          => 'nullable',
+  //       'head_examiner_recept_date'   => 'nullable',
+  //       'head_examiner_submition_date'=> 'nullable',
+  //       'head_examiner_reback_date'   => 'nullable',
+  //       'head_examiner_status'        => 'nullable',
+  //     ]);
+
+  //     DB::beginTransaction();
+  //     try {
+  //       $topSheetDetail = TopSheetDetailModel::findOrFail($validated['top_sheet_details_id']);
+
+  //       /* evaluation reback */
+  //       if ($request->evaluation_status === 'rb') {
+  //         $topSheetDetail->evaluation_status = 'rb';
+  //         $topSheetDetail->is_active = 'n';
+  //         $topSheetDetail->save();
+
+  //         $newRecord = $topSheetDetail->replicate();
+  //         $newRecord->evaluator = null;
+  //         $newRecord->evaluator_recept_date = null;
+  //         $newRecord->evaluator_submition_date = null;
+  //         $newRecord->evaluator_reback_date = null;
+  //         $newRecord->evaluator_reback_reason = null;
+  //         $newRecord->is_active = 'y';
+  //         $newRecord->evaluation_status = 'i';
+  //         $newRecord->created_by = Auth::user()->id;
+  //         $newRecord->save();
+
+  //         DB::commit();
+  //         return response()->json(['status'  => 'success', 'message' => 'Evaluator reback processed']);
+  //       }
+
+  //       /* scrutinizer reback */
+  //       if ($request->scrutinizer_status === 'rb') {
+  //         $topSheetDetail->scrutinizer_status = 'rb';
+  //         $topSheetDetail->is_active = 'n';
+  //         $topSheetDetail->save();
+
+  //         $newRecord = $topSheetDetail->replicate();
+  //         $newRecord->scrutinizer = null;
+  //         $newRecord->scrutinizer_recept_date = null;
+  //         $newRecord->scrutinizer_submition_date = null;
+  //         $newRecord->scrutinizer_reback_date = null;
+  //         $newRecord->scrutinizer_reback_reason = null;
+  //         $newRecord->is_active = 'y';
+  //         $newRecord->scrutinizer_status = 'i';
+  //         $newRecord->created_by = Auth::user()->id;
+  //         $newRecord->save();
+
+  //         DB::commit();
+  //         return response()->json(['status'  => 'success', 'message' => 'Scrutinizer reback processed']);
+  //       }
+
+  //       /* Head examiner reback */
+  //       if ($request->head_examiner_status === 'rb') {
+  //         $topSheetDetail->head_examiner_status = 'rb';
+  //         $topSheetDetail->is_active = 'n';
+  //         $topSheetDetail->save();
+
+  //         $newRecord = $topSheetDetail->replicate();
+  //         $newRecord->head_examiner = null;
+  //         $newRecord->head_examiner_recept_date = null;
+  //         $newRecord->head_examiner_submition_date = null;
+  //         $newRecord->head_examiner_reback_date = null;
+  //         $newRecord->head_examiner_reback_reason = null;
+  //         $newRecord->is_active = 'y';
+  //         $newRecord->head_examiner_status = 'i';
+  //         $newRecord->created_by = Auth::user()->id;
+  //         $newRecord->save();
+
+  //         DB::commit();
+  //         return response()->json(['status'  => 'success','message' => 'Head examiner reback processed']);
+  //       }
+
+  //       $fields = [
+  //         'evaluator_recept_date'        => $validated['evaluator_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_recept_date'])->format('Y-m-d H:i:s') : null,
+  //         'evaluator_submition_date'     => $validated['evaluator_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_submition_date'])->format('Y-m-d H:i:s') : null,
+  //         'evaluator_reback_date'        => $validated['evaluator_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_reback_date'])->format('Y-m-d H:i:s') : null,
+  //         'evaluation_status'            => $validated['evaluation_status'] ?? 'i',
+  //         'scrutinizer_recept_date'      => $validated['scrutinizer_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_recept_date'])->format('Y-m-d H:i:s') : null,
+  //         'scrutinizer_submition_date'   => $validated['scrutinizer_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_submition_date'])->format('Y-m-d H:i:s') : null,
+  //         'scrutinizer_reback_date'      => $validated['scrutinizer_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_reback_date'])->format('Y-m-d H:i:s') : null,
+  //         'scrutinizer_status'           => $validated['scrutinizer_status'] ?? 'i',
+  //         'head_examiner_recept_date'    => $validated['head_examiner_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_recept_date'])->format('Y-m-d H:i:s') : null,
+  //         'head_examiner_submition_date' => $validated['head_examiner_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_submition_date'])->format('Y-m-d H:i:s') : null,
+  //         'head_examiner_reback_date'    => $validated['head_examiner_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_reback_date'])->format('Y-m-d H:i:s') : null,
+  //         'head_examiner_status'         => $validated['head_examiner_status'] ?? 'i',
+  //         'created_by'                   => Auth::User()->id,
+  //       ];
+
+  //       $topSheetDetail->update($fields);
+  //       DB::commit();
+  //       return response()->json(['status'  => 'success','message' => 'Top Sheet details updated successfully.']);
+  //     } catch (\Exception $e) {
+  //         DB::rollBack();
+  //         return response()->json(['status'  => 'error','message' => $e->getMessage()], 500);
+  //     }
+  //   }
+  //   return response()->json(['status' => 'error', 'message' => 'Invalid request'], 400);
+  // }
+
   public function updateDetail(Request $request)
   {
     if ($request->ajax()) {
       $validated = $request->validate([
-        'top_sheet_details_id'        => 'required',
-        'evaluator_recept_date'       => 'nullable',
-        'evaluator_submition_date'    => 'nullable',
-        'evaluator_reback_date'       => 'nullable',
-        'evaluation_status'           => 'nullable',
-        'scrutinizer_recept_date'     => 'nullable',
-        'scrutinizer_submition_date'  => 'nullable',
-        'scrutinizer_reback_date'     => 'nullable',
-        'scrutinizer_status'          => 'nullable',
-        'head_examiner_recept_date'   => 'nullable',
-        'head_examiner_submition_date'=> 'nullable',
-        'head_examiner_reback_date'   => 'nullable',
-        'head_examiner_status'        => 'nullable',
+        'top_sheet_details_id'         => 'required',
+        'evaluator_recept_date'        => 'nullable',
+        'evaluator_submition_date'     => 'nullable',
+        'evaluator_reback_date'        => 'nullable',
+        'evaluation_status'            => 'nullable',
+        'scrutinizer_recept_date'      => 'nullable',
+        'scrutinizer_submition_date'   => 'nullable',
+        'scrutinizer_reback_date'      => 'nullable',
+        'scrutinizer_status'           => 'nullable',
+        'head_examiner_recept_date'    => 'nullable',
+        'head_examiner_submition_date' => 'nullable',
+        'head_examiner_reback_date'    => 'nullable',
+        'head_examiner_status'         => 'nullable',
       ]);
 
-      $topSheetDetail = TopSheetDetailModel::findOrFail($validated['top_sheet_details_id']);
+        DB::beginTransaction();
+        try {
+          $topSheetDetail = TopSheetDetailModel::findOrFail($validated['top_sheet_details_id']);
 
-      $fields = [
-        'evaluator_recept_date'        => $validated['evaluator_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_recept_date'])->format('Y-m-d H:i:s') : null,
-        'evaluator_submition_date'     => $validated['evaluator_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_submition_date'])->format('Y-m-d H:i:s') : null,
-        'evaluator_reback_date'        => $validated['evaluator_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_reback_date'])->format('Y-m-d H:i:s') : null,
-        'evaluation_status'            => $validated['evaluation_status'] ?? 'i',
-        'scrutinizer_recept_date'      => $validated['scrutinizer_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_recept_date'])->format('Y-m-d H:i:s') : null,
-        'scrutinizer_submition_date'   => $validated['scrutinizer_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_submition_date'])->format('Y-m-d H:i:s') : null,
-        'scrutinizer_reback_date'      => $validated['scrutinizer_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_reback_date'])->format('Y-m-d H:i:s') : null,
-        'scrutinizer_status'           => $validated['scrutinizer_status'] ?? 'i',
-        'head_examiner_recept_date'    => $validated['head_examiner_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_recept_date'])->format('Y-m-d H:i:s') : null,
-        'head_examiner_submition_date' => $validated['head_examiner_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_submition_date'])->format('Y-m-d H:i:s') : null,
-        'head_examiner_reback_date'    => $validated['head_examiner_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_reback_date'])->format('Y-m-d H:i:s') : null,
-        'head_examiner_status'         => $validated['head_examiner_status'] ?? 'i',
-        'client_id'						         => Auth::User()->client_id,
-				'created_by'					         => Auth::User()->id,
-      ];
+          if (($request->has('evaluation_status')) && $request->evaluation_status === 'rb' && $topSheetDetail->evaluation_status !== 'rb') {
+            $topSheetDetail->evaluation_status = 'rb';
+            $topSheetDetail->is_active = 'n';
+            $topSheetDetail->save();
 
-      $topSheetDetail->update($fields);
+            $newRecord = $topSheetDetail->replicate();
+            $newRecord->evaluator = null;
+            $newRecord->evaluator_recept_date = null;
+            $newRecord->evaluator_submition_date = null;
+            $newRecord->evaluator_reback_date = null;
+            $newRecord->evaluator_reback_reason = null;
+            $newRecord->is_active = 'y';
+            $newRecord->evaluation_status = 'i';
+            $newRecord->created_by = Auth::user()->id;
+            $newRecord->save();
 
-      return response()->json([
-        'status'  => 'success',
-        'message' => 'Top Sheet details updated successfully.',
-      ]);
+            DB::commit();
+            return response()->json(['status' => 'success', 'message' => 'Evaluator reback processed']);
+          }
+
+          if (($request->has('scrutinizer_status')) && $request->scrutinizer_status === 'rb' && $topSheetDetail->scrutinizer_status !== 'rb') {
+            $topSheetDetail->scrutinizer_status = 'rb';
+            $topSheetDetail->is_active = 'n';
+            $topSheetDetail->save();
+
+            $newRecord = $topSheetDetail->replicate();
+            $newRecord->scrutinizer = null;
+            $newRecord->scrutinizer_recept_date = null;
+            $newRecord->scrutinizer_submition_date = null;
+            $newRecord->scrutinizer_reback_date = null;
+            $newRecord->scrutinizer_reback_reason = null;
+            $newRecord->is_active = 'y';
+            $newRecord->scrutinizer_status = 'i';
+            $newRecord->created_by = Auth::user()->id;
+            $newRecord->save();
+
+            DB::commit();
+            return response()->json(['status' => 'success', 'message' => 'Scrutinizer reback processed']);
+          }
+
+          if (($request->has('head_examiner_status')) && $request->head_examiner_status === 'rb' && $topSheetDetail->head_examiner_status !== 'rb') {
+            $topSheetDetail->head_examiner_status = 'rb';
+            $topSheetDetail->is_active = 'n';
+            $topSheetDetail->save();
+
+            $newRecord = $topSheetDetail->replicate();
+            $newRecord->head_examiner = null;
+            $newRecord->head_examiner_recept_date = null;
+            $newRecord->head_examiner_submition_date = null;
+            $newRecord->head_examiner_reback_date = null;
+            $newRecord->head_examiner_reback_reason = null;
+            $newRecord->is_active = 'y';
+            $newRecord->head_examiner_status = 'i';
+            $newRecord->created_by = Auth::user()->id;
+            $newRecord->save();
+
+            DB::commit();
+            return response()->json(['status' => 'success','message' => 'Head examiner reback processed']);
+          }
+          
+          $fields = [
+            'evaluator_recept_date'        => !empty($validated['evaluator_recept_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_recept_date'])->format('Y-m-d H:i:s') : null,
+            'evaluator_submition_date'     => !empty($validated['evaluator_submition_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_submition_date'])->format('Y-m-d H:i:s') : null,
+            'evaluator_reback_date'        => !empty($validated['evaluator_reback_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_reback_date'])->format('Y-m-d H:i:s') : null,
+            'evaluation_status'            => $validated['evaluation_status'] ?? 'i',
+            'scrutinizer_recept_date'      => !empty($validated['scrutinizer_recept_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_recept_date'])->format('Y-m-d H:i:s') : null,
+            'scrutinizer_submition_date'   => !empty($validated['scrutinizer_submition_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_submition_date'])->format('Y-m-d H:i:s') : null,
+            'scrutinizer_reback_date'      => !empty($validated['scrutinizer_reback_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_reback_date'])->format('Y-m-d H:i:s') : null,
+            'scrutinizer_status'           => $validated['scrutinizer_status'] ?? 'i',
+            'head_examiner_recept_date'    => !empty($validated['head_examiner_recept_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_recept_date'])->format('Y-m-d H:i:s') : null,
+            'head_examiner_submition_date' => !empty($validated['head_examiner_submition_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_submition_date'])->format('Y-m-d H:i:s') : null,
+            'head_examiner_reback_date'    => !empty($validated['head_examiner_reback_date'] ?? null) ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_reback_date'])->format('Y-m-d H:i:s') : null,
+            'head_examiner_status'         => $validated['head_examiner_status'] ?? 'i',
+            'created_by'                   => Auth::id(),
+          ];
+
+          $topSheetDetail->update($fields);
+
+          DB::commit();
+          return response()->json(['status' => 'success','message' => 'Top Sheet details updated successfully.']);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json(['status' => 'error','message' => $e->getMessage()], 500);
+        }
     }
+
     return response()->json(['status' => 'error', 'message' => 'Invalid request'], 400);
   }
+
 
   public function add_evaluator(Request $request, $top_sheet_details_id)
   {

@@ -42,7 +42,7 @@
     </div>
   </div>
 </div>
-<div class="row g-2 mb-2">
+<div class="row g-2 mb-3">
   <div class="accordion" id="accordionExample">
     <div class="card accordion-item">
       <h2 class="accordion-header" id="headingTwo">
@@ -73,160 +73,171 @@
               <hr>
 
               <!-- Evaluation Details -->
-              <h5 class="mb-3">{{ __("adminstaticword.Evaluation") }} {{ __("adminstaticword.Details") }}</h5>
-              <p><strong>{{ __('adminstaticword.Evaluator') }}:</strong> {{ $top_sheet->evaluator_name }}</p>
-              <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="evaluator_recept_date" name="evaluator_recept_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->evaluator_recept_date)) ? \Carbon\Carbon::parse($top_sheet->evaluator_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+              <div class="update-section card p-3 mb-4 shadow-sm">
+                <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
+
+                <h5 class="mb-3">{{ __("adminstaticword.Evaluation") }} {{ __("adminstaticword.Details") }}</h5>
+                <p><strong>{{ __('adminstaticword.Evaluator') }}:</strong> {{ $top_sheet->evaluator_name }}</p>              
+                <div class="row g-3 mb-4">
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="evaluator_recept_date" name="evaluator_recept_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->evaluator_recept_date)) ? \Carbon\Carbon::parse($top_sheet->evaluator_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="evaluator_submition_date" name="evaluator_submition_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->evaluator_submition_date)) ? \Carbon\Carbon::parse($top_sheet->evaluator_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
-                    </div> 
-                  </div>
-                </div>
-
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="evaluator_reback_date" name="evaluator_reback_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->evaluator_reback_date)) ? \Carbon\Carbon::parse($top_sheet->evaluator_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="evaluator_submition_date" name="evaluator_submition_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->evaluator_submition_date)) ? \Carbon\Carbon::parse($top_sheet->evaluator_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div> 
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</label>
-                  <select id="evaluation_status" class="form-select select2 filter_data" name="evaluation_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}">
-                    <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</option>
-                    <option value="a" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
-                    <option value="r" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
-                    <option value="s" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
-                    <option value="rb" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
-                  </select>
-                </div>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="evaluator_reback_date" name="evaluator_reback_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->evaluator_reback_date)) ? \Carbon\Carbon::parse($top_sheet->evaluator_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
+                    </div>
+                  </div>
 
-                <div class="text-center mt-3">
-                  <button type="submit" class="btn btn-primary update-detail-btn" data-id="{{ $top_sheet->top_sheet_details_id }}">{{ __('adminstaticword.Update') }}</button>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</label>
+                    <select id="evaluation_status" class="form-select select2 filter_data" name="evaluation_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}">
+                      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</option>
+                      <option value="a" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
+                      <option value="r" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
+                      <option value="s" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
+                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
+                    </select>
+                  </div>
+
+                  <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-primary update-detail-btn" data-id="{{ $top_sheet->top_sheet_details_id }}">{{ __('adminstaticword.Update') }}</button>
+                  </div>
                 </div>
               </div>
               <hr>
 
               <!-- Scrutiny Details -->
-              <h5 class="mb-3">{{ __("adminstaticword.scrutiny") }} {{ __("adminstaticword.Details") }}</h5>
-              <p><strong>{{ __('adminstaticword.scrutinizer') }}:</strong> {{ $top_sheet->scrutinizer_name }}</p>
-              <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="scrutinizer_recept_date" name="scrutinizer_recept_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->scrutinizer_recept_date)) ? \Carbon\Carbon::parse($top_sheet->scrutinizer_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+              <div class="update-section card p-3 mb-4 shadow-sm">
+                <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
+                <h5 class="mb-3">{{ __("adminstaticword.scrutiny") }} {{ __("adminstaticword.Details") }}</h5>
+                <p><strong>{{ __('adminstaticword.scrutinizer') }}:</strong> {{ $top_sheet->scrutinizer_name }}</p>
+                <div class="row g-3 mb-4">
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="scrutinizer_recept_date" name="scrutinizer_recept_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->scrutinizer_recept_date)) ? \Carbon\Carbon::parse($top_sheet->scrutinizer_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="scrutinizer_submition_date" name="scrutinizer_submition_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->scrutinizer_submition_date)) ? \Carbon\Carbon::parse($top_sheet->scrutinizer_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="scrutinizer_submition_date" name="scrutinizer_submition_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->scrutinizer_submition_date)) ? \Carbon\Carbon::parse($top_sheet->scrutinizer_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="scrutinizer_reback_date" name="scrutinizer_reback_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->scrutinizer_reback_date)) ? \Carbon\Carbon::parse($top_sheet->scrutinizer_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="scrutinizer_reback_date" name="scrutinizer_reback_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->scrutinizer_reback_date)) ? \Carbon\Carbon::parse($top_sheet->scrutinizer_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}</label>
-                  <select id="scrutinizer_status" class="form-select select2 filter_data" name="scrutinizer_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}">
-                    <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}</option>
-                    <option value="a" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
-                    <option value="r" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
-                    <option value="s" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
-                    <option value="rb" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
-                  </select>
-                </div>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}</label>
+                    <select id="scrutinizer_status" class="form-select select2 filter_data" name="scrutinizer_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}">
+                      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}</option>
+                      <option value="a" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
+                      <option value="r" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
+                      <option value="s" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
+                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
+                    </select>
+                  </div>
 
-                <div class="text-center mt-3">
-                  <button type="submit" class="btn btn-primary update-detail-btn" data-id="{{ $top_sheet->top_sheet_details_id }}" 
-                    @if(!$evaluation_details_completed) disabled data-bs-toggle="tooltip" title="Complete Evaluation Details first" @endif>
-                    {{ __('adminstaticword.Update') }}
-                  </button>
+                  <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-primary update-detail-btn" data-id="{{ $top_sheet->top_sheet_details_id }}" 
+                      @if(!$evaluation_details_completed) disabled data-bs-toggle="tooltip" title="Complete Evaluation Details first" @endif>
+                      {{ __('adminstaticword.Update') }}
+                    </button>
+                  </div>
                 </div>
               </div>
               <hr>
 
               <!-- Head Examiner Details -->
-              <h5 class="mb-3">{{ __("adminstaticword.hoe") }} {{ __("adminstaticword.Details") }}</h5>
-              <p><strong>{{ __('adminstaticword.hoe') }}:</strong> {{ $top_sheet->head_examiner_name }}</p>
-              <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="head_examiner_recept_date" name="head_examiner_recept_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->head_examiner_recept_date)) ? \Carbon\Carbon::parse($top_sheet->head_examiner_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+              <div class="update-section card p-3 mb-4 shadow-sm">
+                <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
+
+                <h5 class="mb-3">{{ __("adminstaticword.hoe") }} {{ __("adminstaticword.Details") }}</h5>
+                <p><strong>{{ __('adminstaticword.hoe') }}:</strong> {{ $top_sheet->head_examiner_name }}</p>
+                <div class="row g-3 mb-4">
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="head_examiner_recept_date" name="head_examiner_recept_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->head_examiner_recept_date)) ? \Carbon\Carbon::parse($top_sheet->head_examiner_recept_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="head_examiner_submition_date" name="head_examiner_submition_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->head_examiner_submition_date)) ? \Carbon\Carbon::parse($top_sheet->head_examiner_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Submit') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="head_examiner_submition_date" name="head_examiner_submition_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->head_examiner_submition_date)) ? \Carbon\Carbon::parse($top_sheet->head_examiner_submition_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</label>
-                  <div class="form-group"> 
-                    <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
-                      <input type="text" id="head_examiner_reback_date" name="head_examiner_reback_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->head_examiner_reback_date)) ? \Carbon\Carbon::parse($top_sheet->head_examiner_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
-                      <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.return') }} {{ __('adminstaticword.Date') }}</label>
+                    <div class="form-group"> 
+                      <div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd"> 
+                        <input type="text" id="head_examiner_reback_date" name="head_examiner_reback_date" class="form-control" value="{{ (isset($top_sheet) && !is_null($top_sheet->head_examiner_reback_date)) ? \Carbon\Carbon::parse($top_sheet->head_examiner_reback_date)->format('d-m-Y H:i') : '' }}" placeholder="DD-MM-YYYY HH:MM" autocomplete="off" data-input> 
+                        <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span> 
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-3">
-                  <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}</label>
-                  <select id="head_examiner_status" class="form-select select2 filter_data" name="head_examiner_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}">
-                    <option value="">{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}</option>
-                    <option value="a" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
-                    <option value="r" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
-                    <option value="s" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
-                    <option value="rb" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
-                  </select>
-                </div>
+                  <div class="col-md-3">
+                    <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}</label>
+                    <select id="head_examiner_status" class="form-select select2 filter_data" name="head_examiner_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}">
+                      <option value="">{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}</option>
+                      <option value="a" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
+                      <option value="r" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
+                      <option value="s" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
+                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
+                    </select>
+                  </div>
 
-                <div class="text-center mt-3">
-                  <button type="submit" class="btn btn-primary update-detail-btn" data-id="{{ $top_sheet->top_sheet_details_id }}" 
-                    @if(!$scrutiny_details_completed) disabled data-bs-toggle="tooltip" title="Complete Scrutiny Details first" @endif>
-                    {{ __('adminstaticword.Update') }}
-                  </button>
+                  <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-primary update-detail-btn" data-id="{{ $top_sheet->top_sheet_details_id }}" 
+                      @if(!$scrutiny_details_completed) disabled data-bs-toggle="tooltip" title="Complete Scrutiny Details first" @endif>
+                      {{ __('adminstaticword.Update') }}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -236,7 +247,6 @@
     </div>
   </div>
 </div>
-
 <div class="card">
   <div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('top_sheet.view',[$top_sheet_details_id])}}" data-page="{{__('adminstaticword.Student')}}">
     <table class="datatables-ajax table">
