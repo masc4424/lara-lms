@@ -19,3 +19,6 @@ CHANGE `head_examiner_status` `head_examiner_status` enum('i','a','r','rb','s') 
 
 ALTER TABLE `adm_client_settings_value` ADD `answersheet_upload_without_attendance` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_section_order`;
 
+ALTER TABLE `adm_tran_examination_schedule_application`
+	ADD COLUMN `program_id` INT(11) NOT NULL AFTER `examination_schedule_id`;
+
