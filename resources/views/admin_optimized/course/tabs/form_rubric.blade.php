@@ -2,7 +2,7 @@
   @csrf
   <div class="mt-3">
     <input type="hidden" id="i" value="1">
-    <input type="hidden" id="course_id" name="course_id" value="{{$id}}">
+    <input type="hidden" id="mst_course_id" name="mst_course_id" value="{{$id}}">
     <input type="hidden" id="tran_gc_marking_scheme_id" name="tran_gc_marking_scheme_id" value="{{$tran_gc_marking_scheme_id}}">
     <div  id="dynamic_table" class=" ">
       <div class="card academy-content shadow-none border p-3" id="rubric_1">
