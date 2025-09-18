@@ -63,7 +63,8 @@ class MstCourse extends Model
      't',
      'p',
      'section_create_methode',
-     'erp_id'
+     'erp_id',
+     'non_academic_exampaper'
     ];
 
     

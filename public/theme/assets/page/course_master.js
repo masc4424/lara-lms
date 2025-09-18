@@ -14,10 +14,11 @@ window.onload = (function () {
         // {data: 'mst_courses_id', width: '5%'},
         {data: 'sl_no', name: 'sl_no', width: '5%', searchable: false},
         {data: 'course_code', name: 'course_code', width: '15%'},
-        {data: 'course_name', name: 'course_name', width: '40%'},
+        {data: 'course_name', name: 'course_name', width: '30%'},
         {data: 'account_name', name: 'account_name', width: '30%'},
+        {data: 'academic_exampaper', name: 'academic_exampaper', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '5%'},
-        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         // {
@@ -33,7 +34,7 @@ window.onload = (function () {
         //   }
         // },
         {
-          targets: 4,
+          targets: 5,
           searchable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -50,7 +51,7 @@ window.onload = (function () {
           }
         },
         { 
-          targets: 5, 
+          targets: 6, 
           orderable:  false
         }
       ],
@@ -105,7 +106,36 @@ window.onload = (function () {
         }
       });
     }   
-  })
+  });
+
+  // Change Status
+  $(document).on('click', '.change-academic-exam-paper', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateAcademicExamPaperUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {

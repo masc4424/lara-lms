@@ -220,4 +220,35 @@ class ProgramController extends BaseController
       }
     }
   }
+
+  public function deleteProgram(Request $request)
+  {
+    $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+
+    try {
+      $validator = Validator::make($request->all(), [
+        'erpId' => 'required'
+      ]);
+
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+
+      $erpId = $request->erpId;
+
+      $program = UniversityProgramModel::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
+
+      if (!$program) {
+        return $this->sendError("Program not found for erpId: {$erpId}", 404);
+      }
+
+      $program_name = $program->name;
+      $program->delete();
+
+      return $this->sendResponse(['program_name' => $program_name], "Program deleted successfully", 'object');
+    } catch (\Exception $e) {
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
 }

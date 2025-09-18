@@ -56,12 +56,24 @@ Route::get('/files/{path}', function ($path) {
 })->where('path', '.*')->name('files.proxy');
 
 Route::get('/scorm-files/{path}', function ($path) {
-    if (!Storage::disk('s3')->exists($path)) {
+    $disk = Storage::disk('s3');
+
+    if (!$disk->exists($path)) {
         abort(404);
     }
 
-    $mime = Storage::disk('s3')->mimeType($path) ?? 'application/octet-stream';
-    $stream = Storage::disk('s3')->readStream($path);
+    $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    $videoExts = ['mp4', 'webm', 'ogg', 'mp3'];
+
+    if (in_array($extension, $videoExts)) {
+        // Let S3 serve video/audio directly
+        $url = $disk->temporaryUrl($path, now()->addMinutes(60));
+        return redirect($url);
+    }
+
+    // For SCORM assets (HTML, JS, JSON, XML) → proxy via Laravel
+    $mime = $disk->mimeType($path) ?? 'application/octet-stream';
+    $stream = $disk->readStream($path);
 
     return response()->stream(function () use ($stream) {
         fpassthru($stream);
