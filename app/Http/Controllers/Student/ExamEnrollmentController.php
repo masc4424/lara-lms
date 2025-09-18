@@ -576,7 +576,7 @@ class ExamEnrollmentController extends Controller
                 ->orderBy('mc.mst_courses_id')
                 ->get();
 
-        $backlogcourses_sampurna = DB::table('adm_tran_course_student')
+        $backlogcourses = DB::table('adm_tran_course_student')
     ->select(
         'adm_tran_course_student.course_student_id',
         'p.program_id',

@@ -1506,7 +1506,7 @@ class CourseController extends Controller
                   ->where('cs.course_id', '=', $id);
           })
           ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
-          ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+          ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
           
 
           ->whereNull('cs.user_id')
