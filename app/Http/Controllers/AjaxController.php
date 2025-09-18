@@ -3232,7 +3232,16 @@ class AjaxController extends Controller
 
         return response()->json($sections);
     }
-    
-} 
 
- 
+    public function getCoursesByExamSchedule(Request $request)
+    {
+        $examination_schedule_id = $request->examination_schedule_id;
+
+        $courses = ExamScheduleModel::where('adm_tran_examination_schedule.examination_schedule_id', $examination_schedule_id)
+            ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_id', '=', 'adm_tran_examination_schedule.examination_schedule_id')
+            ->join('courses as c', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+            ->pluck('c.title','c.id');
+
+        return response()->json($courses);
+    } 
+} 

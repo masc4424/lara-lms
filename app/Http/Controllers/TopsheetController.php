@@ -1,0 +1,576 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Course;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use DB;
+use Image;
+use Auth;
+use Redirect;
+use Session;
+use Cookie;
+use Validator;
+use DataTables;
+use App\Setting;
+
+use App\common\Utils;
+
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\ChancellorExport;
+use App\QuestionPaperMasterModel;
+use App\User;
+
+use App\ExaminationModel;
+use App\ExaminationConfigurationModel;
+use App\ExaminationConfigurationDetailsModel;
+use App\AssignExamStudentModel;
+
+use App\ExaminationNameModel;
+use Carbon\Carbon;
+use App\Models\TopSheetDetailModel;
+use App\Models\ExamScheduleModel;
+use App\Models\ExamScheduleDetailsModel;
+use App\Models\ActivityLog;
+use App\Models\ExamScheduleFoilModel;
+use App\Models\FoilRegistrationQuestionPapperModel;
+
+class TopsheetController extends Controller
+{
+  public function index(Request $request)
+	{
+    if ($request->ajax()) 
+    {
+      $top_sheet = TopSheetDetailModel::join('adm_tran_exam_schedule_foil AS esf', 'adm_tran_top_sheet_details.exam_schedule_foil_id', 'esf.exam_schedule_foil_id')
+       ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'esf.examination_schedule_details_id')
+       ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'esd.examination_schedule_id')
+       ->join('courses as c', 'c.mst_courses_id', 'esd.mst_courses_id')
+       ->leftjoin('users as u1', 'u1.id', 'adm_tran_top_sheet_details.evaluator')
+       ->leftjoin('users as u2', 'u2.id', 'adm_tran_top_sheet_details.scrutinizer')
+       ->leftjoin('users as u3', 'u3.id', 'adm_tran_top_sheet_details.head_examiner')
+       ->select(
+          'es.schedule_title',
+          'c.title as course_name',
+          'c.course_code',
+          'esf.foil_number',
+          'adm_tran_top_sheet_details.*',
+          'u1.full_name as evaluator',
+          'u2.full_name as scrutinizer',
+          'u3.full_name as head_examiner',
+          'adm_tran_top_sheet_details.top_sheet_details_id',
+          'adm_tran_top_sheet_details.evaluation_status',
+          'adm_tran_top_sheet_details.scrutinizer_status',
+          'adm_tran_top_sheet_details.head_examiner_status',
+        );
+
+      if($request->examination_schedule_id)
+      {
+        $top_sheet =$top_sheet->where('es.examination_schedule_id',$request->examination_schedule_id);
+      }
+
+      if($request->mst_courses_id)
+      {
+        $top_sheet =$top_sheet->where('c.mst_courses_id',$request->mst_courses_id);
+      }
+
+      if($request->course_code) {
+        $top_sheet =$top_sheet->where('c.course_code','like','%'.$request->course_code.'%');
+      }
+
+      if($request->evaluation_status!='')
+      {
+        $top_sheet = $top_sheet->where('adm_tran_top_sheet_details.evaluation_status',$request->evaluation_status);
+      }
+
+      if($request->scrutinizer_status!='')
+      {
+        $top_sheet = $top_sheet->where('adm_tran_top_sheet_details.scrutinizer_status',$request->scrutinizer_status);
+      }
+
+      if($request->head_examiner_status!='')
+      {
+        $top_sheet = $top_sheet->where('adm_tran_top_sheet_details.head_examiner_status',$request->head_examiner_status);
+      }
+      
+      return DataTables::of($top_sheet)
+        ->addIndexColumn()
+        ->addColumn('evaluator', function($row) {
+            if($row->evaluator) {
+                return $row->evaluator;
+            } else {
+                return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" 
+                            data-action="' . route('top_sheet.add_evaluator', $row->top_sheet_details_id) . '" 
+                            data-title="' . __('adminstaticword.Add') . ' '. __('adminstaticword.Evaluator') .'">
+                            ' . __('adminstaticword.Add') . '
+                        </a>';
+            }
+        })
+        ->addColumn('scrutinizer', function($row) {
+            if($row->scrutinizer) {
+                return $row->scrutinizer;
+            } else {
+                return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" 
+                            data-action="' . route('top_sheet.add_scrutinizer', $row->top_sheet_details_id) . '" 
+                            data-title="' . __('adminstaticword.Add') . ' '. __('adminstaticword.scrutinizer') .'">
+                            ' . __('adminstaticword.Add') . '
+                        </a>';
+            }
+        })
+        ->addColumn('head_examiner', function($row) {
+            if($row->head_examiner) {
+                return $row->head_examiner;
+            } else {
+                return '<a href="javascript:void(0);" class="btn btn-sm btn-primary waves-effect waves-light form-open" 
+                            data-action="' . route('top_sheet.add_head_examiner',$row->top_sheet_details_id) . '" 
+                            data-title="' . __('adminstaticword.Add') . ' '. __('adminstaticword.hoe') .'">
+                            ' . __('adminstaticword.Add') . '
+                        </a>';
+            }
+        })
+        ->addColumn('evaluator_recept_date', function($row) {
+          $btn = '';
+          if ($row->evaluator_recept_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->evaluator_recept_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->evaluator_recept_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('evaluator_submition_date', function($row) {
+          $btn = '';
+          if ($row->evaluator_submition_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->evaluator_submition_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->evaluator_submition_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('evaluator_reback_date', function($row) {
+          $btn = '';
+          if ($row->evaluator_reback_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->evaluator_reback_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->evaluator_reback_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('scrutinizer_recept_date', function($row) {
+          $btn = '';
+          if ($row->scrutinizer_recept_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->scrutinizer_recept_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->scrutinizer_recept_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('scrutinizer_submition_date', function($row) {
+          $btn = '';
+          if ($row->scrutinizer_submition_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->scrutinizer_submition_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->scrutinizer_submition_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('scrutinizer_reback_date', function($row) {
+          $btn = '';
+          if ($row->scrutinizer_reback_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->scrutinizer_reback_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->scrutinizer_reback_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('head_examiner_recept_date', function($row) {
+          $btn = '';
+          if ($row->head_examiner_recept_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->head_examiner_recept_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->head_examiner_recept_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('head_examiner_submition_date', function($row) {
+          $btn = '';
+          if ($row->head_examiner_submition_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->head_examiner_submition_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->head_examiner_submition_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('head_examiner_reback_date', function($row) {
+          $btn = '';
+          if ($row->head_examiner_reback_date) {
+              $btn = '<div>' . date("d-M-Y", strtotime($row->head_examiner_reback_date)) . '</div>
+                      <div>' . date("h:i A", strtotime($row->head_examiner_reback_date)) . '</div>';
+          }
+          return $btn;
+        })
+        ->addColumn('action', function($row) {
+          $btn = '';
+          $btn = '<a href="' . route('top_sheet.view', [$row->top_sheet_details_id]) . '" class="btn btn-sm btn-icon"><i class="text-primary ti ti-eye"></i></a>';
+          return $btn;
+        })
+
+        ->rawColumns(['evaluator','scrutinizer','head_examiner','evaluator_recept_date','evaluator_submition_date','evaluator_reback_date','scrutinizer_recept_date','scrutinizer_submition_date','scrutinizer_reback_date','head_examiner_recept_date','head_examiner_submition_date','head_examiner_reback_date','evaluation_status', 'scrutiny_status', 'hoe_status', 'action'])
+        ->make(true);
+    } 
+    else 
+    {
+      $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
+      return view(theme_admin.'.top_sheet.index',$this->data);
+    }
+	}
+
+  public function view(Request $request, $top_sheet_details_id)
+  {
+    $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+    $foil_id = $topSheetDetail->exam_schedule_foil_id;
+    
+    if ($request->ajax()) 
+    {
+      $result = ExamScheduleFoilModel::select(
+        'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
+        'v.name as venue_name',
+        'c.title as course_name',
+        'adm_tran_exam_schedule_foil.foil_no',
+        'es.schedule_title',
+        'ess.full_name as student_name',
+        'aes.attendence_status as attendance',
+        'frqp.foil_registration_question_papper_id',
+        'esd.examination_schedule_details_id'
+      )
+      ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'adm_tran_exam_schedule_foil.examination_schedule_details_id')
+      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+      ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+      ->join('adm_tran_exam_schedule_student as ess', function($join) {
+          $join->on('ess.registration_no', '=', 'frqp.registration_no')
+              ->on('ess.examination_schedule_id', '=', 'es.examination_schedule_id');
+      })
+      ->join('courses as c', function($join) {
+          $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
+              ->on('c.term_id', '=', 'es.term_id');
+      })
+      ->join('adm_tran_venue as v', 'v.venue_id', '=', 'adm_tran_exam_schedule_foil.venue_id')
+      ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
+      ->where('es.client_id', Auth::user()->client_id)
+      ->where('frqp.exam_schedule_foil_id', $foil_id)
+      ->groupBy('ess.registration_no', 'frqp.foil_registration_question_papper_id')
+      ->orderBy('ess.registration_no')
+      ->get();
+
+      return DataTables::of($result)
+        ->addIndexColumn()
+        ->addColumn('action', function($row) {        
+            $btn = '<div class="d-inline-block">
+                        <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="text-primary ti ti-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+            $attendance = strtolower($row->attendance ?? 'i');
+            $btn .= '<a href="javascript:;" class="dropdown-item change-status" 
+                      data-id="'.$row->foil_registration_question_papper_id.'" 
+                      data-action="'.route('top_sheet.markIndiStudentAttendance').'" 
+                      data-inverse-status="'.($attendance === 'p' ? "a" : "p").'">
+                      Mark as '.($attendance === 'p' ? 'Absent' : 'Present').'</a>';
+
+            $btn .= '</div></div>';
+            return $btn;     
+        })
+        ->rawColumns(['action'])
+        ->make(true);
+    } else {
+        $top_sheet = TopSheetDetailModel::join('adm_tran_exam_schedule_foil AS esf', 'adm_tran_top_sheet_details.exam_schedule_foil_id', 'esf.exam_schedule_foil_id')
+          ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'esf.examination_schedule_details_id')
+          ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'esd.examination_schedule_id')
+          ->join('courses as c', 'c.mst_courses_id', 'esd.mst_courses_id')
+          ->leftJoin('users as u1', 'u1.id', 'adm_tran_top_sheet_details.evaluator')
+          ->leftJoin('users as u2', 'u2.id', 'adm_tran_top_sheet_details.scrutinizer')
+          ->leftJoin('users as u3', 'u3.id', 'adm_tran_top_sheet_details.head_examiner')
+          ->select(
+              'es.schedule_title',
+              'c.title as course_name',
+              'c.course_code',
+              'u1.full_name as evaluator_name',
+              'u2.full_name as scrutinizer_name',
+              'u3.full_name as head_examiner_name',
+              'adm_tran_top_sheet_details.*'
+          )
+          ->where('adm_tran_top_sheet_details.top_sheet_details_id', $top_sheet_details_id)
+          ->firstOrFail();
+
+        $this->data['top_sheet'] = $top_sheet;
+        $this->data['evaluation_details_completed'] = $top_sheet->evaluator && $top_sheet->evaluator_recept_date && $top_sheet->evaluator_submition_date && $top_sheet->evaluator_reback_date;
+        $this->data['scrutiny_details_completed']   = $top_sheet->scrutinizer && $top_sheet->scrutinizer_recept_date && $top_sheet->scrutinizer_submition_date && $top_sheet->scrutinizer_reback_date;
+
+        $this->data['order'] = 0;
+        $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
+        $this->data['exam_paper'] = $exam_paper;
+        $this->data['foil_id'] = $foil_id;
+        $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+
+        return view(theme_admin.'.top_sheet.view', $this->data);
+    }
+  }
+
+  public function markIndiStudentAttendance(Request $request)
+  {
+    if ($request->isMethod('post')) {      
+      $foil_registration_question_papper_id = $request->input('foil_registration_question_papper_id');
+      $attendence_status = $request->input('attendence_status');
+      $foilRegistration = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $foil_registration_question_papper_id)->first(['exam_schedule_foil_id', 'examination_id']);
+
+      if (!$foilRegistration) {
+        return response()->json(['errors' => "Foil registration not found!"]);
+      }
+
+      $exam_schedule_foil_id = $foilRegistration->exam_schedule_foil_id;
+      $examination_id = $foilRegistration->examination_id;
+
+      $scheduleDetails = ExamScheduleFoilModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->first(['examination_schedule_details_id']);
+
+      if (!$scheduleDetails) {
+        return response()->json(['errors' => "Schedule details not found!"]);
+      }
+
+      try {
+        DB::beginTransaction();
+
+        $existingRecord = AssignExamStudentModel::where('foil_registration_question_papper_id', $foil_registration_question_papper_id)->first();
+
+        if ($existingRecord) {
+          // Update existing record
+          $existingRecord->attendence_status = $attendence_status;
+          $existingRecord->updated_by = Auth::user()->id;
+          $existingRecord->save();
+
+          ActivityLog::create_activity_log('update', 'Assign Exam Student Attendance', $existingRecord->assign_exam_student_id);
+        } else {
+            // Insert new record
+            $data = [
+              'foil_registration_question_papper_id' => $foil_registration_question_papper_id,
+              'examination_id' => $examination_id,
+              'examination_schedule_details_id' => $scheduleDetails->examination_schedule_details_id,
+              'attendence_status' => $attendence_status,
+              'client_id' => Auth::user()->client_id,
+              'created_by' => Auth::user()->id,
+            ];
+
+            $insertId = AssignExamStudentModel::insertGetId($data);
+            ActivityLog::create_activity_log('create', 'Assign Exam Student Attendance', $insertId);
+
+            if (empty($examination_id)) {
+              FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $foil_registration_question_papper_id)
+                ->update([
+                    'examination_id' => $examination_id,
+                    'updated_by' => Auth::user()->id
+                ]);
+
+              ActivityLog::create_activity_log('update', 'Foil Registration Question Paper', $foil_registration_question_papper_id);
+            }
+          }
+
+          DB::commit();
+
+          if ($request->ajax()) {
+            $msg = ($attendence_status == "p") ? "Present marked successfully." : "Absent marked successfully.";
+            return response()->json(['success' => $msg]);
+          } else {
+              return redirect()->back()->with('success', 'Attendance marked successfully.');
+          }
+
+      } catch (\Throwable $e) { 
+          dd($e);
+          DB::rollback();
+          return response()->json(['errors' => "Some error occurred. Please try again!"]);
+      }
+    }
+  }
+
+  public function updateDetail(Request $request)
+  {
+    if ($request->ajax()) {
+      $validated = $request->validate([
+        'top_sheet_details_id'        => 'required',
+        'evaluator_recept_date'       => 'nullable',
+        'evaluator_submition_date'    => 'nullable',
+        'evaluator_reback_date'       => 'nullable',
+        'evaluation_status'           => 'nullable',
+        'scrutinizer_recept_date'     => 'nullable',
+        'scrutinizer_submition_date'  => 'nullable',
+        'scrutinizer_reback_date'     => 'nullable',
+        'scrutinizer_status'          => 'nullable',
+        'head_examiner_recept_date'   => 'nullable',
+        'head_examiner_submition_date'=> 'nullable',
+        'head_examiner_reback_date'   => 'nullable',
+        'head_examiner_status'        => 'nullable',
+      ]);
+
+      $topSheetDetail = TopSheetDetailModel::findOrFail($validated['top_sheet_details_id']);
+
+      $fields = [
+        'evaluator_recept_date'        => $validated['evaluator_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_recept_date'])->format('Y-m-d H:i:s') : null,
+        'evaluator_submition_date'     => $validated['evaluator_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_submition_date'])->format('Y-m-d H:i:s') : null,
+        'evaluator_reback_date'        => $validated['evaluator_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_reback_date'])->format('Y-m-d H:i:s') : null,
+        'evaluation_status'            => $validated['evaluation_status'] ?? 'i',
+        'scrutinizer_recept_date'      => $validated['scrutinizer_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_recept_date'])->format('Y-m-d H:i:s') : null,
+        'scrutinizer_submition_date'   => $validated['scrutinizer_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_submition_date'])->format('Y-m-d H:i:s') : null,
+        'scrutinizer_reback_date'      => $validated['scrutinizer_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_reback_date'])->format('Y-m-d H:i:s') : null,
+        'scrutinizer_status'           => $validated['scrutinizer_status'] ?? 'i',
+        'head_examiner_recept_date'    => $validated['head_examiner_recept_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_recept_date'])->format('Y-m-d H:i:s') : null,
+        'head_examiner_submition_date' => $validated['head_examiner_submition_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_submition_date'])->format('Y-m-d H:i:s') : null,
+        'head_examiner_reback_date'    => $validated['head_examiner_reback_date'] ? Carbon::createFromFormat('d-m-Y H:i', $validated['head_examiner_reback_date'])->format('Y-m-d H:i:s') : null,
+        'head_examiner_status'         => $validated['head_examiner_status'] ?? 'i',
+        'client_id'						         => Auth::User()->client_id,
+				'created_by'					         => Auth::User()->id,
+      ];
+
+      $topSheetDetail->update($fields);
+
+      return response()->json([
+        'status'  => 'success',
+        'message' => 'Top Sheet details updated successfully.',
+      ]);
+    }
+    return response()->json(['status' => 'error', 'message' => 'Invalid request'], 400);
+  }
+
+  public function add_evaluator(Request $request, $top_sheet_details_id)
+  {
+    if ($request->isMethod('post')) {
+      $rule = [
+        'evaluator' => 'nullable',
+      ];
+
+      $validator = Validator::make($request->all(), $rule);
+
+      if ($validator->fails()) {
+          return response()->json(['errors' => $validator->errors()]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+
+            $topSheetDetail->update([
+              'evaluator'     => $request->evaluator,
+              'updated_by'    => Auth::id(),
+            ]);
+
+            ActivityLog::create_activity_log('update', 'User', $topSheetDetail->top_sheet_details_id);
+
+            DB::commit();
+
+            return response()->json([
+              'status'       => true,
+              'redirect_url' => route('top_sheet'),
+              'success'      => trans('flash.Added', ['module' => __('adminstaticword.Evaluator')]),
+              'success_details' => trans('flash.AddedSuccessfully', ['title' => 'User']),
+            ]);
+          } catch (Exception $e) {
+              DB::rollback();
+              return response()->json(['status' => false, 'message' => $e->getMessage()]);
+          }
+      }
+    } else {
+        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->get();
+        $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+
+        $formHtml = view(theme_admin.'.top_sheet.evaluator_form', $this->data)->render();
+        return response()->json([
+          'html'   => $formHtml,
+          'action' => route('top_sheet.add_evaluator',['top_sheet_details_id' => $top_sheet_details_id]),
+        ]);
+    }
+  }
+
+  public function add_scrutinizer(Request $request, $top_sheet_details_id)
+  {
+    if ($request->isMethod('post')) {
+      $rule = [
+        'scrutinizer' => 'nullable',
+      ];
+
+      $validator = Validator::make($request->all(), $rule);
+
+      if ($validator->fails()) {
+          return response()->json(['errors' => $validator->errors()]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+
+            $topSheetDetail->update([
+              'scrutinizer'   => $request->scrutinizer,
+              'updated_by'    => Auth::id(),
+            ]);
+
+            ActivityLog::create_activity_log('update', 'User', $topSheetDetail->top_sheet_details_id);
+
+            DB::commit();
+
+            return response()->json([
+              'status'       => true,
+              'redirect_url' => route('top_sheet'),
+              'success'      => trans('flash.Added', ['module' => __('adminstaticword.scrutinizer')]),
+              'success_details' => trans('flash.AddedSuccessfully', ['title' => 'User']),
+            ]);
+          } catch (Exception $e) {
+              DB::rollback();
+              return response()->json(['status' => false, 'message' => $e->getMessage()]);
+          }
+      }
+    } else {
+        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->get();
+        $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+
+        $formHtml = view(theme_admin.'.top_sheet.scrutinizer_form', $this->data)->render();
+        return response()->json([
+          'html'   => $formHtml,
+          'action' => route('top_sheet.add_scrutinizer',['top_sheet_details_id' => $top_sheet_details_id]),
+        ]);
+    }
+  }
+
+  public function add_head_examiner(Request $request, $top_sheet_details_id)
+  {
+    if ($request->isMethod('post')) {
+      $rule = [
+        'head_examiner' => 'nullable',
+      ];
+
+      $validator = Validator::make($request->all(), $rule);
+
+      if ($validator->fails()) {
+          return response()->json(['errors' => $validator->errors()]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+
+            $topSheetDetail->update([
+              'head_examiner' => $request->head_examiner,
+              'updated_by'    => Auth::id(),
+            ]);
+
+            ActivityLog::create_activity_log('update', 'User', $topSheetDetail->top_sheet_details_id);
+
+            DB::commit();
+
+            return response()->json([
+              'status'       => true,
+              'redirect_url' => route('top_sheet'),
+              'success'      => trans('flash.Added', ['module' => __('adminstaticword.hoe')]),
+              'success_details' => trans('flash.AddedSuccessfully', ['title' => 'User']),
+            ]);
+          } catch (Exception $e) {
+              DB::rollback();
+              return response()->json(['status' => false, 'message' => $e->getMessage()]);
+          }
+      }
+    } else {
+        $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->get();
+        $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+
+        $formHtml = view(theme_admin.'.top_sheet.head_examiner_form', $this->data)->render();
+        return response()->json([
+          'html'   => $formHtml,
+          'action' => route('top_sheet.add_head_examiner',['top_sheet_details_id' => $top_sheet_details_id]),
+        ]);
+    }
+  }
+}
