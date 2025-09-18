@@ -53,17 +53,17 @@ class CourseMarkingSchemeController extends Controller
                 $marking_scheme_data['custom'][$index]['is_custom_marks_exist'] = $exists;
             }
         }
-      $gcMarkingSchemeCourse = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $this->data['selected_marking_scheme']->gc_marking_scheme_header_id)
+      /*$gcMarkingSchemeCourse = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $this->data['selected_marking_scheme']->gc_marking_scheme_header_id)
         ->where('course_id', $id)
-        ->first();
+        ->first();*/
 
-      $gc_marking_scheme_course_id = $gcMarkingSchemeCourse->gc_marking_scheme_course_id ?? null;
+      $gc_marking_scheme_mst_course_id = $this->data['selected_marking_scheme']->gc_marking_scheme_mst_course_id ?? null;
 
-      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
+      $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
       $this->data['initial_marking_scheme'] = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', [
           'marking_scheme' => $marking_scheme_data,
           'course_id' => $id,
-          'gc_marking_scheme_course_id' => $gc_marking_scheme_course_id,
+          'gc_marking_scheme_mst_course_id' => $gc_marking_scheme_mst_course_id,
       ])->render();
     }
     $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
