@@ -12,6 +12,7 @@ use App\Course;
 use App\Models\MarkingSchemeHeader;
 use App\Models\MarkingScheme;
 use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeCourseMaster;
 use DB;
 use DataTables;
 use Log;
@@ -31,16 +32,19 @@ class CourseMarkingSchemeController extends Controller
   {
     $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
     $this->data['row'] = Course::find($id);
-    $this->data['selected_marking_scheme'] = MarkingSchemeCourse::select(
-      'adm_gc_marking_scheme_course.*',
+    $this->data['selected_marking_scheme'] = MarkingSchemeCourseMaster::select(
+      'adm_gc_marking_scheme_mst_course.*',
       'adm_mst_gc_marking_scheme_header.name as scheme_name'
     )
-    ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-    ->where('course_id', $id)
+    ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_mst_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+    
+    ->where('adm_gc_marking_scheme_mst_course.mst_course_id', $this->data['row']->mst_courses_id)
     ->first();
 
+    
+
     if ($this->data['selected_marking_scheme']) {
-      $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $id);
+      $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $this->data['row']->mst_courses_id);
       if (!empty($marking_scheme_data['custom'])) {
             foreach ($marking_scheme_data['custom'] as $index => $val) {
                 $exists = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $val['tran_gc_marking_scheme_id'])

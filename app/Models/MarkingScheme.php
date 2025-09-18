@@ -25,7 +25,7 @@ class MarkingScheme extends Model
         'updated_by',
     ];
 
-    public static function getMarschemeDetails($msh_id = null, $course_id = null){
+    public static function getMarschemeDetails($msh_id = null, $mst_course_id = null){
         $client_id = Auth::user()->client_id;
         
         $query = MarkingScheme::join('adm_mst_gc_marking_scheme_header as msh','msh.gc_marking_scheme_header_id', 'adm_tran_gc_marking_scheme.gc_marking_scheme_header_id')
@@ -37,9 +37,9 @@ class MarkingScheme extends Model
         $query = $query->where('msh.client_id', $client_id)->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id',$msh_id);        
         $result = $query->get();
 
-        if($course_id != null){
+        if($mst_course_id != null){
             //$marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0,0)'); //commented to fix sp bug
-            $marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0)');
+            $marking_scheme_header = DB::select('call active_course_grade_book_info('.$mst_course_id.',0)');
             //dd($marking_scheme_header);
         }
         $assesment = 0; $examCount = 0; $quiz = 0; $rubric = 0;
