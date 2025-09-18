@@ -1239,11 +1239,15 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('schedule-exam-setup-attendance')->group(function (){
-                    Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
+                    Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.exam_attendance');
+
+                    Route::get('/exam-attendance/{schedule_id?}','ScheduleExamAttendanceController@scheduleExamAttendance')->name('schedule_exam_setup.attendance');
 
                     Route::get('/student-attendance/{foil_id}','ScheduleExamAttendanceController@studentAttendance')->name('schedule_exam_setup.studentAttendance');
 
                     Route::any('/mark-all-student-attendance','ScheduleExamAttendanceController@markAllStudentAttendance')->name('schedule_exam_setup.markAllStudentAttendance');
+
+                    Route::any('/mark-indi-student-attendance','ScheduleExamAttendanceController@markIndiStudentAttendance')->name('schedule_exam_setup.markIndiStudentAttendance');
                 });
 
                 Route::prefix('schedule-exam-paper-allotment')->group(function (){
@@ -1281,7 +1285,8 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('upload_ans_sheet')->group(function (){
-                Route::get('/exam-foil-list','ScheduleExamAnswerSheetController@index')->name('schedule_exam_setup.examFoilList');
+                Route::get('/','ScheduleExamAnswerSheetController@index')->name('schedule_exam_setup.upload_ans_sheet');
+                Route::get('/exam-foil-list/{schedule_id}','ScheduleExamAnswerSheetController@examFoilList')->name('schedule_exam_setup.examFoilList');
                 Route::get('/present-student/{foil_id}','ScheduleExamAnswerSheetController@presentStudent')->name('schedule_exam_setup.presentStudent');
                 Route::any('/upload-student-answersheet','ScheduleExamAnswerSheetController@uploadStudentAnswersheet')->name('schedule_exam_setup.uploadStudentAnswersheet');
                 });
