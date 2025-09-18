@@ -1,3 +1,13 @@
 ALTER TABLE `adm_tran_foil_registration_question_papper` ADD `examination_schedule_details_id` INT NOT NULL AFTER `registration_no`;
 
 ALTER TABLE `adm_tran_foil_registration_question_papper` ADD `admit_card_number` INT NULL DEFAULT NULL AFTER `updated_at`, ADD `admit_card_no` VARCHAR(60) NULL DEFAULT NULL AFTER `admit_card_number`;
+
+
+ALTER TABLE adm_tran_top_sheet_details ADD COLUMN evaluation_status ENUM('i','a','r','rb','s') NOT NULL DEFAULT 'i' 
+AFTER evaluator_reback_reason;
+
+ALTER TABLE adm_tran_top_sheet_details ADD COLUMN scrutinizer_status ENUM('i','a','r','rb','s') NOT NULL DEFAULT 'i' 
+AFTER scrutinizer_reback_reason;
+
+ALTER TABLE adm_tran_top_sheet_details ADD COLUMN head_examiner_status ENUM('i','a','r','rb','s') NOT NULL DEFAULT 'i' 
+AFTER head_examiner_reback_reason;

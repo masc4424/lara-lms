@@ -9,7 +9,7 @@ window.onload = (function () {
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
-      processing: false,
+      processing: true,
       data: {
         term_id : $('#term_id').val()
       },
