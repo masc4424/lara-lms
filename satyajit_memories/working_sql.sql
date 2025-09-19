@@ -1,194 +1,273 @@
 BEGIN
 
+    DECLARE var_client_id INT;
+    DECLARE var_default_venue INT;
+    DECLARE var_number_of_student INT DEFAULT 10000;
 
-
-
-
-drop table if exists secective_exam;
-CREATE TEMPORARY TABLE secective_exam
-
-SELECT
-    cs.course_id as id,
-    e.name as exam_name,
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id,
-    e.examination_name_id,
-    ec.examination_schedule_details_id
-FROM
-    `adm_tran_course_student` AS cs
-JOIN adm_tran_assign_exam_student AS aes
-ON
-    aes.student_id = cs.user_id
-JOIN adm_tran_examination AS e
-ON
-    e.examination_id = aes.examination_id
-JOIN adm_mst_examination_configuration AS ec
-ON
-    ec.examination_configuration_id = e.exam_configuration_id AND ec.is_graded_exam = 'y' AND ec.integrated_course_id = var_active_course_id
-WHERE
-    cs.`course_id` = var_active_course_id AND cs.`section_id` = var_section_id
-GROUP BY
-    e.examination_id;
-
-
-drop table if exists secective_exam_repleca;
-CREATE TEMPORARY TABLE secective_exam_repleca
-
-select * from secective_exam; 
+    SELECT client_id into var_client_id FROM `adm_tran_examination_schedule` WHERE examination_schedule_id = var_examination_schedule_id;
     
+    -- Step 1: Check if applications exist
+    IF EXISTS (
+        SELECT
+            1
+        FROM
+            adm_tran_examination_schedule_application
+        WHERE
+            examination_schedule_id = var_examination_schedule_id AND client_id = var_client_id AND application_status IN('p', 'sa', 'wp')
+    ) THEN
+        UPDATE `adm_tran_examination_schedule` SET pre_exam_automation_status = 'f', pre_exam_automation_failure_reason = 'Application Status Pending' WHERE examination_schedule_id = var_examination_schedule_id;
+    ELSE
+            IF EXISTS (
+        SELECT
+                    1
+                FROM
+                    adm_tran_examination_schedule_application
+                WHERE
+                    examination_schedule_id = var_examination_schedule_id AND client_id = var_client_id AND application_status = 'c'
+                ) THEN
+        -- Step 2: Check if a default venue exists
+                    IF EXISTS (
+                        SELECT
+                            COUNT(v.venue_id) AS number_venue
+                        FROM
+                            adm_tran_venue as v
+                        JOIN adm_client_settings_value as csv ON csv.client_id = v.client_id
+                        WHERE
+                            v.is_default_venue = 'y' AND v.is_exam_venue = 'y' AND csv.pre_exam_automation = 'y'
+                        HAVING
+                            number_venue = 1
+                    ) THEN
+                            SELECT
+                                v.venue_id
+                            INTO var_default_venue
+                            FROM
+                                adm_tran_venue as v
+                            JOIN adm_client_settings_value as csv ON csv.client_id = v.client_id
+                            WHERE
+                                v.is_default_venue = 'y' AND v.is_exam_venue = 'y' AND csv.pre_exam_automation = 'y';
 
+                            -- Step 3: Insert adm_tran_exam_schedule_venue table
+                            INSERT INTO `adm_tran_exam_schedule_venue`(
+                                `examination_schedule_details_id`,
+                                `venue_id`,
+                                `created_by`
+                            )
+                            SELECT
+                                esd.examination_schedule_details_id,
+                                var_default_venue as venue_id,
+                                es.created_by
+                            FROM
+                                `adm_tran_examination_schedule_details` as esd
+                            JOIN `adm_tran_examination_schedule` as es ON es.examination_schedule_id = esd.examination_schedule_id
+                            LEFT JOIN `adm_tran_exam_schedule_venue` as esv ON esv.examination_schedule_details_id = esd.examination_schedule_details_id
+                            WHERE
+                                es.examination_schedule_id = var_examination_schedule_id AND esv.examination_schedule_details_id IS NULL;
+                
+                            -- Step 4: Insert adm_mst_venue_selection table
+                            INSERT INTO `adm_mst_venue_selection`(
+                                `examination_schedule_id`,
+                                `examination_schedule_details_id`,
+                                `venue_id`,
+                                `registration_no`,
+                                `client_id`, 
+                                `created_by`
+                            )
+                            SELECT
+                                es.examination_schedule_id,
+                                esd.examination_schedule_details_id,
+                                var_default_venue as venue_id,
+                                esa.registration_no,
+                                var_client_id as client_id,
+                                es.created_by
+                            FROM
+                                adm_tran_examination_schedule AS es
+                            JOIN adm_tran_examination_schedule_details AS esd
+                            ON
+                                esd.examination_schedule_id = es.examination_schedule_id
+                            JOIN adm_tran_examination_schedule_application AS esa
+                            ON
+                                esa.examination_schedule_id = es.examination_schedule_id
+                            JOIN adm_tran_exam_schedule_student AS ess
+                            ON
+                                ess.examination_schedule_id = esa.examination_schedule_id AND ess.registration_no = esa.registration_no
+                            LEFT JOIN adm_mst_venue_selection as vs
+                            ON 
+                                vs.examination_schedule_details_id = esd.examination_schedule_details_id
+                            WHERE es.examination_schedule_id = var_examination_schedule_id AND esa.application_status = 'c' AND vs.examination_schedule_details_id IS NULL
+                            ORDER BY
+                                esd.examination_schedule_details_id ASC;
+                    
+                            -- Step 5: Generate Venue Foil as written by Satyajit
+                            DROP TABLE IF EXISTS temp_foil_raw_data;
+                            CREATE TEMPORARY TABLE IF NOT EXISTS temp_foil_raw_data AS 
+                            SELECT 
+                                t3.examination_schedule_id, 
+                                t3.examination_schedule_details_id, 
+                                t3.exam_schedule_venue_id, 
+                                t3.registration_no, 
+                                t3.sequence_number AS gen_tem_foil_no, 
+                                pre_foil.pre_foil_number, 
+                                pre_foil_.pre_foil_no 
+                            FROM (
+                                    SELECT 
+                                        t2.*, 
+                                        IF(
+                                            @st = t2.exam_schedule_venue_id, 
+                                            IF(@foil < var_number_of_student, @sl, @sl := @sl + 1), 
+                                            @sl := 1
+                                        ) AS sequence_number, 
+                                        IF(
+                                            @st = t2.exam_schedule_venue_id, 
+                                            IF(@foil < var_number_of_student, @foil := @foil + 1, @foil := 1), 
+                                            @foil := 1
+                                        ) AS sequence_number_, 
+                                        @st := t2.exam_schedule_venue_id 
+                                    FROM (
+                                            SELECT 
+                                                es.examination_schedule_id, 
+                                                esd.examination_schedule_details_id, 
+                                                esv.exam_schedule_venue_id, 
+                                                vs.registration_no, 
+                                                t1.foil_no 
+                                            FROM adm_tran_examination_schedule AS es 
+                                            JOIN adm_tran_examination_schedule_details AS esd 
+                                                ON esd.examination_schedule_id = es.examination_schedule_id 
+                                            JOIN adm_tran_exam_schedule_venue AS esv 
+                                                ON esv.examination_schedule_details_id = esd.examination_schedule_details_id 
+                                            JOIN adm_mst_venue_selection AS vs 
+                                                ON vs.examination_schedule_details_id = esv.examination_schedule_details_id 
+                                            AND vs.venue_id = esv.venue_id 
+                                            LEFT JOIN (
+                                                    SELECT 
+                                                        esf.exam_schedule_foil_id, 
+                                                        esf.examination_schedule_details_id, 
+                                                        esf.venue_id, 
+                                                        esf.foil_no, 
+                                                        frqp.registration_no 
+                                                    FROM adm_tran_exam_schedule_foil AS esf 
+                                                    JOIN adm_tran_foil_registration_question_papper AS frqp 
+                                                        ON frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+                                            ) AS t1 
+                                                ON t1.examination_schedule_details_id = vs.examination_schedule_details_id 
+                                            AND t1.venue_id = esv.venue_id 
+                                            AND t1.registration_no = vs.registration_no 
+                                            WHERE es.examination_schedule_id = var_examination_schedule_id 
+                                                AND t1.exam_schedule_foil_id IS NULL
+                                    ) AS t2 
+                                    JOIN (
+                                            SELECT 
+                                                @sl := 0, 
+                                                @st := 0, 
+                                                @foil := 0
+                                    ) AS v 
+                                    ORDER BY t2.exam_schedule_venue_id
+                            ) AS t3 
+                            LEFT JOIN (
+                                    SELECT 
+                                        esv.exam_schedule_venue_id, 
+                                        MAX(esf.foil_number) AS pre_foil_number 
+                                    FROM adm_tran_exam_schedule_foil AS esf 
+                                    JOIN adm_tran_examination_schedule_details AS esd 
+                                        ON esd.examination_schedule_details_id = esf.examination_schedule_details_id 
+                                    JOIN adm_tran_examination_schedule AS es 
+                                        ON es.examination_schedule_id = esd.examination_schedule_id 
+                                    JOIN adm_tran_exam_schedule_venue AS esv 
+                                        ON esv.examination_schedule_details_id = esf.examination_schedule_details_id 
+                                    AND esv.venue_id = esf.venue_id 
+                                    WHERE es.client_id = var_client_id
+                            ) AS pre_foil 
+                                ON pre_foil.exam_schedule_venue_id = t3.exam_schedule_venue_id 
+                            LEFT JOIN (
+                                    SELECT 
+                                        esv.exam_schedule_venue_id, 
+                                        MAX(esf.foil_no) AS pre_foil_no 
+                                    FROM adm_tran_exam_schedule_foil AS esf 
+                                    JOIN adm_tran_examination_schedule_details AS esd 
+                                        ON esd.examination_schedule_details_id = esf.examination_schedule_details_id 
+                                    JOIN adm_tran_examination_schedule AS es 
+                                        ON es.examination_schedule_id = esd.examination_schedule_id 
+                                    JOIN adm_tran_exam_schedule_venue AS esv 
+                                        ON esv.examination_schedule_details_id = esf.examination_schedule_details_id 
+                                    AND esv.venue_id = esf.venue_id 
+                                    WHERE es.examination_schedule_id = var_examination_schedule_id 
+                                    GROUP BY esv.exam_schedule_venue_id
+                            ) AS pre_foil_ 
+                                ON pre_foil_.exam_schedule_venue_id = t3.exam_schedule_venue_id;
 
-drop table if exists temp_mc_info;
-CREATE TEMPORARY TABLE temp_mc_info
+                            DROP TABLE IF EXISTS temp_foil_final_data;
+                            CREATE TEMPORARY TABLE IF NOT EXISTS temp_foil_final_data AS 
+                            SELECT 
+                                t1.examination_schedule_id, 
+                                t1.examination_schedule_details_id, 
+                                t1.exam_schedule_venue_id, 
+                                t1.registration_no, 
+                                t1.gen_tem_foil_no, 
+                                t1.final_foil_number, 
+                                t1.final_foil_no 
+                            FROM (
+                                    SELECT 
+                                        t1.*, 
+                                        (t1.pre_foilnumber + @fn_sl) AS final_foil_number, 
+                                        @fn_sl := @fn_sl + 1, 
+                                        (t1.gen_tem_foil_no + pre_foil_no) AS final_foil_no 
+                                    FROM (
+                                            SELECT 
+                                                examination_schedule_id, 
+                                                examination_schedule_details_id, 
+                                                exam_schedule_venue_id, 
+                                                registration_no, 
+                                                gen_tem_foil_no, 
+                                                COALESCE(tus.pre_foil_number, 0) AS pre_foilnumber, 
+                                                COALESCE(tus.pre_foil_no, 0) AS pre_foil_no 
+                                            FROM temp_foil_raw_data AS tus 
+                                            GROUP BY tus.exam_schedule_venue_id, tus.gen_tem_foil_no
+                                    ) AS t1 
+                                    JOIN (
+                                            SELECT @fn_sl := 1
+                                    ) AS v
+                            ) AS t1;
 
-SELECT
-    
-    msc.gc_marking_scheme_header_id,
-    c.id as course_id,
-    mc.tran_gc_marking_scheme_id,
-    mc.nevigate_type,
-    mc.examination_name_id,
-    mc.custom_name,
-    mc.custom_nevigate_id,
-    mc.weightage
-    
-FROM
-    `adm_gc_marking_scheme_mst_course` AS msc
- 
-    JOIN adm_tran_gc_marking_scheme as mc on mc.gc_marking_scheme_header_id = msc.gc_marking_scheme_header_id
-    join courses as c on c.mst_courses_id = msc.mst_course_id
-WHERE
-    c.id = var_active_course_id
+                            INSERT INTO adm_tran_exam_schedule_foil (
+                                examination_schedule_details_id, 
+                                venue_id, 
+                                foil_number, 
+                                foil_no, 
+                                foil_code, 
+                                created_by
+                            ) 
+                            SELECT 
+                                ffd.examination_schedule_details_id, 
+                                esv.venue_id, 
+                                ffd.final_foil_number, 
+                                ffd.final_foil_no, 
+                                'xxx' AS foil_code, 
+                                var_client_id AS created_by 
+                            FROM temp_foil_final_data AS ffd 
+                            JOIN adm_tran_exam_schedule_venue AS esv 
+                                ON esv.exam_schedule_venue_id = ffd.exam_schedule_venue_id;
 
-union
+                            INSERT INTO adm_tran_foil_registration_question_papper (
+                                exam_schedule_foil_id, 
+                                registration_no, 
+                                created_by
+                            ) 
+                            SELECT 
+                                esf.exam_schedule_foil_id, 
+                                tfrd.registration_no, 
+                                var_client_id AS created_by 
+                            FROM adm_tran_exam_schedule_foil AS esf 
+                            JOIN temp_foil_final_data AS ffd 
+                                ON ffd.final_foil_number = esf.foil_number 
+                            JOIN temp_foil_raw_data AS tfrd 
+                                ON tfrd.gen_tem_foil_no = ffd.gen_tem_foil_no 
+                            AND tfrd.exam_schedule_venue_id = ffd.exam_schedule_venue_id;
 
-select 
-    '0' as gc_marking_scheme_header_id,
-    t1. courses_id as course_id,
-    -1*id as tran_gc_marking_scheme_id,
-    case id 
-    WHEN 1 THEN 'stu'
-    WHEN 2 THEN 'tot'
-    WHEN 3 THEN 'gre'
-    END AS nevigate_type,
-    null as examination_name_id,
-    case id 
-    WHEN 1 THEN 'Student'
-    WHEN 2 THEN 'Total Marks'
-    WHEN 3 THEN 'Grade'
-    END AS custom_name,
-    null as custom_nevigate_id,
-    0 as weightage
-
-    from adm_incr 
-    join( select var_active_course_id as courses_id) as t1 on  1=1
-    
-    
-    where adm_incr.id < 4;    
-
- 
-    
-
-
-
-
-drop table if exists temp_exam_list;
-CREATE TEMPORARY TABLE temp_exam_list
-
-SELECT
-    se.id,
-    se.exam_name,
-    se.total_marks,
-    se.exam_type,
-    se.examination_id,
-    se.examination_name_id
-FROM
-    adm_tran_examination as e
-    join secective_exam as se on e.examination_id=se.examination_id
-
-    where e.exam_type !='e' or (
-    e.exam_type ='e'
-    and e.is_examination_paper_generate = 'on'
-    and se.examination_schedule_details_id is null
-
-    )
-
-
-
-
-union
-
-SELECT
-    c.id AS id,
-    en.name as exam_name,
-    ec.total_marks,
-    e.exam_type,
-    e.examination_id,
-    e.examination_name_id
-FROM
-    `adm_tran_examination` AS e
-    join secective_exam_repleca as se on e.examination_id=se.examination_id
-JOIN adm_mst_examination_configuration AS ec
-ON
-    ec.examination_configuration_id = e.exam_configuration_id
-JOIN adm_tran_examination_schedule_details AS esd
-ON
-    esd.examination_schedule_details_id = ec.examination_schedule_details_id
-JOIN adm_tran_examination_schedule as es 
-  on es.examination_schedule_id = esd.examination_schedule_id
-join courses as c on c.mst_courses_id = esd.mst_courses_id and es.term_id = c.term_id     
-JOIN adm_mst_examination_name AS en
-ON
-    en.examination_name_id = ec.examination_name_id
-WHERE
-    ec.is_graded_exam = 'y'
-    and e.is_examination_paper_generate = 'on' 
-    AND c.id = var_active_course_id;
-
-  
-
-
-
-
-
-select 
-temp_mc_info.tran_gc_marking_scheme_id,
-temp_mc_info.gc_marking_scheme_header_id,
-temp_mc_info.course_id,
-temp_mc_info.nevigate_type, 
-temp_mc_info.examination_name_id,
-temp_mc_info.custom_nevigate_id,
-temp_mc_info.weightage, 
-if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,temp_exam_list.exam_name) as hader_name,
-if(temp_mc_info.nevigate_type='c',temp_mc_info.custom_name,
-    CASE temp_mc_info.nevigate_type
-    WHEN 'q' THEN 'Quiz'
-    WHEN 'a' THEN 'Assessment'
-    WHEN 'e' THEN 'Examination'
-    WHEN 'stu' THEN 'Student'
-    WHEN 'tot' THEN 'Total Marks'
-    WHEN 'gre' THEN 'Grade'
-    else '' end ) as mc_hader_name,
-
-
-temp_exam_list.examination_id,
-temp_exam_list.total_marks
-
-from temp_mc_info
-left JOIN temp_exam_list on temp_exam_list.exam_type = temp_mc_info.nevigate_type
-and
-case 
-
-
-
- WHEN temp_exam_list.exam_type = 'e' THEN 
- temp_mc_info.examination_name_id = temp_exam_list.examination_name_id 
- else
-  temp_mc_info.examination_name_id is null
-  end
-
-ORDER BY FIELD(temp_mc_info.nevigate_type, 'stu','q', 'a', 'e', 'c','tot','gre');
-
-
+                        UPDATE `adm_tran_examination_schedule` SET pre_exam_automation_status = 'c', pre_exam_automation_failure_reason = NULL WHERE examination_schedule_id = var_examination_schedule_id;
+                    ELSE
+                        UPDATE `adm_tran_examination_schedule` SET pre_exam_automation_status = 'f', pre_exam_automation_failure_reason = 'No Default Venue' WHERE examination_schedule_id = var_examination_schedule_id;
+                    END IF;
+                ELSE
+                    UPDATE `adm_tran_examination_schedule` SET pre_exam_automation_status = 'f', pre_exam_automation_failure_reason = 'No Payment' WHERE examination_schedule_id = var_examination_schedule_id;
+            END IF;
+    END IF;
 END
