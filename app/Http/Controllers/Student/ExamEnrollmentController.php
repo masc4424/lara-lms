@@ -1061,6 +1061,8 @@ class ExamEnrollmentController extends Controller
         }
         
         $application->application_status = 'c';
+        $application->is_approved = 'y';
+        $application->ready_for_exam_enrolement = 'y';
         $application->save();
 
         DB::commit();
