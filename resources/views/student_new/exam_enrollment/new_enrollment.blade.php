@@ -174,12 +174,12 @@
                         @if($application)
                           @if($applicationStatus == 'c')
                               <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
-                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                 <i class="ti ti-eye"></i>
                               </a>
                           @else
                               <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
-                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                 <i class="ti ti-eye"></i>
                               </a>
                           @endif
@@ -274,12 +274,12 @@
                                     @if($application)
                                       @if($applicationStatus == 'c')
                                           <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
-                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                             <i class="ti ti-eye"></i>
                                           </a>
                                       @else
                                           <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
-                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                             <i class="ti ti-eye"></i>
                                           </a>
                                       @endif
