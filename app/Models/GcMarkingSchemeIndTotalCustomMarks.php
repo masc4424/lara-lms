@@ -12,7 +12,7 @@ class GcMarkingSchemeIndTotalCustomMarks extends Model
 
     protected $fillable = [
         'tran_gc_marking_scheme_id',
-        'gc_marking_scheme_course_id',
+        'gc_marking_scheme_mst_course_id',
         'points',
         'client_id',
         'erp_id',

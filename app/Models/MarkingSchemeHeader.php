@@ -56,10 +56,10 @@ class MarkingSchemeHeader extends Model
         `ms`.`gc_marking_scheme_header_id`;';*/
 
     $sql = 'SELECT
-    `adm_mst_gc_marking_scheme_header`.*,
-    `ms`.`tran_gc_marking_scheme_id`,
-    COUNT(DISTINCT msc.course_id) AS total_course,
-    t1.total_weightage
+        `adm_mst_gc_marking_scheme_header`.*,
+        `ms`.`tran_gc_marking_scheme_id`,
+        COUNT(DISTINCT msc.mst_course_id) AS total_course,
+        t1.total_weightage
     FROM
         `adm_mst_gc_marking_scheme_header`
     INNER JOIN `adm_tran_gc_marking_scheme` AS `ms`
@@ -78,7 +78,7 @@ class MarkingSchemeHeader extends Model
             `adm_mst_gc_marking_scheme_header`.`gc_marking_scheme_header_id`
     ) AS t1 
         ON t1.gc_marking_scheme_header_id = adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id
-    LEFT JOIN `adm_gc_marking_scheme_course` AS `msc`
+    LEFT JOIN `adm_gc_marking_scheme_mst_course` AS `msc`
         ON `msc`.`gc_marking_scheme_header_id` = `adm_mst_gc_marking_scheme_header`.`gc_marking_scheme_header_id`
     WHERE
         `adm_mst_gc_marking_scheme_header`.`client_id` = '.$client_id.'

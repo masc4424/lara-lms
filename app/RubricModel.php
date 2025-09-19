@@ -20,7 +20,7 @@ class RubricModel extends Model
         'university_program_id',
         'academic_group_id',
         'academic_struct_id',
-        'course_id',
+        'mst_course_id',
         'section_id',
         'tran_gc_marking_scheme_id',
         'name',

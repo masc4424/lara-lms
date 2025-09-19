@@ -4,7 +4,7 @@
   <a href="{{ route('course.index') }}" class="text-black">Course</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}" class="text-black">
+  <a href="{{ route('course.marking_scheme', ['id' => $mst_course_id]) }}" class="text-black">
     {{ $row->title }}
   </a> 
 </li>
@@ -72,7 +72,7 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row align-items-lg-center flex-column mb-3">
-      <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}"><i class="ti ti-arrow-left text-muted"></i></a>
+      <a href="{{ route('course.marking_scheme', ['id' => $mst_course_id]) }}"><i class="ti ti-arrow-left text-muted"></i></a>
      @if($existing_rubrics->count() > 0)
         <h5 class="ms-2 card-header">
           Edit rubric
@@ -112,7 +112,7 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.course.tabs.sidebar')
-  <form class="col" id="rubric-form" method="POST" action="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
+  <form class="col" id="rubric-form" method="POST" action="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
     @csrf
     <input type="hidden" name="form_mode" id="form_mode" value="{{ $existing_total_marks && $existing_total_marks->gc_marking_scheme_course_id ? 'update' : 'clone' }}">
     <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
@@ -188,7 +188,7 @@
       <button type="button" class="btn btn-label-primary btn-sm w-px-100" id="add-performance-row"><i class="ti ti-plus"></i> Add</button>
 
       <div class="d-flex justify-content-between gap-3 mt-3">
-          <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}" class="btn btn-label-primary text-left reset">
+          <a href="{{ route('course.marking_scheme', ['id' => $mst_course_id]) }}" class="btn btn-label-primary text-left reset">
             <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
           </a>
 
@@ -196,7 +196,7 @@
           {{ __('adminstaticword.Save') }} <i class="fa fa-save" aria-hidden="true"></i>
         </button>
 
-        <a href="{{ route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
+        <a href="{{ route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
           id="next-button"
           class="btn btn-md btn-primary">
           {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>
@@ -216,7 +216,7 @@
 @endsection
 @section('scripts')
 <script>
-  var performanceRow = "{{ route('course.marking_scheme.add_performance_row', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
+  var performanceRow = "{{ route('course.marking_scheme.add_performance_row', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}";
 </script>
 <script src='{{asset(theme."assets/page/".$custom_js."?v=".time())}}'></script>
 @endsection
