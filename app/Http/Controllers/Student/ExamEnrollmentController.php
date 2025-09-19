@@ -576,7 +576,7 @@ class ExamEnrollmentController extends Controller
                 ->orderBy('mc.mst_courses_id')
                 ->get();
 
-        $backlogcourses_sampurna = DB::table('adm_tran_course_student')
+        $backlogcourses = DB::table('adm_tran_course_student')
     ->select(
         'adm_tran_course_student.course_student_id',
         'p.program_id',
@@ -798,6 +798,24 @@ class ExamEnrollmentController extends Controller
         $this->data['university_program_list'] = UniversityProgramModel::getClientProgram($parentChildAccount);
         
         return view(view_student.'.exam_enrollment.schedule_info',$this->data);
+    }
+
+    public function status(Request $request, $application_id)
+    {
+    
+        $application = ExaminationScheduleApplication::find($application_id);
+        
+        if (!$application) {
+            Session::flash('error', 'Application not found');
+            return redirect()->route('student.exam-enrollment.index');
+        }
+
+        $applicationStatus = $application->application_status;
+
+        $this->data['applicationStatus'] = $applicationStatus; 
+        
+        
+        return view(view_student.'.exam_enrollment.status',$this->data);
     }
   
     // public function submitSelectedCourses(Request $request)
