@@ -716,7 +716,7 @@ class ExamEnrollmentController extends Controller
         DB::commit();
         
         return redirect()
-            ->route('exam-enrollment.student_details', [$student_id, $examination_schedule_id])
+            ->back()
             ->with('success', 'Marked as Paid successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
