@@ -1183,7 +1183,16 @@ Route::prefix('question')->group(function (){
             //});
             
                 /* Schedule Exam */
+                Route::prefix('top_sheet')->group(function (){
+                    Route::any('/','TopsheetController@index')->name('top_sheet');
+                    Route::any('/view/{top_sheet_details_id}', 'TopsheetController@view')->name('top_sheet.view');
+                    Route::any('/update-detail', 'TopsheetController@updateDetail')->name('top_sheet.updateDetail');
+                    Route::any('/mark-indi-student-attendance','TopsheetController@markIndiStudentAttendance')->name('top_sheet.markIndiStudentAttendance');
+                    Route::any('/add-evaluator/{top_sheet_details_id}','TopsheetController@add_evaluator')->name('top_sheet.add_evaluator');
+                    Route::any('/add-scrutinizer/{top_sheet_details_id}','TopsheetController@add_scrutinizer')->name('top_sheet.add_scrutinizer');
+                    Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
 
+                });
 
                 Route::prefix('schedule-exam-setup')->group(function (){
                     Route::get('/','ScheduleExamSetupController@index')->name('schedule_exam_setup');
