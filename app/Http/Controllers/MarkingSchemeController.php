@@ -443,7 +443,7 @@ class MarkingSchemeController extends Controller
 
       try {
         $totalMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-            ->whereNull('gc_marking_scheme_course_id')
+            ->whereNull('gc_marking_scheme_mst_course_id')
             ->first();
 
         if ($totalMarks) {
@@ -458,7 +458,7 @@ class MarkingSchemeController extends Controller
            
             $totalMarks = GcMarkingSchemeIndTotalCustomMarks::create([
                 'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
-                'gc_marking_scheme_course_id' => null,
+                'gc_marking_scheme_mst_course_id' => null,
                 'points' => $request->total_marks,
                 'client_id' => Auth::user()->client_id,
                 'created_by' => Auth::user()->id,
@@ -543,7 +543,7 @@ class MarkingSchemeController extends Controller
       $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
       $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
       $existingTotalMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->whereNull('gc_marking_scheme_course_id')
+          ->whereNull('gc_marking_scheme_mst_course_id')
           ->first();
 
       $existingRubrics = collect();
@@ -677,7 +677,7 @@ class MarkingSchemeController extends Controller
       $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
       $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
      $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-      ->whereNull('gc_marking_scheme_course_id')
+      ->whereNull('gc_marking_scheme_mst_course_id')
       ->first();
 
       $is_complete = $totalCustomMarks->is_complete ?? 'n';
@@ -769,7 +769,7 @@ class MarkingSchemeController extends Controller
       $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
       $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
       $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-        ->whereNull('gc_marking_scheme_course_id')
+        ->whereNull('gc_marking_scheme_mst_course_id')
         ->first();
       $is_complete = $totalCustomMarks->is_complete ?? 'n';
       $this->data['is_complete'] = $is_complete;
@@ -888,7 +888,7 @@ class MarkingSchemeController extends Controller
         $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
 
         $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->whereNull('gc_marking_scheme_course_id')
+          ->whereNull('gc_marking_scheme_mst_course_id')
           ->first();
         $is_complete = $totalCustomMarks->is_complete ?? 'n';
         $this->data['is_complete'] = $is_complete;
