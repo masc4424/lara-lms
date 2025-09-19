@@ -359,7 +359,7 @@ class MarkingSchemeController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
+      $assignedcoursescount = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)->count();
 
     
       $this->data['mc_details'] = MarkingScheme::getMarschemeDetails($mch_id);
@@ -379,7 +379,7 @@ class MarkingSchemeController extends Controller
       $this->data['dt_ajax_url'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'assing']);
       $this->data['dt_ajax_url_new'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'new']);
 
-      $courseCount = MarkingSchemeCourse::where('is_active', 'y') 
+      $courseCount = MarkingSchemeCourseMaster::where('is_active', 'y') 
         ->count();
 
       $this->data['active'] = $courseCount ? 'assing' : 'new';

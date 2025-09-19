@@ -32,7 +32,7 @@ class CourseMarkingSchemeController extends Controller
   public function marking_scheme(Request $request, $id)
   {
     $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
-    $this->data['row'] = Course::where('mst_courses_id', $id)->first();
+    $this->data['row'] = Course::where('id', $id)->first();
 
 
     $mst_course_id = $this->data['row']->mst_courses_id;
@@ -49,7 +49,7 @@ class CourseMarkingSchemeController extends Controller
     
 
     if ($this->data['selected_marking_scheme']) {
-      $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $this->data['row']->mst_courses_id);
+      $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $id);
       if (!empty($marking_scheme_data['custom'])) {
             foreach ($marking_scheme_data['custom'] as $index => $val) {
                 $exists = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $val['tran_gc_marking_scheme_id'])
