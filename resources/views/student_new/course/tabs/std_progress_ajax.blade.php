@@ -82,8 +82,8 @@
                     Weightage (Marks)
                   @endif
                 </th>
-                <th>Total Weightage Marks</th>
-                <th>total marks</th>
+                <th>Get Marks</th>
+               {{--  <th>total marks</th>--}}
                 {{-- <th>Weighted marks</th> --}}
               </tr>
             </thead>
@@ -97,7 +97,7 @@
                   <td>{{$key}}</td>
                   <td>{{$val['qw']}}</td>
                   <td>{{$val['qtm'] ?? 'N/A'}}</td>
-                  <td style="width:12px">{{ number_format($val['qaat'], 0)}}</td>
+                  {{-- <td style="width:12px">{{ number_format($val['qaat'], 0)}}</td> --}}
                   {{-- <td>{{ number_format($val['qwdm'], 2) }}</td> --}}
                 </tr>
 

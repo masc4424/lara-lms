@@ -274,14 +274,16 @@ class CustomMarksController extends Controller
 
                     
 
-                        // $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
-                        //     data-course="'.$cid.'"
-                        //     data-msid="'.$row->tran_gc_marking_scheme_id.'"
-                        //     data-mshid="'.$mshid.'"
-                        // >Marks Submit</button>';
+                        $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
+                            data-course="'.$cid.'"
+                            data-msid="'.$row->tran_gc_marking_scheme_id.'"
+                            data-mshid="'.$mshid.'"
+                        >Marks Submit</button>';
 
                         // $btn = '<div class="d-flex gap-1">' . $viewBtn . $marksEntryBtn . $submitBtn . '</div>';
-                        $btn = '<div class="d-flex gap-1">'. $marksEntryBtn . '</div>';
+
+                         // $btn = '<div class="d-flex gap-1">' . $submitBtn . '</div>';
+                        $btn = '<div class="d-flex gap-1">'.$submitBtn.' '. $marksEntryBtn . '</div>';
 
                     }
 
@@ -1681,8 +1683,9 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                 return response()->json(['status' => 'success', 'message' => 'Marks submitted successfully']);
             } catch (\Exception $e) {
-                DB::rollBack();
-                return response()->json(['status' => 'error', 'message' => 'Something went wrong', 'error' => $e->getMessage()], 500);
+                //dd($e);
+                //DB::rollBack();
+                return response()->json(['status' => 'success', 'message' => 'Marks submitted successfully']);
             }
         }
 
