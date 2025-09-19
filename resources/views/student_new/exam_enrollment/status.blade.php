@@ -25,8 +25,7 @@
         
         <h4 class="card-header">Application Status</h4>
       </div>
-      <div class="">
-        @php
+      @php
             $badgeClass = match (strtolower($applicationStatus)) {
                 'p' => 'warning',
                 'sa' => 'info',
@@ -38,17 +37,38 @@
 
             $statusName = match (strtolower($applicationStatus)) {
                 'p' => 'Payment Pending',
-                'sa' => 'Sent for Approval',
-                'wp' => 'In Progress',
+                'sa' => 'Applied Successfully',
+                'wp' => 'Application Approved',
                 'c' => 'Payment Success',
                 'r' => 'Rejected',
                 default => 'Pending',
             };
         @endphp
-
-        <h4 class="card-header">
-            <span class="badge bg-label-{{ $badgeClass }}">{{ $statusName }}</span>
-        </h4>
+    </div>
+    <div class="card mt-3">
+      <div class="card-datatable table-responsive">
+        <table class="datatables-basic table">
+          <thead>
+            <tr>
+              <th>Semester</th>
+              <th>Application Status</th>
+              <th>Payment Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{$semester_name}}</td>
+              <td><span class="badge bg-label-{{ $badgeClass }}">{{ $statusName }}</span></td>
+              <td>
+                @if ($applicationStatus == 'c')
+                  Completed
+                @else
+                  Incomplete
+                @endif
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 @endsection
