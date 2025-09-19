@@ -60,7 +60,7 @@
           data-bs-target="#accordionTwo"
           aria-expanded="true"
           aria-controls="accordionTwo">
-          Advance Search
+          {{__('adminstaticword.Advance')}} {{__('adminstaticword.Search')}}
         </button>
       </h2>
       <div

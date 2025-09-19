@@ -1183,6 +1183,15 @@ Route::prefix('question')->group(function (){
             //});
             
                 /* Schedule Exam */
+
+                Route::prefix('foil_distribution')->group(function (){
+                    Route::any('/','FoilDistributionController@index')->name('foil_distribution');
+                    Route::any('/bulk_distribution/{top_sheet_details_id}', 'FoilDistributionController@bulk_distribution')->name('foil_distribution.bulk');
+                    Route::any('/bulk-assign', 'FoilDistributionController@bulk_assign_single_teacher')->name('foil_distribution.bulk_assign');
+                    Route::post('/bulk-assign-multiple-teacher', 'FoilDistributionController@bulk_assign_multiple_teacher')->name('foil_distribution.bulk_assign_multiple_teacher');
+                    Route::post('/bulk-assign-all-teacher', 'FoilDistributionController@bulk_assign_all_teacher')->name('foil_distribution.bulk_assign_all_teacher');
+                });
+
                 Route::prefix('top_sheet')->group(function (){
                     Route::any('/','TopsheetController@index')->name('top_sheet');
                     Route::any('/view/{top_sheet_details_id}', 'TopsheetController@view')->name('top_sheet.view');

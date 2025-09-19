@@ -1737,4 +1737,6 @@ return [
     'Received' => 'Received',
     'Modification' => 'Modification',
     'Track' => 'Track',
+    'Distribution' => 'Distribution',
+    'Allocation' => 'Allocation',
 ];
