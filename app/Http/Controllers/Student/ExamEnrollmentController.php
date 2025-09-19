@@ -29,6 +29,7 @@ use App\Models\ExamScheduleUniversityProgramModel;
 use App\Models\ActivityLog;
 use App\AwardModel;
 use App\DegreeTypeModel;
+use App\Models\UniversityProgramCourseModel;
 
 class ExamEnrollmentController extends Controller
 {
@@ -302,27 +303,27 @@ class ExamEnrollmentController extends Controller
                     ->addColumn('end_date', function ($row) {
                         return Carbon::parse($row['end_date'])->format('d-m-Y');
                     })
-                    ->addColumn('status', function ($row) {
-                        $badgeClass = match (strtolower($row['status'])) {
-                            'p' => 'warning',
-                            'sa' => 'info',
-                            'wp'=> 'primary',
-                            'c' => 'success',
-                            'r' => 'danger',
-                            default => 'warning',
-                        };
+                    // ->addColumn('status', function ($row) {
+                    //     $badgeClass = match (strtolower($row['status'])) {
+                    //         'p' => 'warning',
+                    //         'sa' => 'info',
+                    //         'wp'=> 'primary',
+                    //         'c' => 'success',
+                    //         'r' => 'danger',
+                    //         default => 'warning',
+                    //     };
 
-                        $statusName = match (strtolower($row['status'])) {
-                            'p' => 'Pending',
-                            'sa' => 'Sent for Approval',
-                            'wp'=> 'In Progress',
-                            'c' => 'Payment Success',
-                            'r' => 'Rejected',
-                            default => 'Pending',
-                        };
+                    //     $statusName = match (strtolower($row['status'])) {
+                    //         'p' => 'Pending',
+                    //         'sa' => 'Sent for Approval',
+                    //         'wp'=> 'In Progress',
+                    //         'c' => 'Payment Success',
+                    //         'r' => 'Rejected',
+                    //         default => 'Pending',
+                    //     };
                     
-                        return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
-                    })                   
+                    //     return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
+                    // })                   
                     ->addColumn('actions', function ($row) {
                         $btn = '<div class="btn-group" role="group">';
                     
@@ -350,11 +351,11 @@ class ExamEnrollmentController extends Controller
                             }      
                         }                      
                         elseif (strtolower($row['status']) == 'wp') {
-                            if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
-                                $btn .= '<a href="' . route('student.exam-enrollment.payment', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="btn btn-sm btn-success">
-                                            Pay Now
-                                        </a>';
-                            }
+                            // if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+                            //     $btn .= '<a href="' . route('student.exam-enrollment.payment', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="btn btn-sm btn-success">
+                            //                 Pay Now
+                            //             </a>';
+                            // }
                     
                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                         <i class="ti ti-eye"></i>
@@ -383,8 +384,8 @@ class ExamEnrollmentController extends Controller
                         elseif (strtolower($row['status']) == 'r') {
                             
                             if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
-                                $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-danger">
-                                            Re-fill Form
+                                $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+                                            Enrollment Form
                                         </a>';
                             }
                             
@@ -416,7 +417,7 @@ class ExamEnrollmentController extends Controller
                     })
                     
                 
-                    ->rawColumns(['status', 'actions'])
+                    ->rawColumns(['actions'])
                     ->make(true);
             }            
     
@@ -534,9 +535,14 @@ class ExamEnrollmentController extends Controller
       $student_id = Auth::user()->id;
       $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id') 
       ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id') 
-      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id') 
+      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+      ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id') 
       ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id') 
-      ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id') 
+      ->join('adm_tran_program_student as ps', function($join) {
+            $join->on('ps.user_id','=','adm_tran_course_student.user_id');
+        })
+      ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+      //->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id') 
       ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) 
       { $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id') ->where('esa.student_id', '=', $student_id); }) 
       ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) 
@@ -544,71 +550,104 @@ class ExamEnrollmentController extends Controller
         ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id'); }) 
         ->where('adm_tran_course_student.user_id', $student_id) 
         ->where('es.examination_schedule_id', $examination_schedule_id) 
-        ->where(function ($q) { $q->where('acsg.is_active', '=', 'y') 
-            ->orWhereNull('acsg.is_active'); }) 
-            ->where(function ($q) { $q->where('acsg.name', '!=', 'F') 
-                ->orWhereNull('acsg.name'); }) ->where(function ($q) 
-                { $q->where('acsg.is_cencle_result', '!=', 'y') ->orWhereNull('acsg.is_cencle_result'); }) 
+        ->where('ps.is_active','y')
+        // ->where(function ($q) { $q->where('acsg.is_active', '=', 'y') 
+        //     ->orWhereNull('acsg.is_active'); }) 
+        //     ->where(function ($q) { $q->where('acsg.name', '!=', 'F') 
+        //         ->orWhereNull('acsg.name'); }) ->where(function ($q) 
+        //         { $q->where('acsg.is_cencle_result', '!=', 'y') ->orWhereNull('acsg.is_cencle_result'); }) 
                 ->select([ 
                     'mc.mst_courses_id', 
                     'mc.course_name', 
                     'mc.course_code',
+                    'en.name as exam_type',
+                    't.term_name as term',
+                    'es.start_date as start_date',
+                    'es.end_date as end_date',
                     'es.examination_schedule_id', 
                     'esa.examination_schedule_application_id', 
+                    'esa.application_status as status',
                     'esac.examination_schedule_applicnt_course_id', 
-                    'acsg.is_active', 
-                    'acsg.name', 
-                    'acsg.is_cencle_result', 
+                    // 'acsg.is_active', 
+                    // 'acsg.name', 
+                    // 'acsg.is_cencle_result', 
                 ])
-                ->groupBy('mc.mst_courses_id')
+                //->groupBy('mc.mst_courses_id')
                 ->orderBy('mc.mst_courses_id')
                 ->get();
 
-            //dd($courses);
-        $backlogcourses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
-        ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
-        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-        ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
-        ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
-        ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-        ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
-        ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
-            $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
-                ->where('esa.student_id', '=', $student_id);
-        })
-        ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
-            $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
-                ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
-        })
-        ->where('adm_tran_course_student.user_id', $student_id)
-        ->where('es.examination_schedule_id', $examination_schedule_id)
-        ->where('acsg.is_active','=','y')
-        ->where(function ($query) {
-            $query->where('acsg.name', '=', 'F')
-                  ->orWhere('acsg.is_cencle_result', '=', 'y');
-        })
-        ->whereNull('esac.examination_schedule_applicnt_course_id')
-        ->select([
-            'mc.mst_courses_id as mst_courses_id',
-            'mc.course_name as course_name',
-            'mc.course_code',
-            'mc.course_credits',
-            'en.name as exam_type',
-            't.term_name as term',
-            'es.start_date as start_date',
-            'es.end_date as end_date',
-            'esa.application_status as status',
-            'esa.is_approved as is_approved',
-            'esac.examination_schedule_applicnt_course_id as selected',
-        ])
-        ->groupBy([
-            'mst_courses_id',
-        ])
-        ->orderBy('mst_courses_id')
-        ->get();
+        $backlogcourses = DB::table('adm_tran_course_student')
+    ->select(
+        'adm_tran_course_student.course_student_id',
+        'p.program_id',
+        'p.name as semester_name',
+        'mc.mst_courses_id',
+        'mc.course_name',
+        'mc.course_code',
+        'mc.course_credits',
+        'en.name as exam_type',
+        't.term_name as term',
+        't.term_id',
+        'es.start_date',
+        'es.end_date',
+        'es.examination_schedule_id',
+        'esa.examination_schedule_application_id',
+        'esa.application_status as status',
+        'esac.examination_schedule_applicnt_course_id as selected',
+        'acsg.is_active',
+        'acsg.name',
+        'acsg.is_cencle_result'
+    )
+    ->join('courses as c', 'c.id', '=', 'adm_tran_course_student.course_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+    ->join('adm_mst_program as p', 'p.program_id', '=', 'c.program_id')
+    ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+    ->join('adm_trn_term as t', function($join) {
+        $join->on('t.term_id', '=', 'es.term_id')
+             ->on('p.semester_type_id', '=', 't.semester_type_id')
+             ->whereRaw('es.term_id != adm_tran_course_student.term_id');
+    })
+    ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+    ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+    ->join('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+    ->leftJoin('adm_tran_examination_schedule_application as esa', function($join) use ($student_id) {
+        $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+             ->where('esa.student_id', $student_id);
+    })
+    ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function($join) {
+        $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+             ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
+    })
+    ->where('adm_tran_course_student.user_id', $student_id)
+    ->where('es.examination_schedule_id', $examination_schedule_id)
+    ->where('acsg.is_active', 'y')
+    ->where(function($query) {
+        $query->where('acsg.name', 'F')
+              ->orWhere('acsg.is_cencle_result', 'y');
+    })
+    ->orderBy('mc.mst_courses_id', 'asc')
+    ->get();
+
+    //dd($backlogcourses_sampurna);
+
+
+        $backlog_result = [];
+        foreach($backlogcourses as $key => $backlogcourse)
+        {
+            $backlog_result[$backlogcourse->program_id][]=$backlogcourse;
+        }
+
+        $current_program_id = ProgramStudentModel::where('user_id','=',Auth::user()->id)
+                                                ->where('is_active','=','y')
+                                                ->first()->program_id;
+        //dd($backlog_result);
+       // $groupedBacklogs = $backlogcourses->groupBy('program_id');
         
+        $this->data['current_program_id'] = $current_program_id;
         $this->data['count'] = $courses->count();
         $this->data['backlogcourses'] = $backlogcourses;
+        $this->data['backlog_result'] = $backlog_result;
+        //$this->data['groupedBacklogs'] = $groupedBacklogs;
         $this->data['backlog_count'] = $backlogcourses->count();
         $this->data['courses'] = $courses;
         $this->data['student_id'] = $student_id;
@@ -760,74 +799,162 @@ class ExamEnrollmentController extends Controller
         
         return view(view_student.'.exam_enrollment.schedule_info',$this->data);
     }
-  
-    public function submitSelectedCourses(Request $request)
+
+    public function status(Request $request, $application_id)
     {
-        $student_id = Auth::user()->id;
-        $user = Auth::user();
-        $examination_schedule_id = $request->input('examination_schedule_id');
-        $mst_courses_ids = $request->input('mst_courses_ids', []);
-
-        // if (empty($mst_courses_ids)) {
-        //     return back()->with('error', 'Please select at least one course.');
-        // }
-        $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
-                                ->where('client_id', Auth::user()->client_id)
-                                ->first()->university_program_id;
-
-        $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
-                                        ->where('university_program_id', $university_program_id)
-                                        ->where('client_id', Auth::user()->client_id)
-                                        ->first()->program_id;
-
-        DB::beginTransaction();
-        try {
-          $applicationId = ExaminationScheduleApplication::insertGetId([
-                'examination_schedule_id' => $examination_schedule_id,
-                'student_id' => $student_id,
-                'registration_no' => $user->identification_number ?? '',
-                'is_mig_student' => 'n',
-                'client_id' => $user->client_id,
-                'is_active' => 'y',
-                'ready_for_exam_enrolement' => 'n',
-                'created_by' => $user->id,
-                'created_at' => now()
-            ]);
-        //   ExaminationScheduleApplication::where('student_id', $student_id)
-        //   ->where('examination_schedule_id', $examination_schedule_id)
-        //   ->first();
-
-            if (!empty($mst_courses_ids)) {
-                foreach ($mst_courses_ids as $mst_courses_id) {
-                    ExaminationScheduleApplicantCourse::create([
-                        'examination_schedule_application_id' => $applicationId,
-                        'mst_courses_id' => (int) $mst_courses_id,
-                        'university_program_id' => (int) $university_program_id,
-                        'program_id' => (int) $program_id,
-                        'client_id' => Auth::user()->client_id,
-                        'is_active' => 'y',
-                        'ready_for_exam_enrolement' => 'y',
-                        'created_by' => $student_id,
-                    ]);
-                }
-            }
-
-            $application = ExaminationScheduleApplication::find($applicationId);
-
-            $application->application_status = 'wp';
-            $application->save();
-            // $application->application_status = 'sa';
-            // $application->save();
-
-            DB::commit();
-            return redirect()
-            ->route('student.exam-enrollment.payment', ['examination_schedule_id' => $examination_schedule_id])
-            ->with('success', 'Applied successfully. Please make payment.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Error: ' . $e->getMessage());
+    
+        $application = ExaminationScheduleApplication::find($application_id);
+        
+        if (!$application) {
+            Session::flash('error', 'Application not found');
+            return redirect()->route('student.exam-enrollment.index');
         }
+
+        $applicationStatus = $application->application_status;
+        $semesterId = $application->program_id;
+
+        $program = ProgramModel::find($semesterId);
+
+        $this->data['semester_name'] = $program ? $program->name : null;
+        
+        $this->data['applicationStatus'] = $applicationStatus; 
+        
+        
+        return view(view_student.'.exam_enrollment.status',$this->data);
     }
+  
+    // public function submitSelectedCourses(Request $request)
+    // {
+    //     $student_id = Auth::user()->id;
+    //     $user = Auth::user();
+    //     $examination_schedule_id = $request->input('examination_schedule_id');
+    //     $mst_courses_ids = $request->input('mst_courses_ids', []);
+
+    //     DB::beginTransaction();
+    //     try {
+    //       $applicationId = ExaminationScheduleApplication::insertGetId([
+    //             'examination_schedule_id' => $examination_schedule_id,
+    //             'program_id' => $request->input('program_id'),
+    //             'student_id' => $student_id,
+    //             'registration_no' => $user->identification_number ?? '',
+    //             'is_mig_student' => 'n',
+    //             'client_id' => $user->client_id,
+    //             'is_active' => 'y',
+    //             'ready_for_exam_enrolement' => 'n',
+    //             'created_by' => $user->id,
+    //             'created_at' => now()
+    //         ]);
+
+    //         if (!empty($mst_courses_ids)) {
+    //             foreach ($mst_courses_ids as $mst_courses_id) {
+    //                 $university_program_id = UniversityProgramCourseModel::where('mst_courses_id','=',$mst_courses_id)
+    //                                                                     ->first()->university_program_id;
+    //                 ExaminationScheduleApplicantCourse::create([
+    //                     'examination_schedule_application_id' => $applicationId,
+    //                     'mst_courses_id' => (int) $mst_courses_id,
+    //                     'university_program_id' => (int) $university_program_id,
+    //                     'program_id' => $request->input('program_id'),
+    //                     'client_id' => Auth::user()->client_id,
+    //                     'is_active' => 'y',
+    //                     'ready_for_exam_enrolement' => 'y',
+    //                     'created_by' => $student_id,
+    //                 ]);
+    //             }
+    //         }
+
+    //         $application = ExaminationScheduleApplication::find($applicationId);
+
+    //         $application->application_status = 'sa';
+    //         $application->save();
+
+    //         DB::commit();
+    //         return redirect()
+    //         ->route('student.exam-enrollment.payment', ['examination_schedule_id' => $examination_schedule_id, 'program_id' => $request->input('program_id')])
+    //         ->with('success', 'Applied successfully. Please make payment.');
+    //     } catch (\Exception $e) {
+    //         DB::rollBack();
+    //         return back()->with('error', 'Error: ' . $e->getMessage());
+    //     }
+    // }
+
+    
+    public function submitSelectedCourses(Request $request)
+{
+    $student_id = Auth::user()->id;
+    $user = Auth::user();
+    $examination_schedule_id = $request->input('examination_schedule_id');
+    $program_id = $request->input('program_id');
+    $mst_courses_ids = $request->input('mst_courses_ids', []);
+
+    DB::beginTransaction();
+    try {
+        // 🔍 Check if application already exists for this student + schedule + program
+        $existingApplication = ExaminationScheduleApplication::where('student_id', $student_id)
+            ->where('examination_schedule_id', $examination_schedule_id)
+            ->where('program_id', $program_id)
+            ->first();
+
+        if ($existingApplication) {
+            // Already exists → don’t create new, just redirect to payment
+            return redirect()
+                ->route('student.exam-enrollment.payment', [
+                    'examination_schedule_id' => $examination_schedule_id,
+                    'program_id' => $program_id
+                ])
+                ->with('info', 'You have already applied for this program. Please proceed to payment.');
+        }
+
+        // 🚀 Create new application
+        $applicationId = ExaminationScheduleApplication::insertGetId([
+            'examination_schedule_id' => $examination_schedule_id,
+            'program_id' => $program_id,
+            'student_id' => $student_id,
+            'registration_no' => $user->identification_number ?? '',
+            'is_mig_student' => 'n',
+            'client_id' => $user->client_id,
+            'is_active' => 'y',
+            'ready_for_exam_enrolement' => 'n',
+            'created_by' => $user->id,
+            'created_at' => now()
+        ]);
+
+        if (!empty($mst_courses_ids)) {
+            foreach ($mst_courses_ids as $mst_courses_id) {
+                $university_program_id = UniversityProgramCourseModel::where('mst_courses_id', $mst_courses_id)
+                    ->value('university_program_id'); // simpler than ->first()->university_program_id
+
+                ExaminationScheduleApplicantCourse::create([
+                    'examination_schedule_application_id' => $applicationId,
+                    'mst_courses_id' => (int) $mst_courses_id,
+                    'university_program_id' => (int) $university_program_id,
+                    'program_id' => $program_id,
+                    'client_id' => $user->client_id,
+                    'is_active' => 'y',
+                    'ready_for_exam_enrolement' => 'y',
+                    'created_by' => $student_id,
+                ]);
+            }
+        }
+
+        $application = ExaminationScheduleApplication::find($applicationId);
+        $application->application_status = 'sa';
+        $application->save();
+
+        DB::commit();
+
+        return redirect()
+            ->route('student.exam-enrollment.payment', [
+                'examination_schedule_id' => $examination_schedule_id,
+                'program_id' => $program_id
+            ])
+            ->with('success', 'Applied successfully. Please make payment.');
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return back()->with('error', 'Error: ' . $e->getMessage());
+    }
+}
+
 
     public function reviewSelectedCourses(Request $request)
     {
@@ -900,6 +1027,7 @@ class ExamEnrollmentController extends Controller
     {
         $student_id = Auth::user()->id;
         $examination_schedule_id = $request->examination_schedule_id;
+        $program_id = $request->program_id;
         
         $application = ExaminationScheduleApplication::where('student_id', $student_id)
             ->where('examination_schedule_id', $examination_schedule_id)
@@ -910,6 +1038,7 @@ class ExamEnrollmentController extends Controller
         }
         
         $this->data['examination_schedule_id'] = $examination_schedule_id;
+        $this->data['program_id'] = $program_id;
         
         return view(view_student . '.exam_enrollment.pay_now', $this->data);     
     }
@@ -918,11 +1047,13 @@ class ExamEnrollmentController extends Controller
     {
         $student_id = Auth::user()->id;
         $examination_schedule_id = $request->examination_schedule_id;
+        $program_id = $request->program_id;
         
         DB::beginTransaction();
         try {
         $application = ExaminationScheduleApplication::where('student_id', $student_id)
             ->where('examination_schedule_id', $examination_schedule_id)
+            ->where('program_id', $program_id)
             ->first();
         
         if (!$application) {

@@ -1183,7 +1183,16 @@ Route::prefix('question')->group(function (){
             //});
             
                 /* Schedule Exam */
+                Route::prefix('top_sheet')->group(function (){
+                    Route::any('/','TopsheetController@index')->name('top_sheet');
+                    Route::any('/view/{top_sheet_details_id}', 'TopsheetController@view')->name('top_sheet.view');
+                    Route::any('/update-detail', 'TopsheetController@updateDetail')->name('top_sheet.updateDetail');
+                    Route::any('/mark-indi-student-attendance','TopsheetController@markIndiStudentAttendance')->name('top_sheet.markIndiStudentAttendance');
+                    Route::any('/add-evaluator/{top_sheet_details_id}','TopsheetController@add_evaluator')->name('top_sheet.add_evaluator');
+                    Route::any('/add-scrutinizer/{top_sheet_details_id}','TopsheetController@add_scrutinizer')->name('top_sheet.add_scrutinizer');
+                    Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
 
+                });
 
                 Route::prefix('schedule-exam-setup')->group(function (){
                     Route::get('/','ScheduleExamSetupController@index')->name('schedule_exam_setup');
@@ -1337,6 +1346,10 @@ Route::prefix('question')->group(function (){
                     Route::post('/store','CourseMasterController@store')->name('course-mst.store');
                     Route::any('/edit/{id}','CourseMasterController@edit')->name('course-mst.edit');
                     Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
+
+
+                    Route::post('/change_academic_exam_paper_status','CourseMasterController@change_academic_exam_paper_status')->name('course-mst.change_academic_exam_paper_status');
+                    
                     Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
                     Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
                     Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
