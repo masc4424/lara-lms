@@ -348,23 +348,23 @@ window.onload = (function () {
             },
           ]
         },
-        {
-          text: '</i><span class="d-none d-sm-inline-block">Bulk Approve</span>',
-          className: 'btn btn-primary me-2 bulk-approve-btn',
-          action: function () {
-            var selectedIds = [];
-            $('input[name="application_ids[]"]:checked').each(function() {
-              selectedIds.push($(this).val());
-            });
+        // {
+        //   text: '</i><span class="d-none d-sm-inline-block">Bulk Approve</span>',
+        //   className: 'btn btn-primary me-2 bulk-approve-btn',
+        //   action: function () {
+        //     var selectedIds = [];
+        //     $('input[name="application_ids[]"]:checked').each(function() {
+        //       selectedIds.push($(this).val());
+        //     });
             
-            if (selectedIds.length === 0) {
-              toastr.warning("Please select at least one application to approve.");
-              return;
-            }
+        //     if (selectedIds.length === 0) {
+        //       toastr.warning("Please select at least one application to approve.");
+        //       return;
+        //     }
             
-            bulkApprove(selectedIds);
-          }
-        },
+        //     bulkApprove(selectedIds);
+        //   }
+        // },
       ],
       language: {
         processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
@@ -374,7 +374,7 @@ window.onload = (function () {
         emptyTable: "No data available. Please select filters and click Search."
       },
       drawCallback: function() {
-        updateBulkActionButtons();
+        //updateBulkActionButtons();
       }
     });
   }

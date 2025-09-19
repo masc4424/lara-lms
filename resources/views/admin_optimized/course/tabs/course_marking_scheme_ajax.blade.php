@@ -84,7 +84,7 @@
         @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
           <button class="btn btn-sm btn-label-success mx-2"> {{ $custom['weightage'] }}%</button>
         @else
-          <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}</button>
+          <button class="btn btn-sm btn-label-success mx-2">{{ $custom['weightage'] }}</button>
         @endif
         @if(permissionCheck(['marking_scheme_view_rubrics','All Permission']))             
           <a class="side_modal_open" data-action="{{route('grading-certificate.marking-scheme.scheme-rubric-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}&course_id={{$course_id}}">

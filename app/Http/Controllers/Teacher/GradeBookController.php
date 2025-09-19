@@ -21,6 +21,7 @@ use App\Models\MarkingSchemeHeader;
 use App\SectionModel;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeCourseMaster;
 use App\Models\MarkingScheme;
 use App\Models\IndGradeBook;
 use App\Models\ActiveCourseStudentGrade;
@@ -260,7 +261,12 @@ class GradeBookController extends Controller
 
             //
             
-            MarkingSchemeCourse::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+            //MarkingSchemeCourseMaster::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+
+            MarkingSchemeCourseMaster::join('courses as c','c.mst_courses_id','adm_gc_marking_scheme_mst_course.mst_course_id')->
+            where(['adm_gc_marking_scheme_mst_course.gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'c.id' => $course_id])->update(['adm_gc_marking_scheme_mst_course.grading_process' => $grading_porcess]);
+
+
             ActivityLog::create_activity_log('update', 'Marking Scheme', '-100'); 
 
             DB::commit();
@@ -274,7 +280,7 @@ class GradeBookController extends Controller
         } 
 
         } catch (\Throwable $e) {  
-            //dd($e);
+            dd($e);
             DB::rollBack(); 
             return response()->json(['errors' => "Some error occurred!"]);
         }
