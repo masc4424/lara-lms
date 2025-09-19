@@ -46,14 +46,32 @@
           <div class="row">
             @if(!$up_id)
             <div class="col-md-3 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}"  data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
                 <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}</option>
                 @foreach($program_list as $key=>$value)
                 <option value="{{$value->university_program_id}}">{{$value->name}}</option>
                 @endforeach
               </select>
             </div>
-            @endif  
+
+
+            <div class="col-md-4 mb-3">
+              <div class="form-group">
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}} {{__('adminstaticword.category')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}} {{__('adminstaticword.category')}}</option>
+                  @foreach($programs as $prog)
+                    <option value="{{$prog->program_id}}">
+                      {{$prog->name}}
+                    </option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+
+            @endif 
+
+            @if(permissionCheck(['active_course_student_search_section','All Permission'])) 
             <div class="col-md-3">
               <select id="section_id" name="section_id2" class="form-select select2 " data-allow-clear="true" data-placeholder="All Section" style="width:100%">
                 <option value="">Select Section</option>
@@ -62,7 +80,7 @@
                   @endforeach
               </select>
             </div>
-
+            @endif
             @if(permissionCheck(['active_course_student_search_stream','All Permission']))
             <div class="col-md-3">
               <select id="section_id3" name="section_id3" class="form-select select2 " data-allow-clear="true" data-placeholder="All Stream" style="width:100%">

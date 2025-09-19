@@ -1346,6 +1346,10 @@ Route::prefix('question')->group(function (){
                     Route::post('/store','CourseMasterController@store')->name('course-mst.store');
                     Route::any('/edit/{id}','CourseMasterController@edit')->name('course-mst.edit');
                     Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
+
+
+                    Route::post('/change_academic_exam_paper_status','CourseMasterController@change_academic_exam_paper_status')->name('course-mst.change_academic_exam_paper_status');
+                    
                     Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
                     Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
                     Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
