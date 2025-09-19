@@ -23,6 +23,8 @@ ALTER TABLE `adm_tran_examination_schedule_application`	ADD COLUMN `program_id` 
 
 ALTER TABLE `adm_mst_courses` ADD `non_academic_exam_paper` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_student_assign_semester_split`;
 
+ALTER TABLE `adm_tran_api_import_header` ADD `action` ENUM('c','u','d') NOT NULL DEFAULT 'c' AFTER `client_id`
+
 
 
 DROP TABLE `rcciit_20250916`.`adm_gc_marking_scheme_course` 
