@@ -146,6 +146,9 @@ window.onload = (function () {
   });
   $('#validation-form').validate({
     rules: {
+      exam_paper_format: {
+        required: true,
+      },
       examination_name_id: {
         required: true,
       },
@@ -177,6 +180,9 @@ window.onload = (function () {
       }
     },
     messages: {
+      exam_paper_format: {
+        required: "Please choose exam format",
+      },
       examination_name_id: {
         required: "Please choose examination name",
       },
