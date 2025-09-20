@@ -1206,6 +1206,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
                     Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
+                    Route::any('/upload_question_paper/{schedule_details_id}','ScheduleExamSetupController@uploadQuestionPaper')->name('schedule_exam_setup.uploadQuestionPaper');
 
                     Route::any('/change_generate_paper_status}','ScheduleExamSetupController@change_generate_paper_status')->name('schedule_exam_setup.change_generate_paper_status');
 
