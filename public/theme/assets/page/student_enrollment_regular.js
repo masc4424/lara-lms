@@ -261,16 +261,6 @@ window.onload = (function () {
           }
           return d;
         },
-        // dataSrc: function(json) {
-        //   // Conditionally show/hide Bulk Approve button
-        //   if (json.is_enrollment_finalise === 'n') {
-        //     $('.bulk-approve-btn').show(); 
-        //   } else {
-        //     $('.bulk-approve-btn').hide();
-        //   }
-      
-        //   return json.data;
-        // },
         error: function(xhr, error, thrown) {
           console.error('DataTables error:', error);
           
@@ -292,41 +282,25 @@ window.onload = (function () {
         { data: 'courses', name: 'courses' },
       ],
       columnDefs: [
-        {
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="program_student_ids[]" value="' + data + '">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" id="select-all-checkbox">'
-        }
-        }
+          {
+              targets: 0,
+              searchable: false,
+              orderable: false,
+              render: function (data, type, full, meta) {
+                return `<input type="checkbox" class="dt-checkboxes form-check-input program-student-checkbox" name="program_student_ids[]" value="${data}" checked>`;
+              },
+              checkboxes: {
+                  selectRow: false,
+                  selectAllRender: '<input type="checkbox" class="form-check-input" id="select-all-checkbox" checked>'
+              }
+          }
       ],
+
       order: [[1, 'asc']],
       dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
       buttons: [
-        // {
-        //   text: '</i><span class="d-none d-sm-inline-block">Send Alert</span>',
-        //   className: 'btn btn-warning me-2',
-        //   action: function () {
-        //     var selectedIds = [];
-        //     $('input[name="program_student_ids[]"]:checked').each(function() {
-        //       selectedIds.push($(this).val());
-        //     });
-            
-        //     if (selectedIds.length === 0) {
-        //       toastr.warning("Please select at least one application to send alert.");
-        //       return;
-        //     }
-          
-        //     bulkSendAlert(selectedIds);
-        //   }
-        // },
         {
           extend: 'collection',
           className: 'btn btn-label-primary dropdown-toggle me-2',
@@ -350,23 +324,6 @@ window.onload = (function () {
             },
           ]
         },
-        // {
-        //   text: '</i><span class="d-none d-sm-inline-block">Bulk Approve</span>',
-        //   className: 'btn btn-primary me-2 bulk-approve-btn',
-        //   action: function () {
-        //     var selectedIds = [];
-        //     $('input[name="program_student_ids[]"]:checked').each(function() {
-        //       selectedIds.push($(this).val());
-        //     });
-            
-        //     if (selectedIds.length === 0) {
-        //       toastr.warning("Please select at least one application to approve.");
-        //       return;
-        //     }
-            
-        //     bulkApprove(selectedIds);
-        //   }
-        // },
       ],
       language: {
         processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
@@ -376,16 +333,40 @@ window.onload = (function () {
         emptyTable: "No data available. Please select filters and click Search."
       },
       drawCallback: function() {
-        //updateBulkActionButtons();
+        // After each draw, ensure the select-all checkbox reflects the current state
+        updateSelectAllCheckbox();
       }
     });
-  }
+}
+
+// Function to update the select-all checkbox state
+function updateSelectAllCheckbox() {
+  var totalCheckboxes = $('input.program-student-checkbox').length;
+  var checkedCheckboxes = $('input.program-student-checkbox:checked').length;
+  var selectAllCheckbox = $('#select-all-checkbox');
   
-  $(document).on('change', '#select-all-checkbox', function() {
-    var isChecked = $(this).prop('checked');
-    $('input[name="program_student_ids[]"]').prop('checked', isChecked);
-    updateBulkActionButtons();
-  });
+  if (checkedCheckboxes === 0) {
+    selectAllCheckbox.prop('checked', false);
+    selectAllCheckbox.prop('indeterminate', false);
+  } else if (checkedCheckboxes === totalCheckboxes) {
+    selectAllCheckbox.prop('checked', true);
+    selectAllCheckbox.prop('indeterminate', false);
+  } else {
+    selectAllCheckbox.prop('checked', false);
+    selectAllCheckbox.prop('indeterminate', true);
+  }
+}
+
+// Handle select-all checkbox change
+$(document).on('change', '#select-all-checkbox', function() {
+  var isChecked = $(this).prop('checked');
+  $('input.program-student-checkbox').prop('checked', isChecked);
+});
+
+// Handle individual checkbox change
+$(document).on('change', 'input.program-student-checkbox', function() {
+  updateSelectAllCheckbox();
+});
   
   $(document).on('change', 'input[name="program_student_ids[]"]', function() {
     updateBulkActionButtons();
@@ -753,6 +734,45 @@ window.onload = (function () {
     });
 });
 
+  $(document).ready(function () {
+    $('#student-enrollment-form').on('submit', function(e) {
+        e.preventDefault();
+
+        var actionType = $(document.activeElement).data('action'); // submit or remove
+        var selectedIds = $('input[name="program_student_ids[]"]:checked').map(function() {
+            return $(this).val();
+        }).get();
+
+        if (selectedIds.length === 0) {
+            toastr.warning('Please select at least one student.');
+            return;
+        }
+
+        var examination_schedule_id = $('input[name="examination_schedule_id"]').val();
+
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: {
+                program_student_ids: selectedIds,
+                examination_schedule_id: examination_schedule_id,
+                action_type: actionType,
+                _token: $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.success) {
+                    toastr.success(response.message);
+                    dt_basic.ajax.reload(null, false); // reload DataTable
+                } else {
+                    toastr.error(response.message || 'Something went wrong.');
+                }
+            },
+            error: function(xhr) {
+                toastr.error('Error: ' + xhr.responseText);
+            }
+        });
+    });
+  });
   
   var urlParams = new URLSearchParams(window.location.search);
   if (urlParams.has('term_id') &&  

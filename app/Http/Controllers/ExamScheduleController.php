@@ -605,6 +605,37 @@ class ExamScheduleController extends Controller
     }    
   }
 
+  public function enrollment_submit(Request $request)
+    {
+        $action = $request->input('action_type'); // submit or remove
+        $studentIds = $request->input('program_student_ids', []);
+        $examination_schedule_id = $request->input('examination_schedule_id');
+
+        if (empty($studentIds)) {
+            return response()->json(['success' => false, 'message' => 'No students selected.']);
+        }
+
+        if ($action === 'submit') {
+            if(!empty($studentIds) && $examination_schedule_id)
+            {
+                ExaminationScheduleApplication::
+            }
+            dd( $examination_schedule_id, $studentIds);
+
+        } elseif ($action === 'remove') {
+            dd( $examination_schedule_id, $studentIds);
+
+        }
+
+        dd( $examination_schedule_id, $studentIds);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Action performed successfully.'
+        ]);
+    }
+
+
   public function student_enrollment_backlog(Request $request)
   {
     $client_id = Auth::user()->client_id;
