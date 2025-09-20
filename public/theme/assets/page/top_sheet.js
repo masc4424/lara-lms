@@ -148,6 +148,7 @@ window.onload = (function () {
   $(document).on('click', '#search', function() {
     config.data = {
       examination_schedule_id: $('#examination_schedule_id').val(),
+      mst_courses_id: $('#mst_courses_id').val(),
       course_code: $('#course_code').val(),
       evaluation_status: $('#evaluation_status').val(),
       scrutinizer_status: $('#scrutinizer_status').val(),

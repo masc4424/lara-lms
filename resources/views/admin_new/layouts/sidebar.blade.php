@@ -409,7 +409,7 @@
 
 
   @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','evaluate_result_parameter','live_exam_view','slot','proctoring_list','proctoring_action_value','proctoring_response_value','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','review-exam-enrollment','live-exam','slot', 'live-exam-view-admin', 'check-individual-paper-live','assign_hod', 'evaluate_result_parameter', 'top_sheet'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','review-exam-enrollment','live-exam','slot', 'live-exam-view-admin', 'check-individual-paper-live','assign_hod', 'evaluate_result_parameter', 'foil_distribution', 'top_sheet'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -683,11 +683,17 @@
 
       <!-- Post Exam -->
       @if(permissionCheck(['attendance_sheet_entry','assign_evaluator','upload_answer_sheet','evaluation','result_entry','manual_result_entry','result_templates','schedule_result_template','result_process','print_marksheet','All Permission']))
-      <li class="menu-item  {{ Nav::hasSegment(['top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
+      <li class="menu-item  {{ Nav::hasSegment(['foil_distribution','top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
         <ul class="menu-sub">
+
+          <li class="menu-item {{ Nav::hasSegment(['foil_distribution'],1) }}">
+            <a href="{{route('foil_distribution')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}">{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}</div>
+            </a>
+          </li>
 
           <li class="menu-item {{ Nav::hasSegment(['top_sheet'],1) }}">
             <a href="{{route('top_sheet')}}" class="menu-link">

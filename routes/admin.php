@@ -1183,6 +1183,15 @@ Route::prefix('question')->group(function (){
             //});
             
                 /* Schedule Exam */
+
+                Route::prefix('foil_distribution')->group(function (){
+                    Route::any('/','FoilDistributionController@index')->name('foil_distribution');
+                    Route::any('/bulk_distribution', 'FoilDistributionController@bulk_distribution')->name('foil_distribution.bulk');
+                    Route::any('/bulk-assign', 'FoilDistributionController@bulk_assign_single_teacher')->name('foil_distribution.bulk_assign');
+                    Route::post('/bulk-assign-multiple-teacher', 'FoilDistributionController@bulk_assign_multiple_teacher')->name('foil_distribution.bulk_assign_multiple_teacher');
+                    Route::post('/bulk-assign-all-teacher', 'FoilDistributionController@bulk_assign_all_teacher')->name('foil_distribution.bulk_assign_all_teacher');
+                });
+
                 Route::prefix('top_sheet')->group(function (){
                     Route::any('/','TopsheetController@index')->name('top_sheet');
                     Route::any('/view/{top_sheet_details_id}', 'TopsheetController@view')->name('top_sheet.view');
@@ -1206,6 +1215,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
                     Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
+                    Route::any('/upload_question_paper/{schedule_details_id}','ScheduleExamSetupController@uploadQuestionPaper')->name('schedule_exam_setup.uploadQuestionPaper');
 
                     Route::any('/change_generate_paper_status}','ScheduleExamSetupController@change_generate_paper_status')->name('schedule_exam_setup.change_generate_paper_status');
 
