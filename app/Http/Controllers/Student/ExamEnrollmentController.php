@@ -811,7 +811,12 @@ class ExamEnrollmentController extends Controller
         }
 
         $applicationStatus = $application->application_status;
+        $semesterId = $application->program_id;
 
+        $program = ProgramModel::find($semesterId);
+
+        $this->data['semester_name'] = $program ? $program->name : null;
+        
         $this->data['applicationStatus'] = $applicationStatus; 
         
         
