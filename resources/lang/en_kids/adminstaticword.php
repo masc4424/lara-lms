@@ -1225,4 +1225,10 @@ return [
     'Distribution' => 'Distribution',
     'Allocation' => 'Allocation',
     'Post' => 'Post',
+    'Manually' => 'Manual',
+    'by' => 'by',
+    'Method' => 'Method',
+    'Direct' => 'Direct',
+    'Pre' => 'Pre',
+    'Approved' => 'Approved',
 ];
