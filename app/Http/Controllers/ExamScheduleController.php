@@ -33,6 +33,7 @@ use App\AwardModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use App\ExaminationScheduleApplication;
 class ExamScheduleController extends Controller
 {
   /**
@@ -615,19 +616,20 @@ class ExamScheduleController extends Controller
             return response()->json(['success' => false, 'message' => 'No students selected.']);
         }
 
+        //dd($action);
         if ($action === 'submit') {
             if(!empty($studentIds) && $examination_schedule_id)
             {
-                ExaminationScheduleApplication::
+                ExaminationScheduleApplication::approveForExamApplication($studentIds, $examination_schedule_id);
             }
-            dd( $examination_schedule_id, $studentIds);
+           // dd( $examination_schedule_id, $studentIds);
 
         } elseif ($action === 'remove') {
             dd( $examination_schedule_id, $studentIds);
 
         }
 
-        dd( $examination_schedule_id, $studentIds);
+        //dd( $examination_schedule_id, $studentIds);
 
         return response()->json([
             'success' => true,

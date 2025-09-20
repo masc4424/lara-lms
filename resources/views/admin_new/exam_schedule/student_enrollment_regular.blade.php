@@ -173,20 +173,20 @@
   
         <div class="row g-2 mt-2 float-end">
           <button type="submit" id="submit-btn"
-            class="btn btn-primary waves-effect waves-light text-white m-1"
+            class="btn btn-primary waves-effect waves-light text-white m-1 submit-form"
             style="display: none;"
             data-action="submit">
             Submit
           </button>
         
           <button type="submit" id="remove-btn"
-            class="btn btn-danger waves-effect waves-light text-white m-1"
+            class="btn btn-danger waves-effect waves-light text-white m-1 submit-form"
             style="display: none;"
             data-action="remove">
             Remove from Applications
           </button>
           </div>
-        </form>
+    </form>
       </div>      
     @endif 
   </div>

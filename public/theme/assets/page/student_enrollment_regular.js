@@ -734,45 +734,60 @@ $(document).on('change', 'input.program-student-checkbox', function() {
     });
 });
 
-  $(document).ready(function () {
-    $('#student-enrollment-form').on('submit', function(e) {
-        e.preventDefault();
+$(document).ready(function () {
+  var actionType = null; // store which button was clicked
 
-        var actionType = $(document.activeElement).data('action'); // submit or remove
-        var selectedIds = $('input[name="program_student_ids[]"]:checked').map(function() {
-            return $(this).val();
-        }).get();
-
-        if (selectedIds.length === 0) {
-            toastr.warning('Please select at least one student.');
-            return;
-        }
-
-        var examination_schedule_id = $('input[name="examination_schedule_id"]').val();
-
-        $.ajax({
-            url: $(this).attr('action'),
-            method: 'POST',
-            data: {
-                program_student_ids: selectedIds,
-                examination_schedule_id: examination_schedule_id,
-                action_type: actionType,
-                _token: $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function(response) {
-                if (response.success) {
-                    toastr.success(response.message);
-                    dt_basic.ajax.reload(null, false); // reload DataTable
-                } else {
-                    toastr.error(response.message || 'Something went wrong.');
-                }
-            },
-            error: function(xhr) {
-                toastr.error('Error: ' + xhr.responseText);
-            }
-        });
-    });
+  // Capture which button was clicked
+  $('#student-enrollment-form .submit-form').on('click', function(e) {
+      actionType = $(this).data('action'); // 'submit' or 'remove'
   });
+
+  // Handle form submission
+  $('#student-enrollment-form').on('submit', function(e) {
+      e.preventDefault();
+
+      if (!actionType) {
+          toastr.warning('Please click a valid action button.');
+          return;
+      }
+
+      var selectedIds = $('input[name="program_student_ids[]"]:checked').map(function() {
+          return $(this).val();
+      }).get();
+
+      if (selectedIds.length === 0) {
+          toastr.warning('Please select at least one student.');
+          return;
+      }
+
+      var examination_schedule_id = $('input[name="examination_schedule_id"]').val();
+
+      $.ajax({
+          url: $(this).attr('action'),
+          method: 'POST',
+          data: {
+              program_student_ids: selectedIds,
+              examination_schedule_id: examination_schedule_id,
+              action_type: actionType,
+              _token: $('meta[name="csrf-token"]').attr('content')
+          },
+          success: function(response) {
+              if (response.success) {
+                  toastr.success(response.message);
+                  dt_basic.ajax.reload(null, false); // reload DataTable
+              } else {
+                  toastr.error(response.message || 'Something went wrong.');
+              }
+              actionType = null; // reset after submission
+          },
+          error: function(xhr) {
+              toastr.error('Error: ' + xhr.responseText);
+              actionType = null;
+          }
+      });
+  });
+});
+
   
   var urlParams = new URLSearchParams(window.location.search);
   if (urlParams.has('term_id') &&  
