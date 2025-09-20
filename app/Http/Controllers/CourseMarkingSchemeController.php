@@ -35,6 +35,7 @@ class CourseMarkingSchemeController extends Controller
     $this->data['row'] = Course::where('id', $id)->first();
 
 
+
     $mst_course_id = $this->data['row']->mst_courses_id;
 
     $this->data['selected_marking_scheme'] = MarkingSchemeCourseMaster::select(
@@ -498,8 +499,7 @@ class CourseMarkingSchemeController extends Controller
     else
     {
       $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
-      $cor = MstCourse::find($gcCourse->mst_course_id);
-
+     $cor = Course::where('mst_courses_id', $gcCourse->mst_course_id)->first();
       $this->data['row'] = $cor;
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'course_marking_scheme_rubric.js';
@@ -908,6 +908,8 @@ class CourseMarkingSchemeController extends Controller
         ->first();
 
       $course_id = $gcCourse->mst_course_id;
+      $cor = Course::where('mst_courses_id', $gcCourse->mst_course_id)->first();
+      $this->data['row'] = $cor;
       $gc_marking_scheme_header_id = $gcCourse->gc_marking_scheme_header_id;
 
       if ($request->isMethod('post')) {
@@ -926,7 +928,7 @@ class CourseMarkingSchemeController extends Controller
               return response()->json([
                   'success' => true,
                   'message' => 'Rubric review saved successfully',
-                  'redirect_url' => route('course.marking_scheme', ['id' => $course_id]) 
+                  'redirect_url' => route('course.marking_scheme', ['id' => $cor->id]) 
               ]);
           } catch (\Exception $e) {
               return response()->json([

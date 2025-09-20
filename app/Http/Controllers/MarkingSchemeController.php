@@ -590,7 +590,7 @@ class MarkingSchemeController extends Controller
 
       try {   
         $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-            ->whereNull('gc_marking_scheme_course_id')
+            ->whereNull('gc_marking_scheme_mst_course_id')
             ->first();
 
         if (!$totalCustomMarks) {
@@ -961,8 +961,8 @@ class MarkingSchemeController extends Controller
 
   public function remove_course(Request $request, $mch_id)
   {
-    $courses = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-        ->get();
+    $courses = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)
+       ->get();
       $formHtml = view(theme_admin.'.marking-scheme.remove-form',
         [
           'mch_id' => $mch_id,
@@ -1032,12 +1032,12 @@ class MarkingSchemeController extends Controller
         foreach ($course_id_array as $key => $value) {
           $courseSubject[]=[
             'gc_marking_scheme_header_id'=>$request->input('gc_marking_scheme_header_id'),
-            'course_id'=>$value,
+            'mst_course_id' => $value,
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
         }
-        $MarkingSchemeCourseId = MarkingSchemeCourse::insert($courseSubject);
+        $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($courseSubject);
         if($MarkingSchemeCourseId)
         {
           ActivityLog::create_activity_log('update', 'Marking Scheme Course', '-100');
@@ -1144,7 +1144,7 @@ public function delete_courses(Request $request, $mch_id)
   
     // Validate the incoming request
     $validator = Validator::make($request->all(), [
-        'gc_marking_scheme_course_id' => 'required|array|min:1',
+        'gc_marking_scheme_mst_course_id' => 'required|array|min:1',
     ]);
 
     if ($validator->fails()) {
@@ -1154,7 +1154,7 @@ public function delete_courses(Request $request, $mch_id)
     DB::beginTransaction();
     try {
 
-        $coursesToDelete = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) 
+        $coursesToDelete = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) 
                           ->get();
 
         if ($coursesToDelete->isEmpty()) {
@@ -1163,20 +1163,19 @@ public function delete_courses(Request $request, $mch_id)
         }
         // Perform the deletion
         //$deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)->delete();
-        $deleted = MarkingSchemeCourse::from('adm_gc_marking_scheme_course AS g')
-          ->leftJoin('courses AS c', 'c.id', '=', 'g.course_id')
-          //->leftJoin('adm_tran_active_course_student_grade AS a', 'c.mst_courses_id', '=', 'a.mst_course_id')          
-          
+
+        $deleted = MarkingSchemeCourseMaster::from('adm_gc_marking_scheme_mst_course AS g')
+          ->leftJoin('courses AS c', 'c.mst_courses_id', '=', 'g.mst_course_id')
           ->leftJoin('adm_tran_active_course_student_grade AS a', function($join) {
-            $join->on('a.gc_marking_scheme_header_id', 'g.gc_marking_scheme_header_id')
-            ->on('c.mst_courses_id', '=', 'a.mst_course_id');
+              $join->on('a.gc_marking_scheme_header_id', '=', 'g.gc_marking_scheme_header_id')
+                  ->on('c.mst_courses_id', '=', 'a.mst_course_id');
           })
           ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'c.id')
-
-          ->whereIn('g.gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) // Handle multiple values
+          ->whereIn('g.gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) 
           ->whereNull('a.mst_course_id')
           ->whereNull('b.course_id')
           ->delete();
+
 
         if ($deleted) {
           ActivityLog::create_activity_log('delete', 'Marking Scheme Course', '-100'); // Said by satyajit array replace with (-100)

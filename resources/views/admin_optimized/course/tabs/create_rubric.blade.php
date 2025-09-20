@@ -188,7 +188,7 @@
       <button type="button" class="btn btn-label-primary btn-sm w-px-100" id="add-performance-row"><i class="ti ti-plus"></i> Add</button>
 
       <div class="d-flex justify-content-between gap-3 mt-3">
-          <a href="{{ route('course.marking_scheme', ['id' => $mst_course_id]) }}" class="btn btn-label-primary text-left reset">
+          <a href="{{ route('course.marking_scheme', ['id' => $row->id]) }}" class="btn btn-label-primary text-left reset">
             <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
           </a>
 
