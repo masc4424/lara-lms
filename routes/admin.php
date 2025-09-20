@@ -2234,8 +2234,7 @@ Route::prefix('question')->group(function (){
                     Route::post('/process-automation', 'ExamScheduleController@processAutomation')->name('exam_schedule.process_automation');
                     Route::any('/student-enrollment-regular', 'ExamScheduleController@student_enrollment_regular')->name('exam_schedule.student_enrollment_regular');
                     Route::any('/student-enrollment-backlog', 'ExamScheduleController@student_enrollment_backlog')->name('exam_schedule.student_enrollment_backlog');
-
-
+                    Route::any('/enrollment_submit', 'ExamScheduleController@enrollment_submit')->name('exam_schedule.enrollment_submit');
                 });
 
                 Route::any('/exam-schedule/run-sps', 'ScheduleExamSPController@runExamScheduleSPs')->name('exam-schedule.run-sps');

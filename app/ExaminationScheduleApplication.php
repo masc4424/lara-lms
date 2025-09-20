@@ -34,7 +34,7 @@ class ExaminationScheduleApplication extends Model
            $application_array[]=array(
            'program_student_id'=>$value,
            'examination_schedule_id'=>$examination_schedule_id,
-           'random'=>$random
+           'random'=>$rand_number
            ); 
         }
         if(!empty($application_array))

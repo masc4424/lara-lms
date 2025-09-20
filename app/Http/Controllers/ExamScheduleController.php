@@ -33,6 +33,7 @@ use App\AwardModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+use App\ExaminationScheduleApplication;
 class ExamScheduleController extends Controller
 {
   /**
@@ -604,6 +605,38 @@ class ExamScheduleController extends Controller
         return view(view_admin . '.exam_schedule.student_enrollment_regular', $this->data);
     }    
   }
+
+  public function enrollment_submit(Request $request)
+    {
+        $action = $request->input('action_type'); // submit or remove
+        $studentIds = $request->input('program_student_ids', []);
+        $examination_schedule_id = $request->input('examination_schedule_id');
+
+        if (empty($studentIds)) {
+            return response()->json(['success' => false, 'message' => 'No students selected.']);
+        }
+
+        //dd($action);
+        if ($action === 'submit') {
+            if(!empty($studentIds) && $examination_schedule_id)
+            {
+                ExaminationScheduleApplication::approveForExamApplication($studentIds, $examination_schedule_id);
+            }
+           // dd( $examination_schedule_id, $studentIds);
+
+        } elseif ($action === 'remove') {
+            dd( $examination_schedule_id, $studentIds);
+
+        }
+
+        //dd( $examination_schedule_id, $studentIds);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Action performed successfully.'
+        ]);
+    }
+
 
   public function student_enrollment_backlog(Request $request)
   {

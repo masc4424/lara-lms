@@ -146,39 +146,47 @@
       </div>
     </form>
     @if(isset($program_id))
+    <form id="student-enrollment-form" method="POST" action="{{ route('exam_schedule.enrollment_submit') }}">
+      <input type="hidden" name="examination_schedule_id" value="{{$examination_schedule_id}}">
+      @csrf
       <div id="dataTableCard" class="card mt-3">
-        <div class="d-flex justify-content-between">
-          <div>
-              <h5></h5>
+          <div class="d-flex justify-content-between">
+            <div>
+                <h5></h5>
+            </div>
           </div>
-        </div>
-        <div class="card-datatable table-responsive">
-            <table id="Table" class="datatables-basic table">
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th>Name</th>
-                        <th>Student ID</th>
-                        <th>Email</th>
-                        <th>Phone Number</th>
-                        <th>Courses</th>
-                    </tr>
-                </thead>
-            </table>
-        </div>
+          <div class="card-datatable table-responsive">
+              <table id="Table" class="datatables-basic table">
+                  <thead>
+                      <tr>
+                          <th></th>
+                          <th>Name</th>
+                          <th>Student ID</th>
+                          <th>Email</th>
+                          <th>Phone Number</th>
+                          <th>Courses</th>
+                      </tr>
+                  </thead>
+              </table>
+          </div>
       </div>
-      <div class="row g-2 mt-2 float-end">
-        <button type="submit" id="submit-btn"
-          class="btn btn-primary waves-effect waves-light text-white m-1"
-          style="display: none;">
-          Submit
-        </button>
-      
-        <button type="button" id="remove-btn"
-          class="btn btn-danger waves-effect waves-light text-white m-1"
-          style="display: none;">
-          Remove from Applications
-        </button>
+  
+        <div class="row g-2 mt-2 float-end">
+          <button type="submit" id="submit-btn"
+            class="btn btn-primary waves-effect waves-light text-white m-1 submit-form"
+            style="display: none;"
+            data-action="submit">
+            Submit
+          </button>
+        
+          <button type="submit" id="remove-btn"
+            class="btn btn-danger waves-effect waves-light text-white m-1 submit-form"
+            style="display: none;"
+            data-action="remove">
+            Remove from Applications
+          </button>
+          </div>
+    </form>
       </div>      
     @endif 
   </div>
