@@ -509,7 +509,7 @@ class TopsheetController extends Controller
       DB::beginTransaction();
       try {
         // Top sheet fetch
-        $topSheetDetail = TopSheetDetailModel::finfindOrFaild($top_sheet_details_id);
+        $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
 
         // Update evaluator
         $topSheetDetail->update([
