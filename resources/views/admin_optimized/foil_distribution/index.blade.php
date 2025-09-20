@@ -1,4 +1,9 @@
 @extends(theme_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __("adminstaticword.Post") }} {{ __("adminstaticword.Examination") }}</span>
+</li>
+@endsection
 @section('title', __('adminstaticword.Foil') . ' ' . __('adminstaticword.Distribution'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />

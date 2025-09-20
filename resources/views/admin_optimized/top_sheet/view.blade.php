@@ -1,6 +1,9 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
+  <span class="text-black">{{ __("adminstaticword.Post") }} {{ __("adminstaticword.Examination") }}</span>
+</li>
+<li class="breadcrumb-item">
   <a href="{{route('top_sheet')}}">{{ __("adminstaticword.TopSheet") }}</a>
 </li>
 @endsection
