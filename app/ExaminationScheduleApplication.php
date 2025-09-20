@@ -42,6 +42,34 @@ class ExaminationScheduleApplication extends Model
             DB::table('temp_form_data')->insert($application_array);
         }
 
+        DB::statement("
+
+            INSERT INTO `adm_tran_examination_schedule_application`(
+            `examination_schedule_id`,
+            `program_id`,
+            `student_id`,
+            `registration_no`,
+            `client_id`,
+            `created_by`
+            )
+            SELECT
+            tfd.examination_schedule_id,
+            ps.program_id,
+            u.id,
+            u.identification_number,
+            ps.client_id,
+            ".Auth::User()->id." as created_by 
+
+            FROM
+            temp_form_data as tfd
+            JOIN `adm_tran_program_student` as ps on ps.program_student_id =tfd.program_student_id
+            JOIN users as u on u.id=ps.user_id
+            left JOIN adm_tran_examination_schedule_application as esa on esa.student_id = ps.user_id and esa.program_id=ps.program_id and esa.examination_schedule_id=tfd.examination_schedule_id and ps.is_delete='n'
+            WHERE tfd.random=".$rand_number." esa.examination_schedule_application_id is null; 
+
+
+            ");
+
         dd(DB::table('temp_form_data')->get());
         DB::commit(); 
 
