@@ -65,14 +65,14 @@ class ExaminationScheduleApplication extends Model
             JOIN `adm_tran_program_student` as ps on ps.program_student_id =tfd.program_student_id
             JOIN users as u on u.id=ps.user_id
             left JOIN adm_tran_examination_schedule_application as esa on esa.student_id = ps.user_id and esa.program_id=ps.program_id and esa.examination_schedule_id=tfd.examination_schedule_id and ps.is_delete='n'
-            WHERE tfd.random=".$rand_number." esa.examination_schedule_application_id is null; 
+            WHERE tfd.random=".$rand_number." AND esa.examination_schedule_application_id is null; 
 
 
             ");
+                DB::commit(); 
 
-        dd(DB::table('temp_form_data')->get());
-        DB::commit(); 
-
+        //dd(DB::table('temp_form_data')->get());
+        return true;
 
 
 
