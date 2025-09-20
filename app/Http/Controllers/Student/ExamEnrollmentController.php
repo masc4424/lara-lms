@@ -275,7 +275,7 @@ class ExamEnrollmentController extends Controller
                     ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
                     ->join('adm_trn_term as t','t.term_id','=','es.term_id')
                     ->join('adm_mst_examination_name as en','en.examination_name_id','=','es.examination_name_id')
-                    ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) {
+                    ->join('adm_tran_examination_schedule_application as esa', function ($join) {
                         $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
                             ->where('esa.student_id', '=', Auth::user()->id);
                     })
@@ -330,8 +330,8 @@ class ExamEnrollmentController extends Controller
                         if (strtolower($row['status']) == 'p') {
                             
                             if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
-                                $btn .= '<a href="' . route('student.exam-enrollment.create', parameters: ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-warning">
-                                            Incomplete Form
+                                $btn .= '<a href="' . route('student.exam-enrollment.create', parameters: ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
+                                            Apply
                                         </a>';
                             }
                             if(permissionCheck(['student_view_schedule_info','All Permission'])) {
@@ -543,7 +543,7 @@ class ExamEnrollmentController extends Controller
         })
       ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
       //->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id') 
-      ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) 
+      ->join('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) 
       { $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id') ->where('esa.student_id', '=', $student_id); }) 
       ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) 
       { $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id') 
@@ -610,7 +610,7 @@ class ExamEnrollmentController extends Controller
     ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
     ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
     ->join('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
-    ->leftJoin('adm_tran_examination_schedule_application as esa', function($join) use ($student_id) {
+    ->join('adm_tran_examination_schedule_application as esa', function($join) use ($student_id) {
         $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
              ->where('esa.student_id', $student_id);
     })
