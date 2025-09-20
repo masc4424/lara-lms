@@ -894,47 +894,58 @@ class ExamEnrollmentController extends Controller
             ->where('program_id', $program_id)
             ->first();
 
+
         if ($existingApplication) {
-            // Already exists → don’t create new, just redirect to payment
-            return redirect()
+
+            if(ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $existingApplication->examination_schedule_application_id)->count())
+            {
+                return redirect()
                 ->route('student.exam-enrollment.payment', [
                     'examination_schedule_id' => $examination_schedule_id,
                     'program_id' => $program_id
                 ])
                 ->with('info', 'You have already applied for this program. Please proceed to payment.');
-        }
-
-        // 🚀 Create new application
-        $applicationId = ExaminationScheduleApplication::insertGetId([
-            'examination_schedule_id' => $examination_schedule_id,
-            'program_id' => $program_id,
-            'student_id' => $student_id,
-            'registration_no' => $user->identification_number ?? '',
-            'is_mig_student' => 'n',
-            'client_id' => $user->client_id,
-            'is_active' => 'y',
-            'ready_for_exam_enrolement' => 'n',
-            'created_by' => $user->id,
-            'created_at' => now()
-        ]);
-
-        if (!empty($mst_courses_ids)) {
-            foreach ($mst_courses_ids as $mst_courses_id) {
-                $university_program_id = UniversityProgramCourseModel::where('mst_courses_id', $mst_courses_id)
-                    ->value('university_program_id'); // simpler than ->first()->university_program_id
-
-                ExaminationScheduleApplicantCourse::create([
-                    'examination_schedule_application_id' => $applicationId,
-                    'mst_courses_id' => (int) $mst_courses_id,
-                    'university_program_id' => (int) $university_program_id,
-                    'program_id' => $program_id,
-                    'client_id' => $user->client_id,
-                    'is_active' => 'y',
-                    'ready_for_exam_enrolement' => 'y',
-                    'created_by' => $student_id,
-                ]);
             }
+            // Already exists → don’t create new, just redirect to payment
         }
+
+        $applicationId = 0;
+        if (!$existingApplication) {
+
+            $applicationId = ExaminationScheduleApplication::insertGetId([
+                'examination_schedule_id' => $examination_schedule_id,
+                'program_id' => $program_id,
+                'student_id' => $student_id,
+                'registration_no' => $user->identification_number ?? '',
+                'is_mig_student' => 'n',
+                'client_id' => $user->client_id,
+                'is_active' => 'y',
+                'ready_for_exam_enrolement' => 'n',
+                'created_by' => $user->id,
+                'created_at' => now()
+            ]);
+        }
+
+        $applicationId = $applicationId <= 0 ? $existingApplication->examination_schedule_application_id : $applicationId;
+        //dd($applicationId);
+
+            if (!empty($mst_courses_ids)) {
+                foreach ($mst_courses_ids as $mst_courses_id) {
+                    $university_program_id = UniversityProgramCourseModel::where('mst_courses_id', $mst_courses_id)
+                        ->value('university_program_id'); 
+
+                    ExaminationScheduleApplicantCourse::create([
+                        'examination_schedule_application_id' => $applicationId,
+                        'mst_courses_id' => (int) $mst_courses_id,
+                        'university_program_id' => (int) $university_program_id,
+                        'program_id' => $program_id,
+                        'client_id' => $user->client_id,
+                        'is_active' => 'y',
+                        'ready_for_exam_enrolement' => 'y',
+                        'created_by' => $student_id,
+                    ]);
+                }
+            }
 
         $application = ExaminationScheduleApplication::find($applicationId);
         $application->application_status = 'sa';
