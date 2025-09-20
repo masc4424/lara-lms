@@ -1657,26 +1657,15 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                 $course_id = $request->course_id;
                 $tran_gc_marking_scheme_id = $request->msid;
-                $gc_marking_scheme_header_id = $request->mshid;
+                // $gc_marking_scheme_header_id = $request->mshid;
 
-                $courseUser = CourseUser::where('course_id', $course_id)
-                    ->where('user_id', Auth::id())
-                    ->first();
-
-                if (!$courseUser) {
-                    return response()->json(['status' => 'error', 'message' => 'Course user not found'], 404);
-                }
-
-                $course_user_id = $courseUser->course_user_id;
-
-                DB::statement('CALL sp_process_grade_card_genarate(?, ?, ?, ?, ?, ?, ?)', [
-                    $course_id,
-                    0,
-                    0,
-                    0,
-                    $course_user_id,
-                    $tran_gc_marking_scheme_id,
-                    $gc_marking_scheme_header_id
+                DB::table('adm_mst_ind_student_custom_marking_scheme_val')
+                ->where('course_id', $course_id)
+                ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
+                ->update([
+                    'is_show_for_student' => 'y',
+                    'updated_at' => now(),
+                    'updated_by' => Auth::id(),
                 ]);
 
                 DB::commit();
