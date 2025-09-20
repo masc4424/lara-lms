@@ -23,7 +23,7 @@ use App\AssignExamTeacherModel;
 use App\Models\Tab2;
 use App\CourseUser;
 use App\Models\ExamScheduleFoilModel;
-use App\Models\ExaminationQuestionModel;
+use App\ExaminationQuestionModel;
 
 class ExaminationSegrigationController extends Controller
 {
