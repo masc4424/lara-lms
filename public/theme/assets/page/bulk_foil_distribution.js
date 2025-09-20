@@ -5,6 +5,18 @@ window.onload = function () {
   let selectedRoleMulti = null;
   let selectedRoleAll = null;
 
+  $('#accordionTwo1').on('shown.bs.collapse', function () {
+    $('.datatables-ajax').DataTable().columns.adjust().draw();
+  });
+
+  $('#accordionTwo2').on('shown.bs.collapse', function () {
+    $('.datatables-ajax-1').DataTable().columns.adjust().draw();
+  });
+
+  $('#accordionTwo3').on('shown.bs.collapse', function () {
+    $('.datatables-ajax-2').DataTable().columns.adjust().draw();
+  });
+
   // ----- Role change for Single Teacher Table -----
   $(document).on("change", ".role-radio-single", function () {
     selectedRoleSingle = $("input[name='role_single']:checked").val();
@@ -116,7 +128,6 @@ window.onload = function () {
         $('.datatables-ajax-1').DataTable().ajax.reload();
       },
       error: function (xhr) {
-        console.error("Error:", xhr.responseText); // Debug line
         toastr.error("Something went wrong!");
       }
     });
@@ -172,7 +183,6 @@ window.onload = function () {
         $('.datatables-ajax-2').DataTable().ajax.reload();
       },
       error: function(xhr) {
-        console.error("Error:", xhr.responseText);
         toastr.error("Something went wrong!");
       }
     });
@@ -187,11 +197,12 @@ window.onload = function () {
       url: ajaxUrlSingle + "?datatable_type=single",
       language: { searchPlaceholder: "Search here" },
       columns: [
-        { data: 'top_sheet_details_id', name: 'top_sheet_details_id', width: '20%' },
+        { data: 'top_sheet_details_id', name: 'top_sheet_details_id', width: '5%' },
         { data: 'schedule_title', name: 'schedule_title', width: '20%' },
         { data: 'course_name', name: 'course_name', width: '20%' },
         { data: 'course_code', name: 'course_code', width: '20%' },
         { data: 'foil_number', name: 'foil_number', width: '10%' },
+        { data: 'teacher_dropdown', name: 'teacher_dropdown', width: '20%' },
       ],
       columnDefs: [
         {
@@ -199,16 +210,38 @@ window.onload = function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="top_sheet_details_id[]" value="'+full.top_sheet_details_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" checked name="top_sheet_details_id[]" value="'+full.top_sheet_details_id+'">';
           },
           checkboxes: {
             selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
+            selectAllRender: '<input type="checkbox" class="form-check-input" checked>'
           }
         }
       ],
       order: [],
       select: { style: 'multi', selector: 'td:first-child .dt-checkboxes' }
+    });
+
+    // After table draw, make sure all checkboxes including header are checked
+    $(dt_ajax_table_single).on('draw.dt', function () {
+      if (selectedRoleSingle) { // <-- only check if role is selected
+        let $table = $(this);
+        $table.find('.dt-checkboxes').prop("checked", true);
+        $table.closest('.dataTables_wrapper').find('thead .form-check-input').prop("checked", true);
+      } else {
+        // If no role is selected, uncheck all checkboxes
+        let $table = $(this);
+        $table.find('.dt-checkboxes').prop("checked", false);
+        $table.closest('.dataTables_wrapper').find('thead .form-check-input').prop("checked", false);
+      }
+    });
+
+
+    // Handle header checkbox manually to select/unselect all
+    $(document).on("change", dt_ajax_table_single + " thead .form-check-input", function () {
+      let isChecked = $(this).is(":checked");
+      let $table = $(dt_ajax_table_single);
+      $table.find('tbody .dt-checkboxes').prop("checked", isChecked).trigger("change");
     });
   }
 
@@ -221,10 +254,10 @@ window.onload = function () {
       url: ajaxUrlMulti + "?datatable_type=multi",
       language: { searchPlaceholder: "Search here" },
       columns: [
-        { data: 'top_sheet_details_id', name: 'top_sheet_details_id', width: '15%' },
+        { data: 'top_sheet_details_id', name: 'top_sheet_details_id', width: '5%' },
         { data: 'schedule_title', name: 'schedule_title', width: '20%' },
         { data: 'course_name', name: 'course_name', width: '20%' },
-        { data: 'course_code', name: 'course_code', width: '15%' },
+        { data: 'course_code', name: 'course_code', width: '20%' },
         { data: 'foil_number', name: 'foil_number', width: '10%' },
         { data: 'teacher_dropdown', name: 'teacher_dropdown', width: '20%', orderable: false, searchable: false },
       ],
@@ -256,10 +289,10 @@ window.onload = function () {
       url: ajaxUrlAll + "?datatable_type=all",
       language: { searchPlaceholder: "Search here" },
       columns: [
-        { data: 'top_sheet_details_id', name: 'top_sheet_details_id', width: '15%' },
+        { data: 'top_sheet_details_id', name: 'top_sheet_details_id', width: '5%' },
         { data: 'schedule_title', name: 'schedule_title', width: '20%' },
         { data: 'course_name', name: 'course_name', width: '20%' },
-        { data: 'course_code', name: 'course_code', width: '15%' },
+        { data: 'course_code', name: 'course_code', width: '20%' },
         { data: 'foil_number', name: 'foil_number', width: '10%' },
         { data: 'teacher_dropdown', name: 'teacher_dropdown', width: '20%', orderable: false, searchable: false },
       ],
@@ -281,4 +314,32 @@ window.onload = function () {
       select: { style: 'multi', selector: 'td:first-child .dt-checkboxes' }
     });
   }
+
+  // Handle dropdown change -> auto check/uncheck row checkbox
+  $(document).on("change", ".teacher-dropdown", function () {
+    let $row = $(this).closest("tr");
+    let $checkbox = $row.find('.dt-checkboxes');
+
+    if ($(this).val()) {
+      $checkbox.prop("checked", true).trigger("change");
+    } else {
+      $checkbox.prop("checked", false).trigger("change");
+    }
+  });
+
+  // Handle checkbox change -> auto select/unselect dropdown
+  $(document).on("change", ".dt-checkboxes", function () {
+    let $row = $(this).closest("tr");
+    let $dropdown = $row.find(".teacher-dropdown");
+
+    if ($(this).is(":checked")) {
+      if (!$dropdown.val()) {
+        let firstVal = $dropdown.find("option[value!='']").first().val();
+        $dropdown.val(firstVal).trigger("change");
+      }
+    } else {
+      $dropdown.val("").trigger("change");
+    }
+  });
+
 };

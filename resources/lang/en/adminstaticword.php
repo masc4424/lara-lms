@@ -1739,4 +1739,5 @@ return [
     'Track' => 'Track',
     'Distribution' => 'Distribution',
     'Allocation' => 'Allocation',
+    'Post' => 'Post',
 ];

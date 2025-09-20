@@ -1,6 +1,9 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
+  <span class="text-black">{{ __("adminstaticword.Post") }} {{ __("adminstaticword.Examination") }}</span>
+</li>
+<li class="breadcrumb-item">
   <a href="{{route('foil_distribution')}}">{{ __("adminstaticword.Foil") }} {{ __("adminstaticword.Distribution") }}</a>
 </li>
 @endsection
@@ -58,155 +61,204 @@
   </div>
 </div>
 
-<!-- Courses with a Single Teacher -->
-<div class="card shadow-sm mt-3">
-  <div class="card-header">
-    <h5 class="mb-0">Auto Assign to Course Teacher (Courses with a Single Teacher)</h5>
-  </div>
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <!-- Courses with a Single Teacher -->
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo1">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo1"
+          aria-expanded="true"
+          aria-controls="accordionTwo1">
+          Auto Assign to Course Teacher (Courses with a Single Teacher)
+        </button>
+      </h2>
+      <div
+        id="accordionTwo1"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo1"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="mb-4">
+              <label class="form-label fw-bold">{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Role') }}</label>
+              <div class="d-flex gap-3 mt-2" id="exam_grade_container">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-single" type="radio" name="role_single" value="evaluator">
+                  <label class="form-check-label" for="roleEvaluatorSingle">{{ __('adminstaticword.Evaluator') }}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-single" type="radio" name="role_single" value="scrutinizer">
+                  <label class="form-check-label" for="roleScrutinizerSingle">{{ __('adminstaticword.scrutinizer') }}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-single" type="radio" name="role_single" value="head_examiner">
+                  <label class="form-check-label" for="roleHeadExaminerSingle">{{ __('adminstaticword.hoe') }}</label>
+                </div>
+              </div>
+            </div>
 
-  <div class="card-body">
-    <div class="mb-4">
-      <label class="form-label fw-bold">{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Role') }}</label>
-      <div class="d-flex gap-3 mt-2" id="exam_grade_container">
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-single" type="radio" name="role_single" value="evaluator">
-          <label class="form-check-label" for="roleEvaluatorSingle">{{ __('adminstaticword.Evaluator') }}</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-single" type="radio" name="role_single" value="scrutinizer">
-          <label class="form-check-label" for="roleScrutinizerSingle">{{ __('adminstaticword.scrutinizer') }}</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-single" type="radio" name="role_single" value="head_examiner">
-          <label class="form-check-label" for="roleHeadExaminerSingle">{{ __('adminstaticword.hoe') }}</label>
-        </div>
-      </div>
-    </div>
+            <hr>
 
-    <hr>
+            <div class="table-responsive mb-4 card-datatable" data-ajax-url="{{ route('foil_distribution.bulk') }}" data-page="{{ __('adminstaticword.foil_distribution') }}">
+              <table class="table datatables-ajax">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
+                    <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+                    <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
+                    <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}</th>
+                    <th>{{ __('adminstaticword.Teacher') }}</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
 
-    <div class="table-responsive mb-4 card-datatable" data-ajax-url="{{ route('foil_distribution.bulk', $top_sheet_details_id) }}" data-page="{{ __('adminstaticword.foil_distribution') }}">
-      <table class="table datatables-ajax">
-        <thead>
-          <tr>
-            <th></th>
-            <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
-            <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}</th>
-          </tr>
-        </thead>
-      </table>
-    </div>
-
-    <div class="d-flex justify-content-end">
-      <button type="button" id="bulk-save-btn-single" class="btn btn-primary" disabled>
-        <i class="bi bi-check-circle me-1"></i> {{ __('adminstaticword.Save') }}
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- Courses with Multiple Teachers -->
-<div class="card shadow-sm mt-3">
-  <div class="card-header">
-    <h5 class="mb-0">Auto Assign to Course Teacher (Courses with Multiple Teachers)</h5>
-  </div>
-
-  <div class="card-body">
-    <div class="mb-4">
-      <label class="form-label fw-bold">{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Role') }}</label>
-      <div class="d-flex gap-3 mt-2" id="exam_grade_container">
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-multi" type="radio" name="role_multi" value="evaluator">
-          <label class="form-check-label" for="roleEvaluatorMulti">{{ __('adminstaticword.Evaluator') }}</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-multi" type="radio" name="role_multi" value="scrutinizer">
-          <label class="form-check-label" for="roleScrutinizerMulti">{{ __('adminstaticword.scrutinizer') }}</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-multi" type="radio" name="role_multi" value="head_examiner">
-          <label class="form-check-label" for="roleHeadExaminerMulti">{{ __('adminstaticword.hoe') }}</label>
+            <div class="d-flex justify-content-end">
+              <button type="button" id="bulk-save-btn-single" class="btn btn-primary" disabled>
+                <i class="bi bi-check-circle me-1"></i> {{ __('adminstaticword.Save') }}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <hr>
+    <!-- Courses with Multiple Teachers -->
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo2">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo2"
+          aria-expanded="true"
+          aria-controls="accordionTwo2">
+          Auto Assign to Course Teacher (Courses with Multiple Teachers)
+        </button>
+      </h2>
+      <div
+        id="accordionTwo2"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo2"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="mb-4">
+              <label class="form-label fw-bold">{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Role') }}</label>
+              <div class="d-flex gap-3 mt-2" id="exam_grade_container">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-multi" type="radio" name="role_multi" value="evaluator">
+                  <label class="form-check-label" for="roleEvaluatorMulti">{{ __('adminstaticword.Evaluator') }}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-multi" type="radio" name="role_multi" value="scrutinizer">
+                  <label class="form-check-label" for="roleScrutinizerMulti">{{ __('adminstaticword.scrutinizer') }}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-multi" type="radio" name="role_multi" value="head_examiner">
+                  <label class="form-check-label" for="roleHeadExaminerMulti">{{ __('adminstaticword.hoe') }}</label>
+                </div>
+              </div>
+            </div>
 
-    <div class="table-responsive mb-4 card-datatable" data-ajax-url="{{ route('foil_distribution.bulk', $top_sheet_details_id) }}" data-page="{{ __('adminstaticword.foil_distribution') }}">
-      <table class="table datatables-ajax-1">
-        <thead>
-          <tr>
-            <th></th>
-            <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
-            <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}</th>
-            <th>{{ __('adminstaticword.Teacher') }}</th>
-          </tr>
-        </thead>
-      </table>
-    </div>
+            <hr>
 
-    <div class="d-flex justify-content-end">
-      <button type="button" id="bulk-save-btn-multi" class="btn btn-primary" disabled>
-        {{ __('adminstaticword.Save') }}
-      </button>
-    </div>
-  </div>
-</div>
+            <div class="table-responsive mb-4 card-datatable" data-ajax-url="{{ route('foil_distribution.bulk') }}" data-page="{{ __('adminstaticword.foil_distribution') }}">
+              <table class="table datatables-ajax-1">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
+                    <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+                    <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
+                    <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}</th>
+                    <th>{{ __('adminstaticword.Teacher') }}</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
 
-<!-- All Teachers -->
-<div class="card shadow-sm mt-3">
-  <div class="card-header">
-    <h5 class="mb-0">Distribute to foil unallocated course user</h5>
-  </div>
-
-  <div class="card-body">
-    <div class="mb-4">
-      <label class="form-label fw-bold">{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Role') }}</label>
-      <div class="d-flex gap-3 mt-2" id="exam_grade_container">
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-all" type="radio" name="role_all" value="evaluator">
-          <label class="form-check-label" for="roleEvaluator">{{ __('adminstaticword.Evaluator') }}</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-all" type="radio" name="role_all" value="scrutinizer">
-          <label class="form-check-label" for="roleScrutinizer">{{ __('adminstaticword.scrutinizer') }}</label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input class="form-check-input role-radio-all" type="radio" name="role_all" value="head_examiner">
-          <label class="form-check-label" for="roleHeadExaminer">{{ __('adminstaticword.hoe') }}</label>
+            <div class="d-flex justify-content-end">
+              <button type="button" id="bulk-save-btn-multi" class="btn btn-primary" disabled>
+                {{ __('adminstaticword.Save') }}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <hr>
+    <!-- All Teachers -->
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo3">
+        <button
+          type="button"
+          class="accordion-button collapsed"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo3"
+          aria-expanded="true"
+          aria-controls="accordionTwo3">
+          Distribute to Foil Unallocated Course User
+        </button>
+      </h2>
+      <div
+        id="accordionTwo3"
+        class="accordion-collapse collapse"
+        aria-labelledby="headingTwo3"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="mb-4">
+              <label class="form-label fw-bold">{{ __('adminstaticword.allocated') }} {{ __('adminstaticword.Role') }}</label>
+              <div class="d-flex gap-3 mt-2" id="exam_grade_container">
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-all" type="radio" name="role_all" value="evaluator">
+                  <label class="form-check-label" for="roleEvaluator">{{ __('adminstaticword.Evaluator') }}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-all" type="radio" name="role_all" value="scrutinizer">
+                  <label class="form-check-label" for="roleScrutinizer">{{ __('adminstaticword.scrutinizer') }}</label>
+                </div>
+                <div class="form-check form-check-inline">
+                  <input class="form-check-input role-radio-all" type="radio" name="role_all" value="head_examiner">
+                  <label class="form-check-label" for="roleHeadExaminer">{{ __('adminstaticword.hoe') }}</label>
+                </div>
+              </div>
+            </div>
 
-    <div class="table-responsive mb-4 card-datatable" data-ajax-url="{{ route('foil_distribution.bulk', $top_sheet_details_id) }}" data-page="{{ __('adminstaticword.foil_distribution') }}">
-      <table class="table datatables-ajax-2">
-        <thead>
-          <tr>
-            <th></th>
-            <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
-            <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
-            <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}</th>
-            <th>{{ __('adminstaticword.Teacher') }}</th>
-          </tr>
-        </thead>
-      </table>
-    </div>
+            <hr>
 
-    <div class="d-flex justify-content-end">
-      <button type="button" id="bulk-save-btn-all" class="btn btn-primary" disabled>
-        {{ __('adminstaticword.Save') }}
-      </button>
+            <div class="table-responsive mb-4 card-datatable" data-ajax-url="{{ route('foil_distribution.bulk') }}" data-page="{{ __('adminstaticword.foil_distribution') }}">
+              <table class="table datatables-ajax-2">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
+                    <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+                    <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
+                    <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}</th>
+                    <th>{{ __('adminstaticword.Teacher') }}</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button type="button" id="bulk-save-btn-all" class="btn btn-primary" disabled>
+                {{ __('adminstaticword.Save') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
-
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
