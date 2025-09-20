@@ -594,8 +594,7 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                           <div class="col-md-6">
                                             <label for="examination_max_time">Attendance Grace period for teacher</label>
                                             <div class="list-group">
-                                              <input name="attendance_grace_period_for_teacher" type="number" class="form-control" value="{{ old('attendance_grace_period_for_teacher', $settings->attendance_grace_period_for_teacher ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Attendance Grace period ( Max 10 Days )" min="0" max="10"
-                                              oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(this.value > 10) this.value = 10;"
+                                              <input name="attendance_grace_period_for_teacher" type="number" class="form-control" value="{{ old('attendance_grace_period_for_teacher', $settings->attendance_grace_period_for_teacher ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Attendance Grace period" min="0"              
                                               onkeydown="return event.key !== '-'"
                                               />
                                             </div>

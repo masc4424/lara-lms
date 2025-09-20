@@ -21,6 +21,7 @@ use App\Models\MarkingSchemeHeader;
 use App\SectionModel;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeCourseMaster;
 use App\Models\MarkingScheme;
 use App\Models\IndGradeBook;
 use App\Models\ActiveCourseStudentGrade;
@@ -69,7 +70,8 @@ class GradeBookController extends Controller
 
         $this->data['header_indexes'] = [];
 
-        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
+        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_mst_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+        ->join('courses as c','c.mst_courses_id','msc.mst_course_id')->where('c.id', $id)->first();
 
         if(!empty($section_id)){
             $up_sec = explode(',',$section_id);
@@ -128,7 +130,8 @@ class GradeBookController extends Controller
 
         //dd($section_id);
 
-        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
+        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_mst_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+         ->join('courses as c','c.mst_courses_id','msc.mst_course_id')->where('c.id', $cid)->first();
 
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.','.$section_id.')');
         //dd($this->data['header_data']);
@@ -258,7 +261,12 @@ class GradeBookController extends Controller
 
             //
             
-            MarkingSchemeCourse::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+            //MarkingSchemeCourseMaster::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+
+            MarkingSchemeCourseMaster::join('courses as c','c.mst_courses_id','adm_gc_marking_scheme_mst_course.mst_course_id')->
+            where(['adm_gc_marking_scheme_mst_course.gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'c.id' => $course_id])->update(['adm_gc_marking_scheme_mst_course.grading_process' => $grading_porcess]);
+
+
             ActivityLog::create_activity_log('update', 'Marking Scheme', '-100'); 
 
             DB::commit();
@@ -272,7 +280,7 @@ class GradeBookController extends Controller
         } 
 
         } catch (\Throwable $e) {  
-            //dd($e);
+            dd($e);
             DB::rollBack(); 
             return response()->json(['errors' => "Some error occurred!"]);
         }

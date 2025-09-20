@@ -114,7 +114,7 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.course.tabs.sidebar')
-  <form class="col" id="scoping-form" method="POST" action="{{ route('course.marking_scheme.score_mapping', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
+  <form class="col" id="scoping-form" method="POST" action="{{ route('course.marking_scheme.score_mapping', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
     @csrf
     <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
     <div class="card p-5 shadow-none">
@@ -157,7 +157,7 @@
 
 
       <div class="d-flex justify-content-between gap-3 mt-3">
-          <a href="{{route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
+          <a href="{{route('course.marking_scheme.performance_indicators', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left reset">
             <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
           </a>
 
@@ -165,7 +165,7 @@
             {{ __('adminstaticword.Save') }} <i class="fa fa-save" aria-hidden="true"></i>
           </button>
 
-          <a href="{{ route('course.marking_scheme.review_save', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
+          <a href="{{ route('course.marking_scheme.review_save', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}"
             id="next-score-button"
             class="btn btn-md btn-primary">
             {{ __('adminstaticword.Next') }} <i class="fa fa-long-arrow-right" aria-hidden="true"></i>

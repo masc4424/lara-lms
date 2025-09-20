@@ -72,10 +72,11 @@ class GradeBookController extends Controller
             
             //dd($up_sec);
             $course_id = $request->input('course_id');
+            
+            $mst_course_id = $course_id->mst_courses_id;
+            $this->data['applied_course_count'] = MarkingSchemeCourseMaster::join('courses as c','c.mst_courses_id','adm_gc_marking_scheme_mst_course.mst_course_id')->where('c.id', $course_id)->count();
 
-            $this->data['applied_course_count'] = MarkingSchemeCourse::where('course_id', $course_id)->count();
-
-            $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc', 'msc.gc_marking_scheme_header_id', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $course_id)->first();
+            $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_mst_course as msc', 'msc.gc_marking_scheme_header_id', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.mst_course_id', $course_id)->first();
 
             $this->data['instructors'] = CourseUser::join('users', 'adm_trn_course_user.user_id', '=', 'users.id')
                 ->where('adm_trn_course_user.course_id', $course_id)

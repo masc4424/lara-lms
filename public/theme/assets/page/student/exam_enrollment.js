@@ -232,7 +232,7 @@ window.onload = (function () {
         { data: 'term', name: 'term' },
         { data: 'start_date', name: 'start_date' },
         { data: 'end_date', name: 'end_date' },
-        { data: 'status', name: 'status' },
+        // { data: 'status', name: 'status' },
         { data: 'actions', name: 'actions', orderable: false, searchable: false },
       ],
       order: [[1, 'asc']],

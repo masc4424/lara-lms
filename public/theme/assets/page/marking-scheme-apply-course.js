@@ -95,77 +95,91 @@ window.onload = (function () {
     
   }
 
-  var config3 = {
-      url: ajaxUrlMstCourse,
-      language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      },
-      columns: [
-        {data: 'id', name: 'id', width: '5%'},
-        {data: 'code', name: 'code', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
-      ],
-      columnDefs  : [
-        {
-          // For Checkboxes
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="gc_marking_scheme_mst_course_id[]" value="'+full.id+'" data-tab="#navs-justified-home1">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-home1">'
-          }
+  if (dt_ajax_table1.length) {
+    var config3 = {
+        url: ajaxUrlMstCourse,
+        language: {
+          searchPlaceholder: "Search "+page.toLowerCase()+" here",
         },
-        { 
-          targets: 2, 
-          orderable:  false,
-        }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
-      },
-  };
+        columns: [
+          {data: 'id', name: 'id', width: '5%'},
+          {data: 'code', name: 'code', width: '20%'},
+          {data: 'name', name: 'name', width: '20%'},
+        ],
+        columnDefs  : [
+          {
+            // For Checkboxes
+            targets: 0,
+            searchable: false,
+            orderable: false,
+            render: function (data, type, full, meta) {
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="gc_marking_scheme_mst_course_id[]" value="'+full.id+'" data-tab="#navs-justified-home1">';
+            },
+            checkboxes: {
+              selectRow: false,
+              selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-home1">'
+            }
+          },
+          { 
+            targets: 2, 
+            orderable:  false,
+          }
+        ],
+        order: [],
+        select: {
+          style: 'multi',
+          selector: 'td:first-child .dt-checkboxes'
+        },
+    };
 
-  var config4 = {
-      url: ajaxUrlMstCourse2,
-      language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
-      },
-      columns: [
-        {data: 'id', name: 'id', width: '5%'},
-        {data: 'code', name: 'code', width: '20%'},
-        {data: 'name', name: 'name', width: '20%'},
-      ],
-      columnDefs  : [
-        {
-          // For Checkboxes
-          targets: 0,
-          searchable: false,
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="mst_courses_id[]" value="'+full.id+'" data-tab="#navs-justified-profile1">';
-          },
-          checkboxes: {
-            selectRow: false,
-            selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile1">'
-          }
+    var config4 = {
+        url: ajaxUrlMstCourse2,
+        language: {
+          searchPlaceholder: "Search "+page.toLowerCase()+" here",
         },
-        { 
-          targets: 2, 
-          orderable:  false,
-        }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
-      },
-  };
+        columns: [
+          {data: 'id', name: 'id', width: '5%'},
+          {data: 'code', name: 'code', width: '20%'},
+          {data: 'name', name: 'name', width: '20%'},
+        ],
+        columnDefs  : [
+          {
+            // For Checkboxes
+            targets: 0,
+            searchable: false,
+            orderable: false,
+            render: function (data, type, full, meta) {
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="mst_courses_id[]" value="'+full.id+'" data-tab="#navs-justified-profile1">';
+            },
+            checkboxes: {
+              selectRow: false,
+              selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile1">'
+            }
+          },
+          { 
+            targets: 2, 
+            orderable:  false,
+          }
+        ],
+        order: [],
+        select: {
+          style: 'multi',
+          selector: 'td:first-child .dt-checkboxes'
+        },
+    };
+
+
+    if(tab_name == 'new')
+    {
+      loadDT(dt_ajax_table4, config4);
+
+    }
+    else
+    {
+      loadDT(dt_ajax_table3, config3);
+    }
+
+  }
 
 
 

@@ -57,4 +57,8 @@ class HolyDayCalendar extends Model
   {
     HolyDayCalendar::insert($insert_data);
   }
+  public function getExpiresOnAttribute()
+  {
+    return \Carbon\Carbon::createFromFormat('Y-m-d', $this->end_day)->format('d-M-Y');
+  }
 }

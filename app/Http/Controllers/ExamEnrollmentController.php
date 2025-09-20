@@ -186,16 +186,21 @@ class ExamEnrollmentController extends Controller
                             } else {
                                 switch (strtolower($row['status'])) {
                                     case 'sa':
+                                        // if (strtolower($row['final']) == 'n') {
+                                        // $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
+                                        // }
                                         if (strtolower($row['final']) == 'n') {
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
+                                            $btn  = '<a href="' 
+                                            . route('exam-enrollment.pay_now', ['student_id' => $row['student_primary_id'],
+                                            'examination_schedule_id' => $examination_schedule_id]) 
+                                            . '" class="btn btn-sm btn-primary">Pay and Complete Process</a>';                                        
                                         }
-                                        if (strtolower($row['final']) == 'n') {
-                                        $btn .= '<a href="' . route('exam-enrollment.student_details', [
-                                            'student_id' => $row['student_primary_id'],
-                                            'examination_schedule_id' => $examination_schedule_id
-                                        ]) . '" class="btn btn-sm btn-icon" title="Edit"><i class="ti ti-pencil"></i></a>';
-                                        }
-                                        break;
+                                        //if (strtolower($row['final']) == 'n') {
+                                        // $btn .= '<a href="' . route('exam-enrollment.student_details', [
+                                        //     'student_id' => $row['student_primary_id'],
+                                        //     'examination_schedule_id' => $examination_schedule_id
+                                        // ]) . '" class="btn btn-sm btn-icon" title="Edit"><i class="ti ti-pencil"></i></a>';
+                                        // }
                         
                                     case 'wp':
                                     case 'c':
@@ -705,12 +710,13 @@ class ExamEnrollmentController extends Controller
         
         $application->application_status = 'c';
         $application->is_approved = 'y';
+        $application->ready_for_exam_enrolement = 'y';
         $application->save();
 
         DB::commit();
         
         return redirect()
-            ->route('exam-enrollment.student_details', [$student_id, $examination_schedule_id])
+            ->back()
             ->with('success', 'Marked as Paid successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
