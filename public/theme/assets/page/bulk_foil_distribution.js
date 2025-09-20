@@ -24,6 +24,14 @@ window.onload = function () {
     if (selectedRoleSingle) {
       $('.datatables-ajax').DataTable().ajax.url(ajaxUrlSingle + "?role=" + selectedRoleSingle + "&datatable_type=single").load();
       $("#bulk-save-btn-single").prop('disabled', false);
+      
+      // Auto-check thead checkbox when role is selected
+      setTimeout(function() {
+        $('#select-all-single').prop('checked', true);
+      }, 500);
+    } else {
+      // Uncheck thead checkbox when no role is selected
+      $('#select-all-single').prop('checked', false);
     }
   });
 
@@ -188,12 +196,14 @@ window.onload = function () {
     });
   });
 
+
+
   // ----- Initialize Single Teacher Table -----
   var dt_ajax_table_single = '.datatables-ajax';
   var ajaxUrlSingle = $(dt_ajax_table_single).closest('.card-datatable').data('ajax-url');
 
   if ($(dt_ajax_table_single).length > 0) {
-    loadDT(dt_ajax_table_single, {
+    var singleTeacherTable = loadDT(dt_ajax_table_single, {
       url: ajaxUrlSingle + "?datatable_type=single",
       language: { searchPlaceholder: "Search here" },
       columns: [
@@ -210,38 +220,60 @@ window.onload = function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" checked name="top_sheet_details_id[]" value="'+full.top_sheet_details_id+'">';
-          },
-          checkboxes: {
-            selectRow: true,
-            selectAllRender: '<input type="checkbox" class="form-check-input" checked>'
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="top_sheet_details_id[]" value="'+full.top_sheet_details_id+'" checked>';
           }
         }
       ],
       order: [],
-      select: { style: 'multi', selector: 'td:first-child .dt-checkboxes' }
-    });
-
-    // After table draw, make sure all checkboxes including header are checked
-    $(dt_ajax_table_single).on('draw.dt', function () {
-      if (selectedRoleSingle) { // <-- only check if role is selected
+      drawCallback: function() {
         let $table = $(this);
-        $table.find('.dt-checkboxes').prop("checked", true);
-        $table.closest('.dataTables_wrapper').find('thead .form-check-input').prop("checked", true);
-      } else {
-        // If no role is selected, uncheck all checkboxes
-        let $table = $(this);
-        $table.find('.dt-checkboxes').prop("checked", false);
-        $table.closest('.dataTables_wrapper').find('thead .form-check-input').prop("checked", false);
+        
+        setTimeout(function() {
+          // Always check all row checkboxes by default
+          $table.find('tbody .dt-checkboxes').prop("checked", true);
+          
+          // Header checkbox will be checked only if role is selected
+          if (selectedRoleSingle) {
+            $table.closest('.dataTables_wrapper').find('thead .dt-checkboxes').prop("checked", true);
+          } else {
+            $table.closest('.dataTables_wrapper').find('thead .dt-checkboxes').prop("checked", false);
+          }
+        }, 50);
       }
     });
 
+    // Add header checkbox manually (unchecked by default)
+    setTimeout(function() {
+      if ($(dt_ajax_table_single + ' thead tr th:first-child input').length === 0) {
+        $(dt_ajax_table_single + ' thead tr th:first-child').html('<input type="checkbox" class="dt-checkboxes form-check-input" id="select-all-single">');
+      }
+    }, 200);
 
-    // Handle header checkbox manually to select/unselect all
-    $(document).on("change", dt_ajax_table_single + " thead .form-check-input", function () {
-      let isChecked = $(this).is(":checked");
-      let $table = $(dt_ajax_table_single);
-      $table.find('tbody .dt-checkboxes').prop("checked", isChecked).trigger("change");
+    // Handle header checkbox click
+    $(document).on("click", "#select-all-single", function (e) {
+      e.preventDefault();
+      let isChecked = !$(this).is(":checked");
+      $(this).prop("checked", isChecked);
+      
+      $(dt_ajax_table_single + ' tbody .dt-checkboxes').prop("checked", isChecked);
+    });
+
+    // Handle individual checkbox clicks  
+    $(document).on("click", dt_ajax_table_single + " tbody .dt-checkboxes", function (e) {
+      // Let the default behavior happen first
+      setTimeout(() => {
+        let totalCheckboxes = $(dt_ajax_table_single + ' tbody .dt-checkboxes').length;
+        let checkedCheckboxes = $(dt_ajax_table_single + ' tbody .dt-checkboxes:checked').length;
+        
+        // Update header checkbox only if role is selected
+        if (selectedRoleSingle) {
+          if (checkedCheckboxes === totalCheckboxes && totalCheckboxes > 0) {
+            $('#select-all-single').prop('checked', true);
+          } else {
+            $('#select-all-single').prop('checked', false);
+          }
+        }
+      }, 10);
     });
   }
 
@@ -327,8 +359,8 @@ window.onload = function () {
     }
   });
 
-  // Handle checkbox change -> auto select/unselect dropdown
-  $(document).on("change", ".dt-checkboxes", function () {
+  // Handle checkbox change -> auto select/unselect dropdown (only for multi and all teacher tables)
+  $(document).on("change", ".datatables-ajax-1 .dt-checkboxes, .datatables-ajax-2 .dt-checkboxes", function () {
     let $row = $(this).closest("tr");
     let $dropdown = $row.find(".teacher-dropdown");
 
@@ -341,5 +373,4 @@ window.onload = function () {
       $dropdown.val("").trigger("change");
     }
   });
-
 };
