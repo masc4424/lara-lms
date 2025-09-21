@@ -1712,4 +1712,5 @@ return [
     'Direct' => 'Direct',
     'Pre' => 'Pre',
     'Approved' => 'Approved',
+    'Reset' => 'Reset',
 ];
