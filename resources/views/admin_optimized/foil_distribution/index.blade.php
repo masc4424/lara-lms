@@ -125,11 +125,11 @@
               </select>
             </div>
           </div>
-          <div class="justify-content-center mt-3 text-center">
+          <div class="justify-content-center text-center">
             <a href="" class="btn btn-label-primary waves-effect">
-              Reset
+              {{__('adminstaticword.Reset')}}
             </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{__('adminstaticword.Search')}}</button>
           </div>
         </div>
       </div>

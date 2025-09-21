@@ -46,7 +46,10 @@ class TopsheetController extends Controller
       $top_sheet = TopSheetDetailModel::join('adm_tran_exam_schedule_foil AS esf', 'adm_tran_top_sheet_details.exam_schedule_foil_id', 'esf.exam_schedule_foil_id')
        ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', 'esf.examination_schedule_details_id')
        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'esd.examination_schedule_id')
-       ->join('courses as c', 'c.mst_courses_id', 'esd.mst_courses_id')
+       ->join('courses as c', function($join) {
+            $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
+                  ->on('c.term_id', '=', 'es.term_id');
+        })
        ->leftjoin('users as u1', 'u1.id', 'adm_tran_top_sheet_details.evaluator')
        ->leftjoin('users as u2', 'u2.id', 'adm_tran_top_sheet_details.scrutinizer')
        ->leftjoin('users as u3', 'u3.id', 'adm_tran_top_sheet_details.head_examiner')
@@ -59,10 +62,6 @@ class TopsheetController extends Controller
           'u1.full_name as evaluator',
           'u2.full_name as scrutinizer',
           'u3.full_name as head_examiner',
-          'adm_tran_top_sheet_details.top_sheet_details_id',
-          'adm_tran_top_sheet_details.evaluation_status',
-          'adm_tran_top_sheet_details.scrutinizer_status',
-          'adm_tran_top_sheet_details.head_examiner_status',
         );
 
       if($request->examination_schedule_id)
