@@ -47,7 +47,8 @@ class ExaminationEvaluationController extends Controller
                 "" as marks,
                 "" as duration,
                 aes.examination_id,
-                ate.exam_type as aet_exam_type
+                ate.exam_type as aet_exam_type,
+                tsd.top_sheet_details_id 
               FROM
                 `adm_tran_exam_schedule_foil`
               JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -63,6 +64,7 @@ class ExaminationEvaluationController extends Controller
               JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
               ON
                   `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
+              JOIN `adm_tran_top_sheet_details` as tsd ON tsd.exam_schedule_foil_id = adm_tran_exam_schedule_foil.exam_schedule_foil_id
               JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
               JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
               JOIN adm_tran_assign_exam_teacher as aet on aet.examination_id = aes.examination_id and aet.teacher_id = '.$teacherId.'
@@ -72,9 +74,14 @@ class ExaminationEvaluationController extends Controller
 
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
+              AND (
+                  (aet.role_id = 1 AND tsd.evaluation_status = "r")
+                OR (aet.role_id = 2 AND tsd.scrutinizer_status = "r")
+                OR (aet.role_id = 3 AND tsd.head_examiner_status = "r")
+              )
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
-      // dd($sql);
       $results = DB::select($sql);
+      //dd($results);
       return DataTables::of($results)
         ->addIndexColumn()
         ->addColumn('action', function($row){
