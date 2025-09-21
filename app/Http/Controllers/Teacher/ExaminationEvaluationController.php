@@ -22,6 +22,8 @@ use App\AssignExamStudentModel;
 use App\Models\Tab2;
 use App\Models\ExaminationResultTabModel;
 use App\Models\ActivityLog;
+use App\QuestionTypeModel;
+use App\QuestionModel;
 
 class ExaminationEvaluationController extends Controller
 {
@@ -47,8 +49,7 @@ class ExaminationEvaluationController extends Controller
                 "" as marks,
                 "" as duration,
                 aes.examination_id,
-                ate.exam_type as aet_exam_type,
-                tsd.top_sheet_details_id 
+                ate.exam_type as aet_exam_type
               FROM
                 `adm_tran_exam_schedule_foil`
               JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -75,9 +76,9 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               AND (
-                  (aet.role_id = 1 AND tsd.evaluation_status = "r")
-                OR (aet.role_id = 2 AND tsd.scrutinizer_status = "r")
-                OR (aet.role_id = 3 AND tsd.head_examiner_status = "r")
+                  (aet.role_id = 1 AND tsd.evaluation_status IN("r","s"))
+                OR (aet.role_id = 2 AND tsd.evaluation_status = "s" AND tsd.scrutinizer_status IN("r","s"))
+                OR (aet.role_id = 3 AND tsd.scrutinizer_status = "s" AND  tsd.head_examiner_status IN("r","s"))
               )
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
       $results = DB::select($sql);
@@ -609,7 +610,10 @@ class ExaminationEvaluationController extends Controller
                                 WHEN rd_current.result_details_tab_entry_id IS NOT NULL THEN 'current'
                                 WHEN rd_fallback.result_details_tab_entry_id IS NOT NULL THEN 'fallback'
                                 ELSE 'none'
-                            END as data_source_type
+                            END as data_source_type,
+                            tsd.evaluation_status,
+                            tsd.scrutinizer_status,
+                            tsd.head_examiner_status
                         FROM
                             adm_tran_exam_schedule_foil AS esf
                         JOIN adm_tran_examination_schedule_details AS esd ON esd.examination_schedule_details_id = esf.examination_schedule_details_id
@@ -618,6 +622,7 @@ class ExaminationEvaluationController extends Controller
                         JOIN adm_tran_exam_schedule_student AS ess ON ess.registration_no = frqp.registration_no 
                             AND es.examination_schedule_id = ess.examination_schedule_id
                         JOIN adm_tran_assign_exam_student AS aes ON aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+                        JOIN adm_tran_top_sheet_details as tsd ON tsd.exam_schedule_foil_id = esf.exam_schedule_foil_id
                         
                         -- Current role assignment
                         LEFT JOIN adm_tran_assign_exam_teacher_student AS aets_current ON aets_current.examination_id = aes.examination_id 
@@ -743,6 +748,9 @@ class ExaminationEvaluationController extends Controller
                         $data['venue_name'] = $first->venue_name;
                         $data['course_name'] = $first->course_name;
                         $data['foil_no'] = $first->foil_no;
+                        $data['evaluation_status'] = $first->evaluation_status;
+                        $data['scrutinizer_status'] = $first->scrutinizer_status;
+                        $data['head_examiner_status'] = $first->head_examiner_status;
                         $data['schedule_title'] = $first->schedule_title;
                         $data['phone_no'] = $first->phone_no;
                         $data['exam_paper'] = $first->exam_paper;
@@ -1260,6 +1268,7 @@ class ExaminationEvaluationController extends Controller
     {
         try {
             $examination_id = $request->examination_id;
+            $exam_config_details_id = $request->examination_configuration_details_id;
             $role_id = $request->role_id;
             $marks_data = $request->marks_data; // Array of student marks
             
@@ -1273,6 +1282,20 @@ class ExaminationEvaluationController extends Controller
                 
             if (!$assign_exam_teacher) {
                 return response()->json(['status' => false, 'message' => 'Teacher assignment not found']);
+            }
+            
+            // Get all assigned teachers to determine previous role
+            $all_assigned_teachers = AssignExamTeacherModel::where('examination_id', $examination_id)
+                ->orderBy('role_id', 'asc')
+                ->get()
+                ->keyBy('role_id');
+            
+            // Determine previous role ID for validation
+            $previous_role_id = null;
+            if ($role_id == 2) {
+                $previous_role_id = 1;
+            } elseif ($role_id == 3) {
+                $previous_role_id = $all_assigned_teachers->get(2) ? 2 : 1;
             }
             
             DB::beginTransaction();
@@ -1296,16 +1319,55 @@ class ExaminationEvaluationController extends Controller
                     $marks_obtain = $question_data['marks_obtain'];
                     $examination_configuration_details_id = $question_data['examination_configuration_details_id'];
                     
+                    // Get question_type_id from QuestionTypeModel
+                    $question_type = QuestionModel::where('question_id', $question_id)->first();
+                    $question_type_id = $question_type ? $question_type->question_type_id : null;
+                    
+                    // Validate against previous role if role > 1
+                    if ($previous_role_id && $all_assigned_teachers->get($previous_role_id)) {
+                        $previous_teacher = $all_assigned_teachers->get($previous_role_id);
+                        
+                        // Get previous role's teacher-student assignment
+                        $previous_teacher_student = AssignExamTeacherStudentModel::where('examination_id', $examination_id)
+                            ->where('assign_exam_student_id', $assign_exam_student_id)
+                            ->where('assign_exam_teacher__id', $previous_teacher->assign_exam_teacher_id)
+                            ->first();
+                        
+                        if ($previous_teacher_student) {
+                            // Check if previous role has the same marks for this question
+                            $previous_result = ExaminationResultTabModel::where('assign_exam_student_id', $assign_exam_student_id)
+                                ->where('question_id', $question_id)
+                                ->where('examination_configuration_details_id', $examination_configuration_details_id)
+                                ->where('assign_exam_teacher_student_id', $previous_teacher_student->assign_exam_teacher_student_id)
+                                ->first();
+                            
+                            // Only save if previous role has the same weightage (marks)
+                            if (!$previous_result || $previous_result->weightage != $marks_obtain) {
+                                // Skip saving this question as it doesn't match previous role's data
+                                continue;
+                            }
+                        } else {
+                            // Previous role hasn't evaluated this student, skip
+                            continue;
+                        }
+                    }
+                    
                     // Save marks for the current user's role
                     // This creates a new entry specific to the current teacher's role
                     ExaminationResultTabModel::updateOrCreate([
                         'assign_exam_student_id' => $assign_exam_student_id,
                         'question_id' => $question_id,
-                        'examination_configuration_details_id' => $examination_configuration_details_id,
+                        'examination_configuration_details_id' => $exam_config_details_id,
                         'assign_exam_teacher_student_id' => $assign_exam_teacher_student->assign_exam_teacher_student_id
                     ], [
+                        'examination_id' => $examination_id,
+                        'examination_configuration_details_id' => $exam_config_details_id,
+                        'answer_status' => 'p',
                         'weightage' => $marks_obtain,
+                        'question_type_id' => $question_type_id, // Added question_type_id
+                        'created_by' => Auth::User()->id,
                         'created_at' => now(),
+                        'updated_by' => Auth::User()->id,
                         'updated_at' => now()
                     ]);
                 }

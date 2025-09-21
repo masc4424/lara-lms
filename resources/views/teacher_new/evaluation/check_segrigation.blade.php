@@ -147,6 +147,7 @@
                 </thead>
                 <tbody>
                   @foreach($students_for_role as $key => $student)
+                  @php //dd($student); @endphp
                   <tr data-student-id="{{ $student['assign_exam_student_id'] }}">
                     <td class="border text-center" style="min-width: 200px;">
                       <div class="align-items-center align-items-lg-start d-flex justify-content-between">
@@ -165,7 +166,7 @@
                           </div>
                         </div>
                         
-                        @if($is_current_user_role)
+                        @if($is_current_user_role && ( ($student['role_id']==1 && $student['evaluation_status']=='r') || ($student['role_id']==2 && $student['scrutinizer_status']=='r') || ($student['role_id']==3 && $student['head_examiner_status']=='r')))
                           <a href="javascript:void(0);" class="form-open" 
                             data-action="{{route('teacher.examination.marks_edit', $student['assign_exam_student_id'])}}" 
                             data-title="Edit Marks - {{$student['student_name']}}"
@@ -207,9 +208,9 @@
             @if($show_save_button)
             <div class="float-end">
               <button type="button" class="btn btn-primary waves-effect save-role-marks" 
-                      data-role-id="{{ $role_id }}" data-exam-id="{{ $exam_details->examination_id }}">
+                      data-role-id="{{ $role_id }}" data-exam-id="{{ $exam_details->examination_id }}" data-config-details-id="{{ $student['examination_configuration_details_id_'.$question->question_id] ?? '' }}">
                 <i class="ti ti-device-floppy me-1"></i>
-                Save Marks
+                Submit Marks
               </button>
             </div>
             @endif
