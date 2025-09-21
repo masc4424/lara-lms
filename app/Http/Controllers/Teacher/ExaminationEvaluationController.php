@@ -47,8 +47,7 @@ class ExaminationEvaluationController extends Controller
                 "" as marks,
                 "" as duration,
                 aes.examination_id,
-                ate.exam_type as aet_exam_type,
-                tsd.top_sheet_details_id 
+                ate.exam_type as aet_exam_type
               FROM
                 `adm_tran_exam_schedule_foil`
               JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -76,8 +75,8 @@ class ExaminationEvaluationController extends Controller
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               AND (
                   (aet.role_id = 1 AND tsd.evaluation_status IN("r","s"))
-                OR (aet.role_id = 2 AND tsd.evaluation_status = "r")
-                OR (aet.role_id = 3 AND tsd.evaluation_status = "r")
+                OR (aet.role_id = 2 AND tsd.evaluation_status = "s" AND tsd.scrutinizer_status IN("r","s"))
+                OR (aet.role_id = 3 AND tsd.scrutinizer_status = "s" AND  tsd.head_examiner_status IN("r","s"))
               )
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
       $results = DB::select($sql);
@@ -609,7 +608,10 @@ class ExaminationEvaluationController extends Controller
                                 WHEN rd_current.result_details_tab_entry_id IS NOT NULL THEN 'current'
                                 WHEN rd_fallback.result_details_tab_entry_id IS NOT NULL THEN 'fallback'
                                 ELSE 'none'
-                            END as data_source_type
+                            END as data_source_type,
+                            tsd.evaluation_status,
+                            tsd.scrutinizer_status,
+                            tsd.head_examiner_status
                         FROM
                             adm_tran_exam_schedule_foil AS esf
                         JOIN adm_tran_examination_schedule_details AS esd ON esd.examination_schedule_details_id = esf.examination_schedule_details_id
@@ -618,6 +620,7 @@ class ExaminationEvaluationController extends Controller
                         JOIN adm_tran_exam_schedule_student AS ess ON ess.registration_no = frqp.registration_no 
                             AND es.examination_schedule_id = ess.examination_schedule_id
                         JOIN adm_tran_assign_exam_student AS aes ON aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+                        JOIN adm_tran_top_sheet_details as tsd ON tsd.exam_schedule_foil_id = esf.exam_schedule_foil_id
                         
                         -- Current role assignment
                         LEFT JOIN adm_tran_assign_exam_teacher_student AS aets_current ON aets_current.examination_id = aes.examination_id 
@@ -743,6 +746,9 @@ class ExaminationEvaluationController extends Controller
                         $data['venue_name'] = $first->venue_name;
                         $data['course_name'] = $first->course_name;
                         $data['foil_no'] = $first->foil_no;
+                        $data['evaluation_status'] = $first->evaluation_status;
+                        $data['scrutinizer_status'] = $first->scrutinizer_status;
+                        $data['head_examiner_status'] = $first->head_examiner_status;
                         $data['schedule_title'] = $first->schedule_title;
                         $data['phone_no'] = $first->phone_no;
                         $data['exam_paper'] = $first->exam_paper;
