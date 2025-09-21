@@ -145,6 +145,9 @@
       </div>
     </form>
     @if(isset($program_id))
+    <form id="student-enrollment-form" method="POST" action="{{ route('exam_schedule.enrollment_submit') }}">
+      <input type="hidden" name="examination_schedule_id" value="{{$examination_schedule_id}}">
+      @csrf
       <div id="dataTableCard" class="card mt-3">
         <div class="d-flex justify-content-between">
           <div>
@@ -178,7 +181,8 @@
           style="display: none;">
           Remove from Applications
         </button>
-      </div>      
+      </div> 
+    </form>     
     @endif 
   </div>
 </div>

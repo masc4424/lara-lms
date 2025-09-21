@@ -619,13 +619,11 @@ class ExamScheduleController extends Controller
             return response()->json(['success' => false, 'message' => 'No students selected.']);
         }
 
-        //dd($action);
         if ($action === 'submit') {
             if(!empty($studentIds) && $examination_schedule_id)
             {
                 ExaminationScheduleApplication::approveForExamApplication($studentIds, $examination_schedule_id);
             }
-           // dd( $examination_schedule_id, $studentIds);
 
         } elseif ($action === 'remove') {
             dd( $examination_schedule_id, $studentIds);
