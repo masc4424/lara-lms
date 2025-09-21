@@ -241,14 +241,14 @@ class GradeBookController extends Controller
                             $grade_data['student_id'] = $student_id;
                             $grade_data['gc_marking_scheme_header_id'] = $key2;
                             $grade_data['name'] = $val[0];
-                            $grade_data['course_id'] = $course_id;
+                            $grade_data['mst_course_id'] = $course_id;
                             $grade_data['data_origin'] = $data_origin;
                             $grade_data['client_id'] = $client_id;
                             $grade_data['created_by'] = $user_id;     
 
-                            $checkBuplicateGrade = ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->exists();
+                            $checkBuplicateGrade = ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'mst_course_id' => $course_id])->exists();
                             if($checkBuplicateGrade){ // update
-                                ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->update(['name' => $val[0]]);
+                                ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'mst_course_id' => $course_id])->update(['name' => $val[0]]);
                             } else { // insert
                                 if($val[0] != null){
                                     ActiveCourseStudentGrade::insert($grade_data);
