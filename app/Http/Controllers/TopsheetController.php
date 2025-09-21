@@ -546,17 +546,20 @@ class TopsheetController extends Controller
         ]);
 
         // AssignExamTeacherStudentModel insert for students
-        $students = DB::table('adm_tran_exam_schedule_student as ess')
+        $students = DB::table('adm_tran_assign_exam_student as aes')
+          ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+          ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
           ->where('frqp.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
           ->where('ess.examination_schedule_id', $exam->examination_schedule_id)
-          ->pluck('ess.exam_schedule_student_id');
+          ->groupBy('aes.assign_exam_student_id')
+          ->pluck('aes.assign_exam_student_id');
 
-        foreach ($students as $studentId) {
+        foreach ($students as $assignExamStudentId) {
           AssignExamTeacherStudentModel::create([
             'examination_id'          => $exam->examination_id,
             'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-            'assign_exam_student_id'  => $studentId,
+            'assign_exam_student_id'  => $assignExamStudentId,
             'client_id'               => Auth::user()->client_id,
             'created_by'              => Auth::id(),
           ]);
@@ -635,17 +638,20 @@ class TopsheetController extends Controller
         ]);
 
         // AssignExamTeacherStudentModel insert for students
-        $students = DB::table('adm_tran_exam_schedule_student as ess')
+        $students = DB::table('adm_tran_assign_exam_student as aes')
+          ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+          ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
           ->where('frqp.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
           ->where('ess.examination_schedule_id', $exam->examination_schedule_id)
-          ->pluck('ess.exam_schedule_student_id');
+          ->groupBy('aes.assign_exam_student_id')
+          ->pluck('aes.assign_exam_student_id');
 
-        foreach ($students as $studentId) {
+        foreach ($students as $assignExamStudentId) {
           AssignExamTeacherStudentModel::create([
             'examination_id'          => $exam->examination_id,
             'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-            'assign_exam_student_id'  => $studentId,
+            'assign_exam_student_id'  => $assignExamStudentId,
             'client_id'               => Auth::user()->client_id,
             'created_by'              => Auth::id(),
           ]);
@@ -725,17 +731,20 @@ class TopsheetController extends Controller
             ]);
 
             // AssignExamTeacherStudentModel insert for students
-            $students = DB::table('adm_tran_exam_schedule_student as ess')
+            $students = DB::table('adm_tran_assign_exam_student as aes')
+              ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+              ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
               ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
               ->where('frqp.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
               ->where('ess.examination_schedule_id', $exam->examination_schedule_id)
-              ->pluck('ess.exam_schedule_student_id');
+              ->groupBy('aes.assign_exam_student_id')
+              ->pluck('aes.assign_exam_student_id');
 
-            foreach ($students as $studentId) {
+            foreach ($students as $assignExamStudentId) {
               AssignExamTeacherStudentModel::create([
                 'examination_id'          => $exam->examination_id,
                 'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-                'assign_exam_student_id'  => $studentId,
+                'assign_exam_student_id'  => $assignExamStudentId,
                 'client_id'               => Auth::user()->client_id,
                 'created_by'              => Auth::id(),
               ]);

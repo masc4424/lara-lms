@@ -203,7 +203,7 @@ window.onload = function () {
   var ajaxUrlSingle = $(dt_ajax_table_single).closest('.card-datatable').data('ajax-url');
 
   if ($(dt_ajax_table_single).length > 0) {
-    var singleTeacherTable = loadDT(dt_ajax_table_single, {
+    loadDT(dt_ajax_table_single, {
       url: ajaxUrlSingle + "?datatable_type=single",
       language: { searchPlaceholder: "Search here" },
       columns: [
@@ -250,13 +250,11 @@ window.onload = function () {
     }, 200);
 
     // Handle header checkbox click
-    $(document).on("click", "#select-all-single", function (e) {
-      e.preventDefault();
-      let isChecked = !$(this).is(":checked");
-      $(this).prop("checked", isChecked);
-      
+    $(document).on("click", "#select-all-single", function () {
+      let isChecked = $(this).is(":checked"); // current state
       $(dt_ajax_table_single + ' tbody .dt-checkboxes').prop("checked", isChecked);
     });
+
 
     // Handle individual checkbox clicks  
     $(document).on("click", dt_ajax_table_single + " tbody .dt-checkboxes", function (e) {

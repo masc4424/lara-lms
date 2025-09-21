@@ -16,6 +16,7 @@ class RubricModel extends Model
         'client_id',
         'erp_id',
         'program_id',
+        'clone_by_id',
         'term_id',
         'university_program_id',
         'academic_group_id',

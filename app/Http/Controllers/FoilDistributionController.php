@@ -314,21 +314,23 @@ class FoilDistributionController extends Controller
         ]);
 
         // Get students for this examination
-        $students = DB::table('adm_tran_exam_schedule_student as ess')
+        $students = DB::table('adm_tran_assign_exam_student as aes')
+          ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+          ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
           ->where('frqp.exam_schedule_foil_id', $sheet->exam_schedule_foil_id)
           ->where('ess.examination_schedule_id', $sheet->examination_schedule_id)
-          ->pluck('ess.exam_schedule_student_id');
+          ->groupBy('aes.assign_exam_student_id')
+          ->pluck('aes.assign_exam_student_id');
 
-
-        // adm_tran_assign_exam_teacher_student data insert for each student
-        foreach ($students as $studentId) {
+        // Insert into AssignExamTeacherStudentModel
+        foreach ($students as $assignExamStudentId) {
           AssignExamTeacherStudentModel::create([
-            'examination_id'         => $sheet->examination_id,
-            'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-            'assign_exam_student_id'  => $studentId,
-            'client_id'              => Auth::User()->client_id,
-            'created_by'             => Auth::User()->id,
+            'examination_id'           => $sheet->examination_id,
+            'assign_exam_teacher__id'  => $assignedTeacher->assign_exam_teacher_id,
+            'assign_exam_student_id'   => $assignExamStudentId,
+            'client_id'                => Auth::user()->client_id,
+            'created_by'               => Auth::id(),
           ]);
         }
       }
@@ -403,21 +405,23 @@ class FoilDistributionController extends Controller
           ]);
 
           // Get students for this examination
-          $students = DB::table('adm_tran_exam_schedule_student as ess')
+          $students = DB::table('adm_tran_assign_exam_student as aes')
+            ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+            ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
             ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
             ->where('frqp.exam_schedule_foil_id', $sheet->exam_schedule_foil_id)
             ->where('ess.examination_schedule_id', $sheet->examination_schedule_id)
-            ->pluck('ess.exam_schedule_student_id');
+            ->groupBy('aes.assign_exam_student_id')
+            ->pluck('aes.assign_exam_student_id');
 
-
-          // adm_tran_assign_exam_teacher_student data insert for each student
-          foreach ($students as $studentId) {
+          // Insert into AssignExamTeacherStudentModel
+          foreach ($students as $assignExamStudentId) {
             AssignExamTeacherStudentModel::create([
-              'examination_id'         => $sheet->examination_id,
-              'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-              'assign_exam_student_id'  => $studentId,
-              'client_id'              => Auth::User()->client_id,
-              'created_by'             => Auth::User()->id,
+              'examination_id'           => $sheet->examination_id,
+              'assign_exam_teacher__id'  => $assignedTeacher->assign_exam_teacher_id,
+              'assign_exam_student_id'   => $assignExamStudentId,
+              'client_id'                => Auth::user()->client_id,
+              'created_by'               => Auth::id(),
             ]);
           }
         }
@@ -478,21 +482,24 @@ class FoilDistributionController extends Controller
             'created_by'     => Auth::User()->id,
           ]);
 
-          // Get students for this top sheet
-          $students = DB::table('adm_tran_exam_schedule_student as ess')
+          // Get students for this examination
+          $students = DB::table('adm_tran_assign_exam_student as aes')
+            ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+            ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
             ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
             ->where('frqp.exam_schedule_foil_id', $sheet->exam_schedule_foil_id)
             ->where('ess.examination_schedule_id', $sheet->examination_schedule_id)
-            ->pluck('ess.exam_schedule_student_id');
+            ->groupBy('aes.assign_exam_student_id')
+            ->pluck('aes.assign_exam_student_id');
 
-          // AssignExamTeacherStudentModel insert for each student
-          foreach ($students as $studentId) {
+          // Insert into AssignExamTeacherStudentModel
+          foreach ($students as $assignExamStudentId) {
             AssignExamTeacherStudentModel::create([
-              'examination_id'          => $sheet->examination_id,
-              'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-              'assign_exam_student_id'  => $studentId,
-              'client_id'               => Auth::User()->client_id,
-              'created_by'              => Auth::User()->id,
+              'examination_id'           => $sheet->examination_id,
+              'assign_exam_teacher__id'  => $assignedTeacher->assign_exam_teacher_id,
+              'assign_exam_student_id'   => $assignExamStudentId,
+              'client_id'                => Auth::user()->client_id,
+              'created_by'               => Auth::id(),
             ]);
           }
         }
