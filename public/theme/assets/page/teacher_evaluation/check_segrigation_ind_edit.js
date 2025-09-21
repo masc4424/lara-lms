@@ -334,6 +334,7 @@ $(function () {
         const button = $(this);
         const roleId = button.data('role-id');
         const examId = button.data('exam-id');
+        const examDetailsId = button.data('config-details-id');
         const originalText = button.html();
         
         // Disable button and show loading state
@@ -376,6 +377,7 @@ $(function () {
             method: 'POST',
             data: {
                 examination_id: examId,
+                examination_configuration_details_id:examDetailsId,
                 role_id: roleId,
                 marks_data: marksData,
                 _token: $('meta[name="csrf-token"]').attr('content')
@@ -416,26 +418,4 @@ $(function () {
             }
         });
     });
-    
-    // Function to update total marks display after saving
-    function updateTotalMarksDisplayInline(table) {
-        table.find('tbody tr').each(function() {
-            const row = $(this);
-            let totalMarks = 0;
-            let totalWeightage = 0;
-            
-            row.find('.question-marks-input').each(function() {
-                const input = $(this);
-                const marks = parseFloat(input.val()) || 0;
-                const maxMarks = parseFloat(input.data('max-marks')) || 0;
-                
-                totalMarks += marks;
-                totalWeightage += maxMarks;
-            });
-            
-            // Update the total marks cell
-            const totalCell = row.find('.total-marks-cell');
-            totalCell.html(`<span class="badge bg-info fs-6">${totalMarks.toFixed(2)}/${totalWeightage.toFixed(2)}</span>`);
-        });
-    }
 });

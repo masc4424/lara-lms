@@ -22,6 +22,8 @@ use App\AssignExamStudentModel;
 use App\Models\Tab2;
 use App\Models\ExaminationResultTabModel;
 use App\Models\ActivityLog;
+use App\QuestionTypeModel;
+use App\QuestionModel;
 
 class ExaminationEvaluationController extends Controller
 {
@@ -1266,6 +1268,7 @@ class ExaminationEvaluationController extends Controller
     {
         try {
             $examination_id = $request->examination_id;
+            $exam_config_details_id = $request->examination_configuration_details_id;
             $role_id = $request->role_id;
             $marks_data = $request->marks_data; // Array of student marks
             
@@ -1279,6 +1282,20 @@ class ExaminationEvaluationController extends Controller
                 
             if (!$assign_exam_teacher) {
                 return response()->json(['status' => false, 'message' => 'Teacher assignment not found']);
+            }
+            
+            // Get all assigned teachers to determine previous role
+            $all_assigned_teachers = AssignExamTeacherModel::where('examination_id', $examination_id)
+                ->orderBy('role_id', 'asc')
+                ->get()
+                ->keyBy('role_id');
+            
+            // Determine previous role ID for validation
+            $previous_role_id = null;
+            if ($role_id == 2) {
+                $previous_role_id = 1;
+            } elseif ($role_id == 3) {
+                $previous_role_id = $all_assigned_teachers->get(2) ? 2 : 1;
             }
             
             DB::beginTransaction();
@@ -1302,16 +1319,55 @@ class ExaminationEvaluationController extends Controller
                     $marks_obtain = $question_data['marks_obtain'];
                     $examination_configuration_details_id = $question_data['examination_configuration_details_id'];
                     
+                    // Get question_type_id from QuestionTypeModel
+                    $question_type = QuestionModel::where('question_id', $question_id)->first();
+                    $question_type_id = $question_type ? $question_type->question_type_id : null;
+                    
+                    // Validate against previous role if role > 1
+                    if ($previous_role_id && $all_assigned_teachers->get($previous_role_id)) {
+                        $previous_teacher = $all_assigned_teachers->get($previous_role_id);
+                        
+                        // Get previous role's teacher-student assignment
+                        $previous_teacher_student = AssignExamTeacherStudentModel::where('examination_id', $examination_id)
+                            ->where('assign_exam_student_id', $assign_exam_student_id)
+                            ->where('assign_exam_teacher__id', $previous_teacher->assign_exam_teacher_id)
+                            ->first();
+                        
+                        if ($previous_teacher_student) {
+                            // Check if previous role has the same marks for this question
+                            $previous_result = ExaminationResultTabModel::where('assign_exam_student_id', $assign_exam_student_id)
+                                ->where('question_id', $question_id)
+                                ->where('examination_configuration_details_id', $examination_configuration_details_id)
+                                ->where('assign_exam_teacher_student_id', $previous_teacher_student->assign_exam_teacher_student_id)
+                                ->first();
+                            
+                            // Only save if previous role has the same weightage (marks)
+                            if (!$previous_result || $previous_result->weightage != $marks_obtain) {
+                                // Skip saving this question as it doesn't match previous role's data
+                                continue;
+                            }
+                        } else {
+                            // Previous role hasn't evaluated this student, skip
+                            continue;
+                        }
+                    }
+                    
                     // Save marks for the current user's role
                     // This creates a new entry specific to the current teacher's role
                     ExaminationResultTabModel::updateOrCreate([
                         'assign_exam_student_id' => $assign_exam_student_id,
                         'question_id' => $question_id,
-                        'examination_configuration_details_id' => $examination_configuration_details_id,
+                        'examination_configuration_details_id' => $exam_config_details_id,
                         'assign_exam_teacher_student_id' => $assign_exam_teacher_student->assign_exam_teacher_student_id
                     ], [
+                        'examination_id' => $examination_id,
+                        'examination_configuration_details_id' => $exam_config_details_id,
+                        'answer_status' => 'p',
                         'weightage' => $marks_obtain,
+                        'question_type_id' => $question_type_id, // Added question_type_id
+                        'created_by' => Auth::User()->id,
                         'created_at' => now(),
+                        'updated_by' => Auth::User()->id,
                         'updated_at' => now()
                     ]);
                 }
