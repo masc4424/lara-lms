@@ -207,7 +207,7 @@
             @if($show_save_button)
             <div class="float-end">
               <button type="button" class="btn btn-primary waves-effect save-role-marks" 
-                      data-role-id="{{ $role_id }}" data-exam-id="{{ $exam_details->examination_id }}">
+                      data-role-id="{{ $role_id }}" data-exam-id="{{ $exam_details->examination_id }}" data-config-details-id="{{ $student['examination_configuration_details_id_'.$question->question_id] ?? '' }}">
                 <i class="ti ti-device-floppy me-1"></i>
                 Save Marks
               </button>
