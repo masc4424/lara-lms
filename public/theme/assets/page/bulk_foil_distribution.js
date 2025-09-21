@@ -57,6 +57,9 @@ window.onload = function () {
 
   // ----- Bulk Save for Single Teacher Table -----
   $("#bulk-save-btn-single").on("click", function () {
+    console.log('Button clicked!'); // এটি console এ দেখা যাচ্ছে কিনা
+    console.log('Selected Role:', selectedRoleSingle);
+    console.log('Bulk Assign URL:', bulkAssign);
     let selectedIds = $.map($('.datatables-ajax .dt-checkboxes:checked'), function (checkbox) {
       return $(checkbox).val();
     });

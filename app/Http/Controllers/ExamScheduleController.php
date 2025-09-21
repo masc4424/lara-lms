@@ -28,7 +28,7 @@ use App\Models\ExamScheduleSlotModel;
 
 use App\CommonModel;
 use App\ClientSettingsValueModel;
-
+use App\ExaminationConfigurationModel;
 use App\AwardModel;
 use App\UniversityProgramModel;
 use App\Helpers\ImageHelper;
@@ -233,7 +233,7 @@ class ExamScheduleController extends Controller
         'application_end_date' => 'required',
         'term_id' => 'required',
         'is_graded' => 'required',
-        'exam_paper_format' => 'required'
+        'exam_template_id' => 'required'
       ]);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -272,7 +272,7 @@ class ExamScheduleController extends Controller
             'modified_schedule_id' => ((isset($request->modified_schedule_id) && $request->is_modified_schedule == 'y') ? $request->modified_schedule_id : NULL),
             'academic_group_id' => $academic_group_id,
             'academic_struct_id' => $academic_struct_id,
-            'exam_paper_format' => $request->exam_paper_format,
+            'exam_template_id' => $request->exam_template_id,
             'client_id' => Auth::user()->client_id,
             'created_by' => Auth::user()->id
           ];
@@ -380,6 +380,7 @@ class ExamScheduleController extends Controller
       // dd($parentChildAccount);
       // dd($this->data['university_program_list']);
       // dd(Auth::user()->client_id);
+      $this->data['template_list']=ExaminationConfigurationModel::getSelectOption();
       return view(view_admin.'.exam_schedule.create',$this->data);
     }
   }
