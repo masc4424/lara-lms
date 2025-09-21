@@ -36,7 +36,9 @@ class ExaminationEvaluationController extends Controller
                 es.start_date as schedule,
                 "n" as is_active,
                 "" as marks,
-                "" as duration
+                "" as duration,
+                aes.examination_id,
+                ate.exam_type as aet_exam_type
               FROM
                 `adm_tran_exam_schedule_foil`
               JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -55,6 +57,7 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
               JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
               JOIN adm_tran_assign_exam_teacher as aet on aet.examination_id = aes.examination_id and aet.teacher_id = '.$teacherId.'
+              JOIN adm_tran_examination as ate on ate.examination_id = aes.examination_id
               JOIN courses AS c
               ON c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id
 
@@ -66,11 +69,36 @@ class ExaminationEvaluationController extends Controller
       return DataTables::of($results)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-          if (permissionCheck(['teacher_evuluation_list_evuluate_button','All Permission'])) {
-          return ' <a href="'.route("teacher.examination.evaluation_details",$row->exam_schedule_foil_id).'">
-                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Evaluate</button>
-                  </a>'; 
-          }
+            $buttons = '<div class="dropdown">
+                            <button class="btn btn-icon rounded-pill dropdown-toggle hide-arrow" type="button" id="actionMenu'.$row->exam_schedule_foil_id.'" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="actionMenu'.$row->exam_schedule_foil_id.'">';
+
+            // Evaluate button with permission check
+            if (permissionCheck(['teacher_evuluation_list_evuluate_button','All Permission'])) {
+                $buttons .= '<li>
+                                <a class="dropdown-item" href="'.route("teacher.examination.evaluation_details", $row->exam_schedule_foil_id).'">
+                                    Evaluate
+                                </a>
+                            </li>';
+            }
+
+            // Segregate button
+            $segregateUrl = route("examination.segregate_details", [
+                'exam_type' => $row->aet_exam_type,
+                'examination_id' => $row->examination_id
+            ]);
+
+            $buttons .= '<li>
+                            <a class="dropdown-item" href="'.$segregateUrl.'">
+                                Segregate
+                            </a>
+                        </li>';
+
+            $buttons .= '</ul></div>';
+
+            return $buttons;
         })
         ->rawColumns(['action'])
         ->make(true);
