@@ -75,9 +75,9 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               AND (
-                  (aet.role_id = 1 AND tsd.evaluation_status = "r")
-                OR (aet.role_id = 2 AND tsd.scrutinizer_status = "r")
-                OR (aet.role_id = 3 AND tsd.head_examiner_status = "r")
+                  (aet.role_id = 1 AND tsd.evaluation_status IN("r","s"))
+                OR (aet.role_id = 2 AND tsd.evaluation_status = "r")
+                OR (aet.role_id = 3 AND tsd.evaluation_status = "r")
               )
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
       $results = DB::select($sql);
