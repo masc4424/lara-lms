@@ -85,7 +85,7 @@
     }
   @endphp
 
-  @foreach($all_roles as $role_id)
+  @foreach($roles_to_show as $role_id)
     @php
       $role_name = '';
       switch($role_id) {
@@ -102,7 +102,7 @@
         $teacher_name = trim($assigned_teacher->teacher_fname . ' ' . ($assigned_teacher->teacher_lname ?? ''));
       }
         
-      $students_for_role = getFallbackStudentsData($role_id, $students_by_role);
+      $students_for_role = $students_by_role[$role_id] ?? [];
       $is_current_user_role = ($role_id == $current_role_id);
       
       // Only expand the current user's role
@@ -110,6 +110,9 @@
       
       // Determine if this role should be editable (only role_id = 1 has input boxes)
       $is_editable_role = ($role_id == 1);
+      
+      // Show save button logic: only for role 2 and 3 on their own accordion
+      $show_save_button = ($current_role_id >= 2 && $role_id == $current_role_id);
     @endphp
     
     <div class="accordion-item">
@@ -131,14 +134,15 @@
       </h2>
       
       <div id="role{{$role_id}}Collapse" class="accordion-collapse collapse {{ $is_expanded ? 'show' : '' }}" 
-           aria-labelledby="role{{$role_id}}Heading" data-bs-parent="#roleBasedAccordion">
+          aria-labelledby="role{{$role_id}}Heading" data-bs-parent="#roleBasedAccordion">
         <div class="accordion-body p-0">
           @if(count($students_for_role) > 0)
             
             <div class="card-datatable table-responsive text-nowrap">
               <table id="datatable_{{$role_id}}" class="datatables-basic table role-evaluation-table" 
-                     data-role-id="{{ $role_id }}" 
-                     data-can-edit="{{ $is_current_user_role ? 'true' : 'false' }}">
+                    data-role-id="{{ $role_id }}" 
+                    data-can-edit="{{ $is_current_user_role ? 'true' : 'false' }}">
+                <!-- Your existing table structure remains the same -->
                 <thead>
                   @if(isset($question_groups) && !empty($question_groups) && count($question_groups) > 0)
                   @php $hasValidGroups = false; @endphp
@@ -168,9 +172,9 @@
                     @foreach($questions as $key => $question)
                     <th class="border-bottom-0 border-1 text-center" style="min-width: 100px;">
                       <a href="javascript:void(0);" class="view-question-bulk" 
-                         data-title="Question {{$key+1}}" 
-                         data-route="{{route('ajax.getQuestion',$question->question_id)}}" 
-                         data-route-question="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">
+                        data-title="Question {{$key+1}}" 
+                        data-route="{{route('ajax.getQuestion',$question->question_id)}}" 
+                        data-route-question="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">
                         Q{{$key+1}}
                       </a>
                     </th>
@@ -185,10 +189,10 @@
                         <div class="d-flex align-items-center">
                           @if(!empty($student['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student['student_image']))
                             <img src="{{AWS_PATH_SHOW}}/profile_img/{{$student['student_image']}}" 
-                                 alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
+                                alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
                           @else
                           <img src="{{ Avatar::create($student['student_name'])->toBase64() }}" 
-                               alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
+                              alt="user-avatar" class="rounded-circle me-2" width="32" height="32">
                           @endif
                           <div>
                             <strong>{{$student['student_name']}}</strong>
@@ -199,9 +203,9 @@
                         
                         @if($is_current_user_role)
                           <a href="javascript:void(0);" class="form-open" 
-                             data-action="{{route('teacher.examination.marks_edit', $student['assign_exam_student_id'])}}" 
-                             data-title="Edit Marks - {{$student['student_name']}}"
-                             data-exam="{{$exam_details->name}}">
+                            data-action="{{route('teacher.examination.marks_edit', $student['assign_exam_student_id'])}}" 
+                            data-title="Edit Marks - {{$student['student_name']}}"
+                            data-exam="{{$exam_details->name}}">
                             <i class="ti ti-edit me-sm-1"></i>
                           </a>
                         @endif
@@ -237,8 +241,8 @@
               </table>
             </div>
             
-            <!-- Save Button Below Table for Current User Role -->
-            @if($is_current_user_role)
+            <!-- Save Button Below Table - Only show for role 2 and 3 on their own accordion -->
+            @if($show_save_button)
             <div class="float-end">
               <button type="button" class="btn btn-primary waves-effect save-role-marks" 
                       data-role-id="{{ $role_id }}" data-exam-id="{{ $exam_details->examination_id }}">
