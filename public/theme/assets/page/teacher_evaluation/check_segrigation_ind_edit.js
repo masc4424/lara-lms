@@ -348,11 +348,12 @@ $(function () {
             const studentId = row.data('student-id');
             const questions = [];
             
-            row.find('.question-marks-input').each(function() {
-                const input = $(this);
-                const questionId = input.data('question-id');
-                const marksObtain = parseFloat(input.val()) || 0;
-                const configDetailsId = input.data('config-details-id');
+            // Get marks from display spans instead of input fields
+            row.find('.marks-display').each(function() {
+                const span = $(this);
+                const questionId = span.data('question-id');
+                const marksObtain = parseFloat(span.data('marks-value')) || 0;
+                const configDetailsId = span.data('config-details-id');
                 
                 questions.push({
                     question_id: questionId,
@@ -388,8 +389,10 @@ $(function () {
                         alert(response.message || 'Marks saved successfully');
                     }
                     
-                    // Update total marks for each student
-                    updateTotalMarksDisplayInline(roleTable);
+                    // Optionally reload the page to show updated data
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 1500);
                     
                 } else {
                     if (typeof toastr !== 'undefined') {

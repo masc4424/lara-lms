@@ -44,7 +44,6 @@
         @endif
       </div>
       
-      <!-- View Question Paper Button moved to right side -->
       <div>
         <a href="{{ $view_question_paper_link }}" id="view-question" 
            class="btn btn-outline-primary waves-effect waves-light view-question-btn">
@@ -58,32 +57,6 @@
 
 <!-- Role-based Accordion -->
 <div class="accordion mt-3" id="roleBasedAccordion">
-  @php
-    // Define all three roles in order
-    $all_roles = [1, 2, 3]; // Evaluator, Scrutinizer, Head of Exam
-    
-    // Helper function to get fallback data for roles
-    function getFallbackStudentsData($role_id, $students_by_role) {
-        // If current role has data, return it
-        if (isset($students_by_role[$role_id]) && !empty($students_by_role[$role_id])) {
-            return $students_by_role[$role_id];
-        }
-        
-        // Fallback logic
-        if ($role_id == 2) {
-            // Role 2 falls back to Role 1
-            return $students_by_role[1] ?? [];
-        } elseif ($role_id == 3) {
-            // Role 3 falls back to Role 2, then Role 1
-            if (isset($students_by_role[2]) && !empty($students_by_role[2])) {
-                return $students_by_role[2];
-            }
-            return $students_by_role[1] ?? [];
-        }
-        
-        return $students_by_role[$role_id] ?? [];
-    }
-  @endphp
 
   @foreach($roles_to_show as $role_id)
     @php
@@ -96,7 +69,6 @@
       
       $assigned_teacher = $all_assigned_teachers->get($role_id);
       
-      // Get teacher info from joined query (using direct database join)
       $teacher_name = 'Not Assigned';
       if ($assigned_teacher && $assigned_teacher->teacher_fname) {
         $teacher_name = trim($assigned_teacher->teacher_fname . ' ' . ($assigned_teacher->teacher_lname ?? ''));
@@ -104,14 +76,7 @@
         
       $students_for_role = $students_by_role[$role_id] ?? [];
       $is_current_user_role = ($role_id == $current_role_id);
-      
-      // Only expand the current user's role
       $is_expanded = $is_current_user_role;
-      
-      // Determine if this role should be editable (only role_id = 1 has input boxes)
-      $is_editable_role = ($role_id == 1);
-      
-      // Show save button logic: only for role 2 and 3 on their own accordion
       $show_save_button = ($current_role_id >= 2 && $role_id == $current_role_id);
     @endphp
     
@@ -142,7 +107,6 @@
               <table id="datatable_{{$role_id}}" class="datatables-basic table role-evaluation-table" 
                     data-role-id="{{ $role_id }}" 
                     data-can-edit="{{ $is_current_user_role ? 'true' : 'false' }}">
-                <!-- Your existing table structure remains the same -->
                 <thead>
                   @if(isset($question_groups) && !empty($question_groups) && count($question_groups) > 0)
                   @php $hasValidGroups = false; @endphp
@@ -154,10 +118,10 @@
                   @endforeach
                   @if($hasValidGroups)
                   <tr>
-                    <th class="border-1 border-bottom-0 text-center" style="min-width: 200px;">Student</th>
-                    <th class="border-1 border-bottom-0 text-center" style="min-width: 80px;">Total</th>
+                    <th class="border text-center" style="min-width: 200px;">Student</th>
+                    <th class="border text-center" style="min-width: 80px;">Total</th>
                     @foreach($question_groups as $qg)
-                    <th class="border-1 border-bottom-0 text-center" colspan="{{$qg->total_number_question}}" 
+                    <th class="border text-center" colspan="{{$qg->total_number_question}}" 
                         data-max-attempt-questions="{{$qg->max_attempt_question}}" style="min-width: 100px;">
                       {{$qg->group_name}}
                     </th>
@@ -167,10 +131,10 @@
                   @endif
                   
                   <tr>
-                    <th class="border-1 border-bottom-0 text-center" style="min-width: 200px;">STUDENT</th>
-                    <th class="border-1 border-bottom-0 text-center" style="min-width: 80px;">TOTAL</th>
+                    <th class="border text-center" style="min-width: 200px;">STUDENT</th>
+                    <th class="border text-center" style="min-width: 80px;">TOTAL</th>
                     @foreach($questions as $key => $question)
-                    <th class="border-bottom-0 border-1 text-center" style="min-width: 100px;">
+                    <th class="border text-center" style="min-width: 100px;">
                       <a href="javascript:void(0);" class="view-question-bulk" 
                         data-title="Question {{$key+1}}" 
                         data-route="{{route('ajax.getQuestion',$question->question_id)}}" 
@@ -184,7 +148,7 @@
                 <tbody>
                   @foreach($students_for_role as $key => $student)
                   <tr data-student-id="{{ $student['assign_exam_student_id'] }}">
-                    <td class="border-1 border-top-0" style="min-width: 200px;">
+                    <td class="border text-center" style="min-width: 200px;">
                       <div class="align-items-center align-items-lg-start d-flex justify-content-between">
                         <div class="d-flex align-items-center">
                           @if(!empty($student['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student['student_image']))
@@ -212,7 +176,7 @@
                       </div>
                     </td>
                     
-                    <td class="border-1 border-top-0 total-marks-cell text-center" data-student-id="{{ $student['assign_exam_student_id'] }}" style="min-width: 80px;">
+                    <td class="border text-center total-marks-cell" data-student-id="{{ $student['assign_exam_student_id'] }}" style="min-width: 80px;">
                       {{formatNumber($student['total_marks_obtain'])}}/{{formatNumber($student['total_question_weightage'])}}
                     </td>
                     
@@ -221,8 +185,7 @@
                       $marks_obtain = 'marks_obtain_'.$question->question_id; 
                       $question_weightage = 'question_weightage_'.$question->question_id; 
                     @endphp
-                    <td class="border-1 border-top-0 text-center" style="min-width: 100px;">
-                      <!-- Read-only display for all roles -->
+                    <td class="border text-center" style="min-width: 100px;">
                       <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
                         <span class="marks-display"
                               data-question-id="{{ $question->question_id }}"
@@ -241,7 +204,6 @@
               </table>
             </div>
             
-            <!-- Save Button Below Table - Only show for role 2 and 3 on their own accordion -->
             @if($show_save_button)
             <div class="float-end">
               <button type="button" class="btn btn-primary waves-effect save-role-marks" 
@@ -270,6 +232,8 @@
 var page = "{{__('adminstaticword.Examination')}}",
     ajaxUrl = "{{route('teacher.assignments.student_summary',$id)}}",
     ajaxUpdateStatusUrl = "",
+    currentRoleId = {{ $current_role_id }},
+    currentAssignExamTeacherId = {{ $current_assign_exam_teacher_id }},
     saveRoleMarksUrl = "{{route('teacher.examination.saveRoleMarks')}}";
 </script>
 
