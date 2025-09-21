@@ -57,9 +57,6 @@ window.onload = function () {
 
   // ----- Bulk Save for Single Teacher Table -----
   $("#bulk-save-btn-single").on("click", function () {
-    console.log('Button clicked!'); // এটি console এ দেখা যাচ্ছে কিনা
-    console.log('Selected Role:', selectedRoleSingle);
-    console.log('Bulk Assign URL:', bulkAssign);
     let selectedIds = $.map($('.datatables-ajax .dt-checkboxes:checked'), function (checkbox) {
       return $(checkbox).val();
     });
@@ -206,7 +203,7 @@ window.onload = function () {
   var ajaxUrlSingle = $(dt_ajax_table_single).closest('.card-datatable').data('ajax-url');
 
   if ($(dt_ajax_table_single).length > 0) {
-    var singleTeacherTable = loadDT(dt_ajax_table_single, {
+    loadDT(dt_ajax_table_single, {
       url: ajaxUrlSingle + "?datatable_type=single",
       language: { searchPlaceholder: "Search here" },
       columns: [
@@ -253,13 +250,11 @@ window.onload = function () {
     }, 200);
 
     // Handle header checkbox click
-    $(document).on("click", "#select-all-single", function (e) {
-      e.preventDefault();
-      let isChecked = !$(this).is(":checked");
-      $(this).prop("checked", isChecked);
-      
+    $(document).on("click", "#select-all-single", function () {
+      let isChecked = $(this).is(":checked"); // current state
       $(dt_ajax_table_single + ' tbody .dt-checkboxes').prop("checked", isChecked);
     });
+
 
     // Handle individual checkbox clicks  
     $(document).on("click", dt_ajax_table_single + " tbody .dt-checkboxes", function (e) {
