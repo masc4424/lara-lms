@@ -136,7 +136,7 @@
           @if(count($students_for_role) > 0)
             
             <div class="card-datatable table-responsive text-nowrap">
-              <table class="datatables-basic table role-evaluation-table" 
+              <table id="datatable_{{$role_id}}" class="datatables-basic table role-evaluation-table" 
                      data-role-id="{{ $role_id }}" 
                      data-can-edit="{{ $is_current_user_role ? 'true' : 'false' }}">
                 <thead>

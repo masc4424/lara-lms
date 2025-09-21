@@ -43,6 +43,11 @@ window.onload = (function () {
     dt_basic.row($(this).parents('tr')).remove().draw();
   });
 
+  // When accordion is opened, fix DataTable columns
+  $('div.accordion-collapse').on('shown.bs.collapse', function () {
+      $($.fn.dataTable.tables(true)).DataTable().columns.adjust();
+  });
+
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());
