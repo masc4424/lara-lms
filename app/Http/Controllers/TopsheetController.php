@@ -203,7 +203,9 @@ class TopsheetController extends Controller
         })
         ->addColumn('action', function($row) {
           $btn = '';
+          if(permissionCheck(['top_sheet_view','All Permission'])){
           $btn = '<a href="' . route('top_sheet.view', [$row->top_sheet_details_id]) . '" class="btn btn-sm btn-icon"><i class="text-primary ti ti-eye"></i></a>';
+          }
           return $btn;
         })
 
