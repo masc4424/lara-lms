@@ -157,6 +157,7 @@ class CourseController extends BaseController
             ];
             //Update Records
             MstCourse::updateCourseByErpId($update_data,$match);
+            $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
           } else {
             $insertData[] = [
               'title'                     => $val->c2,
@@ -180,6 +181,7 @@ class CourseController extends BaseController
         }
         //Insert Records
         if($insertData) MstCourse::insertCourseByErpId($insertData);
+        $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);
