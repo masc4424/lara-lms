@@ -41,12 +41,7 @@ class VenueGenerateAdmitController extends Controller
 {
   public function index(Request $request)
   {      
-    // $this->data['schedule_list'] = DB::table('adm_tran_schedule_admit_card AS sac')
-    // ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
-    // ->select('es.schedule_title','sac.schedule_admit_card_id','es.examination_schedule_id',
-    //     DB::raw('COUNT(sac.examination_schedule_id) as count_student'))
-    // ->groupBy('es.examination_schedule_id')
-    // ->get();
+
 
     $query = ExamScheduleStudent::from('adm_tran_exam_schedule_student AS ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
@@ -234,6 +229,7 @@ class VenueGenerateAdmitController extends Controller
     //   return response()->json(['error' => trans('flash.NoPermission')]);
     // }
     if($request->isMethod('post')) {
+
       $data = [
         'examination_schedule_id'=>'required',
       ];
@@ -242,6 +238,7 @@ class VenueGenerateAdmitController extends Controller
         return back()->withErrors($validator)->withInput();
       }
       DB::select('call pre_exam_automation('.$request->examination_schedule_id.')');
+      
       $schedule = ExamScheduleModel::where('examination_schedule_id',$request->examination_schedule_id)->first();
       if($schedule->pre_exam_automation_status == 'c') {
         Session::flash('success','Application Process finalized');
