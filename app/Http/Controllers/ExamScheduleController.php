@@ -503,8 +503,9 @@ class ExamScheduleController extends Controller
           }
 
           DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> 'Student successfully freezed for exam enrollment']);
 
-          return redirect()->back()->with('success', 'Student successfully freezed for exam enrollment');
+        //   return redirect()->back()->with('success', 'Student successfully freezed for exam enrollment');
       } catch (\Exception $e) {
           DB::rollBack();
           Log::error('Finalise Error: ' . $e->getMessage());
