@@ -691,13 +691,14 @@ class ExamScheduleController extends Controller
         
       return view(view_admin . '.exam_schedule.student_enrollment_regular', $this->data);
        
-  }
+    }
 
-  public function enrollment_submit(Request $request)
+    public function enrollment_submit(Request $request)
     {
         $action = $request->input('action_type'); // submit or remove
         $studentIds = $request->input('program_student_ids', []);
         $examination_schedule_id = $request->input('examination_schedule_id');
+
 
         if (empty($studentIds)) {
             return response()->json(['success' => false, 'message' => 'No students selected.']);
