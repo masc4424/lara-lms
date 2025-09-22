@@ -11,7 +11,7 @@ window.onload = (function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'venue_id', width: '5%'},
+        {data: 'venue_id', name: 'venue_id', width: '5%'},
         {data: 'center', name: 'center', width: '20%'},
         {data: 'venue_type_name', name: 'venue_type_name', width: '20%'},
         {data: 'name', name: 'name', width: '20%'},
@@ -19,6 +19,7 @@ window.onload = (function () {
         {data: 'total_capacity', name: 'total_capacity', width: '20%'},
         {data: 'actual_capacity', name: 'actual_capacity', width: '20%'},
         {data: 'default_status', name: 'default_status', width: '10%'},
+        {data: 'is_exam_venue', name: 'is_exam_venue', width: '10%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -35,8 +36,24 @@ window.onload = (function () {
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
+        {
+          targets: 8,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_exam_venue'];
+            var $status = {
+              'y': { title: 'Yes', class: ' bg-label-success' },
+              'n': { title: 'No', class: ' bg-label-warning' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
         { 
-          targets: 8, 
+          targets: 9, 
           orderable:  false
         }
       ],

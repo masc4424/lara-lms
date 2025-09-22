@@ -84,106 +84,97 @@
   </div>
 </div>
 
-
-
 <div class="row g-2 mb-2">
   <div class="col">
-    <form name="validation-form" id="validation-form" action="{{route('exam_schedule.student_enrollment_backlog')}}" method="get">
-      <div class="accordion" id="accordionExample">
-        <div class="card accordion-item">
-          <h6 class="accordion-header" id="headingTwo">
-            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
-            </button>
-          </h6>
-          <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-              <div class="accordion-body">
-                  <div class="row justify-content-center1">
-                    <div class="col-md-4 mb-2">
-                        <label for="term_id">Term <span class="text-danger">*</span></label>
-                        <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="examination_schedule_id" data-next-url="{{route('ajax.getScheduleByTerm')}}" data-next-value="{{$examination_schedule_id}}" required>
-                            @foreach($terms as $term)
-                            <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-4 mb-2">
-                      <label for="examination_schedule_id">Schedule <span class="text-danger">*</span></label>
-                      <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Schedule" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySchedule')}}" data-next-value="{{$university_program_id}}" required>
-                          
-                      </select>
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        <label for="university_program_id">Program <span class="text-danger">*</span></label>
-                        <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Program" data-next-id="program_id" data-next-url="{{route('ajax.getTermCategoryByProgram')}}" required data-next-value="{{$program_id}}" required>
-                        </select>
-                    </div>
-                    <div class="col-md-4 mb-2">
-                        <label for="program_id">Term Category <span class="text-danger">*</span></label>
-                        <select id="program_id" name="program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select" data-next-id="" data-next-url="" required data-next-value="">
-                        </select>
-                    </div>
-                    <div class="col-md-4 mb-2">
-                      <label for="student_id">Identification No. <span class="text-danger">*</span></label>
-                      <input type="text" name="student_id" id="student_id" value="" placeholder="Identification No" class="form-control">
-                    </div>
-                    <div class="col-md-4 mb-2">
-                      <label for="status">Status <span class="text-danger">*</span></label>
-                      <select id="status" name="status" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Status">
-                        <option value="">Select Status</option>
-                        <option value="Not Applied" {{ request('status', 'Not Applied') == 'Not Applied' ? 'selected' : '' }}>Not Applied</option>
-                        <option value="Already Applied" {{ request('status') == 'Already Applied' ? 'selected' : '' }}>Already Applied</option>
-                      </select>
-                    </div>                    
-                  </div>
-                  <div class="justify-content-center mt-3 text-center">
-                      <a href="{{route('exam_schedule.student_enrollment_backlog')}}" class="btn btn-label-primary waves-effect">Reset</a>
-                      <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Search</button>
-                  </div>
+    <div class="accordion" id="accordionExample">
+      <div class="card accordion-item">
+        <h6 class="accordion-header" id="headingTwo">
+          <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+          </button>
+        </h6>
+        <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+          <div class="accordion-body">
+            <div class="row justify-content-center1">
+              <div class="col-md-4 mb-2">
+                <label for="term_id">Term <span class="text-danger">*</span></label>
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="examination_schedule_id" data-next-url="{{route('ajax.getScheduleByTerm')}}" data-next-value="{{$examination_schedule_id}}" required>
+                  @foreach($terms as $term)
+                  <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                  @endforeach
+                </select>
               </div>
+              <div class="col-md-4 mb-2">
+                <label for="examination_schedule_id">Schedule <span class="text-danger">*</span></label>
+                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Schedule" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySchedule')}}" data-next-value="{{$university_program_id}}" required>  
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <label for="university_program_id">Program <span class="text-danger">*</span></label>
+                <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Program" data-next-id="program_id" data-next-url="{{route('ajax.getTermCategoryByProgram')}}" required data-next-value="{{$program_id}}" required>
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <label for="program_id">Term Category <span class="text-danger">*</span></label>
+                <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select" required>
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <label for="status">Status <span class="text-danger">*</span></label>
+                <select id="status" name="status" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Status">
+                  <option value="">Select Status</option>
+                  <option value="Not Applied" {{ request('status', 'Not Applied') == 'Not Applied' ? 'selected' : '' }}>Not Applied</option>
+                  <option value="Already Applied" {{ request('status') == 'Already Applied' ? 'selected' : '' }}>Already Applied</option>
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <label for="student_id">Identification No. </label>
+                <input type="text" name="student_id" id="student_id" value="" placeholder="Identification No" class="form-control">
+              </div>                  
+            </div>
+            <div class="justify-content-center mt-3 text-center">
+              <a href="" class="btn btn-label-primary waves-effect">
+                Reset
+              </a>
+              <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+            </div>
           </div>
         </div>
       </div>
-    </form>
-    @if(isset($program_id))
+    </div>
     <form id="student-enrollment-form" method="POST" action="{{ route('exam_schedule.enrollment_submit') }}">
-      <input type="hidden" name="examination_schedule_id" value="{{$examination_schedule_id}}">
-      @csrf
-      <div id="dataTableCard" class="card mt-3">
-        <div class="d-flex justify-content-between">
-          <div>
-              <h5></h5>
-          </div>
-        </div>
-        <div class="card-datatable table-responsive">
-            <table id="Table" class="datatables-basic table">
-                <thead>
-                    <tr>
-                        <th></th>
-                        <th>Name</th>
-                        <th>Student ID</th>
-                        <th>Email</th>
-                        <th>Phone Number</th>
-                        <th>Courses</th>
-                    </tr>
-                </thead>
-            </table>
+      @csrf  
+      <div class="card mt-3">
+        <div class="card-datatable table-responsive" data-ajax-url="{{route('exam_schedule.student_enrollment_backlog')}}" data-page="{{__('adminstaticword.Schedule')}}">
+          <table class="datatables-ajax table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Name</th>
+                <th>Student ID</th>
+                <th>Email</th>
+                <th>Phone Number</th>
+                <th>Courses</th>
+              </tr>
+            </thead>
+          </table>
         </div>
       </div>
       <div class="row g-2 mt-2 float-end">
         <button type="submit" id="submit-btn"
-          class="btn btn-primary waves-effect waves-light text-white m-1"
-          style="display: none;">
+          class="btn btn-primary waves-effect waves-light text-white m-1 submit-form"
+          style="display: none;"
+          data-action="submit">
           Submit
         </button>
       
-        <button type="button" id="remove-btn"
-          class="btn btn-danger waves-effect waves-light text-white m-1"
-          style="display: none;">
+        <button type="submit" id="remove-btn"
+          class="btn btn-danger waves-effect waves-light text-white m-1 submit-form"
+          style="display: none;"
+          data-action="remove">
           Remove from Applications
         </button>
-      </div> 
-    </form>     
-    @endif 
+      </div>
+    </form>
   </div>
 </div>
 @endsection
