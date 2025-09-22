@@ -507,6 +507,7 @@ class ExamScheduleController extends Controller
 
   public function student_enrollment_regular(Request $request)
   {
+
     $client_id = Auth::user()->client_id;
     $user_id = Auth::user()->id;
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
@@ -521,15 +522,14 @@ class ExamScheduleController extends Controller
     $this->data['university_program_id'] = $request->input('university_program_id');
     $this->data['program_id'] = $request->input('program_id');
 
-    try {
-      if($request->filled('term_id') && $request->filled('examination_schedule_id') && 
-      $request->filled('university_program_id')) {                
-          $term_id = $request->input('term_id');
-          $examination_schedule_id = $request->input('examination_schedule_id');
-          $university_program_id = $request->input('university_program_id');
-          $program_id = $request->input('program_id');
           
           if ($request->ajax()) {
+
+            $term_id = $request->input('term_id');
+            $examination_schedule_id = $request->input('examination_schedule_id');
+            $university_program_id = $request->input('university_program_id');
+            $program_id = $request->input('program_id');
+
             $data = DB::table('adm_tran_course_student as cs')
                 ->join('courses as c', 'c.id', '=', 'cs.course_id')
                 ->join('users as u', 'u.id', '=', 'cs.user_id')
@@ -591,22 +591,16 @@ class ExamScheduleController extends Controller
                 ->addColumn('courses', fn($row) => $row->courses)
                 ->rawColumns(['checkbox', 'name'])
                 ->make(true);
-        }
+          }
         
-      }            
+                 
 
       $this->data['title'] = 'Allow Student for Exam Enrollment';
-      $this->data['terms'] = Terms::getClientTerms();
+      $this->data['terms'] = Terms::getClientTerms();    
 
-      return view(view_admin . '.exam_schedule.student_enrollment_regular', $this->data);     
-    } catch (Exception $e) {
         
-        if ($request->ajax()) {
-            return response()->json(['error' => 'An error occurred while processing your request.'], 500);
-        }
-        
-        return view(view_admin . '.exam_schedule.student_enrollment_regular', $this->data);
-    }    
+      return view(view_admin . '.exam_schedule.student_enrollment_regular', $this->data);
+       
   }
 
   public function enrollment_submit(Request $request)

@@ -88,7 +88,7 @@
 
 <div class="row g-2 mb-2">
   <div class="col">
-    <form name="validation-form" id="validation-form" action="{{route('exam_schedule.student_enrollment_regular')}}" method="get">
+  
       <div class="accordion" id="accordionExample">
         <div class="card accordion-item">
           <h6 class="accordion-header" id="headingTwo">
@@ -144,7 +144,7 @@
           </div>
         </div>
       </div>
-    </form>
+ 
     @if(isset($program_id))
     <form id="student-enrollment-form" method="POST" action="{{ route('exam_schedule.enrollment_submit') }}">
       <input type="hidden" name="examination_schedule_id" value="{{$examination_schedule_id}}">
