@@ -130,6 +130,7 @@ class ProgramController extends BaseController
             ];
             //Update Records
             UniversityProgramModel::updateProgramByErpId($update_data,$match);
+            $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
           } else {
             $insertData[] = [
               'name'                => $val->c2,
