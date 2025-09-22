@@ -233,7 +233,7 @@ class ExamScheduleController extends Controller
         'application_end_date' => 'required',
         'term_id' => 'required',
         'is_graded' => 'required',
-        'exam_template_id' => 'required'
+        'examination_configuration_id' => 'required'
       ]);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -272,7 +272,7 @@ class ExamScheduleController extends Controller
             'modified_schedule_id' => ((isset($request->modified_schedule_id) && $request->is_modified_schedule == 'y') ? $request->modified_schedule_id : NULL),
             'academic_group_id' => $academic_group_id,
             'academic_struct_id' => $academic_struct_id,
-            'exam_template_id' => $request->exam_template_id,
+            'examination_configuration_id' => $request->examination_configuration_id,
             'client_id' => Auth::user()->client_id,
             'created_by' => Auth::user()->id
           ];
