@@ -22,6 +22,7 @@ use App\Exports\ChancellorExport;
 use App\QuestionPaperMasterModel;
 use App\User;
 
+
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
 use App\ExaminationConfigurationDetailsModel;
@@ -220,7 +221,41 @@ class TopsheetController extends Controller
   {
     $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
     $foil_id = $topSheetDetail->exam_schedule_foil_id;
-    
+
+
+    DB::statement("
+
+INSERT INTO `adm_tran_assign_exam_student`(
+    `examination_schedule_details_id`,
+    `attendence_status`,
+    `venue_id`,
+    `examination_id`,
+    `student_id`,
+    `foil_registration_question_papper_id`,
+    `client_id`,
+    `created_by`
+)
+
+
+SELECT
+     esf.`examination_schedule_details_id`,
+    'p' as `attendence_status`,
+    esf.`venue_id`,
+    frqp.`examination_id`,
+    u.id as `student_id`,
+    frqp.`foil_registration_question_papper_id`,
+    u.`client_id`,
+    frqp.`created_by`
+FROM
+    `adm_tran_exam_schedule_foil` AS esf
+JOIN adm_tran_foil_registration_question_papper AS frqp
+ON
+    frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+JOIN users as u on u.identification_number = frqp.registration_no    
+LEFT JOIN  adm_tran_assign_exam_student as aes on aes.student_id=u.id and frqp.examination_id=aes.examination_id   
+WHERE
+    esf.exam_schedule_foil_id = ".$foil_id." and aes.assign_exam_student_id is null;
+      ");
     if ($request->ajax()) 
     {
       $result = ExamScheduleFoilModel::select(
