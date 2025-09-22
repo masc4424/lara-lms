@@ -41,7 +41,8 @@ window.onload = (function () {
       select: {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
-      }
+      },
+      pageLength: 100
     };
     loadDT(dt_ajax_table, config);
   }
@@ -543,7 +544,7 @@ window.onload = (function () {
           return;
       }
 
-      var examination_schedule_id = $('input[name="examination_schedule_id"]').val();
+      var examination_schedule_id = $('#examination_schedule_id').val();
 
       $.ajax({
           url: $(this).attr('action'),
