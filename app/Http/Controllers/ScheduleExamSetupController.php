@@ -57,6 +57,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\ClientRoleModel;
 use App\RoleModel;
 use App\Models\ShedulePaperAllotHodModel;
+use App\UniversityProgramModel;
 use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
 
@@ -85,6 +86,11 @@ class ScheduleExamSetupController extends Controller
       });
       //$exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
+
+      $exam_schedule = $exam_schedule->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+        ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id');
+
       //$exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
 
@@ -175,9 +181,17 @@ class ScheduleExamSetupController extends Controller
       {
         $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
       }
-      if($request->input('exam_name')) {
-        $exam_schedule = $exam_schedule->where('es.schedule_title', 'like', '%' . $request->input('exam_name') . '%');
+      if($request->input('university_program_id'))
+      {
+        $exam_schedule = $exam_schedule->where('up.university_program_id', $request->input('university_program_id'));
       }
+      if($request->input('exam_name')) {
+        $exam_schedule = $exam_schedule->where('c.title', 'like', '%' . $request->input('exam_name') . '%');
+      }
+      if($request->input('course_code')) {
+        $exam_schedule = $exam_schedule->where('c.course_code', 'like', '%' . $request->input('course_code') . '%');
+      }
+
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
       if($request->input('search.value')){
@@ -225,6 +239,7 @@ class ScheduleExamSetupController extends Controller
           ->orderByDesc('examination_schedule_id')
           ->first();
         // dd($this->data['latest_schedule']);
+        $this->data['programs'] = UniversityProgramModel::get();
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		

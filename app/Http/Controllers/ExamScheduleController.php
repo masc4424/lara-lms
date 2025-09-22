@@ -101,7 +101,7 @@ class ExamScheduleController extends Controller
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
                               if(permissionCheck(['exam_schedule_delete','All Permission'])){
-                                $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_id.'" data-title="'.$row->name.'" action="'.route("exam_schedule.delete",$row->examination_schedule_id).'" method="post">
+                                $btn.= '<form class="form-delete" id="form_delete_'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.delete",$row->examination_schedule_id).'" method="post">
                                           '.csrf_field().'
                                           <button type="submit" class="dropdown-item text-danger">Delete</button>
                                         </form>';
@@ -116,7 +116,14 @@ class ExamScheduleController extends Controller
                                 }
                             }
                             if(permissionCheck(['exam_schedule_finalise','All Permission'])){
-                              $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
+                                $disabled = ($row->is_enrollment_finalise === 'y') ? 'disabled' : '';
+                                $btn.= '<form class="form-finalise" id="form_finalise_'.$row->examination_schedule_id.'" data-title="'.$row->schedule_title.'" action="'.route("exam_schedule.finalise",$row->examination_schedule_id).'" method="post">
+                                            '.csrf_field().'
+                                            <button type="submit" class="dropdown-item" '.$disabled.'>
+                                                Finalise Student Application Process
+                                            </button>
+                                        </form>';
+                            //   $btn.= '<a href="'.route('exam_schedule.finalise', $row->examination_schedule_id).'" class="dropdown-item form-finalise" data-title="Finalise Student Application Process">Finalise Student Application Process</a>';
                               $btn .= '<div class="dropdown-divider"></div>';
                             }
                             if(permissionCheck(['exam_schedule_allow_for_enrollment','All Permission'])){

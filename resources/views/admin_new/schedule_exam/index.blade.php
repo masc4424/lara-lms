@@ -80,76 +80,84 @@
 				</button>
 				</div> -->
 				<div class="accordion mt-2" id="accordionExample">
-				<div class="card accordion-item">
-					<h2 class="accordion-header" id="headingTwo">
-					<button
-						type="button"
-						class="accordion-button collapsed"
-						data-bs-toggle="collapse"
-						data-bs-target="#accordionTwo"
-						aria-expanded="true"
-						aria-controls="accordionTwo">
-						Advance Search
-					</button>
-					</h2>
-					<div
-					id="accordionTwo"
-					class="accordion-collapse collapse"
-					aria-labelledby="headingTwo"
-					data-bs-parent="#accordionExample">
-					<div class="accordion-body">
-						<div class="row justify-content-center1">
-
-						
-							<div class="col-md-4">
-								<select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-									<option value="">Sort By</option>
-									<option value="id_desc">Relevance</option>
-									<option value="date_asc">Date (Old to Recent)</option>
-									<option value="date_desc">Date (Recent to Old)</option>
-								</select>
-								</div>
-
-								{{-- <div class="col-md-3">
-								<select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
-								
-									<option value="">All Status</option>
-									<option value="on">Generate</option>
-									<option value="off">In Progress</option>
-								</select>
-								</div> --}}
-
-								<div class="col-4">
-			            <div>
-			                <select id="schedule_id" class="form-select select2 filter_data" name="schedule_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
-			                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
-			                  @foreach($schedule_list as $schedule)
-			                  <option value="{{$schedule->examination_schedule_id}}">{{$schedule->schedule_title}}</option>
-			                  @endforeach
-			              </select>
-			            </div>
-			          </div>
-
-					
-
-						<div class="col-md-4 mb-3">
-							<input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
-						</div>
+					<div class="card accordion-item">
+						<h2 class="accordion-header" id="headingTwo">
+						<button
+							type="button"
+							class="accordion-button collapsed"
+							data-bs-toggle="collapse"
+							data-bs-target="#accordionTwo"
+							aria-expanded="true"
+							aria-controls="accordionTwo">
+							Advance Search
+						</button>
+						</h2>
+						<div
+						id="accordionTwo"
+						class="accordion-collapse collapse"
+						aria-labelledby="headingTwo"
+						data-bs-parent="#accordionExample">
+						<div class="accordion-body">
+							<div class="row justify-content-center1">
 
 							
-						
-					
-						
+								<div class="col-md-4">
+									<select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
+										<option value="">Sort By</option>
+										<option value="id_desc">Relevance</option>
+										<option value="date_asc">Date (Old to Recent)</option>
+										<option value="date_desc">Date (Recent to Old)</option>
+									</select>
+									</div>
+
+									{{-- <div class="col-md-3">
+									<select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="All Statuses" style="width:100%">
+									
+										<option value="">All Status</option>
+										<option value="on">Generate</option>
+										<option value="off">In Progress</option>
+									</select>
+									</div> --}}
+
+									<div class="col-4">
+										<div>
+												<select id="schedule_id" class="form-select select2 filter_data" name="schedule_id" data-next-id="examination_schedule_details" data-next-value="" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
+												<option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
+													@foreach($schedule_list as $schedule)
+													<option value="{{$schedule->examination_schedule_id}}">{{$schedule->schedule_title}}</option>
+													@endforeach
+											</select>
+										</div>
+									</div>
+
+									<div class="col-md-4">
+										<div class="form-group mb-3">
+											<select id="university_program_id" name="university_program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}">
+												<option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
+												@foreach($programs as $program)
+													<option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+												@endforeach
+											</select>
+										</div>
+									</div>
+
+									<div class="col-md-4 mb-3">
+										<input type="text" name="exam_name" id="exam_name" value="" placeholder="Course Name" class="form-control">
+									</div>
+
+									<div class="col-md-4 mb-3">
+										<input type="text" name="course_code" id="course_code" value="" placeholder="Course Code" class="form-control">
+									</div>
+							</div>
+							<div class="justify-content-center mt-3 text-center">
+							<a href="" class="btn btn-label-primary waves-effect">
+								Reset
+							</a>
+							<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+							</div>
 						</div>
-						<div class="justify-content-center mt-3 text-center">
-						<a href="" class="btn btn-label-primary waves-effect">
-							Reset
-						</a>
-						<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
 						</div>
 					</div>
-					</div>
-				</div>
 				</div>
 			</div>
 
