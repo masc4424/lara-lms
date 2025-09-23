@@ -138,6 +138,9 @@ class MentorController extends Controller
  
   public function mentor_add(Request $request)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+            $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
+
     if ($request->ajax()) {
       try {
         $users =  User::join('model_has_roles as mhr','mhr.model_id','users.id')
@@ -160,6 +163,27 @@ class MentorController extends Controller
                     ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n')
                     ->orderBy('users.id', 'desc');
+
+        if($request->mobile_no)
+        {
+        $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+        }
+        if($request->email)
+        {
+        $users =$users->where('users.email','like','%'.$request->email.'%');
+        }
+        if($request->full_name)
+        {
+          $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+        }
+        if($request->identification_number)
+        {
+          $users =$users->where('users.employee_id','like','%'.$request->identification_number.'%');
+        }
+        if($request->account)
+        {
+          $users = $users->where('ast.academic_struct_id',$request->account);
+        }  
  
         $users =$users->groupBy('users.id')
           ->select('users.*')
@@ -188,7 +212,8 @@ class MentorController extends Controller
           return null;
       }
     } else {
-        return view(theme_admin.'.mentor.mentor_add');
+      $this->data['accounts'] = AcademicStructModel::get_structures(Auth::user()->client_id);
+      return view(theme_admin.'.mentor.mentor_add', $this->data);
     }
   }
 
@@ -439,9 +464,17 @@ class MentorController extends Controller
  
   public function student_add(Request $request, $mentor_id)
   {
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
     if ($request->ajax()) {
       try {
-        $users =  User::leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+        $users =  User::join('adm_tran_program_student as ps',function($join) {
+                          $join->on('ps.user_id','users.id')
+                              ->where('ps.is_active','y');
+                        })
+                    ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+                    ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
+                    ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                     ->leftJoin('adm_tran_mentor_assign as ma', function($join) {
                       $join->on('ma.student_id','users.id')
                            ->where('ma.is_active','y'); 
@@ -451,9 +484,44 @@ class MentorController extends Controller
                     ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n')
                     ->orderBy('users.id', 'desc');
+
+                    if($request->term_id)
+                    {
+                      $users = $users->where('ps.term_id',$request->term_id);
+                    }
+                    if($request->program_id)
+                    {
+                      $users = $users->where('ps.program_id',$request->program_id);
+                    }
+                    if($request->university_program_id)
+                    {
+                      $users = $users->where('up.university_program_id',$request->university_program_id);
+                    }
+                    if($request->mobile_no)
+                    {
+                    $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
+                    }
+                    if($request->email)
+                    {
+                    $users =$users->where('users.email','like','%'.$request->email.'%');
+                    }
+                    if($request->full_name)
+                    {
+                      $users =$users->where('users.full_name','like','%'.$request->full_name.'%');
+                    }
+                    if($request->identification_number)
+                    {
+                      $users =$users->where('users.identification_number','like','%'.$request->identification_number.'%');
+                    }
  
         $users =$users->groupBy('users.id')
-          ->select('users.*')
+          ->select('users.*',
+                    'ps.term_id',
+                    'ps.program_id',
+                    'up.university_program_id as university_program_id1',
+                    'up.name as program_name',
+                    'p.name as semester_name',
+                  )
           ->selectRaw("ast.name as account_name");
  
         return DataTables::of($users)
@@ -476,6 +544,10 @@ class MentorController extends Controller
       }
     } else {
       $this->data['mentor_id'] = $mentor_id;
+      $this->data['terms'] = Terms::getClientTerms();
+      $program_id = ProgramModel::getClientProgram();
+      $this->data['program_id'] = $program_id;
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       return view(theme_admin.'.mentor.mentor_add_student', $this->data);
     }
   }
