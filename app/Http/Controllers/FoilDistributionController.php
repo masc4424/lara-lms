@@ -414,7 +414,7 @@ class FoilDistributionController extends Controller
           // adm_tran_assign_exam_teacher data insert
           $assignedTeacher = AssignExamTeacherModel::create([
             'examination_id'        => $sheet->examination_id,
-            'teacher_id'            => $user->user_id,
+            'teacher_id'            => $selectedTeacherId,
             'exam_schedule_foil_id' => $sheet->exam_schedule_foil_id,
             'role_id'               => $roleId,
             'client_id'             => Auth::User()->client_id,
