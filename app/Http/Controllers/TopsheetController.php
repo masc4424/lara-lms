@@ -545,6 +545,7 @@ WHERE
         // Top sheet fetch
         $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
 
+        // dd($topSheetDetail);
         // Update evaluator
         $topSheetDetail->update([
           'evaluator'  => $request->evaluator,
@@ -563,42 +564,52 @@ WHERE
           ->select('es.examination_schedule_id', 'e.examination_id')
           ->first();
 
-        if (!$exam) {
-          DB::rollback();
-          return response()->json([
-            'status' => false,
-            'message' => 'Exam not found for this top sheet.'
-          ]);
-        }
+          // dd($exam);
 
         // AssignExamTeacherModel insert
         $assignedTeacher = AssignExamTeacherModel::create([
-          'examination_id' => $exam->examination_id,
-          'teacher_id'     => $request->evaluator,
-          'role_id'        => 1, // evaluator
-          'client_id'      => Auth::user()->client_id,
-          'created_by'     => Auth::id(),
+          'examination_id'        => $exam->examination_id,
+          'teacher_id'            => $request->evaluator,
+          'exam_schedule_foil_id' => $topSheetDetail->exam_schedule_foil_id,
+          'role_id'               => 1, // evaluator
+          'client_id'             => Auth::user()->client_id,
+          'created_by'            => Auth::id(),
         ]);
 
         // AssignExamTeacherStudentModel insert for students
-        $students = DB::table('adm_tran_assign_exam_student as aes')
-          ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-          ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
-          ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
-          ->where('frqp.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
-          ->where('ess.examination_schedule_id', $exam->examination_schedule_id)
-          ->groupBy('aes.assign_exam_student_id')
-          ->pluck('aes.assign_exam_student_id');
-
-        foreach ($students as $assignExamStudentId) {
-          AssignExamTeacherStudentModel::create([
-            'examination_id'          => $exam->examination_id,
-            'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-            'assign_exam_student_id'  => $assignExamStudentId,
-            'client_id'               => Auth::user()->client_id,
-            'created_by'              => Auth::id(),
-          ]);
-        }
+        DB::statement(
+          "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+            `examination_id`,
+            `assign_exam_teacher__id`,
+            `assign_exam_student_id`,
+            `client_id`,
+            `created_by`
+        )
+        SELECT
+            aet.examination_id,
+            aet.assign_exam_teacher_id,
+            aes.assign_exam_student_id,
+            aet.client_id,
+            aet.created_by
+        FROM
+            `adm_tran_assign_exam_teacher` AS aet
+        JOIN adm_tran_exam_schedule_foil AS esf
+        ON
+            esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+        JOIN adm_tran_foil_registration_question_papper AS frqp
+        ON
+            frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+        JOIN users AS u
+        ON
+            u.identification_number = frqp.registration_no
+        JOIN adm_tran_assign_exam_student AS aes
+        ON
+            aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+        LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+        ON
+            aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+        WHERE
+            aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;");
 
         DB::commit();
 
@@ -665,32 +676,48 @@ WHERE
 
         // AssignExamTeacherModel insert
         $assignedTeacher = AssignExamTeacherModel::create([
-          'examination_id' => $exam->examination_id,
-          'teacher_id'     => $request->scrutinizer,
-          'role_id'        => 2, // scrutinizer
-          'client_id'      => Auth::user()->client_id,
-          'created_by'     => Auth::id(),
+          'examination_id'        => $exam->examination_id,
+          'teacher_id'            => $request->scrutinizer,
+          'exam_schedule_foil_id' => $topSheetDetail->exam_schedule_foil_id,
+          'role_id'               => 2, // scrutinizer
+          'client_id'             => Auth::user()->client_id,
+          'created_by'            => Auth::id(),
         ]);
 
         // AssignExamTeacherStudentModel insert for students
-        $students = DB::table('adm_tran_assign_exam_student as aes')
-          ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-          ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
-          ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
-          ->where('frqp.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
-          ->where('ess.examination_schedule_id', $exam->examination_schedule_id)
-          ->groupBy('aes.assign_exam_student_id')
-          ->pluck('aes.assign_exam_student_id');
-
-        foreach ($students as $assignExamStudentId) {
-          AssignExamTeacherStudentModel::create([
-            'examination_id'          => $exam->examination_id,
-            'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-            'assign_exam_student_id'  => $assignExamStudentId,
-            'client_id'               => Auth::user()->client_id,
-            'created_by'              => Auth::id(),
-          ]);
-        }
+        DB::statement(
+          "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+            `examination_id`,
+            `assign_exam_teacher__id`,
+            `assign_exam_student_id`,
+            `client_id`,
+            `created_by`
+        )
+        SELECT
+            aet.examination_id,
+            aet.assign_exam_teacher_id,
+            aes.assign_exam_student_id,
+            aet.client_id,
+            aet.created_by
+        FROM
+            `adm_tran_assign_exam_teacher` AS aet
+        JOIN adm_tran_exam_schedule_foil AS esf
+        ON
+            esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+        JOIN adm_tran_foil_registration_question_papper AS frqp
+        ON
+            frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+        JOIN users AS u
+        ON
+            u.identification_number = frqp.registration_no
+        JOIN adm_tran_assign_exam_student AS aes
+        ON
+            aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+        LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+        ON
+            aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+        WHERE
+            aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;");
 
         DB::commit();
 
@@ -758,32 +785,48 @@ WHERE
 
             // AssignExamTeacherModel insert
             $assignedTeacher = AssignExamTeacherModel::create([
-              'examination_id' => $exam->examination_id,
-              'teacher_id'     => $request->head_examiner,
-              'role_id'        => 3, // head_examiner
-              'client_id'      => Auth::user()->client_id,
-              'created_by'     => Auth::id(),
+              'examination_id'        => $exam->examination_id,
+              'teacher_id'            => $request->head_examiner,
+              'exam_schedule_foil_id' => $topSheetDetail->exam_schedule_foil_id,
+              'role_id'               => 3, // head_examiner
+              'client_id'             => Auth::user()->client_id,
+              'created_by'            => Auth::id(),
             ]);
 
             // AssignExamTeacherStudentModel insert for students
-            $students = DB::table('adm_tran_assign_exam_student as aes')
-              ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-              ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
-              ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
-              ->where('frqp.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
-              ->where('ess.examination_schedule_id', $exam->examination_schedule_id)
-              ->groupBy('aes.assign_exam_student_id')
-              ->pluck('aes.assign_exam_student_id');
-
-            foreach ($students as $assignExamStudentId) {
-              AssignExamTeacherStudentModel::create([
-                'examination_id'          => $exam->examination_id,
-                'assign_exam_teacher__id' => $assignedTeacher->assign_exam_teacher_id,
-                'assign_exam_student_id'  => $assignExamStudentId,
-                'client_id'               => Auth::user()->client_id,
-                'created_by'              => Auth::id(),
-              ]);
-            }
+            DB::statement(
+              "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+                `examination_id`,
+                `assign_exam_teacher__id`,
+                `assign_exam_student_id`,
+                `client_id`,
+                `created_by`
+            )
+            SELECT
+                aet.examination_id,
+                aet.assign_exam_teacher_id,
+                aes.assign_exam_student_id,
+                aet.client_id,
+                aet.created_by
+            FROM
+                `adm_tran_assign_exam_teacher` AS aet
+            JOIN adm_tran_exam_schedule_foil AS esf
+            ON
+                esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+            JOIN adm_tran_foil_registration_question_papper AS frqp
+            ON
+                frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+            JOIN users AS u
+            ON
+                u.identification_number = frqp.registration_no
+            JOIN adm_tran_assign_exam_student AS aes
+            ON
+                aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+            LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+            ON
+                aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+            WHERE
+                aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;");
 
             DB::commit();
 

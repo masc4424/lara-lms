@@ -194,7 +194,6 @@ class FoilDistributionController extends Controller
 
       // Apply datatable type specific logic
       if ($datatable_type == 'single') {
-        // Only courses with exactly 1 teacher
         $query->whereIn('c.id', function ($q) {
           $q->select('course_id')
             ->from('adm_trn_course_user')
@@ -202,50 +201,49 @@ class FoilDistributionController extends Controller
             ->havingRaw('COUNT(user_id) = 1');
         });
       } elseif ($datatable_type == 'multi') {
-          // Courses with >= 1 teacher
           $query->whereIn('c.id', function ($q) {
             $q->select('course_id')
               ->from('adm_trn_course_user')
               ->groupBy('course_id')
               ->havingRaw('COUNT(user_id) >= 1');
-          });
-      }
+          })
+          ->groupBy('c.id');
+      } elseif ($datatable_type == 'all') {
+          $query->groupBy('c.id');
+        }
 
       return datatables()->of($query)
-    ->addColumn('teacher_dropdown', function($row) use ($datatable_type) {
-        if ($datatable_type === 'single') {
-            // single এর জন্য শুধু নাম দেখাবে
-            return $row->teacher_name ?? '-'; 
-            // নিশ্চিত করুন যে query তে teacher_name select করা আছে
-        }
+        ->addColumn('teacher_dropdown', function($row) use ($datatable_type) {
+            if ($datatable_type === 'single') {
+                return $row->teacher_name ?? '-';
+            }
 
-        // multi/all এর জন্য dropdown বানাবে
-        if ($datatable_type === 'all') {
-            $teachers = DB::table('users')
-                ->where('user_type', 't')
-                ->select('id', 'full_name')
-                ->get();
-        } else {
-            $teachers = DB::table('adm_trn_course_user AS cu')
-                ->join('users AS u', 'u.id', 'cu.user_id')
-                ->where('cu.course_id', $row->course_id)
-                ->select('u.id', 'u.full_name')
-                ->get();
-        }
+            if ($datatable_type === 'all') {
+                $teachers = DB::table('users')
+                    ->where('user_type', 't')
+                    ->select('id', 'full_name')
+                    ->get();
+            } else {
+                $teachers = DB::table('adm_trn_course_user AS cu')
+                    ->join('users AS u', 'u.id', 'cu.user_id')
+                    ->where('cu.course_id', $row->course_id)
+                    ->select('u.id', 'u.full_name')
+                    ->get();
+            }
 
-        $html = '<select class="form-select teacher-select teacher-dropdown" 
-                        name="teacher_'.$row->top_sheet_details_id.'" 
-                        data-id="'.$row->top_sheet_details_id.'">';
-        $html .= '<option value="">Select Teacher</option>';
-        foreach ($teachers as $teacher) {
-            $html .= '<option value="'.$teacher->id.'">'.$teacher->full_name.'</option>';
-        }
-        $html .= '</select>';
+            $html = '<select class="form-select teacher-select teacher-dropdown" 
+                            name="teacher_'.$row->top_sheet_details_id.'" 
+                            data-id="'.$row->top_sheet_details_id.'">';
+            $html .= '<option value="">Select Teacher</option>';
+            foreach ($teachers as $teacher) {
+                $html .= '<option value="'.$teacher->id.'">'.$teacher->full_name.'</option>';
+            }
+            $html .= '</select>';
 
-        return $html;
-    })
-    ->rawColumns(['teacher_dropdown'])
-    ->make(true);
+            return $html;
+        })
+        ->rawColumns(['teacher_dropdown'])
+        ->make(true);
 
     } 
     else { 
@@ -289,6 +287,7 @@ class FoilDistributionController extends Controller
       )
       ->get();
 
+
       foreach ($topSheets as $sheet) {
         $user = DB::table('adm_trn_course_user')->where('course_id', $sheet->course_id)->first();
 
@@ -306,33 +305,48 @@ class FoilDistributionController extends Controller
         
         // adm_tran_assign_exam_teacher data insert
         $assignedTeacher = AssignExamTeacherModel::create([
-          'examination_id'      => $sheet->examination_id,
-          'teacher_id'          => $user->user_id,
-          'role_id'             => $roleId,
-          'client_id'           => Auth::User()->client_id,
-          'created_by'          => Auth::User()->id,
+          'examination_id'        => $sheet->examination_id,
+          'teacher_id'            => $user->user_id,
+          'exam_schedule_foil_id' => $sheet->exam_schedule_foil_id,
+          'role_id'               => $roleId,
+          'client_id'             => Auth::User()->client_id,
+          'created_by'            => Auth::User()->id,
         ]);
 
         // Get students for this examination
-        $students = DB::table('adm_tran_assign_exam_student as aes')
-          ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-          ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
-          ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
-          ->where('frqp.exam_schedule_foil_id', $sheet->exam_schedule_foil_id)
-          ->where('ess.examination_schedule_id', $sheet->examination_schedule_id)
-          ->groupBy('aes.assign_exam_student_id')
-          ->pluck('aes.assign_exam_student_id');
-
-        // Insert into AssignExamTeacherStudentModel
-        foreach ($students as $assignExamStudentId) {
-          AssignExamTeacherStudentModel::create([
-            'examination_id'           => $sheet->examination_id,
-            'assign_exam_teacher__id'  => $assignedTeacher->assign_exam_teacher_id,
-            'assign_exam_student_id'   => $assignExamStudentId,
-            'client_id'                => Auth::user()->client_id,
-            'created_by'               => Auth::id(),
-          ]);
-        }
+        DB::statement(
+          "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+            `examination_id`,
+            `assign_exam_teacher__id`,
+            `assign_exam_student_id`,
+            `client_id`,
+            `created_by`
+          )
+          SELECT
+              aet.examination_id,
+              aet.assign_exam_teacher_id,
+              aes.assign_exam_student_id,
+              aet.client_id,
+              aet.created_by
+          FROM
+              `adm_tran_assign_exam_teacher` AS aet
+          JOIN adm_tran_exam_schedule_foil AS esf
+          ON
+              esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+          JOIN adm_tran_foil_registration_question_papper AS frqp
+          ON
+              frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+          JOIN users AS u
+          ON
+              u.identification_number = frqp.registration_no
+          JOIN adm_tran_assign_exam_student AS aes
+          ON
+              aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+          LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+          ON
+              aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+          WHERE
+              aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;");
       }
 
       return response()->json(['message' => 'Bulk foil distribution successful']);
@@ -397,33 +411,49 @@ class FoilDistributionController extends Controller
           
           // adm_tran_assign_exam_teacher data insert
           $assignedTeacher = AssignExamTeacherModel::create([
-            'examination_id'      => $sheet->examination_id,
-            'teacher_id'          => $selectedTeacherId,
-            'role_id'             => $roleId,
-            'client_id'           => Auth::User()->client_id,
-            'created_by'          => Auth::User()->id,
+            'examination_id'        => $sheet->examination_id,
+            'teacher_id'            => $user->user_id,
+            'exam_schedule_foil_id' => $sheet->exam_schedule_foil_id,
+            'role_id'               => $roleId,
+            'client_id'             => Auth::User()->client_id,
+            'created_by'            => Auth::User()->id,
           ]);
 
           // Get students for this examination
-          $students = DB::table('adm_tran_assign_exam_student as aes')
-            ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-            ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
-            ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
-            ->where('frqp.exam_schedule_foil_id', $sheet->exam_schedule_foil_id)
-            ->where('ess.examination_schedule_id', $sheet->examination_schedule_id)
-            ->groupBy('aes.assign_exam_student_id')
-            ->pluck('aes.assign_exam_student_id');
-
-          // Insert into AssignExamTeacherStudentModel
-          foreach ($students as $assignExamStudentId) {
-            AssignExamTeacherStudentModel::create([
-              'examination_id'           => $sheet->examination_id,
-              'assign_exam_teacher__id'  => $assignedTeacher->assign_exam_teacher_id,
-              'assign_exam_student_id'   => $assignExamStudentId,
-              'client_id'                => Auth::user()->client_id,
-              'created_by'               => Auth::id(),
-            ]);
-          }
+          DB::statement(
+          "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+            `examination_id`,
+            `assign_exam_teacher__id`,
+            `assign_exam_student_id`,
+            `client_id`,
+            `created_by`
+          )
+          SELECT
+              aet.examination_id,
+              aet.assign_exam_teacher_id,
+              aes.assign_exam_student_id,
+              aet.client_id,
+              aet.created_by
+          FROM
+              `adm_tran_assign_exam_teacher` AS aet
+          JOIN adm_tran_exam_schedule_foil AS esf
+          ON
+              esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+          JOIN adm_tran_foil_registration_question_papper AS frqp
+          ON
+              frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+          JOIN users AS u
+          ON
+              u.identification_number = frqp.registration_no
+          JOIN adm_tran_assign_exam_student AS aes
+          ON
+              aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+          LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+          ON
+              aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+          WHERE
+              aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;");
+      
         }
       }
     }
@@ -441,12 +471,6 @@ class FoilDistributionController extends Controller
 
     $roleColumn = $request->role;
     $teacherAssignments = $request->teacher_assignments;
-
-    $roleMap = [
-      'evaluator'     => 1,
-      'scrutinizer'   => 2,
-      'head_examiner' => 3,
-    ];
 
     $topSheets = TopSheetDetailModel::join('adm_tran_exam_schedule_foil as esf', 'adm_tran_top_sheet_details.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
       ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
@@ -473,35 +497,58 @@ class FoilDistributionController extends Controller
           $sheet->$roleColumn = $selectedTeacherId;
           $sheet->save();
 
+          $roleMap = [
+            'evaluator'     => 1,
+            'scrutinizer'   => 2,
+            'head_examiner' => 3,
+          ];
+
+          $roleId = $roleMap[$roleColumn];
+
           // AssignExamTeacherModel insert
           $assignedTeacher = AssignExamTeacherModel::create([
-            'examination_id' => $sheet->examination_id,
-            'teacher_id'     => $selectedTeacherId,
-            'role_id'        => $roleMap[$roleColumn],
-            'client_id'      => Auth::User()->client_id,
-            'created_by'     => Auth::User()->id,
+            'examination_id'        => $sheet->examination_id,
+            'teacher_id'            => $selectedTeacherId,
+            'exam_schedule_foil_id' => $sheet->exam_schedule_foil_id,
+            'role_id'               => $roleId,
+            'client_id'             => Auth::User()->client_id,
+            'created_by'            => Auth::User()->id,
           ]);
 
           // Get students for this examination
-          $students = DB::table('adm_tran_assign_exam_student as aes')
-            ->join('adm_tran_examination_schedule_details as esd', 'aes.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-            ->join('adm_tran_exam_schedule_student as ess', 'esd.examination_schedule_id', '=', 'ess.examination_schedule_id')
-            ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.registration_no', '=', 'ess.registration_no')
-            ->where('frqp.exam_schedule_foil_id', $sheet->exam_schedule_foil_id)
-            ->where('ess.examination_schedule_id', $sheet->examination_schedule_id)
-            ->groupBy('aes.assign_exam_student_id')
-            ->pluck('aes.assign_exam_student_id');
-
-          // Insert into AssignExamTeacherStudentModel
-          foreach ($students as $assignExamStudentId) {
-            AssignExamTeacherStudentModel::create([
-              'examination_id'           => $sheet->examination_id,
-              'assign_exam_teacher__id'  => $assignedTeacher->assign_exam_teacher_id,
-              'assign_exam_student_id'   => $assignExamStudentId,
-              'client_id'                => Auth::user()->client_id,
-              'created_by'               => Auth::id(),
-            ]);
-          }
+          DB::statement(
+              "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+                `examination_id`,
+                `assign_exam_teacher__id`,
+                `assign_exam_student_id`,
+                `client_id`,
+                `created_by`
+            )
+            SELECT
+                aet.examination_id,
+                aet.assign_exam_teacher_id,
+                aes.assign_exam_student_id,
+                aet.client_id,
+                aet.created_by
+            FROM
+                `adm_tran_assign_exam_teacher` AS aet
+            JOIN adm_tran_exam_schedule_foil AS esf
+            ON
+                esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+            JOIN adm_tran_foil_registration_question_papper AS frqp
+            ON
+                frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+            JOIN users AS u
+            ON
+                u.identification_number = frqp.registration_no
+            JOIN adm_tran_assign_exam_student AS aes
+            ON
+                aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+            LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+            ON
+                aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+            WHERE
+                aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;");
         }
       }
     }
