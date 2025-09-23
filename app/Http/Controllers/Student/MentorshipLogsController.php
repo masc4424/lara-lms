@@ -37,10 +37,13 @@ class MentorshipLogsController extends Controller
                                     ->first();
     
                                     $this->data['mentor'] = User::join('adm_tran_mentor_assign as ma', 'ma.teacher__id','users.id')
+                                    ->join('roles as r','r.id','=','users.role')
+                                    ->join('adm_trn_client_role as cr','cr.spatie_unique_name','=','r.name')
                                     ->where('ma.student_id', Auth::user()->id)
                                     ->where('ma.is_active', 'y')
                                     ->where('ma.client_id', Auth::user()->client_id)
-                                    ->select(['users.*'])
+                                    ->select(['users.*',
+                                    'cr.role_name'])
                                     ->first();
                                 
                                 if ($this->data['mentor']) {
@@ -56,7 +59,7 @@ class MentorshipLogsController extends Controller
                                         'department' => $this->data['mentor']->program_name ?? '',
                                         'semester'   => $this->data['mentor']->semester_name ?? '',
                                         'user_img'   => $this->data['mentor']->user_img,
-                                        'role'       => 'Teacher',
+                                        'role'       => $this->data['mentor']->role_name,
                                     ];
                                 } else {
                                     $this->data['mentor_data'] = null; 
