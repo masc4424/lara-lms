@@ -556,7 +556,7 @@ class ExaminationEvaluationController extends Controller
 
             // Get all questions for this exam
             $questions = ExaminationQuestionModel::where('examination_id', $id)->get();
-            
+            // dd($questions);
             // Check if this is a foil-based examination
             $has_foils = ExamScheduleFoilModel::from('adm_tran_exam_schedule_foil as esf')
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
@@ -585,6 +585,7 @@ class ExaminationEvaluationController extends Controller
                         ec.total_marks,
                         aes.assign_exam_student_id,
                         eq.question_id,
+                        eq.examination_question_id,
                         eq.examination_configuration_details_id,
                         eq.weightage AS question_weightage,
                         v.name as venue_name,
@@ -625,6 +626,7 @@ class ExaminationEvaluationController extends Controller
                     LEFT JOIN adm_tran_result_details_tab_entry AS rd_role1 ON rd_role1.assign_exam_student_id = aes.assign_exam_student_id
                         AND rd_role1.examination_configuration_details_id = eq.examination_configuration_details_id
                         AND rd_role1.question_id = eq.question_id
+                        and rd_role1.examination_question_id=eq.examination_question_id
                         AND rd_role1.assign_exam_teacher_student_id = aets_role1.assign_exam_teacher_student_id
                     
                     -- Role 2 assignments and results
@@ -648,7 +650,6 @@ class ExaminationEvaluationController extends Controller
                     WHERE es.client_id = :client_id
                         AND aes.examination_id = :exam_id
                         AND aes.attendence_status = 'p'
-                        AND aes.all_question_one_file_upload IS NOT NULL
                 ", [
                     'role_1_teacher_id' => $role_1_teacher_id,
                     'role_2_teacher_id' => $role_2_teacher_id,
@@ -765,9 +766,9 @@ class ExaminationEvaluationController extends Controller
                     
                     // Add question marks for this role
                     foreach ($items->values() as $item) {
-                        $data["question_weightage_" . $item->question_id] = $item->question_weightage ?? 0;
-                        $data["marks_obtain_" . $item->question_id] = $item->{$marks_field} ?? 0;
-                        $data["examination_configuration_details_id_" . $item->question_id] = $item->examination_configuration_details_id ?? null;
+                        $data["question_weightage_" . $item->examination_question_id] = $item->question_weightage ?? 0;
+                        $data["marks_obtain_" . $item->examination_question_id] = $item->{$marks_field} ?? 0;
+                        $data["examination_configuration_details_id_" . $item->examination_question_id] = $item->examination_configuration_details_id ?? null;
                     }
                     
                     return $data;
@@ -1002,7 +1003,7 @@ class ExaminationEvaluationController extends Controller
                               $group_questions = collect();
                               foreach($question_group->questions as $question) {
                                   $group_questions->push([
-                                      'question_id' => $question->question_id,
+                                      'question_id' => $question->examination_question_id,
                                       'examination_configuration_details_id' => $question->examination_configuration_details_id,
                                       'question_weightage' => $question->weightage,
                                       'group_name' => $question_group->group_name,
@@ -1091,7 +1092,8 @@ class ExaminationEvaluationController extends Controller
                   'exam_configuration_id' => $exam_configuration_id,
                   'examination_configuration_details_id' => $question['examination_configuration_details_id'],
                   'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
-                  'question_id' => $question['question_id'],
+                  'question_id' =>ExaminationQuestionModel::find($question['question_id'])->question_id,
+                  'examination_question_id' => $question['question_id'],
                   'question_type_id' => $question['question_type'],
                   'answer_status' => $answer_status,
                   'weightage' => $question['question_marks'],

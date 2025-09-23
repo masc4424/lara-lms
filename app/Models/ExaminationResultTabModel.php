@@ -30,6 +30,7 @@ class ExaminationResultTabModel extends Model
         'examination_configuration_details_id',
         'student_id',
         'question_id',
+        'examination_question_id',
         'question_type_id',
         'answer_status',
         'weightage',

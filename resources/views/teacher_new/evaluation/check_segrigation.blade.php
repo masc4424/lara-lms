@@ -172,13 +172,13 @@
                   
                   @foreach($questions as $key => $question)
                   @php 
-                    $marks_obtain = 'marks_obtain_'.$question->question_id; 
-                    $question_weightage = 'question_weightage_'.$question->question_id; 
+                    $marks_obtain = 'marks_obtain_'.$question->examination_question_id; 
+                    $question_weightage = 'question_weightage_'.$question->examination_question_id; 
                   @endphp
                   <td class="border text-center" style="min-width: 100px;">
                     <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
                       <span class="marks-display"
-                            data-question-id="{{ $question->question_id }}"
+                            data-question-id="{{ $question->examination_question_id }}"
                             data-student-id="{{ $student['assign_exam_student_id'] }}"
                             data-role-id="1"
                             data-max-marks="{{ $student[$question_weightage] }}"
