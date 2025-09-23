@@ -13,26 +13,11 @@
     <h5 class="fw-bold mb-0">Edit Marks</h5>
     <div class="d-flex align-items-center gap-3 text-muted small">
       <div class="text-dark">Calculated Marks - <span class="text-dark" id="calculatedMarks" data-expected-score="{{ $student_data->student_score ?? 0 }}">{{ (int)$student_data->student_score ?? 0 }}</span>/<span id="totalMarks">{{(int)$student_data->total_marks}}</span></div>
-      {{-- @if($student_data->exam_method !== 'on')
-      <span class="text-dark">Total Marks</span>
-      <div class="d-inline-flex align-items-center">
-        <input type="number" 
-               class="form-control form-control-sm text-center fw-semibold" 
-               id="totalMarksInput" 
-               name="total_marks_input" 
-               value="{{ (int)$student_data->student_score ?? 0 }}" 
-               min="0" 
-               max="{{(int)$student_data->total_marks}}"
-               step="1"
-               data-expected-score="{{ $student_data->student_score ?? 0 }}">
-        <span class="text-muted">/{{(int)$student_data->total_marks}}</span>
-      </div>
-      @endif --}}
     </div>
   </div>
   
   @if(isset($questions_by_section) && $questions_by_section->count() > 0)
-    @php $global_question_counter = 1; @endphp
+    @php $global_question_counter = 0; @endphp
     @foreach($questions_by_section as $section_name => $questions)
     @php
       $questions_array = $questions->toArray();
@@ -55,12 +40,16 @@
       @foreach($chunks as $chunk)
       <div class="row row-cols-5 g-0">
         @foreach($chunk as $index => $question)
+        @php
+          $question_index = $global_question_counter;
+          $display_number = $global_question_counter + 1;
+        @endphp
         <div class="col border p-3 text-center d-flex flex-column justify-content-center align-items-center">
           <div class="d-flex align-items-center justify-content-center mb-2">
-            <strong class="me-2">Q{{$global_question_counter}}</strong>
+            <strong class="me-2">Q{{$display_number}}</strong>
             <input type="number"
                   class="form-control text-center marks-input w-px-75"
-                  name="questions[{{$global_question_counter - 1}}][question_marks]"
+                  name="questions[{{$question_index}}][question_marks]"
                   value="{{ $question['marks_obtain'] !== null ? intval($question['marks_obtain']) : '' }}"
                   placeholder=""
                   min="0"
@@ -71,11 +60,11 @@
             <span class="ms-1">/{{ number_format($question['question_weightage'], 0) }}</span>
           </div>
 
-          <!-- Hidden fields -->
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][question_id]" value="{{ $question['question_id'] }}">
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][weightage]" value="{{ $question['question_weightage'] }}">
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][examination_configuration_details_id]" value="{{ $question['examination_configuration_details_id'] }}">
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][question_type]" value="{{ $question['question_type_id'] }}">
+          <!-- Hidden fields for question {{$question_index}} -->
+          <input type="hidden" name="questions[{{$question_index}}][question_id]" value="{{ $question['question_id'] }}">
+          <input type="hidden" name="questions[{{$question_index}}][weightage]" value="{{ $question['question_weightage'] }}">
+          <input type="hidden" name="questions[{{$question_index}}][examination_configuration_details_id]" value="{{ $question['examination_configuration_details_id'] }}">
+          <input type="hidden" name="questions[{{$question_index}}][question_type]" value="{{ $question['question_type_id'] }}">
         </div>
         @php $global_question_counter++; @endphp
         @endforeach
