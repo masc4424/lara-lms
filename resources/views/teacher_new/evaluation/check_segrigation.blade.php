@@ -79,7 +79,7 @@
               aria-controls="evaluatorCollapse">
         <div class="d-flex align-items-center justify-content-between w-100 me-3">
           <div>
-            <span class="fw-semibold">Evaluator</span>
+            <span class="fw-semibold">Evaluator123</span>
             <small class="text-muted ms-2">({{ $teacher_name_1 }})</small>
             @if($is_current_user_role_1)
               <span class="badge bg-primary ms-2">You</span>
@@ -329,13 +329,13 @@
                   
                   @foreach($questions as $key => $question)
                   @php 
-                    $marks_obtain = 'marks_obtain_'.$question->question_id; 
-                    $question_weightage = 'question_weightage_'.$question->question_id; 
+                    $marks_obtain = 'marks_obtain_'.$question->examination_question_id; 
+                    $question_weightage = 'question_weightage_'.$question->examination_question_id; 
                   @endphp
                   <td class="border text-center" style="min-width: 100px;">
                     <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
                       <span class="marks-display"
-                            data-question-id="{{ $question->question_id }}"
+                            data-question-id="{{ $question->examination_question_id }}"
                             data-student-id="{{ $student['assign_exam_student_id'] }}"
                             data-role-id="2"
                             data-max-marks="{{ $student[$question_weightage] }}"
@@ -486,13 +486,13 @@
                   
                   @foreach($questions as $key => $question)
                   @php 
-                    $marks_obtain = 'marks_obtain_'.$question->question_id; 
-                    $question_weightage = 'question_weightage_'.$question->question_id; 
+                    $marks_obtain = 'marks_obtain_'.$question->examination_question_id; 
+                    $question_weightage = 'question_weightage_'.$question->examination_question_id; 
                   @endphp
                   <td class="border text-center" style="min-width: 100px;">
                     <div class="d-flex justify-content-center align-items-center" style="height: 31px;">
                       <span class="marks-display"
-                            data-question-id="{{ $question->question_id }}"
+                            data-question-id="{{ $question->examination_question_id }}"
                             data-student-id="{{ $student['assign_exam_student_id'] }}"
                             data-role-id="3"
                             data-max-marks="{{ $student[$question_weightage] }}"
