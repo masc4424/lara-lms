@@ -49,8 +49,7 @@ class ExaminationEvaluationController extends Controller
                 "" as marks,
                 "" as duration,
                 aes.examination_id,
-                ate.exam_type as aet_exam_type,
-                tsd.top_sheet_details_id 
+                ate.exam_type as aet_exam_type
               FROM
                 `adm_tran_exam_schedule_foil`
               JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -77,9 +76,9 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               AND (
-                  (aet.role_id = 1 AND tsd.evaluation_status = "r")
-                OR (aet.role_id = 2 AND tsd.scrutinizer_status = "r")
-                OR (aet.role_id = 3 AND tsd.head_examiner_status = "r")
+                  (aet.role_id = 1 AND tsd.evaluation_status IN("r","s"))
+                OR (aet.role_id = 2 AND tsd.evaluation_status = "s" AND tsd.scrutinizer_status IN("r","s"))
+                OR (aet.role_id = 3 AND tsd.scrutinizer_status = "s" AND  tsd.head_examiner_status IN("r","s"))
               )
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
       $results = DB::select($sql);

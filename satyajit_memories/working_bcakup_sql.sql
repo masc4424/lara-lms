@@ -2,7 +2,7 @@ BEGIN
 
     DECLARE var_client_id INT;
     DECLARE var_default_venue INT;
-    DECLARE var_number_of_student INT DEFAULT 10000;
+    DECLARE var_number_of_student INT DEFAULT 100;
 
     SELECT client_id into var_client_id FROM `adm_tran_examination_schedule` WHERE examination_schedule_id = var_examination_schedule_id;
     
@@ -13,7 +13,7 @@ BEGIN
         FROM
             adm_tran_examination_schedule_application
         WHERE
-            examination_schedule_id = var_examination_schedule_id AND client_id = var_client_id AND application_status IN('p', 'sa', 'wp')
+            examination_schedule_id = var_examination_schedule_id AND client_id = var_client_id AND application_status IN('sa', 'wp')
     ) THEN
         UPDATE `adm_tran_examination_schedule` SET pre_exam_automation_status = 'f', pre_exam_automation_failure_reason = 'Application Status Pending' WHERE examination_schedule_id = var_examination_schedule_id;
     ELSE
@@ -84,16 +84,36 @@ BEGIN
                             JOIN adm_tran_examination_schedule_details AS esd
                             ON
                                 esd.examination_schedule_id = es.examination_schedule_id
-                            JOIN adm_tran_examination_schedule_application AS esa
+                            JOIN adm_tran_exam_schedule_student AS esa
                             ON
                                 esa.examination_schedule_id = es.examination_schedule_id
-                            JOIN adm_tran_exam_schedule_student AS ess
-                            ON
-                                ess.examination_schedule_id = esa.examination_schedule_id AND ess.registration_no = esa.registration_no
+                                and (
+                                    esa.sub_1 = esd.mst_courses_id
+                                    or esa.sub_2 = esd.mst_courses_id
+                                    or esa.sub_3 = esd.mst_courses_id
+                                    or esa.sub_4 = esd.mst_courses_id
+                                    or esa.sub_5 = esd.mst_courses_id
+                                    or esa.sub_6 = esd.mst_courses_id
+                                    or esa.sub_7 = esd.mst_courses_id
+                                    or esa.sub_8 = esd.mst_courses_id
+                                    or esa.sub_9 = esd.mst_courses_id
+                                    or esa.sub_10 = esd.mst_courses_id
+                                    or esa.sub_11 = esd.mst_courses_id
+                                    or esa.sub_12 = esd.mst_courses_id
+                                    or esa.sub_13 = esd.mst_courses_id
+                                    or esa.sub_14 = esd.mst_courses_id
+                                    or esa.sub_15 = esd.mst_courses_id
+                                    or esa.sub_16 = esd.mst_courses_id
+                                    or esa.sub_17 = esd.mst_courses_id
+                                    or esa.sub_18 = esd.mst_courses_id
+                                    or esa.sub_19 = esd.mst_courses_id
+                                    or esa.sub_20 = esd.mst_courses_id)
+
+
                             LEFT JOIN adm_mst_venue_selection as vs
                             ON 
                                 vs.examination_schedule_details_id = esd.examination_schedule_details_id
-                            WHERE es.examination_schedule_id = var_examination_schedule_id AND esa.application_status = 'c' AND vs.examination_schedule_details_id IS NULL
+                            WHERE es.examination_schedule_id = var_examination_schedule_id AND esa.is_active = 'y' AND vs.examination_schedule_details_id IS NULL
                             ORDER BY
                                 esd.examination_schedule_details_id ASC;
                     
@@ -231,7 +251,9 @@ BEGIN
                                 examination_schedule_details_id, 
                                 venue_id, 
                                 foil_number, 
-                                foil_no, 
+                                foil_no,
+                                range_from, 
+                                range_to,
                                 foil_code, 
                                 created_by
                             ) 
@@ -239,7 +261,9 @@ BEGIN
                                 ffd.examination_schedule_details_id, 
                                 esv.venue_id, 
                                 ffd.final_foil_number, 
-                                ffd.final_foil_no, 
+                                ffd.final_foil_no,
+                                1000 * (ffd.final_foil_no-1) +1 as range_from,
+                                1000 * ffd.final_foil_no as range_to,
                                 'xxx' AS foil_code, 
                                 var_client_id AS created_by 
                             FROM temp_foil_final_data AS ffd 
@@ -247,24 +271,50 @@ BEGIN
                                 ON esv.exam_schedule_venue_id = ffd.exam_schedule_venue_id;
 
 
-                            INSERT INTO adm_tran_foil_registration_question_papper (
-                                examination_schedule_details_id,
-                                exam_schedule_foil_id, 
-                                registration_no, 
-                                created_by
-                            ) 
-                            SELECT 
-                                ffd.examination_schedule_details_id,
-                                esf.exam_schedule_foil_id, 
-                                tfrd.registration_no, 
-                                var_client_id AS created_by 
-                            FROM adm_tran_exam_schedule_foil AS esf 
-                            JOIN temp_foil_final_data AS ffd 
-                                ON ffd.final_foil_number = esf.foil_number 
-                            JOIN temp_foil_raw_data AS tfrd 
-                                ON tfrd.gen_tem_foil_no = ffd.gen_tem_foil_no 
-                            AND tfrd.exam_schedule_venue_id = ffd.exam_schedule_venue_id;
-
+                            INSERT INTO adm_tran_foil_registration_question_papper(
+                            examination_schedule_details_id,
+                            exam_schedule_foil_id,
+                            registration_no,
+                            created_by
+                            )
+                            SELECT
+                            t1.examination_schedule_details_id,
+                            esf.exam_schedule_foil_id,
+                            t1.registration_no,
+                            t1.created_by
+                            FROM
+                            (
+                            SELECT
+                            esd.examination_schedule_details_id,
+                            esa.registration_no,
+                            vs.venue_id,
+                            esd.created_by,
+                            ROW_NUMBER() OVER(
+                            PARTITION BY esd.examination_schedule_details_id,
+                            esd.examination_schedule_details_id
+                            ORDER BY
+                            esd.examination_schedule_details_id
+                            ) AS sl_no
+                            FROM
+                            adm_tran_examination_schedule_details AS esd
+                            JOIN adm_tran_exam_schedule_student AS esa
+                            ON
+                            esa.examination_schedule_id = esd.examination_schedule_id AND(
+                            esa.sub_1 = esd.mst_courses_id OR esa.sub_2 = esd.mst_courses_id OR esa.sub_3 = esd.mst_courses_id OR esa.sub_4 = esd.mst_courses_id OR esa.sub_5 = esd.mst_courses_id OR esa.sub_6 = esd.mst_courses_id OR esa.sub_7 = esd.mst_courses_id OR esa.sub_8 = esd.mst_courses_id OR esa.sub_9 = esd.mst_courses_id OR esa.sub_10 = esd.mst_courses_id OR esa.sub_11 = esd.mst_courses_id OR esa.sub_12 = esd.mst_courses_id OR esa.sub_13 = esd.mst_courses_id OR esa.sub_14 = esd.mst_courses_id OR esa.sub_15 = esd.mst_courses_id OR esa.sub_16 = esd.mst_courses_id OR esa.sub_17 = esd.mst_courses_id OR esa.sub_18 = esd.mst_courses_id OR esa.sub_19 = esd.mst_courses_id OR esa.sub_20 = esd.mst_courses_id
+                            )
+                            JOIN adm_mst_venue_selection AS vs
+                            ON
+                            vs.examination_schedule_details_id = esd.examination_schedule_details_id AND vs.registration_no = esa.registration_no
+                            WHERE
+                            esd.examination_schedule_id = var_examination_schedule_id) AS t1
+                            JOIN adm_tran_exam_schedule_foil AS esf
+                            ON
+                            esf.examination_schedule_details_id = t1.examination_schedule_details_id AND esf.venue_id = t1.venue_id AND t1.sl_no BETWEEN esf.range_from AND esf.range_to
+                            LEFT JOIN adm_tran_foil_registration_question_papper AS frqp
+                            ON
+                            frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id AND frqp.registration_no = t1.registration_no AND frqp.examination_schedule_details_id = t1.examination_schedule_details_id
+                            WHERE
+                            frqp.foil_registration_question_papper_id IS NULL;
 
                             INSERT INTO `adm_tran_top_sheet_details`( `exam_schedule_foil_id`, `number_of_student`, `absent_student`,`created_by`)
 

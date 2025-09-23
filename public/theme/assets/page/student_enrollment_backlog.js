@@ -1,118 +1,65 @@
 'use strict';
 
 window.onload = (function () {
-  var dt_basic_table = $('.datatables-basic'),
-      dt_basic;
+  loadSelect2();
+  
+  var dt_ajax_table = '.datatables-ajax',
+      page = $('.card-datatable').data('page'),
+      ajaxUrl = $('.card-datatable').data('ajax-url');
+  
+  if ($(dt_ajax_table).length>0) {
+    var config = {
+      url: ajaxUrl,
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+      },
+      columns: [
+        { data: 'program_student_id', name: 'program_student_id', width: '5%' },
+        { data: 'full_name', name: 'full_name', width: '15%' },
+        { data: 'student_id', name: 'student_id', width: '15%' },
+        { data: 'email', name: 'email', width: '15%' },
+        { data: 'phone', name: 'phone', width: '15%' },
+        { data: 'courses', name: 'courses', width: '15%' },
+      ],
+      columnDefs: [
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="program_student_ids[]" value="'+full.program_student_id+'">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        { targets: 5, orderable: false }
+      ],
 
-  if (typeof term_id !== 'undefined' && term_id !== '') {
-    $('#term_id').change();
+      order: [],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
+      },
+      pageLength: 100
+    };
+    loadDT(dt_ajax_table, config);
   }
 
-  setTimeout(() => {
-    $('.dataTables_filter .form-control').removeClass('form-control-sm');
-    $('.dataTables_length .form-select').removeClass('form-select-sm');
-  }, 300);
-
-  loadSelect2();
-
-  $.validator.setDefaults({
-    submitHandler: function(form) {
-      var data = $(form).serialize();
-      
-      initializeDataTable(data);
-      
-      if (history.pushState) {
-        var newUrl = window.location.protocol + "//" + window.location.host + 
-                     window.location.pathname + '?' + data;
-        window.history.pushState({ path: newUrl }, '', newUrl);
-
-        window.location.reload();
-      }
-      
-      return false;
-    }
+  $(document).on('click', '#search', function() {
+    config.data = {
+      term_id: $('#term_id').val(),
+      examination_schedule_id : $('#examination_schedule_id').val(),
+      university_program_id: $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      status: $('#status').val(),
+      student_id : $('#student_id').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
   });
 
-  // $(document).on('click', '.form-open', function() {
-  //   var title = $(this).data('title'),
-  //       ajaxFormUrl = $(this).data('action'),
-  //       applicationId = $(this).data('application-id'); 
-  //   $.ajax({
-  //     headers: {
-  //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-  //     },
-  //     type: "GET",
-  //     url: ajaxFormUrl,
-  //     data: { application_id: applicationId }, 
-  //     dataType: "json",
-  //     beforeSend: function() { 
-  //       $('.modal[data-id="commonModal"] .modal-title').html(title);
-  //       $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', true);
-  //       $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-  //       $('.modal[data-id="commonModal"]').modal('show');
-  //     },
-  //     success: function(data) {
-  //       if (data.error) {
-  //         toastr.error(data.error);
-  //         $('.modal[data-id="commonModal"]').modal('hide');
-  //       } else {
-  //         $('.modal[data-id="commonModal"] form').attr('action', data.action);
-  //         $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
-  //         $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-  //         $('.modal[data-id="commonModal"]').modal('show');
-  //         loadModalSelect2();
-  //         // Add form submission handler for the loaded form
-  //         $('.modal[data-id="commonModal"] form').off('submit').on('submit', function(e) {
-  //           e.preventDefault(); // Prevent normal form submission
-  //           var form = $(this);
-  //           var formData = new FormData(this);
-  //           $.ajax({
-  //             headers: {
-  //               'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-  //             },
-  //             type: "POST",
-  //             url: form.attr('action'),
-  //             data: formData,
-  //             processData: false,
-  //             contentType: false,
-  //             dataType: "json",
-  //             beforeSend: function() {
-  //               form.find('button[type="submit"]').prop('disabled', true);
-  //             },
-  //             success: function(response) {
-  //               if (response.success) {
-  //                 toastr.success(response.message);
-  //                 $('.modal[data-id="commonModal"]').modal('hide');
-  //                 location.reload();
-  //               } else if (response.error) {
-  //                 toastr.error(response.error.join(', '));
-  //               } else {
-  //                 toastr.error(response.message || "Something went wrong!");
-  //               }
-  //             },
-  //             error: function(xhr) {
-  //               var response = JSON.parse(xhr.responseText);
-  //               if (response.error) {
-  //                 toastr.error(response.error.join(', '));
-  //               } else {
-  //                 toastr.error(response.message || "Something went wrong!");
-  //               }
-  //             },
-  //             complete: function() {
-  //               form.find('button[type="submit"]').prop('disabled', false);
-  //             }
-  //           });
-  //         });
-  //       }
-  //     },
-  //     error: function() {
-  //       toastr.error("Something went wrong! Please try again");
-  //     }
-  //   });   
-  // });
-
- 
-  
   $('#validation-form').validate({
     rules: {
       program_id: {
@@ -165,209 +112,35 @@ window.onload = (function () {
     $('#status').change();
   }
 
-  // $(document).on('click', '.side_modal_open', function() {
-  //   var ajaxFormUrl = $(this).data('action');
-  //   $.ajax({
-  //     headers: {
-  //       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-  //     },
-  //     type: "get",
-  //     url: ajaxFormUrl,
-  //     dataType: "json",
-  //     beforeSend: function() {         
-  //       $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
-  //     },
-  //     success: function(data) {
-  //       if (data.error) {
-  //         toastr.error(data.error);
-  //         $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
-  //       } else {
-  //         $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
-  //         $('.side_modal[data-id="common_sideModal"]').offcanvas('show'); 
-          
-  //         initializeCourseSelectionScript();
-  //       }
-  //     },
-  //     error: function(XMLHttpRequest, textStatus, errorThrown) {
-  //       toastr.error("Something went wrong! Please try again");
-  //       $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
-  //     }
-  //   });   
-  // });
-
-  // $(document).on('submit', '.form-delete', function(event) {
-  //   event.preventDefault();
-  //   var termText = $(this).data('title'),
-  //       data = $(this).serialize(),
-  //       action = $(this).attr('action');
-  //   Swal.fire({
-  //     title: 'Are you sure you want to delete '+termText+' ?',
-  //     icon: 'warning',
-  //     showCancelButton: true,
-  //     confirmButtonText: 'Yes',
-  //     cancelButtonText: 'No',
-  //     customClass: {
-  //       confirmButton: 'btn btn-primary me-3',
-  //       cancelButton: 'btn btn-label-secondary'
-  //     },
-  //     buttonsStyling: false
-  //   }).then(function (result) {
-  //     if (result.value) {
-  //       $.ajax({
-  //         url: action,
-  //         data: data,
-  //         type: 'POST',
-  //         success: function(response) {
-  //           if(response.error) {
-  //             toastr.error(response.error);
-  //           } else {
-  //             window.location.href = response.redirect_url;
-  //             Swal.fire({
-  //               title: response.success,
-  //               text:  response.success_details,
-  //               icon: 'success',
-  //               customClass: {
-  //                 confirmButton: 'btn btn-primary'
-  //               },
-  //               buttonsStyling: false
-  //             }); 
-  //           }
-  //         },
-  //         error: function(XMLHttpRequest, textStatus, errorThrown) {
-  //           toastr.error("Something went wrong! Please try again");
-  //         }
-  //       });
-  //     }
-  //   });    
-  // });
-
-  function initializeDataTable(formData) {
-    $('#dataTableCard').show();
+  // Function to update the select-all checkbox state
+  function updateSelectAllCheckbox() {
+    var totalCheckboxes = $('input.program-student-checkbox').length;
+    var checkedCheckboxes = $('input.program-student-checkbox:checked').length;
+    var selectAllCheckbox = $('#select-all-checkbox');
     
-    if ($.fn.DataTable.isDataTable('#Table')) {
-      $('#Table').DataTable().destroy();
+    if (checkedCheckboxes === 0) {
+      selectAllCheckbox.prop('checked', false);
+      selectAllCheckbox.prop('indeterminate', false);
+    } else if (checkedCheckboxes === totalCheckboxes) {
+      selectAllCheckbox.prop('checked', true);
+      selectAllCheckbox.prop('indeterminate', false);
+    } else {
+      selectAllCheckbox.prop('checked', false);
+      selectAllCheckbox.prop('indeterminate', true);
     }
-    
-    dt_basic = $('#Table').DataTable({
-      processing: true,
-      serverSide: true,
-      ajax: {
-        url: $('#validation-form').attr('action'),
-        type: 'GET',
-        data: function(d) {
-          var formParams = new URLSearchParams(formData);
-          for (const [key, value] of formParams.entries()) {
-            d[key] = value;
-          }
-          return d;
-        },
-        error: function(xhr, error, thrown) {
-          console.error('DataTables error:', error);
-          
-          if (xhr.status === 500) {
-            toastr.error("Server error occurred. Please try again later.");
-          } else if (xhr.status === 422) {
-            toastr.error("Validation error. Please check your inputs.");
-          } else {
-            toastr.error("Could not load data. Please check your selection and try again.");
-          }
-        }
-      },
-      columns: [
-        { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false },
-        { data: 'name', name: 'name' },
-        { data: 'student_id', name: 'student_id' },
-        { data: 'email', name: 'email' },
-        { data: 'phone', name: 'phone' },
-        { data: 'courses', name: 'courses' },
-      ],
-      columnDefs: [
-          {
-              targets: 0,
-              searchable: false,
-              orderable: false,
-              render: function (data, type, full, meta) {
-                return `<input type="checkbox" class="dt-checkboxes form-check-input program-student-checkbox" name="program_student_ids[]" value="${data}" checked>`;
-              },
-              checkboxes: {
-                  selectRow: false,
-                  selectAllRender: '<input type="checkbox" class="form-check-input" id="select-all-checkbox" checked>'
-              }
-          }
-      ],
-
-      order: [[1, 'asc']],
-      dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-      displayLength: 10,
-      lengthMenu: [10, 25, 50, 75, 100],
-      buttons: [
-        {
-          extend: 'collection',
-          className: 'btn btn-label-primary dropdown-toggle me-2',
-          text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
-          buttons: [
-            {
-              extend: 'csv',
-              text: '<i class="ti ti-file-text me-1"></i>Csv',
-              className: 'dropdown-item'
-            },
-            {
-              extend: 'excel',
-              text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
-              className: 'dropdown-item'
-            },
-            {
-              extend: 'pdf',
-              text: '<i class="ti ti-file-description me-1"></i>Pdf',
-              className: 'dropdown-item',
-              orientation: 'landscape'
-            },
-          ]
-        },
-      ],
-      language: {
-        processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
-        search: "_INPUT_",
-        searchPlaceholder: "Search students here...",
-        zeroRecords: "No matching records found. Please check your selection criteria.",
-        emptyTable: "No data available. Please select filters and click Search."
-      },
-      drawCallback: function() {
-        // After each draw, ensure the select-all checkbox reflects the current state
-        updateSelectAllCheckbox();
-      }
-    });
-}
-
-// Function to update the select-all checkbox state
-function updateSelectAllCheckbox() {
-  var totalCheckboxes = $('input.program-student-checkbox').length;
-  var checkedCheckboxes = $('input.program-student-checkbox:checked').length;
-  var selectAllCheckbox = $('#select-all-checkbox');
-  
-  if (checkedCheckboxes === 0) {
-    selectAllCheckbox.prop('checked', false);
-    selectAllCheckbox.prop('indeterminate', false);
-  } else if (checkedCheckboxes === totalCheckboxes) {
-    selectAllCheckbox.prop('checked', true);
-    selectAllCheckbox.prop('indeterminate', false);
-  } else {
-    selectAllCheckbox.prop('checked', false);
-    selectAllCheckbox.prop('indeterminate', true);
   }
-}
 
-// Handle select-all checkbox change
-$(document).on('change', '#select-all-checkbox', function() {
-  var isChecked = $(this).prop('checked');
-  $('input.program-student-checkbox').prop('checked', isChecked);
-});
+  // Handle select-all checkbox change
+  $(document).on('change', '#select-all-checkbox', function() {
+    var isChecked = $(this).prop('checked');
+    $('input.program-student-checkbox').prop('checked', isChecked);
+  });
 
-// Handle individual checkbox change
-$(document).on('change', 'input.program-student-checkbox', function() {
-  updateSelectAllCheckbox();
-});
-  
+  // Handle individual checkbox change
+  $(document).on('change', 'input.program-student-checkbox', function() {
+    updateSelectAllCheckbox();
+  });
+    
   $(document).on('change', 'input[name="program_student_ids[]"]', function() {
     updateBulkActionButtons();
     
@@ -419,7 +192,7 @@ $(document).on('change', 'input.program-student-checkbox', function() {
         var originalHtml = bulkApproveBtn.html();
   
         $.ajax({
-          url: '/exam-enrollment/bulk-approve', // Direct URL instead of route()
+          url: '/exam-enrollment/bulk-approve',
           type: 'POST',
           data: {
             program_student_ids: selectedIds,
@@ -429,9 +202,11 @@ $(document).on('change', 'input.program-student-checkbox', function() {
             if (response.success) {
               toastr.success(response.message);
               
-              dt_basic.ajax.reload(null, false);
+              // Reload the whole page
+              setTimeout(function() {
+                window.location.reload();
+              }, 1000); // Give time for toast to show
               
-              $('#select-all-checkbox').prop('checked', false).prop('indeterminate', false);
             } else {
               toastr.error(response.message);
             }
@@ -455,7 +230,7 @@ $(document).on('change', 'input.program-student-checkbox', function() {
   
   // Individual approve function
   $(document).on('click', '.individual-approve-btn', function(e) {
-    e.preventDefault(); // Prevent the default link behavior
+    e.preventDefault();
     var applicationId = $(this).data('id');
     var button = $(this);
     
@@ -482,7 +257,12 @@ $(document).on('change', 'input.program-student-checkbox', function() {
           success: function(response) {
             if (response.success) {
               toastr.success(response.message);
-              dt_basic.ajax.reload(null, false);
+              
+              // Reload the whole page
+              setTimeout(function() {
+                window.location.reload();
+              }, 1000); // Give time for toast to show
+              
             } else {
               toastr.error(response.message || 'Approval failed');
             }
@@ -502,7 +282,7 @@ $(document).on('change', 'input.program-student-checkbox', function() {
     });
   });
 
-  //Individual alert 
+  // Individual alert 
   $(document).on('click', '.individual-alert-btn', function(e) {
     e.preventDefault(); 
     var applicationId = $(this).data('id');
@@ -520,7 +300,6 @@ $(document).on('change', 'input.program-student-checkbox', function() {
     }).then((result) => {
       if (result.isConfirmed) {
         var originalHtml = button.html();
-        // button.prop('disabled', true).html('<i class="ti ti-loader ti-spin"></i>');
 
         $.ajax({
           url: '/exam-enrollment/alert', 
@@ -532,7 +311,12 @@ $(document).on('change', 'input.program-student-checkbox', function() {
           success: function(response) {
             if (response.success) {
               toastr.success(response.message);
-              dt_basic.ajax.reload(null, false);
+              
+              // Reload the whole page
+              setTimeout(function() {
+                window.location.reload();
+              }, 1000); // Give time for toast to show
+              
             } else {
               toastr.error(response.message || 'Failed to send alert');
             }
@@ -555,11 +339,10 @@ $(document).on('change', 'input.program-student-checkbox', function() {
   // Delete course function with SweetAlert confirmation
   $(document).on('click', '.delete-course-btn', function(e) {
     e.preventDefault();
-    var examinationScheduleApplicntCourseId = $(this).data('application-id'); // Changed to use data-id
+    var examinationScheduleApplicntCourseId = $(this).data('application-id');
     var button = $(this);
     var courseRow = button.closest('.card');
     
-    // Debug: Log the values
     console.log('Examination Schedule Applicant Course ID:', examinationScheduleApplicntCourseId);
     
     if (!examinationScheduleApplicntCourseId) {
@@ -579,10 +362,9 @@ $(document).on('change', 'input.program-student-checkbox', function() {
     }).then((result) => {
       if (result.isConfirmed) {
         var originalHtml = button.html();
-        // button.prop('disabled', true).html('<i class="ti ti-loader ti-spin"></i>');
   
         $.ajax({
-          url: `/exam-enrollment/delete/${examinationScheduleApplicntCourseId}`, // URL parameter not used in your controller
+          url: `/exam-enrollment/delete/${examinationScheduleApplicntCourseId}`,
           type: 'POST',
           data: {
             examination_schedule_applicnt_course_id: examinationScheduleApplicntCourseId,
@@ -668,7 +450,7 @@ $(document).on('change', 'input.program-student-checkbox', function() {
       cancelButtonText: 'No'
     }).then((result) => {
       if (result.isConfirmed) {
-        var bulkSendAlertBtn = $('.dt-buttons .btn-primary');
+        var bulkSendAlertBtn = $('.dt-buttons .btn-warning');
         var originalHtml = bulkSendAlertBtn.html();
   
         $.ajax({
@@ -682,9 +464,11 @@ $(document).on('change', 'input.program-student-checkbox', function() {
             if (response.success) {
               toastr.success(response.message);
               
-              dt_basic.ajax.reload(null, false);
+              // Reload the whole page
+              setTimeout(function() {
+                window.location.reload();
+              }, 1000); // Give time for toast to show
               
-              $('#select-all-checkbox').prop('checked', false).prop('indeterminate', false);
             } else {
               toastr.error(response.message);
             }
@@ -732,18 +516,18 @@ $(document).on('change', 'input.program-student-checkbox', function() {
     $('#status').on('change', function () {
         toggleButtons();
     });
-});
-
-$(document).ready(function () {
-  var actionType = null; // store which button was clicked
-
-  // Capture which button was clicked
-  $('#student-enrollment-form .submit-form').on('click', function(e) {
-      actionType = $(this).data('action'); // 'submit' or 'remove'
   });
 
-  // Handle form submission
-  $('#student-enrollment-form').on('submit', function(e) {
+  $(document).ready(function () {
+    var actionType = null; // store which button was clicked
+
+    // Capture which button was clicked
+    $('#student-enrollment-form .submit-form').on('click', function(e) {
+        actionType = $(this).data('action'); // 'submit' or 'remove'
+    });
+
+    // Handle form submission - FIXED VERSION
+    $('#student-enrollment-form').on('submit', function(e) {
       e.preventDefault();
 
       if (!actionType) {
@@ -760,7 +544,7 @@ $(document).ready(function () {
           return;
       }
 
-      var examination_schedule_id = $('input[name="examination_schedule_id"]').val();
+      var examination_schedule_id = $('#examination_schedule_id').val();
 
       $.ajax({
           url: $(this).attr('action'),
@@ -774,20 +558,24 @@ $(document).ready(function () {
           success: function(response) {
               if (response.success) {
                   toastr.success(response.message);
-                  dt_basic.ajax.reload(null, false); // reload DataTable
+                  
+                  // Reload the whole page
+                  setTimeout(function() {
+                      window.location.reload();
+                  }, 1000); // Give time for toast to show
+                  
               } else {
                   toastr.error(response.message || 'Something went wrong.');
               }
-              actionType = null; // reset after submission
+              actionType = null;
           },
           error: function(xhr) {
               toastr.error('Error: ' + xhr.responseText);
               actionType = null;
           }
       });
+    });
   });
-});
-
   
   var urlParams = new URLSearchParams(window.location.search);
   if (urlParams.has('term_id') &&  
@@ -873,4 +661,17 @@ $(document).ready(function () {
   }
 
   initializeCourseSelectionScript();
+
+  // Debug helper function
+  function debugDataTable() {
+    console.log('DataTable debug info:');
+    console.log('dt_basic exists:', !!dt_basic);
+    console.log('DataTable is initialized:', $.fn.DataTable.isDataTable('#Table'));
+    console.log('Table element exists:', $('#Table').length);
+    console.log('Form data:', $('#validation-form').serialize());
+  }
+
+  // Make debug function available globally for testing
+  window.debugDataTable = debugDataTable;
+
 });
