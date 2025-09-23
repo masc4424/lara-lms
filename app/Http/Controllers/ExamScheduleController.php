@@ -240,7 +240,7 @@ class ExamScheduleController extends Controller
         'application_end_date' => 'required',
         'term_id' => 'required',
         'is_graded' => 'required',
-        'examination_configuration_id' => 'required'
+        // 'examination_configuration_id' => 'required'
       ]);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
