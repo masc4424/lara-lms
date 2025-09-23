@@ -51,9 +51,11 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h4 class="card-header">{{ __("adminstaticword.Foil") }} {{ __("adminstaticword.Distribution") }}</h4>
+      @if(permissionCheck(['bulk_foil_distribution','All Permission']))
       <a href="{{ route('foil_distribution.bulk')}}" class="btn btn-primary waves-effect waves-light">
         {{ __("adminstaticword.Bulk") }} {{ __("adminstaticword.Foil") }} {{ __("adminstaticword.Distribution") }}
       </a>
+      @endif
     </div>
   </div>
 </div>

@@ -682,24 +682,28 @@
       @endif
 
       <!-- Post Exam -->
-      @if(permissionCheck(['attendance_sheet_entry','assign_evaluator','upload_answer_sheet','evaluation','result_entry','manual_result_entry','result_templates','schedule_result_template','result_process','print_marksheet','All Permission']))
+      @if(permissionCheck(['attendance_sheet_entry','assign_evaluator','upload_answer_sheet','evaluation','result_entry','manual_result_entry','result_templates','schedule_result_template','result_process','print_marksheet','foil_distribution','top_sheet','All Permission']))
       <li class="menu-item  {{ Nav::hasSegment(['foil_distribution','top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
         <ul class="menu-sub">
 
+          @if(permissionCheck(['foil_distribution','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['foil_distribution'],1) }}">
             <a href="{{route('foil_distribution')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}">{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}</div>
             </a>
           </li>
+          @endif
 
+          @if(permissionCheck(['top_sheet','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['top_sheet'],1) }}">
             <a href="{{route('top_sheet')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.TopSheet') }}">{{ __('adminstaticword.TopSheet') }} </div>
             </a>
           </li>
+          @endif
           
           @if(permissionCheck(['attendance_sheet_entry','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup-attendance'],1) }}">
