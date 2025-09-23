@@ -141,6 +141,7 @@
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.No') }}.</th>
+          <th>{{ __('adminstaticword.No') }}. {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Student') }}</th>
           <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.Evaluation') }}</th>
           <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.scrutiny') }}</th>
           <th>{{ __('adminstaticword.Status') }} {{ __('adminstaticword.Of') }} {{ __('adminstaticword.hoe') }}</th>
