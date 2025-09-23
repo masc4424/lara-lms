@@ -31,3 +31,8 @@ DROP TABLE `rcciit_20250916`.`adm_gc_marking_scheme_course`
 ALTER TABLE `adm_tran_gc_marking_scheme_ind_total_custom_marks` CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` INT NULL DEFAULT NULL;
 ALTER TABLE `adm_tran_marking_scheme_co` CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` INT NOT NULL;
 
+ALTER TABLE adm_mst_ind_student_custom_marking_scheme_val
+ADD COLUMN is_show_for_student ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_active;
+ 
+ALTER TABLE adm_tran_examination 
+ADD COLUMN pdf_question_paper TEXT NULL AFTER question_paper_uploaded_file;
