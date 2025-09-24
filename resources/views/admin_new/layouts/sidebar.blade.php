@@ -689,18 +689,17 @@
         </a>
         <ul class="menu-sub">
 
+          @if(permissionCheck(['top_sheet','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment(['top_sheet'],1) }}">
+              <a href="{{route('top_sheet')}}" class="menu-link">
+                <div data-i18n="{{ __('adminstaticword.TopSheet') }}">{{ __('adminstaticword.TopSheet') }} </div>
+              </a>
+            </li>
+          @endif
           @if(permissionCheck(['foil_distribution','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['foil_distribution'],1) }}">
             <a href="{{route('foil_distribution')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}">{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}</div>
-            </a>
-          </li>
-          @endif
-
-          @if(permissionCheck(['top_sheet','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['top_sheet'],1) }}">
-            <a href="{{route('top_sheet')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.TopSheet') }}">{{ __('adminstaticword.TopSheet') }} </div>
             </a>
           </li>
           @endif

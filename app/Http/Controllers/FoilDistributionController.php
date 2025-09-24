@@ -197,20 +197,21 @@ class FoilDistributionController extends Controller
       // Apply datatable type specific logic
       if ($datatable_type == 'single') {
         $query->whereIn('c.id', function ($q) {
-          $q->select('course_id')
-            ->from('adm_trn_course_user')
-            ->groupBy('course_id')
-            ->havingRaw('COUNT(user_id) = 1');
-        });
-      } elseif ($datatable_type == 'multi') {
-          $query->whereIn('c.id', function ($q) {
             $q->select('course_id')
               ->from('adm_trn_course_user')
               ->groupBy('course_id')
-              ->havingRaw('COUNT(user_id) >= 1');
+              ->havingRaw('COUNT(DISTINCT user_id) = 1');
+        })
+        ->groupBy('c.id');
+      } elseif ($datatable_type == 'multi') {
+          $query->whereIn('c.id', function ($q) {
+              $q->select('course_id')
+                ->from('adm_trn_course_user')
+                ->groupBy('course_id')
+                ->havingRaw('COUNT(DISTINCT user_id) > 1');
           })
           ->groupBy('c.id');
-      } elseif ($datatable_type == 'all') {
+        } elseif ($datatable_type == 'all') {
           $query->groupBy('c.id');
         }
 

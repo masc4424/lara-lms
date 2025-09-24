@@ -16,6 +16,7 @@ window.onload = (function () {
         {data: 'course_name', name: 'course_name', width: '30%'},
         {data: 'course_code', name: 'course_code', width: '30%'},
         {data: 'foil_number', name: 'foil_number', width: '30%'},
+        {data: 'number_of_student', name: 'number_of_student', width: '30%'},
         {data: 'evaluation_status', name: 'evaluation_status', width: '30%'},
         {data: 'scrutinizer_status', name: 'scrutinizer_status', width: '30%'},
         {data: 'head_examiner_status', name: 'head_examiner_status', width: '30%'},
@@ -33,24 +34,6 @@ window.onload = (function () {
         {data: 'head_examiner_reback_date', name: 'head_examiner_reback_date', width: '30%'},
       ],
       columnDefs: [ 
-        {
-          targets: 5,
-          render: function(data, type, row) {
-            if (!data || data === 'i') {
-              return '<span class="badge bg-label-secondary">Initial</span>';
-            } else if (data === 'a') {
-                return '<span class="badge bg-label-warning">Receipt</span>';
-            } else if (data === 'r') {
-                return '<span class="badge bg-label-primary">Accept</span>';
-            } else if (data === 'rb') {
-                return '<span class="badge bg-label-danger">Reback</span>';
-            } else if (data === 's') {
-                return '<span class="badge bg-label-success">Submitted</span>';
-            } else {
-                return data;
-            }
-          }
-        },
         {
           targets: 6,
           render: function(data, type, row) {
@@ -86,11 +69,25 @@ window.onload = (function () {
                 return data;
             }
           }
-        }, 
+        },
         {
           targets: 8,
-          render: function(data) { return data ? data : '-'; }
-        },
+          render: function(data, type, row) {
+            if (!data || data === 'i') {
+              return '<span class="badge bg-label-secondary">Initial</span>';
+            } else if (data === 'a') {
+                return '<span class="badge bg-label-warning">Receipt</span>';
+            } else if (data === 'r') {
+                return '<span class="badge bg-label-primary">Accept</span>';
+            } else if (data === 'rb') {
+                return '<span class="badge bg-label-danger">Reback</span>';
+            } else if (data === 's') {
+                return '<span class="badge bg-label-success">Submitted</span>';
+            } else {
+                return data;
+            }
+          }
+        }, 
         {
           targets: 9,
           render: function(data) { return data ? data : '-'; }
@@ -133,6 +130,10 @@ window.onload = (function () {
         },
         {
           targets: 19,
+          render: function(data) { return data ? data : '-'; }
+        },
+        {
+          targets: 20,
           render: function(data) { return data ? data : '-'; }
         }
       ],

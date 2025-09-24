@@ -266,6 +266,54 @@ loadSelect2()
     }   
   })
 
+  $(document).on('submit', '.form-generate', function(event) {
+    event.preventDefault();
+    var scheduleTitle = $(this).closest('tr').find('td:first').text(),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    
+    Swal.fire({
+      title: 'Are you sure you want to finalize application for "' + scheduleTitle + '" ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {            
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              location.reload();
+              
+              Swal.fire({
+                title: 'Success!',
+                text: response.success || 'Application Process finalized successfully',
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
   $(document).on('click', '#search', function() {
     let term_id = $('#term_id').val();
     let examination_name_id = $('#examination_name_id').val();
