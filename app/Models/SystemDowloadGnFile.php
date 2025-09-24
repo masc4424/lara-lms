@@ -10,7 +10,7 @@ class SystemDowloadGnFile extends Model
 {
   protected $table = 'adm_mst_system_dowload_gn_file';
   protected $primaryKey = 'id';
-
+  public $timestamps = false;
   protected $fillable = [
     'name',
     'is_deleted',
