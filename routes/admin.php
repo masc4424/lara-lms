@@ -2728,6 +2728,7 @@ Route::prefix('mentorship-diary')->group(function () {
         Route::any('/review-student-list','MentorController@reviewStudentListAjax')->name('mentors.reviewStudentListAjax');
         Route::any('/pending-student-list','MentorController@pendingStudentRequestAjax')->name('mentors.pendingStudentRequestAjax');
         Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor_with_reason')->name('mentors.change_mentor_with_reason');
+        Route::any('/request-mentor/{student_id}','MentorController@add_mentor')->name('mentors.add_mentor');
     });
 });
 Route::prefix('term-calendar')->group(function (){
