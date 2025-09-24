@@ -55,7 +55,7 @@ class CustomMarksController extends Controller
             'msc.gc_marking_scheme_course_id',
             'msc.gc_marking_scheme_header_id',
             'cu.is_marking_scheme_final_submit',
-            'cu.university_program_id',
+            'up.university_program_id',
             'cu.section_id'
         )
         ->where('cu.user_id',Auth::User()->id)
@@ -102,7 +102,7 @@ class CustomMarksController extends Controller
         //         return '<span class="badge bg-label-danger">No</span>';
         //     }
         // })
-
+        
         ->addColumn('action', function ($row) {
           $btn = '';
           if(permissionCheck(['teacher_custom_marks_view','All Permission'])){ 

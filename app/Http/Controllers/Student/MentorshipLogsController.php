@@ -37,10 +37,13 @@ class MentorshipLogsController extends Controller
                                     ->first();
     
                                     $this->data['mentor'] = User::join('adm_tran_mentor_assign as ma', 'ma.teacher__id','users.id')
+                                    ->join('roles as r','r.id','=','users.role')
+                                    ->join('adm_trn_client_role as cr','cr.spatie_unique_name','=','r.name')
                                     ->where('ma.student_id', Auth::user()->id)
                                     ->where('ma.is_active', 'y')
                                     ->where('ma.client_id', Auth::user()->client_id)
-                                    ->select(['users.*'])
+                                    ->select(['users.*',
+                                    'cr.role_name'])
                                     ->first();
                                 
                                 if ($this->data['mentor']) {
@@ -56,7 +59,7 @@ class MentorshipLogsController extends Controller
                                         'department' => $this->data['mentor']->program_name ?? '',
                                         'semester'   => $this->data['mentor']->semester_name ?? '',
                                         'user_img'   => $this->data['mentor']->user_img,
-                                        'role'       => 'Teacher',
+                                        'role'       => $this->data['mentor']->role_name,
                                     ];
                                 } else {
                                     $this->data['mentor_data'] = null; 
@@ -325,22 +328,22 @@ class MentorshipLogsController extends Controller
 
   public function storeRating(Request $request)
   {
-      $request->validate([
-          'number_of_rating' => 'required',
-      ]);
+        $request->validate([
+            'number_of_rating' => 'required',
+        ]);
 
-      MentorDiractoryRatingModel::create([
-          'mentor_diractory_id' => $request->mentor_diractory_id,
-          'reason_esc'          => $request->reason_esc,
-          'number_of_rating'    => $request->number_of_rating,
-          'student_id'          => Auth::id(),
-          'client_id'           => Auth::user()->client_id,
-          'is_active'           => 'y',
-          'created_by'          => Auth::id(),
-      ]);
+        MentorDiractoryRatingModel::create([
+            'mentor_diractory_id' => $request->mentor_diractory_id,
+            'reason_esc'          => $request->reason_esc,
+            'number_of_rating'    => $request->number_of_rating,
+            'student_id'          => Auth::id(),
+            'client_id'           => Auth::user()->client_id,
+            'is_active'           => 'y',
+            'created_by'          => Auth::id(),
+        ]);
 
-      return redirect()->back()->with('success', 'Session rated successfully.');
-  }
+        return redirect()->back()->with('success', 'Session rated successfully.');
+    }
 
 
   public function reason(Request $request) 
@@ -412,4 +415,33 @@ class MentorshipLogsController extends Controller
       ]);
     }
   }
+
+    public function mentor_request(Request $request) 
+    {
+      DB::beginTransaction();
+      try {
+            MentorChangeApplication::where('student_id', Auth::user()->id)
+              ->where('is_active', 'y')
+              ->insert([
+                  'change_mentor_request' => 'a',
+                  'created_by' => Auth::user()->id,
+              ]);
+          
+
+          ActivityLog::create_activity_log(
+              'update',
+              'Request Mentor',
+              "Student mentor request sent"
+          );
+
+          DB::commit();
+          return redirect()->back()->with('success', 'Mentor requested successfully');
+     
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
+      
+    
+    }
 }

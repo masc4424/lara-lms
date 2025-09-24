@@ -275,4 +275,45 @@ class CourseController extends BaseController
       }
     }
   }
+
+  public function deleteCourse(Request $request)
+  {
+    $lmsClientId     = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+
+    try {
+      $header_data = [
+        "module_name" => "course_master_api",
+        "status"      => 1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      $header_id = APIImportHeader::createHeader($header_data);
+
+      $validator = Validator::make($request->all(), [
+        'erpId' => 'required'
+      ]);
+
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+
+      $erpId = $request->erpId;
+
+      $course = MstCourse::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
+
+      if (!$course) {
+        return $this->sendError("Course not found for erpId: {$erpId}", 404);
+      }
+
+      $course_name = $course->course_name;
+      $course->delete();
+
+      return $this->sendResponse(['course_name' => $course_name], "Course deleted successfully",'object');
+    } catch (\Exception $e) {
+        // dd($e);
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
 }

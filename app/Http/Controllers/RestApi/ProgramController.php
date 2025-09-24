@@ -92,6 +92,7 @@ class ProgramController extends BaseController
           'c5'                  => $value['degreeErpId'],
           'c6'                  => $value['levelOfStudyErpId'],
           'c7'                  => $value['semesterDurationErpId'],
+          'c8'                  => $value['status'],  
           'created_by'          => $lmsClientUserId
         ];
       }
@@ -126,6 +127,7 @@ class ProgramController extends BaseController
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
+              'is_active'          => ($val->c8 && ($val->c8 == 'n')) ? 'n' : 'y',
               'updated_by'          => $lmsClientUserId
             ];
             //Update Records
@@ -139,6 +141,7 @@ class ProgramController extends BaseController
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
+              'is_active'          => ($val->c8 && ($val->c8 == 'n')) ? 'n' : 'y',
               'client_id'           => $lmsClientId,
               'created_by'          => $lmsClientUserId,
               'erp_id'              => $val->c1
@@ -228,6 +231,15 @@ class ProgramController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
 
     try {
+      $header_data = [
+        "module_name" => "program_api",
+        "status"      => 1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      $header_id = APIImportHeader::createHeader($header_data);
+
       $validator = Validator::make($request->all(), [
         'erpId' => 'required'
       ]);
@@ -237,7 +249,6 @@ class ProgramController extends BaseController
       }
 
       $erpId = $request->erpId;
-
       $program = UniversityProgramModel::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
 
       if (!$program) {

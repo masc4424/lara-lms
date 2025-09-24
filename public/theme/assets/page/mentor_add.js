@@ -1,4 +1,5 @@
 'use strict';
+loadSelect2();
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
@@ -45,6 +46,24 @@ $(function () {
     loadDT(dt_ajax_table, config);
   }
 
+  $(document).on('click', '#search', function() {
+    config.data = {
+      mobile_no: $('#mobile_no').val(),
+      email : $('#email').val(),
+      full_name : $('#full_name').val(),
+      role : $('#role').val(),
+      status : $('#status').val(),
+      verified : $('#verified').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      account : $('#account').val(),
+      identification_number : $('#identification_number').val(),
+      datatable:true
+    };
+    loadDT(dt_ajax_table, config);
+  });
+
   // Enable/Disable assign button based on checkbox selection
   $(document).on('change', '.dt-checkboxes', function () {
     if ($('.dt-checkboxes:checked').length > 0) {
@@ -67,14 +86,14 @@ $(function () {
     $('#assignBtn').prop('disabled', true);
   });  
 
-  $(document).on('click', '#search', function() {
-    config.data = {
-      term_name: $('#term_name').val(),
+  // $(document).on('click', '#search', function() {
+  //   config.data = {
+  //     term_name: $('#term_name').val(),
     
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
-  });
+  //     datatable:true
+  //   };
+  //   loadDT(dt_ajax_table, config);
+  // });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
