@@ -3232,7 +3232,27 @@ class AjaxController extends Controller
 
         return response()->json($sections);
     }
-    
+
+    public function getMstCourseByProgram(Request $request)
+    {
+        $university_program_id = $request->input('university_program_id');
+        $program_id = $request->input('program_id');
+
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
+
+        $courses = DB::table('adm_mst_university_program_course_semester as upcs')
+            ->join('adm_mst_university_program_course as upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+            ->join('adm_mst_courses as c', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+            ->where('upcs.program_id', $program_id)
+            ->where('upc.university_program_id', $university_program_id)
+            ->where('c.is_active', 'y')
+            ->select('c.mst_courses_id', DB::raw("CONCAT(c.course_name, ' (', c.course_code, ')') as course_name"))
+            ->orderBy('c.course_name')
+            ->pluck('course_name', 'c.mst_courses_id');
+
+        return response()->json($courses);
+
+    }  
 } 
 
  
