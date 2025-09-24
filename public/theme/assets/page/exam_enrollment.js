@@ -72,24 +72,6 @@ window.onload = (function () {
 
   loadSelect2();
 
-  $.validator.setDefaults({
-    submitHandler: function(form) {
-      var data = $(form).serialize();
-      
-      initializeDataTable(data);
-      
-      if (history.pushState) {
-        var newUrl = window.location.protocol + "//" + window.location.host + 
-                     window.location.pathname + '?' + data;
-        window.history.pushState({ path: newUrl }, '', newUrl);
-
-        window.location.reload();
-      }
-      
-      return false;
-    }
-  });
-
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action'),

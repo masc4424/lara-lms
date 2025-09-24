@@ -47,7 +47,6 @@
 </div>
 <div class="row g-2 mb-2">
   <div class="col">
-    {{-- <form name="validation-form" id="validation-form" action="{{route('exam-enrollment.index')}}" method="get"> --}}
       <div class="accordion" id="accordionExample">
         <div class="card accordion-item">
           <h6 class="accordion-header" id="headingTwo">
@@ -101,8 +100,6 @@
           </div>
         </div>
       </div>
-    {{-- </form> --}}
-    {{-- @if(isset($university_program_id)) --}}
       <div class="card mt-3" id = "dataTableCard" style="display: none;">
         <div class="card-datatable table-responsive" data-ajax-url="{{route('exam-enrollment.index')}}" data-page="Exam Enrollment">
             <table class="datatables-ajax table">
@@ -120,7 +117,6 @@
             </table>
         </div>
       </div>
-    {{-- @endif  --}}
   </div>
 </div>
 @endsection
