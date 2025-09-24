@@ -71,9 +71,7 @@ class ExamEnrollmentController extends Controller
                 );
                 $firstRow = (clone $data)->first();
                 $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');
-
-                // $firstRow = $data->first();
-                // $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
+                     
             return DataTables::of($data)
                 ->filter(function ($query) use ($request) {
                     if ($request->has('search') && $request->input('search.value') != '') {
