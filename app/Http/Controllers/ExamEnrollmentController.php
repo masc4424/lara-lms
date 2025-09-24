@@ -93,7 +93,6 @@ class ExamEnrollmentController extends Controller
                         return $row['id']; 
                     }
                     return null;
-                    // return '<input type="checkbox" class="form-check-input dt-checkboxes" name="student_ids[]" value="' . $row->id . '" />';
                 })
                 ->addColumn('name', function ($row) use ($request) {
                     $shortName = strtoupper(substr($row['name'], 0, 1));
@@ -169,21 +168,12 @@ class ExamEnrollmentController extends Controller
                     } else {
                         switch (strtolower($row['status'])) {
                             case 'sa':
-                                // if (strtolower($row['final']) == 'n') {
-                                // $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
-                                // }
                                 if (strtolower($row['final']) == 'n') {
                                     $btn  = '<a href="' 
                                     . route('exam-enrollment.pay_now', ['student_id' => $row['student_primary_id'],
                                     'examination_schedule_id' => $examination_schedule_id]) 
                                     . '" class="btn btn-sm btn-primary">Pay and Complete Process</a>';                                        
                                 }
-                                //if (strtolower($row['final']) == 'n') {
-                                // $btn .= '<a href="' . route('exam-enrollment.student_details', [
-                                //     'student_id' => $row['student_primary_id'],
-                                //     'examination_schedule_id' => $examination_schedule_id
-                                // ]) . '" class="btn btn-sm btn-icon" title="Edit"><i class="ti ti-pencil"></i></a>';
-                                // }
                 
                             case 'wp':
                             case 'c':
@@ -192,9 +182,6 @@ class ExamEnrollmentController extends Controller
                                     'examination_schedule_id' => $examination_schedule_id
                                 ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
                 
-                                // if (strtolower($row['status']) == 'c') {
-                                //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download"><i class="ti ti-download"></i></a>';
-                                // }
                                 break;
                             case 'r':
                                 $btn .= '<a href="' . route('exam-enrollment.student_details', [

@@ -84,22 +84,34 @@ class ExamReviewEnrollmentController extends Controller
                 })
                 ->addColumn('name', function ($row) use ($request) {
                     $shortName = strtoupper(substr($row['name'], 0, 1));
-                    $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                
+                    if (!empty($row['user_img']) && ImageHelper::file_exists_check('profile_img/' . $row['user_img'])) {
+                        $imagePath = ImageHelper::file_get_path('profile_img/' . $row['user_img']);
+                        $avatarHtml = '<img src="' . $imagePath . '" alt="' . $row['name'] . '" 
+                                        class="rounded-circle pull-up" 
+                                        style="width:30px; height:30px; object-fit:cover;">';
+                    } else {
+                        $avatarHtml = default_user_profile_image($shortName, "rounded-circle pull-up");
+                    }
                 
                     $examination_schedule_id = $request->input('examination_schedule_id');
                 
-                    $url = route('review-exam-enrollment.student_details', [
+                    $url = route('exam-enrollment.student_details', [
                         'student_id' => $row['student_primary_id'],
                         'examination_schedule_id' => $examination_schedule_id
                     ]);
                 
+                    $isDisabled = strtolower($row['status']) === 'p';
+                
+                    $nameHtml = $isDisabled
+                        ? '<span class="text-muted fw-medium">' . $row['name'] . '</span>'
+                        : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
+                
                     return '<div class="d-flex align-items-center">
-                                <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
-                                    ' . $imagePath . '
+                                <div class="avatar avatar-sm me-2" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                                    ' . $avatarHtml . '
                                 </div>
-                                <div class="ms-2 text-primary">
-                                    <div><a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a></div>
-                                </div>
+                                <div>' . $nameHtml . '</div>
                             </div>';
                 })
                 ->addColumn('student_id', fn($row) => $row['student_id'])
