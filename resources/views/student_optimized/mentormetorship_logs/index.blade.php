@@ -278,13 +278,62 @@
     </div>
   </div>
 @else
+<div class="card">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-xl-4 col-lg-5 col-md-5 order-1 order-md-0">
+        <div class="customer-avatar-section">
+          <div class="d-flex align-items-center flex-column">
+            @if(!empty($student_profile_data['user_img']))
+              <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student_profile_data['user_img']) }}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+            @else
+              <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
+                {{ strtoupper($student_profile_data['short_name']) }}
+              </div>
+            @endif
 
-  <div class="card d-flex align-items-center justify-content-center mb-2">
-    <h5 class="text-center mb-2 mt-4">No mentors assigned yet.</h5>
-    <div class="text-center mb-1 mt-2">      
-      <img class="h-px-250" src="{{ asset('images/mentor/no_mentor.png') }}" alt="no_mentor">
+            <div class="mt-3">
+              <h4 class="mb-1 text-center">{{ $student_profile_data['full_name'] }}</h4>
+              <div class="flex-wrap my-2 position-relative" style="left: 64px;">
+                <div class="d-flex align-items-center gap-2 mb-">
+                  <div class="align-items-center d-flex gap-2 justify-content-between">
+                    <span class="btn btn-sm btn-label-primary waves-effect">
+                      <i class="fs-5 mx-xl-n5 ti ti-stack-2"></i>
+                    </span>
+                    <div class="gap-0 d-flex flex-column user-profile-details">
+                      <small>{{ $student_profile_data['department'] }}</small>
+                      <small>{{ $student_profile_data['semester'] }}</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-3 px-2">
+          <p>DOB: {{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</p>
+          <p>Contact: {{ $student_profile_data['phone'] }}</p>
+          <p>Email: {{ $student_profile_data['email'] }}</p>
+        </div>
+      </div>
+      <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 p-4 border">
+        <h5 class="text-center mb-2 mt-4">No mentors assigned yet.</h5>
+        <div class="text-center mb-1 mt-2">      
+          <img class="h-px-250" src="{{ asset('images/mentor/no_mentor.png') }}" alt="no_mentor">
+          <div>
+            <a href="javascript:void(0);" 
+                  class="btn btn-primary {{ $hasPendingRequest ? 'disabled' : '' }}" 
+                  data-action=""
+                  @if($hasPendingRequest) aria-disabled="true" onclick="return false;" @endif>
+                    {{ __('adminstaticword.Request') }} {{ __('adminstaticword.Mentor') }}
+                </a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+</div>
 @endif
 
 @endsection
