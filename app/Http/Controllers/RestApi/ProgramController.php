@@ -92,7 +92,7 @@ class ProgramController extends BaseController
           'c5'                  => $value['degreeErpId'],
           'c6'                  => $value['levelOfStudyErpId'],
           'c7'                  => $value['semesterDurationErpId'],
-          'c8'                  => $value['status'],  
+          'c8'                  => !empty($value['status']) ? $value['status'] : 'y',  
           'created_by'          => $lmsClientUserId
         ];
       }
