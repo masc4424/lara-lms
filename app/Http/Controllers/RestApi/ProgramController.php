@@ -92,6 +92,7 @@ class ProgramController extends BaseController
           'c5'                  => $value['degreeErpId'],
           'c6'                  => $value['levelOfStudyErpId'],
           'c7'                  => $value['semesterDurationErpId'],
+          'c8'                  => $value['status'],  
           'created_by'          => $lmsClientUserId
         ];
       }
@@ -126,6 +127,7 @@ class ProgramController extends BaseController
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
+              'is_active'          => ($val->c8 && ($val->c8 == 'n')) ? 'n' : 'y',
               'updated_by'          => $lmsClientUserId
             ];
             //Update Records
@@ -139,6 +141,7 @@ class ProgramController extends BaseController
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
+              'is_active'          => ($val->c8 && ($val->c8 == 'n')) ? 'n' : 'y',
               'client_id'           => $lmsClientId,
               'created_by'          => $lmsClientUserId,
               'erp_id'              => $val->c1
