@@ -200,7 +200,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
     });
 
 		Route::prefix('evaluation')->group(function (){
-			Route::get('check-bulk-papers/{exam_type}/{examination_id}','ExaminationEvaluationController@checkBulkPapers')->name('teacher.examination.segregate_details');
+			Route::get('check-bulk-papers/{exam_type}/{examination_id}/{top_sheet_id}','ExaminationEvaluationController@checkBulkPapers')->name('teacher.examination.segregate_details');
 			Route::get('/marks-edit/{student_id?}', 'ExaminationEvaluationController@marksEdit')->name('teacher.examination.marks_edit');
 			Route::any('/save-marks','ExaminationEvaluationController@save_marks_edit')->name('teacher.examination.save_marks');
 			Route::post('/save-role-marks', 'ExaminationEvaluationController@saveRoleMarks')->name('teacher.examination.saveRoleMarks');
