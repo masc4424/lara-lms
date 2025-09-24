@@ -228,6 +228,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('courses')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\CourseController@getCourses');
       Route::post('upsert', 'RestApi\CourseController@upsertCourses');
+      Route::post('delete', 'RestApi\CourseController@deleteCourse');
     });
 
     /*Routine Category*/
@@ -361,6 +362,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('term_category')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermCategoryController@getTermCategory');
       Route::post('upsert', 'RestApi\TermCategoryController@upsertTermCategory');
+      Route::post('delete', 'RestApi\TermCategoryController@deleteTermCategory');
     });
 
     Route::prefix('venue')->group(function () {

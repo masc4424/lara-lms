@@ -205,4 +205,45 @@ class TermCategoryController extends BaseController
       }
     }
   }
+
+  public function deleteTermCategory(Request $request)
+  {
+    $lmsClientId     = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+
+    try {
+      $header_data = [
+        "module_name" => "term_category_api",
+        "status"      => 1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      $header_id = APIImportHeader::createHeader($header_data);
+
+      $validator = Validator::make($request->all(), [
+        'erpId' => 'required'
+      ]);
+
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+
+      $erpId = $request->erpId;
+
+      $semester = ProgramModel::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
+
+      if (!$semester) {
+        return $this->sendError("Semester not found for erpId: {$erpId}", 404);
+      }
+
+      $semester_name = $semester->name;
+      $semester->delete();
+
+      return $this->sendResponse(['semester_name' => $semester_name], "Semester deleted successfully",'object');
+    } catch (\Exception $e) {
+        // dd($e);
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
+    }
+  }
 }

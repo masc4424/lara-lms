@@ -228,6 +228,15 @@ class ProgramController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
 
     try {
+      $header_data = [
+        "module_name" => "program_api",
+        "status"      => 1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      $header_id = APIImportHeader::createHeader($header_data);
+
       $validator = Validator::make($request->all(), [
         'erpId' => 'required'
       ]);
@@ -237,7 +246,6 @@ class ProgramController extends BaseController
       }
 
       $erpId = $request->erpId;
-
       $program = UniversityProgramModel::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
 
       if (!$program) {
