@@ -328,22 +328,22 @@ class MentorshipLogsController extends Controller
 
   public function storeRating(Request $request)
   {
-      $request->validate([
-          'number_of_rating' => 'required',
-      ]);
+        $request->validate([
+            'number_of_rating' => 'required',
+        ]);
 
-      MentorDiractoryRatingModel::create([
-          'mentor_diractory_id' => $request->mentor_diractory_id,
-          'reason_esc'          => $request->reason_esc,
-          'number_of_rating'    => $request->number_of_rating,
-          'student_id'          => Auth::id(),
-          'client_id'           => Auth::user()->client_id,
-          'is_active'           => 'y',
-          'created_by'          => Auth::id(),
-      ]);
+        MentorDiractoryRatingModel::create([
+            'mentor_diractory_id' => $request->mentor_diractory_id,
+            'reason_esc'          => $request->reason_esc,
+            'number_of_rating'    => $request->number_of_rating,
+            'student_id'          => Auth::id(),
+            'client_id'           => Auth::user()->client_id,
+            'is_active'           => 'y',
+            'created_by'          => Auth::id(),
+        ]);
 
-      return redirect()->back()->with('success', 'Session rated successfully.');
-  }
+        return redirect()->back()->with('success', 'Session rated successfully.');
+    }
 
 
   public function reason(Request $request) 
@@ -415,4 +415,33 @@ class MentorshipLogsController extends Controller
       ]);
     }
   }
+
+    public function mentor_request(Request $request) 
+    {
+      DB::beginTransaction();
+      try {
+            MentorChangeApplication::where('student_id', Auth::user()->id)
+              ->where('is_active', 'y')
+              ->insert([
+                  'change_mentor_request' => 'a',
+                  'created_by' => Auth::user()->id,
+              ]);
+          
+
+          ActivityLog::create_activity_log(
+              'update',
+              'Request Mentor',
+              "Student mentor request sent"
+          );
+
+          DB::commit();
+          return redirect()->back()->with('success', 'Mentor requested successfully');
+     
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
+        }
+      
+    
+    }
 }

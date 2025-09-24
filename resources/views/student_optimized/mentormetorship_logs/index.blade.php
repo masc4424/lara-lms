@@ -278,6 +278,26 @@
     </div>
   </div>
 @else
+<div class="card p-3 mb-2">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div class="align-items-center gap-4">
+      <div class="text-muted small">{{ __('adminstaticword.Mentor') }} {{ __('adminstaticword.Name') }}</div>        
+      <div class="fw-medium">-----</div>
+    </div>
+    <div class="text-start">
+      <div class="text-muted small">{{ __('adminstaticword.Phone') }} {{ __('adminstaticword.number') }}</div>
+      <div class="fw-medium">-----</div>
+    </div>
+    <div class="text-start">
+      <div class="text-muted small">{{ __('adminstaticword.Email') }} {{ __('adminstaticword.id') }}</div>
+      <div class="fw-medium">-----</div>
+    </div>
+    <div class="text-start">
+      <div class="text-muted small">{{ __('adminstaticword.designation') }}</div>
+      <div class="fw-medium">-----</div>
+    </div>
+  </div>
+</div>
 <div class="card">
   <div class="card-body">
     <div class="row">
@@ -318,16 +338,25 @@
         </div>
       </div>
       <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 p-4 border">
-        <h5 class="text-center mb-2 mt-4">No mentors assigned yet.</h5>
+        <h5 class="text-center mb-2 mt-4">
+          @if($hasPendingRequest)
+            You have requested Admin to Add Mentor we will let you know once the your Mentor is Assigned.
+          @else
+            No mentors assigned yet.
+          @endif
+        </h5>
         <div class="text-center mb-1 mt-2">      
           <img class="h-px-250" src="{{ asset('images/mentor/no_mentor.png') }}" alt="no_mentor">
           <div>
-            <a href="javascript:void(0);" 
-                  class="btn btn-primary {{ $hasPendingRequest ? 'disabled' : '' }}" 
-                  data-action=""
-                  @if($hasPendingRequest) aria-disabled="true" onclick="return false;" @endif>
-                    {{ __('adminstaticword.Request') }} {{ __('adminstaticword.Mentor') }}
-                </a>
+            <a href="{{route('student.mentorship.mentor_request')}}" 
+              class="btn {{ $hasPendingRequest ? 'btn-label-warning disabled' : 'btn-primary' }}" 
+              @if($hasPendingRequest) aria-disabled="true" onclick="return false;" @endif>
+              @if($hasPendingRequest)
+                <i class="ti ti-clock"></i> {{ __('adminstaticword.Request') }} {{ __('adminstaticword.Pending') }}
+              @else
+                {{ __('adminstaticword.Request') }} {{ __('adminstaticword.Mentor') }}
+              @endif
+            </a>
           </div>
         </div>
       </div>
