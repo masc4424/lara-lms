@@ -127,6 +127,7 @@ class UniversityProgramModel extends Model
           'degree_type_id' => $update_data['degree_type_id'],
           'award_id' => $update_data['award_id'],
           'duration' => $update_data['duration'],
+          'is_active'   => $update_data['is_active'],
           'updated_by'  => $update_data['updated_by']
         ]
       );
