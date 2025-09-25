@@ -74,7 +74,7 @@ class TermCategoryController extends BaseController
         $import_details[] = [
           'api_import_header_id'=> $header_id,
           'c1'                  => $value['erpId'],
-          'c2'                  => $value['programName'],
+          'c2'                  => $value['semesterName'],
           'c3'                  => $value['semesterTypeErpId'],
           'c4'                  => $value['promoteFrom'],
           'created_by'          => $lmsClientUserId,
@@ -102,13 +102,23 @@ class TermCategoryController extends BaseController
             'client_id' => $lmsClientId,
             'erp_id'    => $val->c1,
           ];
+          $semester_type_id = SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId);
+          if(!$semester_type_id) {
+            APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
+          $semester_id = ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId);
+          if(!$semester_id) {
+            APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
           $exists = ProgramModel::where($match)->exists();
           if ($exists) {
             // Perform update
             $update_data = [
               'name'                => $val->c2,
-              'semester_type_id'    => SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId),
-              'promote_from_id'     => ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId),
+              'semester_type_id'    => $semester_type_id,
+              'promote_from_id'     => $semester_id,
               'updated_by'          => $lmsClientUserId
             ];
             //Update Records
@@ -116,8 +126,8 @@ class TermCategoryController extends BaseController
           } else {
             $insertData[] = [
               'name'                => $val->c2,
-              'semester_type_id'    => SemesterTypeModel::getSemesterTypeByErpId($val->c3,$lmsClientId),
-              'promote_from_id'     => ProgramModel::getSemesterIdByErpId($val->c4, $lmsClientId),
+              'semester_type_id'    => $semester_type_id,
+              'promote_from_id'     => $semester_id,
               'client_id'           => $lmsClientId,
               'created_by'          => $lmsClientUserId,
               'erp_id'              => $val->c1
@@ -193,6 +203,47 @@ class TermCategoryController extends BaseController
         dd($e);
         return back();
       }
+    }
+  }
+
+  public function deleteTermCategory(Request $request)
+  {
+    $lmsClientId     = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+
+    try {
+      $header_data = [
+        "module_name" => "term_category_api",
+        "status"      => 1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      $header_id = APIImportHeader::createHeader($header_data);
+
+      $validator = Validator::make($request->all(), [
+        'erpId' => 'required'
+      ]);
+
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+
+      $erpId = $request->erpId;
+
+      $semester = ProgramModel::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
+
+      if (!$semester) {
+        return $this->sendError("Semester not found for erpId: {$erpId}", 404);
+      }
+
+      $semester_name = $semester->name;
+      $semester->delete();
+
+      return $this->sendResponse(['semester_name' => $semester_name], "Semester deleted successfully",'object');
+    } catch (\Exception $e) {
+        // dd($e);
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
   }
 }

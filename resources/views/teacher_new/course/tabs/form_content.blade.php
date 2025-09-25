@@ -127,31 +127,39 @@
   <div class="row g-2">
     <div class="col">
       <div class="form-group mb-3">
+        @if(permissionCheck(['teacher_course_content_video_file_upload','All Permission']))
         <div class="form-check form-check-inline mt-1">
           <input class="form-check-input" type="radio" name="media_path_mode" id="offline" value="off" checked>
           <label class="form-check-label" for="offline">File Upload</label>
         </div>
+        @endif
+        @if(permissionCheck(['teacher_course_content_url_upload','All Permission']))
         <div class="form-check form-check-inline">
           <input class="form-check-input" type="radio" name="media_path_mode" id="online" value="on">
           <label class="form-check-label" for="online">URL</label>
         </div>
+        @endif
       </div>
     </div>
   </div>
   @endif
   <div class="row g-2">
+    @if(permissionCheck(['teacher_course_content_video_file_upload','All Permission']))
     <div class="col offline-fields @if(isset($row->media_content) && $row->media_content) d-none @endif">
       <div class="form-group mb-3">
         <label for="formFile" class="form-label">Upload file: <span class="text-danger">* </span> (File type allowed: MP4 | File Size: {{MAX_FILE_UPLOAD_SIZE}} MB)</label>
         <input class="form-control" type="file" id="formFile" name="media_path" accept="video/mp4"  onchange="validateFileSize(this)" @if(isset($row->media_content) && $row->media_content) disabled="disabled" @endif>
       </div>
     </div>
+    @endif
+    @if(permissionCheck(['teacher_course_content_url_upload','All Permission']))
     <div class="col online-fields @if((isset($row->media_path) && $row->media_path) || !isset($row->media_content)) d-none @endif">
       <div class="form-group mb-3">
         <label class="form-label" for="detail">{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Video') }}  {{ __('adminstaticword.Url') }}<span class="text-danger">*</span></label>
         <input type="url" id="media_content" name="media_content_url" class="form-control" placeholder="E.g. https://www.youtube.com/watch?v=oVikwJteFwI" value="{{isset($row) ? $row->media_content : ''}}" @if((isset($row->media_path) && $row->media_path) || !isset($row->media_content)) disabled="disabled" @endif>
       </div>
     </div>
+    @endif
     @php
     $file_name = '';
     if(isset($row->media_path) && $row->media_path && App\Helpers\ImageHelper::file_exists_check('course_content/'.$row->media_path))

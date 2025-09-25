@@ -1332,6 +1332,10 @@ Route::prefix('question')->group(function (){
                     Route::post('/store','CourseMasterController@store')->name('course-mst.store');
                     Route::any('/edit/{id}','CourseMasterController@edit')->name('course-mst.edit');
                     Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
+
+
+                    Route::post('/change_academic_exam_paper_status','CourseMasterController@change_academic_exam_paper_status')->name('course-mst.change_academic_exam_paper_status');
+                    
                     Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
                     Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
                     Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
@@ -2731,6 +2735,7 @@ Route::prefix('mentorship-diary')->group(function () {
         Route::any('/review-student-list','MentorController@reviewStudentListAjax')->name('mentors.reviewStudentListAjax');
         Route::any('/pending-student-list','MentorController@pendingStudentRequestAjax')->name('mentors.pendingStudentRequestAjax');
         Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor_with_reason')->name('mentors.change_mentor_with_reason');
+        Route::any('/request-mentor/{student_id}','MentorController@add_mentor')->name('mentors.add_mentor');
     });
 });
 Route::prefix('term-calendar')->group(function (){

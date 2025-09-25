@@ -40,6 +40,7 @@ use App\Exports\ProgramReportExport;
 use App\Models\ActivityLog;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\UniversityProgramSemesterElectiveGroup;
+use App\Models\UniversityProgramSemesterElectiveGroupCourse;
 
 class UniversityProgramController extends Controller
 {
@@ -762,7 +763,7 @@ class UniversityProgramController extends Controller
 
           if ($upcs_id->isNotEmpty()) {
             // Delete from adm_mst_university_program_semester_elective_group_course first
-            UniversityProgramSemesterElectiveGroup::whereIn('university_program_course_semester_id', $upcs_id)->delete();
+            UniversityProgramSemesterElectiveGroupCourse::whereIn('university_program_course_semester_id', $upcs_id)->delete();
 
             // Then delete from course semesters
             UniversityProgramCourseSemesterModel::whereIn('university_program_course_semester_id', $upcs_id)->delete();

@@ -1,4 +1,5 @@
 'use strict';
+loadSelect2();
 //Datatable
 $(function () {
   var dt_ajax_table = '.datatables-ajax';
@@ -47,11 +48,41 @@ $(function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      term_name: $('#term_name').val(),
-    
+      mobile_no: $('#mobile_no').val(),
+      email : $('#email').val(),
+      full_name : $('#full_name').val(),
+      role : $('#role').val(),
+      status : $('#status').val(),
+      verified : $('#verified').val(),
+      term_id : $('#term_id').val(),
+      university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
+      account : $('#account').val(),
+      identification_number : $('#identification_number').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
+  });
+
+  $(document).on('change', '.dt-checkboxes', function () {
+    if ($('.dt-checkboxes:checked').length > 0) {
+      $('#assignBtn').prop('disabled', false);
+    } else {
+      $('#assignBtn').prop('disabled', true);
+    }
+  });
+
+  // Also handle "Select All" checkbox inside DataTable
+  $(document).on('change', '.dataTables_wrapper thead input[type="checkbox"]', function () {
+    if ($('.dt-checkboxes:checked').length > 0) {
+      $('#assignBtn').prop('disabled', false);
+    } else {
+      $('#assignBtn').prop('disabled', true);
+    }
+  });
+
+  $(document).on('draw.dt', '.datatables-ajax', function () {
+    $('#assignBtn').prop('disabled', true);
   });
 
   // on key up from input field

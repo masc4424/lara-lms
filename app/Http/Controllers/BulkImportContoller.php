@@ -2965,7 +2965,39 @@ class BulkImportContoller extends Controller
             'c10' => 'Account'
           );
       }
+      elseif(($slug == 'teacher_bulk_data_modify'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
+          );
+      }
       elseif(($slug == 'student'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Program',
+            'c9' => 'Admission Term',
+            'c10' => 'Semester',
+            'c11' => 'Section',
+            'c12' => 'Identification Number',
+          );
+      }
+      elseif(($slug == 'student_bulk_data_modify'))
       {
           $field_name = array(
             'c1' => 'First Name',
@@ -3650,7 +3682,39 @@ class BulkImportContoller extends Controller
             'c10' => 'Account'
           );
       }
+      elseif(($slug == 'teacher_bulk_data_modify'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Employee id',
+            'c9' => 'Role',
+            'c10' => 'Account'
+          );
+      }
       elseif(($slug == 'student'))
+      {
+          $field_name = array(
+            'c1' => 'First Name',
+            'c2' => 'Middle Name',
+            'c3' => 'Last Name',
+            'c4' => 'Gender',
+            'c5' => 'Email',
+            'c6' => 'Mobile No',
+            'c7' => 'Date of Birth',
+            'c8' => 'Program',
+            'c9' => 'Admission Term',
+            'c10' => 'Semester',
+            'c11' => 'Section',
+            'c12' => 'Identification Number'
+          );
+      }
+      elseif(($slug == 'student_bulk_data_modify'))
       {
           $field_name = array(
             'c1' => 'First Name',

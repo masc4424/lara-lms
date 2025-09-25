@@ -1659,7 +1659,7 @@ return [
     'assign_student' => 'Assign Students',
     'assign_mentors' => 'Assign Mentors',
     'MentorshipSessionTimeline' => 'Mentorship Session Timeline',
-    'ChangeRequest' => 'Change Request',
+    'StudentRequest' => 'Student Request',
     'reviewed' => 'Reviewed',
     'DateTime' => 'Date & Time',
     'MentorshipLogs' => 'Mentorship Logs',
@@ -1727,4 +1727,5 @@ return [
     'CentreCampus' => 'Campus',
     'Scheduled' => 'Scheduled',
     'StudentRequest' => 'Student Request',
+    'Request' => 'Request'
 ];
