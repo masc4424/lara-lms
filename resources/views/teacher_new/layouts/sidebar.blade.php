@@ -278,7 +278,7 @@
           </a>
           <ul class="menu-sub">
             @if(permissionCheck(['teacher_reports_course_todays','All Permission']))
-            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
+            <li class="menu-item {{ Nav::isRoute(['teacher.reports.course.todays','teacher.reports.course.routine_attendance']) }}">
               <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
                 <div data-i18n="Today's Classes">Today's Classes</div>
               </a>
@@ -286,7 +286,7 @@
             @endif
 
             @if(permissionCheck(['teacher_reports_course_student','All Permission']))
-            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.student') }}">
+            <li class="menu-item {{ Nav::isRoute(['teacher.reports.course.student', 'teacher.reports.course.student.list']) }}">
               <a href="{{route('teacher.reports.course.student')}}" class="menu-link">
                 <div data-i18n="Enrolled Students">Enrolled Students</div>
               </a>
