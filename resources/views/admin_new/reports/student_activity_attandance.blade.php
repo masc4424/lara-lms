@@ -128,6 +128,7 @@
               <th>Section</th>
               <th>Total Classes Attended</th>
               <th>Attendance</th>
+              <th>Actions</th>  
             </tr>
           </thead>
           <tbody>
@@ -152,6 +153,12 @@
               <td>
                 @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp
                 <div class="chart-progress me-3" data-color="{{($attendance_percentage>75) ? 'success' : 'danger'}}" data-series="{{$attendance_percentage}}" data-progress_variant="true"></div>
+              </td>
+              <td>
+                <a href="{{ route('reports.student_struct_attendance_report', [$course_id, $r_data->student_id, $r_data->academic_struct_id]) }}"
+                  class="btn btn-label-primary">
+                  <i class="ti ti-arrow-right"></i>
+                </a>
               </td>
             </tr>
             @endforeach
