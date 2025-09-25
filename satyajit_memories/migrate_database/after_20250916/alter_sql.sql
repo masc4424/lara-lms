@@ -36,3 +36,6 @@ ADD COLUMN is_show_for_student ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_activ
  
 ALTER TABLE adm_tran_examination 
 ADD COLUMN pdf_question_paper TEXT NULL AFTER question_paper_uploaded_file;
+
+ALTER TABLE `adm_tran_mentor_change_application`
+	CHANGE COLUMN `mentor_assign_id` `mentor_assign_id` INT(11) NULL DEFAULT NULL AFTER `change_application_id`;

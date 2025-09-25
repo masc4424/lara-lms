@@ -281,6 +281,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/ratings','MentorshipLogsController@rating')->name('student.mentorship.rating');
       Route::any('/student/mentorship/rating', 'MentorshipLogsController@storeRating')->name('student.mentorship.rating.store');
       Route::any('/reason','MentorshipLogsController@reason')->name('student.mentorship.reason');
+      Route::any('/mentor-request','MentorshipLogsController@mentor_request')->name('student.mentorship.mentor_request');
     });
 
 
