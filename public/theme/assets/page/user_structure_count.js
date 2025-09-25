@@ -4,7 +4,8 @@
 let attendanceParams = {
   term_id: null,
   program_id: null,
-  course_id: null
+  course_id: null,
+  academic_struct_id: null
 };
 
 window.onload = (function () {
@@ -30,7 +31,7 @@ function initializeViewAllHandler() {
     let baseUrl = student_activity_attendance_base_url;
     let queryParams = [];
     
-    // Add parameters if they exist, prioritizing the structure with complete data
+    // Add parameters if they exist
     if (attendanceParams.term_id) {
       queryParams.push('term_id=' + attendanceParams.term_id);
     }
@@ -39,6 +40,9 @@ function initializeViewAllHandler() {
     }
     if (attendanceParams.course_id) {
       queryParams.push('course_id=' + attendanceParams.course_id);
+    }
+    if (attendanceParams.base_academic_structure_id) {
+      queryParams.push('academic_struct_id=' + attendanceParams.base_academic_structure_id);
     }
     
     // Construct the final URL
@@ -740,10 +744,17 @@ function extractAttendanceParams(responseData) {
     term_id: null,
     program_id: null,
     course_id: null,
-    academic_struct_id: null
+    academic_struct_id: null,
+    base_academic_structure_id: null
   };
   
   console.log('Extracting parameters from response data:', responseData);
+  
+  // Extract base_academic_structure_id from the response data
+  if (responseData.data && responseData.data.academic_structure_id) {
+    attendanceParams.base_academic_structure_id = responseData.data.academic_structure_id;
+    console.log('Found base_academic_structure_id:', attendanceParams.base_academic_structure_id);
+  }
   
   if (responseData.attendance_data && Array.isArray(responseData.attendance_data)) {
     let bestMatch = null;
@@ -810,6 +821,12 @@ function extractAttendanceParams(responseData) {
       
       const term = selectedMatch.term;
       
+      // Also check for base_academic_structure_id in the term data as fallback
+      if (!attendanceParams.base_academic_structure_id && term.base_academic_structure_id) {
+        attendanceParams.base_academic_structure_id = term.base_academic_structure_id;
+        console.log('Found base_academic_structure_id from term:', attendanceParams.base_academic_structure_id);
+      }
+      
       // Extract program_id from university_programs or term_catagory
       if (term.university_programs && Object.keys(term.university_programs).length > 0) {
         attendanceParams.program_id = Object.keys(term.university_programs)[0];
@@ -871,6 +888,11 @@ function extractAttendanceParams(responseData) {
   if (attendanceParams.academic_struct_id) {
     const selectedStructure = responseData.attendance_data.find(s => s.academic_struct_id === attendanceParams.academic_struct_id);
     console.log(`Selected academic structure: ${selectedStructure?.structure_name} (ID: ${attendanceParams.academic_struct_id})`);
+  }
+  
+  // Log base_academic_structure_id info
+  if (attendanceParams.base_academic_structure_id) {
+    console.log(`Base academic structure ID: ${attendanceParams.base_academic_structure_id}`);
   }
 }
 

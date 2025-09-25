@@ -125,23 +125,57 @@
           <thead>
             <tr>
               <th>Student</th>
-              <th>Half Yearly Exam</th>
-              <th>Assignment 1</th>
-              <th>Annual Exam</th>
+              @foreach($exams as $exam)
+                <th>{{ $exam }}</th>
+              @endforeach
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>
-                <div class="d-flex justify-content-start align-items-center user-name"><div class="avatar-wrapper"><div class="avatar me-2"><span class="avatar-initial rounded-circle bg-label-success">GG</span></div></div><div class="d-flex flex-column"><span class="emp_name text-truncate">Glyn Giacoppo</span><small class="emp_post text-truncate text-muted">12345</small></div></div>
-              </td>
-              <td>86%</td>
-              <td>86%</td><td>86%</td>
-              <td>
-                <div class="d-inline-block"><a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown"><i class="text-primary ti ti-dots-vertical"></i></a><ul class="dropdown-menu dropdown-menu-end m-0"><li><a href="javascript:;" class="dropdown-item">View Exam Report</a></li></ul></div>
-              </td>
-            </tr>
+            @foreach($students_exam_performance as $student)
+              <tr>
+                <td>
+                  <div class="d-flex justify-content-start align-items-center user-name">
+                    <div class="avatar-wrapper">
+                      <div class="avatar me-2">
+                        <span class="avatar-initial rounded-circle bg-label-success">
+                          {{ strtoupper(substr($student['full_name'], 0, 2)) }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="d-flex flex-column">
+                      <span class="emp_name text-truncate">{{ $student['full_name'] }}</span>
+                      <small class="emp_post text-truncate text-muted">{{ $student['identification_number'] }}</small>
+                    </div>
+                  </div>
+                </td>
+                
+                @foreach($exams as $exam)
+                  <td>
+                    @if(isset($student['exams'][$exam]))
+                      {{ $student['exams'][$exam]['percentage'] }}%
+                    @else
+                      <span class="text-muted">N/A</span>
+                    @endif
+                  </td>
+                @endforeach
+                
+                <td>
+                  <div class="d-inline-block">
+                    <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                      <i class="text-primary ti ti-dots-vertical"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end m-0">
+                      <li>
+                        <a href="javascript:;" class="dropdown-item" onclick="viewExamReport({{ $student['user_id'] }})">
+                          View Exam Report
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </td>
+              </tr>
+            @endforeach
           </tbody>
         </table>
       </div>
