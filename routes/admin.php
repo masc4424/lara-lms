@@ -1332,10 +1332,6 @@ Route::prefix('question')->group(function (){
                     Route::post('/store','CourseMasterController@store')->name('course-mst.store');
                     Route::any('/edit/{id}','CourseMasterController@edit')->name('course-mst.edit');
                     Route::post('/change-status','CourseMasterController@change_status')->name('course-mst.change_status');
-
-
-                    Route::post('/change_academic_exam_paper_status','CourseMasterController@change_academic_exam_paper_status')->name('course-mst.change_academic_exam_paper_status');
-                    
                     Route::any('/destroy/{id}','CourseMasterController@destroy')->name('course-mst.destroy');
                     Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
                     Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
@@ -1715,7 +1711,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/student-activity/attandance','ReportsContoller@student_activity_attandance')->name('reports.student_activity_attandance');
                     Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
                     Route::any('/student-activity/course-performance','ReportsContoller@student_activity_course_performance')->name('reports.student_activity_course_performance');
-                    Route::any('/student-activity/student-course-performance-report','ReportsContoller@student_course_performance_report')->name('reports.student_course_performance_report');
+                    Route::any('/student-activity/student-course-performance-report/{student_id}/{program_id}/{term_id}/{course_id}','ReportsContoller@student_course_performance_report')->name('reports.student_course_performance_report');
                     
                     Route::any('/teacher-activity/attandance','ReportsContoller@teacher_activity_attandance')->name('reports.teacher_activity_attandance');
                     Route::any('/teacher-activity/course-performance','ReportsContoller@teacher_activity_course_performance')->name('reports.teacher_activity_course_performance');
@@ -2735,7 +2731,6 @@ Route::prefix('mentorship-diary')->group(function () {
         Route::any('/review-student-list','MentorController@reviewStudentListAjax')->name('mentors.reviewStudentListAjax');
         Route::any('/pending-student-list','MentorController@pendingStudentRequestAjax')->name('mentors.pendingStudentRequestAjax');
         Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor_with_reason')->name('mentors.change_mentor_with_reason');
-        Route::any('/request-mentor/{student_id}','MentorController@add_mentor')->name('mentors.add_mentor');
     });
 });
 Route::prefix('term-calendar')->group(function (){

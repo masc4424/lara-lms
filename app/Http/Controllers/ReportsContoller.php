@@ -3952,17 +3952,11 @@ ON
         $start_date = $request->start_date;
         $end_date = $request->end_date;
         
-        // Add debug for received dates
-        \Log::info("Received start_date: $start_date");
-        \Log::info("Received end_date: $end_date");
-        
         // Debug: Check if we have students in this structure
         $studentCount = User::where('user_type', 's')
                         ->where('client_id', Auth::User()->client_id)
                         ->where('academic_struct_id', $academic_struct_id)
                         ->count();
-        
-        \Log::info("Students in structure $academic_struct_id: $studentCount");
         
         // FIX: Use consistent date filtering - use whereDate for both queries
         $activityCount = ActivityLog::join('users as u', function($join) use ($academic_struct_id) {
@@ -3975,8 +3969,6 @@ ON
         ->whereDate('activity_log.created_at', '>=', $start_date)
         ->whereDate('activity_log.created_at', '<=', $end_date)
         ->count();
-        
-        \Log::info("Activity logs for structure $academic_struct_id: $activityCount");
         
         $categories = array();
         $series = array();
@@ -4001,20 +3993,12 @@ ON
             ->count();
             
             $series[] = $count;
-            \Log::info("Date: $date_string, Count: $count");
             
             $current_date->addDay();
         }
         
         // Add debug for series sum
         $series_sum = array_sum($series);
-        \Log::info("Series sum: $series_sum");
-        \Log::info("Activity count: $activityCount");
-        
-        // FIX: Add validation to ensure data consistency
-        if($series_sum != $activityCount) {
-            \Log::warning("Data inconsistency detected! Total: $activityCount, Series sum: $series_sum");
-        }
         
         $this->data['lineChart'] = array(
             'series' => $series,
@@ -4022,9 +4006,6 @@ ON
             'total_count' => $activityCount,
             'series_sum' => $series_sum
         );
-        
-        // Debug: Log final output
-        \Log::info('Final response: ' . json_encode($this->data));
         
         return response()->json($this->data);
     }
@@ -4053,7 +4034,50 @@ ON
                     ->get();
 
                     // Add course stats and image processing into each course
-                    $coursesWithStats = $coursesData->map(function ($course) {
+                    $coursesWithStats = $coursesData->map(function ($course) use ($academic_struct_id) {
+                        // Query 1: Student Count - Use original academic_struct_id (18)
+                        $studentCount = DB::table('adm_tran_course_student as cs')
+                            ->join('adm_mst_section as s', 'cs.section_id', '=', 's.section_id')
+                            ->where('cs.course_id', $course->courses_id)
+                            ->where('s.academic_struct_id', $academic_struct_id)
+                            ->count();
+
+                        // Query 2: Classes Taken and Attendance - Use original academic_struct_id (18)
+                        $classesData = DB::table('adm_tran_routine as r')
+                            ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                            ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
+                            ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
+                            ->join('courses as c', 'rh.course_id', '=', 'c.id')
+                            ->leftJoin('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                            ->where('s.academic_struct_id', $academic_struct_id)
+                            ->where('rh.course_id', $course->courses_id)
+                            ->where('r.is_active', 'y')
+                            ->where('rh.is_active', 'y')
+                            ->where('rhs.is_active', 'y')
+                            ->where('s.is_active', 'y')
+                            ->where('c.is_active', 'y')
+                            ->selectRaw('
+                                COUNT(DISTINCT r.routine_id) as total_routines,
+                                COUNT(CASE WHEN sa.attendence_type = "1" THEN sa.student_attendence_id END) as total_classes_attended,
+                                ROUND(
+                                    (COUNT(CASE WHEN sa.attendence_type = "1" THEN sa.student_attendence_id END) * 100.0) / 
+                                    NULLIF(COUNT(CASE WHEN sa.attendence_type IN ("0","1") THEN sa.student_attendence_id END), 0), 2
+                                ) as average_attendance_percentage
+                            ')
+                            ->first();
+
+                        // Query 3: Quiz Count
+                        $quizCount = DB::table('adm_tran_course_structure as cs')
+                            ->join('adm_tran_course_structure_content_session as cscs', 'cs.course_structure_id', '=', 'cscs.course_structure_id')
+                            ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                            ->where('cs.course_id', $course->courses_id)
+                            ->where('cc.media_type_id', 6)
+                            ->where('cs.is_active', 'y')
+                            ->where('cs.is_deleted', 'n')
+                            ->where('cscs.is_active', 'y')
+                            ->where('cc.is_active', 'y')
+                            ->count();
+
                         // Process the image directly here
                         $imageSrc = null;
                         $imageHtml = null;
@@ -4068,11 +4092,11 @@ ON
                         }
                         
                         return array_merge($course->toArray(), [
-                            'student_count' => 12,
-                            'classes_taken' => 24,
-                            'attendance_percentage' => 54.4,
-                            'course_completion_percentage' => 40,
-                            'quiz_assigned' => 5,
+                            'student_count' => $studentCount,
+                            'classes_taken' => $classesData->total_routines ?? 0,
+                            'attendance_percentage' => $classesData->average_attendance_percentage ?? 0,
+                            'course_completion_percentage' => 40, // Keep as is
+                            'quiz_assigned' => $quizCount,
                             'image_src' => $imageSrc,
                             'image_html' => $imageHtml
                         ]);
