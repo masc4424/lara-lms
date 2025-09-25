@@ -863,7 +863,7 @@
     </a>
     <ul class="menu-sub">
      @if(permissionCheck(['report_user_count','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('reports.user_count_report') }}">
+      <li class="menu-item {{ Nav::isRoute(['reports.user_count_report', 'reports.user_structure_count_report']) }}">
         <a href="{{route('reports.user_count_report')}}" class="menu-link">
           <div data-i18n="User Count">User Count</div>
         </a>

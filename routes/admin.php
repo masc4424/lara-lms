@@ -1713,7 +1713,9 @@ Route::prefix('question')->group(function (){
                     Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
 
                     Route::any('/student-activity/attandance','ReportsContoller@student_activity_attandance')->name('reports.student_activity_attandance');
+                    Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
                     Route::any('/student-activity/course-performance','ReportsContoller@student_activity_course_performance')->name('reports.student_activity_course_performance');
+                    Route::any('/student-activity/student-course-performance-report','ReportsContoller@student_course_performance_report')->name('reports.student_course_performance_report');
                     
                     Route::any('/teacher-activity/attandance','ReportsContoller@teacher_activity_attandance')->name('reports.teacher_activity_attandance');
                     Route::any('/teacher-activity/course-performance','ReportsContoller@teacher_activity_course_performance')->name('reports.teacher_activity_course_performance');
@@ -1803,6 +1805,11 @@ Route::prefix('question')->group(function (){
                     });
 
                     Route::any('/user-count-analytics/{city_id?}/{state_id?}/{country_id?}','ReportsContoller@user_count_report')->name('reports.user_count_report');
+                    Route::get('/user_structure_count_report/{academic_struct_id}', 'ReportsContoller@user_structure_count_report')->name('reports.user_structure_count_report');
+                    Route::get('/student-engagement-structure/{academic_struct_id}', 'ReportsContoller@student_engagement_by_structure')->name('reports.student.engagement.by.structure');
+                    Route::get('/course-by-structure/{academic_struct_id}', 'ReportsContoller@course_by_structure')->name('reports.course.by.structure');
+                    Route::get('/course-structure-attendance/{academic_struct_id}', 'ReportsContoller@attendence_by_course_structure')->name('reports.course.structure.attendance');
+                    Route::get('/teacher-activity-structure/{academic_struct_id}', 'ReportsContoller@teacher_activity_by_structure')->name('reports.teacherActivity.structure');
 
                     Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');
 
