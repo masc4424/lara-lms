@@ -36,6 +36,8 @@ Route::middleware(['web','track.visits'])->group(function () {
 
     require_once('teacher.php');
 
+    require_once('cron.php');
+
     });
 
 
