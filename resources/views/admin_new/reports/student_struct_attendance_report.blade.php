@@ -23,6 +23,15 @@
 @php Session::forget('success'); @endphp
 @endif
 
+@php
+// Get performance data
+$performance_data = isset($student_performance_data[0]) ? $student_performance_data[0] : null;
+$overall_completion = $performance_data ? $performance_data->overall_completion_percentage : 0;
+$attendance_percentage = $performance_data ? $performance_data->attendance_percentage : 0;
+$total_classes = $performance_data ? $performance_data->total_classes : 0;
+$classes_attended = $performance_data ? $performance_data->classes_attended : 0;
+@endphp
+
 <div class="row g-3">
   <!-- Sidebar -->
   <div class="col-md-3">
@@ -42,7 +51,7 @@
                 <p class="text-muted small mb-0">This represents how much of the courses content have you completed.</p>
               </div>
               <div class="flex-shrink-0 ms-3">
-                <div id="courseCompletionChart" style="width: 120px; height: 120px;"></div>
+                <div id="courseCompletionChart" style="width: 120px; height: 120px;" data-percentage="{{ $overall_completion }}"></div>
               </div>
             </div>
           </div>
@@ -57,21 +66,22 @@
               <div class="flex-grow-1">
                 <h6 class="mb-2">Attendance</h6>
                 <p class="text-muted small mb-0">This represents how many of the classes student have you attended.</p>
-                <small class="text-muted">In 36 classes</small>
+                <small class="text-muted">In {{ $total_classes }} classes</small>
               </div>
               <div class="flex-shrink-0 ms-3">
-                <div id="attendanceChart" style="width: 120px; height: 120px;"></div>
+                <div id="attendanceChart" style="width: 120px; height: 120px;" data-percentage="{{ $attendance_percentage }}"></div>
               </div>
             </div>
           </div>
         </div>
       </div>
     </div>
+    
     <!-- Attendance Table -->
     <div class="card mt-3">
       <div class="card-header d-flex justify-content-between">
         <span>Attendance</span>
-        <small class="text-muted">12/30</small>
+        <small class="text-muted">{{ $classes_attended }}/{{ $total_classes }}</small>
       </div>
       <div class="card-body">
         <div class="table-responsive">
@@ -84,41 +94,27 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>12/10/2025</td>
-                <td>09:00 am</td>
-                <td><span class="badge bg-label-success">Present</span></td>
-              </tr>
-              <tr>
-                <td>11/10/2025</td>
-                <td>09:00 am</td>
-                <td><span class="badge bg-label-success">Present</span></td>
-              </tr>
-              <tr>
-                <td>25/10/2025</td>
-                <td>09:00 am</td>
-                <td><span class="badge bg-label-danger">Absent</span></td>
-              </tr>
-              <tr>
-                <td>25/10/2025</td>
-                <td>09:00 am</td>
-                <td><span class="badge bg-label-danger">Absent</span></td>
-              </tr>
-              <tr>
-                <td>25/10/2025</td>
-                <td>09:00 am</td>
-                <td><span class="badge bg-label-danger">Absent</span></td>
-              </tr>
-              <tr>
-                <td>12/10/2025</td>
-                <td>09:00 am</td>
-                <td><span class="badge bg-label-success">Present</span></td>
-              </tr>
-              <tr>
-                <td>12/10/2025</td>
-                <td>09:00 am</td>
-                <td><span class="badge bg-label-success">Present</span></td>
-              </tr>
+              @if(isset($attendance_list) && count($attendance_list) > 0)
+                @foreach($attendance_list as $attendance)
+                  <tr>
+                    <td>{{ \Carbon\Carbon::parse($attendance->date)->format('d/m/Y') }}</td>
+                    <td>{{ \Carbon\Carbon::parse($attendance->routine_start_time)->format('h:i A') }}</td>
+                    <td>
+                      @if($attendance->attendence_type == '1')
+                        <span class="badge bg-label-success">Present</span>
+                      @elseif($attendance->attendence_type == '0')
+                        <span class="badge bg-label-danger">Absent</span>
+                      @else
+                        <span class="badge bg-label-secondary">Not Marked</span>
+                      @endif
+                    </td>
+                  </tr>
+                @endforeach
+              @else
+                <tr>
+                  <td colspan="3" class="text-muted">No attendance records found</td>
+                </tr>
+              @endif
             </tbody>
           </table>
         </div>
