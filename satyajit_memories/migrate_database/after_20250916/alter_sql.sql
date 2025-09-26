@@ -81,3 +81,6 @@ ALTER TABLE `adm_tran_exam_schedule_foil` ADD `range_from` INT NOT NULL AFTER `f
 ALTER TABLE `adm_tran_assign_exam_teacher` ADD `exam_schedule_foil_id` INT NULL DEFAULT NULL AFTER `examination_id`;
 
 DROP TABLE adm_gc_marking_scheme_course;
+
+ALTER TABLE adm_tran_rubric
+ADD COLUMN clone_by_id INT NULL AFTER rubric_id;
