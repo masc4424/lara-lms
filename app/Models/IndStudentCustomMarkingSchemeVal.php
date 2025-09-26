@@ -18,6 +18,7 @@ class IndStudentCustomMarkingSchemeVal extends Model
         'client_id',
         'erp_id',
         'is_active',
+        'is_show_for_student',
         'created_by',
         'updated_by',
     ];

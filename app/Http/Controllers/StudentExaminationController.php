@@ -600,6 +600,8 @@ class StudentExaminationController extends Controller
     public function questionPaperTemplate(Request $request,$examination_id,$type,$question_set=null)
     {
 
+
+
         if($type == 'off')
         {
 
@@ -611,6 +613,8 @@ class StudentExaminationController extends Controller
 
             
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
            
             $section_details = array();
             $sl_no=array();
@@ -968,7 +972,6 @@ class StudentExaminationController extends Controller
 
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
-            //dd($this->data['examination_question_groups']);
 
 
            

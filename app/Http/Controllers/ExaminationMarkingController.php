@@ -21,6 +21,7 @@ use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
 use App\ExaminationQuestionModel;
 use App\ExaminationResultDetailsModel;
+use App\Models\ExaminationResultTabModel;
 use App\Models\Tab2;
 use App\Helpers\ImageHelper;
 
@@ -496,6 +497,13 @@ class ExaminationMarkingController extends Controller
     $examination_schedule_details_id = $request->examination_schedule_details_id;
     $registration_no = $request->registration_no;
     $assign_exam_student = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+
+    // Get assign_exam_teacher_student_id
+    $assign_exam_teacher_student = AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)
+                                                                ->where('examination_id',$examination_id)
+                                                                ->first();
+    $assign_exam_teacher_student_id = $assign_exam_teacher_student ? $assign_exam_teacher_student->assign_exam_teacher_student_id : 0;
+
     try {
       foreach($request->questions as $question)
       {
@@ -507,6 +515,7 @@ class ExaminationMarkingController extends Controller
           $answer_status = 'c';
         }
         $insert_inputs = [
+          'assign_exam_teacher_student_id' => $assign_exam_teacher_student_id,
           'assign_exam_student_id' => $assign_exam_student_id,
           'examination_id' => $examination_id,
           'exam_configuration_id' => $exam_configuration_id,
@@ -523,7 +532,7 @@ class ExaminationMarkingController extends Controller
           'answer_status' => $answer_status,
           'updated_by' => $teacherId
         ];
-        $result_object = ExaminationResultDetailsModel::where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
+        $result_object = ExaminationResultTabModel::where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
         if($result_object->exists())
         {
           $updateId = $result_object->first()->result_details_id;
@@ -532,14 +541,14 @@ class ExaminationMarkingController extends Controller
         }
         else
         {
-          $insertId = ExaminationResultDetailsModel::insertGetId($insert_inputs);
+          $insertId = ExaminationResultTabModel::insertGetId($insert_inputs);
           
           ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
         }
       }
       /*update status :  p = Partial Complete, c = Complete*/
       AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
-      $total_marks = ExaminationResultDetailsModel::select(DB::raw('SUM(weightage) AS total_marks'))
+      $total_marks = ExaminationResultTabModel::select(DB::raw('SUM(weightage) AS total_marks'))
                        ->where('assign_exam_student_id',$assign_exam_student_id)->first('total_marks')->total_marks;
       if($total_marks)
       {

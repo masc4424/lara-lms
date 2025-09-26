@@ -40,20 +40,20 @@
 
 				    	<div class="form-group mb-3">
 
-								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}}</label>
+								<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.Title')}} <span class="text-danger">*</span></label>
 								<input type="text" name="name" value="{{$per_info->configuration_name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{$exam_type_text}}" required >
 							</div>
 
 							<div class="row">
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}}</label>
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.number_of_set')}} <span class="text-danger">*</span></label>
 										<input type="number" name="number_of_set" value="{{$per_info->number_of_set}}" min="0" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.number_of_set')}}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required >
 									</div>
 								</div>
 								<div class="col-md-6">
 									<div class="form-group mb-3">
-										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}}</label>
+										<label for="defaultFormControlInput" class="form-label">{{__('adminstaticword.suffle_set')}} <span class="text-danger">*</span></label>
 										<input type="number" name="number_of_suffle_set" value="{{$per_info->number_of_suffle_set}}" min="0" maxlength="150" class="form-control" placeholder="{{ __('adminstaticword.suffle_set')}}" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" required >
 									</div>
 								</div>
@@ -93,6 +93,14 @@
 												<option value="snt" {{$per_info->exam_template_type == 'snt' ? 'selected' : ''}}>{{ __('adminstaticword.sectional_nontimed') }}  {{$exam_type_text}}</option>
 											</select>
 										</div>
+									</div>
+
+									<div class="form-group col-md-6">
+										<label for="defaultFormControlInput" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }} <span class="text-danger">*</span></label>
+										<select id="exam_paper_format" name="exam_paper_format" class="form-control form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}">
+											<option value="ff" {{$per_info->exam_paper_format == 'ff' ? 'selected' : ''}}>{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Formate') }}</option>
+											<option value="mf" {{$per_info->exam_paper_format == 'mf' ? 'selected' : ''}}>{{ __('adminstaticword.Manually') }} {{ __('adminstaticword.Formate') }}</option>
+										</select>
 									</div>
 
 									
@@ -281,6 +289,59 @@
 		document.getElementById('ie8-warning').className = 'tip alert';
 		}
 	}
+	$('#exam_configuration_form').validate({
+    rules: {
+      name: {
+        required: true,
+      },
+      number_of_set: {
+        required: true,
+      },
+      number_of_suffle_set: {
+        required: true,
+      },
+      exam_paper_format: {
+        required: true,
+      },
+      total_number_question: {
+        required: true,
+      },
+      max_attempt_question: {
+        required: true,
+      }
+    },
+    messages: {
+      name: {
+        required: "Please enter a title",
+      },
+      number_of_set: {
+        required: "Please enter number of set",
+      },
+      number_of_suffle_set: {
+        required: "Please enter number of suffle set",
+      },
+      exam_paper_format: {
+        required: "Select a paper format",
+      },
+      total_number_question: {
+        required: "Please enter number of question",
+      },
+      max_attempt_question: {
+        required: "Please enter number of max attempt question",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    }
+  });
 
 </script>
 

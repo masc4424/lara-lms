@@ -75,44 +75,38 @@
             <thead>
               <tr>
                 <th>Assessment type</th>
-                <th>
+               {{-- <th>
                   @if($marking_scheme_value == 'with_percentage_value')
                     Weightage (%)
                   @else
                     Weightage (Marks)
                   @endif
+                </th> --}}
+                <th>
+                  Total Marks
                 </th>
-                <th>Total Weightage Marks</th>
-                <th>total marks</th>
+                <th>
+                  Marks Obtained
+                </th>
+                {{-- <th>Get Marks</th> --}}
+               {{--  <th>total marks</th>--}}
                 {{-- <th>Weighted marks</th> --}}
               </tr>
             </thead>
             <tbody>
-              @php $tot_wdg = 0; @endphp
               @if(isset($grade_summary) && !empty($grade_summary))
-            
-              @foreach ($grade_summary as $key => $val)
-                <?php $tot_wdg =  $val['qwdm']+$tot_wdg; ?>
-                <tr>
-                  <td>{{$key}}</td>
-                  <td>{{$val['qw']}}</td>
-                  <td>{{$val['qtm'] ?? 'N/A'}}</td>
-                  <td style="width:12px">{{ number_format($val['qaat'], 0)}}</td>
-                  {{-- <td>{{ number_format($val['qwdm'], 2) }}</td> --}}
-                </tr>
-
-                
-              @endforeach
-              
+                @foreach ($grade_summary as $val)
+                  <tr>
+                    <td>{{ $val['assessment_type'] }}</td>
+                    <td>{{ $val['total_marks'] }}</td>
+                    <td>{{ $val['marks_obtained'] }}</td>
+                    {{-- <td style="width:12px">{{ number_format($val['qaat'] ?? 0, 0)}}</td> --}}
+                    {{-- <td>{{ number_format($val['qwdm'] ?? 0, 2) }}</td> --}}
+                  </tr>
+                @endforeach
               @endif
-              {{-- <tr>
-                <td class="fw-bold">Total</td>
-                <td></td>
-                <td></td>
-                <td style="width:12px"></td>
-                <td><b>{{ number_format($tot_wdg, 2) }}</b> (Grade {{ isset($grade) && $grade != null ? $grade : 'N/A'}})</td>
-              </tr> --}}
             </tbody>
+
           </table>
         </div>
       </div>

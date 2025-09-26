@@ -59,6 +59,7 @@
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}</th>
           <th>{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}</th>
           <th>{{ __('adminstaticword.Default') }} {{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Default') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

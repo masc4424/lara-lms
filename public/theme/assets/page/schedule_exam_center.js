@@ -57,6 +57,8 @@ window.onload = (function () {
       status : $('#status').val(),
       schedule_id : $('#schedule_id').val(),
       exam_type : exam_type,
+      course_code: $('#course_code').val(),
+      university_program_id: $('#university_program_id').val(),
     
       datatable:true
     };

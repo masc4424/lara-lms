@@ -217,7 +217,7 @@ window.onload = (function () {
   $(document).on('click', '.st_unregister', function() {
     var student_id = $(this).data('id');
       Swal.fire({
-      title: "Are you sure you want to Un-registert?",
+      title: "Are you sure you want to Un-register?",
       text: 'Un-registering the student will remove the student from all assigned courses for the term. The data will be lost as well.',
       icon: 'warning',
       showCancelButton: true,

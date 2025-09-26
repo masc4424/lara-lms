@@ -171,6 +171,7 @@
                 <th>Teachers</th>
                 <th>P.M</th>
                 <th>Admins</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -182,6 +183,11 @@
                 <td>{{$institute_value->Teacher}}</td>
                 <td>{{$institute_value->pm}}</td>
                 <td>{{$institute_value->Admin}}</td>
+                <td>
+                    <a href="{{ route('reports.user_structure_count_report', $institute_value->academic_struct_id) }}" class="btn btn-label-primary">
+                        <i class="ti ti-arrow-right"></i>
+                    </a>
+                </td>
               </tr>
               @endforeach
            

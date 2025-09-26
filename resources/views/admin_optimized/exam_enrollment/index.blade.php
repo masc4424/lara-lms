@@ -20,6 +20,24 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body')
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{Session::get('success')}}</h5>
+    @if(Session::has('success_details'))
+    <p class="mb-0 text-black-50">
+      {{Session::get('success_details')}}
+    </p>
+    @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
 <div class="row">
   <div class="col-12">
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -29,7 +47,6 @@
 </div>
 <div class="row g-2 mb-2">
   <div class="col">
-    <form name="validation-form" id="validation-form" action="{{route('exam-enrollment.index')}}" method="get">
       <div class="accordion" id="accordionExample">
         <div class="card accordion-item">
           <h6 class="accordion-header" id="headingTwo">
@@ -77,22 +94,15 @@
                   </div>
                   <div class="justify-content-center mt-3 text-center">
                       <a href="{{route('exam-enrollment.index')}}" class="btn btn-label-primary waves-effect">Reset</a>
-                      <button type="submit" id="get_students" class="btn btn-primary waves-effect waves-light text-white m-1">Search</button>
+                      <button type="submit" id="search" name="search" class="btn btn-primary waves-effect waves-light text-white m-1">Search</button>
                   </div>
               </div>
           </div>
         </div>
       </div>
-    </form>
-    @if(isset($university_program_id))
-      <div id="dataTableCard" class="card mt-3">
-        <div class="d-flex justify-content-between">
-          <div>
-              <h5></h5>
-          </div>
-        </div>
-        <div class="card-datatable table-responsive">
-            <table id="Table" class="datatables-basic table">
+      <div class="card mt-3" id = "dataTableCard" style="display: none;">
+        <div class="card-datatable table-responsive" data-ajax-url="{{route('exam-enrollment.index')}}" data-page="Exam Enrollment">
+            <table class="datatables-ajax table">
                 <thead>
                     <tr>
                         <th></th>
@@ -107,7 +117,6 @@
             </table>
         </div>
       </div>
-    @endif 
   </div>
 </div>
 @endsection
