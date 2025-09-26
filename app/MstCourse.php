@@ -204,7 +204,9 @@ class MstCourse extends Model
           'award_id'                  => $update_data['award_id'],
           'l'                         => $update_data['l'],
           't'                         => $update_data['t'],
-          'p'                         => $update_data['p']
+          'p'                         => $update_data['p'],
+          'is_active'                 => $update_data['is_active'],
+          'updated_by'                => $update_data['updated_by'],
         ]
       );
     }
