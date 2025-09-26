@@ -57,7 +57,9 @@ use App\Models\ExamScheduleDetailsModel;
 use App\ClientRoleModel;
 use App\RoleModel;
 use App\Models\ShedulePaperAllotHodModel;
+use App\UniversityProgramModel;
 use App\Models\ActivityLog;
+use App\Helpers\ImageHelper;
 
 
 class ScheduleExamSetupController extends Controller
@@ -84,6 +86,11 @@ class ScheduleExamSetupController extends Controller
       });
       //$exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
+
+      $exam_schedule = $exam_schedule->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+        ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id');
+
       //$exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
 
@@ -174,9 +181,17 @@ class ScheduleExamSetupController extends Controller
       {
         $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
       }
-      if($request->input('exam_name')) {
-        $exam_schedule = $exam_schedule->where('es.schedule_title', 'like', '%' . $request->input('exam_name') . '%');
+      if($request->input('university_program_id'))
+      {
+        $exam_schedule = $exam_schedule->where('up.university_program_id', $request->input('university_program_id'));
       }
+      if($request->input('exam_name')) {
+        $exam_schedule = $exam_schedule->where('c.title', 'like', '%' . $request->input('exam_name') . '%');
+      }
+      if($request->input('course_code')) {
+        $exam_schedule = $exam_schedule->where('c.course_code', 'like', '%' . $request->input('course_code') . '%');
+      }
+
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
       if($request->input('search.value')){
@@ -224,6 +239,7 @@ class ScheduleExamSetupController extends Controller
           ->orderByDesc('examination_schedule_id')
           ->first();
         // dd($this->data['latest_schedule']);
+        $this->data['programs'] = UniversityProgramModel::get();
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
@@ -252,6 +268,7 @@ class ScheduleExamSetupController extends Controller
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
+    $this->data['examination_schedule_details_id']=$examination_schedule_details_id;
     if(!permissionCheck(['schedule_exam_centre','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -413,7 +430,7 @@ class ScheduleExamSetupController extends Controller
                   $btn .= ($row->is_examination_paper_generate=='on' ? "Yes" : "No");
                 return $btn;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use ($examination_schedule_details_id) {
 
                 if($row->exam_method == 'off')
                 {
@@ -424,14 +441,19 @@ class ScheduleExamSetupController extends Controller
                   ';
 
                   if(permissionCheck(['admin_schedule_details_wise_paper_questionPaperTemplate_button', 'All Permission'])){
-                    $btn .=   '<div class="dropdown-divider"></div>
-                    <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                     if(!empty($row->pdf_question_paper)) {
+                        $pdfUrl = asset('lms_media/upload_question_paper/' . $row->pdf_question_paper);
+                        $btn .= '<div class="dropdown-divider"></div>
+                        <a href="'.$pdfUrl.'" target="_blank" class="text-primary dropdown-item">View Question Paper</a>';
+                      } else {
+                        $btn .= '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                      }
                   }
 
                   $btn .=   '<div class="dropdown-divider"></div>';
 
                   $btn .= '<a href="javascript:;" class="text-primary dropdown-item change-generate-paper-status" data-id="'.$row->examination_id.'" data-action="'.route('schedule_exam_setup.change_generate_paper_status').'" data-inverse-status="'.($row->is_examination_paper_generate=='on' ? "off" : "on").'">'.($row->is_examination_paper_generate=='on' ? "Remove Generate" : "Generate").'</a>';
-
 
                   if($row->off_line_examination_paper_status != 'i') {
                     if(permissionCheck(['admin_schedule_details_wise_paper_leble_msg_button', 'All Permission'])){
@@ -440,9 +462,18 @@ class ScheduleExamSetupController extends Controller
                       <a href="'.route("schedule_exam_setup.set_schedule_exam_paper",[$row->examination_id,$row->is_scheduled_selective_exam_paper]).'" class="text-primary dropdown-item">'.$leble_msg .'</a>';
                     }
                   }
+                  if(empty($row->pdf_question_paper)) {
+                      $btn .= '<div class="dropdown-divider"></div>
+                          <a class="form-open-pdf text-primary dropdown-item" 
+                            href="javascript:void(0);" 
+                            data-examid="'.$row->examination_id.'" 
+                            data-action="'.route("schedule_exam_setup.uploadQuestionPaper", $examination_schedule_details_id).'"
+                            data-title="'.__('Upload Question Paper').'">
+                          '.__('adminstaticword.Upload').' '.__('adminstaticword.question').' '.__('adminstaticword.paper').'
+                          </a>';
+                  }
 
-                      
-                  
+
 
                   if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
                   {
@@ -453,7 +484,7 @@ class ScheduleExamSetupController extends Controller
                     </form>';
                   }
 
-                   $btn .=   '</div>
+                  $btn .=   '</div>
                           </div>';
 
                   if($row->off_line_examination_paper_status == 'i')
@@ -498,6 +529,18 @@ class ScheduleExamSetupController extends Controller
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
                     }
                   }
+                  if(empty($row->pdf_question_paper)) {
+                    $btn .= '<div class="dropdown-divider"></div>
+                        <a class="form-open-pdf text-primary dropdown-item" 
+                          href="javascript:void(0);" 
+                          data-examid="'.$row->examination_id.'" 
+                          data-action="'.route("schedule_exam_setup.uploadQuestionPaper", $examination_schedule_details_id).'"
+                          data-title="'.__('Upload Question Paper').'">
+                          <i class="ti-xs ti ti-file-text me-1"></i> '.__('adminstaticword.Upload').' '.__('adminstaticword.question').' '.__('adminstaticword.paper').'
+                        </a>';
+                  }
+
+
                   $btn .=   '</div></div>';
                   if($row->total_student_give_exam == 0)
                   {
@@ -505,7 +548,8 @@ class ScheduleExamSetupController extends Controller
                   }
                   return $btn;
                 }
-              })
+            })
+
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action','generate_paper'])
               ->make(true);
     } else {
@@ -4877,5 +4921,85 @@ class ScheduleExamSetupController extends Controller
 
 
   }
+ public function uploadQuestionPaper(Request $request, $examination_schedule_details_id)
+{
+    if($request->isMethod('post')) {
+        DB::beginTransaction();
+        try {
+            $request->validate([
+                'pdf_question_paper' => 'required|mimes:pdf|max:5120', // 5MB max
+            ]);
+
+            $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+              ->where('ec.examination_schedule_details_id', $examination_schedule_details_id)
+              ->select('adm_tran_examination.*')
+              ->get();
+
+            
+
+            if($examinations->isEmpty()) {
+                return response()->json(['status' => 'false', 'error' => 'No examination found.']);
+            }
+
+        foreach($examinations as $exam) {
+            $file = $request->file('pdf_question_paper');
+
+            $scheduleDetails = ExamScheduleDetailsModel::find($examination_schedule_details_id);
+            $scheduleTitle = 'default_schedule';
+            if($scheduleDetails) {
+                $schedule = ExamScheduleModel::find($scheduleDetails->examination_schedule_id);
+                $scheduleTitle = $schedule->schedule_title ?? 'default_schedule';
+            }
+
+            $scheduleTitleSafe = preg_replace('/[^A-Za-z0-9]/', '_', $scheduleTitle);
+            $examNameSafe = preg_replace('/[^A-Za-z0-9]/', '_', $exam->name);
+
+            $folder = 'upload_question_paper/' . $scheduleTitleSafe;
+
+            $uploadedFileName = ImageHelper::file_upload($file, $folder, $exam->pdf_question_paper);
+
+            $extension = $file->getClientOriginalExtension();
+            $correctFileName = $examNameSafe . '.' . $extension;
+
+            $oldPath = public_path('lms_media/' . $folder . '/' . $uploadedFileName);
+            $newPath = public_path('lms_media/' . $folder . '/' . $correctFileName);
+
+            if(file_exists($oldPath)) {
+                rename($oldPath, $newPath);
+            }
+
+            $exam->pdf_question_paper = $scheduleTitleSafe . '/' . $correctFileName;
+            $exam->updated_by = Auth::user()->id;
+            $exam->save();
+        }
+
+
+
+            DB::commit();
+            return response()->json([
+                'status' => 'true',
+                'success' => 'PDF uploaded successfully!',
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => 'false',
+                'error' => 'Upload failed: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    $this->data['schedule_details_id'] = $examination_schedule_details_id;
+    $formHtml = view(view_admin.'.exam_setup.upload_question_paper', $this->data)->render();
+
+    return response()->json([
+        'html' => $formHtml,
+        'action' => route('schedule_exam_setup.uploadQuestionPaper', $examination_schedule_details_id)
+    ]);
+}
+
+
+	
 
 }

@@ -47,8 +47,9 @@ use App\ClientSettingsValueModel;
 use App\Models\BloomsTaxonomyLevel;
 use App\Models\TeacherLessonPlanCourse;
 use App\Models\TeacherLessonPlanCourseSession;
-
-
+use App\CommonModel;
+use App\AcademicStructModel;
+use App\UniversityProgramModel;
 class LessonPlanController extends Controller
 {
   public function index(Request $request)
@@ -103,6 +104,9 @@ class LessonPlanController extends Controller
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);  
+
+    $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
     $this->data['course_list'] = MstCourse::teacherSpacificCoursemaste();
     return view(view_teacher.'.lesson_plan.course_selection', $this->data);
   }

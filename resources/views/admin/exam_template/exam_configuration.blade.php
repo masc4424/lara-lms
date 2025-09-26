@@ -172,7 +172,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 						</div>
 						<div class="form-group mb-3">
 							<label for="exampleInputDetails">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}}  <span class="text-danger">*</span> </label>
-							<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" required  min="0" maxlength="60" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" />
+							<input value="{{!empty($pass_marks) ? $pass_marks : 0}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" required  value="0" min="0" maxlength="60" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" />
 						</div>
 					</div>
 					
@@ -337,7 +337,7 @@ $is_fixed_end_time = $exam_info ? $exam_info->is_fixed_end_time : '';
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label for="exampleInputDetails">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}}  <span class="text-danger">*</span> </label>
-									<input value="{{$pass_marks}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" step="1"  min="0" maxlength="60" required  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+									<input value="{{!empty($pass_marks) ? $pass_marks : 0}}" name="pass_marks[{{$i}}]" type="number" class="form-control" placeholder="" step="1"  min="0" maxlength="60" required  oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 								</div>
 							</div>
 						</div>

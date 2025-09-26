@@ -31,3 +31,56 @@ DROP TABLE `rcciit_20250916`.`adm_gc_marking_scheme_course`
 ALTER TABLE `adm_tran_gc_marking_scheme_ind_total_custom_marks` CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` INT NULL DEFAULT NULL;
 ALTER TABLE `adm_tran_marking_scheme_co` CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` INT NOT NULL;
 
+ALTER TABLE adm_mst_ind_student_custom_marking_scheme_val
+ADD COLUMN is_show_for_student ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_active;
+ 
+ALTER TABLE adm_tran_examination 
+ADD COLUMN pdf_question_paper TEXT NULL AFTER question_paper_uploaded_file;
+
+ALTER TABLE `adm_tran_mentor_change_application`
+	CHANGE COLUMN `mentor_assign_id` `mentor_assign_id` INT(11) NULL DEFAULT NULL AFTER `change_application_id`;
+
+ALTER TABLE `adm_tran_mentor_change_application`
+	ADD COLUMN `rejection_reason` TEXT NULL DEFAULT NULL AFTER `change_mentor_reason`;
+
+ALTER TABLE `adm_mst_examination_configuration` ADD COLUMN `exam_paper_format` ENUM('mf','ff') NOT NULL DEFAULT 'mf' COMMENT 'ff=Fixed Format, mf= Manual Format' AFTER `exam_template_type`;
+
+ALTER TABLE `adm_client_settings_value` ADD COLUMN `exam_paper_format` ENUM('mf','ff') NOT NULL DEFAULT 'mf' COMMENT 'ff=Fixed Format, mf= Manual Format' AFTER `pre_exam_automation`;
+
+ALTER TABLE `adm_client_settings_value` ADD COLUMN `exam_enrolment_student_method` ENUM('dabs','paba') NOT NULL DEFAULT 'dabs' COMMENT 'dabs=Direct Apply by Student, paba= Pre Approve by Admin'AFTER `exam_paper_format`;
+
+ALTER TABLE adm_tran_rubric
+ADD COLUMN clone_by_id INT NULL AFTER rubric_id;
+
+ALTER TABLE adm_mst_ind_student_custom_marking_scheme_val
+ADD COLUMN is_show_for_student ENUM('y','n') NOT NULL DEFAULT 'n' AFTER is_active;
+ 
+ALTER TABLE adm_tran_examination 
+ADD COLUMN pdf_question_paper TEXT NULL AFTER question_paper_uploaded_file;
+
+ALTER TABLE `adm_client_settings_value` ADD `answersheet_upload_without_attendance` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `is_section_order`;
+
+ALTER TABLE `adm_tran_examination_schedule` ADD `examination_configuration_id` INT NULL DEFAULT NULL AFTER `examination_name_id`;
+
+ALTER TABLE `adm_mst_examination_name` ADD `is_end_seem_exam` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `examination_name_id`;
+
+UPDATE `adm_mst_examination_name` SET `is_end_seem_exam` = 'y' WHERE `adm_mst_examination_name`.`examination_name_id` = 35;
+
+ALTER TABLE `adm_tran_result_details_tab_entry` ADD `examination_question_id` INT NULL DEFAULT NULL AFTER `question_id`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` ADD `examination_schedule_application_id` INT NOT NULL AFTER `exam_schedule_student_id`; 
+
+ALTER TABLE `adm_tran_examination_schedule_application` ADD COLUMN `program_id` INT(11) NOT NULL AFTER `examination_schedule_id`;
+
+ALTER TABLE `adm_tran_schedule_admit_card` ADD `examination_schedule_application_id` INT NOT NULL AFTER `schedule_admit_card_id`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` CHANGE `sub_1` `sub_1` INT NULL DEFAULT NULL, CHANGE `sub_2` `sub_2` INT NULL DEFAULT NULL, CHANGE `sub_3` `sub_3` INT NULL DEFAULT NULL, CHANGE `sub_4` `sub_4` INT NULL DEFAULT NULL, CHANGE `sub_5` `sub_5` INT NULL DEFAULT NULL, CHANGE `sub_6` `sub_6` INT NULL DEFAULT NULL, CHANGE `sub_7` `sub_7` INT NULL DEFAULT NULL, CHANGE `sub_8` `sub_8` INT NULL DEFAULT NULL, CHANGE `sub_9` `sub_9` INT NULL DEFAULT NULL, CHANGE `sub_10` `sub_10` INT NULL DEFAULT NULL;
+
+ALTER TABLE `adm_tran_exam_schedule_foil` ADD `range_from` INT NOT NULL AFTER `foil_no`, ADD `range_to` INT NOT NULL AFTER `range_from`;
+
+ALTER TABLE `adm_tran_assign_exam_teacher` ADD `exam_schedule_foil_id` INT NULL DEFAULT NULL AFTER `examination_id`;
+
+DROP TABLE adm_gc_marking_scheme_course;
+
+ALTER TABLE adm_tran_rubric
+ADD COLUMN clone_by_id INT NULL AFTER rubric_id;

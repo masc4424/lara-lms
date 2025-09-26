@@ -24,7 +24,7 @@ class ExamScheduleFoilModel extends Model
         $exam_paper = $exam_paper->join('adm_tran_examination as e','e.exam_configuration_id','ec.examination_configuration_id');
         $exam_paper = $exam_paper->join('adm_mst_question_paper_set as qps','qps.question_paper_set_id','e.set_name_id')        
         ->select('e.examination_id','e.name as exam_name','qps.name as set')
-        ->where('e.is_scheduled_selective_exam_paper','y')->where('adm_tran_exam_schedule_foil.exam_schedule_foil_id', $foil_id)->get();
+        ->where('e.is_scheduled_selective_exam_paper','y')->where('adm_tran_exam_schedule_foil.exam_schedule_foil_id', $foil_id)->first();
 		return $exam_paper;
 
 	}

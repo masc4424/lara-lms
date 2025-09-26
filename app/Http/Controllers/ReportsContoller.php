@@ -21,6 +21,7 @@ use App\ExaminationNameModel;
 use App\AssignExamStudentModel;
 use App\Terms;
 use App\User;
+use App\MstCourse;
 use App\RoleModel;
 use App\SectionModel;
 
@@ -31,9 +32,13 @@ use App\CourseUser;
 use App\CourseStudentModel;
 
 use App\Models\LessonPlan;
+use App\Models\ActivityLog;
+use App\AcademicStructureUserRoleModel;
+use App\Models\StudentProfileModel;
 
 use App\Exports\StateDashboardReportExport;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Helpers\ImageHelper;
 
 class ReportsContoller extends Controller
 {
@@ -278,11 +283,16 @@ class ReportsContoller extends Controller
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
         $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+        $this->data['academic_struct_id'] = isset($request->academic_struct_id) ? $request->academic_struct_id : NULL;
         $this->data['qparam'] = '';
         if(isset($request->term_id) && isset($request->program_id) && isset($request->course_id)) {
             $this->data['qparam'] = '?term_id='.$request->term_id.'&program_id='.$request->program_id.'&course_id='.$request->course_id;
             if(isset($request->section_id)) {
                 $this->data['qparam'] .= '&section_id='.$request->section_id;
+            }
+
+            if(isset($request->academic_struct_id)) {
+                $this->data['qparam'] .= '&academic_struct_id='.$request->academic_struct_id;
             }
         }
         $this->data['class_taken'] = 0;
@@ -310,6 +320,7 @@ class ReportsContoller extends Controller
                     $low_attendance_query = "SELECT count(*) as low_attendance FROM (
                         SELECT
                             sa.student_id,
+                            u.academic_struct_id,
                             ROUND((SUM(IF(sa.attendence_type = '1', 1, 0))*100)/$total_class_taken) AS total
                             -- ROUND((SUM(IF(sa.attendence_type IN ('1', '0'), 1, 0))*100)/$total_class_taken) AS total
                         FROM
@@ -360,6 +371,7 @@ class ReportsContoller extends Controller
                                         SUBSTRING(u.lname, 1, 1)
                                     ) AS student_short_name,
                                     u.user_img AS student_image,
+                                    u.academic_struct_id,
                                     s.name as section_name,
                                     SUM(
                                         IF(sa.attendence_type = '1', 1, 0)
@@ -400,42 +412,161 @@ class ReportsContoller extends Controller
         return view(view_admin.'.reports.student_activity_attandance', $this->data);
     }
 
+    public function student_struct_attendance_report(Request $request, $course_id = null, $student_id= null, $academic_struct_id=null)
+    {
+        $course_id = $course_id;
+        $student_id = $student_id;
+        $id = $student_id;
+
+        // Query 1: Student program courses with term and program information
+        $result = User::from('users AS u')
+                    ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
+                    ->join('adm_trn_term AS t',function($join){
+                        $join->on('t.term_id','=','ps.term_id')
+                            ->where('t.is_active','y');
+                    })
+                    ->join('adm_mst_program AS p', 'p.program_id', '=', 'ps.program_id')
+                    ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
+                    ->leftjoin('adm_tran_course_student AS cs', function ($join) use ($id) {
+                        $join->on('cs.term_id', '=', 'ps.term_id')
+                            ->where('cs.user_id', '=', $id);
+                    })
+                    ->leftjoin('courses AS c', function ($join) {
+                        $join->on('c.id', '=', 'cs.course_id')
+                            ->on('c.program_id', '=', 'ps.program_id')
+                            ->on('c.term_id', '=', 'ps.term_id');
+                    })
+                    ->select(
+                        'ps.program_student_id',
+                        'cs.course_student_id',
+                        't.term_id',
+                        'up.university_program_id',
+                        'p.program_id',
+                        't.term_name',
+                        'up.name AS program_name',
+                        'p.name AS semester_name',
+                        'c.id',
+                        'c.title'
+                    )
+                    ->where('u.id', '=', $id)
+                    ->get();
+
+        $this->data['result'] = array();
+        foreach($result as $key=>$value)
+        {
+        $this->data['result'][$value->program_student_id][]=$value;
+        }
+
+        // Query 2: Program courses grouped by term and program
+        $program_courses = Course::join('adm_tran_course_student as atcs','courses.id','=','atcs.course_id')
+                        ->Join('adm_trn_term as term','term.term_id','=','courses.term_id')
+                        ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+                        ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','mc.mst_courses_id')
+                        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+                        ->Join('adm_mst_university_program as program','program.university_program_id','=','upc.university_program_id')
+                        ->join('adm_tran_program_student as ps',function($join){
+                            $join->on('ps.user_id','atcs.user_id')
+                            ->on('atcs.term_id','atcs.term_id')
+                            ->on('program.university_program_id','ps.university_program_id')
+                            ->on('ps.program_id','upcs.program_id');
+                        })
+                        ->select('courses.id as courses_id','courses.title as course','term.term_id','term.term_name as term','program.university_program_id','program.name as program')
+                        ->where('atcs.user_id', '=' , $id)
+                        ->where('atcs.client_id', '=' , Auth::User()->client_id)
+                        ->where('term.is_active', 'y')
+                        ->get();
+
+        $data = $program_courses;
+        $this->data['data'] = array();
+        foreach($data as $key=>$value)
+        {
+        $this->data['data'][$value->term][$value->program][]=$value->course;
+        }
+
+        // Query 3: User details with related information
+        $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
+            ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
+            ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
+            ->leftJoin('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
+            ->leftJoin('adm_mst_program as p','p.program_id','ps.program_id')
+            ->leftJoin('adm_trn_term as t',function($join){
+            $join->on('t.term_id','=','ps.term_id')
+                    ->where('t.is_active','y');
+            })
+            ->where('users.id',$id)
+            ->where('ps.is_active','y')
+            ->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+            ->first();
+        $this->data['row'] = $user; 
+
+        // Query 4: Account roles
+        $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
+                                                ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id')
+                                                ->where('adm_trn_academic_structure_user_role.user_id', $id)
+                                                ->pluck('cr.role_name');
+        $this->data['roles'] = 'N/A';
+        if($account_role) {
+        $this->data['roles'] = implode(', ', $account_role->toArray());
+        }
+
+        // Query 5: Profile data from sync table
+        $profileData = StudentProfileModel::join('users as u', function($join) {
+        $join->on(
+            DB::raw("u.identification_number COLLATE utf8mb4_general_ci"),
+            '=',
+            'adm_sync_student_profile_data.enrollment_no'
+        );
+        })
+        ->where('u.id',$id)
+        ->select('adm_sync_student_profile_data.*')
+        ->first();
+        $this->data['profileData'] = $profileData;
+
+        $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar_attendance', $this->data)->render();
+        $this->data['course_id'] = $course_id;
+        $this->data['student_id'] = $student_id;
+
+        return view(view_admin.'.reports.student_struct_attendance_report', $this->data);
+    }
+
     public function student_activity_course_performance(Request $request)
     {
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
         $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+        $this->data['academic_struct_id'] = isset($request->academic_struct_id) ? $request->academic_struct_id : NULL;
+        
         $this->data['qparam'] = '';
         if(isset($request->term_id) && isset($request->program_id) && isset($request->course_id)) {
             $this->data['qparam'] = '?term_id='.$request->term_id.'&program_id='.$request->program_id.'&course_id='.$request->course_id;
             if(isset($request->section_id)) {
                 $this->data['qparam'] .= '&section_id='.$request->section_id;
             }
+            if(isset($request->academic_struct_id)) {
+                $this->data['qparam'] .= '&academic_struct_id='.$request->academic_struct_id;
+            }
         }
+        
         $this->data['class_taken'] = 0;
         $this->data['low_attendance'] = 'N/A';
         $this->data['report_data'] = array();
+        $this->data['exam_data'] = array();
+        $this->data['exams'] = array();
+        $this->data['students_exam_performance'] = array();
+        
         if($request->course_id && $request->term_id)
         {
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
-
-
                                     LEFT JOIN `adm_tran_routine_header` AS trh
-                                    ON
-                                        trh.routine_header_id = r.routine_header_id
+                                    ON trh.routine_header_id = r.routine_header_id
                                     LEFT JOIN `adm_tran_routine_header_section` AS trhs
-                                    ON
-                                        trhs.routine_header_id = trh.routine_header_id
-
-
-
-
+                                    ON trhs.routine_header_id = trh.routine_header_id
                                     WHERE r.course_id = ".$request->course_id;
-            if($request->section_id)
-            {
+                                    
+            if($request->section_id) {
                 $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
             }
 
@@ -444,37 +575,37 @@ class ReportsContoller extends Controller
             if(isset($class_taken[0])) {
                 $total_class_taken = $class_taken[0]->total_class_taken;
                 $this->data['class_taken'] = $class_taken[0]->total_class_taken;
-                if($total_class_taken>0) {
+                
+                if($total_class_taken > 0) {
                     $low_attendance_query = "SELECT COUNT(*) as low_attendance FROM (
                         SELECT
                             sa.student_id,
                             ROUND((SUM(IF(sa.attendence_type = '1', 1, 0))*100)/$total_class_taken) AS total
                         FROM
                             adm_trn_student_attendence sa
-                        INNER JOIN adm_tran_routine r ON
-                            r.routine_id = sa.routine_id
-
-
-
+                        INNER JOIN adm_tran_routine r ON r.routine_id = sa.routine_id
+                        INNER JOIN users u ON u.id = sa.student_id
                         LEFT JOIN `adm_tran_routine_header` AS trh
-                        ON
-                            trh.routine_header_id = r.routine_header_id
+                        ON trh.routine_header_id = r.routine_header_id
                         LEFT JOIN `adm_tran_routine_header_section` AS trhs
-                        ON
-                            trhs.routine_header_id = trh.routine_header_id
+                        ON trhs.routine_header_id = trh.routine_header_id
+                        WHERE r.course_id = ".$request->course_id."
+                        AND u.user_type = 's'";
 
+                    // Add academic structure filter for low attendance
+                    if($request->academic_struct_id) {
+                        $structureIds = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+                        if(!empty($structureIds)) {
+                            $structureIdsList = implode(',', $structureIds);
+                            $low_attendance_query .= " AND u.academic_struct_id IN ($structureIdsList)";
+                        }
+                    }
 
-
-                        WHERE
-                            r.course_id = ".$request->course_id;
-
-                    if($request->section_id)
-                    {
+                    if($request->section_id) {
                         $low_attendance_query .= " AND trhs.section_id = ".$request->section_id;
                     }
 
                     $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
-
 
                     $low_attendance = DB::select($low_attendance_query);
                     if(isset($low_attendance[0])) {
@@ -482,13 +613,347 @@ class ReportsContoller extends Controller
                     }
                 } 
             }
+            
+            // Fetch exam performance data
+            if($request->course_id && $request->academic_struct_id) {
+                $exam_query = "SELECT  
+                    e.name as exam_name,  
+                    u.full_name,    
+                    u.identification_number,    
+                    u.email,  
+                    cst.user_id,    
+                    e.examination_id,    
+                    ec.total_marks,    
+                    SUM(COALESCE(rd.weightage,0)) as get_marks,    
+                    ROUND(SUM(COALESCE(rd.weightage,0))/ec.total_marks * 100, 2) as percentage
+                FROM    
+                    `adm_tran_course_structure_content_session` AS cscs
+                JOIN adm_tran_course_structure AS cs
+                    ON cs.course_structure_id = cscs.course_structure_id
+                JOIN adm_tran_course_content AS cc
+                    ON cc.course_content_id = cscs.course_content_id AND cc.media_type_id IN(6,7)
+                JOIN adm_tran_course_student AS cst
+                    ON cst.course_id = cs.course_id
+                JOIN adm_mst_section AS s
+                    ON s.section_id = cst.section_id
+                JOIN adm_tran_examination as e 
+                    ON e.examination_id = cc.media_content
+                JOIN adm_mst_examination_configuration as ec 
+                    ON ec.examination_configuration_id = e.exam_configuration_id
+                JOIN users as u 
+                    ON u.id = cst.user_id
+                LEFT JOIN adm_tran_assign_exam_student as aes 
+                    ON aes.examination_id = e.examination_id AND aes.student_id = cst.user_id
+                LEFT JOIN adm_tran_result_details as rd 
+                    ON rd.assign_exam_student_id = aes.assign_exam_student_id AND e.examination_id = rd.examination_id
+                WHERE    
+                    cs.course_id = ".$request->course_id." 
+                    AND s.academic_struct_id = ".$request->academic_struct_id."
+                GROUP BY cst.user_id, e.examination_id, e.name, u.full_name, u.identification_number, u.email, ec.total_marks    
+                ORDER BY cst.user_id, e.examination_id";
+
+                $exam_results = DB::select($exam_query);
+                
+                // Process the exam data
+                $students = array();
+                $exams = array();
+                
+                foreach($exam_results as $result) {
+                    // Collect unique students
+                    if(!isset($students[$result->user_id])) {
+                        $students[$result->user_id] = [
+                            'user_id' => $result->user_id,
+                            'full_name' => $result->full_name,
+                            'identification_number' => $result->identification_number,
+                            'email' => $result->email,
+                            'exams' => array()
+                        ];
+                    }
+                    
+                    // Collect unique exams
+                    if(!in_array($result->exam_name, $exams)) {
+                        $exams[] = $result->exam_name;
+                    }
+                    
+                    // Add exam performance for this student
+                    $students[$result->user_id]['exams'][$result->exam_name] = [
+                        'examination_id' => $result->examination_id,
+                        'get_marks' => $result->get_marks,
+                        'total_marks' => $result->total_marks,
+                        'percentage' => $result->percentage
+                    ];
+                }
+                
+                $this->data['exams'] = $exams;
+                $this->data['students_exam_performance'] = $students;
+                $this->data['exam_data'] = $exam_results;
+            }
         }
+        
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
         return view(view_admin.'.reports.student_activity_course_performance', $this->data);
     }
 
 
+    public function student_course_performance_report(Request $request, $student_id = null, $program_id = null, $term_id = null, $course_id = null)
+    {
+
+
+        $this->data['program_id'] = $program_id;
+        $this->data['term_id'] = $term_id;
+        $this->data['course_id'] = $course_id;
+
+        $this->data['programs'] = ProgramModel::getStudentPrograms();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+
+
+        $chartData = [];
+
+        if( $program_id && $term_id && $course_id)
+        {
+
+
+            /*individual question*/
+
+            $result = DB::select("
+                select 
+                t2.examination_id
+                ,t2.max_weightage
+                ,t3.won_weightage
+                ,t3.name
+                ,cou.id
+                ,cou.term_id
+                ,cou.program_id
+                ,ec.total_marks
+                ,if(ec.total_marks,t3.won_weightage*100/ec.total_marks,t3.won_weightage) as marks_percentage
+                ,t3.correct_answer
+                
+                ,t3.in_correct_answer
+                ,ecd.max_attempt_question - sum(ecd.max_attempt_question) as not_attem
+                
+                ,sum(ecd.max_attempt_question) as total_number_question
+
+                FROM
+
+                (
+                    
+                    SELECT 
+                    t1.examination_id
+                    ,t1.assign_exam_student_id
+                    ,max(t1.weightage) as max_weightage    
+                        FROM(
+                            SELECT
+                            rd.examination_id
+                            ,rd.assign_exam_student_id
+                            ,sum(rd.weightage) as weightage
+                            FROM
+                            `adm_tran_result_details` as rd
+                            GROUP BY rd.examination_id,rd.assign_exam_student_id
+                        ) as t1
+
+                    GROUP by t1.examination_id
+
+
+                ) as t2
+                JOIN 
+                (
+                SELECT
+                rd.examination_id
+                ,e.name   
+                ,e.exam_configuration_id    
+                ,rd.assign_exam_student_id
+                ,sum(rd.weightage) as won_weightage
+                ,sum(if(rd.answer_status='c',1,0)) as correct_answer
+                 ,sum(if(rd.answer_status='i',1,0)) as in_correct_answer
+                     -- ,sum(if(rd.answer_status,0,1)) as not_attem
+                    ,sum(if(rd.answer_status in('c','p','i'),1,0)) as not_attem_pre
+                    
+               
+                FROM
+                `adm_tran_result_details` as rd
+                JOIN adm_tran_examination as e on e.examination_id =rd.examination_id 
+                -- JOIN adm_mst_examination_configuration_details as ecd on e.exam_configuration_id = ecd.examination_configuration_id   
+                WHERE rd.student_id = ".$student_id."   
+                GROUP BY rd.examination_id,rd.assign_exam_student_id
+                ) as t3 on t3.examination_id = t2.examination_id
+                JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t3.exam_configuration_id and ec.exam_review_by_student = 'y'
+                JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+                JOIN (
+
+                    select p3.examination_configuration_id,if(count(distinct new_course_id)>1,'1','0') as problem_status
+                    from
+                    (
+                    SELECT p2.examination_configuration_id,if(p2.course_id is null,-1,p2.course_id) as new_course_id
+                    FROM `adm_mst_examination_configuration_details` as p1 
+                    join adm_mst_examination_configuration_details as p2 on p1.examination_configuration_id = p2.examination_configuration_id
+                    WHERE p1.course_id =".$course_id."
+                    group by p2.examination_configuration_details_id
+                    ) as p3
+                    group by p3.examination_configuration_id
+
+                ) as chk on chk.examination_configuration_id=ecd.examination_configuration_id and problem_status = 0
+
+                JOIN courses as cou on cou.id = ecd.course_id
+
+                WHERE cou.id =".$course_id."
+                and cou.term_id=".$term_id."
+                and cou.program_id = ".$program_id."
+                GROUP by t3.examination_id;
+
+
+
+            ");
+
+            //dd($result);
+
+            if(count($result)>0)
+            {
+
+                $this->data['result'] = $result;
+
+                $maxMark = 0;
+
+                //dd($result);
+
+                foreach($result as $key=>$value)
+                {
+
+
+                    $maxMark = $maxMark < $value->max_weightage ?  $value->max_weightage  : $maxMark;
+
+                    $xLabels[] = $value->name;
+                    $highestMarks[] = $value->max_weightage;
+                    $myMarks[] = $value->won_weightage;
+                }
+
+
+
+                /*Overal result*/
+
+                $result1= DB::select("
+
+
+                    select 
+                    sum(t4.correct_answer) as correct_answer
+                    ,sum(t4.in_correct_answer) as in_correct_answer
+                    ,sum(t4.not_attem) as not_attem
+                    ,sum(t4.total_number_question) as total_number_question
+                    FROM
+                    (
+                    select 
+                    t2.examination_id
+                    ,t2.student_id
+                    ,t2.max_weightage
+                    ,t3.won_weightage
+                    ,t3.name
+                    ,cou.id
+                    ,cou.term_id
+                    ,cou.program_id
+                    ,if(ec.total_marks,t3.won_weightage*100/ec.total_marks,t3.won_weightage) as marks_percentage
+                    ,t3.correct_answer
+                    
+                    ,t3.in_correct_answer
+                    ,t3.not_attem
+                    
+                    ,sum(ecd.max_attempt_question) as total_number_question
+                    FROM
+                    (
+                    SELECT 
+                    t1.examination_id
+                    ,t1.assign_exam_student_id
+                    ,t1.student_id    
+                        
+                    ,max(t1.weightage) as max_weightage    
+                    FROM(
+                    SELECT
+                    rd.examination_id
+                    ,rd.assign_exam_student_id
+                    ,sum(rd.weightage) as weightage
+                    ,rd.student_id        
+                    FROM
+                    `adm_tran_result_details` as rd
+                    GROUP BY rd.examination_id,rd.assign_exam_student_id
+                    ) as t1
+
+                    GROUP by t1.examination_id) as t2
+                    JOIN 
+                    (
+                    SELECT
+                    rd.examination_id
+                    ,e.name   
+                    ,e.exam_configuration_id    
+                    ,rd.assign_exam_student_id
+                    ,sum(rd.weightage) as won_weightage
+                    ,sum(if(rd.answer_status='c',1,0)) as correct_answer
+                     ,sum(if(rd.answer_status='i',1,0)) as in_correct_answer
+                        ,sum(if(rd.answer_status,0,1)) as not_attem
+                        
+                   
+                    FROM
+                    `adm_tran_result_details` as rd
+                    JOIN adm_tran_examination as e on e.examination_id =rd.examination_id    
+                    WHERE rd.student_id = ".$student_id."   
+                    GROUP BY rd.examination_id,rd.assign_exam_student_id
+                    ) as t3 on t3.examination_id = t2.examination_id
+                    JOIN adm_mst_examination_configuration as ec on ec.examination_configuration_id = t3.exam_configuration_id
+                    JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec.examination_configuration_id
+
+
+                    JOIN courses as cou on cou.id = ecd.course_id
+                    WHERE cou.id =".$course_id."
+                    and cou.term_id=".$term_id."
+                    and cou.program_id = ".$program_id."
+                    GROUP by t3.examination_id) as t4
+                    GROUP by t4.student_id;
+
+                ");
+
+                $Correct =  $result1[0]->total_number_question != 0 ? round($result1[0]->correct_answer * 100/$result1[0]->total_number_question) :0;
+
+                $in_Correct =  $result1[0]->total_number_question != 0 ? round($result1[0]->in_correct_answer * 100/$result1[0]->total_number_question) :0;
+                $not_attem =  $result1[0]->total_number_question != 0 ? round($result1[0]->not_attem * 100/$result1[0]->total_number_question) :0;
+
+
+
+
+
+                $chartData = array(
+                    'lineChart' => array(
+
+                        'maxMark' => $maxMark+10,
+                        'xLabels' => $xLabels,
+                        'highestMarks' => $highestMarks,
+                        'myMarks' => $myMarks,
+                     
+                    ),
+                    'analysisChart' => array(
+                      'labels' => ['Correct '.$Correct.'%', 'Incorrect '.$in_Correct.'%', 'Not Attempted '.$not_attem.'%'],
+                      'series' => [$Correct, $in_Correct, $not_attem],
+                      'correctValue' => $Correct
+                    ),
+                    'accuracyChart' => array(
+                      'series' => [$Correct],
+                    ),
+                    'percentileChart' => array(
+                      'series' => [92],
+                    )
+                );
+
+            } 
+
+            else{
+                $this->data['program_id'] =  NULL;
+                $this->data['term_id'] = NULL;
+                $this->data['course_id'] = NULL;
+            }
+
+        }
+
+
+        $this->data['chartData'] = json_encode($chartData);
+        return view(view_student.'.reports.course', $this->data);
+    }
 
     public function teacher_activity_attandance(Request $request)
     {
@@ -3538,6 +4003,606 @@ ON
 
         
     }
+
+    public function user_structure_count_report(Request $request, $academic_struct_id = null)
+    {
+        if ($academic_struct_id) {
+            // Get the specific institute/college data
+            $struct = AcademicStructModel::find($academic_struct_id);
+
+            if ($struct) {
+                $this->data['title'] = $struct->name;
+
+                // Call method from User model
+                $institute_data = User::getInstituteUserCount($academic_struct_id);
+
+                // Format the data to match your blade template expectations
+                $this->data['report_count'] = [
+                    'institute' => [
+                        'info' => $struct,
+                        'count' => $institute_data
+                    ]
+                ];
+
+                $this->data['academic_struct_id'] = $academic_struct_id;
+            }
+        }
+
+        return view(view_admin.'.reports.user_structure_count', $this->data);
+    }
+
+    public function student_engagement_by_structure(Request $request, $academic_struct_id = null)
+    {
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+        
+        // Debug: Check if we have students in this structure
+        $studentCount = User::where('user_type', 's')
+                        ->where('client_id', Auth::User()->client_id)
+                        ->where('academic_struct_id', $academic_struct_id)
+                        ->count();
+        
+        // FIX: Use consistent date filtering - use whereDate for both queries
+        $activityCount = ActivityLog::join('users as u', function($join) use ($academic_struct_id) {
+            $join->on('u.id', '=', 'activity_log.created_by')
+                ->where('u.user_type', 's')
+                ->where('u.client_id', Auth::User()->client_id)
+                ->where('u.academic_struct_id', $academic_struct_id);
+        })
+        ->where('activity_log.action_taken', 'site_visit')
+        ->whereDate('activity_log.created_at', '>=', $start_date)
+        ->whereDate('activity_log.created_at', '<=', $end_date)
+        ->count();
+        
+        $categories = array();
+        $series = array();
+        
+        // Create date range properly
+        $current_date = Carbon::createFromFormat('Y-m-d', $start_date);
+        $end_date_carbon = Carbon::createFromFormat('Y-m-d', $end_date);
+        
+        while($current_date->lte($end_date_carbon))
+        {
+            $date_string = $current_date->format('Y-m-d');
+            $categories[] = $current_date->format('d/m');
+            
+            $count = ActivityLog::join('users as u', function($join) use ($academic_struct_id) {
+                $join->on('u.id', '=', 'activity_log.created_by')
+                    ->where('u.user_type', 's')
+                    ->where('u.client_id', Auth::User()->client_id)
+                    ->where('u.academic_struct_id', $academic_struct_id);
+            })
+            ->whereDate('activity_log.created_at', $date_string)
+            ->where('activity_log.action_taken', 'site_visit')
+            ->count();
+            
+            $series[] = $count;
+            
+            $current_date->addDay();
+        }
+        
+        // Add debug for series sum
+        $series_sum = array_sum($series);
+        
+        $this->data['lineChart'] = array(
+            'series' => $series,
+            'categories' => $categories,
+            'total_count' => $activityCount,
+            'series_sum' => $series_sum
+        );
+        
+        return response()->json($this->data);
+    }
+
+    public function course_by_structure(Request $request, $academic_struct_id = null)
+    {
+        try {
+            // Get parent and child structure IDs from CommonModel
+            $structureIds = CommonModel::parentChildAccountStructure($academic_struct_id);
+            
+            // Check course data for each structure ID (bottom to top)
+            $courseDataCheck = [];
+            
+            if (!empty($structureIds)) {
+                foreach ($structureIds as $key => $structId) {
+                    // Get courses with detailed information by joining MstCourse with Course model
+                    $coursesData = MstCourse::select(
+                        'adm_mst_courses.mst_courses_id as mst_course_id',
+                        'courses.id as courses_id',
+                        'courses.title as course_title',
+                        'courses.preview_image'
+                    )
+                    ->join('courses', 'adm_mst_courses.mst_courses_id', '=', 'courses.mst_courses_id')
+                    ->where('adm_mst_courses.academic_struct_id', $structId)
+                    ->where('adm_mst_courses.is_active', 'y')
+                    ->get();
+
+                    // Add course stats and image processing into each course
+                    $coursesWithStats = $coursesData->map(function ($course) use ($academic_struct_id) {
+                        // Query 1: Student Count - Use original academic_struct_id (18)
+                        $studentCount = DB::table('adm_tran_course_student as cs')
+                            ->join('adm_mst_section as s', 'cs.section_id', '=', 's.section_id')
+                            ->where('cs.course_id', $course->courses_id)
+                            ->where('s.academic_struct_id', $academic_struct_id)
+                            ->count();
+
+                        // Query 2: Classes Taken and Attendance - Use original academic_struct_id (18)
+                        $classesData = DB::table('adm_tran_routine as r')
+                            ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                            ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
+                            ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
+                            ->join('courses as c', 'rh.course_id', '=', 'c.id')
+                            ->leftJoin('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                            ->where('s.academic_struct_id', $academic_struct_id)
+                            ->where('rh.course_id', $course->courses_id)
+                            ->where('r.is_active', 'y')
+                            ->where('rh.is_active', 'y')
+                            ->where('rhs.is_active', 'y')
+                            ->where('s.is_active', 'y')
+                            ->where('c.is_active', 'y')
+                            ->selectRaw('
+                                COUNT(DISTINCT r.routine_id) as total_routines,
+                                COUNT(CASE WHEN sa.attendence_type = "1" THEN sa.student_attendence_id END) as total_classes_attended,
+                                ROUND(
+                                    (COUNT(CASE WHEN sa.attendence_type = "1" THEN sa.student_attendence_id END) * 100.0) / 
+                                    NULLIF(COUNT(CASE WHEN sa.attendence_type IN ("0","1") THEN sa.student_attendence_id END), 0), 2
+                                ) as average_attendance_percentage
+                            ')
+                            ->first();
+
+                        // Query 3: Quiz Count
+                        $quizCount = DB::table('adm_tran_course_structure as cs')
+                            ->join('adm_tran_course_structure_content_session as cscs', 'cs.course_structure_id', '=', 'cscs.course_structure_id')
+                            ->join('adm_tran_course_content as cc', 'cscs.course_content_id', '=', 'cc.course_content_id')
+                            ->where('cs.course_id', $course->courses_id)
+                            ->where('cc.media_type_id', 6)
+                            ->where('cs.is_active', 'y')
+                            ->where('cs.is_deleted', 'n')
+                            ->where('cscs.is_active', 'y')
+                            ->where('cc.is_active', 'y')
+                            ->count();
+
+                        // Query 4: Course Performance Percentage - NEW ADDITION
+                        $coursePerformance = DB::table('adm_tran_course_student as cs')
+                            ->join('adm_mst_section as s', 'cs.section_id', '=', 's.section_id')
+                            ->join('courses as c', 'c.id', '=', 'cs.course_id')
+                            ->leftJoin(DB::raw('(
+                                SELECT 
+                                    cr.course_id,
+                                    cs_inner.user_id as student_id,
+                                    COUNT(scs.course_structure_content_session_id) AS total_content,
+                                    COUNT(sp.course_student_performance_id) AS content_read_count,
+                                    SUM(COALESCE(sp.performance_percentage, 0)) AS total_read_performance,
+                                    CASE 
+                                        WHEN COUNT(scs.course_structure_content_session_id) > 0 
+                                        THEN SUM(COALESCE(sp.performance_percentage, 0)) / COUNT(scs.course_structure_content_session_id)
+                                        ELSE 0 
+                                    END AS total_red_performance_percentage
+                                FROM adm_tran_course_student as cs_inner
+                                JOIN adm_tran_course_structure as cr ON cr.course_id = cs_inner.course_id
+                                JOIN courses as c2 on c2.id = cr.course_id
+                                JOIN adm_tran_course_structure_content_session as scs 
+                                    ON scs.course_structure_id = cr.course_structure_id 
+                                    AND scs.is_active = \'y\'
+                                JOIN adm_tran_course_content as cc 
+                                    ON cc.course_content_id = scs.course_content_id
+                                LEFT JOIN adm_tran_course_student_performance as sp 
+                                    ON sp.course_structure_content_session_id = scs.course_structure_content_session_id
+                                    AND c2.id = sp.course_id 
+                                    AND sp.student_id = cs_inner.user_id
+                                WHERE cc.media_type_id NOT IN(6,7,8)
+                                    AND (c2.contain_seperation = \'n\' OR cs_inner.section_id = cr.section_id OR c2.contain_seperation != \'n\')
+                                GROUP BY cr.course_id, cs_inner.user_id
+                            ) as student_performance'), function($join) {
+                                $join->on('student_performance.course_id', '=', 'cs.course_id')
+                                    ->on('student_performance.student_id', '=', 'cs.user_id');
+                            })
+                            ->where('cs.course_id', $course->courses_id)
+                            ->where('s.academic_struct_id', $academic_struct_id)
+                            ->selectRaw('
+                                COUNT(DISTINCT cs.user_id) as total_students,
+                                ROUND(AVG(COALESCE(student_performance.total_red_performance_percentage, 0)), 2) as avg_course_performance_percentage
+                            ')
+                            ->first();
+
+                        // Process the image directly here
+                        $imageSrc = null;
+                        $imageHtml = null;
+                        
+                        if (!empty($course->preview_image) && ImageHelper::file_exists_check('course/'.$course->preview_image)) {
+                            $imageSrc = ImageHelper::file_get_path('course/'.$course->preview_image);
+                            $imageHtml = '<img src="' . $imageSrc . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                        } else {
+                            // Instead of calling default_course_image(), create the HTML directly
+                            $defaultImageUrl = asset('images/default/default_cover_image.png'); // or use your actual default image path
+                            $imageHtml = '<img src="' . $defaultImageUrl . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                        }
+                        
+                        return array_merge($course->toArray(), [
+                            'student_count' => $studentCount,
+                            'classes_taken' => $classesData->total_routines ?? 0,
+                            'attendance_percentage' => $classesData->average_attendance_percentage ?? 0,
+                            'course_completion_percentage' => $coursePerformance->avg_course_performance_percentage ?? 0, // UPDATED: Now using calculated value
+                            'quiz_assigned' => $quizCount,
+                            'image_src' => $imageSrc,
+                            'image_html' => $imageHtml,
+                            // Additional debug info (optional - remove in production)
+                            'performance_debug' => [
+                                'total_students_with_performance' => $coursePerformance->total_students ?? 0,
+                                'raw_avg_performance' => $coursePerformance->avg_course_performance_percentage ?? 0
+                            ]
+                        ]);
+                    });
+
+                    // Get structure name for better readability
+                    $structureName = DB::table('adm_tran_academic_struct')
+                                    ->where('academic_struct_id', $structId)
+                                    ->value('name');
+                    
+                    $courseDataCheck[] = [
+                        'academic_struct_id' => $structId,
+                        'structure_name' => $structureName,
+                        'course_count' => $coursesData->count(),
+                        'has_courses' => $coursesData->count() > 0,
+                        'hierarchy_level' => $key,
+                        'courses' => $coursesWithStats
+                    ];
+                    
+                    // Log each check with course details
+                    \Log::info("Structure ID {$structId} ({$structureName}) has {$coursesData->count()} courses");
+                    foreach ($coursesData as $course) {
+                        \Log::info("Course: mst_course_id={$course->mst_course_id}, courses_id={$course->courses_id}, title={$course->course_title}");
+                    }
+                }
+            }
+            
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Structure course data check completed',
+                'data' => [
+                    'academic_struct_id' => $academic_struct_id,
+                    'structure_ids' => $structureIds,
+                    'course_data_check' => $courseDataCheck,
+                    'request_data' => $request->all(),
+                    'timestamp' => now()->toDateTimeString()
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error in course_by_structure: ' . $e->getMessage());
+            
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while retrieving structure data',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function attendence_by_course_structure(Request $request, $academic_struct_id = null)
+    {
+        try {
+            $startDate = $request->query('start_date') ?: now()->subDays(6)->format('Y-m-d');
+            $endDate   = $request->query('end_date') ?: now()->format('Y-m-d');
+
+            $structureIds = CommonModel::parentChildAccountStructure($academic_struct_id);
+            $attendanceDataCheck = [];
+
+            if (!empty($structureIds)) {
+                foreach ($structureIds as $key => $structId) {
+                    // Courses for attendance stats
+                    $coursesData = MstCourse::select(
+                        'adm_mst_courses.mst_courses_id as mst_course_id',
+                        'courses.id as courses_id',
+                        'courses.title as course_title'
+                    )
+                    ->join('courses', 'adm_mst_courses.mst_courses_id', '=', 'courses.mst_courses_id')
+                    ->where('adm_mst_courses.academic_struct_id', $structId)
+                    ->where('adm_mst_courses.is_active', 'y')
+                    ->get();
+
+                    $courseAttendanceData = [];
+
+                    // Terms for this structure
+                    $terms = Terms::where('academic_struct_id', $structId)
+                        ->where('is_active', 'y')
+                        ->orderBy('start_date', 'asc')
+                        ->get(['term_id', 'term_name', 'start_date', 'end_date', 'term_type']);
+
+                    foreach ($coursesData as $course) {
+                        // Routines within date range
+                        $routines = RoutineModel::where('course_id', $course->courses_id)
+                            ->where('is_active', 'y')
+                            ->whereBetween('date', [$startDate, $endDate])
+                            ->get();
+
+                        $courseAttendanceStats = [
+                            'course_id' => $course->courses_id,
+                            'mst_course_id' => $course->mst_course_id,
+                            'course_title' => $course->course_title,
+                            'total_classes' => 0,
+                            'total_attendance_records' => 0,
+                            'present_count' => 0,
+                            'absent_count' => 0,
+                            'attendance_percentage' => 0,
+                            'students_enrolled' => 0,
+                            'average_attendance_per_class' => 0,
+                            'daily_attendance' => []
+                        ];
+
+                        if ($routines->count() > 0) {
+                            $routineIds = $routines->pluck('routine_id')->toArray();
+                            $courseAttendanceStats['total_classes'] = $routines->count();
+
+                            $students = DB::table('users')
+                                ->where('academic_struct_id', $structId)
+                                ->where('user_type', 's')
+                                ->count();
+                            $courseAttendanceStats['students_enrolled'] = $students;
+
+                            $attendanceRecords = DB::table('adm_trn_student_attendence')
+                                ->whereIn('routine_id', $routineIds)
+                                ->where('is_active', 'y')
+                                ->get();
+
+                            $totalRecords = $attendanceRecords->count();
+                            $presentCount = $attendanceRecords->where('attendence_type', '1')->count();
+                            $absentCount = $attendanceRecords->where('attendence_type', '0')->count();
+
+                            $courseAttendanceStats['total_attendance_records'] = $totalRecords;
+                            $courseAttendanceStats['present_count'] = $presentCount;
+                            $courseAttendanceStats['absent_count'] = $absentCount;
+
+                            if ($totalRecords > 0) {
+                                $courseAttendanceStats['attendance_percentage'] = round(($presentCount / $totalRecords) * 100, 2);
+                            }
+
+                            if ($routines->count() > 0) {
+                                $courseAttendanceStats['average_attendance_per_class'] = round($totalRecords / $routines->count(), 2);
+                            }
+
+                            $dailyAttendance = DB::table('adm_trn_student_attendence as asa')
+                                ->join('adm_tran_routine as r', 'asa.routine_id', '=', 'r.routine_id')
+                                ->whereIn('asa.routine_id', $routineIds)
+                                ->where('asa.is_active', 'y')
+                                ->whereBetween('r.date', [$startDate, $endDate])
+                                ->select(
+                                    'r.date',
+                                    DB::raw('COUNT(*) as total_records'),
+                                    DB::raw('SUM(CASE WHEN asa.attendence_type = "1" THEN 1 ELSE 0 END) as present'),
+                                    DB::raw('SUM(CASE WHEN asa.attendence_type = "0" THEN 1 ELSE 0 END) as absent'),
+                                    DB::raw('ROUND((SUM(CASE WHEN asa.attendence_type = "1" THEN 1 ELSE 0 END) / COUNT(*)) * 100, 2) as percentage')
+                                )
+                                ->groupBy('r.date')
+                                ->orderBy('r.date', 'asc')
+                                ->get();
+
+                            $courseAttendanceStats['daily_attendance'] = $dailyAttendance->map(function($item) {
+                                return [
+                                    'date' => $item->date,
+                                    'day' => date('D', strtotime($item->date)),
+                                    'total_records' => $item->total_records,
+                                    'present' => $item->present,
+                                    'absent' => $item->absent,
+                                    'percentage' => $item->percentage
+                                ];
+                            })->toArray();
+                        }
+
+                        $courseAttendanceData[] = $courseAttendanceStats;
+                    }
+
+                    // Prepare term-level hierarchy data
+                    $termsWithProgramsCourses = [];
+                    foreach ($terms as $term) {
+                        // Term category (from getProgramListByTerm)
+                        $termCatagory = Course::join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                            ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+                            ->join('adm_mst_program as p','p.program_id','upcs.program_id')
+                            ->where('courses.term_id', $term->term_id)
+                            ->where('p.is_active','y')
+                            ->pluck('p.name','p.program_id')->all();
+
+                        // University programs for term (from getUniversityProgramByTerm)
+                        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+                        $universityPrograms = UniversityProgramModel::join('adm_tran_academic_struct as as','as.academic_struct_id','adm_mst_university_program.academic_struct_id')
+                            ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+                            ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')        
+                            ->where('adm_mst_university_program.client_id', Auth::User()->client_id)
+                            ->where('c.term_id', $term->term_id);
+
+                        if(!empty($parentChildAccount)) {
+                            $universityPrograms = $universityPrograms->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+                        }
+
+                        $universityPrograms = $universityPrograms->groupBy('adm_mst_university_program.university_program_id')
+                            ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+
+                        // Courses for each program (getCourseByProgramTermUser logic)
+                        $coursesByProgram = [];
+                        foreach($universityPrograms as $programId => $programName) {
+                            $courses = Course::join('adm_trn_course_user as cs','cs.course_id','courses.id')
+                                ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                                ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+                                ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                                ->leftJoin('users as u','cs.user_id','u.id')
+                                ->where('courses.term_id', $term->term_id)
+                                ->where('upcs.program_id', $programId)
+                                ->where('courses.client_id', Auth::User()->client_id)
+                                ->where('courses.is_active', 'y');
+
+                            if (!empty($parentChildAccount)) {
+                                $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
+                            }
+
+                            if(Auth::User()->user_type == 't'){
+                                $courses = $courses->where('cs.user_id', Auth::User()->id);
+                            }
+
+                            $coursesByProgram[$programId] = $courses->pluck('courses.title','courses.id')->all();
+                        }
+
+                        $termsWithProgramsCourses[] = [
+                            'term_id' => $term->term_id,
+                            'term_name' => $term->term_name,
+                            'start_date' => $term->start_date,
+                            'end_date' => $term->end_date,
+                            'term_catagory' => $termCatagory,
+                            'university_programs' => $universityPrograms,
+                            'courses' => $coursesByProgram,
+                            'base_academic_structure_id' => $academic_struct_id
+                        ];
+                    }
+
+                    $totalPresent = array_sum(array_column($courseAttendanceData, 'present_count'));
+                    $totalRecords = array_sum(array_column($courseAttendanceData, 'total_attendance_records'));
+                    $overallPercentage = $totalRecords > 0 ? round(($totalPresent / $totalRecords) * 100, 2) : 0;
+
+                    $structureName = DB::table('adm_tran_academic_struct')->where('academic_struct_id', $structId)->value('name');
+
+                    $attendanceDataCheck[] = [
+                        'academic_struct_id' => $structId,
+                        'structure_name' => $structureName,
+                        'hierarchy_level' => $key,
+                        'total_courses' => count($courseAttendanceData),
+                        'overall_attendance_percentage' => $overallPercentage,
+                        'total_present' => $totalPresent,
+                        'total_records' => $totalRecords,
+                        'courses_attendance' => $courseAttendanceData,
+                        'terms' => $termsWithProgramsCourses
+                    ];
+                }
+            }
+
+            // Chart preparation
+            $chartData = [];
+            $dateRange = new \DatePeriod(new \DateTime($startDate), new \DateInterval('P1D'), (new \DateTime($endDate))->modify('+1 day'));
+            $rangeData = [];
+            foreach ($dateRange as $dateObj) {
+                $date = $dateObj->format('Y-m-d');
+                $dayName = $dateObj->format('D');
+                $rangeData[$date] = ['day' => $dayName, 'total' => 0, 'present' => 0];
+            }
+
+            foreach ($attendanceDataCheck as $structData) {
+                foreach ($structData['courses_attendance'] as $courseData) {
+                    foreach ($courseData['daily_attendance'] as $dailyData) {
+                        if (isset($rangeData[$dailyData['date']])) {
+                            $rangeData[$dailyData['date']]['total'] += $dailyData['total_records'];
+                            $rangeData[$dailyData['date']]['present'] += $dailyData['present'];
+                        }
+                    }
+                }
+            }
+
+            foreach ($rangeData as $date => $data) {
+                $percentage = $data['total'] > 0 ? round(($data['present'] / $data['total']) * 100, 0) : 0;
+                $chartData[] = [
+                    'date' => $date,
+                    'day' => strtoupper($data['day']),
+                    'percentage' => $percentage
+                ];
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Attendance data retrieved successfully',
+                'data' => [
+                    'academic_structure_id' => $academic_struct_id,
+                    'structure_ids' => $structureIds,
+                    'attendance_data' => $attendanceDataCheck,
+                    'chart_data' => $chartData,
+                    'summary' => [
+                        'total_structures' => count($attendanceDataCheck),
+                        'overall_attendance_percentage' => count($attendanceDataCheck) > 0 ?
+                            round(array_sum(array_column($attendanceDataCheck, 'overall_attendance_percentage')) / count($attendanceDataCheck), 2) : 0
+                    ],
+                    'request_data' => $request->all(),
+                    'timestamp' => now()->toDateTimeString()
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Error in attendence_by_course_structure: ' . $e->getMessage());
+            return response()->json([
+                'status' => 'error',
+                'message' => 'An error occurred while retrieving attendance data',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    public function teacher_activity_by_structure(Request $request, $academic_struct_id = null)
+    {
+        try {
+            // Default to today if no date provided
+            $date = $request->get('date') ?? date("Y-m-d");
+
+            $teacherActivity = User::from('users as u')
+                ->join('adm_tran_routine_header as rh', 'rh.user_id', 'u.id')
+                ->join('adm_tran_routine as r', 'r.routine_header_id', 'rh.routine_header_id')
+                ->where('u.user_type', 't')
+                ->when($academic_struct_id, function($q) use ($academic_struct_id) {
+                    return $q->where('u.academic_struct_id', $academic_struct_id);
+                })
+                ->when($date, function($q) use ($date) {
+                    return $q->whereDate('r.date', $date);
+                })
+                ->select(
+                    'u.id',
+                    'u.academic_struct_id', 
+                    'u.full_name as teacher_name', // Use alias to avoid conflicts
+                    'u.fname',  // Add individual name parts as backup
+                    'u.mname', 
+                    'u.lname',
+                    'u.user_img',
+                    DB::raw('COUNT(r.routine_id) AS total_class')
+                )
+                ->groupBy('u.id', 'u.academic_struct_id', 'u.full_name', 'u.fname', 'u.mname', 'u.lname', 'u.user_img')
+                ->get();
+
+            // Process the data to ensure full_name is properly formatted
+            $processedData = $teacherActivity->map(function($teacher) {
+                // If full_name is empty or just whitespace, construct it from parts
+                $fullName = trim($teacher->teacher_name ?? '');
+                
+                if (empty($fullName)) {
+                    $nameParts = array_filter([
+                        trim($teacher->fname ?? ''),
+                        trim($teacher->mname ?? ''),
+                        trim($teacher->lname ?? '')
+                    ]);
+                    $fullName = implode(' ', $nameParts);
+                }
+                
+                // If still empty, use a default
+                if (empty($fullName)) {
+                    $fullName = 'Teacher ' . $teacher->id;
+                }
+
+                return [
+                    'id' => $teacher->id,
+                    'academic_struct_id' => $teacher->academic_struct_id,
+                    'full_name' => $fullName,
+                    'user_img' => $teacher->user_img,
+                    'total_class' => $teacher->total_class
+                ];
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'date'   => $date,
+                'data'   => $processedData
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
 
     public function cityDetailsView(Request $request)
     {

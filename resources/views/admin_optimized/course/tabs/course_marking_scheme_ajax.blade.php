@@ -84,7 +84,7 @@
         @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
           <button class="btn btn-sm btn-label-success mx-2"> {{ $custom['weightage'] }}%</button>
         @else
-          <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}</button>
+          <button class="btn btn-sm btn-label-success mx-2">{{ $custom['weightage'] }}</button>
         @endif
         @if(permissionCheck(['marking_scheme_view_rubrics','All Permission']))             
           <a class="side_modal_open" data-action="{{route('grading-certificate.marking-scheme.scheme-rubric-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}&course_id={{$course_id}}">
@@ -93,7 +93,7 @@
         @endif
         {{-- @if(permissionCheck(['marking_scheme_add_rubrics','All Permission']))    --}}  
         @if(permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))       
-          <a href="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id ?? 0, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" 
+          <a href="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id ?? 0, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" 
             data-title="{{ ($custom['is_custom_marks_exist'] ?? false) ? 'Edit Rubric' : 'Add Rubric' }}">
               <span class="badge badge-center rounded-pill bg-primary bg-glow">
                   <i class="ti {{ ($custom['is_custom_marks_exist'] ?? false) ? 'ti-pencil' : 'ti-plus' }}"></i>

@@ -178,6 +178,15 @@ class TermController extends BaseController
     $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
 
     try {
+      $header_data = [
+        "module_name" => "term",
+        "status"      => 1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      $header_id = APIImportHeader::createHeader($header_data);
+
       $validator = Validator::make($request->all(), [
         'erpId' => 'required'
       ]);

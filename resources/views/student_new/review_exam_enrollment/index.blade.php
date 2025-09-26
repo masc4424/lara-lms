@@ -1,9 +1,4 @@
 @extends(view_student.'/layouts.master')
-{{-- @section('breadcrumbs')
-<li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam</a>
-</li>
-@endsection --}}
 @section('title',  'Review Exam Enrollment')
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />

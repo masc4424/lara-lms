@@ -218,7 +218,7 @@ $(document).on('click', '.change-status', function() {
     let btn = $(this);
     let course_id = btn.data('course');
     let msid = btn.data('msid');
-    let mshid = btn.data('mshid');
+    // let mshid = btn.data('mshid');
 
     Swal.fire({
         title: 'Are you sure?',
@@ -235,16 +235,14 @@ $(document).on('click', '.change-status', function() {
                 data: {
                    _token: $('meta[name="csrf-token"]').attr('content'),
                     course_id: course_id,
-                    msid: msid,
-                    mshid: mshid
+                    msid: msid
+                    // mshid: mshid
                 },
                 success: function (response) {
                   Swal.fire('Success', response.message, 'success');
                   
-                  // ✅ Re-fetch current section_id
                   const currentSectionId = $('#section_id').val();
 
-                  // ✅ Update config with section_id and reload DT
                   config.data = {
                     section_id: currentSectionId
                   };
