@@ -197,24 +197,24 @@ class MarkingSchemeController extends Controller
   public function course_apply(Request $request, $mch_id, $type=null)
   {
 
-      $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
+      $assignedcoursescount = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)->count();
       $assignedMstcoursescount = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)->count();
 
       if($request->ajax()) {
         if($type == 'new')
         {
           $courses = new Course;
-          
+
           $courses = $courses->join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-                    ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-                    ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                    ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                    ->leftJoin('adm_gc_marking_scheme_course as gmsc','gmsc.course_id','courses.id')
-                    ->whereNull('gmsc.gc_marking_scheme_header_id')
-                    ->where('courses.client_id', '=' , Auth::User()->client_id)
-                    ->where('adm_trn_term.is_active','y')
-                    ->groupBy('courses.id');
+                ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                ->leftJoin('adm_gc_marking_scheme_mst_course as gmscm','gmscm.mst_course_id','courses.mst_courses_id')
+                ->whereNull('gmscm.gc_marking_scheme_header_id')
+                ->where('courses.client_id', '=' , Auth::User()->client_id)
+                ->where('adm_trn_term.is_active','y')
+                ->groupBy('courses.id');
             
             if($request->input('term_id'))
             {
@@ -241,20 +241,20 @@ class MarkingSchemeController extends Controller
         else
         {
   
-          $assignedcourses = new MarkingSchemeCourse;
+          $assignedcourses = new MarkingSchemeCourseMaster;
           
-          $assignedcourses = $assignedcourses->join('courses','courses.id','adm_gc_marking_scheme_course.course_id')
-                            ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-                            ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-                            ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                            ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-                            //->leftJoin('users as u','cu.user_id','u.id')
-                            
-                            ->where('adm_gc_marking_scheme_course.client_id', '=' , Auth::User()->client_id)
-                            ->where('adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=' , $mch_id)
-                            ->groupBy('adm_gc_marking_scheme_course.gc_marking_scheme_course_id');
+
+          $assignedcourses = $assignedcourses->join('courses','courses.mst_courses_id','adm_gc_marking_scheme_mst_course.mst_course_id')
+                ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
+                ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
+                ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
+                ->where('adm_gc_marking_scheme_mst_course.client_id', '=' , Auth::User()->client_id)
+                ->where('adm_gc_marking_scheme_mst_course.gc_marking_scheme_header_id', '=' , $mch_id)
+                ->groupBy('adm_gc_marking_scheme_mst_course.gc_marking_scheme_mst_course_id');
+        
             
-            $assignedcourses = $assignedcourses->selectRaw('adm_gc_marking_scheme_course.gc_marking_scheme_course_id as id, courses.course_code as code, courses.title as name, up.name as university_program,p.name as semester');
+            $assignedcourses = $assignedcourses->selectRaw('adm_gc_marking_scheme_mst_course.gc_marking_scheme_mst_course_id as id, courses.course_code as code, courses.title as name, up.name as university_program, p.name as semester');
 
             if(isset($request->search['value']) && !empty($request->search['value'])){
               $assignedcourses = $assignedcourses->get();
@@ -277,8 +277,8 @@ class MarkingSchemeController extends Controller
       $this->data['dt_ajax_urlMstcourse'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'assing']);
       $this->data['dt_ajax_url_mstCourse_new'] = route('grading-certificate.marking-scheme.course_master_apply',[$mch_id,'new']);
 
-      $courseCount = MarkingSchemeCourse::where('is_active', 'y') 
-        ->count();
+
+      $courseCount = MarkingSchemeCourseMaster::where('is_active', 'y')->count();
 
       $this->data['active'] = $courseCount ? 'assing' : 'new';
 
@@ -359,7 +359,7 @@ class MarkingSchemeController extends Controller
       {
         return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-      $assignedcoursescount = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)->count();
+      $assignedcoursescount = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)->count();
 
     
       $this->data['mc_details'] = MarkingScheme::getMarschemeDetails($mch_id);
@@ -379,7 +379,7 @@ class MarkingSchemeController extends Controller
       $this->data['dt_ajax_url'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'assing']);
       $this->data['dt_ajax_url_new'] = route('grading-certificate.marking-scheme.course_apply',[$mch_id,'new']);
 
-      $courseCount = MarkingSchemeCourse::where('is_active', 'y') 
+      $courseCount = MarkingSchemeCourseMaster::where('is_active', 'y') 
         ->count();
 
       $this->data['active'] = $courseCount ? 'assing' : 'new';
@@ -443,7 +443,7 @@ class MarkingSchemeController extends Controller
 
       try {
         $totalMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-            ->whereNull('gc_marking_scheme_course_id')
+            ->whereNull('gc_marking_scheme_mst_course_id')
             ->first();
 
         if ($totalMarks) {
@@ -458,7 +458,7 @@ class MarkingSchemeController extends Controller
            
             $totalMarks = GcMarkingSchemeIndTotalCustomMarks::create([
                 'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
-                'gc_marking_scheme_course_id' => null,
+                'gc_marking_scheme_mst_course_id' => null,
                 'points' => $request->total_marks,
                 'client_id' => Auth::user()->client_id,
                 'created_by' => Auth::user()->id,
@@ -543,7 +543,7 @@ class MarkingSchemeController extends Controller
       $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
       $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
       $existingTotalMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->whereNull('gc_marking_scheme_course_id')
+          ->whereNull('gc_marking_scheme_mst_course_id')
           ->first();
 
       $existingRubrics = collect();
@@ -590,7 +590,7 @@ class MarkingSchemeController extends Controller
 
       try {   
         $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-            ->whereNull('gc_marking_scheme_course_id')
+            ->whereNull('gc_marking_scheme_mst_course_id')
             ->first();
 
         if (!$totalCustomMarks) {
@@ -677,7 +677,7 @@ class MarkingSchemeController extends Controller
       $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
       $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
      $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-      ->whereNull('gc_marking_scheme_course_id')
+      ->whereNull('gc_marking_scheme_mst_course_id')
       ->first();
 
       $is_complete = $totalCustomMarks->is_complete ?? 'n';
@@ -769,7 +769,7 @@ class MarkingSchemeController extends Controller
       $marking_scheme_header_id = $markingScheme->gc_marking_scheme_header_id;
       $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
       $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-        ->whereNull('gc_marking_scheme_course_id')
+        ->whereNull('gc_marking_scheme_mst_course_id')
         ->first();
       $is_complete = $totalCustomMarks->is_complete ?? 'n';
       $this->data['is_complete'] = $is_complete;
@@ -888,7 +888,7 @@ class MarkingSchemeController extends Controller
         $this->data['marking_scheme_header_id'] = $marking_scheme_header_id;
 
         $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->whereNull('gc_marking_scheme_course_id')
+          ->whereNull('gc_marking_scheme_mst_course_id')
           ->first();
         $is_complete = $totalCustomMarks->is_complete ?? 'n';
         $this->data['is_complete'] = $is_complete;
@@ -961,8 +961,8 @@ class MarkingSchemeController extends Controller
 
   public function remove_course(Request $request, $mch_id)
   {
-    $courses = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $mch_id)
-        ->get();
+    $courses = MarkingSchemeCourseMaster::where('gc_marking_scheme_header_id', $mch_id)
+       ->get();
       $formHtml = view(theme_admin.'.marking-scheme.remove-form',
         [
           'mch_id' => $mch_id,
@@ -1032,12 +1032,12 @@ class MarkingSchemeController extends Controller
         foreach ($course_id_array as $key => $value) {
           $courseSubject[]=[
             'gc_marking_scheme_header_id'=>$request->input('gc_marking_scheme_header_id'),
-            'course_id'=>$value,
+            'mst_course_id' => $value,
             'client_id'=>Auth::User()->client_id,
             'created_by'=>Auth::User()->id
           ];
         }
-        $MarkingSchemeCourseId = MarkingSchemeCourse::insert($courseSubject);
+        $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($courseSubject);
         if($MarkingSchemeCourseId)
         {
           ActivityLog::create_activity_log('update', 'Marking Scheme Course', '-100');
@@ -1144,7 +1144,7 @@ public function delete_courses(Request $request, $mch_id)
   
     // Validate the incoming request
     $validator = Validator::make($request->all(), [
-        'gc_marking_scheme_course_id' => 'required|array|min:1',
+        'gc_marking_scheme_mst_course_id' => 'required|array|min:1',
     ]);
 
     if ($validator->fails()) {
@@ -1154,7 +1154,7 @@ public function delete_courses(Request $request, $mch_id)
     DB::beginTransaction();
     try {
 
-        $coursesToDelete = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) 
+        $coursesToDelete = MarkingSchemeCourseMaster::whereIn('gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) 
                           ->get();
 
         if ($coursesToDelete->isEmpty()) {
@@ -1163,20 +1163,19 @@ public function delete_courses(Request $request, $mch_id)
         }
         // Perform the deletion
         //$deleted = MarkingSchemeCourse::whereIn('gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id)->delete();
-        $deleted = MarkingSchemeCourse::from('adm_gc_marking_scheme_course AS g')
-          ->leftJoin('courses AS c', 'c.id', '=', 'g.course_id')
-          //->leftJoin('adm_tran_active_course_student_grade AS a', 'c.mst_courses_id', '=', 'a.mst_course_id')          
-          
+
+        $deleted = MarkingSchemeCourseMaster::from('adm_gc_marking_scheme_mst_course AS g')
+          ->leftJoin('courses AS c', 'c.mst_courses_id', '=', 'g.mst_course_id')
           ->leftJoin('adm_tran_active_course_student_grade AS a', function($join) {
-            $join->on('a.gc_marking_scheme_header_id', 'g.gc_marking_scheme_header_id')
-            ->on('c.mst_courses_id', '=', 'a.mst_course_id');
+              $join->on('a.gc_marking_scheme_header_id', '=', 'g.gc_marking_scheme_header_id')
+                  ->on('c.mst_courses_id', '=', 'a.mst_course_id');
           })
           ->leftJoin('adm_tran_ind_grade_book AS b', 'b.course_id', '=', 'c.id')
-
-          ->whereIn('g.gc_marking_scheme_course_id', $request->gc_marking_scheme_course_id) // Handle multiple values
+          ->whereIn('g.gc_marking_scheme_mst_course_id', $request->gc_marking_scheme_mst_course_id) 
           ->whereNull('a.mst_course_id')
           ->whereNull('b.course_id')
           ->delete();
+
 
         if ($deleted) {
           ActivityLog::create_activity_log('delete', 'Marking Scheme Course', '-100'); // Said by satyajit array replace with (-100)

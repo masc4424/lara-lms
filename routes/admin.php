@@ -1184,6 +1184,24 @@ Route::prefix('question')->group(function (){
             
                 /* Schedule Exam */
 
+                Route::prefix('foil_distribution')->group(function (){
+                    Route::any('/','FoilDistributionController@index')->name('foil_distribution');
+                    Route::any('/bulk_distribution', 'FoilDistributionController@bulk_distribution')->name('foil_distribution.bulk');
+                    Route::any('/bulk-assign', 'FoilDistributionController@bulk_assign_single_teacher')->name('foil_distribution.bulk_assign');
+                    Route::post('/bulk-assign-multiple-teacher', 'FoilDistributionController@bulk_assign_multiple_teacher')->name('foil_distribution.bulk_assign_multiple_teacher');
+                    Route::post('/bulk-assign-all-teacher', 'FoilDistributionController@bulk_assign_all_teacher')->name('foil_distribution.bulk_assign_all_teacher');
+                });
+
+                Route::prefix('top_sheet')->group(function (){
+                    Route::any('/','TopsheetController@index')->name('top_sheet');
+                    Route::any('/view/{top_sheet_details_id}', 'TopsheetController@view')->name('top_sheet.view');
+                    Route::any('/update-detail', 'TopsheetController@updateDetail')->name('top_sheet.updateDetail');
+                    Route::any('/mark-indi-student-attendance','TopsheetController@markIndiStudentAttendance')->name('top_sheet.markIndiStudentAttendance');
+                    Route::any('/add-evaluator/{top_sheet_details_id}','TopsheetController@add_evaluator')->name('top_sheet.add_evaluator');
+                    Route::any('/add-scrutinizer/{top_sheet_details_id}','TopsheetController@add_scrutinizer')->name('top_sheet.add_scrutinizer');
+                    Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
+
+                });
 
                 Route::prefix('schedule-exam-setup')->group(function (){
                     Route::get('/','ScheduleExamSetupController@index')->name('schedule_exam_setup');
@@ -1197,6 +1215,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/exam-configuration','ScheduleExamSetupController@examConfiguationAjax')->name('schedule_exam_setup.examConfiguationAjax');
 
                     Route::get('/schedule_details_wise_paper/{schedule_details_id}','ScheduleExamSetupController@scheduleDetailsWisePaper')->name('schedule_exam_setup.schedule_details_wise_paper');
+                    Route::any('/upload_question_paper/{schedule_details_id}','ScheduleExamSetupController@uploadQuestionPaper')->name('schedule_exam_setup.uploadQuestionPaper');
 
                     Route::any('/change_generate_paper_status}','ScheduleExamSetupController@change_generate_paper_status')->name('schedule_exam_setup.change_generate_paper_status');
 
@@ -1239,11 +1258,15 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('schedule-exam-setup-attendance')->group(function (){
-                    Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.attendance');
+                    Route::get('/','ScheduleExamAttendanceController@index')->name('schedule_exam_setup.exam_attendance');
+
+                    Route::get('/exam-attendance/{schedule_id?}','ScheduleExamAttendanceController@scheduleExamAttendance')->name('schedule_exam_setup.attendance');
 
                     Route::get('/student-attendance/{foil_id}','ScheduleExamAttendanceController@studentAttendance')->name('schedule_exam_setup.studentAttendance');
 
                     Route::any('/mark-all-student-attendance','ScheduleExamAttendanceController@markAllStudentAttendance')->name('schedule_exam_setup.markAllStudentAttendance');
+
+                    Route::any('/mark-indi-student-attendance','ScheduleExamAttendanceController@markIndiStudentAttendance')->name('schedule_exam_setup.markIndiStudentAttendance');
                 });
 
                 Route::prefix('schedule-exam-paper-allotment')->group(function (){
@@ -1281,7 +1304,8 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('upload_ans_sheet')->group(function (){
-                Route::get('/exam-foil-list','ScheduleExamAnswerSheetController@index')->name('schedule_exam_setup.examFoilList');
+                Route::get('/','ScheduleExamAnswerSheetController@index')->name('schedule_exam_setup.upload_ans_sheet');
+                Route::get('/exam-foil-list/{schedule_id}','ScheduleExamAnswerSheetController@examFoilList')->name('schedule_exam_setup.examFoilList');
                 Route::get('/present-student/{foil_id}','ScheduleExamAnswerSheetController@presentStudent')->name('schedule_exam_setup.presentStudent');
                 Route::any('/upload-student-answersheet','ScheduleExamAnswerSheetController@uploadStudentAnswersheet')->name('schedule_exam_setup.uploadStudentAnswersheet');
                 });
@@ -2221,7 +2245,9 @@ Route::prefix('question')->group(function (){
                     Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
                     Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
                     Route::post('/process-automation', 'ExamScheduleController@processAutomation')->name('exam_schedule.process_automation');
-
+                    Route::any('/student-enrollment-regular', 'ExamScheduleController@student_enrollment_regular')->name('exam_schedule.student_enrollment_regular');
+                    Route::any('/student-enrollment-backlog', 'ExamScheduleController@student_enrollment_backlog')->name('exam_schedule.student_enrollment_backlog');
+                    Route::any('/enrollment_submit', 'ExamScheduleController@enrollment_submit')->name('exam_schedule.enrollment_submit');
                 });
 
                 Route::any('/exam-schedule/run-sps', 'ScheduleExamSPController@runExamScheduleSPs')->name('exam-schedule.run-sps');

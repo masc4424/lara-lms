@@ -11,7 +11,7 @@ class MarkingSchemeCo extends Model
     protected $fillable = [
         'co_id',
         'tran_gc_marking_scheme_id',
-        'gc_marking_scheme_course_id',
+        'gc_marking_scheme_mst_course_id',
         'client_id',
         'erp_id',
         'is_active',

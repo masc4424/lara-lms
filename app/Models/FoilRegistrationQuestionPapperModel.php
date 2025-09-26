@@ -15,7 +15,7 @@ class FoilRegistrationQuestionPapperModel extends Model
 	protected $table = 'adm_tran_foil_registration_question_papper';
 	protected $primaryKey = 'foil_registration_question_papper_id';
 
-	protected $fillable = ['examination_schedule_details_id','venue_id','foil_no','is_active','created_by','updated_by'];
+	protected $fillable = ['examination_schedule_details_id','examination_id','venue_id','foil_no','is_active','created_by','updated_by'];
 
 
 	public static function getExamPaperByFoil($foil_id = null){
