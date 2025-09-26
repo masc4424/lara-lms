@@ -170,4 +170,71 @@ class CronController extends Controller
         return response()->json(['status' => 'error', 'message' => $e->getMessage()]);
     }
   }
+
+  public function sendWhatsappAlert()
+  {
+    $numbers = ["919874478444", "917761801553", "916302847899", "917892254072"]; 
+    $studentNames = ["Sampurna Ghosh", "Prashant Kumar", "Manas Pati", "Chirag S Shetty"]; 
+
+    $toAndComponents = [];
+
+    foreach ($numbers as $index => $num) {
+        $toAndComponents[] = [
+            "to" => [$num], 
+            "components" => [
+                "header_1" => [
+                    "type" => "text",
+                    "value" => "Attendance Alert"
+                ],
+                "body_1" => [
+                    "type" => "text",
+                    "value" => $studentNames[$index] ?? "Student"
+                ],
+                "body_2" => [
+                    "type" => "text",
+                    "value" => "Absent"
+                ],
+                "body_3" => [
+                    "type" => "text",
+                    "value" => now()->format('d M Y')
+                ],
+            ]
+        ];
+    }
+
+    $payload = [
+        "integrated_number" => "919880411364",
+        "content_type" => "template",
+        "payload" => [
+            "messaging_product" => "whatsapp",
+            "type" => "template",
+            "template" => [
+                "name" => "absent_testing",
+                "language" => [
+                    "code" => "en",
+                    "policy" => "deterministic"
+                ],
+                "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
+                "to_and_components" => $toAndComponents
+            ]
+        ]
+    ];
+  
+      $curl = curl_init();
+      curl_setopt_array($curl, [
+          CURLOPT_URL => 'https://api.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/',
+          CURLOPT_RETURNTRANSFER => true,
+          CURLOPT_CUSTOMREQUEST => 'POST',
+          CURLOPT_POSTFIELDS => json_encode($payload),
+          CURLOPT_HTTPHEADER => [
+              'Content-Type: application/json',
+              'authkey: 464392AxFysxxNtM68c9428cP1', 
+          ],
+      ]);
+  
+      $response = curl_exec($curl);
+      curl_close($curl);
+  
+      return response()->json(json_decode($response, true));
+  }
 }
