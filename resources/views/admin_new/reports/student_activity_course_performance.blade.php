@@ -167,7 +167,12 @@
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end m-0">
                       <li>
-                        <a href="javascript:;" class="dropdown-item" onclick="viewExamReport({{ $student['user_id'] }})">
+                        <a href="{{ route('reports.student_course_performance_report', [
+                            'student_id' => $student['user_id'],
+                            'program_id' => $program_id ?? 0,
+                            'term_id' => $term_id ?? 0,
+                            'course_id' => $course_id ?? 0
+                          ]) }}" class="dropdown-item">
                           View Exam Report
                         </a>
                       </li>
