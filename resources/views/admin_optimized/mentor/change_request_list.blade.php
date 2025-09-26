@@ -62,7 +62,7 @@
     <div class="card">
       <div class="card-body">
         <div class="nav-align-top mb-4">
-          <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">
+          {{-- <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">
             <li class="nav-item">
               <button
                 type="button"
@@ -89,7 +89,7 @@
                 {{ __('adminstaticword.reviewed') }}
               </button>
             </li>
-          </ul>
+          </ul> --}}
           <div class="tab-content px-0">
             <div class="tab-pane fade {{$is_new == 'pending' ? 'show active' : ''}}" id="nav-pending-student" role="tabpanel">
               <div class="card-datatable table-responsive border">
