@@ -13,11 +13,25 @@ use Avatar;
 use App\ExaminationModel;
 use App\StudentExaminationModel;
 use App\ExaminationConfigurationDetailsModel;
+use App\AssignExamTeacherModel;
+use App\Models\ExamScheduleFoilModel;
+use App\ExaminationQuestionModel;
+use App\CourseUser;
+use App\AssignExamTeacherStudentModel;
+use App\AssignExamStudentModel;
+use App\Models\Tab2;
+use App\Models\ExaminationResultTabModel;
+use App\Models\ActivityLog;
+use App\QuestionTypeModel;
+use App\QuestionModel;
+use App\Models\TopSheetDetailModel;
+use App\Models\FoilRegistrationQuestionPapperModel;
 
 class ExaminationEvaluationController extends Controller
 {
   public function index(Request $request)
   {
+
     if(!permissionCheck(['teacher_evaluation','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -36,7 +50,10 @@ class ExaminationEvaluationController extends Controller
                 es.start_date as schedule,
                 "n" as is_active,
                 "" as marks,
-                "" as duration
+                "" as duration,
+                aes.examination_id,
+                tsd.top_sheet_details_id,
+                ate.exam_type as aet_exam_type
               FROM
                 `adm_tran_exam_schedule_foil`
               JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -52,25 +69,58 @@ class ExaminationEvaluationController extends Controller
               JOIN `adm_tran_foil_registration_question_papper` AS `frqp`
               ON
                   `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
+              JOIN `adm_tran_top_sheet_details` as tsd ON tsd.exam_schedule_foil_id = adm_tran_exam_schedule_foil.exam_schedule_foil_id
               JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
               JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
               JOIN adm_tran_assign_exam_teacher as aet on aet.examination_id = aes.examination_id and aet.teacher_id = '.$teacherId.'
+              JOIN adm_tran_examination as ate on ate.examination_id = aes.examination_id
               JOIN courses AS c
               ON c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id
 
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
+              AND (
+                  (aet.role_id = 1 AND tsd.evaluation_status IN("r","s"))
+                OR (aet.role_id = 2 AND tsd.evaluation_status = "s" AND tsd.scrutinizer_status IN("r","s"))
+                OR (aet.role_id = 3 AND tsd.scrutinizer_status = "s" AND  tsd.head_examiner_status IN("r","s"))
+              )
               GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id';
-      // dd($sql);
       $results = DB::select($sql);
+      //dd($results);
       return DataTables::of($results)
         ->addIndexColumn()
         ->addColumn('action', function($row){
-          if (permissionCheck(['teacher_evuluation_list_evuluate_button','All Permission'])) {
-          return ' <a href="'.route("teacher.examination.evaluation_details",$row->exam_schedule_foil_id).'">
-                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Evaluate</button>
-                  </a>'; 
-          }
+            $buttons = '<div class="dropdown">
+                            <button class="btn btn-icon rounded-pill dropdown-toggle hide-arrow" type="button" id="actionMenu'.$row->exam_schedule_foil_id.'" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="actionMenu'.$row->exam_schedule_foil_id.'">';
+
+            // Evaluate button with permission check
+            if (permissionCheck(['teacher_evuluation_list_evuluate_button','All Permission'])) {
+                $buttons .= '<li>
+                                <a class="dropdown-item" href="'.route("teacher.examination.evaluation_details", $row->exam_schedule_foil_id).'">
+                                    Evaluate
+                                </a>
+                            </li>';
+            }
+
+            // Segregate button
+            $segregateUrl = route("teacher.examination.segregate_details", [
+                'exam_type' => $row->aet_exam_type,
+                'examination_id' => $row->examination_id,
+                'top_sheet_id' => $row->top_sheet_details_id
+            ]);
+
+            $buttons .= '<li>
+                            <a class="dropdown-item" href="'.$segregateUrl.'">
+                                Segregate
+                            </a>
+                        </li>';
+
+            $buttons .= '</ul></div>';
+
+            return $buttons;
         })
         ->rawColumns(['action'])
         ->make(true);
@@ -157,4 +207,1132 @@ class ExaminationEvaluationController extends Controller
       return view(view_teacher.'.evaluation.details',$this->data);
     } 
   }
+
+  public function checkBulkPapers_back(Request $request, $exam_type, $id, $topsheetId)
+  {
+
+         // Get top sheet details
+      $top_sheet_details = TopSheetDetailModel::find($topsheetId)->toArray();
+
+
+
+
+    
+
+
+
+
+      $questions = ExaminationQuestionModel::from('adm_tran_examination_question as eq')
+          ->join('adm_tran_examination as e', 'eq.examination_id', '=', 'e.examination_id')
+          ->join('adm_mst_examination_configuration as ec', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+          ->join('adm_mst_examination_configuration_details as ecd', 'eq.examination_configuration_details_id', '=', 'ecd.examination_configuration_details_id')
+          ->join('adm_tran_foil_registration_question_papper as frqp', function($join) {
+              $join->on('frqp.examination_id', '=', 'e.examination_id')
+                  ->whereRaw('frqp.foil_registration_question_papper_id = (SELECT MIN(foil_registration_question_papper_id) FROM adm_tran_foil_registration_question_papper WHERE exam_schedule_foil_id = frqp.exam_schedule_foil_id)');
+          })
+          ->join('adm_tran_top_sheet_details as tsd', 'tsd.exam_schedule_foil_id', '=', 'frqp.exam_schedule_foil_id')
+          ->where('tsd.top_sheet_details_id', $topsheetId)
+          ->select([
+              'eq.*',
+              'e.examination_id',
+              'e.exam_configuration_id',
+              'e.pdf_question_paper',
+              'ec.total_marks',
+              'ecd.examination_configuration_details_id',
+              'ecd.group_name',
+              'ecd.max_attempt_question',
+              'ecd.total_number_question'
+          ])
+          ->get();
+
+      $teacher_student = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
+          ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+              $join->on('aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
+                  ->whereColumn('aet.examination_id', 'aets.examination_id');
+          })
+          ->join('adm_tran_assign_exam_student as aes', function($join) {
+              $join->on('aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                  ->whereColumn('aes.examination_id', 'aets.examination_id')
+                  ->where('aes.attendence_status', 'p');
+          })
+          ->join('users as u', 'u.id', '=', 'aes.student_id')
+          ->join('adm_tran_top_sheet_details as tsd', 'tsd.exam_schedule_foil_id', '=', 'aet.exam_schedule_foil_id')
+          ->where('tsd.top_sheet_details_id', $topsheetId)
+          ->where('aet.teacher_id', Auth::User()->id) 
+          ->select([
+              'aets.*',
+              'aet.role_id',
+              'aet.teacher_id',
+              'aes.assign_exam_student_id',
+              'aes.student_id',
+              'u.identification_number',
+              'u.full_name',
+              'u.fname',
+              'u.lname',
+              'u.user_img'
+          ])
+          ->get();
+
+
+
+      /*Evelutor*/    
+
+      $results = ExaminationResultTabModel::from('adm_tran_result_details_tab_entry as er')
+          ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher_student_id', '=', 'er.assign_exam_teacher_student_id')
+          ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+          ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
+          ->join('adm_tran_top_sheet_details as tsd', 'tsd.exam_schedule_foil_id', '=', 'aet.exam_schedule_foil_id')
+          ->where('tsd.top_sheet_details_id', $topsheetId)
+          ->select([
+              'er.*',
+              'aes.assign_exam_student_id',
+              'aets.assign_exam_teacher_student_id',
+              'aet.role_id',
+              'aet.teacher_id',
+              'tsd.evaluator',
+              'tsd.evaluator_recept_date',
+              'tsd.evaluator_submition_date',
+              'tsd.evaluator_reback_date',
+              'tsd.evaluator_reback_reason',
+              'tsd.evaluation_status'
+          ])
+          ->get();
+
+      // Group results by role_id
+      $results_by_role = [
+          'evaluator'     => $results->where('role_id', 1)->values(),
+          'scrutinizer'   => $results->where('role_id', 2)->values(),
+          'head_examiner' => $results->where('role_id', 3)->values(),
+      ];
+
+   
+
+      // Separate evaluator/scrutinizer/head_examiner metadata
+      $evaluator = [
+          'id'            => $top_sheet_details['evaluator'] ?? null,
+          'recept_date'   => $top_sheet_details['evaluator_recept_date'] ?? null,
+          'submition_date'=> $top_sheet_details['evaluator_submition_date'] ?? null,
+          'reback_date'   => $top_sheet_details['evaluator_reback_date'] ?? null,
+          'reback_reason' => $top_sheet_details['evaluator_reback_reason'] ?? null,
+          'status'        => $top_sheet_details['evaluation_status'] ?? null,
+      ];
+
+      $scrutinizer = [
+          'id'            => $top_sheet_details['scrutinizer'] ?? null,
+          'recept_date'   => $top_sheet_details['scrutinizer_recept_date'] ?? null,
+          'submition_date'=> $top_sheet_details['scrutinizer_submition_date'] ?? null,
+          'reback_date'   => $top_sheet_details['scrutinizer_reback_date'] ?? null,
+          'reback_reason' => $top_sheet_details['scrutinizer_reback_reason'] ?? null,
+          'status'        => $top_sheet_details['scrutinizer_status'] ?? null,
+      ];
+
+      $head_examiner = [
+          'id'            => $top_sheet_details['head_examiner'] ?? null,
+          'recept_date'   => $top_sheet_details['head_examiner_recept_date'] ?? null,
+          'submition_date'=> $top_sheet_details['head_examiner_submition_date'] ?? null,
+          'reback_date'   => $top_sheet_details['head_examiner_reback_date'] ?? null,
+          'reback_reason' => $top_sheet_details['head_examiner_reback_reason'] ?? null,
+          'status'        => $top_sheet_details['head_examiner_status'] ?? null,
+      ];
+
+      // Prepare results metadata
+      $results_meta = [
+          'evaluator' => [
+              'teacher_id' => $top_sheet_details['evaluator'] ?? null,
+              'info'       => $evaluator,
+              'results'    => $results_by_role['evaluator'],
+          ],
+          'scrutinizer' => [
+              'teacher_id' => $top_sheet_details['scrutinizer'] ?? null,
+              'info'       => $scrutinizer,
+              'results'    => $results_by_role['scrutinizer'],
+          ],
+          'head_examiner' => [
+              'teacher_id' => $top_sheet_details['head_examiner'] ?? null,
+              'info'       => $head_examiner,
+              'results'    => $results_by_role['head_examiner'],
+          ],
+      ];
+
+      $current_user_id = Auth::User()->id;
+
+      $user_role = AssignExamTeacherModel::where('examination_id', $id)
+          ->where('teacher_id', $current_user_id)
+          ->first(['role_id', 'assign_exam_teacher_id']);
+
+      $current_role_id = $user_role->role_id ?? null;
+      $current_assign_exam_teacher_id = $user_role->assign_exam_teacher_id ?? null;
+
+      $role_map = [1 => 'evaluator', 2 => 'scrutinizer', 3 => 'head_examiner'];
+      $current_role_name = $role_map[$current_role_id] ?? null;
+
+      $filtered_results = $current_role_name && isset($results_meta[$current_role_name])
+          ? $results_meta[$current_role_name]
+          : null;
+      
+      $first_question = $questions->first();
+      $view_question_paper_link = '';
+      
+      if ($first_question) {
+          if (!empty($first_question->pdf_question_paper)) {
+              $view_question_paper_link = asset('lms_media/upload_question_paper/' . $first_question->pdf_question_paper);
+          } else {
+              $view_question_paper_link = route("myexams.questionPaperTemplate", [$first_question->examination_id, 'preview']);
+          }
+      } else {
+          // Fallback if no questions found
+          $view_question_paper_link = '#';
+      }
+
+      $this->data['questions']        = $questions;
+      $this->data['teacher_student']  = $teacher_student;
+      $this->data['results']          = $filtered_results;
+      $this->data['top_sheet_details']= $top_sheet_details;
+      $this->data['current_role_id']  = $current_role_id;
+      $this->data['current_role_name']= $current_role_name;
+      $this->data['current_assign_exam_teacher_id'] = $current_assign_exam_teacher_id;
+      $this->data['view_question_paper_link'] = $view_question_paper_link;
+
+      // dd([
+      //     'questions' => $questions,
+      //     'teacher_student' => $teacher_student,
+      //     'results' => $filtered_results,
+      //     'top_sheet_details' => $top_sheet_details,
+      //     'current_role_id' => $current_role_id,
+      //     'current_role_name' => $current_role_name,
+      //     'current_assign_exam_teacher_id' => $current_assign_exam_teacher_id,
+      // ]);
+
+
+      return view(view_teacher.'.evaluation.check_segrigation', $this->data);
+  }
+
+  public function checkBulkPapers(Request $request, $exam_type, $id, $topsheetId)
+  {
+
+    // Get top sheet details
+    $top_sheet_details = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->leftJoin('users as u_e','u_e.id','tsd.evaluator')
+    ->leftJoin('users as u_sq','u_sq.id','tsd.scrutinizer')
+    ->leftJoin('users as u_he','u_he.id','tsd.head_examiner')
+    ->where('tsd.top_sheet_details_id', $topsheetId)
+    ->select(['tsd.*',
+    'ec.total_marks',  
+    'e.examination_id',
+    'e.exam_configuration_id',
+    'e.pdf_question_paper'])
+    ->first();
+
+    $questions = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+    ->where('tsd.top_sheet_details_id', $topsheetId)
+    ->select(
+    [
+    'eq.*',
+    'e.examination_id',
+    'e.exam_configuration_id',
+    'e.pdf_question_paper',
+    'ec.total_marks',
+    'ecd.examination_configuration_details_id',
+    'ecd.group_name',
+    'ecd.max_attempt_question',
+    'ecd.total_number_question'
+    ]
+    )
+    ->get();
+
+
+    /*assign exam  teacher student*/
+    $teacher_student_evlutor = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+        $join->on('aet.teacher_id', '=', 'tsd.evaluator')
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+    })
+    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+    
+    ->join('users as u', 'u.id', '=', 'aes.student_id')
+    ->where('tsd.top_sheet_details_id', $topsheetId)
+    ->select([
+    'aets.*',
+    'aes.assign_exam_student_id',
+    'aes.student_id',
+    'u.identification_number',
+    'u.full_name',
+    'u.fname',
+    'u.lname',
+    'u.user_img'
+    ])
+    ->get();
+
+    $results = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+        $join->on('aet.teacher_id', '=', 'tsd.evaluator')
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+    })
+    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+    ->join('users as u', 'u.id', '=', 'aet.teacher_id')
+    ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
+    ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
+        $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+             ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
+    })
+    ->where('tsd.top_sheet_details_id',$topsheetId)
+    ->select(
+        [
+        
+        'rdte.result_details_tab_entry_id',
+        'rdte.answer_status',
+        'rdte.weightage',
+        'rdte.negative_marks',
+
+        'eq.examination_question_id',
+        'aes.assign_exam_student_id',
+        'aets.assign_exam_teacher_student_id',
+        
+        
+        
+        ]
+    )
+    ->get();
+
+    $evaluator_result = array();
+
+    foreach($results as $key=>$value)
+    {
+      $evaluator_result[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
+
+    }
+
+
+   /*End evelutor*/
+
+   /*teacher_student_scutinizer*/
+
+    $teacher_student_scutinizer = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+    })
+    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+    
+    ->join('users as u', 'u.id', '=', 'aes.student_id')
+    ->where('tsd.top_sheet_details_id', $topsheetId)
+    ->select([
+    'aets.*',
+    'aes.assign_exam_student_id',
+    'aes.student_id',
+    'u.identification_number',
+    'u.full_name',
+    'u.fname',
+    'u.lname',
+    'u.user_img'
+    ])
+    ->get();
+
+    $results_scutinizer = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+    })
+    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+    ->join('users as u', 'u.id', '=', 'aet.teacher_id')
+    ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
+    ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
+        $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+             ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
+    })
+    ->where('tsd.top_sheet_details_id',$topsheetId)
+    ->select(
+        [
+        'rdte.result_details_tab_entry_id',
+        'rdte.answer_status',
+        'rdte.weightage',
+        'rdte.negative_marks',
+
+        'eq.examination_question_id',
+        'aes.assign_exam_student_id',
+        'aets.assign_exam_teacher_student_id',
+        
+        ]
+    )
+    ->get();
+
+    //dd($results_scutinizer);
+
+    $scutinizer_result = array();
+
+    foreach($results_scutinizer as $key=>$value)
+    {
+      $scutinizer_result[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
+
+    }
+
+
+   /*End Scutinizer*/
+
+
+   /*Head Examiner*/
+
+   $teacher_student_head_examiner = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+    })
+    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+    
+    ->join('users as u', 'u.id', '=', 'aes.student_id')
+    ->where('tsd.top_sheet_details_id', $topsheetId)
+    ->select([
+    'aets.*',
+    'aes.assign_exam_student_id',
+    'aes.student_id',
+    'u.identification_number',
+    'u.full_name',
+    'u.fname',
+    'u.lname',
+    'u.user_img'
+    ])
+    ->get();
+
+    $results_head_examiner = TopSheetDetailModel::from('adm_tran_top_sheet_details as tsd')
+    ->join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+    ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+    ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+    ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+    ->join('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+    ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
+    ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+    ->join('adm_tran_assign_exam_teacher as aet', function($join) {
+        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+    })
+    ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
+    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+    ->join('users as u', 'u.id', '=', 'aet.teacher_id')
+    ->join('users as u_s', 'u_s.id', '=', 'aes.student_id')
+    ->leftJoin('adm_tran_result_details_tab_entry as rdte', function($join) {
+        $join->on('rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+             ->on('rdte.examination_question_id', '=', 'eq.examination_question_id');
+    })
+    ->where('tsd.top_sheet_details_id',$topsheetId)
+    ->select(
+        [
+        'rdte.result_details_tab_entry_id',
+        'rdte.answer_status',
+        'rdte.weightage',
+        'rdte.negative_marks',
+
+        'eq.examination_question_id',
+        'aes.assign_exam_student_id',
+        'aets.assign_exam_teacher_student_id',
+        
+        ]
+    )
+    ->get();
+
+    $scutinizer_head_examiner = array();
+
+    foreach($results_head_examiner as $key=>$value)
+    {
+      $scutinizer_head_examiner[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
+
+    }
+
+
+
+   /*End Head Examiner*/
+
+
+   
+      $view_question_paper_link = '';
+      
+      if ($top_sheet_details) {
+          if (!empty($top_sheet_details->pdf_question_paper)) {
+              $view_question_paper_link = asset('lms_media/upload_question_paper/' . $top_sheet_details->pdf_question_paper);
+          } else {
+              $view_question_paper_link = route("myexams.questionPaperTemplate", [$top_sheet_details->examination_id, 'preview']);
+          }
+      } else {
+          // Fallback if no questions found
+          $view_question_paper_link = '#';
+      }
+
+      $this->data['questions']        = $questions;
+      $this->data['teacher_student']  = $teacher_student_evlutor;
+      $this->data['results']          = $evaluator_result;
+      $this->data['view_question_paper_link'] = $view_question_paper_link;
+      $this->data['top_sheet_details']=$top_sheet_details;
+
+
+      $this->data['teacher_student_scutinizer']  = $teacher_student_scutinizer;
+
+      $this->data['results_scutinizer']          = $scutinizer_result;
+
+
+      $this->data['teacher_student_head_examiner']  = $teacher_student_head_examiner;
+
+      $this->data['results_head_examiner']          = $scutinizer_head_examiner;
+
+
+      return view(view_teacher.'.evaluation.check_segrigation', $this->data);
+  }
+
+
+  /**
+   * Helper method to determine fallback data source for display
+   */
+  private function getFallbackDataSourceRole($role_id, $current_role_id, $all_assigned_teachers)
+  {
+      // Only apply fallback logic if user is viewing their own role accordion and role > 1
+      if ($role_id == $current_role_id && $current_role_id > 1) {
+          if ($current_role_id == 2) {
+              // Role 2 shows Role 1 data as fallback
+              return 1;
+          } elseif ($current_role_id == 3) {
+              // Role 3 shows Role 2 data as fallback (or Role 1 if Role 2 doesn't exist)
+              return $all_assigned_teachers->get(2) ? 2 : 1;
+          }
+      }
+      
+      // Default: show the role's own data
+      return $role_id;
+  }
+
+  public function marksEdit(Request $request, $student_id = null)
+  {
+      if ($request->ajax()) {
+          $student_data = null;
+          $questions = [];
+          $question_groups = [];
+          $exam_summary = null;
+          
+          if ($student_id) {
+              $assignExamStudentId = $student_id;
+              $current_user_id = Auth::User()->id;
+              
+              // Check exam method first
+              $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')
+                  ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assignExamStudentId)
+                  ->first(['e.exam_method'])->exam_method;
+              
+              // Only proceed if it's offline exam
+              if ($exam_method != 'on') {
+                  // FIXED: Get current teacher's role and assign_exam_teacher_id first
+                  $teacher_assignment = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')
+                      ->join('adm_tran_assign_exam_teacher as aet', function($join) use ($current_user_id) {
+                          $join->on('aet.examination_id', '=', 'e.examination_id')
+                              ->where('aet.teacher_id', $current_user_id);
+                      })
+                      ->where('adm_tran_assign_exam_student.assign_exam_student_id', $assignExamStudentId)
+                      ->first(['aet.role_id', 'aet.assign_exam_teacher_id', 'e.examination_id']);
+                  
+                  if (!$teacher_assignment) {
+                      return response()->json(['error' => 'Teacher assignment not found for this examination']);
+                  }
+                  
+                  // FIXED: Get the current teacher's assign_exam_teacher_student_id
+                  $current_teacher_student_assignment = AssignExamTeacherStudentModel::where('assign_exam_student_id', $assignExamStudentId)
+                      ->where('examination_id', $teacher_assignment->examination_id)
+                      ->where('assign_exam_teacher__id', $teacher_assignment->assign_exam_teacher_id)
+                      ->first();
+                  
+                  if (!$current_teacher_student_assignment) {
+                      return response()->json(['error' => 'Teacher-student assignment not found']);
+                  }
+                  
+                  $current_assign_exam_teacher_student_id = $current_teacher_student_assignment->assign_exam_teacher_student_id;
+                  
+                  // Get exam summary - FIXED: Include teacher-specific data
+                  $exam_summary = AssignExamStudentModel::fromSub(function ($query) use ($assignExamStudentId, $current_assign_exam_teacher_student_id) {
+                      $query->select(
+                          'aes.assign_exam_student_id',
+                          'e.question_paper_uploaded_file',
+                          'aes.all_question_one_file_upload',
+                          'aes.annoted_file',
+                          'aes.examination_schedule_details_id',
+                          'frqp.registration_no',
+                          'e.examination_id',
+                          'e.exam_type',
+                          'e.result_process_status',
+                          'e.exam_configuration_id',
+                          'ec.exam_template_type',
+                          'qps.name AS question_paper_set',
+                          'ec.total_marks',
+                          DB::raw('SUM(IF(rd.result_details_tab_entry_id, 1, 0)) AS total_checked'),
+                          DB::raw('COALESCE(SUM(rd.weightage), 0) AS student_score')
+                      )
+                      ->from('adm_tran_assign_exam_student AS aes')
+                      ->join('adm_tran_examination AS e', 'e.examination_id', '=', 'aes.examination_id')
+                      ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
+                      // FIXED: Join results with teacher-specific assignment
+                      ->leftJoin('adm_tran_result_details_tab_entry AS rd', function($join) use ($current_assign_exam_teacher_student_id) {
+                          $join->on('rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+                              ->where('rd.assign_exam_teacher_student_id', $current_assign_exam_teacher_student_id);
+                      })
+                      ->join('adm_mst_question_paper_set AS qps', 'qps.question_paper_set_id', '=', 'e.set_name_id')
+                      ->join('adm_tran_foil_registration_question_papper AS frqp', 'frqp.foil_registration_question_papper_id', '=', 'aes.foil_registration_question_papper_id')
+                      ->where('aes.assign_exam_student_id', $assignExamStudentId)
+                      ->groupBy('e.examination_id');
+                  }, 't1')
+                  ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
+                  ->leftJoin('courses AS c', 'c.id', '=', 'ecd.course_id')
+                  ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 't1.examination_schedule_details_id')
+                  ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                  ->join('adm_mst_examination_name AS en', 'en.examination_name_id', '=', 'es.examination_name_id')
+                  ->join('adm_tran_exam_schedule_student AS ess', function ($join) {
+                      $join->on('ess.examination_schedule_id', '=', 'es.examination_schedule_id')
+                          ->on('ess.registration_no', '=', 't1.registration_no');
+                  })
+                  ->select(
+                      't1.*',
+                      DB::raw('SUM(ecd.max_attempt_question) AS total_question'),
+                      DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name'),
+                      'es.schedule_title',
+                      'en.name AS examination_name',
+                      'ess.full_name AS student_name',
+                      'ess.student_img AS student_img'
+                  )
+                  ->first();
+
+                  if ($exam_summary) {
+                      // Get question groups (same as before)
+                      $question_groups = ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
+                          ->select(
+                              'ecd.examination_configuration_details_id',
+                              'ecd.group_name',
+                              'ecd.max_attempt_question'
+                          )
+                          ->join('adm_mst_examination_configuration', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'ecd.examination_configuration_id')
+                          ->join('adm_tran_examination', 'adm_tran_examination.exam_configuration_id', '=', 'adm_mst_examination_configuration.examination_configuration_id')
+                          ->where('adm_tran_examination.examination_id', $exam_summary->examination_id)
+                          ->get();
+                      
+                      // FIXED: Get questions with teacher-specific results and ensure unique questions
+                      $questions = ExaminationQuestionModel::from('adm_tran_examination_question as eq')
+                          ->select(
+                              'eq.examination_question_id',
+                              'eq.examination_configuration_details_id',
+                              'eq.question_id',
+                              DB::raw("CONCAT(qsr.sl_no,'.',COALESCE(CONCAT(qlable.lebel_txt,'.'), ''),eq.off_line_question_sl) AS label_text"),
+                              'q.question_txt',
+                              'q.question_img',
+                              'q.question_type_id',
+                              'eq.weightage',
+                              DB::raw("'' AS desc_ans1, '' AS desc_ans2,'' as coloured_original_ans1,'' AS coloured_predicted_ans1"),
+                              'eq.negative_marks',
+                              DB::raw('IF(rd.result_details_tab_entry_id, 1, 0) AS question_checked'),
+                              'rd.weightage as student_score'
+                          )
+                          ->join('adm_off_line_question_lebel as qlable', 'qlable.off_line_question_lebel_id', '=', 'eq.off_line_question_lebel_id')
+                          ->join('adm_off_line_question_sl as qsr', 'qsr.off_line_question_sl_id', '=', 'qlable.off_line_question_sl_id')
+                          ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
+                          // FIXED: Join results with teacher-specific assignment using examination_question_id
+                          ->leftJoin('adm_tran_result_details_tab_entry AS rd', function ($join) use($exam_summary, $current_assign_exam_teacher_student_id) {
+                              $join->on('rd.examination_question_id', '=', 'eq.examination_question_id') // Changed from question_id to examination_question_id
+                                  ->where('rd.assign_exam_student_id', $exam_summary->assign_exam_student_id)
+                                  ->where('rd.assign_exam_teacher_student_id', $current_assign_exam_teacher_student_id);
+                          })
+                          ->where('eq.examination_id', $exam_summary->examination_id)
+                          ->orderBy('eq.examination_question_id') // Add ordering to ensure consistent results
+                          ->get();
+
+                      // Group questions by examination_configuration_details_id using Laravel collections
+                      $questions_grouped = collect($questions)->groupBy('examination_configuration_details_id');
+                      $serial_questions = [];
+
+                      // Create a new collection for question groups with their questions
+                      $question_groups_with_questions = $question_groups->map(function($question_group) use ($questions_grouped, &$serial_questions) {
+                          $group_questions = $questions_grouped->get($question_group->examination_configuration_details_id, collect());
+                          
+                          // Add to serial questions (keep as objects)
+                          $serial_questions = array_merge($serial_questions, $group_questions->all());
+                          
+                          // Return group data with questions (keep as objects)
+                          return (object)[
+                              'examination_configuration_details_id' => $question_group->examination_configuration_details_id,
+                              'group_name' => $question_group->group_name,
+                              'max_attempt_question' => $question_group->max_attempt_question,
+                              'questions' => $group_questions->all()
+                          ];
+                      });
+
+                      // Set student_data to be compatible with the view
+                      $student_data = $exam_summary;
+                      $student_data->exam_method = $exam_method;
+                      $student_data->current_assign_exam_teacher_student_id = $current_assign_exam_teacher_student_id;
+                      
+                      // FIXED: Convert questions to the format expected by the view (questions_by_section)
+                      // Use examination_question_id as unique identifier instead of question_id
+                      $questions_by_section = collect();
+                      foreach($question_groups_with_questions as $question_group) {
+                          if(count($question_group->questions) > 0) {
+                              $group_questions = collect();
+                              foreach($question_group->questions as $question) {
+                                  $group_questions->push([
+                                      'question_id' => $question->examination_question_id, // Use examination_question_id for uniqueness
+                                      'examination_configuration_details_id' => $question->examination_configuration_details_id,
+                                      'question_weightage' => $question->weightage,
+                                      'group_name' => $question_group->group_name,
+                                      'max_attempt_question' => $question_group->max_attempt_question,
+                                      'question_type_id' => $question->question_type_id,
+                                      'marks_obtain' => $question->student_score,
+                                      'result_details_tab_entry_id' => $question->question_checked ? 1 : null,
+                                      'base_question_id' => $question->question_id, // Keep original question_id for reference
+                                      'label_text' => $question->label_text // Add label for debugging
+                                  ]);
+                              }
+                              $questions_by_section->put($question_group->group_name, $group_questions);
+                          }
+                      }
+                  }
+              } else {
+                  // For online exams, return error or empty data
+                  return response()->json(['error' => 'This function is only for offline exams']);
+              }
+          }
+          
+          $formHtml = view(view_teacher.'.evaluation.marks_edit', compact('student_data', 'questions_by_section'))->render();
+          return response()->json([
+              'html' => $formHtml,
+              'action' => route('teacher.examination.save_marks')
+          ]);
+      }
+      
+      return response()->json(['error' => 'Invalid request']);
+  }
+
+  public function save_marks_edit(Request $request)
+  {
+      $teacherId = Auth::User()->id;
+      $assign_exam_student_id = $request->assign_exam_student_id;
+      $examination_id = $request->examination_id;
+      $exam_configuration_id = $request->exam_configuration_id;
+      $examination_schedule_details_id = $request->examination_schedule_details_id;
+      $registration_no = $request->registration_no;
+      $assign_exam_student = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+      
+      // Get current teacher's role and assign_exam_teacher_id
+      $current_teacher_assignment = AssignExamTeacherModel::where('examination_id', $examination_id)
+          ->where('teacher_id', $teacherId)
+          ->first(['role_id', 'assign_exam_teacher_id']);
+      
+      if (!$current_teacher_assignment) {
+          throw new Exception('Teacher assignment not found for this examination');
+      }
+      
+      // Get the assign_exam_teacher_student_id for this specific teacher-student combination
+      $current_assign_exam_teacher_student = AssignExamTeacherStudentModel::where('assign_exam_student_id', $assign_exam_student_id)
+          ->where('examination_id', $examination_id)
+          ->where('assign_exam_teacher__id', $current_teacher_assignment->assign_exam_teacher_id)
+          ->first();
+      
+      if (!$current_assign_exam_teacher_student) {
+          throw new Exception('Teacher-student assignment not found for this examination');
+      }
+      
+      $current_assign_exam_teacher_student_id = $current_assign_exam_teacher_student->assign_exam_teacher_student_id;
+      
+      // Add debugging logs
+      \Log::info('Tab2 Debug - Input Values:', [
+          'examination_schedule_details_id' => $examination_schedule_details_id,
+          'registration_no' => $registration_no,
+          'assign_exam_student_id' => $assign_exam_student_id,
+          'current_assign_exam_teacher_student_id' => $current_assign_exam_teacher_student_id,
+          'teacher_id' => $teacherId,
+          'role_id' => $current_teacher_assignment->role_id
+      ]);
+      
+      try {
+          foreach($request->questions as $question)
+          {
+              if((int)$question['question_marks']<=0) {
+                  $answer_status = 'i';
+              } else if($question['question_marks']<$question['weightage']) {
+                  $answer_status = 'p';
+              } else {
+                  $answer_status = 'c';
+              }
+              
+              $insert_inputs = [
+                  'assign_exam_teacher_student_id' => $current_assign_exam_teacher_student_id,
+                  'assign_exam_student_id' => $assign_exam_student_id,
+                  'examination_id' => $examination_id,
+                  'exam_configuration_id' => $exam_configuration_id,
+                  'examination_configuration_details_id' => $question['examination_configuration_details_id'],
+                  'student_id' => $assign_exam_student->student_id ? $assign_exam_student->student_id : 0,
+                  'question_id' =>ExaminationQuestionModel::find($question['question_id'])->question_id,
+                  'examination_question_id' => $question['question_id'],
+                  'question_type_id' => $question['question_type'],
+                  'answer_status' => $answer_status,
+                  'weightage' => $question['question_marks'],
+                  'created_by' => $teacherId
+              ];
+              
+              $update_inputs = [
+                  'assign_exam_teacher_student_id' => $current_assign_exam_teacher_student_id,
+                  'weightage' => $question['question_marks'],
+                  'answer_status' => $answer_status,
+                  'updated_by' => $teacherId
+              ];
+              
+              // FIXED: Include assign_exam_teacher_student_id in WHERE clause for teacher-specific results
+              $result_object = ExaminationResultTabModel::where('assign_exam_student_id', $assign_exam_student_id)
+                  ->where('question_id', $question['question_id'])
+                  ->where('assign_exam_teacher_student_id', $current_assign_exam_teacher_student_id);
+              
+              if($result_object->exists())
+              {
+                  $updateId = $result_object->first()->result_details_tab_entry_id;
+                  $result_object->update($update_inputs);
+                  ActivityLog::create_activity_log('update', 'Result Details', $updateId);
+              }
+              else
+              {
+                  $insertId = ExaminationResultTabModel::insertGetId($insert_inputs);
+                  ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
+              }
+          }
+          
+          /*update status :  p = Partial Complete, c = Complete*/
+          AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)
+              ->where('examination_id',$examination_id)
+              ->where('assign_exam_teacher__id', $current_teacher_assignment->assign_exam_teacher_id)
+              ->update(['paper_checking_status'=>$request->action_type]);
+          
+          // Debug: Check if marks are being calculated correctly for this specific teacher
+          $total_marks_result = ExaminationResultTabModel::select(DB::raw('SUM(weightage) AS total_marks'))
+                          ->where('assign_exam_student_id',$assign_exam_student_id)
+                          ->where('assign_exam_teacher_student_id', $current_assign_exam_teacher_student_id)
+                          ->first();
+          
+          $total_marks = $total_marks_result ? $total_marks_result->total_marks : 0;
+          
+          \Log::info('Tab2 Debug - Total Marks:', [
+              'total_marks' => $total_marks,
+              'total_marks_result' => $total_marks_result,
+              'teacher_id' => $teacherId,
+              'assign_exam_teacher_student_id' => $current_assign_exam_teacher_student_id
+          ]);
+          
+          // ISSUE 1: Check if $total_marks is null or 0
+          if($total_marks && $total_marks > 0) // Added > 0 condition
+          {
+              // ISSUE 2: Check if examination_schedule_details_id is valid
+              if(!$examination_schedule_details_id || $examination_schedule_details_id <= 0) {
+                  \Log::error('Tab2 Debug - Invalid examination_schedule_details_id:', [
+                      'examination_schedule_details_id' => $examination_schedule_details_id
+                  ]);
+                  
+                  // Try to get examination_schedule_details_id from assign_exam_student table
+                  $examination_schedule_details_id = $assign_exam_student->examination_schedule_details_id ?? null;
+                  
+                  \Log::info('Tab2 Debug - Retrieved from assign_exam_student:', [
+                      'examination_schedule_details_id' => $examination_schedule_details_id
+                  ]);
+              }
+              
+              // ISSUE 3: Check if registration_no is valid
+              if(!$registration_no) {
+                  \Log::error('Tab2 Debug - Missing registration_no');
+                  
+                  // Try to get registration_no from foil_registration_question_papper
+                  if($assign_exam_student->foil_registration_question_papper_id) {
+                      $foil_data = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $assign_exam_student->foil_registration_question_papper_id)
+                                  ->first(['registration_no']);
+                      $registration_no = $foil_data->registration_no ?? null;
+                      
+                      \Log::info('Tab2 Debug - Retrieved registration_no from foil:', [
+                          'registration_no' => $registration_no
+                      ]);
+                  }
+              }
+              
+              // Check if we have valid data before proceeding
+              if($examination_schedule_details_id && $examination_schedule_details_id > 0 && $registration_no) {
+                  // UPDATED: Include teacher-specific identifier in Tab2 lookup
+                  // This ensures each teacher's final marks are stored separately
+                  $result_final_object = Tab2::where('examination_schedule_details_id',$examination_schedule_details_id)
+                                          ->where('registration_no',$registration_no)
+                                          ->where('created_by', $teacherId); // Add teacher-specific condition
+                  
+                  \Log::info('Tab2 Debug - Checking existing record:', [
+                      'exists' => $result_final_object->exists(),
+                      'examination_schedule_details_id' => $examination_schedule_details_id,
+                      'registration_no' => $registration_no,
+                      'teacher_id' => $teacherId
+                  ]);
+                  
+                  $insert_tab2_inputs = [
+                      'examination_schedule_details_id' => $examination_schedule_details_id,
+                      'registration_no' => $registration_no,
+                      'marks_type' => 't',
+                      'marks' => $total_marks,
+                      'client_id' => Auth::User()->client_id,
+                      'created_by' => $teacherId,
+                      'created_at' => now(),
+                      'updated_at' => now()
+                  ];
+                  
+                  $update_tab2_inputs = [
+                      'marks' => $total_marks,
+                      'updated_by' => $teacherId,
+                      'updated_at' => now()
+                  ];
+                  
+                  if($result_final_object->exists())
+                  {
+                      $result_final_object->update($update_tab2_inputs);
+                      ActivityLog::create_activity_log('update', 'Tab2 Details', '-100');
+                      \Log::info('Tab2 Debug - Updated existing record');
+                  }
+                  else
+                  {
+                      $insertId = Tab2::create($insert_tab2_inputs)->tab2_id;
+
+                      ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId);
+                      \Log::info('Tab2 Debug - Inserted new record:', ['insertId' => $insertId]);
+                  }
+              } else {
+                  \Log::error('Tab2 Debug - Missing required data:', [
+                      'examination_schedule_details_id' => $examination_schedule_details_id,
+                      'registration_no' => $registration_no
+                  ]);
+              }
+          } else {
+              \Log::error('Tab2 Debug - Total marks is 0 or null:', [
+                  'total_marks' => $total_marks,
+                  'teacher_id' => $teacherId
+              ]);
+          }
+          
+          // Always return JSON response for modal
+          if($request->ajax()) 
+          {
+              $data['success'] = 1;
+              $data['message'] = 'Marks Updated Successfully';
+              $data['reload'] = true; // Flag to reload the page or refresh data
+              return Response::json($data);
+          }
+          else
+          {
+              Session::flash('success',trans('flash.Done',['module'=>'Marks Edit']));
+              Session::flash('success_details',trans('flash.CompletedSuccessfully',['title'=> 'Marks Edit']));
+              return redirect()->back();
+          }
+      }
+      catch(Exception $e)
+      {
+          \Log::error('Tab2 Debug - Exception:', [
+              'message' => $e->getMessage(),
+              'line' => $e->getLine(),
+              'file' => $e->getFile(),
+              'teacher_id' => $teacherId,
+              'assign_exam_student_id' => $assign_exam_student_id
+          ]);
+          
+          if($request->ajax()) 
+          {
+              return Response::json(['success' => 0, 'message' => 'Error occurred while saving marks: ' . $e->getMessage()]);
+          }
+          return redirect()->back()->with('error', 'Error occurred while saving marks: ' . $e->getMessage());
+      }
+  }
+
+  public function saveRoleMarks(Request $request)
+  {
+      try {
+          $examination_id = $request->examination_id;
+          $role_id = $request->role_id;
+          $marks_data = $request->marks_data;
+          $current_user_id = Auth::id();
+
+          // Ensure exam_configuration_id is set
+          $exam_config_details_id = $request->exam_configuration_id ?? $request->examination_configuration_details_id;
+
+          \Log::info('SaveRoleMarks - Starting Process', [
+              'examination_id' => $examination_id,
+              'exam_config_details_id' => $exam_config_details_id,
+              'role_id' => $role_id,
+              'marks_data_count' => count($marks_data ?? [])
+          ]);
+
+          if (!$examination_id || !$role_id || !$marks_data || !is_array($marks_data)) {
+              \Log::error('SaveRoleMarks - Invalid input data');
+              return response()->json(['status' => false, 'message' => 'Invalid input data provided']);
+          }
+
+          // Get teacher assignment
+          $assign_exam_teacher = AssignExamTeacherModel::where('examination_id', $examination_id)
+              ->where('teacher_id', $current_user_id)
+              ->where('role_id', $role_id)
+              ->first();
+
+          if (!$assign_exam_teacher) {
+              \Log::error('SaveRoleMarks - Teacher assignment not found', [
+                  'examination_id' => $examination_id,
+                  'teacher_id' => $current_user_id,
+                  'role_id' => $role_id
+              ]);
+              return response()->json(['status' => false, 'message' => 'Teacher assignment not found for this examination and role']);
+          }
+
+          DB::beginTransaction();
+
+          $total_saved = 0;
+          $total_skipped = 0;
+          $zero_marks_processed = 0;
+          $detailed_errors = [];
+
+          foreach ($marks_data as $student_data) {
+              if (!isset($student_data['assign_exam_student_id']) || !isset($student_data['questions'])) {
+                  $total_skipped++;
+                  continue;
+              }
+
+              $assign_exam_student_id = $student_data['assign_exam_student_id'];
+
+              // Teacher-Student assignment
+              $teacher_student_assignment = AssignExamTeacherStudentModel::firstOrCreate(
+                  [
+                      'examination_id' => $examination_id,
+                      'assign_exam_student_id' => $assign_exam_student_id,
+                      'assign_exam_teacher__id' => $assign_exam_teacher->assign_exam_teacher_id
+                  ],
+                  [
+                      'paper_checking_status' => 'p',
+                      'created_at' => now(),
+                      'updated_at' => now()
+                  ]
+              );
+
+              foreach ($student_data['questions'] as $qData) {
+                  $examination_question_id = $qData['question_id'];
+                  $marks_obtain = floatval($qData['marks_obtain']);
+                  $examination_configuration_details_id = $qData['examination_configuration_details_id'] ?? $exam_config_details_id;
+
+                  if ($marks_obtain === 0.0) {
+                      $zero_marks_processed++;
+                  }
+
+                  // Fetch actual question
+                  $exam_question = ExaminationQuestionModel::find($examination_question_id);
+                  if (!$exam_question) {
+                      $detailed_errors[] = "Student {$assign_exam_student_id}: ExaminationQuestion {$examination_question_id} not found";
+                      $total_skipped++;
+                      continue;
+                  }
+
+                  $actual_question_id = $exam_question->question_id;
+                  $question_weightage = floatval($exam_question->weightage ?? 0);
+                  $question_type_id = QuestionModel::where('question_id', $actual_question_id)
+                      ->value('question_type_id') ?? 1;
+
+                  $answer_status = $marks_obtain >= $question_weightage && $question_weightage > 0
+                      ? 'c'
+                      : ($marks_obtain > 0 ? 'p' : 'i');
+
+                  $saveData = [
+                      'assign_exam_teacher_student_id' => $teacher_student_assignment->assign_exam_teacher_student_id,
+                      'assign_exam_student_id' => $assign_exam_student_id,
+                      'examination_id' => $examination_id,
+                      'exam_configuration_id' => $exam_config_details_id ?? 0,
+                      'examination_configuration_details_id' => $examination_configuration_details_id,
+                      'student_id' => 0,
+                      'question_id' => $actual_question_id,
+                      'examination_question_id' => $examination_question_id,
+                      'question_type_id' => $question_type_id,
+                      'answer_status' => $answer_status,
+                      'weightage' => $marks_obtain,
+                      'created_by' => $current_user_id,
+                      'updated_by' => $current_user_id,
+                      'created_at' => now(),
+                      'updated_at' => now()
+                  ];
+
+                  $whereData = [
+                      'assign_exam_teacher_student_id' => $teacher_student_assignment->assign_exam_teacher_student_id,
+                      'assign_exam_student_id' => $assign_exam_student_id,
+                      'examination_question_id' => $examination_question_id
+                  ];
+
+                  try {
+                      ExaminationResultTabModel::updateOrCreate($whereData, $saveData);
+                      $total_saved++;
+                  } catch (\Exception $e) {
+                      \Log::error('SaveRoleMarks - Database Exception', ['error' => $e->getMessage()]);
+                      $detailed_errors[] = "Student {$assign_exam_student_id}, Question {$actual_question_id}: {$e->getMessage()}";
+                      $total_skipped++;
+                      continue;
+                  }
+              }
+
+              // Mark student as completed
+              $teacher_student_assignment->update(['paper_checking_status' => 'c', 'updated_at' => now()]);
+          }
+
+          DB::commit();
+
+          return response()->json([
+              'status' => true,
+              'message' => "Marks processing completed for Role {$role_id}. Saved: {$total_saved}, Skipped: {$total_skipped}, Zero marks processed: {$zero_marks_processed}",
+              'data' => [
+                  'total_saved' => $total_saved,
+                  'total_skipped' => $total_skipped,
+                  'zero_marks_processed' => $zero_marks_processed,
+                  'detailed_errors' => $detailed_errors
+              ]
+          ]);
+      } catch (\Exception $e) {
+          DB::rollBack();
+          \Log::error('SaveRoleMarks - Critical Error', ['error' => $e->getMessage()]);
+          return response()->json([
+              'status' => false,
+              'message' => 'Error saving marks: ' . $e->getMessage()
+          ]);
+      }
+  }
+
+
+
 }

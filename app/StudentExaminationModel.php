@@ -693,7 +693,7 @@ class StudentExaminationModel extends Model
 	public Static  function prepare_examination_questions_paper_admin($examination_id,$examination_configuration_details_id)
 	{
 		$examination_questions = array();
-		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id ) AS temp";
+		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id,se.off_line_question_sl ) AS temp";
 		$get_max_option = DB::select($sql)[0]->max_option;
 
 
@@ -704,7 +704,7 @@ class StudentExaminationModel extends Model
 			$get_max_option = 0;
 		}
 
-		$sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id ) AS temp";
+		$sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id,se.off_line_question_sl ) AS temp";
 		$get_max_matching = DB::select($sql)[0]->max_matching;
 		if(!$get_max_matching)
 		{
@@ -770,7 +770,7 @@ class StudentExaminationModel extends Model
 	public Static  function prepare_examination_questions_paper_admin_off_line($examination_id,$examination_configuration_details_id)
 	{
 		$examination_questions = array();
-		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id ) AS temp";
+		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id,se.off_line_question_sl ) AS temp";
 		$get_max_option = DB::select($sql)[0]->max_option;
 
 
@@ -780,7 +780,7 @@ class StudentExaminationModel extends Model
 			$get_max_option = 0;
 		}
 
-		$sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id ) AS temp";
+		$sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id,se.off_line_question_sl ) AS temp";
 		$get_max_matching = DB::select($sql)[0]->max_matching;
 		if(!$get_max_matching)
 		{
@@ -885,16 +885,8 @@ class StudentExaminationModel extends Model
 
 		WHERE e.examination_id = $examination_id and ecd.examination_configuration_details_id = $examination_configuration_details_id
 		GROUP BY
-		ateq.question_id
-		/*
-		ORDER BY
-		legth_sl_no
-		,sl_no
-		,legth_lebel_order_no
-		,lebel_order_no
-		,legth_off_line_question_sl
-		,off_line_question_sl ASC
-		*/
+		ateq.question_id,ateq.off_line_question_sl
+	
 		ORDER BY
 		ecd.examination_configuration_details_id,
 		sl_no,
@@ -906,6 +898,7 @@ class StudentExaminationModel extends Model
 		//dd($details_sql);
 
 		$examination_questions = DB::select($details_sql);
+	
 
 		return $examination_questions;
 	}
@@ -916,7 +909,7 @@ class StudentExaminationModel extends Model
 	public Static  function prepare_examination_questions_paper_admin_off_line_saffal($examination_id,$examination_configuration_details_id,$question_set)
 	{
 		$examination_questions = array();
-		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id ) AS temp";
+		$sql = "SELECT MAX(temp.num_option) AS max_option FROM ( SELECT atq.question_id, COUNT(qop.question_id) AS num_option FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_question_option AS qop ON atq.question_id = qop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id,se.off_line_question_sl ) AS temp";
 		$get_max_option = DB::select($sql)[0]->max_option;
 
 
@@ -926,7 +919,7 @@ class StudentExaminationModel extends Model
 			$get_max_option = 0;
 		}
 
-		$sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id ) AS temp";
+		$sql = "SELECT MAX(temp.num_matching) AS max_matching FROM ( SELECT atq.question_id, COUNT(mop.question_id) AS num_matching FROM adm_tran_examination_question as se JOIN adm_tran_question AS atq on se.question_id=atq.question_id JOIN adm_tran_matching_option AS mop ON atq.question_id = mop.question_id where se.examination_id=".$examination_id."  GROUP BY atq.question_id,se.off_line_question_sl ) AS temp";
 		$get_max_matching = DB::select($sql)[0]->max_matching;
 		if(!$get_max_matching)
 		{

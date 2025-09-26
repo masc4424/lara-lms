@@ -174,17 +174,21 @@
                         @if($application)
                           @if($applicationStatus == 'c')
                               <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
-                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                 <i class="ti ti-eye"></i>
                               </a>
                           @else
-                              <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
-                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                              @if ($is_enrollment_finalise == 'n')
+                                <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                              @endif
+                              <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                 <i class="ti ti-eye"></i>
                               </a>
                           @endif
                         @else
-                          <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                          @if ($is_enrollment_finalise == 'n')
+                            <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                          @endif
                         @endif
                       </div>
                     </form>
@@ -250,10 +254,6 @@
                                                         <small class="text-secondary">Course Code</small>
                                                         <h6 class="mb-0">{{ $backlogCourse->course_code }}</h6>
                                                     </div>
-                                                    {{-- <div class="col-md-3">
-                                                        <small class="text-secondary">Credits</small>
-                                                        <h6 class="mb-0">{{ $backlogCourse->course_credits }}</h6>
-                                                    </div> --}}
                                                 </div>
                                             </div>
                                         </div>
@@ -274,17 +274,21 @@
                                     @if($application)
                                       @if($applicationStatus == 'c')
                                           <span class="badge bg-success fs-6 p-3">Application Submitted Successfully!</span>
-                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                             <i class="ti ti-eye"></i>
                                           </a>
                                       @else
+                                        @if ($is_enrollment_finalise == 'n')
                                           <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
-                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon" title="Review">
+                                          <a href="{{route('student.exam-enrollment.status', $applicationId)}}" class="btn btn-sm btn-icon mt-2" title="Review">
                                             <i class="ti ti-eye"></i>
                                           </a>
+                                        @endif
                                       @endif
                                     @else
-                                      <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                                      @if ($is_enrollment_finalise == 'n')
+                                        <button type="submit" class="btn btn-primary">Apply and Pay Now</button>
+                                      @endif
                                     @endif
                                 </div>
                             </form>
