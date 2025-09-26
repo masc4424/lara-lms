@@ -25,8 +25,8 @@
         <h4 class="card-header">Payment Process is Pending</h4>
       </div>
       <div class="float-end">
-        <a href="{{ route('student.exam-enrollment.pay_now', ['examination_schedule_id' => $examination_schedule_id, 'program_id' => $program_id]) }}" class="btn btn-primary">
-          Test Process
+        <a href="{{ route('student.exam-enrollment.pay_now', ['examination_schedule_id' => $examination_schedule_id, 'program_id' => $program_id]) }}" class="btn btn-danger">
+          Payment Test Process
         </a>
       </div>
     </div>

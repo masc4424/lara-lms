@@ -72,6 +72,25 @@
                 </div>
               </div>
             </div>
+            {{-- <div class="form-group col-md-4">
+              <label for="formValidationName" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }} <span class="text-danger">*</span></label>
+              <select id="exam_paper_format" name="exam_paper_format" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}">
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}</option>
+                <option value="ff">{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Formate') }}</option>
+                <option value="mf">{{ __('adminstaticword.Manually') }} {{ __('adminstaticword.Formate') }}</option>
+              </select>
+            </div> !--}}
+            <div class="col-md-4">
+              <div class="form-group" id="from_template">
+                <label class="form-label" for="template_name">Select Template </label>
+                <select id="examination_configuration_id" name="examination_configuration_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Template">
+                  <option value="">Select Template</option>
+                  @foreach($template_list as $key=>$value)
+                  <option value="{{$value->id}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+						</div>
             <div class="col-md-4 position-relative z-3">
               <label for="emailBackdrop" class="form-label">
                 {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span>

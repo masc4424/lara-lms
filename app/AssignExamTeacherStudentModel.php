@@ -12,7 +12,7 @@ class AssignExamTeacherStudentModel extends Model
 	use HasTranslations;
 
     protected $table = 'adm_tran_assign_exam_teacher_student';
-    protected $primaryKey = 'assign_exam_teacher_student_id ';
+    protected $primaryKey = 'assign_exam_teacher_student_id';
 
      protected $fillable = [
         'examination_id',

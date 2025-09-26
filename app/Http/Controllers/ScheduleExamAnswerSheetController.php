@@ -15,7 +15,7 @@ use Response;
 use Validator;
 use DataTables;
 use App\Setting;
-
+use App\ClientSetting;
 use App\common\Utils;
 
 use App\User;
@@ -30,6 +30,13 @@ use App\Models\FoilRegistrationQuestionPapperModel;
 
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
+
+use App\Terms;
+use App\ProgramModel;
+use App\ExaminationNameModel;
+use App\Models\ExamScheduleModel;
+use App\MstCourse;
+
 class ScheduleExamAnswerSheetController extends Controller
 {
   
@@ -39,11 +46,116 @@ class ScheduleExamAnswerSheetController extends Controller
 	* @return \Illuminate\Http\Response
 	*/
 
-	public function index(Request $request)
+  public function index(Request $request)
+  {
+    if ($request->ajax()) {
+      try
+      {
+        $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                          ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                          ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
+                                          ->where('term.is_active', 'y')
+                                          ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
+                                          ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id')->where('adm_tran_examination_schedule.admit_card_generate_status', 'c');
+
+        if($request->input('name'))
+        {
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
+        }
+        if ($request->input('status')) {
+          $status = $request->input('status');
+      
+          if ($status === 'finalised') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'y');
+          } elseif ($status === 'y') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'y')
+                  ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'n');
+          } elseif ($status === 'n') {
+              $exam_schedules = $exam_schedules
+                  ->where('adm_tran_examination_schedule.is_active', 'n');
+          }
+        }
+
+        if($request->input('search.value')){
+          $exam_schedules = $exam_schedules->get();
+        }
+
+        // Get the minimise_exam_implementation setting for the current client
+        $minimiseExamSetting = DB::table('adm_client_settings_value')
+                                ->where('client_id', Auth::User()->client_id)
+                                ->value('minimise_exam_implementation');
+
+        return DataTables::of($exam_schedules)
+              ->addIndexColumn()
+              ->addColumn('schedule_on', function($row){
+                $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+                return $btn;
+              })
+              ->addColumn('publish_date', function($row){
+                $btn = '<div>'.date("d-M-Y",strtotime($row->publish_date)).' at '.date("h:i A",strtotime($row->publish_date)).'</div>';
+                return $btn;
+              })
+              ->addColumn('degree_type_id', function($row) {
+                return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
+              })
+              ->addColumn('action', function($row) use ($minimiseExamSetting){
+                  $btn = '<div class="d-inline-block dropstart position-static">
+                            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+                            <div class="dropdown-menu dropdown-menu-end m-0">';                              
+                              
+                              // Add Process Pre/Post Exam Automatically button conditionally
+                              if($minimiseExamSetting === 'y') {
+                                $btn.= '<a href="javascript:void(0);" class="dropdown-item" data-schedule-id="'.$row->examination_schedule_id.'"></a>';
+                                $btn .= '<div class="dropdown-divider"></div>';
+                              }
+                              
+                              $btn.= '<a href="" class="dropdown-item" data-title=""></a>';
+                              $btn.= '</div>
+                          </div>';
+
+                
+                  $btn.= '<a href="'.route('schedule_exam_setup.examFoilList',$row->examination_schedule_id).'" class="btn btn-sm btn-icon item-edit" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
+                
+
+                return $btn;
+              })
+              ->rawColumns(['action','schedule_on','publish_date'])
+              ->make(true);
+
+      }
+      catch(Exception $e)
+      {
+        return null;
+      }        
+    } else {
+      if(!permissionCheck(['exam_schedule', 'All Permission'])){
+        return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+      }
+      return view(view_admin.'.schedule_exam_answersheet.schedule_exam_ans_index');
+    }
+  }
+
+
+	public function examFoilList(Request $request, $schedule_id = null)
 	{
     
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
+      $tcond = $ccond = $pcond = '';
+
+      if ($request->term_id) {
+          $tcond = ' AND c.term_id = ' . (int)$request->term_id . ' ';
+      }
+      if ($request->course_id) {
+          $ccond = ' AND c.id = ' . (int)$request->course_id . ' ';
+      }
+      if ($request->program_id) {
+          $pcond = ' AND c.program_id = ' . (int)$request->program_id . ' ';
+      }
+
       $sql = 'SELECT
     adm_tran_exam_schedule_foil.exam_schedule_foil_id
     ,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student
@@ -75,11 +187,13 @@ class ScheduleExamAnswerSheetController extends Controller
     join courses as c on c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id 
 
     join adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id 
+    
 
     WHERE
-        `es`.`client_id` = '.Auth::user()->client_id.'
-        GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
-        ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
+      `es`.`client_id` = '.Auth::user()->client_id.'  AND `es`.`examination_schedule_id` = ' . (int)$schedule_id . '
+      ' . $tcond . ' ' . $ccond . ' ' . $pcond . '
+      GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
+      ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
 
     $result =  DB::select($sql);
       
@@ -114,6 +228,11 @@ class ScheduleExamAnswerSheetController extends Controller
 
       } else {
         $this->data['order'] =  0;
+        $this->data['schedule_id'] =  $schedule_id;
+
+        $this->data['programs'] = ProgramModel::getClientProgram();        
+        $this->data['term_list'] = Terms::getClientTerms();
+        $this->data['courses'] = MstCourse::getClientCourse();
 
         return view(view_admin.'.schedule_exam_answersheet.index',$this->data);
 
@@ -128,6 +247,15 @@ class ScheduleExamAnswerSheetController extends Controller
     
     if ($request->ajax()) {
       $current_datetime = date('Y-m-d H:i:s');
+
+      $ClientSetting = ClientSetting::select('answersheet_upload_without_attendance')->where('client_id', Auth::user()->client_id)->first();
+      $attendanceCondition = '';
+      if ($ClientSetting->answersheet_upload_without_attendance !== "y") {
+          $attendanceCondition = ' AND (aes.attendence_status = "p") ';
+      } else {
+        $attendanceCondition = ' AND (aes.attendence_status IS NOT NULL) ';
+      }
+
       $sql = 'SELECT DISTINCT
       adm_tran_exam_schedule_foil.exam_schedule_foil_id
       
@@ -159,7 +287,7 @@ class ScheduleExamAnswerSheetController extends Controller
     ON
         `frqp`.`exam_schedule_foil_id` = `adm_tran_exam_schedule_foil`.`exam_schedule_foil_id`
         
-        JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
+    JOIN adm_tran_exam_schedule_student as ess ON ess.registration_no = frqp.registration_no and es.examination_schedule_id = ess.examination_schedule_id 
         
     JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
 
@@ -170,7 +298,8 @@ class ScheduleExamAnswerSheetController extends Controller
     join adm_mst_question_paper_set as qps on e.set_name_id = qps.question_paper_set_id
 
     WHERE
-        `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "p" )
+        `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id 
+        . $attendanceCondition. '
     GROUP BY aes.assign_exam_student_id, frqp.foil_registration_question_papper_id
         ;';
 

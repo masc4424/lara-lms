@@ -1,33 +1,21 @@
 <?php
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Validator;
 use Auth;
 use DB;
 use Session;
-use Carbon\Carbon;
 use App\User;
-use App\common\Utils;
-use DateTime;
 use DataTables;
-use Mail;
 use App\CommonModel;
 use App\Terms;
-use App\Models\MarkingSchemeHeader;
-use App\SectionModel;
-use App\ProgramModel;
-use App\UniversityProgramModel;
-use App\Models\MarkingSchemeCourse;
-use App\CourseUser;
-use App\Models\MarkingScheme;
-use App\Models\ResultFormateMarksDivision;
 use App\ExaminationScheduleReviewApplicantCourse;
 use App\CourseStudentModel;
 use App\ProgramStudentModel;
 use App\ExaminationScheduleReviewApplication;
 use App\Models\ExamScheduleModel;
 use App\Models\ActivityLog;
+use App\Helpers\ImageHelper;
 
 class ExamReviewEnrollmentController extends Controller
 {
@@ -47,172 +35,169 @@ class ExamReviewEnrollmentController extends Controller
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['program_id'] = $request->input('program_id');
         
-        try {
-            if($request->filled('term_id') && $request->filled('examination_schedule_id') && 
-            $request->filled('university_program_id') && $request->filled('program_id')) {                
-                $term_id = $request->input('term_id');
-                $examination_schedule_id = $request->input('examination_schedule_id');
-                $university_program_id = $request->input('university_program_id');
-                $program_id = $request->input('program_id');
+        $term_id = $request->input('term_id');
+        $examination_schedule_id = $request->input('examination_schedule_id');
+        $university_program_id = $request->input('university_program_id');
+        $program_id = $request->input('program_id');
+        
+        if($request->ajax()) {                
+            $data = ExaminationScheduleReviewApplicantCourse::join('adm_tran_examination_schedule_review_application as esra','esra.examination_schedule_review_application_id','=','adm_tran_examination_schedule_review_applicnt_course.examination_schedule_review_application_id')
+                ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','=','esra.examination_schedule_id')
+                ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
+                ->leftJoin('users as u','u.id','=','esra.student_id')
+                ->groupBy('esra.examination_schedule_review_application_id')
+                ->where('es.term_id','=', $term_id)
+                ->where('esra.examination_schedule_id','=', $examination_schedule_id)
+                ->where('adm_tran_examination_schedule_review_applicnt_course.university_program_id','=', $university_program_id)
+                ->where('adm_tran_examination_schedule_review_applicnt_course.program_id','=', $program_id)
+                ->select(
+                    'esra.examination_schedule_review_application_id as id',
+                    'u.id as student_primary_id',
+                    'u.full_name as name',
+                    'u.identification_number as student_id',
+                    'u.email as email',
+                    'u.mobile as phone',
+                    'esra.application_status as status',
+                    'es.is_enrollment_finalise as final'
+                );
+                $firstRow = $data->first();
+                $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
+            return DataTables::of($data)
+                ->filter(function ($query) use ($request) {
+                    if ($request->has('search') && $request->input('search.value') != '') {
+                        $searchValue = $request->input('search.value');
+            
+                        $query->where(function ($q) use ($searchValue) {
+                            $q->where('u.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('u.identification_number', 'like', "%{$searchValue}%")
+                            ->orWhere('u.email', 'like', "%{$searchValue}%")
+                            ->orWhere('u.mobile', 'like', "%{$searchValue}%");
+                        });
+                    }
+                })
+                ->addIndexColumn()
+                ->addColumn('checkbox', function ($row) {
+                    if (strtolower($row['status']) == 'sa' || $row['status'] == 'p') {
+                        return $row['id']; 
+                    }
+                    return null;
+                })
+                ->addColumn('name', function ($row) use ($request) {
+                    $shortName = strtoupper(substr($row['name'], 0, 1));
                 
-                if($request->ajax()) {                
-                    $data = ExaminationScheduleReviewApplicantCourse::join('adm_tran_examination_schedule_review_application as esra','esra.examination_schedule_review_application_id','=','adm_tran_examination_schedule_review_applicnt_course.examination_schedule_review_application_id')
-                        ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','=','esra.examination_schedule_id')
-                        ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
-                        ->leftJoin('users as u','u.id','=','esra.student_id')
-                        //->groupBy('adm_tran_examination_schedule_applicnt_course.mst_courses_id')
-                        ->groupBy('esra.examination_schedule_review_application_id')
-                        ->where('es.term_id','=', $term_id)
-                        ->where('esra.examination_schedule_id','=', $examination_schedule_id)
-                        ->where('adm_tran_examination_schedule_review_applicnt_course.university_program_id','=', $university_program_id)
-                        ->where('adm_tran_examination_schedule_review_applicnt_course.program_id','=', $program_id)
-                        ->select(
-                            'esra.examination_schedule_review_application_id as id',
-                            'u.id as student_primary_id',
-                            'u.full_name as name',
-                            'u.identification_number as student_id',
-                            'u.email as email',
-                            'u.mobile as phone',
-                            'esra.application_status as status',
-                            'es.is_enrollment_finalise as final'
-                        );
-                        $firstRow = $data->first();
-                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
-                    return DataTables::of($data)
-                        ->filter(function ($query) use ($request) {
-                            if ($request->has('search') && $request->input('search.value') != '') {
-                                $searchValue = $request->input('search.value');
-                    
-                                $query->where(function ($q) use ($searchValue) {
-                                    $q->where('u.full_name', 'like', "%{$searchValue}%")
-                                    ->orWhere('u.identification_number', 'like', "%{$searchValue}%")
-                                    ->orWhere('u.email', 'like', "%{$searchValue}%")
-                                    ->orWhere('u.mobile', 'like', "%{$searchValue}%");
-                                });
-                            }
-                        })
-                        ->addIndexColumn()
-                        ->addColumn('checkbox', function ($row) {
-                            if (strtolower($row['status']) == 'sa' || $row['status'] == 'p') {
-                                return $row['id']; 
-                            }
-                            return null;
-                        })
-                        ->addColumn('name', function ($row) use ($request) {
-                            $shortName = strtoupper(substr($row['name'], 0, 1));
-                            $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
-                        
-                            $examination_schedule_id = $request->input('examination_schedule_id');
-                        
-                            $url = route('review-exam-enrollment.student_details', [
-                                'student_id' => $row['student_primary_id'],
-                                'examination_schedule_id' => $examination_schedule_id
-                            ]);
-                        
-                            return '<div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
-                                            ' . $imagePath . '
-                                        </div>
-                                        <div class="ms-2 text-primary">
-                                            <div><a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a></div>
-                                        </div>
-                                    </div>';
-                        })
-                        ->addColumn('student_id', fn($row) => $row['student_id'])
-                        ->addColumn('email', fn($row) => $row['email'])
-                        ->addColumn('phone', fn($row) => $row['phone'])
-                        ->addColumn('status', function ($row) {
-                            if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
-                                return '<span class="badge bg-label-secondary">Alert Sent</span>';
-                            }
-                        
-                            $badgeClass = match (strtolower($row['status'])) {
-                                'p' => 'secondary',
-                                'sa' => 'warning',
-                                'wp'=> 'info',
-                                'c' => 'success',
-                                'r' => 'danger',
-                                default => 'secondary',
-                            };
-                        
-                            $statusName = match (strtolower($row['status'])) {
-                                'p' => 'Incomplete',
-                                'sa' => 'Approval Pending',
-                                'wp'=> 'Approved',
-                                'c' => 'Payment Success',
-                                'r' => 'Rejected',
-                                default => 'Incomplete',
-                            };
-                        
-                            return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
-                        })
-                        
-                                         
-                        ->addColumn('actions', function ($row) use ($examination_schedule_id) {
-                            $btn = '<div class="btn-group" role="group">';
-                        
-                            if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
-                                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary disabled">
-                                    Alert Sent
-                                </a>';
-                            } else {
-                                switch (strtolower($row['status'])) {
-                                    case 'sa':
-                                        if (strtolower($row['final']) == 'n') {
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
-                                        }
-                                        if (strtolower($row['final']) == 'n') {
-                                        $btn .= '<a href="' . route('review-exam-enrollment.student_details', [
-                                            'student_id' => $row['student_primary_id'],
-                                            'examination_schedule_id' => $examination_schedule_id
-                                        ]) . '" class="btn btn-sm btn-icon" title="Edit"><i class="ti ti-pencil"></i></a>';
-                                        }
-                                        break;
-                        
-                                    case 'wp':
-                                    case 'c':
-                                        $btn .= '<a href="' . route('review-exam-enrollment.student_details', [
-                                            'student_id' => $row['student_primary_id'],
-                                            'examination_schedule_id' => $examination_schedule_id
-                                        ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
-                        
-                                        break;
-                                    case 'r':
-                                        $btn .= '<a href="' . route('review-exam-enrollment.student_details', [
-                                            'student_id' => $row['student_primary_id'],
-                                            'examination_schedule_id' => $examination_schedule_id
-                                        ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
-                                        break;
-                                    case 'p':
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-primary individual-alert-btn" data-id="' . $row['id'] . '">Send Alert</a>';
-                                        break;
+                    if (!empty($row['user_img']) && ImageHelper::file_exists_check('profile_img/' . $row['user_img'])) {
+                        $imagePath = ImageHelper::file_get_path('profile_img/' . $row['user_img']);
+                        $avatarHtml = '<img src="' . $imagePath . '" alt="' . $row['name'] . '" 
+                                        class="rounded-circle pull-up" 
+                                        style="width:30px; height:30px; object-fit:cover;">';
+                    } else {
+                        $avatarHtml = default_user_profile_image($shortName, "rounded-circle pull-up");
+                    }
+                
+                    $examination_schedule_id = $request->input('examination_schedule_id');
+                
+                    $url = route('exam-enrollment.student_details', [
+                        'student_id' => $row['student_primary_id'],
+                        'examination_schedule_id' => $examination_schedule_id
+                    ]);
+                
+                    $isDisabled = strtolower($row['status']) === 'p';
+                
+                    $nameHtml = $isDisabled
+                        ? '<span class="text-muted fw-medium">' . $row['name'] . '</span>'
+                        : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
+                
+                    return '<div class="d-flex align-items-center">
+                                <div class="avatar avatar-sm me-2" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                                    ' . $avatarHtml . '
+                                </div>
+                                <div>' . $nameHtml . '</div>
+                            </div>';
+                })
+                ->addColumn('student_id', fn($row) => $row['student_id'])
+                ->addColumn('email', fn($row) => $row['email'])
+                ->addColumn('phone', fn($row) => $row['phone'])
+                ->addColumn('status', function ($row) {
+                    if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
+                        return '<span class="badge bg-label-secondary">Alert Sent</span>';
+                    }
+                
+                    $badgeClass = match (strtolower($row['status'])) {
+                        'p' => 'secondary',
+                        'sa' => 'warning',
+                        'wp'=> 'info',
+                        'c' => 'success',
+                        'r' => 'danger',
+                        default => 'secondary',
+                    };
+                
+                    $statusName = match (strtolower($row['status'])) {
+                        'p' => 'Incomplete',
+                        'sa' => 'Approval Pending',
+                        'wp'=> 'Approved',
+                        'c' => 'Payment Success',
+                        'r' => 'Rejected',
+                        default => 'Incomplete',
+                    };
+                
+                    return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
+                })
+                
+                                    
+                ->addColumn('actions', function ($row) use ($examination_schedule_id) {
+                    $btn = '<div class="btn-group" role="group">';
+                
+                    if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
+                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary disabled">
+                            Alert Sent
+                        </a>';
+                    } else {
+                        switch (strtolower($row['status'])) {
+                            case 'sa':
+                                if (strtolower($row['final']) == 'n') {
+                                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
                                 }
-                            }
-                        
-                            $btn .= '</div>';
-                            return $btn;
-                        })                        
-                        
-                        ->with(['is_enrollment_finalise' => $is_enrollment_finalise]) 
-                        ->rawColumns(['checkbox', 'name', 'status', 'actions'])
-                        ->make(true);
-                }
-            }            
+                                if (strtolower($row['final']) == 'n') {
+                                $btn .= '<a href="' . route('review-exam-enrollment.student_details', [
+                                    'student_id' => $row['student_primary_id'],
+                                    'examination_schedule_id' => $examination_schedule_id
+                                ]) . '" class="btn btn-sm btn-icon" title="Edit"><i class="ti ti-pencil"></i></a>';
+                                }
+                                break;
+                
+                            case 'wp':
+                            case 'c':
+                                $btn .= '<a href="' . route('review-exam-enrollment.student_details', [
+                                    'student_id' => $row['student_primary_id'],
+                                    'examination_schedule_id' => $examination_schedule_id
+                                ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
+                
+                                break;
+                            case 'r':
+                                $btn .= '<a href="' . route('review-exam-enrollment.student_details', [
+                                    'student_id' => $row['student_primary_id'],
+                                    'examination_schedule_id' => $examination_schedule_id
+                                ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
+                                break;
+                            case 'p':
+                                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-outline-primary individual-alert-btn" data-id="' . $row['id'] . '">Send Alert</a>';
+                                break;
+                        }
+                    }
+                
+                    $btn .= '</div>';
+                    return $btn;
+                })                        
+                
+                ->with(['is_enrollment_finalise' => $is_enrollment_finalise]) 
+                ->rawColumns(['checkbox', 'name', 'status', 'actions'])
+                ->make(true);
+        }
+                    
+        $this->data['title'] = 'Review Exam Enrollment';
+        $this->data['terms'] = Terms::getClientTerms();
 
-            $this->data['title'] = 'Review Exam Enrollment';
-            $this->data['terms'] = Terms::getClientTerms();
-
-            return view(theme_admin . '.review_exam_enrollment.index', $this->data);     
-        } catch (Exception $e) {
-            // Log the error for debugging
-            \Log::error('Error in review exam enrollment: ' . $e->getMessage());
-            
-            if ($request->ajax()) {
-                return response()->json(['error' => 'An error occurred while processing your request.'], 500);
-            }
-            
-            return view(theme_admin . '.review_exam_enrollment.index', $this->data)->withErrors(['error' => 'An error occurred. Please try again.']);
-        }    
+        return view(theme_admin . '.review_exam_enrollment.index', $this->data);     
     }
 
     public function student_details(Request $request)
