@@ -1170,8 +1170,11 @@ function loadDT(table_id, config)
 
 function loadStaticDT(table_id, config)
 {
+  if ($.fn.DataTable.isDataTable(table_id)) {
+    $(table_id).DataTable().destroy();
+  }
   if(typeof config.select === "undefined") config.select = [];
-  if(typeof config.searching === "undefined") config.searching = true;
+  if(typeof config.searching === "undefined") config.searching = false;
   if(typeof config.info === "undefined") config.info = true;
   if(typeof config.paging === "undefined") config.paging = true;
   if(typeof config.lengthChange === "undefined") config.lengthChange = true;
@@ -1183,7 +1186,7 @@ function loadStaticDT(table_id, config)
     paging        : config.paging,
     lengthChange  : config.lengthChange,
     searchDelay   : 100,
-    searching     : false,        
+    searching     : config.searching,        
     order         : config.order,
     language      : config.language,
     columnDefs    : config.columnDefs,

@@ -16,6 +16,7 @@ class AssignExamTeacherModel extends Model
     protected $fillable = [
         'examination_id',
         'teacher_id',
+        'exam_schedule_foil_id',
         'role_id',
         'start_time',
         'end_at',

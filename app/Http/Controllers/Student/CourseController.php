@@ -39,118 +39,18 @@ class CourseController extends Controller
     //dd(Auth::User()->id);
 
 
-    if ($request->ajax()) {     
-      //dd($request->course_code);
-     /* $courses = Course::join('adm_tran_course_student as cs','cs.course_id','courses.id')
-                  ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-                  ->leftJoin('users as u','cu.user_id','u.id')
-                  ->select(['courses.id', 'course_code', 'title', 'courses.is_active'])
-                  ->groupBy('courses.id');
-                  $courses->where('courses.client_id', '=' , Auth::User()->client_id);
-                  $courses->where('cs.user_id', '=' , Auth::User()->id);
+    if ($request->ajax()) { 
 
-                  if(isset($request->course_code) && !empty($request->course_code)) {
-                    $courses->where('courses.course_code', '=', $request->course_code);
-                  } 
-                  if(isset($request->course_name) && !empty($request->course_name)) {
-                    $courses->where('courses.title', 'like', $request->course_name.'%');
-                  }
-                  
-                  $courses->get();*/
 
 
 
 
     $userId = Auth::User()->is_student_view == 'y' ? Auth::User()->student_view_id : Auth::User()->id;
 
-    /*$courses = DB::table('adm_tran_course_student as course_students')->select(
-
-        'adm_trn_term.term_name','p.name as semester_name','up.name as program_name',
-        
-        'courses.*',
-      
-        \DB::raw('COUNT(course_contents.course_content_id) AS total_content'),
-        \DB::raw('COUNT(course_contents.course_content_id) * 100 AS total_percentage'),
-        \DB::raw('COUNT(course_student_performances.course_student_performance_id) AS contain_read_count'),
-        \DB::raw('SUM(course_student_performances.performance_percentage) AS total_red_performance'),
-        \DB::raw('(SUM(course_student_performances.performance_percentage) / COUNT(course_contents.course_content_id)) AS total_red_performance_percentage'),
-        \DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")
-    )
-    ->join('users','course_students.user_id','users.id')
-    ->join('courses', 'course_students.course_id', '=', 'courses.id')
-    ->join('adm_tran_course_structure as course_structures', 'course_structures.course_id', '=', 'courses.id')
-    ->leftJoin('adm_tran_course_structure_content_session as course_structure_content_sessions', function ($join) {
-        $join->on('course_structure_content_sessions.course_structure_id', '=', 'course_structures.course_structure_id')
-          ->where('course_structure_content_sessions.is_active','y')
-
-            ->whereNotNull('course_structure_content_sessions.course_content_id');
-    })
-    ->leftJoin('adm_tran_course_content as course_contents',function($join){
-    $join->on('course_contents.course_content_id', '=', 'course_structure_content_sessions.course_content_id')
-    ->whereNotIn('course_contents.media_type_id',[6,7,8]);
-  })
-    ->leftJoin('adm_tran_course_student_performance as course_student_performances', function ($join) use ($userId) {
-        $join->on('course_student_performances.course_structure_content_session_id', '=', 'course_structure_content_sessions.course_structure_content_session_id')
-            ->where('course_students.user_id', '=', $userId)
-            ->on('course_student_performances.student_id', '=', 'course_students.user_id');
-    })
-    // -----For instructor----- // 
-    ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
-    ->leftJoin('users as u','cu.user_id','u.id')
-    // -----For instructor----- // 
-
-    // ----- For Term,Program,Semester
-    ->join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
-    ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
-    ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
-    ->join('adm_tran_program_student as ps',function($join){
-      $join->on('ps.user_id','course_students.user_id')
-      ->on('up.university_program_id','ps.university_program_id');
-    })
-    ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
-
-
-
-    ->whereNotNull('course_contents.course_content_id')
-
-
-    ->where('courses.is_active', '=', 'y')
-    ->where('course_students.user_id', '=', $userId);
-
-
-       $courses->where('courses.client_id', '=' , Auth::User()->client_id);
-                 
-                  if(isset($request->course_code) && !empty($request->course_code)) {
-                    $courses->where('courses.course_code', '=', $request->course_code);
-                  } 
-                  if(isset($request->course_name) && !empty($request->course_name)) {
-                    $courses->where('courses.title', 'like', $request->course_name.'%');
-                  }
-                  
-    $courses->orderBy('adm_trn_term.is_active', 'DESC');
-    $courses->orderBy('p.program_id', 'DESC');
-    $courses->orderBy('up.name', 'ASC');
-   
-
-
-
-    $courses = $courses->groupBy('course_students.course_student_id')
-    ->get();*/
-
-
-
-
-
-
-
-
-
-
-
+    
     $courses = CourseStudentModel::from('adm_tran_course_student as course_students')
     ->join('users', 'course_students.user_id', '=', 'users.id')
     ->join('courses', 'course_students.course_id', '=', 'courses.id')
-    // ->join('adm_trn_term', 'adm_trn_term.term_id', '=', 'courses.term_id')
     ->join('adm_trn_term', function($join){
       $join->on('adm_trn_term.term_id','=','courses.term_id')
             ->where('adm_trn_term.is_active','y');

@@ -583,8 +583,19 @@ class CourseContentController extends Controller
     $this->data['course'] = Course::find($id);
     $this->data['structure'] = $structure;
     //dd($structure->toArray());
+    // if($request->type=='all') {
+    //   $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->orderBy('ordering','asc')->get();
+    // } else {
+    //   $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
+    // }
     if($request->type=='all') {
-      $this->data['media_types'] = MediaTypeModel::where('is_active', '=', 'y')->orderBy('ordering','asc')->get();
+      $mediaTypes = MediaTypeModel::where('is_active', '=', 'y')->orderBy('ordering','asc')->get();
+ 
+      $filteredMediaTypes = $mediaTypes->filter(function ($mediaType) {
+          return permissionCheck('media_type_' . $mediaType->code);
+          // assuming `slug` column exists in media_type table
+      });
+      $this->data['media_types'] = $filteredMediaTypes;
     } else {
       $this->data['media_types'] = MediaTypeModel::where('code', '=', $request->type)->first();
     }

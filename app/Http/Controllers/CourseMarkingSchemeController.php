@@ -9,9 +9,11 @@ use App\ProgramModel;
 use Auth;
 use Carbon\Carbon;
 use App\Course;
+use App\MstCourse;
 use App\Models\MarkingSchemeHeader;
 use App\Models\MarkingScheme;
 use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeCourseMaster;
 use DB;
 use DataTables;
 use Log;
@@ -30,14 +32,22 @@ class CourseMarkingSchemeController extends Controller
   public function marking_scheme(Request $request, $id)
   {
     $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
-    $this->data['row'] = Course::find($id);
-    $this->data['selected_marking_scheme'] = MarkingSchemeCourse::select(
-      'adm_gc_marking_scheme_course.*',
+    $this->data['row'] = Course::where('id', $id)->first();
+
+
+
+    $mst_course_id = $this->data['row']->mst_courses_id;
+
+    $this->data['selected_marking_scheme'] = MarkingSchemeCourseMaster::select(
+      'adm_gc_marking_scheme_mst_course.*',
       'adm_mst_gc_marking_scheme_header.name as scheme_name'
     )
-    ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-    ->where('course_id', $id)
+    ->join('adm_mst_gc_marking_scheme_header', 'adm_gc_marking_scheme_mst_course.gc_marking_scheme_header_id', '=', 'adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+    
+    ->where('adm_gc_marking_scheme_mst_course.mst_course_id', $mst_course_id)
     ->first();
+
+    
 
     if ($this->data['selected_marking_scheme']) {
       $marking_scheme_data = MarkingScheme::getMarschemeDetails($this->data['selected_marking_scheme']->gc_marking_scheme_header_id, $id);
@@ -49,17 +59,17 @@ class CourseMarkingSchemeController extends Controller
                 $marking_scheme_data['custom'][$index]['is_custom_marks_exist'] = $exists;
             }
         }
-      $gcMarkingSchemeCourse = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $this->data['selected_marking_scheme']->gc_marking_scheme_header_id)
+      /*$gcMarkingSchemeCourse = MarkingSchemeCourse::where('gc_marking_scheme_header_id', $this->data['selected_marking_scheme']->gc_marking_scheme_header_id)
         ->where('course_id', $id)
-        ->first();
+        ->first();*/
 
-      $gc_marking_scheme_course_id = $gcMarkingSchemeCourse->gc_marking_scheme_course_id ?? null;
+      $gc_marking_scheme_mst_course_id = $this->data['selected_marking_scheme']->gc_marking_scheme_mst_course_id ?? null;
 
-      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
+      $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
       $this->data['initial_marking_scheme'] = view(theme_admin.'.course.tabs.course_marking_scheme_ajax', [
           'marking_scheme' => $marking_scheme_data,
           'course_id' => $id,
-          'gc_marking_scheme_course_id' => $gc_marking_scheme_course_id,
+          'gc_marking_scheme_mst_course_id' => $gc_marking_scheme_mst_course_id,
       ])->render();
     }
     $this->data['marking_scheme_count'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
@@ -148,11 +158,11 @@ class CourseMarkingSchemeController extends Controller
     }
   }
 
-  public function create_rubric(Request $request, $id, $tran_gc_marking_scheme_id=null)
+  public function create_rubric(Request $request, $mst_course_id, $tran_gc_marking_scheme_id=null)
   {
     if($request->isMethod('post')) {
       $request->validate([
-        'course_id' => 'required',
+        'mst_course_id' => 'required',
         'tran_gc_marking_scheme_id' => 'required',
         'criterion_name' => 'required',
         'criterion_point' => 'required',
@@ -163,7 +173,7 @@ class CourseMarkingSchemeController extends Controller
         $data = [];
         foreach ($request->criterion_name as $key => $name) {
           $data[] = [
-            'course_id' => $request->course_id,
+            'mst_course_id' => $request->mst_course_id,
             'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
             'name' => $name,
             'points' => $request->criterion_point[$key],
@@ -179,7 +189,7 @@ class CourseMarkingSchemeController extends Controller
         return response()->json([
           'success' => true,
           'message' => 'Rubric saved successfully',
-          'redirect_url' => route('course.marking_scheme', $request->course_id)
+          'redirect_url' => route('course.marking_scheme', $request->mst_course_id)
         ]);
 
       } catch (\Exception $e) {
@@ -191,8 +201,8 @@ class CourseMarkingSchemeController extends Controller
     }
     else
     {
-      $this->data['id'] = $id;
-      $cor = Course::find($id);
+      $this->data['id'] = $mst_course_id;
+      $cor = MstCourse::find($mst_course_id);
       $this->data['row'] = $cor;
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'course_marking_rubric.js';
@@ -268,10 +278,11 @@ class CourseMarkingSchemeController extends Controller
     }
   }
 
-  public function create_rubric_marks(Request $request, $gc_marking_scheme_course_id, $tran_gc_marking_scheme_id=null)
+  public function create_rubric_marks(Request $request, $gc_marking_scheme_mst_course_id, $tran_gc_marking_scheme_id=null)
   {
-    $gcCourse = MarkingSchemeCourse::where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)->first();
-    $course_id = $gcCourse->course_id ?? null;
+    $gcCourse = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)->first();
+    $this->data['mst_course_id'] = $gcCourse->mst_course_id ?? null;
+    $mst_course_id = $gcCourse->mst_course_id;
 
     if($request->isMethod('post')) {
       $formMode = $request->input('form_mode');
@@ -309,10 +320,10 @@ class CourseMarkingSchemeController extends Controller
       }
 
       try {
-          $course = Course::findOrFail($course_id);
+          $mstcourse = MstCourse::findOrFail($gcCourse->mst_course_id);
           $user = Auth::user();
           $existingRecord = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-              ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+              ->where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
               ->first();
 
           if ($existingRecord) {
@@ -323,14 +334,14 @@ class CourseMarkingSchemeController extends Controller
 
           } else {
               $baseRecord = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-                  ->whereNull('gc_marking_scheme_course_id')
+                  ->whereNull('gc_marking_scheme_mst_course_id')
                   ->first();
 
               if ($baseRecord) {
                   
                   $totalMarks = GcMarkingSchemeIndTotalCustomMarks::create([
                         'tran_gc_marking_scheme_id'   => $request->tran_gc_marking_scheme_id,
-                        'gc_marking_scheme_course_id' => $gc_marking_scheme_course_id,
+                        'gc_marking_scheme_mst_course_id' => $gc_marking_scheme_mst_course_id,
                         'points'                      => $request->total_marks,
                         'client_id'                   => $user->client_id,
                         'created_by'                  => $user->id,
@@ -341,13 +352,13 @@ class CourseMarkingSchemeController extends Controller
 
                     RubricModel::insertUsing([
                       'orders', 'client_id', 'erp_id', 'program_id', 'term_id', 'university_program_id',
-                      'academic_group_id', 'academic_struct_id', 'course_id', 'section_id',
+                      'academic_group_id', 'academic_struct_id', 'mst_course_id', 'section_id',
                       'tran_gc_marking_scheme_id', 'gc_marking_scheme_ind_total_custom_marks_id', 'clone_by_id',
                       'name', 'points', 'description', 'announcement_file', 'is_rapa', 'rapa_schedule_details_id',
                       'created_at', 'created_by', 'is_active', 'updated_at', 'updated_by'
                   ], RubricModel::selectRaw(
                           "orders, client_id, erp_id, program_id, term_id, university_program_id,
-                          academic_group_id, academic_struct_id, course_id, section_id,
+                          academic_group_id, academic_struct_id, mst_course_id, section_id,
                           tran_gc_marking_scheme_id, ?, rubric_id,
                           name, points, description, announcement_file, is_rapa, rapa_schedule_details_id,
                           created_at, created_by, is_active, updated_at, updated_by", [$totalMarksId]
@@ -405,7 +416,7 @@ class CourseMarkingSchemeController extends Controller
                 } else {
                     $totalMarks = GcMarkingSchemeIndTotalCustomMarks::create([
                         'tran_gc_marking_scheme_id'   => $request->tran_gc_marking_scheme_id,
-                        'gc_marking_scheme_course_id' => $gc_marking_scheme_course_id,
+                        'gc_marking_scheme_mst_course_id' => $gc_marking_scheme_mst_course_id,
                         'points'                      => $request->total_marks,
                         'client_id'                   => $user->client_id,
                         'created_by'                  => $user->id,
@@ -453,7 +464,7 @@ class CourseMarkingSchemeController extends Controller
                     $dataToInsert[] = [
                         'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id,
                         'gc_marking_scheme_ind_total_custom_marks_id' => $totalMarksId,
-                        'course_id' => $course_id,
+                        'mst_course_id' => $mst_course_id,
                         'name' => $name,
                         'points' => $points,
                         'description' => $description,
@@ -473,7 +484,7 @@ class CourseMarkingSchemeController extends Controller
                 'success' => true,
                 'message' => 'Evaluation Criteria saved successfully',
                 'redirect_url' => route('course.marking_scheme.performance_indicators', [
-                    'gc_marking_scheme_course_id' => $gc_marking_scheme_course_id,
+                    'gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id,
                     'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id
                 ])
             ]);
@@ -487,35 +498,37 @@ class CourseMarkingSchemeController extends Controller
       }
     else
     {
-      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
-      $cor = Course::find($course_id);
-
+      $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
+     $cor = Course::where('mst_courses_id', $gcCourse->mst_course_id)->first();
       $this->data['row'] = $cor;
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'course_marking_scheme_rubric.js';
       $this->data['active_tab'] = 1;
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
+
       $markingScheme = MarkingScheme::where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
+      
       $this->data['marking_scheme'] = $markingScheme;
-      $gcMarkingSchemeCourse = MarkingSchemeCourse::where('gc_marking_scheme_header_id', function ($query) use ($tran_gc_marking_scheme_id) {
+      /*$gcMarkingSchemeCourse = MarkingSchemeCourse::where('gc_marking_scheme_header_id', function ($query) use ($tran_gc_marking_scheme_id) {
               $query->select('gc_marking_scheme_header_id')
                     ->from('adm_tran_gc_marking_scheme')
                     ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
                     ->limit(1);
           })
           ->where('course_id', $course_id)
-          ->first();
+          ->first();*/
 
-      $this->data['gc_marking_scheme_course_id'] = $gcMarkingSchemeCourse->gc_marking_scheme_course_id ?? null;
+      //$this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id ?? null;
+      
 
 
       $existingTotalMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-            ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+            ->where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
             ->first();
 
         if (!$existingTotalMarks) {
             $existingTotalMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-                ->whereNull('gc_marking_scheme_course_id')
+                ->whereNull('gc_marking_scheme_mst_course_id')
                 ->first();
           }
 
@@ -530,7 +543,7 @@ class CourseMarkingSchemeController extends Controller
       $this->data['is_complete'] = $is_complete;
 
 
-      $this->data['course_id'] = $course_id;
+      //$this->data['course_id'] = $course_id;
 
       $this->data['existing_total_marks'] = $existingTotalMarks;
       $this->data['existing_rubrics'] = $existingRubrics;
@@ -549,13 +562,13 @@ class CourseMarkingSchemeController extends Controller
       return view(theme_admin . '.course.tabs.create_rubric', $this->data);
     }
   }
-  public function rubric_performance_indicators(Request $request, $gc_marking_scheme_course_id, $tran_gc_marking_scheme_id=null)
+  public function rubric_performance_indicators(Request $request, $gc_marking_scheme_mst_course_id, $tran_gc_marking_scheme_id=null)
   {
-    $gcCourse = MarkingSchemeCourse::where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+    $gcCourse = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
       ->first();
 
     
-      $course_id = $gcCourse->course_id;
+      $mst_course_id = $gcCourse->mst_course_id;
       $gc_marking_scheme_header_id = $gcCourse->gc_marking_scheme_header_id;
 
       if ($request->isMethod('post')) {
@@ -573,7 +586,7 @@ class CourseMarkingSchemeController extends Controller
 
             if ($formMode === 'update') {
                 $existingTotal = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-                    ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+                    ->where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
                     ->first();
 
                 if ($existingTotal) {
@@ -628,12 +641,12 @@ class CourseMarkingSchemeController extends Controller
 
             if ($formMode === 'clone') {
                 $baseRecord = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $request->tran_gc_marking_scheme_id)
-                    ->whereNull('gc_marking_scheme_course_id')
+                    ->whereNull('gc_marking_scheme_mst_course_id')
                     ->first();
 
                 $newTotal = GcMarkingSchemeIndTotalCustomMarks::create([
                     'tran_gc_marking_scheme_id'   => $request->tran_gc_marking_scheme_id,
-                    'gc_marking_scheme_course_id' => $gc_marking_scheme_course_id,
+                    'gc_marking_scheme_mst_course_id' => $gc_marking_scheme_mst_course_id,
                     'points'                      => $baseRecord->points ?? 0,
                     'client_id'                   => $user->client_id,
                     'created_by'                  => $user->id,
@@ -646,13 +659,13 @@ class CourseMarkingSchemeController extends Controller
                 // Clone rubric
                 RubricModel::insertUsing([
                     'orders', 'client_id', 'erp_id', 'program_id', 'term_id', 'university_program_id',
-                    'academic_group_id', 'academic_struct_id', 'course_id', 'section_id',
+                    'academic_group_id', 'academic_struct_id', 'mst_course_id', 'section_id',
                     'tran_gc_marking_scheme_id', 'gc_marking_scheme_ind_total_custom_marks_id',
                     'name', 'points', 'description', 'announcement_file', 'is_rapa', 'rapa_schedule_details_id',
                     'created_at', 'created_by', 'is_active', 'updated_at', 'updated_by'
                 ], RubricModel::selectRaw(
                         "orders, client_id, erp_id, program_id, term_id, university_program_id,
-                        academic_group_id, academic_struct_id, course_id, section_id,
+                        academic_group_id, academic_struct_id, mst_course_id, section_id,
                         tran_gc_marking_scheme_id, ?,
                         name, points, description, announcement_file, is_rapa, rapa_schedule_details_id,
                         created_at, created_by, is_active, updated_at, updated_by", [$newTotalId]
@@ -678,7 +691,7 @@ class CourseMarkingSchemeController extends Controller
                 'success' => true,
                 'message' => 'Performance Indicators saved successfully',
                 'redirect_url' => route('course.marking_scheme.score_mapping', [
-                    'gc_marking_scheme_course_id' => $gc_marking_scheme_course_id,
+                    'gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id,
                     'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id
                 ])
             ]);
@@ -692,8 +705,8 @@ class CourseMarkingSchemeController extends Controller
 
     else
     {
-      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
-      $cor = Course::find($course_id);
+      $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
+      $cor = Course::where('mst_courses_id', $gcCourse->mst_course_id)->first();
       $this->data['row'] = $cor;
       $this->data['title'] = __('adminstaticword.Settings');
       $this->data['custom_js'] = 'course_marking_scheme_rubric.js';
@@ -702,12 +715,12 @@ class CourseMarkingSchemeController extends Controller
       $markingScheme = MarkingScheme::where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
       $this->data['marking_scheme'] = $markingScheme;
       $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+          ->where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
           ->first();
 
       if (!$totalCustomMarks) {
           $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-              ->whereNull('gc_marking_scheme_course_id')
+              ->whereNull('gc_marking_scheme_mst_course_id')
               ->first();
       }
       $is_complete = $totalCustomMarks->is_complete ?? 'n';
@@ -733,10 +746,10 @@ class CourseMarkingSchemeController extends Controller
           })->exists();
 
       $this->data['can_proceed'] = $hasScoreMapping;
-      $this->data['course_id'] = $course_id;
+      $this->data['course_id'] = $gcCourse->mst_course_id;
 
       $existing_record_has_course_id = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+          ->where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
           ->exists();
 
       $this->data['existing_record_has_course_id'] = $existing_record_has_course_id;
@@ -746,14 +759,14 @@ class CourseMarkingSchemeController extends Controller
     }
   }
 
-  public function rubric_score_mapping(Request $request, $gc_marking_scheme_course_id, $tran_gc_marking_scheme_id=null)
+  public function rubric_score_mapping(Request $request, $gc_marking_scheme_mst_course_id, $tran_gc_marking_scheme_id=null)
   {
 
-    $gcCourse = MarkingSchemeCourse::where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+    $gcCourse = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
         ->first();
 
 
-    $course_id = $gcCourse->course_id;
+    $course_id = $gcCourse->mst_course_id;
     $gc_marking_scheme_header_id = $gcCourse->gc_marking_scheme_header_id;
 
     if($request->isMethod('post')) {
@@ -792,7 +805,7 @@ class CourseMarkingSchemeController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Score mapping saved successfully',
-                'redirect_url' => route('course.marking_scheme.review_save', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id])
+                'redirect_url' => route('course.marking_scheme.review_save', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $request->tran_gc_marking_scheme_id])
             ]);
 
         } catch (\Exception $e) {
@@ -804,20 +817,20 @@ class CourseMarkingSchemeController extends Controller
     }
     else
     {
-      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
-      $cor = Course::find($course_id);
+      $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
+      $cor = Course::where('mst_courses_id', $gcCourse->mst_course_id)->first();
       $this->data['row'] = $cor;
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
       $markingScheme = MarkingScheme::where('tran_gc_marking_scheme_id', $this->data['tran_gc_marking_scheme_id'])->first();
       $this->data['marking_scheme'] = $markingScheme;
 
       $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-          ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+          ->where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
           ->first();
 
       if (!$totalCustomMarks) {
           $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-              ->whereNull('gc_marking_scheme_course_id')
+              ->whereNull('gc_marking_scheme_mst_course_id')
               ->first();
       }
       
@@ -876,7 +889,7 @@ class CourseMarkingSchemeController extends Controller
       }
 
       $this->data['existing_score_mapping'] = $mapping_result;
-      $this->data['course_id'] = $course_id;
+      $this->data['course_id'] = $gcCourse->mst_course_id;
 
       $canProceed = $totalCustomMarks && $totalCustomMarks->is_complete === 'y';
       $this->data['can_proceed'] = $canProceed;
@@ -889,12 +902,14 @@ class CourseMarkingSchemeController extends Controller
     }
   }
 
-  public function rubric_review_save(Request $request, $gc_marking_scheme_course_id, $tran_gc_marking_scheme_id = null)
+  public function rubric_review_save(Request $request, $gc_marking_scheme_mst_course_id, $tran_gc_marking_scheme_id = null)
   {
-      $gcCourse = MarkingSchemeCourse::where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
-          ->first();
+      $gcCourse = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
+        ->first();
 
-      $course_id = $gcCourse->course_id;
+      $course_id = $gcCourse->mst_course_id;
+      $cor = Course::where('mst_courses_id', $gcCourse->mst_course_id)->first();
+      $this->data['row'] = $cor;
       $gc_marking_scheme_header_id = $gcCourse->gc_marking_scheme_header_id;
 
       if ($request->isMethod('post')) {
@@ -913,7 +928,7 @@ class CourseMarkingSchemeController extends Controller
               return response()->json([
                   'success' => true,
                   'message' => 'Rubric review saved successfully',
-                  'redirect_url' => route('course.marking_scheme', ['id' => $course_id]) 
+                  'redirect_url' => route('course.marking_scheme', ['id' => $cor->id]) 
               ]);
           } catch (\Exception $e) {
               return response()->json([
@@ -922,8 +937,8 @@ class CourseMarkingSchemeController extends Controller
               ], 500);
           }
       } else {
-          $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
-          $cor = Course::find($course_id);
+          $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
+      $cor = Course::where('mst_courses_id', $gcCourse->mst_course_id)->first();
           $this->data['row'] = $cor;
           $this->data['title'] = __('adminstaticword.Settings');
           $this->data['custom_js'] = 'course_marking_scheme_rubric.js';
@@ -935,17 +950,17 @@ class CourseMarkingSchemeController extends Controller
           $this->data['marking_scheme'] = $markingScheme;
 
           $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-              ->where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+              ->where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
               ->first();
 
           if (!$totalCustomMarks) {
               $totalCustomMarks = GcMarkingSchemeIndTotalCustomMarks::where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
-                  ->whereNull('gc_marking_scheme_course_id')
+                  ->whereNull('gc_marking_scheme_mst_course_id')
                   ->first();
           }
 
           $this->data['is_complete'] = $totalCustomMarks->is_complete ?? 'n';
-          $this->data['course_id'] = $course_id;
+          $this->data['course_id'] = $gcCourse->mst_course_id;
 
           $customMarksIndicators = collect();
           if ($totalCustomMarks) {
@@ -1002,28 +1017,29 @@ class CourseMarkingSchemeController extends Controller
       }
   }
 
-    public function addIndicatorRow(Request $request, $gc_marking_scheme_course_id, $tran_gc_marking_scheme_id=null)
+    public function addIndicatorRow(Request $request, $gc_marking_scheme_mst_course_id, $tran_gc_marking_scheme_id=null)
   {
-      $gcCourse = MarkingSchemeCourse::where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
-          ->first();
+      
+      $gcCourse = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
+        ->first();
 
-      $course_id = $gcCourse->course_id;
+      $course_id = $gcCourse->mst_course_id;
       $gc_marking_scheme_header_id = $gcCourse->gc_marking_scheme_header_id;
 
-      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
+      $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
         
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
     return response()->view(theme_admin.'.course.tabs.add_indicator_row', $this->data);
   }
  
-    public function addPerformanceRow(Request $request, $gc_marking_scheme_course_id, $tran_gc_marking_scheme_id=null)
+    public function addPerformanceRow(Request $request, $gc_marking_scheme_mst_course_id, $tran_gc_marking_scheme_id=null)
   {
-      $gcCourse = MarkingSchemeCourse::where('gc_marking_scheme_course_id', $gc_marking_scheme_course_id)
+      $gcMstCourse = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $gc_marking_scheme_mst_course_id)
           ->first();
 
-      $course_id = $gcCourse->course_id;
-      $gc_marking_scheme_header_id = $gcCourse->gc_marking_scheme_header_id;
-      $this->data['gc_marking_scheme_course_id'] = $gc_marking_scheme_course_id;
+      $mst_course_id = $gcMstCourse->mst_course_id;
+      $gc_marking_scheme_header_id = $gcMstCourse->gc_marking_scheme_header_id;
+      $this->data['gc_marking_scheme_mst_course_id'] = $gc_marking_scheme_mst_course_id;
 
       $this->data['tran_gc_marking_scheme_id'] = $tran_gc_marking_scheme_id;
     return response()->view(theme_admin.'.course.tabs.add_criteria_row', $this->data);

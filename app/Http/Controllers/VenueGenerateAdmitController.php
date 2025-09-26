@@ -41,12 +41,7 @@ class VenueGenerateAdmitController extends Controller
 {
   public function index(Request $request)
   {      
-    // $this->data['schedule_list'] = DB::table('adm_tran_schedule_admit_card AS sac')
-    // ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'sac.examination_schedule_id')
-    // ->select('es.schedule_title','sac.schedule_admit_card_id','es.examination_schedule_id',
-    //     DB::raw('COUNT(sac.examination_schedule_id) as count_student'))
-    // ->groupBy('es.examination_schedule_id')
-    // ->get();
+
 
     $query = ExamScheduleStudent::from('adm_tran_exam_schedule_student AS ess')
     ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
@@ -64,11 +59,10 @@ class VenueGenerateAdmitController extends Controller
         'es.pre_exam_automation_status',
         'es.pre_exam_automation_failure_reason',
         'es.admit_card_generate_status',
-        DB::raw('count(ess.exam_schedule_student_id) as total_schedule_student'),
-        DB::raw('count(sac.schedule_admit_card_id) as gn_admint_card_student'),
-        DB::raw('count(sac.is_dispatch) AS numberof_dispatch'),
-        DB::raw('count(sac.is_print) as numberof_print'),
-        DB::raw('COUNT(sac.examination_schedule_id) as count_student')
+        DB::raw('COUNT(DISTINCT ess.exam_schedule_student_id) as count_student'),
+        DB::raw('COUNT(DISTINCT sac.schedule_admit_card_id) as gn_admint_card_student'),
+        DB::raw('COUNT(DISTINCT CASE WHEN sac.is_dispatch = "y" THEN sac.schedule_admit_card_id END) AS numberof_dispatch'),
+        DB::raw('COUNT(DISTINCT CASE WHEN sac.is_print = "y" THEN sac.schedule_admit_card_id END) as numberof_print')
     )
     ->where('es.client_id', Auth::user()->client_id)
     ->groupBy('ess.examination_schedule_id')
@@ -235,6 +229,7 @@ class VenueGenerateAdmitController extends Controller
     //   return response()->json(['error' => trans('flash.NoPermission')]);
     // }
     if($request->isMethod('post')) {
+
       $data = [
         'examination_schedule_id'=>'required',
       ];
@@ -243,6 +238,7 @@ class VenueGenerateAdmitController extends Controller
         return back()->withErrors($validator)->withInput();
       }
       DB::select('call pre_exam_automation('.$request->examination_schedule_id.')');
+      
       $schedule = ExamScheduleModel::where('examination_schedule_id',$request->examination_schedule_id)->first();
       if($schedule->pre_exam_automation_status == 'c') {
         Session::flash('success','Application Process finalized');

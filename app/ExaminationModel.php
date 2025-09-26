@@ -38,6 +38,7 @@ class ExaminationModel extends Model
         'remark',
         'instruction',
         'question_paper_uploaded_file',
+				'pdf_question_paper',
         'result_publish_type',
         'result_process_status',
         'publish_time',

@@ -114,7 +114,7 @@
 
 <div class="d-flex flex-md-row flex-column gap-1">
   @include('admin_optimized.course.tabs.sidebar')
-  <form class="col card p-4 shadow-none" id="review-form" method="POST" action="{{ route('course.marking_scheme.review_save', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
+  <form class="col card p-4 shadow-none" id="review-form" method="POST" action="{{ route('course.marking_scheme.review_save', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id]) }}">
     @csrf
     <input type="hidden" name="tran_gc_marking_scheme_id" value="{{ $tran_gc_marking_scheme_id }}">
 
@@ -153,7 +153,7 @@
       </div>
 
       <div class="d-flex justify-content-between gap-3 mt-3">
-        <a href="{{route('course.marking_scheme.score_mapping', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left" data-url="">
+        <a href="{{route('course.marking_scheme.score_mapping', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id, 'tran_gc_marking_scheme_id' => $tran_gc_marking_scheme_id])}}" class="btn btn-label-primary text-left" data-url="">
           <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
         </a>
         <button type="submit" class="btn btn-md btn-primary btn-question-action" name="submit" value="submit">
