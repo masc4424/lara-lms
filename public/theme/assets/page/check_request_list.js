@@ -95,16 +95,12 @@ $(function () {
         } else {
           let $modal = $('.modal[data-id="commonModal"]');
     
-          // set form action
           $modal.find('form').attr('action', data.action);
     
-          // enable buttons
           $modal.find('.modal-footer button').prop('disabled', false);
     
-          // inject form HTML
           $modal.find('.modal-body').html(data.html);
     
-          // replace footer buttons with Approve/Reject
           $modal.find('.modal-footer').html(`
             <button type="button" class="btn btn-danger btn-reject">Reject</button>
             <button type="button" class="btn btn-success btn-approve">Approve</button>
@@ -121,56 +117,65 @@ $(function () {
     });   
   });
 
+
   // Approve
-  // $(document).on('click', '.btn-approve', function () {
-  //   $('<input>').attr({
-  //       type: 'hidden',
-  //       name: 'action_type',
-  //       value: 'approve'
-  //   }).appendTo('.modal[data-id="commonModal"] form');
-
-  //   $('.modal[data-id="commonModal"] form').submit();
-  // });
-
-  // Reject
-  // $(document).on('click', '.btn-reject', function () {
-  //   $('<input>').attr({
-  //       type: 'hidden',
-  //       name: 'action_type',
-  //       value: 'reject'
-  //   }).appendTo('.modal[data-id="commonModal"] form');
-
-  //   $('.modal[data-id="commonModal"] form').submit();
-  // });
-
-
-
   $(document).on('click', '.btn-approve', function (e) {
-    e.preventDefault(); // prevent normal form submit
+    e.preventDefault();
     let $form = $('.modal[data-id="commonModal"] form');
-    $('<input>').attr({
-        type: 'hidden',
-        name: 'action_type',
-        value: 'approve'
-    }).appendTo($form);
-  
-    submitMentorChangeForm($form);
+
+    Swal.fire({
+      title: 'Are you sure you want to approve?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Approve',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-success me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.isConfirmed) {
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'action_type',
+          value: 'approve'
+        }).appendTo($form);
+
+        submitMentorChangeForm($form);
+      }
+    });
   });
-  
+
   // Reject
   $(document).on('click', '.btn-reject', function (e) {
-    e.preventDefault(); // prevent normal form submit
+    e.preventDefault();
     let $form = $('.modal[data-id="commonModal"] form');
-    $('<input>').attr({
-        type: 'hidden',
-        name: 'action_type',
-        value: 'reject'
-    }).appendTo($form);
-  
-    submitMentorChangeForm($form);
+
+    Swal.fire({
+      title: 'Are you sure you want to reject?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Reject',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-danger me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.isConfirmed) {
+        $('<input>').attr({
+          type: 'hidden',
+          name: 'action_type',
+          value: 'reject'
+        }).appendTo($form);
+
+        submitMentorChangeForm($form);
+      }
+    });
   });
-  
-  // Generic function to handle AJAX form submit
+
   function submitMentorChangeForm($form) {
     $.ajax({
       url: $form.attr('action'),
@@ -183,7 +188,7 @@ $(function () {
         if (response.status === 'true') {
           toastr.success(response.success);
           $('.modal[data-id="commonModal"]').modal('hide');
-          window.location.href = response.redirect_url; // if you want redirect
+          window.location.href = response.redirect_url;
         } else {
           toastr.error(response.message || "Something went wrong!");
         }
@@ -194,7 +199,6 @@ $(function () {
     });
   }
 
-  // Filter form control to default size
   setTimeout(() => {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');

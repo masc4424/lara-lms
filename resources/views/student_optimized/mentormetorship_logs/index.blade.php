@@ -190,7 +190,7 @@
                                                   aria-expanded="false"
                                                   aria-controls="collapse{{ $index }}">
                                                   <div class="d-flex gap-5">
-                                                      <span>{{ $item['title'] ?? 'Mentorship Session' }}</span>
+                                                      <span>{{ $item['title'] ?? 'Meeting' }}</span>
                                                       <div class="d-flex align-items-center ms-auto gap-2">
                                                           @if(isset($item['rating']) && $item['rating'])
                                                               <span class="rating-pill d-inline-flex align-items-center">
