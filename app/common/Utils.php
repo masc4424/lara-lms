@@ -366,25 +366,20 @@ class Utils
 
 	}
 
-
 	public static function sendRemainderNotificationEmail($data)
 	{
-    $email = $data['email_list'] ?? [];
-    $template_subject = $data['msg_title'] ?? 'Notification';
-    $values['message_body'] = $data['msg_body'] ?? '';
+		$email_list = $data['email_list'];
+		$template_subject = $data['msg_title'];
+		$values['message_body'] = $data['msg_body'];
 
-    if (empty($email)) {
-        \Log::warning('No email recipients provided.');
-        return false;
-    }
-
-    return Mail::send('email.notification-template', $values, function ($message) use ($email, $template_subject){
-        $message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
-        $message->to($email);
-        $message->subject($template_subject);
-    });
+		foreach ($email_list as $email) {
+			Mail::send('email.notification-template', $values, function ($message) use ($email, $template_subject) {
+				$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
+				$message->to($email);
+				$message->subject($template_subject);
+			});
+		}
+		
+		return true;
 	}
-
-	
-
 }
