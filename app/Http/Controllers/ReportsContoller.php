@@ -38,6 +38,7 @@ use App\Models\StudentProfileModel;
 
 use App\Exports\StateDashboardReportExport;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Helpers\ImageHelper;
 
 class ReportsContoller extends Controller
 {
@@ -4208,8 +4209,8 @@ ON
                         $imageSrc = null;
                         $imageHtml = null;
                         
-                        if (!empty($course->preview_image) && App\Helpers\ImageHelper::file_exists_check('course/'.$course->preview_image)) {
-                            $imageSrc = App\Helpers\ImageHelper::file_get_path('course/'.$course->preview_image);
+                        if (!empty($course->preview_image) && ImageHelper::file_exists_check('course/'.$course->preview_image)) {
+                            $imageSrc = ImageHelper::file_get_path('course/'.$course->preview_image);
                             $imageHtml = '<img src="' . $imageSrc . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
                         } else {
                             // Instead of calling default_course_image(), create the HTML directly
