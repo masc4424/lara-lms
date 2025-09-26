@@ -49,7 +49,7 @@
 
         <div class="mb-3 col-lg-4 col-xl-4 col-12 mb-0">
           <label class="form-label" for="form-repeater-1-1">Marks :</label>
-          <input type="number" step="1" name="marks[1]" id="marks_1" value="" class="form-control" placeholder="Enter marks here">
+          <input type="number" step="1" min=0 name="marks[1]" id="marks_1" value="" class="form-control" placeholder="Enter marks here">
          
         </div>
 
