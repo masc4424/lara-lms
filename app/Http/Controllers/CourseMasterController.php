@@ -54,7 +54,7 @@ class CourseMasterController extends Controller
    */
   public function index(Request $request)
   {
-
+ 
     $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
@@ -102,7 +102,7 @@ class CourseMasterController extends Controller
                            
         $sl = 1;  
 
-//dd($courses->get()->toArray());
+    //dd($courses->get()->toArray());
         $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
