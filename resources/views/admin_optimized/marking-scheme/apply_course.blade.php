@@ -222,7 +222,8 @@
       <div class="col-xl-12">
         <div class="nav-align-top  mb-4">
           <ul class="nav nav-tabs nav-fill" role="tablist">
-            <li class="nav-item">
+            
+          {{-- <li class="nav-item">
               <button
                 type="button"
                 class="nav-link {{$active != 'new' ?  'active' : ''}}"
@@ -250,12 +251,12 @@
               </button>
             </li>
             @endif
-            
+            --}}
             
             <li class="nav-item">
               <button
                 type="button"
-                class="nav-link "
+                class="nav-link {{$active != 'new' ?  'active' : ''}}"
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#navs-justified-home1"
@@ -292,7 +293,7 @@
           </ul>
           <div class="tab-content px-0">
 
-            <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
+            {{-- <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}" id="navs-justified-home" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
                   <form id="delete-mst-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
@@ -407,11 +408,11 @@
                   </div>
                 </div>
               </div>
-            </div>
+            </div> --}}
 
             <!-- ======================== -->
 
-            <div class="tab-pane fade  " id="navs-justified-home1" role="tabpanel">
+            <div class="tab-pane fade  {{$active != 'new' ?  'show active' : ''}}"  id="navs-justified-home1" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
                   <form id="delete-courses-form" method="POST" action="{{ route('grading-certificate.marking-scheme.mst_course_delete', $mch_id) }}" data-title="Remove Marking Scheme from Course">
@@ -443,7 +444,7 @@
               </div>
             </div>
 
-            <div class="tab-pane fade  " id="navs-justified-profile1" role="tabpanel">
+            <div class="tab-pane fade  {{$active == 'new' ?  'show active' : ''}} " id="navs-justified-profile1" role="tabpanel">
               <div class="row g-2 mb-2 mt-2">
                 <div class="col">
                   <!-- <div class="accordion" id="accordionExample">

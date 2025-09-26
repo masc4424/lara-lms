@@ -309,6 +309,26 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                               </label>
                                             </div>
                                           </div>
+                                          <div class="col-md-6 mt-3">
+                                            <label for="exam_paper_format">{{ __('adminstaticword.Exam') }}  {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}</label>
+                                            <div class="list-group">
+                                              <select id="exam_paper_format" name="exam_paper_format" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Exam') }}  {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}" >
+                                                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Exam') }}  {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}</option>
+                                                <option value="ff" {{(isset($settings->exam_paper_format) && ($settings->exam_paper_format=='ff')) ? 'selected="selected"' : ''}}> {{ __('adminstaticword.Create') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.by') }} {{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Formate') }}</option>
+                                                <option value="mf" {{(isset($settings->exam_paper_format) && ($settings->exam_paper_format=='mf')) ? 'selected="selected"' : ''}}> {{ __('adminstaticword.Create') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.by') }} {{ __('adminstaticword.Manually') }} {{ __('adminstaticword.Formate') }}</option>
+                                              </select>
+                                            </div>
+                                          </div>
+                                          <div class="col-md-6 mt-3">
+                                            <label for="exam_enrolment_student_method">{{ __('adminstaticword.Examination_ENROLMENT') }}  {{ __('adminstaticword.Student') }} {{ __('adminstaticword.Method') }}</label>
+                                            <div class="list-group">
+                                              <select id="exam_enrolment_student_method" name="exam_enrolment_student_method" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination_ENROLMENT') }}  {{ __('adminstaticword.Student') }} {{ __('adminstaticword.Method') }}" >
+                                                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination_ENROLMENT') }}  {{ __('adminstaticword.Student') }} {{ __('adminstaticword.Method') }}</option>
+                                                <option value="dabs" {{(isset($settings->exam_enrolment_student_method) && ($settings->exam_enrolment_student_method=='dabs')) ? 'selected="selected"' : ''}}> {{ __('adminstaticword.Direct') }} {{ __('adminstaticword.Apply') }} {{ __('adminstaticword.by') }} {{ __('adminstaticword.Student') }}</option>
+                                                <option value="paba" {{(isset($settings->exam_enrolment_student_method) && ($settings->exam_enrolment_student_method=='paba')) ? 'selected="selected"' : ''}}> {{ __('adminstaticword.Pre') }} {{ __('adminstaticword.Approved') }} {{ __('adminstaticword.by') }} {{ __('adminstaticword.Admin') }}</option>
+                                              </select>
+                                            </div>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>

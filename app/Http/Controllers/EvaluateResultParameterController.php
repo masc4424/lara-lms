@@ -48,7 +48,7 @@ class EvaluateResultParameterController extends Controller
       try {
         $courses = Course::leftJoin('adm_mst_result_formate_marks_divition as rfmd', 'rfmd.course_id', '=', 'courses.id')
           ->leftJoin('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
-          ->leftJoin('adm_gc_marking_scheme_course as msc', 'msc.course_id', '=', 'courses.id')
+          ->leftJoin('adm_gc_marking_scheme_mst_course as msc', 'msc.mst_course_id', '=', 'courses.mst_courses_id')
           ->leftJoin('adm_mst_gc_marking_scheme_header as msh', 'msh.gc_marking_scheme_header_id', '=', 'msc.gc_marking_scheme_header_id')
           ->where('courses.client_id', Auth::User()->client_id);
     
@@ -137,7 +137,7 @@ class EvaluateResultParameterController extends Controller
         ->groupBy('courses.id')
         ->get()
         ->count();
-      $this->data['total_marking_scheme_course'] = Course::leftJoin('adm_gc_marking_scheme_course as msc', 'msc.course_id', '=', 'courses.id')
+      $this->data['total_marking_scheme_course'] = Course::leftJoin('adm_gc_marking_scheme_mst_course as msc', 'msc.mst_course_id', '=', 'courses.mst_courses_id')
           ->where('courses.client_id', Auth::user()->client_id)
           ->whereNull('msc.gc_marking_scheme_header_id')
           ->count();

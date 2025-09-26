@@ -150,7 +150,7 @@
 
       
       <div class="d-flex gap-3 mt-3 justify-content-between">
-          <a href="{{ route('course.marking_scheme', ['id' => $course_id]) }}" class="btn btn-label-primary text-left reset">
+          <a href="{{ route('teacher.course.evaluation_marking', ['id' => $cor->id]) }}" class="btn btn-label-primary text-left reset">
             <i class="fa fa-long-arrow-left" aria-hidden="true"></i> {{ __('adminstaticword.Previous') }}
           </a>
         <button type="submit" id="save-button" class="btn btn-md btn-primary d-none">

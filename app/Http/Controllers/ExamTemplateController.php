@@ -146,6 +146,7 @@ class ExamTemplateController extends Controller
         'number_of_set' => 'required|numeric',              
         'number_of_suffle_set' => 'required|numeric',
         'max_attempt_question.*' => 'required|integer|min:1',
+        'exam_paper_format' => 'required'
       ]);
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','y')->count())
@@ -209,7 +210,7 @@ class ExamTemplateController extends Controller
           'description'=>$request->input('description'),
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
-
+          'exam_paper_format' => $request->input('exam_paper_format'),
 
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id
@@ -324,6 +325,7 @@ class ExamTemplateController extends Controller
         'exam_review_by_student' => 'required',
         'number_of_set' => 'required|numeric',              
         'number_of_suffle_set' => 'required|numeric',
+        'exam_paper_format' => 'required'
       ]);
 
       if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','y')->count())
@@ -387,7 +389,7 @@ class ExamTemplateController extends Controller
           'description'=>$request->input('description'),
           'number_of_set'=>$request->input('number_of_set'),
           'number_of_suffle_set'=>$request->input('number_of_suffle_set'),
-
+          'exam_paper_format' => $request->input('exam_paper_format'),
           'client_id'=>Auth::user()->client_id,
           'created_by'=>Auth::User()->id
         ];
