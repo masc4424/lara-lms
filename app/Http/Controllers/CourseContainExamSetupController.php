@@ -3130,7 +3130,7 @@ class CourseContainExamSetupController extends Controller
                                   
                                   <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> View Question</a>
                                   <div class="dropdown-divider"></div>
-                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'"  action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'"  method="post">
+                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'"  action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'"  data-title="'.e(strip_tags($row->question_db)).'"  method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                   </form>
