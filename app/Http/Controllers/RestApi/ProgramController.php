@@ -139,7 +139,7 @@ class ProgramController extends BaseController
             UniversityProgramModel::updateProgramByErpId($update_data,$match);
             $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
           } else {
-            $insertData[] = [
+            $insertData = [
               'name'                => $val->c2,
               'code'                => $val->c3,
               'academic_struct_id'  => $academic_struct_id,
@@ -151,15 +151,13 @@ class ProgramController extends BaseController
               'created_by'          => $lmsClientUserId,
               'erp_id'              => $val->c1
             ];
+            UniversityProgramModel::insertProgramByErpId($insertData);
           }
         }
-        //Insert Records
-        if($insertData) UniversityProgramModel::insertProgramByErpId($insertData);
         $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);
-      DB::commit();
       return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
       return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
