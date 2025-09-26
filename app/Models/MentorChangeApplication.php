@@ -13,10 +13,9 @@ class MentorChangeApplication extends Model
         'mentor_assign_id',
         'change_mentor_request',
         'change_mentor_reason',
+        'rejection_reason',
         'created_by',
         'updated_by',
         'is_active',
     ];
-
-
 }

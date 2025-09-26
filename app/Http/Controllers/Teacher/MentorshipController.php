@@ -109,7 +109,7 @@ class MentorshipController extends Controller
             $pending_list = $pending_list->sortByDesc(function ($row) {
                 return $row->status === 'r' ? 1 : 0;
             })->values();
-            
+            //dd($pending_list);
 
             return DataTables::of($pending_list)
                 ->addIndexColumn()
