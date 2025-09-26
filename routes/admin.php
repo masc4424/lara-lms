@@ -2428,7 +2428,16 @@ Route::prefix('question')->group(function (){
                     Route::post('/update_faq_order','FaqController@updateFaqOrder')->name('faq.update_faq_order');
                 });
 
-                
+
+                // =========Email Template Route Start=================//
+                Route::prefix('email-template')->group(function (){
+                	Route::any('/','EmailTemplateController@index')->name('email_template.index');
+                	Route::any('/edit_form','EmailTemplateController@edit_form')->name('email_template.edit_form');
+                	Route::any('/update','EmailTemplateController@update')->name('email_template.update');
+
+
+                });
+                // =========Email Template Route end=================//
                 
 
                 require_once('admin_main.php');

@@ -131,7 +131,7 @@ class CourseController extends BaseController
           if($val->c12 == 'y'){
             $account_id = AcademicStructModel::where(['client_id' => $lmsClientId, 'parent_academic_struct_id' => 0])->first('academic_struct_id')->academic_struct_id;
           } else {
-            $account_id = AcademicStructModel::getAcademicGroupIdByErpId($val->c7,$lmsClientId);
+            $account_id = AcademicStructModel::getDepartmentIdByErpId($val->c7,$lmsClientId);
           }
           $match = [
             'client_id' => $lmsClientId,

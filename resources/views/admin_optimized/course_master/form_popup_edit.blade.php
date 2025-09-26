@@ -84,7 +84,7 @@
   <div class="col mb-4">
     <div class="form-group">
       <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{$per_info->title}}">
+      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{$per_info->course_name}}">
     </div>
   </div>
 </div>
