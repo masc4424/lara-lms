@@ -215,7 +215,46 @@ class CronController extends Controller
                     "policy" => "deterministic"
                 ],
                 "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
-                "to_and_components" => $toAndComponents
+                // "to_and_components" => $toAndComponents //if you want to use loop use this
+                "to_and_components" => [ //direct json
+                  [
+                      "to" => ["919874478444"], // Sampurna
+                      "components" => [
+                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
+                          "body_1"  => ["type" => "text", "value" => "Sampurna Ghosh"],
+                          "body_2"  => ["type" => "text", "value" => "Absent"],
+                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
+                      ]
+                  ],
+                  [
+                      "to" => ["917761801553"], // Prashant
+                      "components" => [
+                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
+                          "body_1"  => ["type" => "text", "value" => "Prashant Kumar"],
+                          "body_2"  => ["type" => "text", "value" => "Absent"],
+                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
+                      ]
+                  ],
+                  [
+                      "to" => ["916302847899"], // Manas
+                      "components" => [
+                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
+                          "body_1"  => ["type" => "text", "value" => "Manas Pati"],
+                          "body_2"  => ["type" => "text", "value" => "Absent"],
+                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
+                      ]
+                  ],
+                  [
+                      "to" => ["917892254072"], // Chirag
+                      "components" => [
+                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
+                          "body_1"  => ["type" => "text", "value" => "Chirag S Shetty"],
+                          "body_2"  => ["type" => "text", "value" => "Absent"],
+                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
+                      ]
+                  ]
+              ]
+
             ]
         ]
     ];
