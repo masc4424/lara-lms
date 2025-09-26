@@ -1,7 +1,7 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 @endsection
-@section('title', __('adminstaticword.ChangeMentorRequest'))
+@section('title', __('adminstaticword.StudentRequest'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
@@ -51,7 +51,7 @@
         @if(permissionCheck(['mentors_list','All Permission']))
           <a href="{{route('mentors.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
         @endif
-        <h4 class="card-header">{{__('adminstaticword.ChangeRequest')}}</h4>
+        <h4 class="card-header">{{__('adminstaticword.StudentRequest')}}</h4>
       </div>
     </div>
   </div>

@@ -53,7 +53,8 @@
     </div>
   </div>
 </div>
-<form action="{{route('bulkimport.blukImportIndividualData')}}">
+<form action="{{route('bulkimport.blukImportIndividualData')}}" method="post">
+@csrf
 <input type="hidden" name="bulk_import_header_id" value="{{ $bulk_import_header_id }}">
 <input type="hidden" name="slug" value="{{ $title }}">
   <div class="card">
@@ -95,5 +96,5 @@
 var page = "{{ $title }}",
     ajaxUrl = "{{ $route_list }}";
 </script>
-<script src='{{asset(theme."assets/page/showuploadedData_teacher_bulk_data_modify.js")}}'></script>
+<script src='{{asset(theme."assets/page/showuploadedData_student_bulk_data_modify.js")}}'></script>
 @endsection

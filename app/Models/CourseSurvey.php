@@ -26,135 +26,135 @@ class CourseSurvey extends Model
 
         $result = DB::select("
 
-        SELECT
-        t.*
-        ,t1.q_w_n_st
-        ,t2.qo_n_st
-        ,COALESCE(100 * COALESCE(t2.qo_n_st,0) / if(t1.q_w_n_st,t1.q_w_n_st,1),0) as qo_percentage
-        FROM
-        (
-        SELECT
-        csh.`course_survey_header_id`,
-        csh.course_id,
-        csh.course_survey_id,
-        se.examination_id,
-        elps.start_time,
-        elps.end_time,
-        q.question_id,
-        q.question_txt,
-        qo.question_option_id,
-        qo.option_value
+            SELECT
+            t.*
+            ,t1.q_w_n_st
+            ,t2.qo_n_st
+            ,COALESCE(100 * COALESCE(t2.qo_n_st,0) / if(t1.q_w_n_st,t1.q_w_n_st,1),0) as qo_percentage
+            FROM
+            (
+            SELECT
+            csh.`course_survey_header_id`,
+            csh.course_id,
+            csh.course_survey_id,
+            se.examination_id,
+            elps.start_time,
+            elps.end_time,
+            q.question_id,
+            q.question_txt,
+            qo.question_option_id,
+            qo.option_value
 
-        FROM
-        `adm_tran_course_survey_header` AS csh
-        JOIN adm_mst_survey_exam AS se
-        ON
-        se.course_survey_id = csh.course_survey_id
-        JOIN adm_tran_examination_lesson_plan_schedule AS elps
-        ON
-        elps.course_survey_header_id = csh.course_survey_header_id
-        JOIN adm_tran_examination_question AS eq
-        ON
-        eq.examination_id = se.examination_id
-        JOIN adm_tran_question_option AS qo
-        ON
-        qo.question_id = eq.question_id
-        JOIN adm_tran_question AS q
-        ON
-        q.question_id = eq.question_id
+            FROM
+            `adm_tran_course_survey_header` AS csh
+            JOIN adm_mst_survey_exam AS se
+            ON
+            se.course_survey_id = csh.course_survey_id
+            JOIN adm_tran_examination_lesson_plan_schedule AS elps
+            ON
+            elps.course_survey_header_id = csh.course_survey_header_id
+            JOIN adm_tran_examination_question AS eq
+            ON
+            eq.examination_id = se.examination_id
+            JOIN adm_tran_question_option AS qo
+            ON
+            qo.question_id = eq.question_id
+            JOIN adm_tran_question AS q
+            ON
+            q.question_id = eq.question_id
 
-        WHERE
-        csh.`course_survey_header_id` = ".$id."
+            WHERE
+            csh.`course_survey_header_id` = ".$id."
 
-        ) as t
+            ) as t
 
 
-        LEFT JOIN(
-        SELECT
-        aes.assign_exam_student_id,
-        csh.`course_survey_header_id`,
-        csh.course_id,
-        csh.course_survey_id,
-        se.examination_id,
-        elps.start_time,
-        elps.end_time,
-        q.question_id,
-        q.question_txt,
-        COUNT(aes.assign_exam_student_id) AS q_w_n_st
-        FROM
-        `adm_tran_course_survey_header` AS csh
-        JOIN adm_mst_survey_exam AS se
-        ON
-        se.course_survey_id = csh.course_survey_id
-        JOIN adm_tran_examination_lesson_plan_schedule AS elps
-        ON
-        elps.course_survey_header_id = se.course_survey_id
-        JOIN adm_tran_examination_question AS eq
-        ON
-        eq.examination_id = se.examination_id
-        JOIN adm_tran_question_option AS qo
-        ON
-        qo.question_id = eq.question_id
-        JOIN adm_tran_question AS q
-        ON
-        q.question_id = eq.question_id
-        JOIN adm_tran_assign_exam_student AS aes
-        ON
-        aes.course_survey_header_id = elps.course_survey_header_id
-        JOIN adm_tran_student_examination AS st_e
-        ON
-        st_e.assign_exam_student_id = aes.assign_exam_student_id AND st_e.question_id = qo.question_id AND st_e.ans1 = qo.question_option_id
-        WHERE
-        csh.`course_survey_header_id` = ".$id."
-        GROUP BY
-        st_e.question_id
-        ) AS t1 on t1.question_id = t.question_id
-        LEFT JOIN(
-        SELECT
-        aes.assign_exam_student_id,
-        csh.`course_survey_header_id`,
-        csh.course_id,
-        csh.course_survey_id,
-        se.examination_id,
-        elps.start_time,
-        elps.end_time,
-        q.question_id,
-        qo.question_option_id,
-        COUNT(st_e.ans1) AS qo_n_st
-        FROM
-        `adm_tran_course_survey_header` AS csh
-        JOIN adm_mst_survey_exam AS se
-        ON
-        se.course_survey_id = csh.course_survey_id
-        JOIN adm_tran_examination_lesson_plan_schedule AS elps
-        ON
-        elps.course_survey_header_id = csh.course_survey_header_id
-        JOIN adm_tran_examination_question AS eq
-        ON
-        eq.examination_id = se.examination_id
-        JOIN adm_tran_question_option AS qo
-        ON
-        qo.question_id = eq.question_id
-        JOIN adm_tran_question AS q
-        ON
-        q.question_id = eq.question_id
-        JOIN adm_tran_assign_exam_student AS aes
-        ON
-        aes.course_survey_header_id = elps.course_survey_header_id
-        JOIN adm_tran_student_examination AS st_e
-        ON
-        st_e.assign_exam_student_id = aes.assign_exam_student_id AND st_e.question_id = qo.question_id AND st_e.ans1 = qo.question_option_id
-        WHERE
-        csh.`course_survey_header_id` = ".$id."
-        GROUP BY
-        st_e.question_id,
-        st_e.ans1
-        ) AS t2
-        ON
-        t2.question_id = t.question_id AND t2.question_option_id = t.question_option_id
+            LEFT JOIN(
+            SELECT
+            aes.assign_exam_student_id,
+            csh.`course_survey_header_id`,
+            csh.course_id,
+            csh.course_survey_id,
+            se.examination_id,
+            elps.start_time,
+            elps.end_time,
+            q.question_id,
+            q.question_txt,
+            COUNT(aes.assign_exam_student_id) AS q_w_n_st
+            FROM
+            `adm_tran_course_survey_header` AS csh
+            JOIN adm_mst_survey_exam AS se
+            ON
+            se.course_survey_id = csh.course_survey_id
+            JOIN adm_tran_examination_lesson_plan_schedule AS elps
+            ON
+            elps.course_survey_header_id = elps.course_survey_header_id
+            JOIN adm_tran_examination_question AS eq
+            ON
+            eq.examination_id = se.examination_id
+            JOIN adm_tran_question_option AS qo
+            ON
+            qo.question_id = eq.question_id
+            JOIN adm_tran_question AS q
+            ON
+            q.question_id = eq.question_id
+            JOIN adm_tran_assign_exam_student AS aes
+            ON
+            aes.course_survey_header_id = elps.course_survey_header_id
+            JOIN adm_tran_student_examination AS st_e
+            ON
+            st_e.assign_exam_student_id = aes.assign_exam_student_id AND st_e.question_id = qo.question_id AND st_e.ans1 = qo.question_option_id
+            WHERE
+            csh.`course_survey_header_id` = ".$id."
+            GROUP BY
+            st_e.question_id
+            ) AS t1 on t1.question_id = t.question_id
+            LEFT JOIN(
+            SELECT
+            aes.assign_exam_student_id,
+            csh.`course_survey_header_id`,
+            csh.course_id,
+            csh.course_survey_id,
+            se.examination_id,
+            elps.start_time,
+            elps.end_time,
+            q.question_id,
+            qo.question_option_id,
+            COUNT(st_e.ans1) AS qo_n_st
+            FROM
+            `adm_tran_course_survey_header` AS csh
+            JOIN adm_mst_survey_exam AS se
+            ON
+            se.course_survey_id = csh.course_survey_id
+            JOIN adm_tran_examination_lesson_plan_schedule AS elps
+            ON
+            elps.course_survey_header_id = csh.course_survey_header_id
+            JOIN adm_tran_examination_question AS eq
+            ON
+            eq.examination_id = se.examination_id
+            JOIN adm_tran_question_option AS qo
+            ON
+            qo.question_id = eq.question_id
+            JOIN adm_tran_question AS q
+            ON
+            q.question_id = eq.question_id
+            JOIN adm_tran_assign_exam_student AS aes
+            ON
+            aes.course_survey_header_id = elps.course_survey_header_id
+            JOIN adm_tran_student_examination AS st_e
+            ON
+            st_e.assign_exam_student_id = aes.assign_exam_student_id AND st_e.question_id = qo.question_id AND st_e.ans1 = qo.question_option_id
+            WHERE
+            csh.`course_survey_header_id` = ".$id."
+            GROUP BY
+            st_e.question_id,
+            st_e.ans1
+            ) AS t2
+            ON
+            t2.question_id = t.question_id AND t2.question_option_id = t.question_option_id
 
-        ORDER BY
-        t.question_id ASC,qo_percentage DESC;
+            ORDER BY
+            t.question_id ASC,qo_percentage DESC;
 
         ");
 

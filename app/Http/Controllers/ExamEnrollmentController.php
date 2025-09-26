@@ -1,27 +1,14 @@
 <?php
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Validator;
 use Auth;
 use DB;
 use Session;
-use Carbon\Carbon;
 use App\User;
-use App\common\Utils;
-use DateTime;
 use DataTables;
-use Mail;
 use App\CommonModel;
 use App\Terms;
-use App\Models\MarkingSchemeHeader;
-use App\SectionModel;
-use App\ProgramModel;
-use App\UniversityProgramModel;
-use App\Models\MarkingSchemeCourse;
-use App\CourseUser;
-use App\Models\MarkingScheme;
-use App\Models\ResultFormateMarksDivision;
 use App\ExaminationScheduleApplicantCourse;
 use App\CourseStudentModel;
 use App\ProgramStudentModel;
@@ -52,201 +39,177 @@ class ExamEnrollmentController extends Controller
         $this->data['term_id'] = $request->input('term_id');
         $this->data['examination_schedule_id'] = $request->input('examination_schedule_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
-        //$this->data['program_id'] = $request->input('program_id');
         
-        try {
-            if($request->filled('term_id') && $request->filled('examination_schedule_id') && 
-            $request->filled('university_program_id')) {                
-                $term_id = $request->input('term_id');
-                $examination_schedule_id = $request->input('examination_schedule_id');
-                $university_program_id = $request->input('university_program_id');
-                //$program_id = $request->input('program_id');
+                       
+        $term_id = $request->input('term_id');
+        $examination_schedule_id = $request->input('examination_schedule_id');
+        $university_program_id = $request->input('university_program_id');
+        
+        if($request->ajax()) {                
+            $data = ExaminationScheduleApplicantCourse::join('adm_tran_examination_schedule_application as esa','esa.examination_schedule_application_id','=','adm_tran_examination_schedule_applicnt_course.examination_schedule_application_id')
+                ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','=','esa.examination_schedule_id')
+                ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
+                ->leftJoin('adm_tran_send_application_alert as sa','sa.examination_schedule_application_id','=','esa.examination_schedule_application_id')
+                ->leftJoin('users as u','u.id','=','esa.student_id')
+                //->groupBy('adm_tran_examination_schedule_applicnt_course.mst_courses_id')
+                ->groupBy('esa.examination_schedule_application_id')
+                ->where('es.term_id','=', $term_id)
+                ->where('esa.examination_schedule_id','=', $examination_schedule_id)
+                ->where('adm_tran_examination_schedule_applicnt_course.university_program_id','=', $university_program_id)
+                // ->where('adm_tran_examination_schedule_applicnt_course.program_id','=', $program_id)
+                ->select(
+                    'esa.examination_schedule_application_id as id',
+                    'u.id as student_primary_id',
+                    'u.full_name as name',
+                    'u.identification_number as student_id',
+                    'u.email as email',
+                    'u.user_img as user_img',
+                    'u.mobile as phone',
+                    'esa.application_status as status',
+                    'sa.send_application_alert_id as alert_id',
+                    'es.is_enrollment_finalise as final'
+                );
+                $firstRow = (clone $data)->first();
+                $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');
+                     
+            return DataTables::of($data)
+                ->filter(function ($query) use ($request) {
+                    if ($request->has('search') && $request->input('search.value') != '') {
+                        $searchValue = $request->input('search.value');
+            
+                        $query->where(function ($q) use ($searchValue) {
+                            $q->where('u.full_name', 'like', "%{$searchValue}%")
+                            ->orWhere('u.identification_number', 'like', "%{$searchValue}%")
+                            ->orWhere('u.email', 'like', "%{$searchValue}%")
+                            ->orWhere('u.mobile', 'like', "%{$searchValue}%");
+                        });
+                    }
+                })
+                ->addIndexColumn()
+                ->addColumn('checkbox', function ($row) {
+                    if (strtolower($row['status']) == 'sa' || $row['status'] == 'p') {
+                        return $row['id']; 
+                    }
+                    return null;
+                })
+                ->addColumn('name', function ($row) use ($request) {
+                    $shortName = strtoupper(substr($row['name'], 0, 1));
                 
-                if($request->ajax()) {                
-                    $data = ExaminationScheduleApplicantCourse::join('adm_tran_examination_schedule_application as esa','esa.examination_schedule_application_id','=','adm_tran_examination_schedule_applicnt_course.examination_schedule_application_id')
-                        ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','=','esa.examination_schedule_id')
-                        ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','=','esd.examination_schedule_id')
-                        ->leftJoin('adm_tran_send_application_alert as sa','sa.examination_schedule_application_id','=','esa.examination_schedule_application_id')
-                        ->leftJoin('users as u','u.id','=','esa.student_id')
-                        //->groupBy('adm_tran_examination_schedule_applicnt_course.mst_courses_id')
-                        ->groupBy('esa.examination_schedule_application_id')
-                        ->where('es.term_id','=', $term_id)
-                        ->where('esa.examination_schedule_id','=', $examination_schedule_id)
-                        ->where('adm_tran_examination_schedule_applicnt_course.university_program_id','=', $university_program_id)
-                       // ->where('adm_tran_examination_schedule_applicnt_course.program_id','=', $program_id)
-                        ->select(
-                            'esa.examination_schedule_application_id as id',
-                            'u.id as student_primary_id',
-                            'u.full_name as name',
-                            'u.identification_number as student_id',
-                            'u.email as email',
-                            'u.user_img as user_img',
-                            'u.mobile as phone',
-                            'esa.application_status as status',
-                            'sa.send_application_alert_id as alert_id',
-                            'es.is_enrollment_finalise as final'
-                        );
-                        $firstRow = (clone $data)->first();
-                        $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');
-
-                        // $firstRow = $data->first();
-                        // $is_enrollment_finalise = strtolower($firstRow->final ?? 'y');                        
-                    return DataTables::of($data)
-                        ->filter(function ($query) use ($request) {
-                            if ($request->has('search') && $request->input('search.value') != '') {
-                                $searchValue = $request->input('search.value');
-                    
-                                $query->where(function ($q) use ($searchValue) {
-                                    $q->where('u.full_name', 'like', "%{$searchValue}%")
-                                    ->orWhere('u.identification_number', 'like', "%{$searchValue}%")
-                                    ->orWhere('u.email', 'like', "%{$searchValue}%")
-                                    ->orWhere('u.mobile', 'like', "%{$searchValue}%");
-                                });
-                            }
-                        })
-                        ->addIndexColumn()
-                        ->addColumn('checkbox', function ($row) {
-                            if (strtolower($row['status']) == 'sa' || $row['status'] == 'p') {
-                                return $row['id']; 
-                            }
-                            return null;
-                            // return '<input type="checkbox" class="form-check-input dt-checkboxes" name="student_ids[]" value="' . $row->id . '" />';
-                        })
-                        ->addColumn('name', function ($row) use ($request) {
-                            $shortName = strtoupper(substr($row['name'], 0, 1));
-                        
-                            if (!empty($row['user_img']) && ImageHelper::file_exists_check('profile_img/' . $row['user_img'])) {
-                                $imagePath = ImageHelper::file_get_path('profile_img/' . $row['user_img']);
-                                $avatarHtml = '<img src="' . $imagePath . '" alt="' . $row['name'] . '" 
-                                                class="rounded-circle pull-up" 
-                                                style="width:30px; height:30px; object-fit:cover;">';
-                            } else {
-                                $avatarHtml = default_user_profile_image($shortName, "rounded-circle pull-up");
-                            }
-                        
-                            $examination_schedule_id = $request->input('examination_schedule_id');
-                        
-                            $url = route('exam-enrollment.student_details', [
-                                'student_id' => $row['student_primary_id'],
-                                'examination_schedule_id' => $examination_schedule_id
-                            ]);
-                        
-                            $isDisabled = strtolower($row['status']) === 'p';
-                        
-                            $nameHtml = $isDisabled
-                                ? '<span class="text-muted fw-medium">' . $row['name'] . '</span>'
-                                : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
-                        
-                            return '<div class="d-flex align-items-center">
-                                        <div class="avatar avatar-sm me-2" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
-                                            ' . $avatarHtml . '
-                                        </div>
-                                        <div>' . $nameHtml . '</div>
-                                    </div>';
-                        })
-                        
-                        
-                        ->addColumn('student_id', fn($row) => $row['student_id'])
-                        ->addColumn('email', fn($row) => $row['email'])
-                        ->addColumn('phone', fn($row) => $row['phone'])
-                        ->addColumn('status', function ($row) {
-                            if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
-                                return '<span class="badge bg-label-secondary">Alert Sent</span>';
-                            }
-                        
-                            $badgeClass = match (strtolower($row['status'])) {
-                                'p' => 'secondary',
-                                'sa' => 'warning',
-                                'wp'=> 'info',
-                                'c' => 'success',
-                                'r' => 'danger',
-                                default => 'secondary',
-                            };
-                        
-                            $statusName = match (strtolower($row['status'])) {
-                                'p' => 'Incomplete',
-                                'sa' => 'Approval Pending',
-                                'wp'=> 'Approved',
-                                'c' => 'Payment Success',
-                                'r' => 'Rejected',
-                                default => 'Incomplete',
-                            };
-                        
-                            return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
-                        })
-                        
-                                         
-                        ->addColumn('actions', function ($row) use ($examination_schedule_id) {
-                            $btn = '<div class="btn-group" role="group">';
-                        
-                            if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
-                                $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary disabled">
-                                    Alert Sent
-                                </a>';
-                            } else {
-                                switch (strtolower($row['status'])) {
-                                    case 'sa':
-                                        if (strtolower($row['final']) == 'n') {
-                                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary individual-approve-btn" data-id="' . $row['id'] . '">Approve</a>';
-                                        }
-                                        if (strtolower($row['final']) == 'n') {
-                                        $btn .= '<a href="' . route('exam-enrollment.student_details', [
-                                            'student_id' => $row['student_primary_id'],
-                                            'examination_schedule_id' => $examination_schedule_id
-                                        ]) . '" class="btn btn-sm btn-icon" title="Edit"><i class="ti ti-pencil"></i></a>';
-                                        }
-                                        break;
-                        
-                                    case 'wp':
-                                    case 'c':
-                                        $btn .= '<a href="' . route('exam-enrollment.student_details', [
-                                            'student_id' => $row['student_primary_id'],
-                                            'examination_schedule_id' => $examination_schedule_id
-                                        ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
-                        
-                                        // if (strtolower($row['status']) == 'c') {
-                                        //     $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon" title="Download"><i class="ti ti-download"></i></a>';
-                                        // }
-                                        break;
-                                    case 'r':
-                                        $btn .= '<a href="' . route('exam-enrollment.student_details', [
-                                            'student_id' => $row['student_primary_id'],
-                                            'examination_schedule_id' => $examination_schedule_id
-                                        ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
-                                        break;
-                                    case 'p':
-                                        $btn .= '<a href="javascript:void(0);" class="disabled" title="" aria-disabled="true">
-                                                    N/A
-                                                </a>';
-                                        break;
-
+                    if (!empty($row['user_img']) && ImageHelper::file_exists_check('profile_img/' . $row['user_img'])) {
+                        $imagePath = ImageHelper::file_get_path('profile_img/' . $row['user_img']);
+                        $avatarHtml = '<img src="' . $imagePath . '" alt="' . $row['name'] . '" 
+                                        class="rounded-circle pull-up" 
+                                        style="width:30px; height:30px; object-fit:cover;">';
+                    } else {
+                        $avatarHtml = default_user_profile_image($shortName, "rounded-circle pull-up");
+                    }
+                
+                    $examination_schedule_id = $request->input('examination_schedule_id');
+                
+                    $url = route('exam-enrollment.student_details', [
+                        'student_id' => $row['student_primary_id'],
+                        'examination_schedule_id' => $examination_schedule_id
+                    ]);
+                
+                    $isDisabled = strtolower($row['status']) === 'p';
+                
+                    $nameHtml = $isDisabled
+                        ? '<span class="text-muted fw-medium">' . $row['name'] . '</span>'
+                        : '<a href="' . $url . '" class="text-primary fw-medium">' . $row['name'] . '</a>';
+                
+                    return '<div class="d-flex align-items-center">
+                                <div class="avatar avatar-sm me-2" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                                    ' . $avatarHtml . '
+                                </div>
+                                <div>' . $nameHtml . '</div>
+                            </div>';
+                })
+                
+                
+                ->addColumn('student_id', fn($row) => $row['student_id'])
+                ->addColumn('email', fn($row) => $row['email'])
+                ->addColumn('phone', fn($row) => $row['phone'])
+                ->addColumn('status', function ($row) {
+                    if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
+                        return '<span class="badge bg-label-secondary">Alert Sent</span>';
+                    }
+                
+                    $badgeClass = match (strtolower($row['status'])) {
+                        'p' => 'secondary',
+                        'sa' => 'warning',
+                        'wp'=> 'info',
+                        'c' => 'success',
+                        'r' => 'danger',
+                        default => 'secondary',
+                    };
+                
+                    $statusName = match (strtolower($row['status'])) {
+                        'p' => 'Incomplete',
+                        'sa' => 'Approval Pending',
+                        'wp'=> 'Approved',
+                        'c' => 'Payment Success',
+                        'r' => 'Rejected',
+                        default => 'Incomplete',
+                    };
+                
+                    return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
+                })
+                
+                                    
+                ->addColumn('actions', function ($row) use ($examination_schedule_id) {
+                    $btn = '<div class="btn-group" role="group">';
+                
+                    if (!empty($row['alert_id']) && strtolower($row['status']) === 'p') {
+                        $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-primary disabled">
+                            Alert Sent
+                        </a>';
+                    } else {
+                        switch (strtolower($row['status'])) {
+                            case 'sa':
+                                if (strtolower($row['final']) == 'n') {
+                                    $btn  = '<a href="' 
+                                    . route('exam-enrollment.pay_now', ['student_id' => $row['student_primary_id'],
+                                    'examination_schedule_id' => $examination_schedule_id]) 
+                                    . '" class="btn btn-sm btn-primary">Pay and Complete Process</a>';                                        
                                 }
-                            }
-                        
-                            $btn .= '</div>';
-                            return $btn;
-                        })                        
-                        
-                        ->with(['is_enrollment_finalise' => $is_enrollment_finalise]) 
-                        ->rawColumns(['checkbox', 'name', 'status', 'actions'])
-                        ->make(true);
-                }
-            }            
+                
+                            case 'wp':
+                            case 'c':
+                                $btn .= '<a href="' . route('exam-enrollment.student_details', [
+                                    'student_id' => $row['student_primary_id'],
+                                    'examination_schedule_id' => $examination_schedule_id
+                                ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
+                
+                                break;
+                            case 'r':
+                                $btn .= '<a href="' . route('exam-enrollment.student_details', [
+                                    'student_id' => $row['student_primary_id'],
+                                    'examination_schedule_id' => $examination_schedule_id
+                                ]) . '" class="btn btn-sm btn-icon" title="View"><i class="ti ti-eye"></i></a>';
+                                break;
+                            case 'p':
+                                $btn .= '<a href="javascript:void(0);" class="disabled" title="" aria-disabled="true">
+                                            N/A
+                                        </a>';
+                                break;
 
-            $this->data['title'] = 'Exam Enrollment';
-            $this->data['terms'] = Terms::getClientTerms();
+                        }
+                    }
+                
+                    $btn .= '</div>';
+                    return $btn;
+                })                        
+                
+                ->with(['is_enrollment_finalise' => $is_enrollment_finalise]) 
+                ->rawColumns(['checkbox', 'name', 'status', 'actions'])
+                ->make(true);
+        }
+            
 
-            return view(theme_admin . '.exam_enrollment.index', $this->data);     
-        } catch (Exception $e) {
-            // Log the error for debugging
-            \Log::error('Error in exam enrollment: ' . $e->getMessage());
-            
-            if ($request->ajax()) {
-                return response()->json(['error' => 'An error occurred while processing your request.'], 500);
-            }
-            
-            return view(theme_admin . '.exam_enrollment.index', $this->data)->withErrors(['error' => 'An error occurred. Please try again.']);
-        }    
+        $this->data['title'] = 'Exam Enrollment';
+        $this->data['terms'] = Terms::getClientTerms();
+
+        return view(theme_admin . '.exam_enrollment.index', $this->data);     
     }
 
     public function student_details(Request $request)
@@ -389,109 +352,109 @@ class ExamEnrollmentController extends Controller
     }
 
     public function submitSelectedCourses(Request $request)
-{
-    $student_id = $request->input('student_id');
-    $examination_schedule_id = $request->input('examination_schedule_id');
-    $mst_courses_ids = $request->input('mst_courses_ids', []);
+    {
+        $student_id = $request->input('student_id');
+        $examination_schedule_id = $request->input('examination_schedule_id');
+        $mst_courses_ids = $request->input('mst_courses_ids', []);
 
-    $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
-                            ->where('client_id', Auth::user()->client_id)
-                            ->first()->university_program_id;
+        $university_program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
+                                ->where('client_id', Auth::user()->client_id)
+                                ->first()->university_program_id;
 
-    $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
-                                    ->where('university_program_id', $university_program_id)
-                                    ->where('client_id', Auth::user()->client_id)
-                                    ->first()->program_id;
+        $program_id = ProgramStudentModel::where('adm_tran_program_student.user_id', '=' , $student_id)
+                                        ->where('university_program_id', $university_program_id)
+                                        ->where('client_id', Auth::user()->client_id)
+                                        ->first()->program_id;
 
-    DB::beginTransaction();
-    try {
-        $application = ExaminationScheduleApplication::where('student_id', $student_id)
-            ->where('examination_schedule_id', $examination_schedule_id)
-            ->first();
+        DB::beginTransaction();
+        try {
+            $application = ExaminationScheduleApplication::where('student_id', $student_id)
+                ->where('examination_schedule_id', $examination_schedule_id)
+                ->first();
 
-        $existingCoursesCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
-            ->count();
+            $existingCoursesCount = ExaminationScheduleApplicantCourse::where('examination_schedule_application_id', $application->examination_schedule_application_id)
+                ->count();
 
-            if (empty($mst_courses_ids) && $existingCoursesCount == 0) {
-                return back()->with('error', 'Please select at least one course before approving.');
+                if (empty($mst_courses_ids) && $existingCoursesCount == 0) {
+                    return back()->with('error', 'Please select at least one course before approving.');
+                }
+
+            if (!empty($mst_courses_ids)) {
+                foreach ($mst_courses_ids as $mst_courses_id) {
+                    ExaminationScheduleApplicantCourse::create([
+                        'examination_schedule_application_id' => $application->examination_schedule_application_id,
+                        'mst_courses_id' => (int) $mst_courses_id,
+                        'university_program_id' => (int) $university_program_id,
+                        'program_id' => (int) $program_id,
+                        'client_id' => Auth::user()->client_id,
+                        'is_active' => 'y',
+                        'ready_for_exam_enrolement' => 'y',
+                        'created_by' => Auth::user()->id,
+                    ]);
+                }
             }
 
-        if (!empty($mst_courses_ids)) {
-            foreach ($mst_courses_ids as $mst_courses_id) {
-                ExaminationScheduleApplicantCourse::create([
-                    'examination_schedule_application_id' => $application->examination_schedule_application_id,
-                    'mst_courses_id' => (int) $mst_courses_id,
-                    'university_program_id' => (int) $university_program_id,
-                    'program_id' => (int) $program_id,
-                    'client_id' => Auth::user()->client_id,
-                    'is_active' => 'y',
-                    'ready_for_exam_enrolement' => 'y',
-                    'created_by' => Auth::user()->id,
-                ]);
-            }
+            $application->is_approved = 'y';
+            $application->application_status = 'wp';
+            $application->save();
+
+            DB::commit();
+
+            return redirect()
+                ->back()
+                ->with('success', 'Application approved successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Error: ' . $e->getMessage());
         }
-
-        $application->is_approved = 'y';
-        $application->application_status = 'wp';
-        $application->save();
-
-        DB::commit();
-
-        return redirect()
-            ->back()
-            ->with('success', 'Application approved successfully.');
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return back()->with('error', 'Error: ' . $e->getMessage());
     }
-}
 
 
     public function afterApprovalInfo($student_id, $examination_schedule_id)
-{
-    try {
-        $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
-            ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
-            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-            ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
-            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
-            ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-            ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
-                $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
-                     ->where('esa.student_id', '=', $student_id);
-            })
-            ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
-                $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
-                     ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
-            })
-            ->where('adm_tran_course_student.user_id', $student_id)
-            ->where('es.examination_schedule_id', $examination_schedule_id)
-            ->whereNotNull('esac.examination_schedule_applicnt_course_id') // ✅ Only Selected Courses
-            ->select([
-                'mc.mst_courses_id as mst_courses_id',
-                'mc.course_name as course_name',
-                'mc.course_code',
-                'mc.course_credits',
-                'en.name as exam_type',
-                't.term_name as term',
-                'es.start_date as start_date',
-                'es.end_date as end_date',
-                'esac.examination_schedule_applicnt_course_id as selected',
-            ])
-            ->get();
-        
-        $this->data['count'] = $courses->count();
-        $this->data['courses'] = $courses;
-        $this->data['student_id'] = $student_id;
-        $this->data['examination_schedule_id'] = $examination_schedule_id;
+    {
+        try {
+            $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
+                ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
+                ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
+                ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+                ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
+                ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
+                    $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
+                        ->where('esa.student_id', '=', $student_id);
+                })
+                ->leftJoin('adm_tran_examination_schedule_applicnt_course as esac', function ($join) {
+                    $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
+                        ->on('esac.mst_courses_id', '=', 'mc.mst_courses_id');
+                })
+                ->where('adm_tran_course_student.user_id', $student_id)
+                ->where('es.examination_schedule_id', $examination_schedule_id)
+                ->whereNotNull('esac.examination_schedule_applicnt_course_id') //Only Selected Courses
+                ->select([
+                    'mc.mst_courses_id as mst_courses_id',
+                    'mc.course_name as course_name',
+                    'mc.course_code',
+                    'mc.course_credits',
+                    'en.name as exam_type',
+                    't.term_name as term',
+                    'es.start_date as start_date',
+                    'es.end_date as end_date',
+                    'esac.examination_schedule_applicnt_course_id as selected',
+                ])
+                ->get();
+            
+            $this->data['count'] = $courses->count();
+            $this->data['courses'] = $courses;
+            $this->data['student_id'] = $student_id;
+            $this->data['examination_schedule_id'] = $examination_schedule_id;
 
-        $returnHTML = view(theme_admin . '.exam_enrollment.after_approval_modal', $this->data)->render();
+            $returnHTML = view(theme_admin . '.exam_enrollment.after_approval_modal', $this->data)->render();
 
-        return response()->json(['success' => true, 'html' => $returnHTML]);
-    } catch (\Throwable $e) {
-        return response()->json(['success' => false, 'error' => 'Some error occurred!']);
+            return response()->json(['success' => true, 'html' => $returnHTML]);
+        } catch (\Throwable $e) {
+            return response()->json(['success' => false, 'error' => 'Some error occurred!']);
+        }
     }
-}
 
 
 
@@ -695,23 +658,24 @@ class ExamEnrollmentController extends Controller
 
         DB::beginTransaction();
         try {
-        $application = ExaminationScheduleApplication::where('student_id', $student_id)
+            $application = ExaminationScheduleApplication::where('student_id', $student_id)
             ->where('examination_schedule_id', $examination_schedule_id)
             ->first();
         
-        if (!$application) {
-            return redirect()->back()->with('error', 'Application not found.');
-        }
-        
-        $application->application_status = 'c';
-        $application->is_approved = 'y';
-        $application->save();
+            if (!$application) {
+                return redirect()->back()->with('error', 'Application not found.');
+            }
+            
+            $application->application_status = 'c';
+            $application->is_approved = 'y';
+            $application->ready_for_exam_enrolement = 'y';
+            $application->save();
 
-        DB::commit();
-        
-        return redirect()
-            ->route('exam-enrollment.student_details', [$student_id, $examination_schedule_id])
-            ->with('success', 'Marked as Paid successfully.');
+            DB::commit();
+            
+            return redirect()
+                ->back()
+                ->with('success', 'Marked as Paid successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error: ' . $e->getMessage());
@@ -872,20 +836,10 @@ class ExamEnrollmentController extends Controller
             catch(\Throwable $e){
                 DB::rollback();
                 
-                // Log the detailed error
-                \Log::error('Error deleting course from exam: ' . $e->getMessage());
-                \Log::error('Stack trace: ' . $e->getTraceAsString());
-                \Log::error('Request data: ' . json_encode($request->all()));
-                
                 if($request->ajax())
                 {
                     return response()->json([
                         'error' => $e,
-                        // 'debug_info' => config('app.debug') ? [
-                        //     'file' => $e->getFile(),
-                        //     'line' => $e->getLine(),
-                        //     'trace' => $e->getTraceAsString()
-                        // ] : null
                     ]);
                 }
                 else

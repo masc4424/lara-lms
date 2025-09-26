@@ -75,9 +75,12 @@ class NotificationPanelController extends Controller
 
                 ->addColumn('msg_body', function($row){
                     $msg_body = strip_tags($row->msg_body);
-                    return $this->truncateText($msg_body, 50);
-                })             
-               
+                    $truncated = $this->truncateText($msg_body, 50);
+
+                    return '<span title="'.e($msg_body).'">'.$truncated.'</span>';
+
+                })
+
                 ->addColumn('action', function($row){
                 $btn = '';               
                 $btn = '<div class="d-inline-block">
@@ -648,11 +651,14 @@ class NotificationPanelController extends Controller
                 return DataTables::of($notification)
                 ->addIndexColumn()
 
+                          
                 ->addColumn('msg_body', function($row){
                     $msg_body = strip_tags($row->msg_body);
-                    return $this->truncateText($msg_body, 50);
-                })             
-               
+                    $truncated = $this->truncateText($msg_body, 50);
+
+                    return '<span title="'.e($msg_body).'">'.$truncated.'</span>';
+
+                })
                 ->addColumn('action', function($row){
                 $btn = '';               
                 $btn = '<div class="d-inline-block">

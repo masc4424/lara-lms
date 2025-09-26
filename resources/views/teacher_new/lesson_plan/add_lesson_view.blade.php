@@ -130,6 +130,14 @@
                     {{ $bloom->description }}
                   </small>
                 </div>
+                @if(!empty($bloom->desc))
+                  <div class="col-md-12 mb-3">
+                    <small>DESCRIPTION</small>
+                    <small>
+                      {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($bloom->desc) !!}
+                    </small>
+                  </div>
+                @endif
               </div> 
             </div>
           </div>
@@ -164,7 +172,9 @@
           <div class="accordion-body">
             <div class="row justify-content-center1">
               <div class="col-md-12 mb-3">
-                <small>{{ strip_tags($lesson_plan->resource) }}</small>
+                <small>
+                  {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($lesson_plan->resource) !!}
+                </small>              
               </div>
             </div>
           </div>
