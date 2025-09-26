@@ -102,7 +102,7 @@ $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
                     <td>
                       @if($attendance->attendence_type == '1')
                         <span class="badge bg-label-success">Present</span>
-                      @elseif($attendance->attendence_type == '0')
+                      @elseif($attendance->attendence_type == '0' || $attendance->attendence_type === null)
                         <span class="badge bg-label-danger">Absent</span>
                       @else
                         <span class="badge bg-label-secondary">Not Marked</span>

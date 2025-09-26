@@ -549,7 +549,10 @@ class ReportsContoller extends Controller
                 ) as overall_completion_percentage,
                 attendance_data.total_classes,
                 attendance_data.classes_attended,
-                ROUND(attendance_data.attendance_percentage, 2) as attendance_percentage
+                ROUND(
+                    (attendance_data.classes_attended / attendance_data.total_classes) * 100,
+                    2
+                ) AS attendance_percentage
             FROM adm_tran_course_student as cs
             JOIN adm_mst_section as s ON cs.section_id = s.section_id
             JOIN courses as c ON c.id = cs.course_id
