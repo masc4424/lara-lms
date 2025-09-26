@@ -109,37 +109,8 @@ class MentorshipLogsController extends Controller
                 'r.end_time'
             ])
             ->groupBy('r.routine_id')
-            ->orderBy('r.date')
+            ->orderBy('r.date','desc')
             ->get();
-
-        $this->data['mentorship_sessions'] = $completed_sessions->map(function ($row, $index) {
-            $dir = MentorDiractory::where('routine_id', $row->routine_id)
-                ->where('student_id', Auth::id())
-                ->where('teacher_id', $row->user_id)
-                ->where('client_id', Auth::user()->client_id)
-                ->first();
-            if (!$dir) {
-                return null;
-            }
-
-            $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
-                ->where('student_id', Auth::id())
-                ->where('client_id', Auth::user()->client_id)
-                ->value('number_of_rating'); 
-
-            return [
-                'mentor_diractory_id' => $dir->mentor_diractory_id,
-                'routine_id' => $row->routine_id,
-                'teacher_id' => $row->user_id,
-                'title' => 'Meeting ' . ($index + 1),
-                'date'     => Carbon::parse($row->date)->format('d-M-Y'),
-                'agenda'   => $dir->agenda_desc ?? 'No agenda recorded',
-                'solution' => $dir->notes ?? 'No notes recorded',
-                'rating'   => $rating, 
-            ];
-        })
-        ->filter() 
-        ->values();
 
         $mentorship_sessions_timeline = $completed_sessions->map(function ($row, $index) {
             $dir = MentorDiractory::where('routine_id', $row->routine_id)
