@@ -522,6 +522,190 @@ class ReportsContoller extends Controller
         ->first();
         $this->data['profileData'] = $profileData;
 
+        // Query 6: Single student data performance and attendance
+        $student_performance_data = DB::select("
+            SELECT 
+                cs.user_id,
+                u.full_name,
+                u.email,
+                c.title as course_name,
+                student_performance.total_content,
+                student_performance.content_read_count,
+                student_performance.total_read_performance,
+                ROUND(student_performance.total_red_performance_percentage, 2) as course_performance_percentage,
+                exam_performance.total_exams,
+                exam_performance.total_exam_marks,
+                exam_performance.obtained_exam_marks,
+                ROUND(exam_performance.exam_percentage, 2) as exam_performance_percentage,
+                ROUND(
+                    CASE 
+                        WHEN student_performance.total_content > 0 
+                        THEN (
+                            (COALESCE(student_performance.content_read_count, 0) + COALESCE(exam_performance.total_exams, 0)) /
+                            student_performance.total_content * 100
+                        )
+                        ELSE 0 
+                    END, 2
+                ) as overall_completion_percentage,
+                attendance_data.total_classes,
+                attendance_data.classes_attended,
+                ROUND(
+                    (attendance_data.classes_attended / attendance_data.total_classes) * 100,
+                    2
+                ) AS attendance_percentage
+            FROM adm_tran_course_student as cs
+            JOIN adm_mst_section as s ON cs.section_id = s.section_id
+            JOIN courses as c ON c.id = cs.course_id
+            JOIN users as u ON u.id = cs.user_id
+            LEFT JOIN (
+                SELECT 
+                    cr.course_id,
+                    cs_inner.user_id as student_id,
+                    COUNT(scs.course_structure_content_session_id) AS total_content,
+                    COUNT(sp.course_student_performance_id) AS content_read_count,
+                    SUM(COALESCE(sp.performance_percentage, 0)) AS total_read_performance,
+                    CASE 
+                        WHEN COUNT(scs.course_structure_content_session_id) > 0 
+                        THEN SUM(COALESCE(sp.performance_percentage, 0)) / COUNT(scs.course_structure_content_session_id)
+                        ELSE 0 
+                    END AS total_red_performance_percentage
+                FROM adm_tran_course_student as cs_inner
+                JOIN adm_tran_course_structure as cr ON cr.course_id = cs_inner.course_id
+                JOIN courses as c2 on c2.id = cr.course_id
+                JOIN adm_tran_course_structure_content_session as scs 
+                    ON scs.course_structure_id = cr.course_structure_id 
+                    AND scs.is_active = 'y'
+                JOIN adm_tran_course_content as cc 
+                    ON cc.course_content_id = scs.course_content_id
+                LEFT JOIN adm_tran_course_student_performance as sp 
+                    ON sp.course_structure_content_session_id = scs.course_structure_content_session_id
+                    AND c2.id = sp.course_id 
+                    AND sp.student_id = cs_inner.user_id
+                    AND sp.is_active = 'y'
+                WHERE cc.media_type_id NOT IN(6,7,8)
+                    AND (c2.contain_seperation = 'n' OR cs_inner.section_id = cr.section_id OR c2.contain_seperation != 'n')
+                GROUP BY cr.course_id, cs_inner.user_id
+            ) as student_performance 
+                ON student_performance.course_id = cs.course_id 
+                AND student_performance.student_id = cs.user_id
+            LEFT JOIN (
+                SELECT 
+                    cr.course_id,
+                    cs_inner.user_id as student_id,
+                    COUNT(DISTINCT e.examination_id) as total_exams,
+                    SUM(COALESCE(ecd.total_marks, ec.total_marks, 0)) as total_exam_marks,
+                    SUM(COALESCE(rd.weightage, 0)) as obtained_exam_marks,
+                    CASE 
+                        WHEN SUM(COALESCE(ecd.total_marks, ec.total_marks, 0)) > 0 
+                        THEN (SUM(COALESCE(rd.weightage, 0)) / SUM(COALESCE(ecd.total_marks, ec.total_marks, 0))) * 100
+                        ELSE 0 
+                    END as exam_percentage
+                FROM adm_tran_course_student as cs_inner
+                JOIN adm_tran_course_structure as cr ON cr.course_id = cs_inner.course_id
+                JOIN courses as c2 on c2.id = cr.course_id
+                JOIN adm_tran_course_structure_content_session as scs 
+                    ON scs.course_structure_id = cr.course_structure_id 
+                    AND scs.is_active = 'y'
+                JOIN adm_tran_course_content as cc 
+                    ON cc.course_content_id = scs.course_content_id 
+                    AND cc.media_type_id IN(6,7)
+                JOIN adm_tran_examination as e 
+                    ON e.examination_id = cc.media_content
+                JOIN adm_mst_examination_configuration as ec 
+                    ON ec.examination_configuration_id = e.exam_configuration_id
+                LEFT JOIN adm_mst_examination_configuration_details as ecd
+                    ON ecd.examination_configuration_id = ec.examination_configuration_id
+                    AND ecd.course_id = c2.id
+                LEFT JOIN adm_tran_assign_exam_student as aes 
+                    ON aes.examination_id = e.examination_id 
+                    AND aes.student_id = cs_inner.user_id
+                LEFT JOIN adm_tran_result_details as rd 
+                    ON rd.assign_exam_student_id = aes.assign_exam_student_id 
+                    AND e.examination_id = rd.examination_id
+                WHERE (c2.contain_seperation = 'n' OR cs_inner.section_id = cr.section_id OR c2.contain_seperation != 'n')
+                GROUP BY cr.course_id, cs_inner.user_id
+            ) as exam_performance
+                ON exam_performance.course_id = cs.course_id 
+                AND exam_performance.student_id = cs.user_id
+            LEFT JOIN (
+                SELECT 
+                    rh.course_id,
+                    cs_att.user_id as student_id,
+                    cs_att.section_id,
+                    COUNT(DISTINCT r.routine_id) AS total_classes,
+                    COUNT(CASE WHEN sa.attendence_type = '1' THEN sa.student_attendence_id END) AS classes_attended,
+                    CASE 
+                        WHEN COUNT(CASE WHEN sa.attendence_type IN ('0','1') THEN sa.student_attendence_id END) > 0
+                        THEN (COUNT(CASE WHEN sa.attendence_type = '1' THEN sa.student_attendence_id END) * 100.0) / 
+                            COUNT(CASE WHEN sa.attendence_type IN ('0','1') THEN sa.student_attendence_id END)
+                        ELSE 0 
+                    END AS attendance_percentage
+                FROM adm_tran_course_student cs_att
+                JOIN adm_tran_routine_header rh ON rh.course_id = cs_att.course_id
+                JOIN adm_tran_routine_header_section rhs ON rh.routine_header_id = rhs.routine_header_id 
+                    AND rhs.section_id = cs_att.section_id
+                JOIN adm_tran_routine r ON r.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_trn_student_attendence sa ON r.routine_id = sa.routine_id 
+                    AND sa.student_id = cs_att.user_id
+                WHERE 
+                    r.date <= CURRENT_DATE
+                    AND r.is_active = 'y'
+                    AND rh.is_active = 'y'
+                    AND rhs.is_active = 'y'
+                GROUP BY rh.course_id, cs_att.user_id, cs_att.section_id
+            ) as attendance_data
+                ON attendance_data.course_id = cs.course_id 
+                AND attendance_data.student_id = cs.user_id
+                AND attendance_data.section_id = cs.section_id
+            WHERE cs.course_id = ? 
+                AND s.academic_struct_id = ? 
+                AND cs.user_id = ?
+        ", [$course_id, $academic_struct_id, $student_id]);
+
+        $this->data['student_performance_data'] = $student_performance_data;
+
+        // Query 7: Get attendance list with detailed information
+        $attendance_list = DB::select("
+            SELECT 
+                cs.user_id,
+                u.full_name,
+                u.email,
+                c.title as course_name,
+                s.name,
+                r.date,
+                r.start_time as routine_start_time,
+                CASE 
+                    WHEN sa.attendence_type = '1' THEN TRUE
+                    WHEN sa.attendence_type = '0' THEN FALSE
+                    ELSE NULL
+                END as attendance_status,
+                sa.attendence_type,
+                r.routine_id,
+                sa.student_attendence_id
+            FROM adm_tran_course_student as cs
+            JOIN adm_mst_section as s ON cs.section_id = s.section_id
+            JOIN courses as c ON c.id = cs.course_id
+            JOIN users as u ON u.id = cs.user_id
+            JOIN adm_tran_routine_header rh ON rh.course_id = cs.course_id
+            JOIN adm_tran_routine_header_section rhs ON rh.routine_header_id = rhs.routine_header_id 
+                AND rhs.section_id = cs.section_id
+            JOIN adm_tran_routine r ON r.routine_header_id = rh.routine_header_id
+            LEFT JOIN adm_trn_student_attendence sa ON r.routine_id = sa.routine_id 
+                AND sa.student_id = cs.user_id
+            WHERE 
+                cs.course_id = ?
+                AND s.academic_struct_id = ?
+                AND cs.user_id = ?
+                AND r.date <= CURRENT_DATE
+                AND r.is_active = 'y'
+                AND rh.is_active = 'y'
+                AND rhs.is_active = 'y'
+                AND s.is_active = 'y'
+            ORDER BY r.date DESC, r.start_time DESC
+        ", [$course_id, $academic_struct_id, $student_id]);
+
+        $this->data['attendance_list'] = $attendance_list;
+
         $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar_attendance', $this->data)->render();
         $this->data['course_id'] = $course_id;
         $this->data['student_id'] = $student_id;
