@@ -105,6 +105,7 @@ class CourseController extends BaseController
           'c10'                 => $value['T'],
           'c11'                 => $value['P'],
           'c12'                 => $value['canUseMultipleDept'] ?  $value['canUseMultipleDept'] : 'n',
+          'c13'                 => !empty($value['status']) ? $value['status'] : 'y',   
           'created_by'          => $lmsClientUserId,
         ];
       }
@@ -153,7 +154,9 @@ class CourseController extends BaseController
               'award_id'                  => AwardModel::getAwardIdByErpId($val->c8,$lmsClientId),
               'l'                         => $val->c9,
               't'                         => $val->c10,
-              'p'                         => $val->c11
+              'p'                         => $val->c11,
+              'is_active'                 => ($val->c13 && ($val->c13 == 'n')) ? 'n' : 'y',
+              'updated_by'                => $lmsClientUserId,
             ];
             //Update Records
             MstCourse::updateCourseByErpId($update_data,$match);
@@ -174,7 +177,9 @@ class CourseController extends BaseController
               'l'                         => $val->c9,
               't'                         => $val->c10,
               'p'                         => $val->c11,
+              'is_active'                 => ($val->c13 && ($val->c13 == 'n')) ? 'n' : 'y',
               'client_id'                 => $lmsClientId,
+              'created_by'                => $lmsClientUserId,
               'erp_id'                    => $val->c1
             ];
           }
