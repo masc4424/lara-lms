@@ -138,6 +138,12 @@ class RoutineController extends BaseController
             $customError++;
             continue;
           }
+          $program_id = ProgramModel::getSemesterIdByErpId($val->c9,$lmsClientId);
+          if($val->c9 && empty($program_id)) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            $customError++;
+            continue;
+          }
           $activeCourseId = $course_details->id;
           $description = $course_details->title;
           $startTime = strtotime(date("H:i", strtotime($val->c6)));
@@ -162,6 +168,7 @@ class RoutineController extends BaseController
             'routine_type'=>$val->c10,
             'online_platform' => $val->c11 ? $val->c11 : 1,
             'category_id' => $val->c8 ? $val->c8 : NULL,
+            'program_id' => $program_id,
             'routine_categories'=>'Classes',
             'term_id'=>$termId,
             'course_id'=>$activeCourseId,
@@ -367,6 +374,12 @@ class RoutineController extends BaseController
             $customError++;
             continue;
           }
+          $program_id = ProgramModel::getSemesterIdByErpId($val->c9,$lmsClientId);
+          if($val->c9 && empty($program_id)) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            $customError++;
+            continue;
+          }
           $activeCourseId = $course_details->id;
           $description = $course_details->title;
           $startTime = strtotime(date("H:i", strtotime($val->c6)));
@@ -391,6 +404,7 @@ class RoutineController extends BaseController
             'routine_type'=>$val->c10,
             'online_platform' => $val->c11 ? $val->c11 : 1,
             'category_id' => $val->c8 ? $val->c8 : NULL,
+            'program_id' => $program_id,
             'routine_categories'=>'Classes',
             'term_id'=>$termId,
             'course_id'=>$activeCourseId,
