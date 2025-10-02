@@ -161,26 +161,25 @@
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="mb-0">{{$mentorship_name}}</h6>
                             <small class="text-muted">
-                                {{ __('adminstaticword.TimeStamp') }} : 
+                                {{ __('adminstaticword.StartTime') }} : 
                                 <span class="text-primary" id="session-timestamp">
-                                    @if(!empty($session_details))
-                                        {{ \Carbon\Carbon::parse($session_details->created_at)->format('H:i:s') }}
-                                    @endif
+                                    {{ \Carbon\Carbon::parse($session_timestamp)->format('H:i:s') }}
                                 </span>
                                 <span id="session-date">
-                                    @if(!empty($session_details))
-                                        {{ \Carbon\Carbon::parse($session_details->created_at)->format('d-M-Y') }}
-                                    @endif
-                                </span>
+                                    @php
+                                        $date = \Carbon\Carbon::parse($session_timestamp);
+                                    @endphp
+                                
+                                    {{ $date->isToday() ? 'Today' : $date->format('d-M-Y') }}
+                                </span>                                
                             </small>                            
                         </div>
                     
                         <form method="post" id="validation-form" action="{{ route('teacher.mentors.save_session_details', [$student_id, $routine_id]) }}">
                             {{ csrf_field() }}
                             
-                            {{-- Hidden field to carry timestamp --}}
                             <input type="hidden" name="ts" id="ts" 
-                                value="{{ !empty($session_details) ? \Carbon\Carbon::parse($session_details->created_at)->timestamp : '' }}">
+                                value="{{ \Carbon\Carbon::parse($session_timestamp)->timestamp }}">
                     
                             <h6 class="mb-2">{{ __('adminstaticword.Write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
                             
@@ -261,7 +260,7 @@
                                                 data-bs-target="#collapse{{ $index }}"
                                                 aria-expanded="false"
                                                 aria-controls="collapse{{ $index }}">
-                                                <div class="d-flex gap-5">
+                                                <div class="d-flex gap-5 page-container p-1">
                                                     <span>{{ $item['title'] ?? 'Mentorship Session' }}</span>
                                                     <div class="d-flex align-items-center ms-auto gap-2">
                                                         @if(isset($item['rating']) && $item['rating'])
@@ -272,7 +271,9 @@
                                                                 <span class="rating-number">{{ $item['rating'] }}</span>
                                                             </span>
                                                         @endif
-                                                        <small class="text-muted">{{ $item['date'] ?? '' }}</small>
+                                                        <small class="text-muted">
+                                                            {{ \Carbon\Carbon::parse($item['date'])->isToday() ? 'Today' : $item['date'] }}
+                                                        </small>                                                        
                                                     </div>
                                                 </div>
                                             </button>
