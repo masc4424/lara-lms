@@ -4319,19 +4319,21 @@ ON
                             ->leftJoin('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
                             ->where('s.academic_struct_id', $academic_struct_id)
                             ->where('rh.course_id', $course->courses_id)
+                            ->whereRaw('DATE(r.created_at) <= CURDATE()')
                             ->where('r.is_active', 'y')
                             ->where('rh.is_active', 'y')
                             ->where('rhs.is_active', 'y')
                             ->where('s.is_active', 'y')
                             ->where('c.is_active', 'y')
-                            ->selectRaw('
-                                COUNT(DISTINCT r.routine_id) as total_routines,
-                                COUNT(CASE WHEN sa.attendence_type = "1" THEN sa.student_attendence_id END) as total_classes_attended,
+                            ->selectRaw("
+                                COUNT(DISTINCT CASE WHEN sa.attendence_type IN ('0', '1') THEN r.routine_id END) as total_classes_conducted,
+                                COUNT(CASE WHEN sa.attendence_type = '1' THEN sa.student_attendence_id END) as total_present_records,
+                                COUNT(CASE WHEN sa.attendence_type IN ('0', '1') THEN sa.student_attendence_id END) as total_attendance_records,
                                 ROUND(
-                                    (COUNT(CASE WHEN sa.attendence_type = "1" THEN sa.student_attendence_id END) * 100.0) / 
-                                    NULLIF(COUNT(CASE WHEN sa.attendence_type IN ("0","1") THEN sa.student_attendence_id END), 0), 2
+                                    (COUNT(CASE WHEN sa.attendence_type = '1' THEN sa.student_attendence_id END) * 100.0) / 
+                                    NULLIF(COUNT(CASE WHEN sa.attendence_type IN ('0', '1') THEN sa.student_attendence_id END), 0), 2
                                 ) as average_attendance_percentage
-                            ')
+                            ")
                             ->first();
 
                         // Query 3: Quiz Count
@@ -4404,7 +4406,7 @@ ON
                         
                         return array_merge($course->toArray(), [
                             'student_count' => $studentCount,
-                            'classes_taken' => $classesData->total_routines ?? 0,
+                            'classes_taken' => $classesData->total_classes_conducted ?? 0,
                             'attendance_percentage' => $classesData->average_attendance_percentage ?? 0,
                             'course_completion_percentage' => $coursePerformance->avg_course_performance_percentage ?? 0, // UPDATED: Now using calculated value
                             'quiz_assigned' => $quizCount,
