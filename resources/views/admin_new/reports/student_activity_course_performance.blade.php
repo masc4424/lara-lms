@@ -26,11 +26,17 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Student Activity</h5>
+      <h5 class="card-header d-flex align-items-center">
+        <a href="{{ route('reports.user_structure_count_report', ['academic_struct_id' => $academic_struct_id]) }}" class="me-2 text-decoration-none">
+            <i class="ti ti-arrow-left"></i>
+        </a>
+        Student Activity
+      </h5>
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('reports.student_activity_attandance')}}" enctype="multipart/form-data">
+<form class="row g-2" id="validation-form" method="get" action="{{route('reports.student_activity_course_performance')}}" enctype="multipart/form-data">
+  <input type="hidden" name="academic_struct_id" value="{{$academic_struct_id}}">
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">

@@ -32,8 +32,8 @@
                   <h4 class="mb-2">{{$value->number_role_user}}</h4>
                   <p class="mb-0 fw-medium text-body">{{$value->role_name}}</p>
                 </div>
-                <span class="avatar">
-                  <span class="avatar-initial bg-label-primary rounded-pill btn btn-group-sm">
+                <span class="avatar pe-none cursor-default">
+                  <span class="avatar-initial bg-label-primary rounded-pill">
                     @if($value->role_name == 'Student')
                       <i class="fa-solid fa-user-graduate"></i>
                     @elseif($value->role_name == 'Teacher')
@@ -111,7 +111,7 @@
                   <h6 class="mb-0">Student Count</h6>
                   <small class="text-muted">Count</small>
                 </div>
-                <div><small class="text-muted" id="studentCount">--</small></div>
+                <div><small class="" id="studentCount">--</small></div>
               </div>
             </li>
 
@@ -121,7 +121,7 @@
                   <h6 class="mb-0">Classes Taken</h6>
                   <small class="text-muted">Count</small>
                 </div>
-                <div><small class="text-muted" id="classesTaken">--</small></div>
+                <div><small class="" id="classesTaken">--</small></div>
               </div>
             </li>
 
@@ -153,7 +153,7 @@
                   <h6 class="mb-0">Course Completion</h6>
                   <small class="text-muted">Percentage</small>
                 </div>
-                <div><small class="text-muted" id="courseCompletion">--</small></div>
+                <div><small class="" id="courseCompletion">--</small></div>
               </div>
             </li>
 
@@ -163,7 +163,7 @@
                   <h6 class="mb-0">Quiz Assigned</h6>
                   <small class="text-muted">Count</small>
                 </div>
-                <div><small class="text-muted" id="quizAssigned">--</small></div>
+                <div><small class="" id="quizAssigned">--</small></div>
               </div>
             </li>
           </ul>
