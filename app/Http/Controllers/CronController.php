@@ -283,8 +283,13 @@ class CronController extends Controller
 
     $toAndComponents = [];
     foreach ($students as $student) {
+      $mobile = preg_replace('/\D/', '', $student->mobile); 
+
+      if (strlen($mobile) === 10) {
+          $mobile = '91' . $mobile;
+      }
       $toAndComponents[] = [
-        "to" => [$student->mobile],
+        "to" => [$mobile],
         "components" => [
           "header_1" => [
               "type" => "text",
