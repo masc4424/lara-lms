@@ -965,7 +965,8 @@ function renderAttendanceBarChart(responseData) {
       const displayDate = current.format('DD/M');
       
       categories.push(displayDate);
-      series.push(dataMap[dateKey] || 0); // Use actual data or 0 if no data
+      const value = dataMap[dateKey] || 0;
+      series.push((value / 100) * 50); // Scale from 100 to 50
       
       current.add(1, 'day');
     }
@@ -976,7 +977,7 @@ function renderAttendanceBarChart(responseData) {
   } else if (responseData.attendance_data && Array.isArray(responseData.attendance_data)) {
     // Fallback: extract from attendance_data if chart_data is not available
     categories = responseData.attendance_data.map(item => item.structure_name || `Structure ${item.academic_struct_id}`);
-    series = responseData.attendance_data.map(item => item.overall_attendance_percentage || 0);
+    series = responseData.attendance_data.map(item => ((item.overall_attendance_percentage || 0) / 100) * 50); // Scale from 100 to 50
   } else {
     console.warn('No chart data found, generating empty data for date range');
     
@@ -1008,24 +1009,28 @@ function renderAttendanceBarChart(responseData) {
     plotOptions: {
       bar: {
         horizontal: false,
-        columnWidth: '60%',
-        endingShape: 'rounded',
-        borderRadius: 6,
-        distributed: false
+        columnWidth: '50%',
+        endingShape: 'flat',
+        borderRadius: 8,
+        borderRadiusApplication: 'end',
+        distributed: true
       }
     },
-    colors: ['#696cff'], // Primary theme color
+    colors: series.map((value, index) => {
+      const maxValue = Math.max(...series);
+      return value === maxValue ? '#696cff' : '#d9d9ff';
+    }),
     dataLabels: {
       enabled: true,
       formatter: function (val) {
-        return Math.round(val) + '%';
+        return val > 0 ? Math.round(val) : '';
       },
       style: {
-        fontSize: '12px',
-        fontWeight: '500',
-        colors: [headingColor]
+        fontSize: '11px',
+        fontWeight: '600',
+        colors: ['#5d596c']
       },
-      offsetY: -20
+      offsetY: 100
     },
     stroke: {
       show: true,
@@ -1056,47 +1061,37 @@ function renderAttendanceBarChart(responseData) {
     },
     yaxis: {
       min: 0,
-      max: 100, // Changed from 50 to 100 for percentage data
-      tickAmount: 5, // This will create 5 ticks: 0, 20, 40, 60, 80, 100
+      max: 50,
+      tickAmount: 5,
       labels: {
         style: {
           colors: labelColor,
           fontSize: '13px'
         },
         formatter: function (value) {
-          return Math.round(value); // Removed % symbol
+          return Math.round(value);
         }
       }
     },
     grid: {
       borderColor: borderColor,
-      strokeDashArray: 5,
+      strokeDashArray: 0,
       xaxis: {
         lines: { show: false }
       },
       yaxis: {
-        lines: { show: true }
+        lines: { show: false }
       },
       padding: {
-        top: -10,
-        right: 0,
-        bottom: -5,
+        top: 0,
+        right: 10,
+        bottom: 0,
         left: 0
       }
     },
     fill: {
-      opacity: 0.9,
-      type: 'gradient',
-      gradient: {
-        shade: isDarkStyle ? 'dark' : 'light',
-        type: 'vertical',
-        shadeIntensity: 0.1,
-        gradientToColors: ['#8b8bf7'],
-        inverseColors: false,
-        opacityFrom: 1,
-        opacityTo: 0.8,
-        stops: [0, 100]
-      }
+      opacity: 1,
+      type: 'solid'
     },
     tooltip: {
       theme: isDarkStyle ? 'dark' : 'light',
