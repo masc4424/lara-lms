@@ -832,8 +832,14 @@ class ReportsContoller extends Controller
                     ON rd.assign_exam_student_id = aes.assign_exam_student_id AND e.examination_id = rd.examination_id
                 WHERE    
                     cs.course_id = ".$request->course_id." 
-                    AND s.academic_struct_id = ".$request->academic_struct_id."
-                GROUP BY cst.user_id, e.examination_id, e.name, u.full_name, u.identification_number, u.email, ec.total_marks    
+                    AND s.academic_struct_id = ".$request->academic_struct_id;
+
+                // Add section filter if section_id is provided
+                if($request->section_id) {
+                    $exam_query .= " AND s.section_id = ".$request->section_id;
+                }
+
+                $exam_query .= " GROUP BY cst.user_id, e.examination_id, e.name, u.full_name, u.identification_number, u.email, ec.total_marks    
                 ORDER BY cst.user_id, e.examination_id";
 
                 $exam_results = DB::select($exam_query);
