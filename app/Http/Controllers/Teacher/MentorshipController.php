@@ -1190,12 +1190,11 @@ class MentorshipController extends Controller
               $mentor_diractory_id = $mentorDirectory->mentor_diractory_id;
           } else {
 
-            $startTimestamp = $request->input('ts');
-            $createdAt = $startTimestamp
-                ? Carbon::createFromTimestamp($startTimestamp)
+            $ts = $request->input('ts');
+            $createdAt = $ts 
+                ? Carbon::createFromTimestamp($ts)
                 : now();
-
-              $mentorDiractory = MentorDiractory::create([
+                $mentorDiractory = new MentorDiractory([
                   'routine_id'  => $routine_id,
                   'student_id'  => $student_id,
                   'teacher_id'  => Auth::id(),
@@ -1203,8 +1202,11 @@ class MentorshipController extends Controller
                   'agenda_desc' => $request->agenda_desc,
                   'notes'       => $request->notes,
                   'created_by'  => Auth::id(),
-                  'created_at'  => $createdAt,
               ]);
+              
+              $mentorDiractory->created_at = $createdAt; 
+              $mentorDiractory->save();
+
 
               $mentor_diractory_id = $mentorDiractory->mentor_diractory_id;
 
