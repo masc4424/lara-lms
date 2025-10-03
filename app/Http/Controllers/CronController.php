@@ -13,6 +13,7 @@ use App\ClientSettingsValueModel;
 use App\Models\NotificationHeader;
 use App\Models\NotificationMessages;
 use App\Models\NotificationUser;
+use App\Models\StudentAttendanceModel;
 use Mail;
 use App\CommonModel;
 use App\Models\ActivityLog;
@@ -171,92 +172,156 @@ class CronController extends Controller
     }
   }
 
-  public function sendWhatsappAlert()
+  public function set_whatsapp_msg_for_absent_students(Request $request, $client_id){
+    $today = now()->format('Y-m-d');
+
+    $count = StudentAttendanceModel::join('adm_tran_routine as r', function ($join) use ($today) {
+        $join->on('adm_trn_student_attendence.routine_id', '=', 'r.routine_id')
+             ->where('r.date', '=', $today);
+    })
+    ->leftJoin('adm_trn_notification_users as nu', 'nu.user_id', '=', 'adm_trn_student_attendence.student_id')
+    ->leftJoin('adm_trn_notification_headers as nh', function ($join) use ($today) {
+        $join->on('nh.notification_header_id', '=', 'nu.notification_header_id')
+             ->where('nh.action_date', '=', $today);
+    })
+    ->where('adm_trn_student_attendence.client_id', $client_id)
+    ->whereNull('nh.notification_header_id')
+    ->select('adm_trn_student_attendence.student_id')
+    ->count();
+    
+    if($count != 0)
+    {
+      $studentRow = StudentAttendanceModel::join('adm_tran_routine as r', function ($join) use ($today) {
+        $join->on('adm_trn_student_attendence.routine_id', '=', 'r.routine_id')
+             ->where('r.date', '=', $today);
+      })
+      ->where('adm_trn_student_attendence.client_id', $client_id)
+      ->select('adm_trn_student_attendence.client_id', 'adm_trn_student_attendence.created_by')
+      ->first();
+
+      if ($studentRow) {
+        $notificationHeaderId = NotificationHeader::insertGetId([
+            'user_type'      => 's',
+            'send_date_time' => now(),
+            'action_date'    => $today,
+            'platform'       => 'w',
+            'client_id'      => $studentRow->client_id,
+            'created_by'     => $studentRow->created_by,
+        ]);
+
+        $students = StudentAttendanceModel::join('adm_tran_routine as r', function ($join) use ($today) {
+          $join->on('adm_trn_student_attendence.routine_id', '=', 'r.routine_id')
+               ->where('r.date', '=', $today);
+        })
+        ->leftJoin('adm_trn_notification_users as nu', 'nu.user_id', '=', 'adm_trn_student_attendence.student_id')
+        ->leftJoin('adm_trn_notification_headers as nh', function ($join) use ($today) {
+            $join->on('nh.notification_header_id', '=', 'nu.notification_header_id')
+                ->where('nh.action_date', '=', $today)
+                ->where('nh.platform', '=', 'w');
+        })
+        ->where('adm_trn_student_attendence.client_id', $client_id)
+        ->whereNull('nh.notification_header_id')
+        ->select(
+            'adm_trn_student_attendence.student_id as user_id',
+            'adm_trn_student_attendence.client_id',
+            'adm_trn_student_attendence.created_by'
+        )
+        ->get();
+
+        $insertData = [];
+        foreach ($students as $row) {
+            $insertData[] = [
+                'notification_header_id' => $notificationHeaderId,
+                'user_id'                => $row->user_id,
+                'client_id'              => $row->client_id,
+                'created_by'             => $row->created_by,
+            ];
+        }
+
+        if (!empty($insertData)) {
+          NotificationUser::insert($insertData);
+        }
+      }
+    }  
+  }
+
+  public function sendWhatsappAlert(Request $request, $client_id)
   {
-    $numbers = ["919874478444", "917761801553", "916302847899", "917892254072"]; 
-    $studentNames = ["Sampurna Ghosh", "Prashant Kumar", "Manas Pati", "Chirag S Shetty"]; 
+    $today = now()->format('Y-m-d');
+    $max_no_of_alerts = checkMailConfiguration('at_a_time_no_of_whatsapp_msg', $client_id);
+
+    $students = NotificationHeader::join('adm_trn_notification_users as nu', function ($join) {
+            $join->on('nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+                 ->where('nu.is_sent', '=', 'n');
+        })
+        ->join('adm_trn_student_attendence as sat', function ($join) {
+            $join->on('sat.student_id', '=', 'nu.user_id')
+                 ->where('sat.attendence_type', '=', '0');
+        })
+        ->join('adm_tran_routine as r', function ($join) use ($today) {
+            $join->on('r.routine_id', '=', 'sat.routine_id')
+                 ->where('r.date', '=', $today);
+        })
+        ->join('users as u', 'u.id', '=', 'sat.student_id')
+        ->where('adm_trn_notification_headers.is_sent', '=', 'n')
+        ->where('adm_trn_notification_headers.action_date', '=', $today)
+        ->where('adm_trn_notification_headers.platform', '=', 'w')
+        ->where('adm_trn_notification_headers.client_id', '=', $client_id)
+        ->select(
+            'nu.notification_user_id', 
+            'nu.notification_header_id',
+            'nu.updated_by',
+            DB::raw('COUNT(u.id) as num_absent_class'),
+            'u.mobile',
+            'u.full_name'
+        )
+        ->groupBy('sat.student_id')
+        ->orderByDesc('nu.updated_by')
+        ->limit((int) $max_no_of_alerts)
+        ->get();
+
 
     $toAndComponents = [];
-
-    foreach ($numbers as $index => $num) {
-        $toAndComponents[] = [
-            "to" => [$num], 
-            "components" => [
-                "header_1" => [
-                    "type" => "text",
-                    "value" => "Attendance Alert"
-                ],
-                "body_1" => [
-                    "type" => "text",
-                    "value" => $studentNames[$index] ?? "Student"
-                ],
-                "body_2" => [
-                    "type" => "text",
-                    "value" => "Absent"
-                ],
-                "body_3" => [
-                    "type" => "text",
-                    "value" => now()->format('d M Y')
-                ],
-            ]
-        ];
+    foreach ($students as $student) {
+      $toAndComponents[] = [
+        "to" => [$student->mobile],
+        "components" => [
+          "header_1" => [
+              "type" => "text",
+              "value" => "Attendance Alert"
+          ],
+          "body_1" => [
+              "type" => "text",
+              "value" => $student->full_name ?? "Student"
+          ],
+          "body_2" => [
+              "type" => "text",
+              "value" => (string)$student->num_absent_class
+          ],
+          "body_3" => [
+              "type" => "text",
+              "value" => $today
+          ],
+        ]
+      ];
     }
 
     $payload = [
-        "integrated_number" => "919880411364",
-        "content_type" => "template",
-        "payload" => [
-            "messaging_product" => "whatsapp",
-            "type" => "template",
-            "template" => [
-                "name" => "absent_testing",
-                "language" => [
-                    "code" => "en",
-                    "policy" => "deterministic"
-                ],
-                "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
-                // "to_and_components" => $toAndComponents //if you want to use loop use this
-                "to_and_components" => [ //direct json
-                  [
-                      "to" => ["919874478444"], // Sampurna
-                      "components" => [
-                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
-                          "body_1"  => ["type" => "text", "value" => "Sampurna Ghosh"],
-                          "body_2"  => ["type" => "text", "value" => "Absent"],
-                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
-                      ]
-                  ],
-                  [
-                      "to" => ["917761801553"], // Prashant
-                      "components" => [
-                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
-                          "body_1"  => ["type" => "text", "value" => "Prashant Kumar"],
-                          "body_2"  => ["type" => "text", "value" => "Absent"],
-                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
-                      ]
-                  ],
-                  [
-                      "to" => ["916302847899"], // Manas
-                      "components" => [
-                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
-                          "body_1"  => ["type" => "text", "value" => "Manas Pati"],
-                          "body_2"  => ["type" => "text", "value" => "Absent"],
-                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
-                      ]
-                  ],
-                  [
-                      "to" => ["917892254072"], // Chirag
-                      "components" => [
-                          "header_1" => ["type" => "text", "value" => "Attendance Alert"],
-                          "body_1"  => ["type" => "text", "value" => "Chirag S Shetty"],
-                          "body_2"  => ["type" => "text", "value" => "Absent"],
-                          "body_3"  => ["type" => "text", "value" => now()->format('d M Y')],
-                      ]
-                  ]
-              ]
-
-            ]
+      "integrated_number" => "919880411364",
+      "content_type" => "template",
+      "payload" => [
+        "messaging_product" => "whatsapp",
+        "type" => "template",
+        "template" => [
+          "name" => "absent_testing",
+          "language" => [
+              "code" => "en",
+              "policy" => "deterministic"
+          ],
+          "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
+          "to_and_components" => $toAndComponents 
         ]
+      ]
     ];
   
       $curl = curl_init();
@@ -273,6 +338,22 @@ class CronController extends Controller
   
       $response = curl_exec($curl);
       curl_close($curl);
+
+      $notificationUserIds = $students->pluck('notification_user_id')->toArray();
+
+    if (!empty($notificationUserIds)) {
+        NotificationUser::whereIn('notification_user_id', $notificationUserIds)
+            ->update(['is_sent' => 'y']);
+
+        NotificationHeader::join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+            ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
+                $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+                     ->where('nu2.is_sent', '=', 'n');
+            })
+            ->whereIn('nu.notification_user_id', $notificationUserIds)
+            ->whereNull('nu2.notification_user_id')
+            ->update(['adm_trn_notification_headers.is_sent' => 'y']);
+    }
   
       return response()->json(json_decode($response, true));
   }
