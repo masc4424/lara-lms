@@ -4468,8 +4468,8 @@ ON
     public function attendence_by_course_structure(Request $request, $academic_struct_id = null)
     {
         try {
-            $startDate = $request->query('start_date') ?: now()->subDays(6)->format('Y-m-d');
-            $endDate   = $request->query('end_date') ?: now()->format('Y-m-d');
+            // Get limit from request, default to 7 (last 7 marked attendance records)
+            $limit = $request->query('limit', 7);
 
             $structureIds = CommonModel::parentChildAccountStructure($academic_struct_id);
             $attendanceDataCheck = [];
@@ -4489,17 +4489,26 @@ ON
 
                     $courseAttendanceData = [];
 
-                    // Terms for this structure
+                    // Terms for this structure (keeping same query as requested)
                     $terms = Terms::where('academic_struct_id', $structId)
                         ->where('is_active', 'y')
                         ->orderBy('start_date', 'asc')
                         ->get(['term_id', 'term_name', 'start_date', 'end_date', 'term_type']);
 
                     foreach ($coursesData as $course) {
-                        // Routines within date range
-                        $routines = RoutineModel::where('course_id', $course->courses_id)
-                            ->where('is_active', 'y')
-                            ->whereBetween('date', [$startDate, $endDate])
+                        // Get last N routines with marked attendance
+                        $routines = DB::table('adm_tran_routine as r')
+                            ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                            ->join('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                            ->where('rh.course_id', $course->courses_id)
+                            ->where('r.is_active', 'y')
+                            ->where('rh.is_active', 'y')
+                            ->where('sa.is_active', 'y')
+                            ->whereDate('r.created_at', '<=', now())
+                            ->select('r.routine_id', 'r.created_at as routine_date')
+                            ->groupBy('r.routine_id', 'r.created_at')
+                            ->orderBy('r.created_at', 'desc')
+                            ->limit($limit)
                             ->get();
 
                         $courseAttendanceStats = [
@@ -4526,11 +4535,9 @@ ON
                                 ->count();
                             $courseAttendanceStats['students_enrolled'] = $students;
 
-                            $attendanceRecords = DB::table('adm_trn_student_attendence as sa')
-                                ->join('users as u', 'sa.student_id', '=', 'u.id')
+                            $attendanceRecords = DB::table('adm_trn_student_attendence')
                                 ->whereIn('routine_id', $routineIds)
                                 ->where('is_active', 'y')
-                                ->where('u.academic_struct_id', $structId)
                                 ->get();
 
                             $totalRecords = $attendanceRecords->count();
@@ -4549,38 +4556,75 @@ ON
                                 $courseAttendanceStats['average_attendance_per_class'] = round($totalRecords / $routines->count(), 2);
                             }
 
-                            $dailyAttendance = DB::table('adm_trn_student_attendence as asa')
-                                ->join('adm_tran_routine as r', 'asa.routine_id', '=', 'r.routine_id')
-                                ->whereIn('asa.routine_id', $routineIds)
-                                ->where('asa.is_active', 'y')
-                                ->whereBetween('r.date', [$startDate, $endDate])
+                            // Get detailed attendance per routine date
+                            $dailyAttendance = DB::table('adm_trn_student_attendence as sa')
+                                ->join('adm_tran_routine as r', 'sa.routine_id', '=', 'r.routine_id')
+                                ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                                ->whereIn('sa.routine_id', $routineIds)
+                                ->where('sa.is_active', 'y')
                                 ->select(
-                                    'r.date',
+                                    'r.routine_id',
+                                    DB::raw('DATE(r.created_at) as date'),
                                     DB::raw('COUNT(*) as total_records'),
-                                    DB::raw('SUM(CASE WHEN asa.attendence_type = "1" THEN 1 ELSE 0 END) as present'),
-                                    DB::raw('SUM(CASE WHEN asa.attendence_type = "0" THEN 1 ELSE 0 END) as absent'),
-                                    DB::raw('ROUND((SUM(CASE WHEN asa.attendence_type = "1" THEN 1 ELSE 0 END) / COUNT(*)) * 100, 2) as percentage')
+                                    DB::raw('SUM(CASE WHEN sa.attendence_type = "1" THEN 1 ELSE 0 END) as present'),
+                                    DB::raw('SUM(CASE WHEN sa.attendence_type = "0" THEN 1 ELSE 0 END) as absent'),
+                                    DB::raw('ROUND((SUM(CASE WHEN sa.attendence_type = "1" THEN 1 ELSE 0 END) / COUNT(*)) * 100, 2) as percentage')
                                 )
-                                ->groupBy('r.date')
-                                ->orderBy('r.date', 'asc')
+                                ->groupBy('r.routine_id', DB::raw('DATE(r.created_at)'))
+                                ->orderBy(DB::raw('DATE(r.created_at)'), 'desc')
                                 ->get();
 
-                            $courseAttendanceStats['daily_attendance'] = $dailyAttendance->map(function($item) {
+                            // Group by date and average the attendance for multiple routines on same date
+                            $dailyAttendanceGrouped = [];
+                            foreach ($dailyAttendance as $item) {
+                                $date = $item->date;
+                                
+                                if (!isset($dailyAttendanceGrouped[$date])) {
+                                    $dailyAttendanceGrouped[$date] = [
+                                        'date' => $date,
+                                        'day' => date('D', strtotime($date)),
+                                        'routine_ids' => [],
+                                        'total_records' => 0,
+                                        'present' => 0,
+                                        'absent' => 0,
+                                        'percentages' => []
+                                    ];
+                                }
+                                
+                                $dailyAttendanceGrouped[$date]['routine_ids'][] = $item->routine_id;
+                                $dailyAttendanceGrouped[$date]['total_records'] += $item->total_records;
+                                $dailyAttendanceGrouped[$date]['present'] += $item->present;
+                                $dailyAttendanceGrouped[$date]['absent'] += $item->absent;
+                                $dailyAttendanceGrouped[$date]['percentages'][] = $item->percentage;
+                            }
+
+                            // Calculate averaged percentage for each date
+                            $courseAttendanceStats['daily_attendance'] = array_map(function($item) {
+                                $avgPercentage = count($item['percentages']) > 0 
+                                    ? round(array_sum($item['percentages']) / count($item['percentages']), 2) 
+                                    : 0;
+                                
                                 return [
-                                    'date' => $item->date,
-                                    'day' => date('D', strtotime($item->date)),
-                                    'total_records' => $item->total_records,
-                                    'present' => $item->present,
-                                    'absent' => $item->absent,
-                                    'percentage' => $item->percentage
+                                    'routine_ids' => implode(',', $item['routine_ids']), // Show all routine IDs
+                                    'date' => $item['date'],
+                                    'day' => $item['day'],
+                                    'total_records' => $item['total_records'],
+                                    'present' => $item['present'],
+                                    'absent' => $item['absent'],
+                                    'percentage' => $avgPercentage
                                 ];
-                            })->toArray();
+                            }, $dailyAttendanceGrouped);
+
+                            // Sort by date descending
+                            usort($courseAttendanceStats['daily_attendance'], function($a, $b) {
+                                return strtotime($b['date']) - strtotime($a['date']);
+                            });
                         }
 
                         $courseAttendanceData[] = $courseAttendanceStats;
                     }
 
-                    // Prepare term-level hierarchy data
+                    // Prepare term-level hierarchy data (keeping same as requested)
                     $termsWithProgramsCourses = [];
                     foreach ($terms as $term) {
                         // Term category (from getProgramListByTerm)
@@ -4662,35 +4706,62 @@ ON
                 }
             }
 
-            // Chart preparation
-            $chartData = [];
-            $dateRange = new \DatePeriod(new \DateTime($startDate), new \DateInterval('P1D'), (new \DateTime($endDate))->modify('+1 day'));
-            $rangeData = [];
-            foreach ($dateRange as $dateObj) {
-                $date = $dateObj->format('Y-m-d');
-                $dayName = $dateObj->format('D');
-                $rangeData[$date] = ['day' => $dayName, 'total' => 0, 'present' => 0];
-            }
-
+            // Chart preparation - aggregate daily attendance from all courses with AVERAGING for duplicate dates
+            $chartDataMap = [];
+            
             foreach ($attendanceDataCheck as $structData) {
                 foreach ($structData['courses_attendance'] as $courseData) {
                     foreach ($courseData['daily_attendance'] as $dailyData) {
-                        if (isset($rangeData[$dailyData['date']])) {
-                            $rangeData[$dailyData['date']]['total'] += $dailyData['total_records'];
-                            $rangeData[$dailyData['date']]['present'] += $dailyData['present'];
+                        $date = $dailyData['date'];
+                        
+                        if (!isset($chartDataMap[$date])) {
+                            $chartDataMap[$date] = [
+                                'date' => $date,
+                                'day' => $dailyData['day'],
+                                'entries' => []
+                            ];
                         }
+                        
+                        // Store each entry to calculate average later
+                        $chartDataMap[$date]['entries'][] = [
+                            'total' => $dailyData['total_records'],
+                            'present' => $dailyData['present']
+                        ];
                     }
                 }
             }
 
-            foreach ($rangeData as $date => $data) {
-                $percentage = $data['total'] > 0 ? round(($data['present'] / $data['total']) * 100, 0) : 0;
+            // Convert to array and calculate AVERAGE percentages for duplicate dates
+            $chartData = [];
+            foreach ($chartDataMap as $date => $data) {
+                $totalPercentage = 0;
+                $entryCount = count($data['entries']);
+                
+                // Calculate percentage for each entry and average them
+                foreach ($data['entries'] as $entry) {
+                    if ($entry['total'] > 0) {
+                        $totalPercentage += ($entry['present'] / $entry['total']) * 100;
+                    }
+                }
+                
+                $averagePercentage = $entryCount > 0 ? round($totalPercentage / $entryCount, 0) : 0;
+                
                 $chartData[] = [
                     'date' => $date,
                     'day' => strtoupper($data['day']),
-                    'percentage' => $percentage
+                    'percentage' => $averagePercentage
                 ];
             }
+
+            // Sort by date descending (most recent first) and limit to requested number
+            usort($chartData, function($a, $b) {
+                return strtotime($b['date']) - strtotime($a['date']);
+            });
+            
+            $chartData = array_slice($chartData, 0, $limit);
+            
+            // Reverse to show chronological order in chart
+            $chartData = array_reverse($chartData);
 
             return response()->json([
                 'status' => 'success',
@@ -4702,6 +4773,7 @@ ON
                     'chart_data' => $chartData,
                     'summary' => [
                         'total_structures' => count($attendanceDataCheck),
+                        'total_classes_shown' => count($chartData),
                         'overall_attendance_percentage' => count($attendanceDataCheck) > 0 ?
                             round(array_sum(array_column($attendanceDataCheck, 'overall_attendance_percentage')) / count($attendanceDataCheck), 2) : 0
                     ],
