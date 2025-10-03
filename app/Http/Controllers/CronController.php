@@ -288,7 +288,7 @@ class CronController extends Controller
         "components" => [
           "header_1" => [
               "type" => "text",
-              "value" => "Attendance Alert"
+              "value" => "$student->full_name"
           ],
           "body_1" => [
               "type" => "text",
@@ -305,7 +305,7 @@ class CronController extends Controller
         ]
       ];
     }
-
+    
     $payload = [
       "integrated_number" => "919880411364",
       "content_type" => "template",
