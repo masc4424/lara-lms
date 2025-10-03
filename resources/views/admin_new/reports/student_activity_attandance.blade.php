@@ -26,7 +26,12 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Student Activity</h5>
+      <h5 class="card-header d-flex align-items-center">
+        <a href="{{ route('reports.user_structure_count_report', ['academic_struct_id' => $academic_struct_id]) }}" class="me-2 text-decoration-none">
+            <i class="ti ti-arrow-left"></i>
+        </a>
+        Student Activity
+      </h5>
     </div>
   </div>
 </div>
