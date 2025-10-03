@@ -111,7 +111,7 @@
                   <h6 class="mb-0">Student Count</h6>
                   <small class="text-muted">Count</small>
                 </div>
-                <div><small class="text-muted" id="studentCount">--</small></div>
+                <div><small class="" id="studentCount">--</small></div>
               </div>
             </li>
 
@@ -121,7 +121,7 @@
                   <h6 class="mb-0">Classes Taken</h6>
                   <small class="text-muted">Count</small>
                 </div>
-                <div><small class="text-muted" id="classesTaken">--</small></div>
+                <div><small class="" id="classesTaken">--</small></div>
               </div>
             </li>
 
@@ -153,7 +153,7 @@
                   <h6 class="mb-0">Course Completion</h6>
                   <small class="text-muted">Percentage</small>
                 </div>
-                <div><small class="text-muted" id="courseCompletion">--</small></div>
+                <div><small class="" id="courseCompletion">--</small></div>
               </div>
             </li>
 
@@ -163,7 +163,7 @@
                   <h6 class="mb-0">Quiz Assigned</h6>
                   <small class="text-muted">Count</small>
                 </div>
-                <div><small class="text-muted" id="quizAssigned">--</small></div>
+                <div><small class="" id="quizAssigned">--</small></div>
               </div>
             </li>
           </ul>

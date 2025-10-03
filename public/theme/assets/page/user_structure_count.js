@@ -535,9 +535,15 @@ function displayCourse(index) {
 }
 
 function reinitializeProgressChart() {
-  // Clear existing chart
+  // Clear existing chart and destroy any ApexCharts instance
   const chartElement = document.querySelector('.chart-progress');
   if (chartElement) {
+    // Destroy existing chart if it exists
+    if (chartElement._apexChart) {
+      chartElement._apexChart.destroy();
+    }
+    
+    // Clear the container
     chartElement.innerHTML = '';
     
     // Reinitialize with new data

@@ -4303,12 +4303,12 @@ ON
 
                     // Add course stats and image processing into each course
                     $coursesWithStats = $coursesData->map(function ($course) use ($academic_struct_id) {
-                        // Query 1: Student Count - Use original academic_struct_id (18)
-                        $studentCount = DB::table('adm_tran_course_student as cs')
-                            ->join('adm_mst_section as s', 'cs.section_id', '=', 's.section_id')
-                            ->where('cs.course_id', $course->courses_id)
-                            ->where('s.academic_struct_id', $academic_struct_id)
-                            ->count();
+                        // Query 1: Student Count - Use original academic_struct_id
+                        $instituteUsers = User::getInstituteUserCount($academic_struct_id);
+                        $studentCount = collect($instituteUsers)
+                            ->where('role_name', 'Student')
+                            ->first()
+                            ->number_role_user ?? 0;
 
                         // Query 2: Classes Taken and Attendance - Use original academic_struct_id (18)
                         $classesData = DB::table('adm_tran_routine as r')
@@ -4526,9 +4526,11 @@ ON
                                 ->count();
                             $courseAttendanceStats['students_enrolled'] = $students;
 
-                            $attendanceRecords = DB::table('adm_trn_student_attendence')
+                            $attendanceRecords = DB::table('adm_trn_student_attendence as sa')
+                                ->join('users as u', 'sa.student_id', '=', 'u.id')
                                 ->whereIn('routine_id', $routineIds)
                                 ->where('is_active', 'y')
+                                ->where('u.academic_struct_id', $structId)
                                 ->get();
 
                             $totalRecords = $attendanceRecords->count();
