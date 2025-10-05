@@ -185,6 +185,7 @@ class CronController extends Controller
              ->where('nh.action_date', '=', $today);
     })
     ->where('adm_trn_student_attendence.client_id', $client_id)
+    ->where('adm_trn_student_attendence.attendence_type', '0')
     ->whereNull('nh.notification_header_id')
     ->select('adm_trn_student_attendence.student_id')
     ->count();
@@ -232,7 +233,9 @@ class CronController extends Controller
           ON
               nh.notification_header_id = nu.notification_header_id AND nh.action_date = DATE_FORMAT(CURDATE(), '%Y-%m-%d') AND nh.platform = 'w'
           WHERE
-              sat.client_id = ".$client_id." AND nh.notification_header_id IS NULL
+              sat.client_id = ".$client_id." AND nh.notification_header_id IS NULL 
+          AND 
+            sat.attendence_type = '0'
           GROUP BY sat.student_id;
           "
         );
