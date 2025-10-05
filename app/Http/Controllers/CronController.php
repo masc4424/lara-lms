@@ -209,40 +209,36 @@ class CronController extends Controller
             'created_by'     => $studentRow->created_by,
         ]);
 
-        $students = StudentAttendanceModel::join('adm_tran_routine as r', function ($join) use ($today) {
-          $join->on('adm_trn_student_attendence.routine_id', '=', 'r.routine_id')
-               ->where('r.date', '=', $today);
-        })
-        ->leftJoin('adm_trn_notification_users as nu', 'nu.user_id', '=', 'adm_trn_student_attendence.student_id')
-        ->leftJoin('adm_trn_notification_headers as nh', function ($join) use ($today) {
-            $join->on('nh.notification_header_id', '=', 'nu.notification_header_id')
-                ->where('nh.action_date', '=', $today)
-                ->where('nh.platform', '=', 'w');
-        })
-        ->where('adm_trn_student_attendence.client_id', $client_id)
-        ->whereNull('nh.notification_header_id')
-        ->select(
-            'adm_trn_student_attendence.student_id as user_id',
-            'adm_trn_student_attendence.client_id',
-            'adm_trn_student_attendence.created_by'
-        )
-        ->get();
-
-        $insertData = [];
-        foreach ($students as $row) {
-            $insertData[] = [
-                'notification_header_id' => $notificationHeaderId,
-                'user_id'                => $row->user_id,
-                'client_id'              => $row->client_id,
-                'created_by'             => $row->created_by,
-            ];
-        }
-
-        if (!empty($insertData)) {
-          NotificationUser::insert($insertData);
-        }
+        DB::statement("INSERT INTO `adm_trn_notification_users`(
+            `notification_header_id`,
+            `user_id`,
+            `client_id`,
+            `created_by`
+          )
+          SELECT
+              ".$notificationHeaderId." AS notification_header_id,
+              sat.student_id AS user_id,
+              sat.client_id AS client_id,
+              sat.created_by
+          FROM
+              `adm_trn_student_attendence` AS sat
+          JOIN adm_tran_routine AS r
+          ON
+              sat.routine_id = r.routine_id AND r.date = DATE_FORMAT(CURDATE(), '%Y-%m-%d')
+          LEFT JOIN adm_trn_notification_users AS nu
+          ON
+              nu.user_id = sat.student_id
+          LEFT JOIN adm_trn_notification_headers AS nh
+          ON
+              nh.notification_header_id = nu.notification_header_id AND nh.action_date = DATE_FORMAT(CURDATE(), '%Y-%m-%d') AND nh.platform = 'w'
+          WHERE
+              sat.client_id = ".$client_id." AND nh.notification_header_id IS NULL
+          GROUP BY sat.student_id;
+          "
+        );
       }
-    }  
+    } 
+    return true;
   }
 
   public function sendWhatsappAlert(Request $request, $client_id)
@@ -253,81 +249,87 @@ class CronController extends Controller
     $students = NotificationHeader::join('adm_trn_notification_users as nu', function ($join) {
             $join->on('nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
                  ->where('nu.is_sent', '=', 'n');
-        })
-        ->join('adm_trn_student_attendence as sat', function ($join) {
-            $join->on('sat.student_id', '=', 'nu.user_id')
-                 ->where('sat.attendence_type', '=', '0');
-        })
-        ->join('adm_tran_routine as r', function ($join) use ($today) {
-            $join->on('r.routine_id', '=', 'sat.routine_id')
-                 ->where('r.date', '=', $today);
-        })
-        ->join('users as u', 'u.id', '=', 'sat.student_id')
-        ->where('adm_trn_notification_headers.is_sent', '=', 'n')
-        ->where('adm_trn_notification_headers.action_date', '=', $today)
-        ->where('adm_trn_notification_headers.platform', '=', 'w')
-        ->where('adm_trn_notification_headers.client_id', '=', $client_id)
-        ->select(
-            'nu.notification_user_id', 
-            'nu.notification_header_id',
-            'nu.updated_by',
-            DB::raw('COUNT(u.id) as num_absent_class'),
-            'u.mobile',
-            'u.full_name'
-        )
-        ->groupBy('sat.student_id')
-        ->orderByDesc('nu.updated_by')
-        ->limit((int) $max_no_of_alerts)
-        ->get();
+      })
+      ->join('adm_trn_student_attendence as sat', function ($join) {
+          $join->on('sat.student_id', '=', 'nu.user_id')
+                ->where('sat.attendence_type', '=', '0');
+      })
+      ->join('adm_tran_routine as r', function ($join) use ($today) {
+          $join->on('r.routine_id', '=', 'sat.routine_id')
+                ->where('r.date', '=', $today);
+      })
+      ->join('users as u', 'u.id', '=', 'sat.student_id')
+      ->where('adm_trn_notification_headers.is_sent', '=', 'n')
+      ->where('adm_trn_notification_headers.action_date', '=', $today)
+      ->where('adm_trn_notification_headers.platform', '=', 'w')
+      ->where('adm_trn_notification_headers.client_id', '=', $client_id)
+      ->select(
+          'nu.notification_user_id', 
+          'nu.notification_header_id',
+          'nu.updated_at',
+          DB::raw('COUNT(u.id) as num_absent_class'),
+          'u.mobile',
+          'u.full_name'
+      )
+      ->groupBy('sat.student_id')
+      ->orderByDesc('nu.updated_at')
+      ->limit((int) $max_no_of_alerts)
+      ->get();
 
+    $notificationUserIds = $students->pluck('notification_user_id')->toArray();
 
-    $toAndComponents = [];
-    foreach ($students as $student) {
-      $mobile = preg_replace('/\D/', '', $student->mobile); 
+    if (!empty($notificationUserIds)) {
 
-      if (strlen($mobile) === 10) {
-          $mobile = '91' . $mobile;
+      NotificationUser::whereIn('notification_user_id', $notificationUserIds)
+          ->update(['updated_at' => now()]);
+
+      $toAndComponents = [];
+      foreach ($students as $student) {
+        $mobile = preg_replace('/\D/', '', $student->mobile); 
+
+        if (strlen($mobile) === 10) {
+            $mobile = '91' . $mobile;
+        }
+        $toAndComponents[] = [
+          "to" => [$mobile],
+          "components" => [
+            "header_1" => [
+                "type" => "text",
+                "value" => "$student->full_name"
+            ],
+            "body_1" => [
+                "type" => "text",
+                "value" => $student->full_name ?? "Student"
+            ],
+            "body_2" => [
+                "type" => "text",
+                "value" => (string)$student->num_absent_class
+            ],
+            "body_3" => [
+                "type" => "text",
+                "value" => $today
+            ],
+          ]
+        ];
       }
-      $toAndComponents[] = [
-        "to" => [$mobile],
-        "components" => [
-          "header_1" => [
-              "type" => "text",
-              "value" => "$student->full_name"
-          ],
-          "body_1" => [
-              "type" => "text",
-              "value" => $student->full_name ?? "Student"
-          ],
-          "body_2" => [
-              "type" => "text",
-              "value" => (string)$student->num_absent_class
-          ],
-          "body_3" => [
-              "type" => "text",
-              "value" => $today
-          ],
+    
+      $payload = [
+        "integrated_number" => "919880411364",
+        "content_type" => "template",
+        "payload" => [
+          "messaging_product" => "whatsapp",
+          "type" => "template",
+          "template" => [
+            "name" => "absent_testing",
+            "language" => [
+                "code" => "en",
+                "policy" => "deterministic"
+            ],
+            "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
+            "to_and_components" => $toAndComponents 
+          ]
         ]
       ];
-    }
-    
-    $payload = [
-      "integrated_number" => "919880411364",
-      "content_type" => "template",
-      "payload" => [
-        "messaging_product" => "whatsapp",
-        "type" => "template",
-        "template" => [
-          "name" => "absent_testing",
-          "language" => [
-              "code" => "en",
-              "policy" => "deterministic"
-          ],
-          "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
-          "to_and_components" => $toAndComponents 
-        ]
-      ]
-    ];
   
       $curl = curl_init();
       curl_setopt_array($curl, [
@@ -344,22 +346,21 @@ class CronController extends Controller
       $response = curl_exec($curl);
       curl_close($curl);
 
-      $notificationUserIds = $students->pluck('notification_user_id')->toArray();
+      
+      NotificationUser::whereIn('notification_user_id', $notificationUserIds)
+          ->update(['is_sent' => 'y']);
 
-    if (!empty($notificationUserIds)) {
-        NotificationUser::whereIn('notification_user_id', $notificationUserIds)
-            ->update(['is_sent' => 'y']);
+      NotificationHeader::join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+          ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
+              $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+                  ->where('nu2.is_sent', '=', 'n');
+          })
+          ->whereIn('nu.notification_user_id', $notificationUserIds)
+          ->whereNull('nu2.notification_user_id')
+          ->update(['adm_trn_notification_headers.is_sent' => 'y']);
 
-        NotificationHeader::join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
-            ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
-                $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
-                     ->where('nu2.is_sent', '=', 'n');
-            })
-            ->whereIn('nu.notification_user_id', $notificationUserIds)
-            ->whereNull('nu2.notification_user_id')
-            ->update(['adm_trn_notification_headers.is_sent' => 'y']);
-    }
-  
       return response()->json(json_decode($response, true));
+    }
+    return true;
   }
 }
