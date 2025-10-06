@@ -1142,7 +1142,7 @@ class ReportsContoller extends Controller
 
 
         $this->data['chartData'] = json_encode($chartData);
-        return view(view_student.'.reports.course', $this->data);
+        return view(view_admin.'.reports.course_performance_struct_report', $this->data);
     }
 
     public function teacher_activity_attandance(Request $request)
