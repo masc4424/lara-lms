@@ -30,6 +30,9 @@ Route::middleware(['web','track.visits'])->group(function () {
 
     require_once('admin.php');
 
+    require_once('cron.php');
+
+
     Route::middleware(['ip_block'])->group(function () {
 
     require_once('student.php');
