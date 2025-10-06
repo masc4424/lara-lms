@@ -12,7 +12,7 @@ window.onload = (function () {
   loadDateRangePicker();
   loadStudentEngagementLast7Days();
   loadCourseByStructure();
-  initializeProgressCharts();
+  // initializeProgressCharts();
   loadAttendanceBarChart();
   loadTeacherActivity();
   
@@ -129,6 +129,12 @@ function initializeProgressCharts() {
   const isDarkStyle = document.documentElement.getAttribute('data-theme') === 'dark' || 
                       document.body.classList.contains('dark-style');
   
+  if (!$('.chart-progress').attr('data-series') || $('.chart-progress').attr('data-series') === '54') {
+    // Show skeleton/spinner instead
+    $('.chart-progress').html('<div class="spinner-border spinner-border-sm" role="status"></div>');
+    return;
+  }
+
   if (isDarkStyle) {
     cardColor = '#2f3349';
     headingColor = '#cbcbe2';
