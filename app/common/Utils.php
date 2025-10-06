@@ -365,6 +365,21 @@ class Utils
 		return $result;
 
 	}
-	
 
+	public static function sendRemainderNotificationEmail($data)
+	{
+		$email_list = $data['email_list'];
+		$template_subject = $data['msg_title'];
+		$values['message_body'] = $data['msg_body'];
+
+		foreach ($email_list as $email) {
+			Mail::send('email.notification-template', $values, function ($message) use ($email, $template_subject) {
+				$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
+				$message->to($email);
+				$message->subject($template_subject);
+			});
+		}
+		
+		return true;
+	}
 }
