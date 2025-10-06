@@ -310,7 +310,7 @@ class CronController extends Controller
             ],
             "body_3" => [
                 "type" => "text",
-                "value" => $today
+                "value" => now()->format('d M Y')
             ],
           ]
         ];
