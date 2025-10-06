@@ -897,6 +897,16 @@ class ReportsContoller extends Controller
         $this->data['programs'] = ProgramModel::getStudentPrograms();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
+        $this->data['student'] = null;
+        $this->data['course'] = null;
+        
+        if($student_id) {
+            $this->data['student'] = DB::table('users')->select('id', 'full_name', 'user_img')->where('id', $student_id)->first();
+        }
+        
+        if($course_id) {
+            $this->data['course'] = DB::table('courses')->select('id', 'title')->where('id', $course_id)->first();
+        }
 
         $chartData = [];
 
@@ -1142,7 +1152,7 @@ class ReportsContoller extends Controller
 
 
         $this->data['chartData'] = json_encode($chartData);
-        return view(view_student.'.reports.course', $this->data);
+        return view(view_admin.'.reports.course_performance_struct_report', $this->data);
     }
 
     public function teacher_activity_attandance(Request $request)

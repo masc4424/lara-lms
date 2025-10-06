@@ -32,6 +32,19 @@ $total_classes = $performance_data ? $performance_data->total_classes : 0;
 $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
 @endphp
 
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h3 class="card-header d-flex align-items-center">
+        <a href="javascript:history.back()" class="me-2 text-decoration-none">
+          <i class="ti ti-arrow-left"></i>
+        </a>
+        Student Attendance Report
+      </h3>
+    </div>
+  </div>
+</div>
+
 <div class="row g-3">
   <!-- Sidebar -->
   <div class="col-md-3">

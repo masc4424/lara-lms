@@ -173,23 +173,14 @@
                 @endforeach
                 
                 <td>
-                  <div class="d-inline-block">
-                    <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                      <i class="text-primary ti ti-dots-vertical"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end m-0">
-                      <li>
-                        <a href="{{ route('reports.student_course_performance_report', [
-                            'student_id' => $student['user_id'],
-                            'program_id' => $program_id ?? 0,
-                            'term_id' => $term_id ?? 0,
-                            'course_id' => $course_id ?? 0
-                          ]) }}" class="dropdown-item">
-                          View Exam Report
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
+                  <a href="{{ route('reports.student_course_performance_report', [
+                      'student_id' => $student['user_id'],
+                      'program_id' => $program_id ?? 0,
+                      'term_id' => $term_id ?? 0,
+                      'course_id' => $course_id ?? 0
+                    ]) }}" class="btn btn-label-primary">
+                    <i class="text-primary ti ti-arrow-right"></i>
+                  </a>
                 </td>
               </tr>
             @endforeach
