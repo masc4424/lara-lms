@@ -897,6 +897,16 @@ class ReportsContoller extends Controller
         $this->data['programs'] = ProgramModel::getStudentPrograms();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
+        $this->data['student'] = null;
+        $this->data['course'] = null;
+        
+        if($student_id) {
+            $this->data['student'] = DB::table('users')->select('id', 'full_name', 'user_img')->where('id', $student_id)->first();
+        }
+        
+        if($course_id) {
+            $this->data['course'] = DB::table('courses')->select('id', 'title')->where('id', $course_id)->first();
+        }
 
         $chartData = [];
 

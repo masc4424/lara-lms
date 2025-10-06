@@ -45,6 +45,23 @@
 @if($course_id)
 <div class="card text-center">
   <div class="card-body" id="course-performance">
+    @if($student && $course)
+    <div class="pb-3">
+      <div class="d-flex align-items-center">
+        <div class="avatar avatar-lg me-3">
+          @if($student->user_img != null && $student->user_img != '' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student->user_img))
+            <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$student->user_img)}}' alt="{{ $student->full_name }}" class="rounded-circle" />
+          @else
+            <img src='{{ Avatar::create($student->full_name)->toBase64() }}' alt="{{ $student->full_name }}" class="rounded-circle" />
+          @endif
+        </div>
+        <div class="text-start">
+          <h5 class="mb-1">{{ $student->full_name }}</h5>
+          <p class="text-muted mb-0">{{ $course->title }}</p>
+        </div>
+      </div>
+    </div>
+    @endif
     <div class="card mb-3" id="canvas-line-area-chart">
       <div class="card-body pt-2">
         <canvas id="lineAreaChart" class="chartjs" data-height="450"></canvas>
