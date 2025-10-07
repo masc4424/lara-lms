@@ -700,7 +700,12 @@ class UserController extends BaseController
 						$rstate = DB::table('allstates')->where('name', trim($val->c87))->first();
 						$rcity = DB::table('cities')->where('name', trim($val->c88))->first();
 
-						$dob = isset($val->c7) && $val->c7 != null ? Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d') : null;
+            if(isset($val->c7) && $val->c7 != null) {
+              $dob = Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d');
+            } else {
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
 						
 						if($value['user_type'] == 't'){
 							$role = DB::table('roles')->where('client_id',$lms_client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;

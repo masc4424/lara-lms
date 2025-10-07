@@ -84,3 +84,14 @@ DROP TABLE adm_gc_marking_scheme_course;
 
 ALTER TABLE adm_tran_rubric
 ADD COLUMN clone_by_id INT NULL AFTER rubric_id;
+
+ALTER TABLE `adm_tran_venue` ADD `bilding_name` VARCHAR(255) NULL DEFAULT NULL AFTER `venue_id`, ADD `bilding_erp_id` VARCHAR(255) NULL DEFAULT NULL AFTER `bilding_name`;
+
+ALTER TABLE `adm_trn_notification_headers`
+	ADD COLUMN `action_date` DATE NULL DEFAULT NULL AFTER `send_date_time`;
+ 
+ALTER TABLE `adm_trn_notification_headers`
+	CHANGE COLUMN `platform` `platform` ENUM('e','s','w') NOT NULL DEFAULT 's' COMMENT 'e=>Email,s=>Inside Application (System), w=>Whatsapp alert' COLLATE 'utf8mb4_general_ci' AFTER `time_zone`;
+
+ALTER TABLE `adm_client_settings_value`
+	ADD COLUMN `at_a_time_no_of_whatsapp_msg` INT(11) NULL DEFAULT NULL AFTER `examination_max_time`;
