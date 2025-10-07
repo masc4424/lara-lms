@@ -13,7 +13,7 @@ use App\ClientSettingsValueModel;
 use App\Models\NotificationHeader;
 use App\Models\NotificationMessages;
 use App\Models\NotificationUser;
-use App\Models\StudentAttendanceModel;
+use App\StudentAttendenceModel;
 use Mail;
 use App\CommonModel;
 use App\Models\ActivityLog;
@@ -352,7 +352,7 @@ class CronController extends Controller
   public function set_whatsapp_msg_for_absent_students(Request $request, $client_id){
     $today = now()->format('Y-m-d');
 
-    $count = StudentAttendanceModel::join('adm_tran_routine as r', function ($join) use ($today) {
+    $count = StudentAttendenceModel::join('adm_tran_routine as r', function ($join) use ($today) {
         $join->on('adm_trn_student_attendence.routine_id', '=', 'r.routine_id')
              ->where('r.date', '=', $today);
     })
@@ -369,7 +369,7 @@ class CronController extends Controller
     
     if($count != 0)
     {
-      $studentRow = StudentAttendanceModel::join('adm_tran_routine as r', function ($join) use ($today) {
+      $studentRow = StudentAttendenceModel::join('adm_tran_routine as r', function ($join) use ($today) {
         $join->on('adm_trn_student_attendence.routine_id', '=', 'r.routine_id')
              ->where('r.date', '=', $today);
       })
@@ -459,87 +459,98 @@ class CronController extends Controller
     $notificationUserIds = $students->pluck('notification_user_id')->toArray();
 
     if (!empty($notificationUserIds)) {
+      $external_api_query = DB::table('adm_tran_external_api_details')->where('external_api_code','R-ATTN-WHATSAPP')
+                                                                            ->where('client_id',$client_id);
+      if($external_api_query->exists()) {
+        $external_api_details = $external_api_query->first();
+        $api_domain_name = $external_api_details->api_domain_name;
+        $apiEndpoint = $external_api_details->api_endpoint;
 
-      NotificationUser::whereIn('notification_user_id', $notificationUserIds)
-          ->update(['updated_at' => now()]);
+        $params = DB::table('adm_tran_external_api_parameters')
+        ->where('external_api_details_id', $external_api_details->external_api_details_id)
+        ->pluck('param_value', 'param_key')
+        ->toArray();
 
-      $toAndComponents = [];
-      foreach ($students as $student) {
-        $mobile = preg_replace('/\D/', '', $student->mobile); 
+        NotificationUser::whereIn('notification_user_id', $notificationUserIds)
+            ->update(['updated_at' => now()]);
 
-        if (strlen($mobile) === 10) {
-            $mobile = '91' . $mobile;
+        $toAndComponents = [];
+        foreach ($students as $student) {
+          $mobile = preg_replace('/\D/', '', $student->mobile); 
+
+          if (strlen($mobile) === 10) {
+              $mobile = '91' . $mobile;
+          }
+          $toAndComponents[] = [
+            "to" => [$mobile],
+            "components" => [
+              "header_1" => [
+                  "type" => "text",
+                  "value" => "$student->full_name"
+              ],
+              "body_1" => [
+                  "type" => "text",
+                  "value" => $student->full_name ?? "Student"
+              ],
+              "body_2" => [
+                  "type" => "text",
+                  "value" => (string)$student->num_absent_class
+              ],
+              "body_3" => [
+                  "type" => "text",
+                  "value" => now()->format('d M Y')
+              ],
+            ]
+          ];
         }
-        $toAndComponents[] = [
-          "to" => [$mobile],
-          "components" => [
-            "header_1" => [
-                "type" => "text",
-                "value" => "$student->full_name"
-            ],
-            "body_1" => [
-                "type" => "text",
-                "value" => $student->full_name ?? "Student"
-            ],
-            "body_2" => [
-                "type" => "text",
-                "value" => (string)$student->num_absent_class
-            ],
-            "body_3" => [
-                "type" => "text",
-                "value" => now()->format('d M Y')
-            ],
+
+        $payload = [
+          "integrated_number" => $params['integrated_number'],
+          "content_type" => "template",
+          "payload" => [
+            "messaging_product" => "whatsapp",
+            "type" => "template",
+            "template" => [
+              "name" => "absent_testing",
+              "language" => [
+                  "code" => "en",
+                  "policy" => "deterministic"
+              ],
+              "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
+              "to_and_components" => $toAndComponents 
+            ]
           ]
         ];
-      }
     
-      $payload = [
-        "integrated_number" => "919880411364",
-        "content_type" => "template",
-        "payload" => [
-          "messaging_product" => "whatsapp",
-          "type" => "template",
-          "template" => [
-            "name" => "absent_testing",
-            "language" => [
-                "code" => "en",
-                "policy" => "deterministic"
+        $curl = curl_init();
+        curl_setopt_array($curl, [
+            CURLOPT_URL => $api_domain_name . '/' . $apiEndpoint,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS => json_encode($payload),
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: ' . $params['content_type'],
+                'authkey: ' . $params['authkey'], 
             ],
-            "namespace" => "738d2ae6_71d8_4441_98c3_3eb9534e4297",
-            "to_and_components" => $toAndComponents 
-          ]
-        ]
-      ];
-  
-      $curl = curl_init();
-      curl_setopt_array($curl, [
-          CURLOPT_URL => 'https://api.msg91.com/api/v5/whatsapp/whatsapp-outbound-message/bulk/',
-          CURLOPT_RETURNTRANSFER => true,
-          CURLOPT_CUSTOMREQUEST => 'POST',
-          CURLOPT_POSTFIELDS => json_encode($payload),
-          CURLOPT_HTTPHEADER => [
-              'Content-Type: application/json',
-              'authkey: 464392AxFysxxNtM68c9428cP1', 
-          ],
-      ]);
-  
-      $response = curl_exec($curl);
-      curl_close($curl);
+        ]);
+    
+        $response = curl_exec($curl);
+        curl_close($curl);
 
-      
-      NotificationUser::whereIn('notification_user_id', $notificationUserIds)
-          ->update(['is_sent' => 'y']);
+        NotificationUser::whereIn('notification_user_id', $notificationUserIds)
+            ->update(['is_sent' => 'y']);
 
-      NotificationHeader::join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
-          ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
-              $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
-                  ->where('nu2.is_sent', '=', 'n');
-          })
-          ->whereIn('nu.notification_user_id', $notificationUserIds)
-          ->whereNull('nu2.notification_user_id')
-          ->update(['adm_trn_notification_headers.is_sent' => 'y']);
+        NotificationHeader::join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+            ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
+                $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+                    ->where('nu2.is_sent', '=', 'n');
+            })
+            ->whereIn('nu.notification_user_id', $notificationUserIds)
+            ->whereNull('nu2.notification_user_id')
+            ->update(['adm_trn_notification_headers.is_sent' => 'y']);
 
-      return response()->json(json_decode($response, true));
+        return response()->json(json_decode($response, true));
+      }
     }
     return true;
   }

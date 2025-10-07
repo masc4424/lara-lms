@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
 use App\User;
+use App\Terms;
 use App\SectionModel;
 use App\MstCourse;
 use App\CourseStudentModel;
@@ -126,9 +127,18 @@ class CourseSectionStudentController extends BaseController
           $mstCourseID = MstCourse::getCourseIdByErpId($val->c1, $lmsClientId);
           $sectionID = SectionModel::getSectionIdByErpId($val->c2, $lmsClientId);
           $userID = User::getStudentByIdentification($val->c4, $lmsClientId);
-
           $courseID = MstCourse::getActiveTerm($mstCourseID, $lmsClientId);
-
+          if(!$courseID) {
+            $term = Terms::where('client_id', $lmsClientId)->where('is_active','y')->where('is_admission','y')->first();
+            if(!$term) {
+              APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            } else {
+              $termID = $term->term_id;
+              DB::statement('CALL termCreateActiveCourse(?,?)', [$termID,0]);
+              $courseID = MstCourse::getActiveTerm($mstCourseID, $lmsClientId);
+            }
+          }
           if ($courseID != null && $sectionID!= null && $userID !=null) {
             $User = CourseStudentModel::upsertCourseSectionUser(
               $lmsClientUserId,
