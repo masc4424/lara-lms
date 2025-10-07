@@ -347,7 +347,6 @@ class MentorController extends Controller
                 ->join('adm_tran_routine as r', 'r.routine_id', 'md.routine_id')
                 ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', 'r.routine_header_id')
                 ->where('md.student_id', $row->id)
-                ->where('md.teacher_id', $mentor_id)
                 ->where('md.client_id', Auth::user()->client_id)
                 ->where('rh.routine_categories', 'Mentor Session')
                 ->count();
