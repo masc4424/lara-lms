@@ -83,7 +83,7 @@
                                     <input type="number"
                                         name="custom_score[{{$student->id}}][{{$marking_scheme->tran_gc_marking_scheme_id}}][]"
                                         class="form-control"
-                                        value="{{$student->get_score ?? 0}}"
+                                        value="{{$student->get_score}}"
                                         placeholder="0"
                                         min="0"
                                         max="{{$marking_scheme->weightage}}"
