@@ -89,7 +89,17 @@ class CourseTeacherController extends BaseController
 						$userDtls = User::where(['email' => $val->c1, 'client_id' => $lms_client_id,'user_type' => 't'])->first();
 	
 						$courseID = MstCourse::getActiveTerm($mstCourseID, $lms_client_id);
-
+            if(!$courseID) {
+              $term = Terms::where('client_id', $lmsClientId)->where('is_active','y')->where('is_admission','y')->first();
+              if(!$term) {
+                APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+                continue;
+              } else {
+                $termID = $term->term_id;
+                DB::statement('CALL termCreateActiveCourse(?,?)', [$termID,0]);
+                $courseID = MstCourse::getActiveTerm($mstCourseID, $lmsClientId);
+              }
+            }
 						if($courseID != null && $sectionID != null){
 							
 							$userId = isset($userDtls) && !empty($userDtls) ? $userDtls->id : null;
