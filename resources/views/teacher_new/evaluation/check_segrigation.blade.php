@@ -137,10 +137,8 @@
                           data-role-id="1"
                           data-max-marks="{{ $question->weightage ?? 0 }}"
                           data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
-                          data-marks-value="0
-
-                          ">
-                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage)}}/{{ formatNumber($question->weightage ? $question->weightage : 0) }}
+                          data-marks-value="{{ $results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0 }}">
+                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
                     </span>
                   </div>
                 </td>
@@ -253,10 +251,8 @@
                           data-role-id="1"
                           data-max-marks="{{ $question->weightage ?? 0 }}"
                           data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
-                          data-marks-value="0
-
-                          ">
-                      {{ formatNumber($results_scutinizer[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage)}}/{{ formatNumber($question->weightage ? $question->weightage : 0) }}
+                          data-marks-value="{{ $results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0 }}">
+                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
                     </span>
                   </div>
                 </td>
@@ -373,10 +369,8 @@
                           data-role-id="1"
                           data-max-marks="{{ $question->weightage ?? 0 }}"
                           data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
-                          data-marks-value="0
-
-                          ">
-                      {{ formatNumber($results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage)}}/{{ formatNumber($question->weightage ? $question->weightage : 0) }}
+                          data-marks-value="{{ $results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0 }}">
+                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
                     </span>
                   </div>
                 </td>

@@ -526,11 +526,17 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
                 });
             }
         })
-        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
-            $join->on('icsv.student_id', 'cs.user_id')
-                 ->where('icsv.tran_gc_marking_scheme_id', $msid);
+        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
+        //     $join->on('icsv.student_id', 'cs.user_id')
+        //          ->where('icsv.tran_gc_marking_scheme_id', $msid);
                 
+        // })
+        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
+            $join->on('icsv.student_id', '=', 'cs.user_id')
+                ->where('icsv.tran_gc_marking_scheme_id', $msid)
+                ->where('icsv.course_id', $cid);
         })
+
         // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
         //     $join->on('icsv.student_id', 'cs.user_id')
         //          ->where('icsv.tran_gc_marking_scheme_id', $msid)
@@ -679,16 +685,16 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 });
             }
         })
-        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
-            $join->on('icsv.student_id', 'cs.user_id')
-                 ->where('icsv.tran_gc_marking_scheme_id', $msid);
-                
-        })
-        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
+        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
         //     $join->on('icsv.student_id', 'cs.user_id')
-        //          ->where('icsv.tran_gc_marking_scheme_id', $msid)
-        //          ->where('icsv.course_id', $cid);
+        //          ->where('icsv.tran_gc_marking_scheme_id', $msid);
+                
         // })
+        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
+            $join->on('icsv.student_id', 'cs.user_id')
+                 ->where('icsv.tran_gc_marking_scheme_id', $msid)
+                 ->where('icsv.course_id', $cid);
+        })
         ->leftJoin('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', 'cs.user_id')
                  ->on('c.term_id', 'ps.term_id');
