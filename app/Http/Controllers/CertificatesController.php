@@ -775,7 +775,7 @@ class CertificatesController extends Controller
     } catch (\Throwable $e) {
         DB::rollback();
         return response()->json([
-            'errors' => ['An error occurred while creating the certificate template.']
+            'errors' => $e->getMessage()
         ], 500);
       }
     } else {
