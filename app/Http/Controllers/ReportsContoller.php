@@ -372,6 +372,7 @@ class ReportsContoller extends Controller
                                     ) AS student_short_name,
                                     u.user_img AS student_image,
                                     u.academic_struct_id,
+                                    u.identification_number,
                                     s.name as section_name,
                                     SUM(
                                         IF(sa.attendence_type = '1', 1, 0)

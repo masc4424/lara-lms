@@ -136,7 +136,7 @@
           <thead>
             <tr>
               <th>Student</th>
-              <th>Section</th>
+              <!-- <th>Section</th> -->
               <th>Total Classes Attended</th>
               <th>Attendance</th>
               <th>Actions</th>  
@@ -156,10 +156,10 @@
                       @endif
                     </div>
                   </div>
-                  <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->roll_no}}</small></div>
+                  <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->identification_number}}</small></div>
                 </div>
               </td>
-              <td><div class="d-flex justify-content-start align-items-center">{{$r_data->section_name}}</div></td>
+              <!-- <td><div class="d-flex justify-content-start align-items-center">{{$r_data->section_name}}</div></td> -->
               <td class=""><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
               <td>
                 @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp
