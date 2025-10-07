@@ -171,7 +171,8 @@ class DepartmentController extends Controller
       $result_set = [];
       if(!empty($result)){
         foreach($result as $key => $val){
-          $result_set[$val->sem_name][$val->is_elective_course][$val->group_name][] = $val;
+          $group_key = ($val->is_elective_course === 'n') ? 'cc' : $val->group_name;
+          $result_set[$val->sem_name][$val->is_elective_course][$group_key][] = $val;
         }
       }
 

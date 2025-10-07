@@ -305,10 +305,15 @@ class ReportsContoller extends Controller
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
                                     LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
                                     LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
+                                    INNER JOIN users u ON u.id = sa.student_id and u.user_type = 's'
                                     WHERE r.course_id = ".$request->course_id;
             if($request->section_id)
             {
-              $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
+            $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
+            }
+            if($request->academic_struct_id)
+            {
+            $class_taken_query .= " AND u.academic_struct_id = ".$request->academic_struct_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -350,9 +355,14 @@ class ReportsContoller extends Controller
                         $low_attendance_query .= " AND trhs.section_id = ".$request->section_id;
                     }
 
-                    //$low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
-                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1 INNER JOIN adm_tran_program_student ps ON
-                                    ps.user_id = t1.student_id" ;
+                    if($request->academic_struct_id)
+                    {
+                        $low_attendance_query .= " AND u.academic_struct_id = ".$request->academic_struct_id;
+                    }
+
+                    $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
+                    // $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1 INNER JOIN adm_tran_program_student ps ON
+                    //                 ps.user_id = t1.student_id" ;
 
 
                     $low_attendance = DB::select($low_attendance_query);
@@ -361,48 +371,46 @@ class ReportsContoller extends Controller
                     }
                 } 
             }
-            $report_query = "SELECT t1.*, ps.roll_no
-                                FROM (
-                                SELECT
-                                    sa.student_id,
-                                    CONCAT(u.fname, ' ', u.lname) AS student_name,
-                                    CONCAT(
-                                        SUBSTRING(u.fname, 1, 1),
-                                        SUBSTRING(u.lname, 1, 1)
-                                    ) AS student_short_name,
-                                    u.user_img AS student_image,
-                                    u.academic_struct_id,
-                                    u.identification_number,
-                                    s.name as section_name,
-                                    SUM(
-                                        IF(sa.attendence_type = '1', 1, 0)
-                                    ) AS attendance
-                                FROM
-                                    adm_trn_student_attendence sa
-                                INNER JOIN adm_tran_routine r ON
-                                    r.routine_id = sa.routine_id
-                                INNER JOIN `adm_tran_routine_header` AS trh
-                                ON
-                                    trh.routine_header_id = r.routine_header_id
-                                INNER JOIN `adm_tran_routine_header_section` AS trhs
-                                ON
-                                    trhs.routine_header_id = trh.routine_header_id
-                                INNER JOIN adm_mst_section s ON
-                                    s.section_id = trhs.section_id
-                                INNER JOIN users u ON
-                                    u.id = sa.student_id and u.user_type = 's'
-                                WHERE
-                                   r.course_id = ".$request->course_id;
+            
+            $report_query = "SELECT 
+                                cst.user_id as student_id,
+                                CONCAT(u.fname, ' ', u.lname) AS student_name,
+                                CONCAT(
+                                    SUBSTRING(u.fname, 1, 1),
+                                    SUBSTRING(u.lname, 1, 1)
+                                ) AS student_short_name,
+                                u.user_img AS student_image,
+                                u.academic_struct_id,
+                                u.identification_number,
+                                s.name as section_name,
+                                ps.roll_no,
+                                COALESCE(SUM(IF(sa.attendence_type = '1', 1, 0)), 0) AS attendance
+                            FROM
+                                adm_tran_course_student AS cst
+                            INNER JOIN adm_mst_section s ON
+                                s.section_id = cst.section_id
+                            INNER JOIN users u ON
+                                u.id = cst.user_id AND u.user_type = 's'
+                            LEFT JOIN adm_tran_program_student ps ON
+                                ps.user_id = cst.user_id
+                            LEFT JOIN adm_trn_student_attendence sa ON
+                                sa.student_id = cst.user_id
+                            LEFT JOIN adm_tran_routine r ON
+                                r.routine_id = sa.routine_id AND r.course_id = ".$request->course_id."
+                            WHERE cst.course_id = ".$request->course_id;
+
             if($request->section_id) {
-                $report_query   .=  " AND trhs.section_id = ".$request->section_id;
+                $report_query .= " AND cst.section_id = ".$request->section_id;
             }
 
-            $report_query .= " GROUP BY
-                                    sa.student_id) as t1
-                                INNER JOIN adm_tran_program_student ps ON
-                                    ps.user_id = t1.student_id
-                                GROUP BY t1.student_id";
-            
+            if($request->academic_struct_id) {
+                $report_query .= " AND s.academic_struct_id = ".$request->academic_struct_id;
+            }
+
+            $report_query .= " GROUP BY cst.user_id, u.fname, u.lname, u.user_img, u.academic_struct_id, 
+                                u.identification_number, s.name, ps.roll_no
+                            ORDER BY ps.roll_no, u.fname";
+
             $this->data['report_data'] = DB::select($report_query);
             
             //dd($this->data['report_data']);
