@@ -173,7 +173,7 @@
               @endif
 
               <span class="badge rounded-pill bg-label-secondary me-2">
-                Core - {{ (int) $firstCourse->number_of_core_course }}, Elective - {{ (int) $firstCourse->number_of_elective_course }}
+                Core - {{  (int) ($firstCourse->number_of_core_course ?? 0) }}, Elective - {{ (int) ($firstCourse->number_of_elective_course ?? 0) }}
               </span>
 
               @if(permissionCheck(['program_update','All Permission']))
