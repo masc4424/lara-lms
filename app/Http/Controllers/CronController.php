@@ -49,16 +49,11 @@ class CronController extends Controller
       $header = NotificationHeader::where('client_id', $client_id)->where('notification_type', 'r')->where('is_sent', 'n')->first();
 
       if (!$header) {
-        $today = \Carbon\Carbon::now();
-        if ($today->isFriday()) {
-          $sendDateTime = $today->copy()->setTime(17, 30, 0);
-        } else {
-            $sendDateTime = $today->next(\Carbon\Carbon::FRIDAY)->setTime(17, 30, 0);
-        }
+        $today = now();
 
         $header_id = NotificationHeader::insertGetId([
           'user_type'         => 's',
-          'send_date_time'    => $sendDateTime,
+          'send_date_time'    => $today,
           'platform'          => 'e',
           'notification_type' => 'r',
           'client_id'         => $client_id,
