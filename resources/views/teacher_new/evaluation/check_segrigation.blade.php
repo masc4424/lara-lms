@@ -125,7 +125,7 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks)}}
+                    {{formatNumber(collect($results[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $questions->sum('weightage'))}}
                 </td>
                 
                 @foreach($questions as $key => $question)
@@ -239,7 +239,7 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results_scutinizer[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks)}}
+                    {{formatNumber(collect($results_scutinizer[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $questions->sum('weightage'))}}
                 </td>
                 
                 @foreach($questions as $key => $question)
@@ -357,7 +357,7 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results_head_examiner[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks)}}
+                    {{formatNumber(collect($results_head_examiner[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $questions->sum('weightage'))}}
                 </td>
                 
                 @foreach($questions as $key => $question)
