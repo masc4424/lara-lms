@@ -134,8 +134,12 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                         ->join('roles as r',function($join){
-                            $join->on('r.id','mhr.role_id');
-                            //->where('student_specific','y')
+                            $join->on('r.id','mhr.role_id')
+                            ->where('student_specific','y');
+                        })
+                        ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                        $join->on('asur.user_id','users.id')
+                        ->on('r.id','asur.role_id');
                         })
 
                         ->join('adm_tran_program_student as ps',function($join){
@@ -158,7 +162,7 @@ class User extends Authenticatable implements MustVerifyEmail
                         ->groupBy('users.id')
                         ->get();
 
-
+        //dd(count($result));
                      
         return $result;
 
