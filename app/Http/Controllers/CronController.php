@@ -18,6 +18,7 @@ use Mail;
 use App\CommonModel;
 use App\Models\ActivityLog;
 use App\Setting;
+use App\ClientModel;
 use App\common\Utils;
 use Carbon\Carbon;
 use Session;
@@ -195,81 +196,60 @@ class CronController extends Controller
     // dd($count);
 
     if($count != 0)
-    {
-      // $studentRow = User::join('adm_trn_academic_structure_user_role as asur', 'asur.user_id', '=', 'users.id')
-      //   ->join('roles as r', 'r.id', '=', 'asur.role_id')
-      //   ->leftJoin('adm_trn_notification_users as nu', 'nu.user_id', '=', 'users.id')
-      //   ->leftJoin('adm_trn_notification_headers as nh', function ($join) use ($startOfWeek, $endOfWeek) {
-      //       $join->on('nh.notification_header_id', '=', 'nu.notification_header_id')
-      //            ->where('nh.platform', 'e')
-      //            ->where('nh.notification_type', 'r')
-      //            ->whereBetween('nh.action_date', [$startOfWeek, $endOfWeek]);
-      //   })
-      //   ->where('r.client_id', $client_id)
-      //   ->where('r.student_specific', 'y')
-      //   ->where('users.status', 1)
-      //   ->where('users.is_deleted', 'n')
-      //   ->whereNull('nh.notification_header_id')
-      //   ->select('users.id as user_id')
-      //   ->get();
+    { 
+      $header_id = NotificationHeader::insertGetId([
+        'user_type'         => 's',
+        'send_date_time'    => now(),
+        'action_date'       => $today,
+        'platform'          => 'e',
+        'notification_type' => 'r',
+        'client_id'         => $client_id,
+        'is_sent'           => 'n',
+        'created_by'        => $client_id
+      ]);
 
-        // dd($studentRow);
+      NotificationMessages::insertGetId([
+        'notification_header_id' => $header_id,
+        'msg_title'              => 'Remainder',
+        'msg_body'               => 'This is a remainder mail',
+        'client_id'              => $client_id,
+        'is_active'              => 'y',
+        'created_by'             => $client_id
+      ]);
 
-    
-      
-        $header_id = NotificationHeader::insertGetId([
-          'user_type'         => 's',
-          'send_date_time'    => now(),
-          'action_date'       => $today,
-          'platform'          => 'e',
-          'notification_type' => 'r',
-          'client_id'         => $client_id,
-          'is_sent'           => 'n',
-          'created_by'        => $client_id
-        ]);
+      // Insert into adm_trn_notification_users
+      DB::statement("
+          INSERT INTO adm_trn_notification_users (
+            notification_header_id,
+            user_id,
+            client_id,
+            created_by
+          )
+          SELECT 
+            ".$header_id." AS notification_header_id,
+            u.id as user_id, 
+            $client_id,
+            $client_id
+          FROM `roles` as r
+          JOIN adm_trn_academic_structure_user_role as asur 
+              ON asur.role_id = r.id
+          JOIN users as u 
+              ON u.id = asur.user_id
+          LEFT JOIN adm_trn_notification_users as nu 
+              ON nu.user_id = u.id
+          LEFT JOIN adm_trn_notification_headers nh 
+              ON nh.notification_header_id = nu.notification_header_id 
+              AND nh.platform ='e' 
+              AND nh.notification_type = 'r' 
+              AND nh.action_date BETWEEN DATE('2025-10-05') AND DATE('2025-10-11')
+          WHERE r.client_id = 2 
+            AND r.student_specific ='y' 
+            AND u.status=1 
+            AND u.is_deleted ='n' 
+            AND nh.notification_header_id IS NULL;
+      ");
 
-        NotificationMessages::insertGetId([
-          'notification_header_id' => $header_id,
-          'msg_title'              => 'Remainder',
-          'msg_body'               => 'This is a remainder mail',
-          'client_id'              => $client_id,
-          'is_active'              => 'y',
-          'created_by'             => $client_id
-        ]);
-
-        // Insert into adm_trn_notification_users
-        DB::statement("
-            INSERT INTO adm_trn_notification_users (
-              notification_header_id,
-              user_id,
-              client_id,
-              created_by
-            )
-            SELECT 
-              ".$header_id." AS notification_header_id,
-              u.id as user_id, 
-              $client_id,
-              $client_id
-            FROM `roles` as r
-            JOIN adm_trn_academic_structure_user_role as asur 
-                ON asur.role_id = r.id
-            JOIN users as u 
-                ON u.id = asur.user_id
-            LEFT JOIN adm_trn_notification_users as nu 
-                ON nu.user_id = u.id
-            LEFT JOIN adm_trn_notification_headers nh 
-                ON nh.notification_header_id = nu.notification_header_id 
-                AND nh.platform ='e' 
-                AND nh.notification_type = 'r' 
-                AND nh.action_date BETWEEN DATE('2025-10-05') AND DATE('2025-10-11')
-            WHERE r.client_id = 2 
-              AND r.student_specific ='y' 
-              AND u.status=1 
-              AND u.is_deleted ='n' 
-              AND nh.notification_header_id IS NULL;
-        ");
-
-        return true;
+      return true;
       
     }
   }
@@ -278,6 +258,13 @@ class CronController extends Controller
   {
     $today = now()->format('Y-m-d');
     $max_no_of_remainder = checkMailConfiguration('remainder_notification_max_user', $client_id);
+
+    $settings = Setting::first();
+    $logo_url = $settings->logo;
+
+    $client = ClientModel::where('client_id', $client_id)->first();
+    $institution_name = $client->name ?? '';
+    $help_email = $client->help_email ?? '';
 
     $students = NotificationHeader::join('adm_trn_notification_users as nu', function ($join) {
             $join->on('nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
@@ -293,12 +280,23 @@ class CronController extends Controller
           'nu.notification_user_id', 
           'nu.notification_header_id',
           'nu.updated_at',
-          'u.full_name'
+          'u.full_name',
+          'u.id as user_id'
       )
       ->groupBy('nu.user_id')
       ->orderByDesc('nu.updated_at')
       ->limit((int) $max_no_of_remainder)
       ->get();
+
+    $studentUserIds = $students->pluck('user_id')->toArray();
+
+    $course_names = DB::table('adm_tran_course_student as cs')
+      ->join('courses as c', 'c.id', '=', 'cs.course_id')
+      ->whereIn('cs.user_id', $studentUserIds)
+      ->where('cs.client_id', $client_id)
+      ->pluck('c.title')
+      ->unique() 
+      ->implode(', ');
 
     $notificationUserIds = $students->pluck('notification_user_id')->toArray();
 
@@ -309,16 +307,25 @@ class CronController extends Controller
 
       if ($header_data->platform == "e") 
       {
-        $email_list = NotificationUser::getNotificationUserList($header_id);
+        $email_list = DB::table('adm_trn_notification_users as ns')
+          ->join('users', 'users.id', '=', 'ns.user_id')
+          ->whereIn('ns.notification_user_id', $notificationUserIds)
+          ->pluck('users.email')
+          ->toArray();
 
         if (!empty($email_list)) 
         {
           $msg_data = NotificationMessages::where('notification_header_id', $header_id)->first();
 
           $email_data = [
-            'msg_title' => $msg_data->msg_title,
-            'msg_body'  => $msg_data->msg_body,
-            'email_list'=> $email_list
+            'msg_title'         => $msg_data->msg_title,
+            'msg_body'          => $msg_data->msg_body,
+            'email_list'        => $email_list,
+            'logo_url'          => $logo_url,
+            'institution_name' 	=> $institution_name,
+            'help_email'   			=> $help_email,
+            'course_names'      => $course_names,
+    
           ];
 
           Utils::sendRemainderNotificationEmail($email_data);
@@ -332,17 +339,16 @@ class CronController extends Controller
         }
       }
 
-      NotificationUser::whereIn('notification_user_id', $notificationUserIds)
-          ->update(['is_sent' => 'y']);
+      NotificationUser::whereIn('notification_user_id', $notificationUserIds)->update(['is_sent' => 'y']);
 
       NotificationHeader::join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
-          ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
-              $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
-                  ->where('nu2.is_sent', '=', 'n');
-          })
-          ->whereIn('nu.notification_user_id', $notificationUserIds)
-          ->whereNull('nu2.notification_user_id')
-          ->update(['adm_trn_notification_headers.is_sent' => 'y']);
+        ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
+            $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+                ->where('nu2.is_sent', '=', 'n');
+        })
+        ->whereIn('nu.notification_user_id', $notificationUserIds)
+        ->whereNull('nu2.notification_user_id')
+        ->update(['adm_trn_notification_headers.is_sent' => 'y']);
 
       return true;
     }
