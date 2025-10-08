@@ -194,6 +194,11 @@
                     <input value="{{ old('domain')}}" name="domain" type="text" class="form-control" placeholder="" />
                   </div>
                 @endif
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label mb-0" for="parent_domain">{{ __('adminstaticword.Help') }} {{ __('adminstaticword.Email') }}:</label>
+                  <input value="{{ old('help_email')}}" name="help_email" type="email" class="form-control" placeholder="" />
+                </div>
                
 
               </div>  

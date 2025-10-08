@@ -347,6 +347,7 @@ class ClientController extends Controller
           'copyright'=>$request->input('copyright'),
           'parent_domain' => $request->input('parent_domain'),
           'completed_step' =>1,
+          'help_email' => $request->input('help_email'),
           'created_by'=>Auth::User()->id
         ];
         if(permissionCheck(['sub_domain','All Permission']))
@@ -598,7 +599,7 @@ class ClientController extends Controller
           'created_by'=>Auth::User()->id,
           'copyright'=>$request->input('copyright'),
           'parent_domain' => $request->input('parent_domain'),
-
+          'help_email' => $request->input('help_email'),
 
           'width_demo_data'=>$request->input('width_demo_data') == 1 ? 'y' : 'n',
 
