@@ -40,13 +40,13 @@
         <tr>
           <td align="center" style="background-color:#eef0ff; padding:40px 20px;">
             <img src="{{ asset('images/default/notification.png') }}" alt="Notification" width="220" style="width: 475px;display:block;">
-            <div class="" style="display: flex; position: relative;">
-              <span style="position: relative; bottom: 46px; left: 430px;">
+            <div class="" style="display: flex; position: relative; margin-left:83px; margin-top:-45px;">
+              <span style="position:relative !important; bottom:60px; left:91px;">
                 <a href="https://apps.apple.com/in/app/arivoo-lms/id6478858129"> 
                   <img src="{{ asset('images/default/app-store.png') }}" alt="App Store" width="220" style="width: 86px;display:block;">
                 </a>
               </span>
-              <span style="position: relative; left: 450px; bottom: 46px;">
+              <span style="position:relative !important; left:103px; bottom:60px;">
                 <a href="https://play.google.com/store/apps/details?id=com.app.arivoolms&hl=en_IN"> 
                   <img src="{{ asset('images/default/google-play.png') }}" alt="Play Store" width="220" style="width: 85px;display:block;">
                 </a>
