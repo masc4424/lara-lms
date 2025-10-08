@@ -1232,4 +1232,5 @@ return [
     'Pre' => 'Pre',
     'Approved' => 'Approved',
     'Reset' => 'Reset',
+    'Help' => 'Help',
 ];
