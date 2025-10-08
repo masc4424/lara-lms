@@ -449,6 +449,7 @@ class ExaminationEvaluationController extends Controller
     'ecd.total_number_question'
     ]
     )
+    ->orderBy('ecd.examination_configuration_details_id', 'ASC')
     ->get();
 
 
@@ -615,7 +616,7 @@ class ExaminationEvaluationController extends Controller
     ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
     ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
     ->join('adm_tran_assign_exam_teacher as aet', function($join) {
-        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+        $join->on('aet.teacher_id', '=', 'tsd.head_examiner')
              ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
     })
     ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
@@ -644,7 +645,7 @@ class ExaminationEvaluationController extends Controller
     ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
     ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
     ->join('adm_tran_assign_exam_teacher as aet', function($join) {
-        $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
+        $join->on('aet.teacher_id', '=', 'tsd.head_examiner')
              ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
     })
     ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')

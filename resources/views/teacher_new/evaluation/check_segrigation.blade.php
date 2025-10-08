@@ -125,7 +125,7 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks)}}
+                    {{formatNumber(collect($results[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $questions->sum('weightage'))}}
                 </td>
                 
                 @foreach($questions as $key => $question)
@@ -137,10 +137,8 @@
                           data-role-id="1"
                           data-max-marks="{{ $question->weightage ?? 0 }}"
                           data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
-                          data-marks-value="0
-
-                          ">
-                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage)}}/{{ formatNumber($question->weightage ? $question->weightage : 0) }}
+                          data-marks-value="{{ $results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0 }}">
+                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
                     </span>
                   </div>
                 </td>
@@ -241,7 +239,7 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results_scutinizer[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks)}}
+                    {{formatNumber(collect($results_scutinizer[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $questions->sum('weightage'))}}
                 </td>
                 
                 @foreach($questions as $key => $question)
@@ -253,10 +251,8 @@
                           data-role-id="1"
                           data-max-marks="{{ $question->weightage ?? 0 }}"
                           data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
-                          data-marks-value="0
-
-                          ">
-                      {{ formatNumber($results_scutinizer[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage)}}/{{ formatNumber($question->weightage ? $question->weightage : 0) }}
+                          data-marks-value="{{ $results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0 }}">
+                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
                     </span>
                   </div>
                 </td>
@@ -361,7 +357,7 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results_head_examiner[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks)}}
+                    {{formatNumber(collect($results_head_examiner[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $questions->sum('weightage'))}}
                 </td>
                 
                 @foreach($questions as $key => $question)
@@ -373,10 +369,8 @@
                           data-role-id="1"
                           data-max-marks="{{ $question->weightage ?? 0 }}"
                           data-config-details-id="{{ $question->examination_configuration_details_id ?? '' }}"
-                          data-marks-value="0
-
-                          ">
-                      {{ formatNumber($results_head_examiner[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage)}}/{{ formatNumber($question->weightage ? $question->weightage : 0) }}
+                          data-marks-value="{{ $results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0 }}">
+                      {{ formatNumber($results[$student->assign_exam_teacher_student_id][$question->examination_question_id]->weightage ?? 0) }}/{{ formatNumber($question->weightage ?? 0) }}
                     </span>
                   </div>
                 </td>
