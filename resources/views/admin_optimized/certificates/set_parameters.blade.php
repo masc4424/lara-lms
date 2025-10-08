@@ -229,7 +229,6 @@ const dragDrop = new DragDropHandler(
   'undo',
   'preview_submit',
   'save_publish'
-),
+);
 </script>
-<!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->
 @endsection

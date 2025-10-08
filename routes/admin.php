@@ -1360,6 +1360,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/settings/{id}','CourseMasterController@settings')->name('course.settings');
                     Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
 
+                    Route::post('/change_academic_exam_paper_status','CourseMasterController@change_academic_exam_paper_status')->name('course-mst.change_academic_exam_paper_status');
+
                     Route::prefix('course-outcomes')->group(function (){
                         Route::any('/{course_id}','CourseMasterController@co')->name('course.co');
                         Route::any('/co_create/{course_id}','CourseMasterController@co_create')->name('course.co.co_create');
@@ -2426,7 +2428,16 @@ Route::prefix('question')->group(function (){
                     Route::post('/update_faq_order','FaqController@updateFaqOrder')->name('faq.update_faq_order');
                 });
 
-                
+
+                // =========Email Template Route Start=================//
+                Route::prefix('email-template')->group(function (){
+                	Route::any('/','EmailTemplateController@index')->name('email_template.index');
+                	Route::any('/edit_form','EmailTemplateController@edit_form')->name('email_template.edit_form');
+                	Route::any('/update','EmailTemplateController@update')->name('email_template.update');
+
+
+                });
+                // =========Email Template Route end=================//
                 
 
                 require_once('admin_main.php');

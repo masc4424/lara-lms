@@ -27,3 +27,10 @@
     </select>
   </div>
 </div>
+
+<div class="mb-3">
+  <label class="form-label" for="formValidationName">Rejection {{ __('adminstaticword.Reason') }} <span class="text-danger">*</span></label>
+  <div class="form-group">
+    <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" placeholder="Write rejection reason"></textarea>
+  </div>
+</div>

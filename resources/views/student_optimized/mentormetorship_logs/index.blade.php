@@ -189,8 +189,8 @@
                                                   data-bs-target="#collapse{{ $index }}"
                                                   aria-expanded="false"
                                                   aria-controls="collapse{{ $index }}">
-                                                  <div class="d-flex gap-5">
-                                                      <span>{{ $item['title'] ?? 'Mentorship Session' }}</span>
+                                                  <div class="d-flex gap-5 page-container p-1">
+                                                      <span>{{ $item['title'] ?? 'Meeting' }}</span>
                                                       <div class="d-flex align-items-center ms-auto gap-2">
                                                           @if(isset($item['rating']) && $item['rating'])
                                                               <span class="rating-pill d-inline-flex align-items-center">
@@ -209,7 +209,13 @@
                                                               </a>
                                                             @endif
                                                           @endif
-                                                          <small class="text-muted">{{ $item['date'] ?? '' }}</small>
+                                                          @php
+                                                            $itemDate = \Carbon\Carbon::parse($item['datetime'] ?? null);
+                                                          @endphp
+
+                                                          <small class="text-muted">
+                                                            {{ $itemDate && $itemDate->isToday() ? 'Today' : $item['date'] ?? '' }}
+                                                          </small>
                                                       </div>
                                                   </div>
                                               </button>
@@ -231,9 +237,9 @@
                                   <div class="card shadow-sm border mb-3">
                                       <div class="card-body px-4">
                                           <div class="d-flex align-items-center justify-content-between mb-2">
-                                              <h6 class="mb-0">
+                                              <small class="mb-0">
                                                   <i class="ti ti-arrow-right-left me-2"></i>{{ $item['title'] }}
-                                              </h6>
+                                              </small>
                                               <small class="text-muted">{{ $item['date'] }}</small>
                                           </div>
                                           <div class="mentor-change-details">

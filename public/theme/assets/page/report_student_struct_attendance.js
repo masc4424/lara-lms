@@ -22,8 +22,11 @@ window.onload = (function () {
     const courseCompletionEl = document.querySelector('#courseCompletionChart');
     
     if (courseCompletionEl) {
+        // Get the percentage from data attribute
+        const completionPercentage = parseFloat(courseCompletionEl.getAttribute('data-percentage')) || 0;
+        
         const courseCompletionOptions = {
-            series: [85],
+            series: [completionPercentage],
             labels: ['Course Progress'],
             chart: {
                 height: 120, // Match the container height
@@ -51,7 +54,10 @@ window.onload = (function () {
                             color: headingColor,
                             fontSize: '18px', // Smaller font for compact size
                             fontWeight: '500',
-                            fontFamily: 'inherit'
+                            fontFamily: 'inherit',
+                            formatter: function (val) {
+                                return parseInt(val) + '%';
+                            }
                         }
                     }
                 }
@@ -109,6 +115,9 @@ window.onload = (function () {
     const attendanceChartEl = document.querySelector('#attendanceChart');
     
     if (attendanceChartEl) {
+        // Get the percentage from data attribute
+        const attendancePercentage = parseFloat(attendanceChartEl.getAttribute('data-percentage')) || 0;
+        
         const borderColor = '#e7e7ff';
         
         const attendanceChartConfig = {
@@ -118,7 +127,7 @@ window.onload = (function () {
                 type: 'radialBar'
             },
             colors: ['#ffab00'], // Warning color for attendance
-            series: [78],
+            series: [attendancePercentage],
             plotOptions: {
                 radialBar: {
                     offsetY: 0,
@@ -140,7 +149,10 @@ window.onload = (function () {
                             color: headingColor,
                             fontWeight: 500,
                             offsetY: -5,
-                            fontFamily: 'inherit'
+                            fontFamily: 'inherit',
+                            formatter: function (val) {
+                                return parseInt(val) + '%';
+                            }
                         }
                     }
                 }

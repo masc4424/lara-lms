@@ -158,21 +158,21 @@ class UserController extends BaseController
 					$import_details[$key]['c9'] = $value['user_type'];
 					$import_details[$key]['c10'] = $value['gender']; // ERP ID
 
-					$import_details[$key]['c11'] = $value['address'];
-					$import_details[$key]['c12'] = $value['country'];
-					$import_details[$key]['c13'] = $value['state'];
-					$import_details[$key]['c14'] = $value['city'];
-					$import_details[$key]['c15'] = $value['pin_code'];
+					$import_details[$key]['c11'] = !empty($value['address']) ? $value['address'] : null;
+					$import_details[$key]['c12'] = !empty($value['country']) ? $value['country'] : null;
+					$import_details[$key]['c13'] = !empty($value['state']) ? $value['state'] : null;
+					$import_details[$key]['c14'] = !empty($value['city']) ? $value['city'] : null;
+					$import_details[$key]['c15'] = !empty($value['pin_code']) ? $value['pin_code'] : null;
 					$import_details[$key]['c16'] = $value['password'];
-					$import_details[$key]['c17'] = $value['detail'];
+					$import_details[$key]['c17'] = !empty($value['detail']) ? $value['detail'] : null;
 
 					$import_details[$key]['c17'] = $value['departmentErpID']; // Account Structure
 
-					$import_details[$key]['c85'] = $value['raddress'];
-					$import_details[$key]['c86'] = $value['rcountry'];
-					$import_details[$key]['c87'] = $value['rstate'];
-					$import_details[$key]['c88'] = $value['rcity'];
-					$import_details[$key]['c89'] = $value['rpin_code'];
+					$import_details[$key]['c85'] = !empty($value['raddress']) ? $value['raddress'] : null;
+					$import_details[$key]['c86'] = !empty($value['rcountry']) ? $value['rcountry'] : null;
+					$import_details[$key]['c87'] = !empty($value['rstate']) ? $value['rstate'] : null;
+					$import_details[$key]['c88'] = !empty($value['rcity']) ? $value['rcity'] : null;
+					$import_details[$key]['c89'] = !empty($value['rpin_code']) ? $value['rpin_code'] : null;
 
 
 					//$import_details[$key]['is_active'] = 'n';
@@ -220,15 +220,20 @@ class UserController extends BaseController
 						// $semester = ProgramModel::where(['erp_id' => $val->c20, 'client_id' => $lms_client_id])->first();
 
 						$getGender = GenderModel::where(['client_id' => $lms_client_id, 'erp_id' => $val->c10])->first();
-						$country = DB::table('countries')->where('name', trim($val->c12))->first();
-						$state = DB::table('allstates')->where('name', trim($val->c13))->first();
-						$city = DB::table('cities')->where('name', trim($val->c14))->first();
+						$country = DB::table('countries')->where('name', 'like', '%' . trim($val->c12) . '%')->first();
+						$state = DB::table('allstates')->where('name', 'like', '%' . trim($val->c13) . '%')->first();
+						$city = DB::table('cities')->where('name', 'like', '%' . trim($val->c14) . '%')->first();
 
-						$rcountry = DB::table('countries')->where('name', trim($val->c86))->first();
-						$rstate = DB::table('allstates')->where('name', trim($val->c87))->first();
-						$rcity = DB::table('cities')->where('name', trim($val->c88))->first();
-
-						$dob = isset($val->c7) && $val->c7 != null ? Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d') : null;
+						$rcountry = DB::table('countries')->where('name', 'like', '%' . trim($val->c86) . '%')->first();
+						$rstate = DB::table('allstates')->where('name', 'like', '%' . trim($val->c87) . '%')->first();
+						$rcity = DB::table('cities')->where('name', 'like', '%' . trim($val->c88) . '%')->first();
+            if(isset($val->c7) && $val->c7 != null) {
+              $dob = Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d');
+            } else {
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
+						
 						
 						if($value['user_type'] == 't'){
 							$role = DB::table('roles')->where('client_id',$lms_client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
@@ -259,7 +264,7 @@ class UserController extends BaseController
 						$insertData['rstate_id'] = isset($rstate) && !empty($rstate) ? $rstate->id : null;
 						$insertData['rcity_id'] = isset($rcity) && !empty($rcity) ? $rcity->id : null;
 						$insertData['rpin_code'] =  $val->c89;
-						$insertData['password'] = Hash::make($val->c16);
+						$insertData['password'] = $val->c16; //Hash::make($val->c16);
 						$insertData['client_id'] = $lms_client_id;
 						$insertData['user_type'] = $val->c9; 
 						$insertData['user_type_mobile'] = $val->c9;
@@ -695,7 +700,12 @@ class UserController extends BaseController
 						$rstate = DB::table('allstates')->where('name', trim($val->c87))->first();
 						$rcity = DB::table('cities')->where('name', trim($val->c88))->first();
 
-						$dob = isset($val->c7) && $val->c7 != null ? Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d') : null;
+            if(isset($val->c7) && $val->c7 != null) {
+              $dob = Carbon::createFromFormat('d-m-Y',$val->c7)->format('Y-m-d');
+            } else {
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
 						
 						if($value['user_type'] == 't'){
 							$role = DB::table('roles')->where('client_id',$lms_client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
