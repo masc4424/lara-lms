@@ -1395,6 +1395,7 @@ class ClientController extends Controller
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'examination_max_time' => $request->examination_max_time,
           'at_a_time_no_of_whatsapp_msg' => $request->at_a_time_no_of_whatsapp_msg,
+          'remainder_notification_max_user' => $request->remainder_notification_max_user,
           'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
           'minimise_exam_implementation' => isset($request->minimise_exam_implementation) ? 'y' : 'n',
           'is_marking_scheme_publish_by_teacher' => isset($request->is_marking_scheme_publish_by_teacher) ? 'y' : 'n',

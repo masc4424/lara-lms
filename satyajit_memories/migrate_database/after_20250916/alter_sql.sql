@@ -99,7 +99,10 @@ ALTER TABLE `adm_client_settings_value`
 ALTER TABLE `adm_mst_client` ADD `help_email` varchar(255) NULL;
 
 ALTER TABLE `adm_client_settings_value`
-ADD `remainder_notification_max_user` int(11) NOT NULL DEFAULT '50' AFTER `examination_max_time`;
+ADD `remainder_notification_max_user` int(11) NULL DEFAULT NULL AFTER `examination_max_time`;
  
 ALTER TABLE adm_trn_notification_headers
 ADD COLUMN notification_type ENUM('c','r') NOT NULL DEFAULT 'c' COMMENT 'c=>Custom, r=>Remainder' AFTER platform;
+
+ALTER TABLE `adm_tran_gc_marking_scheme_ind_total_custom_marks`
+CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` int(11) NULL AFTER `tran_gc_marking_scheme_id`;
