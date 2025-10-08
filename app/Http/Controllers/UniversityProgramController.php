@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\Log;
 use App\PoModel;
 use App\PoProgramModel;
 use App\PoAccountModel;
+use App\Models\MasterSetupTableCheck;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProgramReportExport;
@@ -1367,6 +1368,33 @@ DB::commit();
 
           $data = PoProgramModel::where('po_program_id',$request->id)->first();
           $old_data = $data;
+
+          // Check foreign key references before deletion
+          $tableName = 'adm_mst_po_program';
+          $primaryKeyValue = $data->po_program_id;
+          
+          $possibleForeignKeys = [
+              'po_program_id',
+              'po_id',
+          ];
+          
+          $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+              $possibleForeignKeys, 
+              $primaryKeyValue, 
+              $tableName
+          );
+
+          if(!empty($foreignKeyReferences)) {
+              DB::rollback();
+              $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
+              
+              return \Response::json([
+                  'status' => 'false', 
+                  'error' => $errorMessage,
+                  'foreign_key_references' => $foreignKeyReferences
+              ]);
+          }
+
           $data->delete();
           ActivityLog::create_activity_log('delete', 'PO Program', $request->id);          
           DB::commit();
