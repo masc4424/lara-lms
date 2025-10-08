@@ -241,7 +241,7 @@ class CronController extends Controller
               ON nh.notification_header_id = nu.notification_header_id 
               AND nh.platform ='e' 
               AND nh.notification_type = 'r' 
-              AND nh.action_date BETWEEN DATE('2025-10-05') AND DATE('2025-10-11')
+              AND nh.action_date BETWEEN DATE('{$startOfWeek}') AND DATE('{$endOfWeek}')
           WHERE r.client_id = $client_id 
             AND r.student_specific ='y' 
             AND u.status=1 
