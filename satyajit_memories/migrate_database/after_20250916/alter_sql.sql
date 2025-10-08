@@ -95,3 +95,11 @@ ALTER TABLE `adm_trn_notification_headers`
 
 ALTER TABLE `adm_client_settings_value`
 	ADD COLUMN `at_a_time_no_of_whatsapp_msg` INT(11) NULL DEFAULT NULL AFTER `examination_max_time`;
+
+ALTER TABLE `adm_mst_client` ADD `help_email` varchar(255) NULL;
+
+ALTER TABLE `adm_client_settings_value`
+ADD `remainder_notification_max_user` int(11) NOT NULL DEFAULT '50' AFTER `examination_max_time`;
+ 
+ALTER TABLE adm_trn_notification_headers
+ADD COLUMN notification_type ENUM('c','r') NOT NULL DEFAULT 'c' COMMENT 'c=>Custom, r=>Remainder' AFTER platform;
