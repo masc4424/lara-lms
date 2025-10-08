@@ -526,11 +526,17 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
                 });
             }
         })
-        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
-            $join->on('icsv.student_id', 'cs.user_id')
-                 ->where('icsv.tran_gc_marking_scheme_id', $msid);
+        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
+        //     $join->on('icsv.student_id', 'cs.user_id')
+        //          ->where('icsv.tran_gc_marking_scheme_id', $msid);
                 
+        // })
+        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
+            $join->on('icsv.student_id', '=', 'cs.user_id')
+                ->where('icsv.tran_gc_marking_scheme_id', $msid)
+                ->where('icsv.course_id', $cid);
         })
+
         // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
         //     $join->on('icsv.student_id', 'cs.user_id')
         //          ->where('icsv.tran_gc_marking_scheme_id', $msid)
@@ -542,8 +548,8 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
         })
         ->where('cs.client_id', Auth::User()->client_id)
         ->where('cs.course_id', $cid)
-        ->where('cs.section_id', $sid) // Use route parameter
-        ->when($up_id, function ($query) use ($up_id) { // Filter by university program if provided
+        ->where('cs.section_id', $sid) 
+        ->when($up_id, function ($query) use ($up_id) { 
             return $query->where('cs.university_program_id', $up_id);
         })
         ->where('u.status', 1)
@@ -679,16 +685,16 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 });
             }
         })
-        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
-            $join->on('icsv.student_id', 'cs.user_id')
-                 ->where('icsv.tran_gc_marking_scheme_id', $msid);
-                
-        })
-        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
+        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
         //     $join->on('icsv.student_id', 'cs.user_id')
-        //          ->where('icsv.tran_gc_marking_scheme_id', $msid)
-        //          ->where('icsv.course_id', $cid);
+        //          ->where('icsv.tran_gc_marking_scheme_id', $msid);
+                
         // })
+        ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
+            $join->on('icsv.student_id', 'cs.user_id')
+                 ->where('icsv.tran_gc_marking_scheme_id', $msid)
+                 ->where('icsv.course_id', $cid);
+        })
         ->leftJoin('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', 'cs.user_id')
                  ->on('c.term_id', 'ps.term_id');
@@ -745,17 +751,17 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 foreach($custom_score as $key => $value){
                     $student_id = $key;
                     foreach($value as $key1 => $val){
-                        // if(!isset($val[0]) || $val[0] === null || $val[0] === '') {
-                        //     continue; 
-                        // }
                         if(!isset($val[0]) || $val[0] === null || $val[0] === '') {
-                            $get_score = 0; 
-                        } else {
-                            $get_score = $val[0];
+                            continue; 
                         }
+                        // if(!isset($val[0]) || $val[0] === null || $val[0] === '') {
+                        //     $get_score = 0; 
+                        // } else {
+                        //     $get_score = $val[0];
+                        // }
 
 
-                        // $get_score = $val[0];
+                        $get_score = $val[0];
 
                         $gd_data_set['student_id'] = $student_id;
                         $gd_data_set['tran_gc_marking_scheme_id'] = $key1;
