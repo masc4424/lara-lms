@@ -1945,7 +1945,7 @@ class BulkImportContoller extends Controller
     }
     else if($slug == 'student_register'){
       $program_id = $request->input('program_id');
-      $program_data = DB::table('adm_mst_university_program')->where('university_program_id',$program_id)->first();
+      $program_data = UniversityProgramModel::where('university_program_id',$program_id)->first();
 
       $header_data=array("module_name"=>$module_name,
       "file_name"=>$uploaded_file_name,
@@ -2784,7 +2784,7 @@ class BulkImportContoller extends Controller
       $client_id = Auth::User()->client_id;
 
       /*Select Program*/
-      $this->data['program'] = DB::table('adm_mst_university_program as t1')
+      $this->data['program'] = UniversityProgramModel::from('adm_mst_university_program as t1')
         ->select('t1.name')
         ->where('t1.client_id',$client_id)
        // ->where('t1.program_id',$program_id)
@@ -5914,7 +5914,7 @@ class BulkImportContoller extends Controller
       $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id',$this->data['row']->bulk_import_header_id)
       ->first();
 
-      $this->data['uinversity_program'] = DB::table('adm_mst_university_program')->where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
+      $this->data['uinversity_program'] = UniversityProgramModel::where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
       $this->data['semester'] = DB::table('adm_mst_program')->where('is_active','y')->where('client_id',Auth::User()->client_id)->get();
 
       
@@ -11367,7 +11367,7 @@ class BulkImportContoller extends Controller
 
       $this->data[] = '';
 
-      $results = DB::table('adm_mst_university_program as up')
+      $results = UniversityProgramModel::from('adm_mst_university_program as up')
       ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
       ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
       ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
