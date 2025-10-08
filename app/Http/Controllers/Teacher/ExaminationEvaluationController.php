@@ -685,38 +685,51 @@ class ExaminationEvaluationController extends Controller
    /*End Head Examiner*/
 
 
-   
-      $view_question_paper_link = '';
-      
-      if ($top_sheet_details) {
-          if (!empty($top_sheet_details->pdf_question_paper)) {
-              $view_question_paper_link = asset('lms_media/upload_question_paper/' . $top_sheet_details->pdf_question_paper);
-          } else {
-              $view_question_paper_link = route("myexams.questionPaperTemplate", [$top_sheet_details->examination_id, 'preview']);
-          }
-      } else {
-          // Fallback if no questions found
-          $view_question_paper_link = '#';
-      }
 
-      $this->data['questions']        = $questions;
-      $this->data['teacher_student']  = $teacher_student_evlutor;
-      $this->data['results']          = $evaluator_result;
-      $this->data['view_question_paper_link'] = $view_question_paper_link;
-      $this->data['top_sheet_details']=$top_sheet_details;
+    $view_question_paper_link = '';
+    
+    if ($top_sheet_details) {
+        if (!empty($top_sheet_details->pdf_question_paper)) {
+            $view_question_paper_link = asset('lms_media/upload_question_paper/' . $top_sheet_details->pdf_question_paper);
+        } else {
+            $view_question_paper_link = route("myexams.questionPaperTemplate", [$top_sheet_details->examination_id, 'preview']);
+        }
+    } else {
+        // Fallback if no questions found
+        $view_question_paper_link = '#';
+    }
+
+    $calculated_total_marks = 0;
+    $groupedQuestions = $questions->groupBy('examination_configuration_details_id');
+
+    foreach ($groupedQuestions as $configDetailsId => $groupQuestions) {
+        $maxAttempt = $groupQuestions->first()->max_attempt_question ?? $groupQuestions->count();
+        if ($maxAttempt == 0) {
+            $maxAttempt = $groupQuestions->count();
+        }
+        $questionWeightage = $groupQuestions->first()->weightage ?? 0;
+        $calculated_total_marks += ($maxAttempt * $questionWeightage);
+    }
+
+    $this->data['calculated_total_marks'] = $calculated_total_marks;
+    $this->data['questions']        = $questions;
+    $this->data['teacher_student']  = $teacher_student_evlutor;
+    $this->data['results']          = $evaluator_result;
+    $this->data['view_question_paper_link'] = $view_question_paper_link;
+    $this->data['top_sheet_details']=$top_sheet_details;
 
 
-      $this->data['teacher_student_scutinizer']  = $teacher_student_scutinizer;
+    $this->data['teacher_student_scutinizer']  = $teacher_student_scutinizer;
 
-      $this->data['results_scutinizer']          = $scutinizer_result;
-
-
-      $this->data['teacher_student_head_examiner']  = $teacher_student_head_examiner;
-
-      $this->data['results_head_examiner']          = $scutinizer_head_examiner;
+    $this->data['results_scutinizer']          = $scutinizer_result;
 
 
-      return view(view_teacher.'.evaluation.check_segrigation', $this->data);
+    $this->data['teacher_student_head_examiner']  = $teacher_student_head_examiner;
+
+    $this->data['results_head_examiner']          = $scutinizer_head_examiner;
+
+
+    return view(view_teacher.'.evaluation.check_segrigation', $this->data);
   }
 
 
@@ -1233,6 +1246,14 @@ class ExaminationEvaluationController extends Controller
 
               $assign_exam_student_id = $student_data['assign_exam_student_id'];
 
+            $assignExamStudent = AssignExamStudentModel::find($assign_exam_student_id);
+            if (!$assignExamStudent) {
+                $detailed_errors[] = "AssignExamStudent {$assign_exam_student_id} not found";
+                $total_skipped++;
+                continue;
+            }
+            $actual_student_id = $assignExamStudent->student_id;
+
               // Teacher-Student assignment
               $teacher_student_assignment = AssignExamTeacherStudentModel::firstOrCreate(
                   [
@@ -1279,7 +1300,7 @@ class ExaminationEvaluationController extends Controller
                       'examination_id' => $examination_id,
                       'exam_configuration_id' => $exam_config_details_id ?? 0,
                       'examination_configuration_details_id' => $examination_configuration_details_id,
-                      'student_id' => 0,
+                      'student_id' => $actual_student_id,
                       'question_id' => $actual_question_id,
                       'examination_question_id' => $examination_question_id,
                       'question_type_id' => $question_type_id,

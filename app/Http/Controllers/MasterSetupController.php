@@ -1605,7 +1605,43 @@ class MasterSetupController extends Controller
           $old_data = $data;//dd($data);
           if(isset($data))
           {
-            PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->delete();
+              // Check foreign key references before deletion
+              $tableName = 'adm_mst_po';
+              $allForeignKeyReferences = [];
+              
+              foreach($data as $record) {
+                  $primaryKeyValue = $record->po_id;
+                  
+                  $possibleForeignKeys = [
+                      'po_id',
+                  ];
+                  
+                  $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+                      $possibleForeignKeys, 
+                      $primaryKeyValue, 
+                      $tableName
+                  );
+                  
+                  if(!empty($foreignKeyReferences)) {
+                      $allForeignKeyReferences[$primaryKeyValue] = [
+                          'po_name' => $record->name,
+                          'references' => $foreignKeyReferences
+                      ];
+                  }
+              }
+              
+              if(!empty($allForeignKeyReferences)) {
+                  DB::rollback();
+                  $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
+                  
+                  return \Response::json([
+                      'status' => 'false', 
+                      'error' => $errorMessage,
+                      'foreign_key_references' => $allForeignKeyReferences
+                  ]);
+              }
+              
+              PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->delete();
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'PO (Program Outcomes)']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'all PO under '.$request->degree_type_name])]);
