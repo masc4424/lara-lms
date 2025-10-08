@@ -828,7 +828,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
     
 
     public function rubric_assessment_student(Request $request, $cid, $mshid, $msid, $sid, $up_id)
-    {
+    {   
         if ($request->ajax()) {
             if ($request->isMethod('post')) {
                 $rule = [
@@ -955,7 +955,9 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 msh.gc_marking_scheme_header_id = ms.gc_marking_scheme_header_id
             JOIN adm_gc_marking_scheme_mst_course AS msc
             ON
-                msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id AND msc.mst_course_id = {$course->mst_courses_id} AND msh.gc_marking_scheme_header_id = $mshid;
+                msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id 
+                AND msc.mst_course_id = $course->mst_courses_id 
+                AND msh.gc_marking_scheme_header_id = $mshid;
             
         ");
         

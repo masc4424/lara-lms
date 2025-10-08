@@ -751,6 +751,14 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                           </div>
                                           
                                         </div>
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="remainder_notification_max_user">Maximum No of Reminder Emails at a Time</label>
+                                            <div class="list-group">
+                                              <input name="remainder_notification_max_user" type="number" class="form-control" value="{{ old('remainder_notification_max_user', $settings->remainder_notification_max_user ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Maximum No of Reminder Emails to be sent at a Time"/>
+                                            </div>
+                                          </div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>

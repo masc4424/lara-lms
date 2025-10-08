@@ -20,6 +20,7 @@ use App\Models\MentorAssign;
 use App\Models\MentorDiractory;
 use App\Models\MentorDiractoryRating;
 use App\Models\MentorChangeApplication;
+use App\Models\MentorDiractoryMedicalDetails;
 use Carbon\Carbon;
 use App\Helpers\ImageHelper;
  
@@ -582,6 +583,7 @@ class MentorController extends Controller
 
     $completed_sessions = RoutineHeaderModel::join('adm_tran_mentor_assign as ma','ma.teacher__id','adm_tran_routine_header.user_id')
         ->join('adm_tran_routine as r','r.routine_header_id','adm_tran_routine_header.routine_header_id')
+        ->join('adm_tran_mentor_diractory as md','md.routine_id','r.routine_id')
         ->where('ma.student_id', $student_id)
         ->where('ma.client_id', Auth::user()->client_id)
         ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
@@ -591,13 +593,16 @@ class MentorController extends Controller
             'adm_tran_routine_header.user_id',
             'r.routine_id',
             'r.date as date',
-            'r.end_time'
+            'r.end_time',
+            'md.created_at'
         ])
         ->groupBy('r.routine_id')
-        ->orderBy('r.date')
+        ->orderBy('md.created_at','desc')
         ->get();
 
-    $mentorship_sessions = $completed_sessions->map(function ($row) use ($student_id) {
+    $mentorship_sessions_timeline = collect();
+    
+    foreach ($completed_sessions as $row) {
         $dir = MentorDiractory::where('routine_id', $row->routine_id)
             ->where('student_id', $student_id)
             ->where('teacher_id', $row->user_id)
@@ -605,32 +610,54 @@ class MentorController extends Controller
             ->first();
 
         if (!$dir) {
-            return null;
+            continue;
         }
         
         $rating = MentorDiractoryRating::where('mentor_diractory_id', $dir->mentor_diractory_id)
             ->where('student_id', $student_id)
             ->where('client_id', Auth::user()->client_id)
-            ->value('number_of_rating'); 
-
-        $sessionDate = Carbon::parse($row->date);
+            ->value('number_of_rating');
         
-        return [
+        $incidents = MentorDiractoryMedicalDetails::where('mentor_diractory_id', $dir->mentor_diractory_id)
+            ->orderBy('incident_date','desc')
+            ->get()
+            ->map(function($incident) {
+                return (object) [
+                    'desc' => $incident->medical_incidant_desc,
+                    'date' => $incident->incident_date
+                ];
+            });
+
+        $sessionDate = Carbon::parse($row->created_at);
+        
+        $mentorship_sessions_timeline->push([
             'type' => 'session',
             'mentor_diractory_id' => $dir->mentor_diractory_id,
             'routine_id' => $row->routine_id,
             'teacher_id' => $row->user_id,
-            'title' => 'Mentorship Session on ' . $sessionDate->format('d-M-Y'),
+            'title' => null, 
             'date' => $sessionDate->format('d-M-Y'),
             'datetime' => $sessionDate,
             'sort_timestamp' => $sessionDate->timestamp,
             'agenda' => $dir->agenda_desc ?? 'No agenda recorded',
             'solution' => $dir->notes ?? 'No notes recorded',
             'rating' => $rating,
-        ];
-    })
-    ->filter()
-    ->values();
+            'incidents' => $incidents,
+        ]);
+    }
+
+    $mentorship_sessions_timeline = $mentorship_sessions_timeline
+        ->sortBy('sort_timestamp')
+        ->values()
+        ->toArray();
+    
+    foreach ($mentorship_sessions_timeline as $i => &$item) {
+        $item['title'] = 'Session ' . ($i + 1);
+    }
+    
+    $mentorship_sessions_timeline = collect($mentorship_sessions_timeline)
+        ->sortByDesc('sort_timestamp')
+        ->values();
 
     $all_mentor_assignments = MentorAssign::from('adm_tran_mentor_assign as ma')
         ->join('users as u', 'u.id', 'ma.teacher__id')
@@ -667,13 +694,11 @@ class MentorController extends Controller
                 'old_mentor_name' => $current->mentor_name,
                 'new_mentor_name' => $next->mentor_name,
                 'short_old_name' => collect(explode(' ', $current->mentor_name))
-                                  ->filter() 
-                                  ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
-                                  ->join(''),
+                                  ->filter()
+                                  ->reduce(fn($carry, $part) => $carry . strtoupper(mb_substr($part, 0, 1)), ''),
                 'short_new_name' => collect(explode(' ', $next->mentor_name))
-                                  ->filter() 
-                                  ->map(fn($part) => strtoupper(mb_substr($part, 0, 1)))
-                                  ->join(''),
+                                  ->filter()
+                                  ->reduce(fn($carry, $part) => $carry . strtoupper(mb_substr($part, 0, 1)), ''),
                 'old_mentor_img' => $current->user_img,
                 'new_mentor_img' => $next->user_img,
                 'old_mentor_id' => $current->mentor_id,
@@ -693,21 +718,23 @@ class MentorController extends Controller
                 'ma1.end_date as change_date',
                 'ma1.start_date as old_mentor_start_date',
                 'old_mentor.full_name as old_mentor_name',
+                'old_mentor.user_img as old_mentor_img',
                 'ma1.teacher__id as old_mentor_id',
             ])
             ->orderBy('ma1.end_date')
             ->get();
 
-        $mentor_change_items = $mentor_changes_direct->map(function($change) use ($student_id) {
+        foreach ($mentor_changes_direct as $change) {
             $new_mentor = MentorAssign::from('adm_tran_mentor_assign as ma')
                 ->join('users as u', 'u.id', 'ma.teacher__id')
                 ->where('ma.student_id', $student_id)
                 ->where('ma.client_id', Auth::user()->client_id)
                 ->where('ma.start_date', '>=', $change->change_date)
-                ->whereNotIn('ma.teacher__id', [$change->old_mentor_id]) // Exclude the old mentor
+                ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
                 ->orderBy('ma.start_date')
                 ->select([
                     'u.full_name as new_mentor_name',
+                    'u.user_img as new_mentor_img',
                     'ma.teacher__id as new_mentor_id'
                 ])
                 ->first();
@@ -721,6 +748,7 @@ class MentorController extends Controller
                     ->whereNotIn('ma.teacher__id', [$change->old_mentor_id])
                     ->select([
                         'u.full_name as new_mentor_name',
+                        'u.user_img as new_mentor_img',
                         'ma.teacher__id as new_mentor_id'
                     ])
                     ->first();
@@ -728,7 +756,7 @@ class MentorController extends Controller
 
             $changeDate = Carbon::parse($change->change_date);
             
-            return [
+            $mentor_change_items->push([
                 'type' => 'mentor_change',
                 'title' => 'Mentor Changed',
                 'date' => $changeDate->format('d-M-Y'),
@@ -736,29 +764,40 @@ class MentorController extends Controller
                 'sort_timestamp' => $changeDate->timestamp,
                 'old_mentor_name' => $change->old_mentor_name,
                 'new_mentor_name' => $new_mentor ? $new_mentor->new_mentor_name : 'Not Assigned',
+                'short_old_name' => collect(explode(' ', $change->old_mentor_name))
+                                    ->filter()
+                                    ->reduce(fn($carry, $part) => $carry . strtoupper(mb_substr($part, 0, 1)), ''),
+                'short_new_name' => $new_mentor 
+                    ? collect(explode(' ', $new_mentor->new_mentor_name))
+                        ->filter()
+                        ->reduce(fn($carry, $part) => $carry . strtoupper(mb_substr($part, 0, 1)), '')
+                    : 'NA',
+                'old_mentor_img' => $change->old_mentor_img,
+                'new_mentor_img' => $new_mentor ? $new_mentor->new_mentor_img : null,
                 'old_mentor_id' => $change->old_mentor_id,
                 'new_mentor_id' => $new_mentor ? $new_mentor->new_mentor_id : null,
-            ];
-        });
+            ]);
+        }
     }
 
-    $timeline_items = $mentorship_sessions->concat($mentor_change_items)
+    $timeline_items = $mentorship_sessions_timeline->concat($mentor_change_items)
         ->sortByDesc('sort_timestamp')
         ->values();
 
     $this->data['mentorship_timeline'] = $timeline_items;
 
     $currentMentor = MentorAssign::from('adm_tran_mentor_assign as ma')
-    ->where('ma.student_id', $student_id)
-    ->where('ma.client_id', Auth::user()->client_id)
-    ->where('ma.is_active', 'y')
-    ->select('ma.teacher__id as mentor_id')
-    ->first();
+        ->where('ma.student_id', $student_id)
+        ->where('ma.client_id', Auth::user()->client_id)
+        ->where('ma.is_active', 'y')
+        ->select('ma.teacher__id as mentor_id')
+        ->first();
 
     $this->data['current_mentor_id'] = $currentMentor ? $currentMentor->mentor_id : null;
     
     return view(theme_admin.'.mentor.mentor_student_details', $this->data);
   }
+
   public function change_mentor(Request $request, $mentor_id, $student_id)
   {
     if ($request->isMethod('post')) {

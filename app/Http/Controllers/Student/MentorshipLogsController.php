@@ -2,17 +2,10 @@
 namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Validator;
-use Session;
-use Redirect;
 use Auth;
 use DB;
 use Carbon\Carbon;
 use App\User;
-use App\common\Utils;
-use DateTime;
-use DataTables;
 use App\RoutineHeaderModel;
 use App\MentorDiractoryRatingModel;
 use App\Models\ActivityLog;
@@ -20,6 +13,7 @@ use App\Models\MentorDiractory;
 use App\Models\MentorDiractoryRating;
 use App\Models\MentorAssign;
 use App\Models\MentorChangeApplication;
+use App\Models\MentorDiractoryMedicalDetails;
 
 use Illuminate\Support\Facades\Log;
 
@@ -124,6 +118,16 @@ class MentorshipLogsController extends Controller
                 ->where('client_id', Auth::user()->client_id)
                 ->value('number_of_rating');
 
+            $incidents = MentorDiractoryMedicalDetails::where('mentor_diractory_id', $dir->mentor_diractory_id)
+                ->orderBy('incident_date','desc')
+                ->get()
+                ->map(function($incident) {
+                    return (object) [
+                        'desc' => $incident->medical_incidant_desc,
+                        'date' => $incident->incident_date
+                    ];
+                });
+
             $sessionDate = Carbon::parse($row->created_at);
 
             $mentorship_sessions_timeline->push([
@@ -138,6 +142,7 @@ class MentorshipLogsController extends Controller
                 'agenda' => $dir->agenda_desc ?? 'No agenda recorded',
                 'solution' => $dir->notes ?? 'No notes recorded',
                 'rating' => $rating,
+                'incidents' => $incidents,
             ]);
             $index++;
         }

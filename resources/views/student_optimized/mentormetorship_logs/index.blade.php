@@ -158,9 +158,9 @@
           </div>
 
           <div class="text-center mt-3 px-2">
-            <p>DOB: {{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</p>
-            <p>Contact: {{ $student_profile_data['phone'] }}</p>
-            <p>Email: {{ $student_profile_data['email'] }}</p>
+            <p>DOB: <b>{{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</b></p>
+            <p>Contact: <b>{{ $student_profile_data['phone'] }}</b></p>
+            <p>Email: <b>{{ $student_profile_data['email'] }}</b></p>
           </div>
         </div>
 
@@ -226,6 +226,22 @@
                                               <div class="accordion-body">
                                                   <p class="mb-2"><strong>Session Agenda</strong><br>{{ $item['agenda'] ?? 'No agenda recorded' }}</p>
                                                   <p><strong>Possible Solution</strong><br>{{ $item['solution'] ?? 'No notes recorded' }}</p>
+
+                                                  @if(!empty($item['incidents']) && count($item['incidents']) > 0)
+                                                    <div class="mt-3">
+                                                      <h6>Medical Incidents</h6>
+                                                      <ul class="list-group list-group-flush">
+                                                          @foreach($item['incidents'] as $incident)
+                                                              <li class="list-group-item px-0">
+                                                                  <p class="mb-1">{{ $incident->desc }}</p>
+                                                                  <small class="text-muted">
+                                                                      Date: {{ \Carbon\Carbon::parse($incident->date)->format('d M Y') }}
+                                                                  </small>
+                                                              </li>
+                                                          @endforeach
+                                                      </ul>
+                                                    </div>
+                                                  @endif
                                               </div>
                                           </div>
                                       </div>
@@ -244,30 +260,30 @@
                                           </div>
                                           <div class="mentor-change-details">
                                               <div class="d-flex align-items-center gap-5">
-                                                  <div class="d-flex align-items-center me-5">
-                                                      <div class="avatar avatar-xs d-flex">
-                                                          @if(!empty($item['old_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['old_mentor_img']))
-                                                              <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['old_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
-                                                          @else
-                                                              {!! default_user_profile_image($item['short_old_name'],'rounded-circle me-1','uploadedAvatar') !!}
-                                                          @endif
-                                                          <div class="fs-tiny">
-                                                              {{ $item['old_mentor_name'] }}
-                                                          </div>
-                                                      </div>
+                                                  <div class="align-items-center border d-flex gap-2 p-1 rounded-pill">
+                                                    <div class="avatar avatar-xs d-flex">
+                                                      @if(!empty($item['old_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['old_mentor_img']))
+                                                          <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['old_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
+                                                      @else
+                                                          {!! default_user_profile_image($item['short_old_name'],'rounded-circle me-1','uploadedAvatar') !!}
+                                                      @endif
+                                                    </div>
+                                                    <div class="fs-tiny">
+                                                      {{ $item['old_mentor_name'] }}
+                                                    </div>
                                                   </div>
                                                   <i class="ti ti-arrow-right text-muted"></i>
-                                                  <div class="d-flex align-items-center gap-2">
-                                                      <div class="avatar avatar-xs d-flex">
-                                                          @if(!empty($item['new_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['new_mentor_img']))
-                                                              <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['new_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
-                                                          @else
-                                                              {!! default_user_profile_image($item['short_new_name'],'rounded-circle me-1','uploadedAvatar') !!}
-                                                          @endif
-                                                          <div class="fs-tiny">
-                                                              {{ $item['new_mentor_name'] }}
-                                                          </div>
-                                                      </div>
+                                                  <div class="align-items-center border d-flex gap-2 p-1 rounded-pill">
+                                                    <div class="avatar avatar-xs d-flex">
+                                                      @if(!empty($item['new_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['new_mentor_img']))
+                                                          <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['new_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
+                                                      @else
+                                                          {!! default_user_profile_image($item['short_new_name'],'rounded-circle me-1','uploadedAvatar') !!}
+                                                      @endif
+                                                    </div>
+                                                    <div class="fs-tiny">
+                                                      {{ $item['new_mentor_name'] }}
+                                                    </div>
                                                   </div>
                                               </div>
                                           </div>
@@ -338,9 +354,9 @@
         </div>
 
         <div class="text-center mt-3 px-2">
-          <p>DOB: {{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</p>
-          <p>Contact: {{ $student_profile_data['phone'] }}</p>
-          <p>Email: {{ $student_profile_data['email'] }}</p>
+          <p>DOB: <b>{{\Carbon\Carbon::parse( $student_profile_data['dob'])->format('d-M-Y') }}</b></p>
+          <p>Contact: <b>{{ $student_profile_data['phone'] }}</b></p>
+          <p>Email: <b>{{ $student_profile_data['email'] }}</b></p>
         </div>
       </div>
       <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1 p-4 border">
