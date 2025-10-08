@@ -8,6 +8,38 @@
 </li>
 @endsection
 @section('title', __('adminstaticword.Student') . ' ' . __('adminstaticword.Detail'))
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <style>
+    .rating-pill {
+      background-color: #7269ef;
+      color: #fff;
+      border-radius: 999px;
+      overflow: hidden;
+      font-size: 14px;
+      height: 28px;
+    }
+
+    .icon-circle {
+      background-color: #fff;
+      color: #7269ef;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .rating-number {
+      padding-right: 10px;
+      padding-left: 4px;
+    }
+  </style>
+@endsection
 @section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -45,7 +77,7 @@
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
         <div class="d-flex mb-2">
             <a href="{{route('teacher.mentors.session_index',$routine_id)}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
-            <h4 class="card-header">{{ $student->full_name }} {{ $mentorship_name }}</h4>
+            {{-- <h4 class="card-header">{{ $student->full_name }} {{ $mentorship_name }}</h4> --}}
         </div>
     </div>
   </div>
@@ -97,66 +129,6 @@
             <li class="timeline-item timeline-item-transparent ps-4">
                 <span class="timeline-point bg-warning"></span>
                 <div class="timeline-event">
-                    {{-- <div class="card p-3 border-0 shadow-sm">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="mb-0">{{$mentorship_name}}</h6>
-                            <small class="text-muted">
-                                {{ __('adminstaticword.TimeStamp') }} : <span class="text-primary">00:00:00</span> {{ __('adminstaticword.Today') }}
-                            </small>
-                        </div>
-                        <form method="post" action="{{ route('teacher.mentors.save_session_details', [$student_id, $routine_id]) }}">
-                            {{ csrf_field() }}
-                            
-                            <h6 class="mb-2">{{ __('adminstaticword.Write') }} {{ __('adminstaticword.the') }} {{ __('adminstaticword.Session') }} {{ __('adminstaticword.Insights') }}</h6>
-                            
-                            <div class="mb-3">
-                                <textarea name="agenda_desc" class="form-control border-primary-subtle" rows="2"
-                                    placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.Agenda') }}">{{ old('agenda_desc', $session_details->agenda_desc ?? '') }}</textarea>
-                            </div>
-                            
-                            <div class="mb-3">
-                                <textarea name="notes" class="form-control border-primary-subtle" rows="2"
-                                    placeholder="{{ __('adminstaticword.Write') }} {{ __('adminstaticword.PossibleSolution') }}">{{ old('notes', $session_details->notes ?? '') }}</textarea>
-                            </div>
-                            
-                            <div id="medical-incident-container" class="mt-3">
-                                @if(!empty($medical_incidents) && count($medical_incidents) > 0)
-                                    @foreach($medical_incidents as $incident)
-                                        <div class="row medical-incident-item mb-3">
-                                            <div class="col-md-6">
-                                                <label class="form-label">Explain Medical Incident</label>
-                                                <textarea name="medical_incidents[explain][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
-                                            </div>
-                                            <div class="col-md-6">
-                                                <label class="form-label">Incident Date</label>
-                                                <input type="date" 
-                                                    name="medical_incidents[date][]" 
-                                                    class="form-control"
-                                                    value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}" />
-                                            </div>
-                                            <div class="col-12 mt-2">
-                                                <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident">Remove</button>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                @endif
-                            </div>
-                            
-                            <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
-                                <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}
-                            </a>
-                            
-                            <div class="d-flex justify-content-end mt-2">
-                                <button type="submit" class="btn btn-danger btn-sm">
-                                    @if(!empty($session_details))
-                                        {{ __('adminstaticword.Save') }}
-                                    @else
-                                        {{ __('adminstaticword.End') }} {{ __('adminstaticword.Session') }}
-                                    @endif
-                                </button>
-                            </div>
-                        </form>
-                    </div> --}}
                     <div class="card p-3 border-0 shadow-sm">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h6 class="mb-0">{{$mentorship_name}}</h6>
@@ -311,36 +283,36 @@
                                 <div class="card shadow-sm border mb-3">
                                     <div class="card-body px-4">
                                         <div class="d-flex align-items-center justify-content-between mb-2">
-                                            <h6 class="mb-0">
+                                            <small class="mb-0">
                                                 <i class="ti ti-arrow-right-left me-2"></i>{{ $item['title'] }}
-                                            </h6>
+                                            </small>
                                             <small class="text-muted">{{ $item['date'] }}</small>
                                         </div>
                                         <div class="mentor-change-details">
                                             <div class="d-flex align-items-center gap-5">
-                                                <div class="d-flex align-items-center me-5">
+                                                <div class="align-items-center border d-flex gap-2 p-1 rounded-pill">
                                                     <div class="avatar avatar-xs d-flex">
                                                         @if(!empty($item['old_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['old_mentor_img']))
                                                             <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['old_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
                                                         @else
                                                             {!! default_user_profile_image($item['short_old_name'],'rounded-circle me-1','uploadedAvatar') !!}
                                                         @endif
-                                                        <div class="fs-tiny">
-                                                            {{ $item['old_mentor_name'] }}
-                                                        </div>
+                                                    </div>
+                                                    <div class="fs-tiny">
+                                                        {{ $item['old_mentor_name'] }}
                                                     </div>
                                                 </div>
                                                 <i class="ti ti-arrow-right text-muted"></i>
-                                                <div class="d-flex align-items-center gap-2">
+                                                <div class="align-items-center border d-flex gap-2 p-1 rounded-pill">
                                                     <div class="avatar avatar-xs d-flex">
                                                         @if(!empty($item['new_mentor_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$item['new_mentor_img']))
                                                             <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$item['new_mentor_img']) }}" alt="user-avatar" class="rounded-circle me-1" id="uploadedAvatar">
                                                         @else
                                                             {!! default_user_profile_image($item['short_new_name'],'rounded-circle me-1','uploadedAvatar') !!}
                                                         @endif
-                                                        <div class="fs-tiny">
-                                                            {{ $item['new_mentor_name'] }}
-                                                        </div>
+                                                    </div>
+                                                    <div class="fs-tiny">
+                                                        {{ $item['new_mentor_name'] }}
                                                     </div>
                                                 </div>
                                             </div>
