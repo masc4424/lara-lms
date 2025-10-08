@@ -107,7 +107,10 @@ class CourseTeacherController extends BaseController
 							$result = CourseUser::upsertCourseSectionUser($lmsClientUserId,$lms_client_id,$courseID,$sectionID,$userId);
 
 							$update = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
-						}
+						} else {
+              APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
 
 					}
 					
