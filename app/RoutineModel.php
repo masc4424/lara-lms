@@ -45,8 +45,8 @@ class RoutineModel extends Model
 
         $result = RoutineModel::join('courses as c', 'c.id', '=', 'adm_tran_routine.course_id')
         ->join('adm_trn_course_user as cu', function ($join) use($user_id){
-            $join->on('cu.course_id', '=', 'adm_tran_routine.course_id')
-                 ->where('cu.user_id', '=', $user_id); 
+            $join->on('cu.course_id', '=', 'adm_tran_routine.course_id');
+                 //->where('cu.user_id', '=', $user_id); 
         })
         ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'adm_tran_routine.routine_header_id')
 
