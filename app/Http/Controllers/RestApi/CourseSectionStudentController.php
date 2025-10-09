@@ -16,6 +16,7 @@ use App\Terms;
 use App\SectionModel;
 use App\MstCourse;
 use App\CourseStudentModel;
+use App\CourseUser;
 
 use DB;
 use Session;
@@ -144,6 +145,7 @@ class CourseSectionStudentController extends BaseController
             }
           }
           if ($courseID != null && $sectionID!= null && $userID !=null) {
+            $result = CourseUser::upsertCourseSectionUser($lmsClientUserId,$lmsClientId,$courseID,$sectionID,NULL);
             $User = CourseStudentModel::upsertCourseSectionUser(
               $lmsClientUserId,
               $lmsClientId,
