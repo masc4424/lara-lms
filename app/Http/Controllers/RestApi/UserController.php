@@ -73,7 +73,7 @@ class UserController extends BaseController
               'gender_id' => $data['gender_id'] ?? null,
               'client_id' => $lmsClientId,
               'status' => $data['status'] ?? 1,
-              'verified' => $data['verified'] ?? 0,
+              'verified' => $data['verified'] ?? 1,
               'detail' => $data['detail'] ?? null,
               'user_type' => $data['user_type'],
               'erp_id' => $data['erp_id'] ?? null,
@@ -270,7 +270,7 @@ class UserController extends BaseController
 						$insertData['user_type_mobile'] = $val->c9;
 						$insertData['role']=  $role;
 						$insertData['status'] = 1;
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 					
 
@@ -526,7 +526,7 @@ class UserController extends BaseController
 						$insertData['user_type_mobile'] = 't';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
 						$insertData['status'] = 1; 
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 
 
@@ -742,7 +742,7 @@ class UserController extends BaseController
 						$insertData['user_type_mobile'] = $val->c9;
 						$insertData['role']=  $role;
 						$insertData['status'] = 1;
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 					
 
@@ -998,7 +998,7 @@ class UserController extends BaseController
 						$insertData['user_type_mobile'] = 'op';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('is_teacher_spacific', '!=' ,'y')->where('student_specific', '!=' ,'y')->orderBy('id','asc')->first()->id;
 						$insertData['status'] = 1; 
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 
 
