@@ -928,37 +928,10 @@ WHERE
               }
 
               // Insert students into adm_tran_assign_exam_student if not exists
-              $existingStudents = DB::table('adm_tran_assign_exam_student as aes')
-                  ->join('adm_tran_foil_registration_question_papper as frqp', function($join) use ($topSheetDetail) {
-                      $join->on('aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
-                          ->where('frqp.exam_schedule_foil_id', '=', $topSheetDetail->exam_schedule_foil_id);
-                  })
-                  ->where('aes.examination_id', $exam->examination_id)
-                  ->pluck('aes.student_id');
-
-              $studentsToInsert = DB::table('adm_tran_exam_schedule_foil as esf')
-                  ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
-                  ->join('users as u', 'u.identification_number', '=', 'frqp.registration_no')
-                  ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
-                  ->whereNotIn('u.id', $existingStudents)
-                  ->select([
-                      'esf.examination_schedule_details_id',
-                      DB::raw("'p' as attendence_status"),
-                      'esf.venue_id',
-                      DB::raw($exam->examination_id . ' as examination_id'),
-                      'u.id as student_id',
-                      'frqp.foil_registration_question_papper_id',
-                      'u.client_id',
-                      'frqp.created_by'
-                  ])
-                  ->get();
-
-              if ($studentsToInsert->isNotEmpty()) {
-                  $studentsData = $studentsToInsert->map(function($student) {
-                      return (array) $student;
-                  })->toArray();
-                  DB::table('adm_tran_assign_exam_student')->insert($studentsData);
-              }
+              AssignExamStudentModel::insertMissingStudents(
+                  $topSheetDetail->exam_schedule_foil_id,
+                  $exam->examination_id
+              );
 
               // AssignExamTeacherModel insert
               $assignedTeacher = AssignExamTeacherModel::create([
@@ -1070,34 +1043,10 @@ WHERE
               }
 
               // Insert students into adm_tran_assign_exam_student if not exists
-              $existingStudents = DB::table('adm_tran_assign_exam_student as aes')
-                  ->join('adm_tran_foil_registration_question_papper as frqp', function($join) use ($topSheetDetail) {
-                      $join->on('aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
-                          ->where('frqp.exam_schedule_foil_id', '=', $topSheetDetail->exam_schedule_foil_id);
-                  })
-                  ->where('aes.examination_id', $exam->examination_id)
-                  ->pluck('aes.student_id');
-
-              $studentsToInsert = DB::table('adm_tran_exam_schedule_foil as esf')
-                  ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
-                  ->join('users as u', 'u.identification_number', '=', 'frqp.registration_no')
-                  ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
-                  ->whereNotIn('u.id', $existingStudents)
-                  ->select([
-                      'esf.examination_schedule_details_id',
-                      DB::raw("'p' as attendence_status"),
-                      'esf.venue_id',
-                      DB::raw($exam->examination_id . ' as examination_id'),
-                      'u.id as student_id',
-                      'frqp.foil_registration_question_papper_id',
-                      'u.client_id',
-                      'frqp.created_by'
-                  ])
-                  ->get();
-
-              if ($studentsToInsert->isNotEmpty()) {
-                  DB::table('adm_tran_assign_exam_student')->insert($studentsToInsert->toArray());
-              }
+              AssignExamStudentModel::insertMissingStudents(
+                  $topSheetDetail->exam_schedule_foil_id,
+                  $exam->examination_id
+              );
 
               // AssignExamTeacherModel insert
               $assignedTeacher = AssignExamTeacherModel::create([
@@ -1210,34 +1159,10 @@ WHERE
                   }
 
                   // Insert students into adm_tran_assign_exam_student if not exists
-                  $existingStudents = DB::table('adm_tran_assign_exam_student as aes')
-                      ->join('adm_tran_foil_registration_question_papper as frqp', function($join) use ($topSheetDetail) {
-                          $join->on('aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
-                              ->where('frqp.exam_schedule_foil_id', '=', $topSheetDetail->exam_schedule_foil_id);
-                      })
-                      ->where('aes.examination_id', $exam->examination_id)
-                      ->pluck('aes.student_id');
-
-                  $studentsToInsert = DB::table('adm_tran_exam_schedule_foil as esf')
-                      ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
-                      ->join('users as u', 'u.identification_number', '=', 'frqp.registration_no')
-                      ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
-                      ->whereNotIn('u.id', $existingStudents)
-                      ->select([
-                          'esf.examination_schedule_details_id',
-                          DB::raw("'p' as attendence_status"),
-                          'esf.venue_id',
-                          DB::raw($exam->examination_id . ' as examination_id'),
-                          'u.id as student_id',
-                          'frqp.foil_registration_question_papper_id',
-                          'u.client_id',
-                          'frqp.created_by'
-                      ])
-                      ->get();
-
-                  if ($studentsToInsert->isNotEmpty()) {
-                      DB::table('adm_tran_assign_exam_student')->insert($studentsToInsert->toArray());
-                  }
+                  AssignExamStudentModel::insertMissingStudents(
+                      $topSheetDetail->exam_schedule_foil_id,
+                      $exam->examination_id
+                  );
 
                   // AssignExamTeacherModel insert
                   $assignedTeacher = AssignExamTeacherModel::create([
