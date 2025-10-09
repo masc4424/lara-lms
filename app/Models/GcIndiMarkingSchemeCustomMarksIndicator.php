@@ -14,6 +14,7 @@ class GcIndiMarkingSchemeCustomMarksIndicator extends Model
         'student_id',
         'rubric_id',
         'gc_marking_scheme_custom_marks_indicators_id',
+        'mst_courses_id',
         'client_id',
         'erp_id',
         'is_active',
