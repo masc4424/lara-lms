@@ -257,7 +257,7 @@ class StudentController extends BaseController
 						$insertData['user_type_mobile'] = 's';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
 						$insertData['status'] = 1;
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 
 						// Profile Data //
@@ -622,7 +622,7 @@ class StudentController extends BaseController
 						$insertData['user_type_mobile'] = 's';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
 						$insertData['status'] = 1; 
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 
 						// Profile Data //
