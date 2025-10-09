@@ -92,12 +92,24 @@ class ProfileImageController extends BaseController
           ];
 
           if (User::where($match)->exists()) {
-            $filename = ImageHelper::base64convertTofile($val->c2, 'profile_img', $val->c1, $user->user_img ?? null, $lmsClientId);
+            $file = ImageHelper::base64ToUploadedFile($val->c2);
+            $response = AiAttendanceModel::syncProfileImageToAI($val->c1,$file);
+            if($response['success'])
+            {
+              //Upload image
+              $filename = ImageHelper::base64convertTofile($val->c2, 'profile_img', $val->c1, $user->user_img ?? null, $lmsClientId);
 
-            User::where($match)->update([
-              'user_img'   => $filename,
-              'updated_by' => $lmsClientUserId
-            ]);
+              User::where($match)->update([
+                'user_img'   => $filename,
+                'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+                'updated_by' => $lmsClientUserId
+              ]);
+            }
+            else
+            {
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            } 
           }
         }
 
