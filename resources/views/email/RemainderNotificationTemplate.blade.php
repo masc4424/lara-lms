@@ -6,7 +6,7 @@
         <!-- Header -->
         <tr>
           <td align="left" style="background-color:#6b5bff; padding:20px;">
-            <img src="{{ $logo_url }}" alt="Logo" height="35" style="display:block;">
+            <img src="{{ url('images/logo/'.$logo_url) }}" alt="Logo" height="35" style="display:block;">
           </td>
         </tr>
         <!-- Reminder Section -->
