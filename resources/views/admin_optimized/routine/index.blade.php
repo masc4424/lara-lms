@@ -236,6 +236,24 @@
               checked />
             <label class="form-check-label" for="select-classes">Examination</label>
           </div>
+          <div class="form-check form-check-gray mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-onlinementorship"
+              data-value="on_mentorship"
+              checked />
+            <label class="form-check-label" for="select-classes">Online Mentorship</label>
+          </div>
+          <div class="form-check form-check-info mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-offlinementorship"
+              data-value="off_mentorship"
+              checked />
+            <label class="form-check-label" for="select-classes">Offline Mentorship</label>
+          </div>
           <div class="form-check form-check-danger mb-2">
             <input
               class="form-check-input input-filter"
