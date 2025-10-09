@@ -60,7 +60,7 @@ class MentorshipController extends Controller
           ])
           ->where('ma.is_active', 'y')
           ->where('adm_tran_routine_header.user_id', Auth::user()->id)
-          ->where(['adm_tran_routine_header.routine_categories' => 'Mentor Session'])
+          ->where(['adm_tran_routine_header.routine_categories' => 'Mentorship'])
           ->groupBy('r.routine_id')   
           ->orderBy('r.date','desc')
           ->orderBy('r.start_time','desc')
@@ -488,7 +488,7 @@ class MentorshipController extends Controller
           ->join('adm_tran_mentor_diractory as md','md.routine_id','adm_tran_routine.routine_id')
           ->where('ma.student_id', $student_id)
           ->where('ma.client_id', Auth::user()->client_id)
-          ->where('adm_tran_routine.routine_categories', 'Mentor Session')
+          ->where('adm_tran_routine.routine_categories', 'Mentorship')
           ->select([
               'adm_tran_routine.routine_id',
               'adm_tran_routine.date as header_start_date',
@@ -730,90 +730,135 @@ class MentorshipController extends Controller
 
   public function save_session_details(Request $request, $student_id, $routine_id)
   {
-    $request->validate([
-        'agenda_desc' => 'required',
-        'notes'       => 'required',
-        'medical_incidents.explain.*' => 'nullable',
-        'medical_incidents.date.*'    => 'nullable',
-    ]);
-
-    DB::beginTransaction();
-    try {
-        $mentorDirectory = MentorDiractory::where('routine_id', $routine_id)
-            ->where('student_id', $student_id)
-            ->where('teacher_id', Auth::id())
-            ->where('client_id', Auth::user()->client_id)
-            ->first();
-
-        if ($mentorDirectory) {
-            MentorDiractory::where('mentor_diractory_id', $mentorDirectory->mentor_diractory_id)
-                ->update([
-                    'agenda_desc' => $request->agenda_desc,
-                    'notes'       => $request->notes,
-                    'updated_by'  => Auth::id(),
-                    'updated_at'  => now(),
-                ]);
-            $mentor_diractory_id = $mentorDirectory->mentor_diractory_id;
-        } else {
-
-          $ts = $request->input('ts');
-          $createdAt = $ts 
-              ? Carbon::createFromTimestamp($ts)
-              : now();
+      $request->validate([
+          'agenda_desc' => 'required',
+          'notes'       => 'required',
+          'medical_incidents.desc.*' => 'nullable',
+          'medical_incidents.date.*'    => 'nullable',
+      ]);
+  
+      DB::beginTransaction();
+      try {
+          $mentorDirectory = MentorDiractory::where('routine_id', $routine_id)
+              ->where('student_id', $student_id)
+              ->where('teacher_id', Auth::id())
+              ->where('client_id', Auth::user()->client_id)
+              ->first();
+  
+          if ($mentorDirectory) {
+              MentorDiractory::where('mentor_diractory_id', $mentorDirectory->mentor_diractory_id)
+                  ->update([
+                      'agenda_desc' => $request->agenda_desc,
+                      'notes'       => $request->notes,
+                      'updated_by'  => Auth::id(),
+                      'updated_at'  => now(),
+                  ]);
+              $mentor_diractory_id = $mentorDirectory->mentor_diractory_id;
+          } else {
+              $ts = $request->input('ts');
+              $createdAt = $ts 
+                  ? Carbon::createFromTimestamp($ts)
+                  : now();
               $mentorDiractory = new MentorDiractory([
-                'routine_id'  => $routine_id,
-                'student_id'  => $student_id,
-                'teacher_id'  => Auth::id(),
-                'client_id'   => Auth::user()->client_id,
-                'agenda_desc' => $request->agenda_desc,
-                'notes'       => $request->notes,
-                'created_by'  => Auth::id(),
-            ]);
-            
-            $mentorDiractory->created_at = $createdAt; 
-            $mentorDiractory->save();
-
-
-            $mentor_diractory_id = $mentorDiractory->mentor_diractory_id;
-
-        }
-
-        MentorDiractoryMedicalDetails::where('mentor_diractory_id', $mentor_diractory_id)
-            ->delete();
-
-        if ($request->has('medical_incidents')) {
-            $medicalData = $request->input('medical_incidents');
-
-            if (!empty($medicalData['explain']) && is_array($medicalData['explain'])) {
-                foreach ($medicalData['explain'] as $index => $explanation) {
-                    $explanation = trim($explanation ?? '');
-                    $date = $medicalData['date'][$index] ?? null;
-                    if (!empty($date)) {
-                        $date = Carbon::parse($date)->format('Y-m-d'); 
-                    }
-
-
-                    if ($explanation !== '' || !empty($date)) {
-                        MentorDiractoryMedicalDetails::create([
-                            'mentor_diractory_id'    => $mentor_diractory_id,
-                            'medical_incidant_desc'  => $explanation,
-                            'incident_date'          => $date,
-                            'student_id'             => $student_id,
-                            'client_id'              => Auth::user()->client_id,
-                            'created_by'             => Auth::id(),
-                            'created_at'             => now(),
-                        ]);
-                    }
-                }
-            }
-        }
-
-        DB::commit();
-        return redirect()->back()->with('success', 'Session details saved successfully!');
-    } catch (\Exception $e) {
-        DB::rollBack();
-        return redirect()->back()->with('error', 'Failed to save session details: '.$e->getMessage());
-    }
+                  'routine_id'  => $routine_id,
+                  'student_id'  => $student_id,
+                  'teacher_id'  => Auth::id(),
+                  'client_id'   => Auth::user()->client_id,
+                  'agenda_desc' => $request->agenda_desc,
+                  'notes'       => $request->notes,
+                  'created_by'  => Auth::id(),
+              ]);
+              
+              $mentorDiractory->created_at = $createdAt; 
+              $mentorDiractory->save();
+  
+              $mentor_diractory_id = $mentorDiractory->mentor_diractory_id;
+          }
+  
+          // Delete existing medical details
+          MentorDiractoryMedicalDetails::where('mentor_diractory_id', $mentor_diractory_id)
+              ->delete();
+  
+          // DEBUG: Log the request data
+          \Log::info('Medical Incidents Data:', $request->all());
+  
+          if ($request->has('medical_incidents')) {
+              $medicalData = $request->input('medical_incidents');
+              
+              // DEBUG: Log the medical data structure
+              \Log::info('Medical Data Structure:', $medicalData);
+  
+              // Check if data exists
+              if (!empty($medicalData) && is_array($medicalData)) {
+                  
+                  // Handle both array structures
+                  $descriptions = $medicalData['desc'] ?? [];
+                  $dates = $medicalData['date'] ?? [];
+  
+                  // DEBUG: Log descriptions and dates
+                  \Log::info('Descriptions:', $descriptions);
+                  \Log::info('Dates:', $dates);
+  
+                  if (!empty($descriptions)) {
+                      foreach ($descriptions as $index => $explanation) {
+                          $explanation = trim($explanation ?? '');
+                          $date = $dates[$index] ?? null;
+                          
+                          if (!empty($date)) {
+                              try {
+                                  $date = Carbon::parse($date)->format('Y-m-d');
+                              } catch (\Exception $e) {
+                                  \Log::error('Date parsing error:', ['date' => $date, 'error' => $e->getMessage()]);
+                                  $date = null;
+                              }
+                          }
+  
+                          // DEBUG: Log each incident before saving
+                          \Log::info('Processing incident', [
+                              'explanation' => $explanation,
+                              'date' => $date,
+                              'index' => $index
+                          ]);
+  
+                          // Only save if either explanation or date exists
+                          if ($explanation !== '' || !empty($date)) {
+                              $created = MentorDiractoryMedicalDetails::create([
+                                  'mentor_diractory_id'    => $mentor_diractory_id,
+                                  'medical_incidant_desc'  => $explanation,
+                                  'incident_date'          => $date,
+                                  'student_id'             => $student_id,
+                                  'client_id'              => Auth::user()->client_id,
+                                  'created_by'             => Auth::id(),
+                                  'created_at'             => now(),
+                              ]);
+                              
+                              \Log::info('Medical incident created:', $created->toArray());
+                          } else {
+                              \Log::info('Skipping empty incident at index: ' . $index);
+                          }
+                      }
+                  } else {
+                      \Log::info('No descriptions found in medical data');
+                  }
+              } else {
+                  \Log::info('No medical incidents data provided');
+              }
+          } else {
+              \Log::info('medical_incidents key not found in request');
+          }
+  
+          DB::commit();
+          return redirect()->back()->with('success', 'Session details saved successfully!');
+      } catch (\Exception $e) {
+          DB::rollBack();
+          \Log::error('Session save error:', [
+              'message' => $e->getMessage(),
+              'file' => $e->getFile(),
+              'line' => $e->getLine(),
+              'trace' => $e->getTraceAsString()
+          ]);
+          return redirect()->back()->with('error', 'Failed to save session details: '.$e->getMessage());
+      }
   }
   
 
@@ -910,7 +955,7 @@ class MentorshipController extends Controller
           'online_platform' => $request->online_platform,
           'category_id' => $request->category_id,
           'program_id' => $request->program_id,
-          'routine_categories'=>'Mentor Session',
+          'routine_categories'=>'Mentorship',
           'term_id'=>$request->term_id,
           'user_id'=>Auth::user()->id,
           'class_joining_link' => $request->class_joining_link,
