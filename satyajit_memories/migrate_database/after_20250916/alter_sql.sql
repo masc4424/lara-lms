@@ -115,3 +115,12 @@ ADD COLUMN mother_mobile VARCHAR(191) NULL AFTER mother_email;
 
 ALTER TABLE adm_tran_gc_indi_marking_scheme_custom_marks_indicator
 ADD COLUMN mst_courses_id INT NOT NULL AFTER gc_marking_scheme_custom_marks_indicators_id;
+
+ALTER TABLE `adm_tran_routine`
+	CHANGE COLUMN `routine_categories` `routine_categories` ENUM('Classes','Exams','Mentorship') NOT NULL DEFAULT 'Classes' COLLATE 'latin1_swedish_ci' AFTER `online_platform`;
+ 
+ALTER TABLE `adm_tran_routine_header`
+	CHANGE COLUMN `routine_categories` `routine_categories` ENUM('Classes','Exams','Mentorship') NOT NULL DEFAULT 'Classes' COLLATE 'latin1_swedish_ci' AFTER `online_platform`;
+
+ALTER TABLE `permissions`
+	ADD COLUMN `is_released_by_developer` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_last_node`;
