@@ -92,7 +92,7 @@ class ProfileImageController extends BaseController
           ];
 
           if (User::where($match)->exists()) {
-            $filename = ImageHelper::base64convertTofile($val->c2, 'profile_img', $val->c1, $user->user_img ?? null);
+            $filename = ImageHelper::base64convertTofile($val->c2, 'profile_img', $val->c1, $user->user_img ?? null, $lmsClientId);
 
             User::where($match)->update([
               'user_img'   => $filename,
