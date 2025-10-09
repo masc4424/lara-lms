@@ -988,7 +988,7 @@ public static function UploadForm(array $options)
 
     if ($use_s3=='y') {
       Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder . '/' . $filename, $fileData);
-      return AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+      return $filename;
     } else {
       $location = public_path('lms_media/' . $folder . '/');      
       file_put_contents($location . $filename, $fileData);
