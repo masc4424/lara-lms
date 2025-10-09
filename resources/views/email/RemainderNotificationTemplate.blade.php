@@ -6,7 +6,7 @@
         <!-- Header -->
         <tr>
           <td align="left" style="background-color:#6b5bff; padding:20px;">
-            <img src="{{ $logo_url }}" alt="Logo" height="35" style="display:block;">
+            <img src="{{ url('images/logo/'.$logo_url) }}" alt="Logo" height="35" style="display:block;">
           </td>
         </tr>
         <!-- Reminder Section -->
@@ -38,23 +38,35 @@
         </tr>
         <!-- App Section -->
         <tr>
-          <td align="center" style="background-color:#eef0ff; padding:40px 20px;">
+          <td align="center" style="padding:40px 20px;">
             <img src="{{ asset('images/default/notification.png') }}" alt="Notification" width="475" style="width: 475px; display:block; margin:0 auto;">
-            <div style="text-align:center; margin-top:20px;">
-              <a href="https://apps.apple.com/in/app/arivoo-lms/id6478858129" style="display:inline-block; margin:0 5px;"> 
-                <img src="{{ asset('images/default/app-store.png') }}" alt="App Store" width="86" style="width: 86px; display:block;">
-              </a>
-              <a href="https://play.google.com/store/apps/details?id=com.app.arivoolms&hl=en_IN" style="display:inline-block; margin:0 5px;"> 
-                <img src="{{ asset('images/default/google-play.png') }}" alt="Play Store" width="85" style="width: 85px; display:block;">
-              </a>
-            </div>
           </td>
         </tr>
         <!-- Support Section -->
         <tr>
-          <td align="left" style="background-color:#eef0ff; padding:20px 40px; color:#333;">
-            <p style="margin:0 0 5px;">Need help? Write to <a href="mailto:{{ $help_email ?? '' }}" style="color:#6b5bff; text-decoration:none;">{{ $help_email ?? '' }}</a>.</p>
-            <p style="margin:5px 0 0;">Have a focused week ahead!</p>
+          <td align="center" style="padding:20px 40px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="left" style="color:#333; font-family:Arial, sans-serif; font-size:14px; line-height:20px;">
+                  <p style="margin:0 0 5px;">
+                    Need help? Write to 
+                    <a href="mailto:{{ $help_email ?? '' }}" style="color:#6b5bff; text-decoration:none;">
+                      {{ $help_email ?? '' }}
+                    </a>.
+                  </p>
+                  <p style="margin:5px 0 0;">Have a focused week ahead!</p>
+                </td>
+
+                <td align="right" style="white-space:nowrap;">
+                  <a href="https://apps.apple.com/in/app/arivoo-lms/id6478858129" style="display:inline-block; margin:0 5px;">
+                    <img src="{{ asset('images/default/app-store.png') }}" alt="App Store" width="100" style="display:inline-block; border:0;">
+                  </a>
+                  <a href="https://play.google.com/store/apps/details?id=com.app.arivoolms&hl=en_IN" style="display:inline-block; margin:0 5px;">
+                    <img src="{{ asset('images/default/google-play.png') }}" alt="Google Play" width="100" style="display:inline-block; border:0;">
+                  </a>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
         <!-- Footer -->

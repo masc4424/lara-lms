@@ -128,6 +128,10 @@ class CourseSectionStudentController extends BaseController
           $sectionID = SectionModel::getSectionIdByErpId($val->c2, $lmsClientId);
           $userID = User::getStudentByIdentification($val->c4, $lmsClientId);
           $courseID = MstCourse::getActiveTerm($mstCourseID, $lmsClientId);
+          if(!$mstCourseID){
+            APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
           if(!$courseID) {
             $term = Terms::where('client_id', $lmsClientId)->where('is_active','y')->where('is_admission','y')->first();
             if(!$term) {
