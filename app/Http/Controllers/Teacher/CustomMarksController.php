@@ -838,7 +838,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 ];
 
                 $validator = Validator::make($request->all(), $rule);
-
+                $course = Course::where('id', $cid)->first();
                 if ($validator->fails()) {
                     return response()->json(['errors' => $validator->errors()]);
                 } else {
@@ -848,6 +848,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                             'student_id' => $request->student_id,
                             'rubric_id' => $request->rubric_id,
                             'gc_marking_scheme_custom_marks_indicators_id' => $request->gc_marking_scheme_custom_marks_indicators_id,
+                            'mst_courses_id' => $course->mst_courses_id,
                             'client_id' => Auth::user()->client_id,
                             'erp_id' => Auth::user()->erp_id ?? null,
                             'is_active' => 'y',
@@ -861,6 +862,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                             [
                                 'student_id' => $request->student_id,
                                 'rubric_id' => $request->rubric_id,
+                                'mst_courses_id' => $course->mst_courses_id,
                             ],
                             $data
                         );
@@ -872,6 +874,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                             'message' => 'Score saved successfully!'
                         ]);
                     } catch (\Exception $e) {
+                        
                         DB::rollback();
                         return response()->json([
                             'status' => 'false',
@@ -956,8 +959,9 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             JOIN adm_gc_marking_scheme_mst_course AS msc
             ON
                 msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id 
-                AND msc.mst_course_id = $course->mst_courses_id 
-                AND msh.gc_marking_scheme_header_id = $mshid;
+                AND msc.mst_course_id = imscmi.mst_courses_id
+                AND msh.gc_marking_scheme_header_id = $mshid
+                AND msc.mst_course_id = $course->mst_courses_id;
             
         ");
         
@@ -1090,6 +1094,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
     public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid, $sid = null, $up_id = null)
     {
+        $course = Course::where('id', $cid)->first();
         if ($request->isMethod('post')) {
             try {
                 $formType = $request->input('form_type', 'submit');
@@ -1175,6 +1180,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                     GcIndiMarkingSchemeCustomMarksIndicator::whereIn('student_id', $students->pluck('id'))
                         ->whereIn('rubric_id', $rubric_ids)
+                        ->where('mst_courses_id', $course->mst_courses_id)
                         ->where('is_active', 'y')
                         ->delete();
 
@@ -1195,6 +1201,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                     foreach ($rubric_ids as $rubric_id) {
                         $assessment_exists = GcIndiMarkingSchemeCustomMarksIndicator::where('student_id', $student_id)
                             ->where('rubric_id', $rubric_id)
+                            ->where('mst_courses_id', $course->mst_courses_id)
                             ->where('is_active', 'y')
                             ->exists();
 
@@ -1219,6 +1226,11 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                     ->first();
 
                 $gc_header_id = $marking_scheme->gc_marking_scheme_header_id ?? 0;
+                // dd('CALL rubric_indicator_value_to_real_value(?, ?, ?)', [
+                //     $cid,
+                //     $gc_header_id,
+                //     $msid
+                // ]);
 
                 DB::select('CALL rubric_indicator_value_to_real_value(?, ?, ?)', [
                     $cid,
@@ -1293,7 +1305,6 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
         $rubric_ids = $rubrics->pluck('rubric_id')->toArray();
 
-        // Get course sections similar to reference code
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         
         $course_sections = CourseUser::from('adm_trn_course_user as cu')
@@ -1400,6 +1411,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
 
                 GcIndiMarkingSchemeCustomMarksIndicator::whereIn('student_id', $student_ids)
                     ->whereIn('rubric_id', $rubric_ids)
+                    ->where('mst_courses_id', $course->mst_courses_id)
                     ->where('is_active', 'y')
                     ->delete();
 
@@ -1465,8 +1477,10 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 msh.gc_marking_scheme_header_id = ms.gc_marking_scheme_header_id
             JOIN adm_gc_marking_scheme_mst_course AS msc
             ON
-                msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id AND msc.mst_course_id = {$course->mst_courses_id} AND msh.gc_marking_scheme_header_id = $mshid;
-            
+                msc.gc_marking_scheme_header_id = msh.gc_marking_scheme_header_id 
+                AND msc.mst_course_id = imscmi.mst_courses_id
+                AND msh.gc_marking_scheme_header_id = $mshid
+                AND msc.mst_course_id = $course->mst_courses_id;
         ");
         
         $rubric_indicators = [];
