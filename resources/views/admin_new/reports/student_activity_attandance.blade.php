@@ -164,7 +164,8 @@
               {{-- <td><div class="d-flex justify-content-start align-items-center">{{$r_data->section_name}}</div></td> --}}
               <td class=""><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
               <td>
-                @php $attendance_percentage = $class_taken > 0 ? (int)(($r_data->attendance*100)/$class_taken) : 0; @endphp
+                {{-- @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp --}}
+                 @php $attendance_percentage = $class_taken > 0 ? (int)(($r_data->attendance*100)/$class_taken) : 0; @endphp
                 <div class="chart-progress me-3" data-color="{{($attendance_percentage>75) ? 'success' : 'danger'}}" data-series="{{$attendance_percentage}}" data-progress_variant="true"></div>
               </td>
               <td>
