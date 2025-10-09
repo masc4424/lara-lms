@@ -38,9 +38,11 @@ window.onload = (function () {
           //   );
           // }
         },
-        { 
-          targets: 3 , 
-          orderable:  false,
+        {
+          targets: 3,
+          render: function (data, type, full, meta) {
+            return full['course_name'] + ' (' + full['c_code'] + ')';
+          }
         }
       ],
       order: []
