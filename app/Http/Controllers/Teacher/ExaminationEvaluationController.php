@@ -44,6 +44,7 @@ class ExaminationEvaluationController extends Controller
                 count(aes.assign_exam_student_id) as present_student,
                 v.name as venue_name,
                 c.title as course_name,
+                c.course_code as c_code,
                 adm_tran_exam_schedule_foil.foil_no,
                 CONCAT(en.name," (",es.schedule_title,")") as name,
                 en.name as exam_type,
