@@ -428,6 +428,10 @@ class StudentController extends Controller
           $insertData['status'] = 1; 
           $insertData['verified'] = 0;
           $insertData['detail'] = $request->detail;
+          $insertData['father_email'] = $request->father_email;
+          $insertData['father_mobile'] = $request->father_mobile;
+          $insertData['mother_email'] = $request->mother_email;
+          $insertData['mother_mobile'] = $request->mother_mobile;
           $data = User::create($insertData);
           $data->save();
           /*Generate student Id*/
@@ -798,6 +802,10 @@ class StudentController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+          $insertData['father_email'] = $request->father_email;
+          $insertData['father_mobile'] = $request->father_mobile;
+          $insertData['mother_email'] = $request->mother_email;
+          $insertData['mother_mobile'] = $request->mother_mobile;
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
