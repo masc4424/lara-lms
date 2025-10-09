@@ -44,7 +44,9 @@
 <form class="row g-2" id="validation-form" method="get" action="{{route('reports.student_activity_attandance')}}" enctype="multipart/form-data">
 
 
-<input type="hidden" name="academic_struct_id" value="{{$academic_struct_id}}">
+  @isset($academic_struct_id)
+      <input type="hidden" name="academic_struct_id" value="{{$academic_struct_id}}">
+  @endisset
   <div class="col-md-3 mb-2">
     <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}"  data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
       <option value="">Select Term</option>
@@ -162,7 +164,8 @@
               {{-- <td><div class="d-flex justify-content-start align-items-center">{{$r_data->section_name}}</div></td> --}}
               <td class=""><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
               <td>
-                @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp
+                {{-- @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp --}}
+                 @php $attendance_percentage = $class_taken > 0 ? (int)(($r_data->attendance*100)/$class_taken) : 0; @endphp
                 <div class="chart-progress me-3" data-color="{{($attendance_percentage>75) ? 'success' : 'danger'}}" data-series="{{$attendance_percentage}}" data-progress_variant="true"></div>
               </td>
               <td>

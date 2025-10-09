@@ -85,7 +85,7 @@ class MentorshipLogsController extends Controller
             ->join('adm_tran_mentor_diractory as md','md.routine_id','r.routine_id')
             ->where('ma.student_id', Auth::id())
             ->where('ma.client_id', Auth::user()->client_id)
-            ->where('adm_tran_routine_header.routine_categories', 'Mentor Session')
+            ->where('adm_tran_routine_header.routine_categories', 'Mentorship')
             ->select([
                 'adm_tran_routine_header.routine_header_id',
                 'adm_tran_routine_header.start_date as header_start_date',
