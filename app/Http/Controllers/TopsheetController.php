@@ -531,7 +531,7 @@ WHERE
     return response()->json(['status' => 'error', 'message' => 'Invalid request'], 400);
   }
 
-  public function add_evaluator(Request $request, $top_sheet_details_id)
+  public function add_evaluator_back(Request $request, $top_sheet_details_id)
   {
     if ($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [
@@ -567,6 +567,36 @@ WHERE
           ->first();
 
           // dd($exam);
+        
+                    // Insert students into adm_tran_assign_exam_student if not exists
+        $existingStudents = DB::table('adm_tran_assign_exam_student as aes')
+            ->join('adm_tran_foil_registration_question_papper as frqp', function($join) use ($topSheetDetail) {
+                $join->on('aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
+                      ->where('frqp.exam_schedule_foil_id', '=', $topSheetDetail->exam_schedule_foil_id);
+            })
+            ->where('aes.examination_id', $exam->examination_id)
+            ->pluck('aes.student_id');
+
+        $studentsToInsert = DB::table('adm_tran_exam_schedule_foil as esf')
+            ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
+            ->join('users as u', 'u.identification_number', '=', 'frqp.registration_no')
+            ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
+            ->whereNotIn('u.id', $existingStudents)
+            ->select([
+                'esf.examination_schedule_details_id',
+                DB::raw("'p' as attendence_status"),
+                'esf.venue_id',
+                DB::raw($exam->examination_id . ' as examination_id'),
+                'u.id as student_id',
+                'frqp.foil_registration_question_papper_id',
+                'u.client_id',
+                'frqp.created_by'
+            ])
+            ->get();
+
+        if ($studentsToInsert->isNotEmpty()) {
+            DB::table('adm_tran_assign_exam_student')->insert($studentsToInsert->toArray());
+        }
 
         // AssignExamTeacherModel insert
         $assignedTeacher = AssignExamTeacherModel::create([
@@ -637,7 +667,7 @@ WHERE
     }
   }
 
-  public function add_scrutinizer(Request $request, $top_sheet_details_id)
+  public function add_scrutinizer_back(Request $request, $top_sheet_details_id)
   {
     if ($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [
@@ -745,7 +775,7 @@ WHERE
     }
   }
 
-  public function add_head_examiner(Request $request, $top_sheet_details_id)
+  public function add_head_examiner_back(Request $request, $top_sheet_details_id)
   {
     if ($request->isMethod('post')) {
       $rule = [
@@ -853,5 +883,355 @@ WHERE
           'action' => route('top_sheet.add_head_examiner',['top_sheet_details_id' => $top_sheet_details_id]),
         ]);
     }
+  }
+
+  public function add_evaluator(Request $request, $top_sheet_details_id)
+  {
+      if ($request->isMethod('post')) {
+          $validator = Validator::make($request->all(), [
+              'evaluator' => 'nullable',
+          ]);
+
+          if ($validator->fails()) {
+              return response()->json(['errors' => $validator->errors()]);
+          }
+
+          DB::beginTransaction();
+          try {
+              // Top sheet fetch
+              $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+
+              // Update evaluator
+              $topSheetDetail->update([
+                  'evaluator'  => $request->evaluator,
+                  'updated_by' => Auth::id(),
+              ]);
+
+              ActivityLog::create_activity_log('update', 'User', $topSheetDetail->top_sheet_details_id);
+
+              // Get examination_id from joins
+              $exam = DB::table('adm_tran_exam_schedule_foil as esf')
+                  ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                  ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                  ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                  ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
+                  ->select('es.examination_schedule_id', 'e.examination_id')
+                  ->first();
+
+              if (!$exam) {
+                  DB::rollback();
+                  return response()->json([
+                      'status' => false,
+                      'message' => 'Exam not found for this top sheet.'
+                  ]);
+              }
+
+              // Insert students into adm_tran_assign_exam_student if not exists
+              AssignExamStudentModel::insertMissingStudents(
+                  $topSheetDetail->exam_schedule_foil_id,
+                  $exam->examination_id
+              );
+
+              // AssignExamTeacherModel insert
+              $assignedTeacher = AssignExamTeacherModel::create([
+                  'examination_id'        => $exam->examination_id,
+                  'teacher_id'            => $request->evaluator,
+                  'exam_schedule_foil_id' => $topSheetDetail->exam_schedule_foil_id,
+                  'role_id'               => 1, // evaluator
+                  'client_id'             => Auth::user()->client_id,
+                  'created_by'            => Auth::id(),
+              ]);
+
+              // AssignExamTeacherStudentModel insert for students
+              DB::statement(
+                  "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+                      `examination_id`,
+                      `assign_exam_teacher__id`,
+                      `assign_exam_student_id`,
+                      `client_id`,
+                      `created_by`
+                  )
+                  SELECT
+                      aet.examination_id,
+                      aet.assign_exam_teacher_id,
+                      aes.assign_exam_student_id,
+                      aet.client_id,
+                      aet.created_by
+                  FROM
+                      `adm_tran_assign_exam_teacher` AS aet
+                  JOIN adm_tran_exam_schedule_foil AS esf
+                  ON
+                      esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+                  JOIN adm_tran_foil_registration_question_papper AS frqp
+                  ON
+                      frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+                  JOIN users AS u
+                  ON
+                      u.identification_number = frqp.registration_no
+                  JOIN adm_tran_assign_exam_student AS aes
+                  ON
+                      aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+                  LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+                  ON
+                      aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+                  WHERE
+                      aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;"
+              );
+
+              DB::commit();
+
+              return response()->json([
+                  'status'       => true,
+                  'redirect_url' => route('top_sheet'),
+                  'success'      => trans('flash.Added', ['module' => __('adminstaticword.Evaluator')]),
+                  'success_details' => trans('flash.AddedSuccessfully', ['title' => 'User']),
+              ]);
+          } catch (\Exception $e) {
+              DB::rollback();
+              return response()->json(['status' => false, 'message' => $e->getMessage()]);
+          }
+      } else {
+          $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type', 't')->where('is_deleted', 'n')->get();
+          $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+
+          $formHtml = view(theme_admin.'.top_sheet.evaluator_form', $this->data)->render();
+          return response()->json([
+              'html'   => $formHtml,
+              'action' => route('top_sheet.add_evaluator',['top_sheet_details_id' => $top_sheet_details_id]),
+          ]);
+      }
+  }
+
+  public function add_scrutinizer(Request $request, $top_sheet_details_id)
+  {
+      if ($request->isMethod('post')) {
+          $validator = Validator::make($request->all(), [
+              'scrutinizer' => 'nullable',
+          ]);
+
+          if ($validator->fails()) {
+              return response()->json(['errors' => $validator->errors()]);
+          }
+
+          DB::beginTransaction();
+          try {
+              $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+
+              $topSheetDetail->update([
+                  'scrutinizer'   => $request->scrutinizer,
+                  'updated_by'    => Auth::id(),
+              ]);
+
+              ActivityLog::create_activity_log('update', 'User', $topSheetDetail->top_sheet_details_id);
+
+              $exam = DB::table('adm_tran_exam_schedule_foil as esf')
+                  ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                  ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                  ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                  ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                  ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
+                  ->select('es.examination_schedule_id', 'e.examination_id')
+                  ->first();
+
+              if (!$exam) {
+                  DB::rollback();
+                  return response()->json([
+                      'status' => false,
+                      'message' => 'Exam not found for this top sheet.'
+                  ]);
+              }
+
+              // Insert students into adm_tran_assign_exam_student if not exists
+              AssignExamStudentModel::insertMissingStudents(
+                  $topSheetDetail->exam_schedule_foil_id,
+                  $exam->examination_id
+              );
+
+              // AssignExamTeacherModel insert
+              $assignedTeacher = AssignExamTeacherModel::create([
+                  'examination_id'        => $exam->examination_id,
+                  'teacher_id'            => $request->scrutinizer,
+                  'exam_schedule_foil_id' => $topSheetDetail->exam_schedule_foil_id,
+                  'role_id'               => 2, // scrutinizer
+                  'client_id'             => Auth::user()->client_id,
+                  'created_by'            => Auth::id(),
+              ]);
+
+              // AssignExamTeacherStudentModel insert for students
+              DB::statement(
+                  "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+                      `examination_id`,
+                      `assign_exam_teacher__id`,
+                      `assign_exam_student_id`,
+                      `client_id`,
+                      `created_by`
+                  )
+                  SELECT
+                      aet.examination_id,
+                      aet.assign_exam_teacher_id,
+                      aes.assign_exam_student_id,
+                      aet.client_id,
+                      aet.created_by
+                  FROM
+                      `adm_tran_assign_exam_teacher` AS aet
+                  JOIN adm_tran_exam_schedule_foil AS esf
+                  ON
+                      esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+                  JOIN adm_tran_foil_registration_question_papper AS frqp
+                  ON
+                      frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+                  JOIN users AS u
+                  ON
+                      u.identification_number = frqp.registration_no
+                  JOIN adm_tran_assign_exam_student AS aes
+                  ON
+                      aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+                  LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+                  ON
+                      aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+                  WHERE
+                      aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;"
+              );
+
+              DB::commit();
+
+              return response()->json([
+                  'status'       => true,
+                  'redirect_url' => route('top_sheet'),
+                  'success'      => trans('flash.Added', ['module' => __('adminstaticword.scrutinizer')]),
+                  'success_details' => trans('flash.AddedSuccessfully', ['title' => 'User']),
+              ]);
+          } catch (Exception $e) {
+              DB::rollback();
+              return response()->json(['status' => false, 'message' => $e->getMessage()]);
+          }
+      } else {
+          $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->get();
+          $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+
+          $formHtml = view(theme_admin.'.top_sheet.scrutinizer_form', $this->data)->render();
+          return response()->json([
+              'html'   => $formHtml,
+              'action' => route('top_sheet.add_scrutinizer',['top_sheet_details_id' => $top_sheet_details_id]),
+          ]);
+      }
+  }
+
+  public function add_head_examiner(Request $request, $top_sheet_details_id)
+  {
+      if ($request->isMethod('post')) {
+          $rule = [
+              'head_examiner' => 'nullable',
+          ];
+
+          $validator = Validator::make($request->all(), $rule);
+
+          if ($validator->fails()) {
+              return response()->json(['errors' => $validator->errors()]);
+          } else {
+              DB::beginTransaction();
+              try {
+                  $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+
+                  $topSheetDetail->update([
+                      'head_examiner' => $request->head_examiner,
+                      'updated_by'    => Auth::id(),
+                  ]);
+
+                  ActivityLog::create_activity_log('update', 'User', $topSheetDetail->top_sheet_details_id);
+
+                  $exam = DB::table('adm_tran_exam_schedule_foil as esf')
+                      ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+                      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                      ->join('adm_mst_examination_configuration as ec', 'ec.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+                      ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+                      ->where('esf.exam_schedule_foil_id', $topSheetDetail->exam_schedule_foil_id)
+                      ->select('es.examination_schedule_id', 'e.examination_id')
+                      ->first();
+
+                  if (!$exam) {
+                      DB::rollback();
+                      return response()->json([
+                          'status' => false,
+                          'message' => 'Exam not found for this top sheet.'
+                      ]);
+                  }
+
+                  // Insert students into adm_tran_assign_exam_student if not exists
+                  AssignExamStudentModel::insertMissingStudents(
+                      $topSheetDetail->exam_schedule_foil_id,
+                      $exam->examination_id
+                  );
+
+                  // AssignExamTeacherModel insert
+                  $assignedTeacher = AssignExamTeacherModel::create([
+                      'examination_id'        => $exam->examination_id,
+                      'teacher_id'            => $request->head_examiner,
+                      'exam_schedule_foil_id' => $topSheetDetail->exam_schedule_foil_id,
+                      'role_id'               => 3, // head_examiner
+                      'client_id'             => Auth::user()->client_id,
+                      'created_by'            => Auth::id(),
+                  ]);
+
+                  // AssignExamTeacherStudentModel insert for students
+                  DB::statement(
+                      "INSERT INTO `adm_tran_assign_exam_teacher_student`(
+                          `examination_id`,
+                          `assign_exam_teacher__id`,
+                          `assign_exam_student_id`,
+                          `client_id`,
+                          `created_by`
+                      )
+                      SELECT
+                          aet.examination_id,
+                          aet.assign_exam_teacher_id,
+                          aes.assign_exam_student_id,
+                          aet.client_id,
+                          aet.created_by
+                      FROM
+                          `adm_tran_assign_exam_teacher` AS aet
+                      JOIN adm_tran_exam_schedule_foil AS esf
+                      ON
+                          esf.exam_schedule_foil_id = aet.exam_schedule_foil_id
+                      JOIN adm_tran_foil_registration_question_papper AS frqp
+                      ON
+                          frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+                      JOIN users AS u
+                      ON
+                          u.identification_number = frqp.registration_no
+                      JOIN adm_tran_assign_exam_student AS aes
+                      ON
+                          aes.student_id = u.id AND aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id
+                      LEFT JOIN adm_tran_assign_exam_teacher_student AS aets
+                      ON
+                          aets.examination_id = aet.examination_id AND aets.assign_exam_teacher__id = aet.assign_exam_teacher_id AND aets.assign_exam_student_id = aes.assign_exam_student_id
+                      WHERE
+                          aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;"
+                  );
+
+                  DB::commit();
+
+                  return response()->json([
+                      'status'       => true,
+                      'redirect_url' => route('top_sheet'),
+                      'success'      => trans('flash.Added', ['module' => __('adminstaticword.hoe')]),
+                      'success_details' => trans('flash.AddedSuccessfully', ['title' => 'User']),
+                  ]);
+              } catch (Exception $e) {
+                  DB::rollback();
+                  return response()->json(['status' => false, 'message' => $e->getMessage()]);
+              }
+          }
+      } else {
+          $this->data['users'] = User::where('client_id', Auth::user()->client_id)->where('user_type','t')->where('is_deleted','n')->get();
+          $this->data['top_sheet_details_id'] = $top_sheet_details_id;
+
+          $formHtml = view(theme_admin.'.top_sheet.head_examiner_form', $this->data)->render();
+          return response()->json([
+              'html'   => $formHtml,
+              'action' => route('top_sheet.add_head_examiner',['top_sheet_details_id' => $top_sheet_details_id]),
+          ]);
+      }
   }
 }

@@ -95,3 +95,23 @@ ALTER TABLE `adm_trn_notification_headers`
 
 ALTER TABLE `adm_client_settings_value`
 	ADD COLUMN `at_a_time_no_of_whatsapp_msg` INT(11) NULL DEFAULT NULL AFTER `examination_max_time`;
+
+ALTER TABLE `adm_mst_client` ADD `help_email` varchar(255) NULL;
+
+ALTER TABLE `adm_client_settings_value`
+ADD `remainder_notification_max_user` int(11) NULL DEFAULT NULL AFTER `examination_max_time`;
+ 
+ALTER TABLE adm_trn_notification_headers
+ADD COLUMN notification_type ENUM('c','r') NOT NULL DEFAULT 'c' COMMENT 'c=>Custom, r=>Remainder' AFTER platform;
+
+ALTER TABLE `adm_tran_gc_marking_scheme_ind_total_custom_marks`
+CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` int(11) NULL AFTER `tran_gc_marking_scheme_id`;
+
+ALTER TABLE users
+ADD COLUMN father_email VARCHAR(191) NULL AFTER password,
+ADD COLUMN father_mobile VARCHAR(191) NULL AFTER father_email,
+ADD COLUMN mother_email VARCHAR(191) NULL AFTER father_mobile,
+ADD COLUMN mother_mobile VARCHAR(191) NULL AFTER mother_email;
+
+ALTER TABLE adm_tran_gc_indi_marking_scheme_custom_marks_indicator
+ADD COLUMN mst_courses_id INT NOT NULL AFTER gc_marking_scheme_custom_marks_indicators_id;

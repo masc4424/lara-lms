@@ -91,7 +91,16 @@ class StudentController extends Controller
       {
         sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                     ->join('roles as r','r.id','mhr.role_id')
+                     //->join('roles as r','r.id','mhr.role_id')
+                     ->join('roles as r',function($join){
+                          $join->on('r.id','mhr.role_id')
+                          ->where('student_specific','y');
+                      })
+
+                      ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                        $join->on('asur.user_id','users.id')
+                        ->on('r.id','asur.role_id');
+                      })
                      ->join('adm_tran_program_student as ps',function($join) {
                         $join->on('ps.user_id','users.id')
                              ->where('ps.is_active','y');
@@ -419,6 +428,10 @@ class StudentController extends Controller
           $insertData['status'] = 1; 
           $insertData['verified'] = 0;
           $insertData['detail'] = $request->detail;
+          $insertData['father_email'] = $request->father_email;
+          $insertData['father_mobile'] = $request->father_mobile;
+          $insertData['mother_email'] = $request->mother_email;
+          $insertData['mother_mobile'] = $request->mother_mobile;
           $data = User::create($insertData);
           $data->save();
           /*Generate student Id*/
@@ -789,6 +802,10 @@ class StudentController extends Controller
           $insertData['status'] = isset($request->status) ? 1 : 0;
           $insertData['verified'] = isset($request->verified) ? 1 : 0;
           $insertData['detail'] = $request->detail;
+          $insertData['father_email'] = $request->father_email;
+          $insertData['father_mobile'] = $request->father_mobile;
+          $insertData['mother_email'] = $request->mother_email;
+          $insertData['mother_mobile'] = $request->mother_mobile;
           //$insertData['role']= $request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
           $isUpdate = $user->where('id',$id)->update($insertData);
           $insertId = $id;
