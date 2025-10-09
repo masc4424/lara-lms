@@ -169,6 +169,52 @@
                 <input  type="text" id="identification_number" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.rollNo') }}" name="identification_number" maxlength="16" @if(!empty($row->identification_number)) value="{{$row->identification_number}}" @else value="{{old('identification_number')}}" @endif />
               </div>
             </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Fathers') }} {{ __('adminstaticword.Email') }} </label>
+                <input type="email" id="father_email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="father_email" maxlength="64" @if(!empty($row->father_email)) value="{{$row->father_email}}" oninput="
+                // only allow valid email characters
+                this.value=this.value.replace(/[^a-zA-Z0-9@._%+\-]/g,'');
+                // enforce full pattern (something@something.something)
+                if(this.value && !/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(this.value)){
+                  this.setCustomValidity('Please enter a valid email');
+                } else {
+                  this.setCustomValidity('');
+                }
+              " @else value="{{old('father_email')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Fathers') }} {{ __('adminstaticword.Mobile') }} </label>
+                <input type="text" id="father_mobile" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} 10-digit {{ __('adminstaticword.Mobile') }}" name="father_mobile" maxlength="10" @if(!empty($row->father_mobile)) value="{{$row->father_mobile}}" @else value="{{old('father_mobile')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Mothers') }} {{ __('adminstaticword.Email') }} </label>
+                <input type="email" id="mother_email" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Email') }}" name="mother_email" maxlength="64" @if(!empty($row->mother_email)) value="{{$row->mother_email}}" oninput="
+                // only allow valid email characters
+                this.value=this.value.replace(/[^a-zA-Z0-9@._%+\-]/g,'');
+                // enforce full pattern (something@something.something)
+                if(this.value && !/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(this.value)){
+                  this.setCustomValidity('Please enter a valid email');
+                } else {
+                  this.setCustomValidity('');
+                }
+              " @else value="{{old('mother_email')}}" @endif />
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Mothers') }} {{ __('adminstaticword.Mobile') }} </label>
+                <input type="text" id="mother_mobile" class="form-control only-number" placeholder="{{ __('adminstaticword.Enter') }} 10-digit {{ __('adminstaticword.Mobile') }}" name="mother_mobile" maxlength="10" @if(!empty($row->mother_mobile)) value="{{$row->mother_mobile}}" @else value="{{old('mother_mobile')}}" @endif />
+              </div>
+            </div>
             @endif
             @if(!$is_student)
             <div class="col-md-4">
