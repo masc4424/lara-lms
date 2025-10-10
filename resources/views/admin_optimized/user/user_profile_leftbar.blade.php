@@ -71,7 +71,9 @@
         </li>
       </ul>
       <div class="d-flex justify-content-center">
+        @if(permissionCheck(['edit_user_profile','All Permission']))
         <a href="{{$route_edit}}" class="btn btn-primary me-3 waves-effect waves-light">{{ __('adminstaticword.Edit') }}</a>
+        @endif
       </div>
     </div>
   </div>
