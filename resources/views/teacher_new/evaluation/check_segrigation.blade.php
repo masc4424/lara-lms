@@ -86,8 +86,6 @@
               @endif
               
               <tr>
-                <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">STUDENT</th>
-                <th class="border text-center align-middle" style="min-width: 80px;"rowspan="2">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 
@@ -201,8 +199,6 @@
               @endif
               
               <tr>
-                <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">STUDENT</th>
-                <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 
@@ -363,8 +359,6 @@
               @endif
               
               <tr>
-                <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">STUDENT</th>
-                <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 
