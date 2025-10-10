@@ -83,12 +83,15 @@ use Carbon\Carbon;
             </button>
           @endif
           @if(!$session || $session->partial_status !== 'c')
-            <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
+            <form class="mark-complete-form" action="{{ route('teacher.myclass.lesson_plan.mark_complete', $routine_id) }}" method="POST">
+              @csrf
+              <button type="submit" class="btn btn-label-primary mark-complete-btn" data-routine-id="{{ $routine_id }}">
+                {{ __('adminstaticword.Markascomplete') }}
+              </button>
+            </form>
+            <a href="javascript:void(0)" class="btn btn-success waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
               {{ __('adminstaticword.Change') }} {{ __('adminstaticword.Comment') }}
             </a>
-            <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
-              {{ __('adminstaticword.Markascomplete') }}
-            </button>
           @else
             <button class="btn btn-primary publish-leaderboard-btn" data-routine-id="{{ $routine_id }}">
               {{ __('adminstaticword.Publish') }} {{ __('adminstaticword.LeaderBoard') }}

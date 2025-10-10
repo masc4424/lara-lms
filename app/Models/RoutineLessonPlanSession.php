@@ -12,11 +12,13 @@ class RoutineLessonPlanSession extends Model
   protected $fillable = [
     'teacher_lesson_plan_course_session_id',
     'routine_id',
+    'lesson_plan_units_id',
     'client_id',
     'erp_id',
     'is_active',
     'is_leaderboard_publish',
     'partial_status',
+    'is_complete',
     'created_by',
     'updated_by'
   ];
