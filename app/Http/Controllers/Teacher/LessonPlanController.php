@@ -720,6 +720,71 @@ class LessonPlanController extends Controller
     return response()->json(array('success' => true, 'html'=>$returnHTML) );        
   }
 
+  public function viewunitdetailsLessonPlan(Request $request, $tlpc_id, $lesson_plan_id, $routine_id)
+  {
+    $mst_course_id = TeacherLessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)->value('mst_courses_id');
+
+    $this->data['lesson_plan'] = LessonPlan::find($lesson_plan_id);
+
+    $this->data['lesson_plan_units_blooms'] = LessonPlanUnits::from('adm_tran_lesson_plan_units as atlp')
+      ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')
+      ->leftJoin('adm_mst_blooms_taxonomy_level as btl', 'atlpbt.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+      ->select(
+          'atlp.lesson_plan_units_id',
+          'atlp.unit_title as unit_name',
+          'atlp.learning_outcome as description',
+          'atlp.description as desc',
+          DB::raw('COALESCE(btl.name, "") as blooms_taxonomy_level_name')
+      )
+      ->where('atlp.lesson_plan_id', $lesson_plan_id)
+      ->get()
+      ->groupBy('lesson_plan_units_id');
+
+    if ($request->isMethod('post')) {
+      $request->validate([
+        'teacher_lesson_plan_course_session_id' => 'required',
+        'routine_id' => 'required',
+        'unit_checkbox' => 'required',
+      ]);
+
+      foreach ($request->unit_checkbox as $lesson_plan_units_id) {
+        RoutineLessonPlanSession::create([
+          'teacher_lesson_plan_course_session_id' => $request->teacher_lesson_plan_course_session_id,
+          'routine_id' => $routine_id,
+          'lesson_plan_units_id' => $lesson_plan_units_id,
+          'client_id' => Auth::user()->client_id,
+          'created_by' => Auth::id()
+        ]);
+      }
+
+      if ($request->ajax()) {
+          return response()->json([
+              'success' => true,
+              'message' => 'Units applied to routine successfully!'
+          ]);
+      }
+
+      return redirect()->back()->with('success', 'Units applied to routine successfully!');
+    }
+
+    $this->data['tlpc_id'] = $tlpc_id;
+    $this->data['routine_id'] = $routine_id;
+    $this->data['lesson_plan_id'] = $lesson_plan_id;
+
+    // Get units already added to this routine session
+    $existingUnitIds = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $tlpc_id)
+        ->where('routine_id', $routine_id)
+        ->pluck('lesson_plan_units_id')
+        ->toArray();
+
+    $this->data['existingUnitIds'] = $existingUnitIds;
+
+
+    $returnHTML = view(view_teacher . '.lesson_plan.add_unit_lesson_view', $this->data)->render();
+    return response()->json(['success' => true, 'html' => $returnHTML]);
+  }
+
+
   public function interactive_activity(Request $request, $tlpc_id, $lesson_plan_id, $tab=null)
   {
     $lessonPlanCourse = LessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)->where('client_id', Auth::user()->client_id)->where('user_id', Auth::user()->id)->first();

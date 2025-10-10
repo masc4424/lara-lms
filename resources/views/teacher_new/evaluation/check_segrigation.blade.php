@@ -56,8 +56,10 @@
       <div>
         <h5 class="mb-0">Evaluator Section</h5>
         <small class="text-muted">
-          Teacher ID: 
+          Evaluator:{{ \App\Models\User::find($top_sheet_details->evaluator)->full_name ?? 'N/A' }}
+        @if(Auth::user()->id == $top_sheet_details->evaluator)
           <span class="badge bg-primary ms-2">You</span>
+        @endif
         </small>
       </div>
     </div>
@@ -169,8 +171,10 @@
       <div>
         <h5 class="mb-0">Scutinizer Section</h5>
         <small class="text-muted">
-          Teacher ID: 
-          <span class="badge bg-primary ms-2">You</span>
+          Scutinizer: {{ \App\Models\User::find($top_sheet_details->scrutinizer)->full_name ?? 'N/A' }}
+          @if(Auth::user()->id == $top_sheet_details->scrutinizer)
+            <span class="badge bg-primary ms-2">You</span>
+          @endif
         </small>
       </div>
     </div>
@@ -329,8 +333,10 @@
       <div>
         <h5 class="mb-0">Head Examiner Section</h5>
         <small class="text-muted">
-          Teacher ID: 
-          <span class="badge bg-primary ms-2">You</span>
+          Head Examiner: {{ \App\Models\User::find($top_sheet_details->head_examiner)->full_name ?? 'N/A' }}
+          @if(Auth::user()->id == $top_sheet_details->head_examiner)
+            <span class="badge bg-primary ms-2">You</span>
+          @endif
         </small>
       </div>
     </div>
