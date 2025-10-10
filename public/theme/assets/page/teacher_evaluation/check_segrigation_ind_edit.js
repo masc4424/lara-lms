@@ -333,10 +333,18 @@ $(function () {
         e.preventDefault();
         
         const button = $(this);
-        const roleId = 2; // Scrutinizer role ID
-        const examId = button.data('exam-id');
-        const examDetailsId = button.data('config-details-id');
         const originalText = button.html();
+        const topsheetId = button.data('topsheet-id');
+        
+        // Validate topsheet ID
+        if (!topsheetId) {
+            if (typeof toastr !== 'undefined') {
+                toastr.error('Topsheet ID not found');
+            } else {
+                alert('Topsheet ID not found');
+            }
+            return;
+        }
         
         // Disable button and show loading state
         button.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i>Saving Scrutinizer Marks...');
@@ -388,10 +396,8 @@ $(function () {
             url: saveRoleMarksUrl,
             method: 'POST',
             data: {
-                examination_id: examId,
-                examination_configuration_details_id: examDetailsId,
-                role_id: roleId,
-                marks_data: marksData,
+                topsheet_id: topsheetId,
+                marks_data: JSON.stringify(marksData),
                 _token: $('meta[name="csrf-token"]').attr('content')
             },
             success: function(response) {
@@ -444,10 +450,18 @@ $(function () {
         e.preventDefault();
         
         const button = $(this);
-        const roleId = 3; // Head Examiner role ID
-        const examId = button.data('exam-id');
-        const examDetailsId = button.data('config-details-id');
         const originalText = button.html();
+        const topsheetId = button.data('topsheet-id');
+        
+        // Validate topsheet ID
+        if (!topsheetId) {
+            if (typeof toastr !== 'undefined') {
+                toastr.error('Topsheet ID not found');
+            } else {
+                alert('Topsheet ID not found');
+            }
+            return;
+        }
         
         // Disable button and show loading state
         button.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i>Saving Head Examiner Marks...');
@@ -499,9 +513,7 @@ $(function () {
             url: saveRoleMarksUrl,
             method: 'POST',
             data: {
-                examination_id: examId,
-                examination_configuration_details_id: examDetailsId,
-                role_id: roleId,
+                topsheet_id: topsheetId,
                 marks_data: marksData,
                 _token: $('meta[name="csrf-token"]').attr('content')
             },
