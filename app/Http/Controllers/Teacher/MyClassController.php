@@ -1018,6 +1018,9 @@ class MyClassController extends Controller
         $this->data['assesment'] = null;
     }
 
+    $this->data['user'] = User::where('id', Auth::user()->id)->first();
+
+
     return view(view_teacher.'.myclass.myclass_lesson_plan_live',$this->data);    
   }
 
@@ -1145,6 +1148,7 @@ class MyClassController extends Controller
         $this->data['PopQuiz'] = null;
         $this->data['assesment'] = null;
     }
+    $this->data['user'] = User::where('id', Auth::user()->id)->first();
 
     $this->data['title'] = 'My Classes';
     $this->data['parent_title'] = __('adminstaticword.Routine');
@@ -1280,7 +1284,7 @@ class MyClassController extends Controller
 
       // dd($updated);
 
-      if ($updated) { 
+      if ($updated && isset($updated->routine_lesson_plan_session_id)) {
         // dd(123);
         DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [ 
           $updated->routine_lesson_plan_session_id, 

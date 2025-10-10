@@ -72,8 +72,8 @@
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
-                  <th class="border text-center" style="min-width: 200px;">Student</th>
-                  <th class="border text-center" style="min-width: 80px;">Total</th>
+                  <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
                     <th class="border text-center" colspan="{{count($groupQuestions)}}" 
@@ -86,8 +86,8 @@
               @endif
               
               <tr>
-                <th class="border text-center" style="min-width: 200px;">STUDENT</th>
-                <th class="border text-center" style="min-width: 80px;">TOTAL</th>
+                <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">STUDENT</th>
+                <th class="border text-center align-middle" style="min-width: 80px;"rowspan="2">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 
@@ -187,8 +187,8 @@
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
-                  <th class="border text-center" style="min-width: 200px;">Student</th>
-                  <th class="border text-center" style="min-width: 80px;">Total</th>
+                  <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
                     <th class="border text-center" colspan="{{count($groupQuestions)}}" 
@@ -201,8 +201,8 @@
               @endif
               
               <tr>
-                <th class="border text-center" style="min-width: 200px;">STUDENT</th>
-                <th class="border text-center" style="min-width: 80px;">TOTAL</th>
+                <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">STUDENT</th>
+                <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 
@@ -349,8 +349,8 @@
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
-                  <th class="border text-center" style="min-width: 200px;">Student</th>
-                  <th class="border text-center" style="min-width: 80px;">Total</th>
+                  <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
                     <th class="border text-center" colspan="{{count($groupQuestions)}}" 
@@ -363,8 +363,8 @@
               @endif
               
               <tr>
-                <th class="border text-center" style="min-width: 200px;">STUDENT</th>
-                <th class="border text-center" style="min-width: 80px;">TOTAL</th>
+                <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">STUDENT</th>
+                <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 

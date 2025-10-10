@@ -511,6 +511,8 @@ class ExamTemplateController extends Controller
 
       DB::beginTransaction();
       try {
+        $data = ExaminationConfigurationModel::findOrFail($examination_configuration_id);
+				$old_data = $data;
 
         $is_delete = ExaminationConfigurationModel::deleteInfo($examination_configuration_id);
         if($is_delete)
@@ -518,8 +520,10 @@ class ExamTemplateController extends Controller
           ActivityLog::create_activity_log('delete', 'Exam Configuration', $examination_configuration_id);         
           DB::commit();
           
-          Session::flash('delete',trans('flash.DeletedSuccessfully'));
-          return redirect(Route('exam_template'));
+          //Session::flash('delete',trans('flash.DeletedSuccessfully'));
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.ExamTemplate')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->configuration_name])]); //admin bug 1519
+
+          //return redirect(Route('exam_template'));
          
         }
 
