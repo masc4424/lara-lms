@@ -211,6 +211,7 @@ class RoutineController extends Controller
                           $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
 
                           $class_event =  $class_event->selectRaw("
+                          routine_head.routine_header_id,
                           routine.routine_id as id,
                           routine_head.description as title,
                           CONCAT(routine.date, 'T', routine_head.start_time)  as start,
@@ -868,7 +869,7 @@ class RoutineController extends Controller
         $shedule_list = RoutineHeaderModel::
         leftjoin('adm_tran_routine as tr','tr.routine_header_id','adm_tran_routine_header.routine_header_id')
         ->join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
-                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                          
                           ->join('courses as c',function($join) use($parentChildAccount){
                             $join->on('c.id','adm_tran_routine_header.course_id');
                             if(!empty($parentChildAccount))
@@ -890,7 +891,8 @@ class RoutineController extends Controller
                                 });
                               }  
                           })
-                          ->join('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
+                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                          ->leftjoin('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
                           ->join('users','users.id','adm_tran_routine_header.user_id')
                           ->where('adm_tran_routine_header.is_deleted','n')
                           ->where('t.is_active', 'y');
@@ -946,9 +948,10 @@ class RoutineController extends Controller
          // if ($request->input('search.value')) {              
             $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')
             ->whereNotNull('tr.routine_header_id')
-            ->get()
-            ->sortByDesc(function($item) { return $item->start_date . ' ' . $item->start_time; }) 
-            ->values();
+            ->get();
+          //dd($shedule_list);
+            //->sortByDesc(function($item) { return $item->start_date . ' ' . $item->start_time; }) 
+            //->values();
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
