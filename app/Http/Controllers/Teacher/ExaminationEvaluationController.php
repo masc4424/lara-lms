@@ -1369,14 +1369,7 @@ class ExaminationEvaluationController extends Controller
             
             $current_user_id = Auth::id();
 
-            \Log::info('SaveRoleMarks - Starting Process', [
-                'topsheet_id' => $topsheetId,
-                'current_user_id' => $current_user_id,
-                'marks_data_count' => count($marks_data ?? [])
-            ]);
-
             if (!$topsheetId || !$marks_data || !is_array($marks_data)) {
-                \Log::error('SaveRoleMarks - Invalid input data');
                 return response()->json(['status' => false, 'message' => 'Invalid input data provided']);
             }
 
@@ -1387,7 +1380,6 @@ class ExaminationEvaluationController extends Controller
                 ->first();
 
             if (!$top_sheet_details) {
-                \Log::error('SaveRoleMarks - Top sheet not found', ['topsheet_id' => $topsheetId]);
                 return response()->json(['status' => false, 'message' => 'Top sheet details not found']);
             }
 
@@ -1402,11 +1394,6 @@ class ExaminationEvaluationController extends Controller
                 $role_id = 3;
                 $role_name = 'Head Examiner';
             } else {
-                \Log::error('SaveRoleMarks - User not authorized', [
-                    'user_id' => $current_user_id,
-                    'scrutinizer' => $top_sheet_details->scrutinizer,
-                    'head_examiner' => $top_sheet_details->head_examiner
-                ]);
                 return response()->json(['status' => false, 'message' => 'You are not authorized for this role']);
             }
 
@@ -1551,12 +1538,6 @@ class ExaminationEvaluationController extends Controller
 
             DB::commit();
 
-            \Log::info('SaveRoleMarks - Success', [
-                'role_name' => $role_name,
-                'total_saved' => $total_saved,
-                'total_skipped' => $total_skipped
-            ]);
-
             return response()->json([
                 'status' => true,
                 'message' => "Marks saved successfully for {$role_name}. Saved: {$total_saved}, Skipped: {$total_skipped}",
@@ -1571,10 +1552,6 @@ class ExaminationEvaluationController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('SaveRoleMarks - Critical Error', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
             return response()->json([
                 'status' => false,
                 'message' => 'Error saving marks: ' . $e->getMessage()
