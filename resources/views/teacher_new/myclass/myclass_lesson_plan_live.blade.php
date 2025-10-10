@@ -87,7 +87,7 @@
             </form>
 
             <a href="javascript:void(0)" class="btn btn-success waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
-              {{ __('adminstaticword.Incomplete') }}
+              Partially {{ __('adminstaticword.Incomplete') }}
             </a>
           @endif
         </div>
