@@ -53,19 +53,15 @@ class ProfileImageController extends BaseController
       $identificationNumber = $request->input('identification_number');
       $base64Image = $request->input('profile_image');
 
-      $userExists = User::where([
-        'client_id'             => $lmsClientId,
-        'identification_number' => $identificationNumber
-      ])->exists();
 
-      if ($base64Image && $userExists) {
+      
         $import_details[] = [
           'api_import_header_id' => $header_id,
           'c1'                   => $identificationNumber,
           'c2'                   => $base64Image,
           'created_by'           => $lmsClientUserId,
         ];
-      }
+      
 
       // Insert into adm_tran_api_import_details
       APIImportDetails::createAPIHeaderDetails($import_details);
@@ -92,6 +88,16 @@ class ProfileImageController extends BaseController
             'identification_number' => $val->c1,
           ];
 
+          $userExists = User::where([
+            'client_id'             => $lmsClientId,
+            'identification_number' => $identificationNumber
+          ])->exists();
+
+          if (!$val->c2 || !$userExists) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
+          
           if (User::where($match)->exists()) {
             $file = ImageHelper::base64ToUploadedFile($val->c2);
             $response = AiAttendanceModel::syncProfileImageToAI($val->c1,$file);
@@ -127,7 +133,7 @@ class ProfileImageController extends BaseController
 
         return $this->sendResponse($response, '', 'object');
 
-    } catch (Exception $e) {
+      } catch (Exception $e) {
         DB::rollBack();
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
