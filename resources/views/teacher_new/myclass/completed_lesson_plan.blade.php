@@ -115,7 +115,27 @@ use Carbon\Carbon;
         @if($last_reason)
           <div class="card mb-3">
             <div class="card-body d-flex p-2 align-items-center gap-2">
-              <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
+              @php
+                $profileImg = $user['user_img'] ?? null;
+                $instructorName = $user->full_name  ?? 'User'; 
+              @endphp
+
+              @if($profileImg && App\Helpers\ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                @php
+                  $imagePath = App\Helpers\ImageHelper::file_get_path('profile_img/' . $profileImg);
+                @endphp
+                <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                  <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
+                </div>
+              @else
+                @php
+                  $shortName = strtoupper(substr($instructorName, 0, 1));
+                  $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                @endphp
+                <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                  {!! $imagePath !!}
+                </div>
+              @endif
               <b>{{ $last_reason->reason }}</b>
             </div>
           </div>
