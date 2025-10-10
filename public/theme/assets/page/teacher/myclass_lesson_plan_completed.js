@@ -72,34 +72,6 @@ $(function () {
     });   
   })
 
-  $('.mark-complete-btn').on('click', function() {
-    var routine_id = $(this).data('routine-id');
-
-    $.ajax({
-        url: markCompleteUrl,
-        type: "POST",
-        headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        data: {
-          routine_id: routine_id
-        },
-        success: function(response) {
-          if (response.status === 'success') {
-            toastr.success(response.message, 'Success', { timeOut: 3000 });
-            setTimeout(function() {
-              location.reload();
-            });
-          } else {
-              toastr.error('Failed to update status.', 'Error', { timeOut: 3000 });
-          }
-        },
-        error: function(xhr) {
-          toastr.error('Something went wrong.', 'Error', { timeOut: 3000 });
-        }
-    });
-  });
-
   $(".allocate-assignment").on("click", function(e) {
     var routine_id = $(this).data('routine-id');
 
@@ -180,6 +152,91 @@ $(function () {
         },
         error: function(xhr) {
           toastr.error('Something went wrong.', 'Error', { timeOut: 3000 });
+        }
+    });
+  });
+
+  $(document).on('submit', '.mark-complete-form', function(event) {
+    event.preventDefault();
+    var form = $(this),
+        data = form.serialize(),
+        action = form.attr('action');
+
+    $.ajax({
+        url: action,
+        type: 'POST',
+        data: data,
+        success: function(response) {
+            if (response.status === 'warning') {
+                Swal.fire({
+                    title: response.message,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Complete',
+                    cancelButtonText: 'No',
+                    customClass: {
+                      confirmButton: 'btn btn-primary me-3',
+                      cancelButton: 'btn btn-label-secondary'
+                    },
+                    buttonsStyling: false
+                }).then(function(result) {
+                    if (result.dismiss === Swal.DismissReason.cancel) {
+                        $('.mark-complete-form button').prop('disabled', false);
+                    }
+
+                    if (result.value) {
+                        // Add force_complete flag to the data
+                        var forceData = data + '&force_complete=1';
+                        
+                        $.ajax({
+                            url: action,
+                            type: 'POST',
+                            data: forceData, // Send with force flag
+                            success: function(resp) {
+                                if (resp.error) {
+                                    toastr.error(resp.error);
+                                } else if (resp.status === 'success') {
+                                    Swal.fire({
+                                        title: resp.message,
+                                        text: resp.success_details || '',
+                                        icon: 'success',
+                                        customClass: {
+                                            confirmButton: 'btn btn-primary'
+                                        },
+                                        buttonsStyling: false
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            location.reload();
+                                        }
+                                    });
+                                } else {
+                                    toastr.error(resp.message || 'Something went wrong');
+                                }
+                            },
+                            error: function() {
+                                toastr.error("Something went wrong! Please try again");
+                            }
+                        });
+                    }
+                });
+            } else if (response.status === 'success') {
+                Swal.fire({
+                    title: response.message,
+                    text: response.success_details || '',
+                    icon: 'success',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                }).then(() => {
+                    location.reload();
+                });
+            } else {
+                toastr.error(response.message);
+            }
+        },
+        error: function() {
+            toastr.error("Something went wrong! Please try again");
         }
     });
   });

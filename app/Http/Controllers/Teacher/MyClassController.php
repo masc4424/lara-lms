@@ -31,6 +31,7 @@ use App\ClientSettingsValueModel;
 use App\ExaminationResultDetailsModel;
 use App\ExaminationModel;
 use App\AssignExamTeacherStudentModel;
+use App\Models\LessonPlanUnits;
 use Session;
 use DateTime;
 
@@ -217,19 +218,26 @@ class MyClassController extends Controller
                           // }
                           if(permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {                        
                             if (($current_time > $start_time) && ($current_time < $end_time) && Carbon::parse($row->date)->isToday()) {
-                              // if ($hasLessonPlan) {
+                              if ($hasLessonPlan) {
+                                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" href="' . route('teacher.myclass.lessonplan_live', $row->routine_id) . '">
+                                              <i class="ti ti-subtask me-1"></i>
+                                          </a>';
+                              } else {
                                   $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="' . route('teacher.myclass.lessonplan_live', $row->routine_id) . '">
                                               <i class="ti ti-subtask me-1"></i>
                                           </a>';
-                              // } else {
-                              //     $btn .= '<button class="btn btn-sm waves-effect rounded-circle bg-label-secondary d-flex w-20" disabled>
-                              //                 <i class="ti ti-subtask me-1"></i>
-                              //             </button>';
-                              // }
+                              }
                             } else {
-                              $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
-                                        <i class="ti ti-subtask me-1"></i>
-                                      </a>';
+                              if ($hasLessonPlan) {
+                                $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                                          <i class="ti ti-subtask me-1"></i>
+                                        </a>';
+                              } else {
+                                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                                          <i class="ti ti-subtask me-1"></i>
+                                        </a>';
+                              }
+
                             }
                           }
                         
@@ -1173,6 +1181,10 @@ class MyClassController extends Controller
 
             $isUpdated = RoutineLessonPlanSession::where('routine_id', $routine_id)->update(['partial_status' => 'p']);
 
+            if ($request->has('unit_ids') && is_array($request->unit_ids)) {
+              RoutineLessonPlanSession::whereIn('lesson_plan_units_id', $request->unit_ids)->update(['is_complete' => 'c']);
+            }
+
             DB::commit();
 
             if(request()->ajax()) {
@@ -1192,6 +1204,22 @@ class MyClassController extends Controller
       }
     } else {
         $this->data['routine_id'] = $routine_id;
+        $this->data['lesson_plan_units_blooms'] = LessonPlanUnits::from('adm_tran_lesson_plan_units as atlp')
+            ->leftJoin('adm_tran_lesson_plan_blooms_taxonomy as atlpbt', 'atlp.lesson_plan_units_id', '=', 'atlpbt.lesson_plan_units_id')
+            ->leftJoin('adm_mst_blooms_taxonomy_level as btl', 'atlpbt.blooms_taxonomy_level_id', '=', 'btl.blooms_taxonomy_level_id')
+            ->join('adm_mst_routine_lesson_plan_session as arlps', 'arlps.lesson_plan_units_id', '=', 'atlp.lesson_plan_units_id')
+            ->where('arlps.routine_id', $routine_id)
+            ->select(
+                'atlp.lesson_plan_units_id',
+                'atlp.unit_title as unit_name',
+                'atlp.learning_outcome as description',
+                'atlp.description as desc',
+                'arlps.is_complete',
+                DB::raw('COALESCE(btl.name, "") as blooms_taxonomy_level_name')
+            )
+            ->get()
+            ->groupBy('lesson_plan_units_id');
+
         $formHtml = view(view_teacher . '.myclass.routine_incomplete', $this->data)->render();
         return \Response::json([
           'html' => $formHtml,
@@ -1223,27 +1251,55 @@ class MyClassController extends Controller
 
   public function markComplete(Request $request, $routine_id)
   {
-    $routine_id = $request->routine_id;
-    $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
-
     try {
-        $updated = LessonPlan::markStatusComplete($routine_id);
+      $lessonPlanId = DB::table('adm_mst_routine_lesson_plan_session AS rlps')
+        ->join('adm_tran_teacher_lesson_plan_course_session AS tplcs', 'tplcs.teacher_lesson_plan_course_session_id', '=', 'rlps.teacher_lesson_plan_course_session_id')
+        ->join('adm_tran_lesson_plan_units AS lpu', 'lpu.lesson_plan_units_id', '=', 'rlps.lesson_plan_units_id')
+        ->where('rlps.routine_id', $routine_id)
+        ->value('lpu.lesson_plan_id');
 
+      $allRoutineIds = DB::table('adm_mst_routine_lesson_plan_session AS rlps')
+        ->join('adm_tran_teacher_lesson_plan_course_session AS tplcs', 'tplcs.teacher_lesson_plan_course_session_id', '=', 'rlps.teacher_lesson_plan_course_session_id')
+        ->join('adm_tran_lesson_plan_units AS lpu', 'lpu.lesson_plan_id', '=', 'tplcs.lesson_plan_id')
+        ->where('lpu.lesson_plan_id', $lessonPlanId)
+        ->distinct()
+        ->pluck('rlps.routine_id');
 
-        if ($updated) {
-          $routine_lesson_plan_session_id = $session->routine_lesson_plan_session_id;
-          $exam_type = 0;
-          $exam_id = 0;
-          $result = DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [$routine_lesson_plan_session_id, $exam_type, $exam_id]);
+      $incompleteCount = DB::table('adm_mst_routine_lesson_plan_session')->whereIn('routine_id', $allRoutineIds)->where('is_complete', '!=', 'c')->count();
 
-          return response()->json(['status' => 'success', 'message' => 'Routine marked as complete and teacher-student assigned.']);
-          
-        } else {
-            return response()->json(['status' => 'error', 'message' => 'Update failed.']);
-        }
+      if ($incompleteCount > 0 && !$request->has('force_complete')) {
+        return response()->json([
+          'status' => 'warning',
+          'message' => 'Some units under this lesson plan are not complete. Do you want to mark all as complete?'
+        ]);
+      }
+
+      DB::table('adm_mst_routine_lesson_plan_session')->whereIn('routine_id', $allRoutineIds)->update(['is_complete' => 'c']);
+
+      $updated = LessonPlan::markStatusComplete($routine_id);
+
+      // dd($updated);
+
+      if ($updated) { 
+        // dd(123);
+        DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [ 
+          $updated->routine_lesson_plan_session_id, 
+          0, 
+          0 
+        ]); 
+      }
+
+      return response()->json([
+        'status' => 'success',
+        'message' => 'This module has been completed'
+      ]);
+
     } catch (\Exception $e) {
-        \Log::error("Error calling stored procedure: " . $e->getMessage());
-        return response()->json(['status' => 'error', 'message' => 'Something went wrong.']);
+        \Log::error("Error in markComplete: " . $e->getMessage());
+        return response()->json([
+          'status' => 'error',
+          'message' => 'Something went wrong: ' . $e->getMessage()
+        ]);
     }
   }
 

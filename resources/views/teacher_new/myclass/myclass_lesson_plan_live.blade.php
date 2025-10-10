@@ -2,18 +2,6 @@
 @section('parent_title', $parent_title)
 @section('title', $title)
 @section('body')
-
-<style>
-  div:where(.swal2-container) div:where(.swal2-popup) {
-    background:#000000;
-    opacity:0.7
-  }
-  .light-style .swal2-popup .swal2-title {
-    color:#fff;
-  }
-
-</style>
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -91,12 +79,16 @@
             </button>
           @endif
           @if(!$session || $session->partial_status !== 'c')
-            <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
+            <form class="mark-complete-form" action="{{ route('teacher.myclass.lesson_plan.mark_complete', $routine_id) }}" method="POST">
+              @csrf
+              <button type="submit" class="btn btn-label-primary mark-complete-btn" data-routine-id="{{ $routine_id }}">
+                {{ __('adminstaticword.Markascomplete') }}
+              </button>
+            </form>
+
+            <a href="javascript:void(0)" class="btn btn-success waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
               {{ __('adminstaticword.Incomplete') }}
             </a>
-            <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
-              {{ __('adminstaticword.Markascomplete') }}
-            </button>
           @endif
         </div>
       </div>
