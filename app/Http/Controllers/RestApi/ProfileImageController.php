@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
 use App\Helpers\ImageHelper;
+use App\Models\Api\AiAttendanceModel;
 
 use App\User;
 use DB;
