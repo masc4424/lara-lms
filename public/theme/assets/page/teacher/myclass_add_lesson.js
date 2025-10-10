@@ -11,15 +11,22 @@ $(function () {
       url: ajaxFormUrl,
       dataType: "json",
       beforeSend: function() {
-        $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+        $('.side_modal[data-id="common_sideModal"] .side_modal_body').html('');
       },
       success: function(data) {
-        if (data.error) {
-          toastr.error(data.error);
-          $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
-        } else {
+        if (data.success && data.message && !data.html) {
+          toastr.success(data.message);
+
+          if (data.redirect) {
+            setTimeout(function() {
+              window.location.href = data.redirect;
+            }, 800);
+          }
+        } else if (data.html) {
           $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
           $('.side_modal[data-id="common_sideModal"]').offcanvas('show');
+        } else if (data.error) {
+          toastr.error(data.error);
         }
       },
       error: function() {
@@ -42,6 +49,12 @@ $(function () {
         if (response.success) {
           toastr.success(response.message || 'Lesson plan units added successfully!');
           $('.side_modal[data-id="common_sideModal"]').offcanvas('hide');
+
+          if (response.redirect) {
+            setTimeout(function() {
+              window.location.href = response.redirect;
+            }, 800);
+          }
         } else {
           toastr.error(response.message || 'Something went wrong while saving.');
         }
