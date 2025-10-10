@@ -24,6 +24,9 @@ window.onload = (function () {
       searching: true,
       paging:false,
       ordering:false,
+      orderCellsTop: true,
+      fixedHeader: false,
+      autoWidth: false,
       // buttons: [
       //   {
       //     className: 'btn btn-label-primary btn-sm',
