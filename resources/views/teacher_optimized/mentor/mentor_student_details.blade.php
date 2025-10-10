@@ -170,7 +170,7 @@
                                     @foreach($medical_incidents as $incident)
                                         <div class="row medical-incident-item mb-3">
                                             <div class="col-md-6">
-                                                <label class="form-label">Explain Medical Incident</label>
+                                                <label class="form-label">Explain Medical Incident <span class="text-danger">*</span></label>
                                                 <textarea name="medical_incidents[desc][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
                                             </div>
                                             <div class="col-md-6">
@@ -189,11 +189,7 @@
                                     @endforeach
                                 @endif
                             </div>
-                            
-                            {{-- <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
-                                <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}
-                            </a> --}}
-
+                    
                             <button type="button" class="btn btn-sm text-primary" id="add-medical-incident"><i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}</button>
                             
                             <div class="d-flex justify-content-end mt-2">

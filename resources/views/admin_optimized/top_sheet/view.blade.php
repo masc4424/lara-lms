@@ -80,7 +80,7 @@
                 <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
 
                 <h5 class="mb-3">{{ __("adminstaticword.Evaluation") }} {{ __("adminstaticword.Details") }}</h5>
-                <p><strong>{{ __('adminstaticword.Evaluator') }}:</strong> {{ $top_sheet->evaluator_name }}</p>              
+                <p><strong>{{ __('adminstaticword.Evaluator') }}:</strong> {{ $top_sheet->evaluator_name }}{{ $top_sheet->evaluator_email ? ' (' . $top_sheet->evaluator_email . ')' : '' }}</p>           
                 <div class="row g-3 mb-4">
                   <div class="col-md-3">
                     <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
@@ -134,7 +134,7 @@
               <div class="update-section card p-3 mb-4 shadow-sm">
                 <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
                 <h5 class="mb-3">{{ __("adminstaticword.scrutiny") }} {{ __("adminstaticword.Details") }}</h5>
-                <p><strong>{{ __('adminstaticword.scrutinizer') }}:</strong> {{ $top_sheet->scrutinizer_name }}</p>
+                <p><strong>{{ __('adminstaticword.scrutinizer') }}:</strong> {{ $top_sheet->scrutinizer_name }}{{ $top_sheet->scrutinizer_email ? ' (' . $top_sheet->scrutinizer_email . ')' : '' }}</p>
                 <div class="row g-3 mb-4">
                   <div class="col-md-3">
                     <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
@@ -192,7 +192,7 @@
                 <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
 
                 <h5 class="mb-3">{{ __("adminstaticword.hoe") }} {{ __("adminstaticword.Details") }}</h5>
-                <p><strong>{{ __('adminstaticword.hoe') }}:</strong> {{ $top_sheet->head_examiner_name }}</p>
+                <p><strong>{{ __('adminstaticword.hoe') }}:</strong> {{ $top_sheet->head_examiner_name }}{{ $top_sheet->head_examiner_email ? ' (' . $top_sheet->head_examiner_email . ')' : '' }}</p>
                 <div class="row g-3 mb-4">
                   <div class="col-md-3">
                     <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>

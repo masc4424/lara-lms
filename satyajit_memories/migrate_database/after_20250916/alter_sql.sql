@@ -124,3 +124,7 @@ ALTER TABLE `adm_tran_routine_header`
 
 ALTER TABLE `permissions`
 	ADD COLUMN `is_released_by_developer` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_last_node`;
+
+ALTER TABLE `adm_mst_routine_lesson_plan_session`
+	ADD `lesson_plan_units_id` int(11) NULL AFTER `teacher_lesson_plan_course_session_id`,
+	ADD `is_complete` enum('i','p','c') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'i' AFTER `partial_status`;
