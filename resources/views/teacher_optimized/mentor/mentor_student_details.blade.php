@@ -171,14 +171,16 @@
                                         <div class="row medical-incident-item mb-3">
                                             <div class="col-md-6">
                                                 <label class="form-label">Explain Medical Incident</label>
-                                                <textarea name="medical_incidents[explain][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
+                                                <textarea name="medical_incidents[desc][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
                                             </div>
                                             <div class="col-md-6">
-                                                <label class="form-label">Incident Date</label>
-                                                <input type="date" 
-                                                    name="medical_incidents[date][]" 
-                                                    class="form-control"
-                                                    value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}" />
+                                                <label for="medical_incidents[date][]" class="form-label">{{ __('adminstaticword.Incident') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
+                                                <div class="form-group">
+                                                  <div class="input-group datepicker-disable-future">
+                                                    <input type="text" id="medical_incidents[date][]" name="medical_incidents[date][]" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}">
+                                                    <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+                                                  </div>
+                                                </div>
                                             </div>
                                             <div class="col-12 mt-2">
                                                 <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident">Remove</button>
@@ -188,9 +190,11 @@
                                 @endif
                             </div>
                             
-                            <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
+                            {{-- <a href="javascript:void(0);" class="text-primary" id="add-medical-incident">
                                 <i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}
-                            </a>
+                            </a> --}}
+
+                            <button type="button" class="btn btn-sm text-primary" id="add-medical-incident"><i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.Medical') }} {{ __('adminstaticword.Incident') }}</button>
                             
                             <div class="d-flex justify-content-end mt-2">
                                     @if(!empty($session_details))
@@ -332,7 +336,7 @@
 @endsection
 @section('scripts')
 <script>
-  var addRow = "{{ route('teacher.mentors.medical_incident_row') }}";
+  var incidentRow = "{{ route('teacher.mentors.medical_incident_row') }}";
 </script>
 <script src='{{asset(theme."assets/page/teacher/mentorship_student_details_list.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
