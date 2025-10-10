@@ -172,7 +172,7 @@ join(
     ,rhg.routine_header_group_id
     ,r.*
     FROM
-    `adm_tran_temp_routine123` AS rh
+    `adm_tran_temp_routine` AS rh
     JOIN adm_tran_routine AS r
     ON
     rh.date = r.date AND(

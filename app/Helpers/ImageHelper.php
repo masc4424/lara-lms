@@ -963,7 +963,7 @@ public static function UploadForm(array $options)
   
   public static function base64convertTofile($base64_string, $folder,$unique_id,$unlink_filename=NULL,$client_id=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
   {
-    $use_s3 = checkMailConfiguration('enable_s3_configuration',$client_id);
+    $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
     $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
 
     if(!empty($unlink_filename))
