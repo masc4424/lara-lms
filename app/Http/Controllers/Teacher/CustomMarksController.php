@@ -47,7 +47,12 @@ class CustomMarksController extends Controller
       $courses = Course::join('adm_trn_course_user as cu', 'cu.course_id', 'courses.id')
         ->join('users as u', 'cu.user_id', 'u.id')
         ->join('adm_gc_marking_scheme_mst_course as msc', 'msc.mst_course_id', '=', 'courses.mst_courses_id')
-        ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
+
+        // ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'courses.mst_courses_id')
+        ->join('adm_mst_university_program_course as upc', function($join) {
+        $join->on('upc.mst_courses_id', '=', 'courses.mst_courses_id')
+        ->whereRaw('IF(cu.university_program_id, cu.university_program_id = upc.university_program_id, 1=1)');
+        })
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
         ->select(
             'courses.id as course_id',
