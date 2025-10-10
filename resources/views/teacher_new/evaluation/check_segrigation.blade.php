@@ -297,6 +297,7 @@
         <div class="p-3 float-end">
           <button type="button" 
                   class="btn btn-primary save-scrutinizer-marks waves-effect waves-light"
+                  data-topsheet-id="{{$top_sheet_details->top_sheet_details_id}}"
                   data-exam-id="{{ $questions->first()->examination_id }}"
                   data-config-details-id="{{ $questions->first()->examination_configuration_details_id }}">
             <i class="ti ti-device-floppy me-1"></i>
@@ -473,6 +474,7 @@
         <div class="p-3 float-end">
           <button type="button" 
                   class="btn btn-primary save-head-examiner-marks waves-effect waves-light"
+                  data-topsheet-id="{{$top_sheet_details->top_sheet_details_id}}"
                   data-exam-id="{{ $questions->first()->examination_id }}"
                   data-config-details-id="{{ $questions->first()->examination_configuration_details_id }}">
             <i class="ti ti-device-floppy me-1"></i>
