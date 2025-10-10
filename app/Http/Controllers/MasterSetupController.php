@@ -495,15 +495,19 @@ class MasterSetupController extends Controller
 
               if(($row->client_id == Auth::user()->client_id) ||  (Auth::user()->client_id == '1'))
               {
-                $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
+                if($master_setup->has_edit_option == 'y'){
+                  $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
+                }
 
                 $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-                $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
-                    '.csrf_field().'
-                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>
-                  </div>';
+                if($master_setup->has_delete_option == 'y') {
+                  $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
+                }
               }
 
             }
@@ -513,14 +517,16 @@ class MasterSetupController extends Controller
                 $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
                // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
 
-                $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
-                    '.csrf_field().'
-                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                    <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
-                    <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>
-                  </div>';
+               if($master_setup->has_delete_option == 'y') {
+                  $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
+                      <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
+               }
 
                 // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
                 // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
@@ -544,6 +550,7 @@ class MasterSetupController extends Controller
                 {
                   $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                  
+                  if($master_setup->has_delete_option == 'y') {
                     $btn .='<div class="dropdown-divider"></div>
                       <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
                       '.csrf_field().'
@@ -551,6 +558,7 @@ class MasterSetupController extends Controller
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
                       </form>
                     </div>';
+                  }
                 }
                 else
                 {
@@ -561,13 +569,15 @@ class MasterSetupController extends Controller
 
                     $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                  
-                    $btn .='<div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                      '.csrf_field().'
-                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>';
+                    if($master_setup->has_delete_option == 'y') {
+                      $btn .='<div class="dropdown-divider"></div>
+                        <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                        '.csrf_field().'
+                        <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>';
+                    }
                     
 
 
@@ -594,7 +604,7 @@ class MasterSetupController extends Controller
                 }
 
                 $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                if($header_code!='omp')
+                if($header_code!='omp' && $master_setup->has_delete_option == 'y')
                 {
                   $btn .='<div class="dropdown-divider"></div>
                     <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
@@ -619,7 +629,9 @@ class MasterSetupController extends Controller
               {
                 if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
                 {
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                  if($master_setup->has_edit_option == 'y') {
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
                 }
                 else
                 {
@@ -627,7 +639,9 @@ class MasterSetupController extends Controller
                  
                   if(empty($ParentAccount) || (count($ParentAccount) == 1))
                   {
-                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                    if($master_setup->has_edit_option == 'y') {
+                      $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
                   }
                 }
 
@@ -642,7 +656,9 @@ class MasterSetupController extends Controller
               }
               else
               {
-                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                if($master_setup->has_edit_option == 'y') {
+                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                }
               }
               
             }
