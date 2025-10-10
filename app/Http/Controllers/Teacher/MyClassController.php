@@ -1254,14 +1254,26 @@ class MyClassController extends Controller
   // }
 
   public function markComplete(Request $request, $routine_id)
-  {
+{
+  if ($request->isMethod('post')) {
+    DB::beginTransaction();
     try {
+      \Log::info("markComplete() called for routine_id={$routine_id} | force_complete=" . ($request->has('force_complete') ? 'YES' : 'NO'));
+
+      // 1️⃣ Get lesson plan ID
       $lessonPlanId = DB::table('adm_mst_routine_lesson_plan_session AS rlps')
         ->join('adm_tran_teacher_lesson_plan_course_session AS tplcs', 'tplcs.teacher_lesson_plan_course_session_id', '=', 'rlps.teacher_lesson_plan_course_session_id')
         ->join('adm_tran_lesson_plan_units AS lpu', 'lpu.lesson_plan_units_id', '=', 'rlps.lesson_plan_units_id')
         ->where('rlps.routine_id', $routine_id)
         ->value('lpu.lesson_plan_id');
 
+      \Log::info("LessonPlanID fetched: " . ($lessonPlanId ?: 'NULL'));
+
+      if (!$lessonPlanId) {
+        return response()->json(['error' => 'Lesson plan not found for this routine.']);
+      }
+
+      // 2️⃣ Get all routine IDs linked
       $allRoutineIds = DB::table('adm_mst_routine_lesson_plan_session AS rlps')
         ->join('adm_tran_teacher_lesson_plan_course_session AS tplcs', 'tplcs.teacher_lesson_plan_course_session_id', '=', 'rlps.teacher_lesson_plan_course_session_id')
         ->join('adm_tran_lesson_plan_units AS lpu', 'lpu.lesson_plan_id', '=', 'tplcs.lesson_plan_id')
@@ -1269,43 +1281,91 @@ class MyClassController extends Controller
         ->distinct()
         ->pluck('rlps.routine_id');
 
-      $incompleteCount = DB::table('adm_mst_routine_lesson_plan_session')->whereIn('routine_id', $allRoutineIds)->where('is_complete', '!=', 'c')->count();
+      \Log::info("AllRoutineIds: " . implode(',', $allRoutineIds->toArray()));
 
-      if ($incompleteCount > 0 && !$request->has('force_complete')) {
+      DB::disconnect();
+
+      // 3️⃣ Fetch incomplete units
+      $incompleteUnits = DB::table('adm_mst_routine_lesson_plan_session AS rlps')
+        ->join('adm_tran_lesson_plan_units AS lpu', 'lpu.lesson_plan_units_id', '=', 'rlps.lesson_plan_units_id')
+        ->whereIn('rlps.routine_id', $allRoutineIds)
+        ->where(function ($q) {
+          $q->whereNull('rlps.is_complete')
+            ->orWhere('rlps.is_complete', '!=', 'c');
+        })
+        ->pluck('lpu.unit_title');
+
+      \Log::info("IncompleteUnits count: " . $incompleteUnits->count());
+      \Log::info("IncompleteUnits list: " . implode(', ', $incompleteUnits->toArray()));
+
+      if ($incompleteUnits->isEmpty() && !$request->has('force_complete')) {
+        \Log::info("Returning INFO: already completed");
         return response()->json([
-          'status' => 'warning',
-          'message' => 'Some units under this lesson plan are not complete. Do you want to mark all as complete?'
+          'status' => 'info',
+          'message' => 'This module is already completed.'
         ]);
       }
 
-      DB::table('adm_mst_routine_lesson_plan_session')->whereIn('routine_id', $allRoutineIds)->update(['is_complete' => 'c']);
+      if ($incompleteUnits->isNotEmpty() && !$request->has('force_complete')) {
+        \Log::info("Returning WARNING with unit list");
+        $numberedUnits = $incompleteUnits->values()->map(function ($unit, $index) {
+          return ($index + 1) . '. ' . $unit;
+        })->implode("\n");
 
-      $updated = LessonPlan::markStatusComplete($routine_id);
-
-      // dd($updated);
-
-      if ($updated && isset($updated->routine_lesson_plan_session_id)) {
-        // dd(123);
-        DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [ 
-          $updated->routine_lesson_plan_session_id, 
-          0, 
-          0 
-        ]); 
+        return response()->json([
+          'status' => 'warning',
+          'message' => "Following units are incomplete:\n" . $numberedUnits . "\nDo you want to mark the module as complete?"
+        ]);
       }
 
+      // ✅ Force complete path
+      \Log::info("Force complete triggered, updating allRoutineIds...");
+
+      DB::table('adm_mst_routine_lesson_plan_session')
+        ->whereIn('routine_id', $allRoutineIds)
+        ->update(['is_complete' => 'c']);
+
+      $updated = LessonPlan::markStatusComplete($routine_id);
+      \Log::info("LessonPlan::markStatusComplete returned: " . json_encode($updated));
+
+      if ($updated && isset($updated->routine_lesson_plan_session_id)) {
+        DB::select('CALL lessonplan_routine_assign_teacher_student(?, ?, ?)', [
+          $updated->routine_lesson_plan_session_id,
+          0,
+          0
+        ]);
+        \Log::info("Stored Procedure executed successfully");
+      }
+
+      DB::commit();
+      ActivityLog::create_activity_log('complete', 'LessonPlan', $routine_id);
+
+      \Log::info("Returning SUCCESS");
       return response()->json([
         'status' => 'success',
-        'message' => 'This module has been completed'
+        'message' => 'This module has been successfully completed.'
       ]);
 
     } catch (\Exception $e) {
-        \Log::error("Error in markComplete: " . $e->getMessage());
-        return response()->json([
-          'status' => 'error',
-          'message' => 'Something went wrong: ' . $e->getMessage()
-        ]);
+      DB::rollback();
+      \Log::error("Error in markComplete: " . $e->getMessage());
+
+      return response()->json([
+        'status' => 'error',
+        'message' => 'Something went wrong: ' . $e->getMessage()
+      ]);
     }
+  } else {
+    $this->data['routine_id'] = $routine_id;
+    $formHtml = view(theme_admin . '.lessonplan.markcomplete', $this->data)->render();
+
+    return response()->json([
+      'html' => $formHtml,
+      'action' => route('lessonplan.markComplete', $routine_id)
+    ]);
   }
+}
+
 
   public function publish_leaderboard(Request $request, $routine_id)
   {
