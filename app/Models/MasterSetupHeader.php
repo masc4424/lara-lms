@@ -18,6 +18,8 @@ class MasterSetupHeader extends Model
       'master_setup_group_code',
       'model_name',
       'has_add_option',
+      'has_edit_option',
+      'has_delete_option',
       'has_details',
       'ordering',
       'is_active',
