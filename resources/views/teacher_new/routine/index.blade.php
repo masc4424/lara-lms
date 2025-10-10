@@ -163,7 +163,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
               checked />
             <label class="form-check-label" for="select-classes">Examination</label>
           </div>
-          <div class="form-check form-check-gray mb-2">
+          {{-- <div class="form-check form-check-gray mb-2">
             <input
               class="form-check-input input-filter"
               type="checkbox"
@@ -180,7 +180,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
               data-value="off_mentorship"
               checked />
             <label class="form-check-label" for="select-classes">Offline Mentorship</label>
-          </div>
+          </div> --}}
           <div class="form-check form-check-danger mb-2">
             <input
               class="form-check-input input-filter"
