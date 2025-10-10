@@ -17,4 +17,5 @@ class BulkImportValidation extends Model
         'client_id',
         'erp_id'
     ];
+    public $timestamps = false;
 }
