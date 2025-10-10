@@ -84,13 +84,23 @@
               <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['tlpc_id' => $lesson['lessonPlanCourseSessionId'], 'lesson_plan_id' => $lesson['lessonPlanId']]) }}" class="btn {{ $btnClass }} flex-fill side_modal_open">
                 <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
               </a>
-              <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
+              {{-- <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
                 @csrf
                 <input type="hidden" name="teacher_lesson_plan_course_session_id" value="{{ $lesson['lessonPlanCourseSessionId'] }}">
                 <button type="submit" class="btn btn-primary w-100">
                   <small>Add this lesson</small>
                 </button>
-              </form>
+              </form> --}}
+
+              <a href="javascript:void(0)" aria-controls="offcanvasEnd"
+                data-action="{{ route('teacher.course.add_unit_lesson_modal', [
+                  'tlpc_id' => $lesson['lessonPlanCourseSessionId'],
+                  'lesson_plan_id' => $lesson['lessonPlanId'],
+                  'routine_id' => $routine_id
+                ])}}"
+                class="btn btn-primary flex-fill side_modal_open">
+                <small>{{ __('adminstaticword.Add') }} this lesson</small>
+              </a>
             </div>
           </div>
         </div>

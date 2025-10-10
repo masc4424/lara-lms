@@ -324,8 +324,11 @@ WHERE
               'c.title as course_name',
               'c.course_code',
               'u1.full_name as evaluator_name',
+              'u1.email as evaluator_email',
               'u2.full_name as scrutinizer_name',
+              'u2.email as scrutinizer_email',
               'u3.full_name as head_examiner_name',
+              'u3.email as head_examiner_email',
               'adm_tran_top_sheet_details.*'
           )
           ->where('adm_tran_top_sheet_details.top_sheet_details_id', $top_sheet_details_id)
