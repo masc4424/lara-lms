@@ -104,10 +104,10 @@
 									</div>
 
 									<div class="form-group col-md-6">
-										<label for="defaultFormControlInput" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }} <span class="text-danger">*</span></label>
+										<label for="defaultFormControlInput" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Format') }} <span class="text-danger">*</span></label>
 										<select id="exam_paper_format" name="exam_paper_format" class="form-control form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}">
-											<option value="mf">{{ __('adminstaticword.Manually') }} {{ __('adminstaticword.Formate') }}</option>
-											<option value="ff">{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Formate') }}</option>
+											<option value="mf">{{ __('adminstaticword.Manually') }} {{ __('adminstaticword.Format') }}</option>
+											<option value="ff">{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Format') }}</option>
 										</select>
 									</div>
 
