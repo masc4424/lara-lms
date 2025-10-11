@@ -5,15 +5,15 @@
       <table width="650" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
         <!-- Header -->
         <tr>
-          <td align="left" style="background-color:#6b5bff; padding:20px;">
+          <td align="left" style="background: linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, .7) 76.47%); padding:20px;">
             <img src="{{ url('images/logo/'.$logo_url) }}" alt="Logo" height="35" style="display:block;">
           </td>
         </tr>
         <!-- Reminder Section -->
         <tr>
-          <td align="center" style="background-color:#000; color:#fff; padding:40px 20px;">
-            <h3 style="margin:0; color:#b4aaff; font-weight:400;">Reminder</h3>
-            <h1 style="margin:10px 0; font-size:28px; font-weight:600;">Dear Student</h1>
+          <td align="left" style="background-color:#000; color:#fff; padding:40px 20px;">
+            <h3 style="margin:0; font-weight:400;">Reminder</h3>
+            <p style="margin:10px 0; font-size:28px;">Dear Student</p>
             <p style="color:#ccc; font-size:14px; margin:0;">Keep momentum: check your LMS today</p>
           </td>
         </tr>
@@ -22,10 +22,16 @@
           <td style="padding:30px 40px; color:#333; line-height:1.6;">
             <p style="margin-top:0;">
               Before the new week begins, take a moment to open <strong>{{ $institution_name ?? '' }}</strong> LMS 
-              and review your courses: <strong>{{ $course_names ?? '' }}</strong>.
+              and review your courses: 
+              <ul style="margin:0 0 25px 46px; padding:0; color:#444; font-size:14px; line-height:1.6;">
+                @foreach($course_names as $course)
+                  <li style="margin-bottom:4px;">{{ $course }}</li>
+                @endforeach
+              </ul>
             </p>
 
-            <ul style="margin:15px 0 25px 25px; color:#444; padding:0;">
+            <p>Important Notes: </p>
+            <ul style="margin:0 0 25px 46px; color:#444; padding:0;">
               <li>Check announcements and new materials</li>
               <li>Skim upcoming deadlines</li>
               <li>Set a small goal for the week</li>
