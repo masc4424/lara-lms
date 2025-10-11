@@ -210,8 +210,8 @@ class CronController extends Controller
 
       NotificationMessages::insertGetId([
         'notification_header_id' => $header_id,
-        'msg_title'              => 'Remainder',
-        'msg_body'               => 'This is a remainder mail',
+        'msg_title'              => 'Reminder',
+        'msg_body'               => 'This is a Reminder mail',
         'client_id'              => $client_id,
         'is_active'              => 'y',
         'created_by'             => $client_id
