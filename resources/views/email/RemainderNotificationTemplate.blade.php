@@ -1,4 +1,4 @@
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f4f4; padding:20px 0;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="padding:20px 0;">
   <tr>
     <td align="center">
       <!-- Outer Container -->
@@ -37,7 +37,7 @@
               <li>Set a small goal for the week</li>
             </ul>
 
-            <a href="{{ route('login') }}" style="background-color:#6b5bff; color:#fff; text-decoration:none; padding:10px 20px; border-radius:6px; display:inline-block; font-weight:500;">
+            <a href="{{ route('login') }}" style="background-color:linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, .7) 76.47%); color:#fff; text-decoration:none; padding:10px 20px; border-radius:6px; display:inline-block; font-weight:500;">
               Login Now
             </a>
           </td>

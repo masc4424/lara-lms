@@ -1278,6 +1278,7 @@ class MyClassController extends Controller
             $q->whereNull('rlps.is_complete')
               ->orWhere('rlps.is_complete', '!=', 'c');
           })
+          ->distinct()
           ->pluck('lpu.unit_title');
 
         if ($incompleteUnits->isEmpty()) {
