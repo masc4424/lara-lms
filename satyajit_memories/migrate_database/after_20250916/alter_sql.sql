@@ -128,3 +128,6 @@ ALTER TABLE `permissions`
 ALTER TABLE `adm_mst_routine_lesson_plan_session`
 	ADD `lesson_plan_units_id` int(11) NULL AFTER `teacher_lesson_plan_course_session_id`,
 	ADD `is_complete` enum('i','p','c') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'i' AFTER `partial_status`;
+
+ALTER TABLE `master_setup_header` ADD `has_edit_option` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `has_add_option`;
+ALTER TABLE `master_setup_header` ADD `has_delete_option` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `has_edit_option`;
