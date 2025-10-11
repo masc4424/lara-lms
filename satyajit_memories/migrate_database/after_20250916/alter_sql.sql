@@ -84,3 +84,50 @@ DROP TABLE adm_gc_marking_scheme_course;
 
 ALTER TABLE adm_tran_rubric
 ADD COLUMN clone_by_id INT NULL AFTER rubric_id;
+
+ALTER TABLE `adm_tran_venue` ADD `bilding_name` VARCHAR(255) NULL DEFAULT NULL AFTER `venue_id`, ADD `bilding_erp_id` VARCHAR(255) NULL DEFAULT NULL AFTER `bilding_name`;
+
+ALTER TABLE `adm_trn_notification_headers`
+	ADD COLUMN `action_date` DATE NULL DEFAULT NULL AFTER `send_date_time`;
+ 
+ALTER TABLE `adm_trn_notification_headers`
+	CHANGE COLUMN `platform` `platform` ENUM('e','s','w') NOT NULL DEFAULT 's' COMMENT 'e=>Email,s=>Inside Application (System), w=>Whatsapp alert' COLLATE 'utf8mb4_general_ci' AFTER `time_zone`;
+
+ALTER TABLE `adm_client_settings_value`
+	ADD COLUMN `at_a_time_no_of_whatsapp_msg` INT(11) NULL DEFAULT NULL AFTER `examination_max_time`;
+
+ALTER TABLE `adm_mst_client` ADD `help_email` varchar(255) NULL;
+
+ALTER TABLE `adm_client_settings_value`
+ADD `remainder_notification_max_user` int(11) NULL DEFAULT NULL AFTER `examination_max_time`;
+ 
+ALTER TABLE adm_trn_notification_headers
+ADD COLUMN notification_type ENUM('c','r') NOT NULL DEFAULT 'c' COMMENT 'c=>Custom, r=>Remainder' AFTER platform;
+
+ALTER TABLE `adm_tran_gc_marking_scheme_ind_total_custom_marks`
+CHANGE `gc_marking_scheme_course_id` `gc_marking_scheme_mst_course_id` int(11) NULL AFTER `tran_gc_marking_scheme_id`;
+
+ALTER TABLE users
+ADD COLUMN father_email VARCHAR(191) NULL AFTER password,
+ADD COLUMN father_mobile VARCHAR(191) NULL AFTER father_email,
+ADD COLUMN mother_email VARCHAR(191) NULL AFTER father_mobile,
+ADD COLUMN mother_mobile VARCHAR(191) NULL AFTER mother_email;
+
+ALTER TABLE adm_tran_gc_indi_marking_scheme_custom_marks_indicator
+ADD COLUMN mst_courses_id INT NOT NULL AFTER gc_marking_scheme_custom_marks_indicators_id;
+
+ALTER TABLE `adm_tran_routine`
+	CHANGE COLUMN `routine_categories` `routine_categories` ENUM('Classes','Exams','Mentorship') NOT NULL DEFAULT 'Classes' COLLATE 'latin1_swedish_ci' AFTER `online_platform`;
+ 
+ALTER TABLE `adm_tran_routine_header`
+	CHANGE COLUMN `routine_categories` `routine_categories` ENUM('Classes','Exams','Mentorship') NOT NULL DEFAULT 'Classes' COLLATE 'latin1_swedish_ci' AFTER `online_platform`;
+
+ALTER TABLE `permissions`
+	ADD COLUMN `is_released_by_developer` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_last_node`;
+
+ALTER TABLE `adm_mst_routine_lesson_plan_session`
+	ADD `lesson_plan_units_id` int(11) NULL AFTER `teacher_lesson_plan_course_session_id`,
+	ADD `is_complete` enum('i','p','c') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'i' AFTER `partial_status`;
+
+ALTER TABLE `master_setup_header` ADD `has_edit_option` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `has_add_option`;
+ALTER TABLE `master_setup_header` ADD `has_delete_option` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `has_edit_option`;

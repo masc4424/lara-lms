@@ -1713,4 +1713,8 @@ return [
     'Pre' => 'Pre',
     'Approved' => 'Approved',
     'Reset' => 'Reset',
+    'Help' => 'Help',
+    'Mothers' => 'Mother\'s',
+    'Fathers' => 'Father\'s',
+    'Units' => 'Units',
 ];

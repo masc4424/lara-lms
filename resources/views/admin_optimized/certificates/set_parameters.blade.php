@@ -145,35 +145,59 @@
                   <input type="number" class="form-control" id="increaseSize" step="1" min="0">
                   <span class="input-group-text" id="basic-addon11">%</span>
                 </div>
-                <div class="d-flex">
-                  <div class="col-md mb-md-0 mb-2">
-                    <div class="form-check custom-option custom-option-image custom-option-image-radio">
-                      <label class="form-check-label custom-option-content text-center" for="customRadioImg1">
-                        <span class="custom-option-body">
-                          Left
-                        </span>
-                      </label>
-                      <input name="textPosition" class="form-check-input" type="radio" value="left" id="customRadioImg1">
+                <div class="d-flex justify-content-between gap-3">
+                  <div class="d-flex w-50">
+                    <div class="col-md mb-md-0 mb-2">
+                      <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                        <label class="form-check-label custom-option-content text-center" for="customCheckboxImg1">
+                          <span class="custom-option-body">
+                            <i class="ti ti-bold"></i>
+                          </span>
+                        </label>
+                        <input name="textStyle" class="form-check-input" type="checkbox" value="bold" id="customCheckboxImg1">
+                      </div>
+                    </div>
+                    <div class="col-md mb-md-0 mb-2">
+                      <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                        <label class="form-check-label custom-option-content text-center" for="customCheckboxImg2">
+                          <span class="custom-option-body">
+                            <i class="ti ti-italic"></i>
+                          </span>
+                        </label>
+                        <input name="textStyle" class="form-check-input" type="checkbox" value="italic" id="customCheckboxImg2">
+                      </div>
                     </div>
                   </div>
-                  <div class="col-md mb-md-0 mb-2">
-                    <div class="form-check custom-option custom-option-image custom-option-image-radio">
-                      <label class="form-check-label custom-option-content text-center" for="customRadioImg2">
-                        <span class="custom-option-body">
-                          Center
-                        </span>
-                      </label>
-                      <input name="textPosition" class="form-check-input" type="radio" value="center" id="customRadioImg2" checked="">
+                  <div class="d-flex w-50">
+                    <div class="col-md mb-md-0 mb-2">
+                      <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                        <label class="form-check-label custom-option-content text-center" for="customRadioImg1">
+                          <span class="custom-option-body">
+                            <i class="ti ti-align-left"></i>
+                          </span>
+                        </label>
+                        <input name="textPosition" class="form-check-input" type="radio" value="left" id="customRadioImg1">
+                      </div>
                     </div>
-                  </div>
-                  <div class="col-md">
-                    <div class="form-check custom-option custom-option-image custom-option-image-radio checked">
-                      <label class="form-check-label custom-option-content text-center" for="customRadioImg3">
-                        <span class="custom-option-body">
-                          Right
-                        </span>
-                      </label>
-                      <input name="textPosition" class="form-check-input" type="radio" value="right" id="customRadioImg3">
+                    <div class="col-md mb-md-0 mb-2">
+                      <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                        <label class="form-check-label custom-option-content text-center" for="customRadioImg2">
+                          <span class="custom-option-body">
+                            <i class="ti ti-align-center"></i>
+                          </span>
+                        </label>
+                        <input name="textPosition" class="form-check-input" type="radio" value="center" id="customRadioImg2">
+                      </div>
+                    </div>
+                    <div class="col-md">
+                      <div class="form-check custom-option custom-option-image custom-option-image-radio">
+                        <label class="form-check-label custom-option-content text-center" for="customRadioImg3">
+                          <span class="custom-option-body">
+                            <i class="ti ti-align-right"></i>
+                          </span>
+                        </label>
+                        <input name="textPosition" class="form-check-input" type="radio" value="right" id="customRadioImg3">
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -181,11 +205,25 @@
                   <div class="input-group">
                     <select id="font" name="font" class="form-select" data-allow-clear="true" data-placeholder="Font">
                       <option value="">Font</option>
+                      <!-- Sans-serif -->
                       <option value="Arial, sans-serif">Arial</option>
-                      <option value="'Times New Roman', serif">Times New Roman</option>
-                      <option value="'Courier New', monospace">Courier New</option>
                       <option value="'Verdana', sans-serif">Verdana</option>
+                      <option value="'Tahoma', sans-serif">Tahoma</option>
+                      <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                      <option value="'Cabri', sans-serif">Cabri</option> <!-- If installed -->
+                      <option value="'Gill Sans', sans-serif">Gill Sans</option>
+
+                      <!-- Serif -->
+                      <option value="'Times New Roman', serif">Times New Roman</option>
                       <option value="'Georgia', serif">Georgia</option>
+                      <option value="'Garamond', serif">Garamond</option>
+                      <option value="'Palatino Linotype', serif">Palatino</option>
+                      <option value="'Book Antiqua', serif">Book Antiqua</option>
+
+                      <!-- Monospace -->
+                      <option value="'Courier New', monospace">Courier New</option>
+                      <option value="'Lucida Console', monospace">Lucida Console</option>
+                      <option value="'Monaco', monospace">Monaco</option>
                     </select>
                     <select id="size" name="size" class="form-select" data-allow-clear="true" data-placeholder="Size">
                       <option value="">Size</option>
@@ -193,6 +231,58 @@
                       <option value="{{$i}}px">{{$i}}</option>
                       @endfor
                     </select>
+                  </div>
+                </div>
+                <div class="d-flex mt-3 gap-2">
+                  <div class="col-md mb-md-0 mb-2">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio text-bg-white">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioColor1">
+                        <span class="custom-option-body">
+                          <i class="ti ti-none"></i>
+                        </span>
+                      </label>
+                      <input name="textColor" class="form-check-input" type="radio" value="#FFFFFF" id="customRadioColor1">
+                    </div>
+                  </div>
+                  <div class="col-md mb-md-0 mb-2">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio" style="background-color: #FF0000;">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioColor2">
+                        <span class="custom-option-body">
+                          <i class="ti ti-none"></i>
+                        </span>
+                      </label>
+                      <input name="textColor" class="form-check-input" type="radio" value="#FF0000" id="customRadioColor2">
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio" style="background-color: #0000FF;">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioColor3">
+                        <span class="custom-option-body">
+                          <i class="ti ti-none"></i>
+                        </span>
+                      </label>
+                      <input name="textColor" class="form-check-input" type="radio" value="#0000FF" id="customRadioColor3">
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio" style="background-color: #008000;">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioColor4">
+                        <span class="custom-option-body">
+                          <i class="ti ti-none"></i>
+                        </span>
+                      </label>
+                      <input name="textColor" class="form-check-input" type="radio" value="#008000" id="customRadioColor4" >
+                    </div>
+                  </div>
+                  <div class="col-md">
+                    <div class="form-check custom-option custom-option-image custom-option-image-radio text-bg-dark">
+                      <label class="form-check-label custom-option-content text-center" for="customRadioColor5">
+                        <span class="custom-option-body">
+                          <i class="ti ti-none"></i>
+                        </span>
+                      </label>
+                      <input name="textColor" class="form-check-input" type="radio" value="#000000" id="customRadioColor5">
+                    </div>
                   </div>
                 </div>
                 <div class="form-check mt-3">
@@ -215,21 +305,22 @@
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.1")}}'></script>
+<script src='{{asset(theme."assets/page/certificates_draggable.js?v=1.2")}}'></script>
 <script>
   // Initialize the DragDropHandler class
 const dragDrop = new DragDropHandler(
   'dropArea',
   '{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}', 
   'increaseSize',
-  'hideBorder', 
+  'hideBorder',
+  'textStyle', 
   'textPosition',
   'font',
   'size',
+  'textColor',
   'undo',
   'preview_submit',
   'save_publish'
-),
+);
 </script>
-<!-- <script src='{{asset(theme."assets/page/certificates_draggable.js?v=".RELEASE_VERSION)}}'></script> -->
 @endsection

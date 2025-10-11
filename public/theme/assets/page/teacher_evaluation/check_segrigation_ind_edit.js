@@ -328,28 +328,37 @@ $(function () {
         window.open($(this).attr('href'), '_blank'); // open in new tab
     });
 
-    $(document).on('click', '.save-role-marks', function(e) {
+    // Save Scrutinizer Marks
+    $(document).on('click', '.save-scrutinizer-marks', function(e) {
         e.preventDefault();
         
         const button = $(this);
-        const roleId = button.data('role-id');
-        const examId = button.data('exam-id');
-        const examDetailsId = button.data('config-details-id');
         const originalText = button.html();
+        const topsheetId = button.data('topsheet-id');
+        
+        // Validate topsheet ID
+        if (!topsheetId) {
+            if (typeof toastr !== 'undefined') {
+                toastr.error('Topsheet ID not found');
+            } else {
+                alert('Topsheet ID not found');
+            }
+            return;
+        }
         
         // Disable button and show loading state
-        button.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i>Saving...');
+        button.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i>Saving Scrutinizer Marks...');
         
-        // Collect marks data from the role's table
+        // Collect marks data from the scrutinizer table
         const marksData = [];
-        const roleTable = $(`.role-evaluation-table[data-role-id="${roleId}"]`);
+        const scrutinizerTable = $('#datatable_scrutinizer');
         
-        roleTable.find('tbody tr').each(function() {
+        scrutinizerTable.find('tbody tr').each(function() {
             const row = $(this);
             const studentId = row.data('student-id');
             const questions = [];
             
-            // Get marks from display spans instead of input fields
+            // Get marks from display spans
             row.find('.marks-display').each(function() {
                 const span = $(this);
                 const questionId = span.data('question-id');
@@ -371,49 +380,183 @@ $(function () {
             }
         });
         
+        // Validate we have data to save
+        if (marksData.length === 0) {
+            if (typeof toastr !== 'undefined') {
+                toastr.warning('No scrutinizer marks data found to save');
+            } else {
+                alert('No scrutinizer marks data found to save');
+            }
+            button.prop('disabled', false).html(originalText);
+            return;
+        }
+        
         // Make AJAX request to save marks
         $.ajax({
             url: saveRoleMarksUrl,
             method: 'POST',
             data: {
-                examination_id: examId,
-                examination_configuration_details_id:examDetailsId,
-                role_id: roleId,
-                marks_data: marksData,
+                topsheet_id: topsheetId,
+                marks_data: JSON.stringify(marksData),
                 _token: $('meta[name="csrf-token"]').attr('content')
             },
             success: function(response) {
                 if (response.status) {
-                    // Show success message using existing notification system
                     if (typeof toastr !== 'undefined') {
-                        toastr.success(response.message || 'Marks saved successfully');
+                        toastr.success(response.message || 'Scrutinizer marks saved successfully');
                     } else {
-                        alert(response.message || 'Marks saved successfully');
+                        alert(response.message || 'Scrutinizer marks saved successfully');
                     }
                     
-                    // Optionally reload the page to show updated data
+                    // Reload the page to show updated data
                     setTimeout(function() {
                         window.location.reload();
                     }, 1500);
                     
                 } else {
                     if (typeof toastr !== 'undefined') {
-                        toastr.error(response.message || 'Failed to save marks');
+                        toastr.error(response.message || 'Failed to save scrutinizer marks');
                     } else {
-                        alert(response.message || 'Failed to save marks');
+                        alert(response.message || 'Failed to save scrutinizer marks');
                     }
+                    button.prop('disabled', false).html(originalText);
                 }
             },
             error: function(xhr, status, error) {
-                console.error('Save marks error:', xhr.responseText);
+                console.error('Save scrutinizer marks error:', xhr.responseText);
+                let errorMessage = 'An error occurred while saving scrutinizer marks';
+                
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        errorMessage = response.message;
+                    }
+                } catch (e) {
+                    // Use default error message
+                }
+                
                 if (typeof toastr !== 'undefined') {
-                    toastr.error('An error occurred while saving marks');
+                    toastr.error(errorMessage);
                 } else {
-                    alert('An error occurred while saving marks');
+                    alert(errorMessage);
+                }
+                button.prop('disabled', false).html(originalText);
+            }
+        });
+    });
+
+    // Save Head Examiner Marks
+    $(document).on('click', '.save-head-examiner-marks', function(e) {
+        e.preventDefault();
+        
+        const button = $(this);
+        const originalText = button.html();
+        const topsheetId = button.data('topsheet-id');
+        
+        // Validate topsheet ID
+        if (!topsheetId) {
+            if (typeof toastr !== 'undefined') {
+                toastr.error('Topsheet ID not found');
+            } else {
+                alert('Topsheet ID not found');
+            }
+            return;
+        }
+        
+        // Disable button and show loading state
+        button.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i>Saving Head Examiner Marks...');
+        
+        // Collect marks data from the head examiner table
+        const marksData = [];
+        const headExaminerTable = $('#datatable_head_examiner');
+        
+        headExaminerTable.find('tbody tr').each(function() {
+            const row = $(this);
+            const studentId = row.data('student-id');
+            const questions = [];
+            
+            // Get marks from display spans
+            row.find('.marks-display').each(function() {
+                const span = $(this);
+                const questionId = span.data('question-id');
+                const marksObtain = parseFloat(span.data('marks-value')) || 0;
+                const configDetailsId = span.data('config-details-id');
+                
+                questions.push({
+                    question_id: questionId,
+                    marks_obtain: marksObtain,
+                    examination_configuration_details_id: configDetailsId
+                });
+            });
+            
+            if (questions.length > 0) {
+                marksData.push({
+                    assign_exam_student_id: studentId,
+                    questions: questions
+                });
+            }
+        });
+        
+        // Validate we have data to save
+        if (marksData.length === 0) {
+            if (typeof toastr !== 'undefined') {
+                toastr.warning('No head examiner marks data found to save');
+            } else {
+                alert('No head examiner marks data found to save');
+            }
+            button.prop('disabled', false).html(originalText);
+            return;
+        }
+        
+        // Make AJAX request to save marks
+        $.ajax({
+            url: saveRoleMarksUrl,
+            method: 'POST',
+            data: {
+                topsheet_id: topsheetId,
+                marks_data: marksData,
+                _token: $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                if (response.status) {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.success(response.message || 'Head examiner marks saved successfully');
+                    } else {
+                        alert(response.message || 'Head examiner marks saved successfully');
+                    }
+                    
+                    // Reload the page to show updated data
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 1500);
+                    
+                } else {
+                    if (typeof toastr !== 'undefined') {
+                        toastr.error(response.message || 'Failed to save head examiner marks');
+                    } else {
+                        alert(response.message || 'Failed to save head examiner marks');
+                    }
+                    button.prop('disabled', false).html(originalText);
                 }
             },
-            complete: function() {
-                // Re-enable button and restore original text
+            error: function(xhr, status, error) {
+                console.error('Save head examiner marks error:', xhr.responseText);
+                let errorMessage = 'An error occurred while saving head examiner marks';
+                
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.message) {
+                        errorMessage = response.message;
+                    }
+                } catch (e) {
+                    // Use default error message
+                }
+                
+                if (typeof toastr !== 'undefined') {
+                    toastr.error(errorMessage);
+                } else {
+                    alert(errorMessage);
+                }
                 button.prop('disabled', false).html(originalText);
             }
         });

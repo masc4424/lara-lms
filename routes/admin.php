@@ -1735,7 +1735,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
 
                     Route::any('/student-activity/attandance','ReportsContoller@student_activity_attandance')->name('reports.student_activity_attandance');
-                    Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
+                    Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id?}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
                     Route::any('/student-activity/course-performance','ReportsContoller@student_activity_course_performance')->name('reports.student_activity_course_performance');
                     Route::any('/student-activity/student-course-performance-report/{student_id}/{program_id}/{term_id}/{course_id}','ReportsContoller@student_course_performance_report')->name('reports.student_course_performance_report');
                     
@@ -2428,7 +2428,16 @@ Route::prefix('question')->group(function (){
                     Route::post('/update_faq_order','FaqController@updateFaqOrder')->name('faq.update_faq_order');
                 });
 
-                
+
+                // =========Email Template Route Start=================//
+                Route::prefix('email-template')->group(function (){
+                	Route::any('/','EmailTemplateController@index')->name('email_template.index');
+                	Route::any('/edit_form','EmailTemplateController@edit_form')->name('email_template.edit_form');
+                	Route::any('/update','EmailTemplateController@update')->name('email_template.update');
+
+
+                });
+                // =========Email Template Route end=================//
                 
 
                 require_once('admin_main.php');

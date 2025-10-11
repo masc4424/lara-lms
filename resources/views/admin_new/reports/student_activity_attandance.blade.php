@@ -26,14 +26,27 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Student Activity</h5>
+      <h5 class="card-header d-flex align-items-center">
+        @if(isset($academic_struct_id) && !empty($academic_struct_id))
+          <a href="{{ route('reports.user_structure_count_report', ['academic_struct_id' => $academic_struct_id]) }}" class="me-2 text-decoration-none">
+            <i class="ti ti-arrow-left"></i>
+          </a>
+        @else
+          <a href="{{ route('admin.index') }}" class="me-2 text-decoration-none">
+            <i class="ti ti-arrow-left"></i>
+          </a>
+        @endif
+        Student Activity
+      </h5>
     </div>
   </div>
 </div>
 <form class="row g-2" id="validation-form" method="get" action="{{route('reports.student_activity_attandance')}}" enctype="multipart/form-data">
 
 
-
+  @isset($academic_struct_id)
+      <input type="hidden" name="academic_struct_id" value="{{$academic_struct_id}}">
+  @endisset
   <div class="col-md-3 mb-2">
     <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}"  data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
       <option value="">Select Term</option>
@@ -125,7 +138,7 @@
           <thead>
             <tr>
               <th>Student</th>
-              <th>Section</th>
+              {{-- <th>Section</th> --}}
               <th>Total Classes Attended</th>
               <th>Attendance</th>
               <th>Actions</th>  
@@ -145,13 +158,14 @@
                       @endif
                     </div>
                   </div>
-                  <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->roll_no}}</small></div>
+                  <div class="d-flex flex-column"><span class="emp_name text-truncate">{{$r_data->student_name}}</span><small class="emp_post text-truncate text-muted">{{$r_data->identification_number}}</small></div>
                 </div>
               </td>
-              <td><div class="d-flex justify-content-start align-items-center">{{$r_data->section_name}}</div></td>
+              {{-- <td><div class="d-flex justify-content-start align-items-center">{{$r_data->section_name}}</div></td> --}}
               <td class=""><div class="d-flex justify-content-start align-items-center">{{$r_data->attendance}} <sub>/{{$class_taken}}</sub></div></td>
               <td>
-                @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp
+                {{-- @php $attendance_percentage = (int)(($r_data->attendance*100)/$class_taken); @endphp --}}
+                 @php $attendance_percentage = $class_taken > 0 ? (int)(($r_data->attendance*100)/$class_taken) : 0; @endphp
                 <div class="chart-progress me-3" data-color="{{($attendance_percentage>75) ? 'success' : 'danger'}}" data-series="{{$attendance_percentage}}" data-progress_variant="true"></div>
               </td>
               <td>

@@ -9,6 +9,9 @@ use App\Setting;
 use Illuminate\Http\Request;
 use ZipArchive;
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
+
 class ImageHelper
 {
   public static function file_upload($file,$folder,$unlink_filename=NULL) 
@@ -958,10 +961,10 @@ public static function UploadForm(array $options)
   }
 
   
-  public static function base64convertTofile($base64_string, $folder,$unique_id,$unlink_filename=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
+  public static function base64convertTofile($base64_string, $folder,$unique_id,$unlink_filename=NULL,$client_id=NULL)//for base64 upload in s3 bucket //Sampurna 24-09-24
   {
-    $use_s3 = checkMailConfiguration('enable_s3_configuration');
-    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket');
+    $use_s3 = checkMailConfiguration('enable_s3_configuration', $client_id);
+    $aws_sub_bucket = checkMailConfiguration('s3_sub_bucket', $client_id);
 
     if(!empty($unlink_filename))
     {
@@ -988,13 +991,41 @@ public static function UploadForm(array $options)
 
     if ($use_s3=='y') {
       Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder . '/' . $filename, $fileData);
-      return AWS_PATH_SHOW . '/' . $folder . '/' . $filename;
+      return $filename;
     } else {
       $location = public_path('lms_media/' . $folder . '/');      
       file_put_contents($location . $filename, $fileData);
       return $filename;
     }
   }
+
+  public static function base64ToUploadedFile($base64String, $filenamePrefix = 'image')
+  {
+    // Extract base64 header
+    if (preg_match('/^data:image\/(\w+);base64,/', $base64String, $type)) {
+      $extension = strtolower($type[1]); // jpg, png, etc.
+      $base64String = substr($base64String, strpos($base64String, ',') + 1);
+    } else {
+      throw new \Exception('Invalid base64 image string');
+    }
+
+    // Decode
+    $binaryData = base64_decode($base64String);
+
+    // Create temp file
+    $tmpFilePath = sys_get_temp_dir() . '/' . Str::random(10) . '.' . $extension;
+    file_put_contents($tmpFilePath, $binaryData);
+
+    // Convert to UploadedFile instance
+    return new UploadedFile(
+      $tmpFilePath,
+      $filenamePrefix . '.' . $extension,
+      mime_content_type($tmpFilePath),
+      null,
+      true
+    );
+  }
+
 
   
 }

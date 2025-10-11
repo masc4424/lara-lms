@@ -29,6 +29,8 @@ $( document ).ready(function() {
         off_classes: 'primary',
         on_exam: 'success',
         holiday: 'danger',
+        // on_mentorship: 'gray',
+        // off_mentorship: 'info',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
       btnToggleSidebar = document.querySelector('.btn-toggle-sidebar'),

@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use App\Models\APIImportHeader;
 use App\Models\APIImportDetails;
 use App\Helpers\ImageHelper;
+use App\Models\Api\AiAttendanceModel;
 
 use App\User;
 use DB;
@@ -52,19 +53,15 @@ class ProfileImageController extends BaseController
       $identificationNumber = $request->input('identification_number');
       $base64Image = $request->input('profile_image');
 
-      $userExists = User::where([
-        'client_id'             => $lmsClientId,
-        'identification_number' => $identificationNumber
-      ])->exists();
 
-      if ($base64Image && $userExists) {
+      
         $import_details[] = [
           'api_import_header_id' => $header_id,
           'c1'                   => $identificationNumber,
           'c2'                   => $base64Image,
           'created_by'           => $lmsClientUserId,
         ];
-      }
+      
 
       // Insert into adm_tran_api_import_details
       APIImportDetails::createAPIHeaderDetails($import_details);
@@ -91,13 +88,35 @@ class ProfileImageController extends BaseController
             'identification_number' => $val->c1,
           ];
 
-          if (User::where($match)->exists()) {
-            $filename = ImageHelper::base64convertTofile($val->c2, 'profile_img', $val->c1, $user->user_img ?? null);
+          $userExists = User::where([
+            'client_id'             => $lmsClientId,
+            'identification_number' => $identificationNumber
+          ])->exists();
 
-            User::where($match)->update([
-              'user_img'   => $filename,
-              'updated_by' => $lmsClientUserId
-            ]);
+          if (!$val->c2 || !$userExists) {
+            $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
+          
+          if (User::where($match)->exists()) {
+            $file = ImageHelper::base64ToUploadedFile($val->c2);
+            $response = AiAttendanceModel::syncProfileImageToAI($val->c1,$file);
+            if($response['success'])
+            {
+              //Upload image
+              $filename = ImageHelper::base64convertTofile($val->c2, 'profile_img', $val->c1, $user->user_img ?? null, $lmsClientId);
+
+              User::where($match)->update([
+                'user_img'   => $filename,
+                'user_img_sync_with_ai' => (isset($response['success']) && $response['success']==1) ? 'y' : 'n',
+                'updated_by' => $lmsClientUserId
+              ]);
+            }
+            else
+            {
+              $update_id = APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            } 
           }
         }
 
@@ -114,7 +133,7 @@ class ProfileImageController extends BaseController
 
         return $this->sendResponse($response, '', 'object');
 
-    } catch (Exception $e) {
+      } catch (Exception $e) {
         DB::rollBack();
         return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }

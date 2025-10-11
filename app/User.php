@@ -50,7 +50,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'detail', 'braintree_id', 'fb_url', 'twitter_url', 'youtube_url', 'linkedin_url', 'email_verified_at', 'code', 
         'google_id', 'facebook_id', 'amazon_id', 'gitlab_id', 'linkedin_id', 'twitter_id', 'jwt_token', 'zoom_email', 
         'referred_by', 'affiliate_id', 'google2fa_secret', 'google2fa_enable','client_id','user_type','user_type_mobile','raddress',
-        'rcountry_id','rstate_id','rcity_id','rpin_code','username','last_login_auth_struct','last_login_role','academic_group_id','academic_struct_id','availability','id','suppot_user_type', 'employee_id', 'my_cto'
+        'rcountry_id','rstate_id','rcity_id','rpin_code','username','last_login_auth_struct','last_login_role','academic_group_id','academic_struct_id','availability','id','suppot_user_type', 'employee_id', 'my_cto', 'father_email', 'mother_email', 'father_mobile', 'mother_mobile'
     ];
 
     
@@ -134,8 +134,12 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $result = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                         ->join('roles as r',function($join){
-                            $join->on('r.id','mhr.role_id');
-                            //->where('student_specific','y')
+                            $join->on('r.id','mhr.role_id')
+                            ->where('student_specific','y');
+                        })
+                        ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                        $join->on('asur.user_id','users.id')
+                        ->on('r.id','asur.role_id');
                         })
 
                         ->join('adm_tran_program_student as ps',function($join){
@@ -158,7 +162,7 @@ class User extends Authenticatable implements MustVerifyEmail
                         ->groupBy('users.id')
                         ->get();
 
-
+        //dd(count($result));
                      
         return $result;
 

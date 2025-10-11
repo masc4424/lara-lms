@@ -226,7 +226,8 @@ class ExamEnrollmentController extends Controller
                     'es.examination_schedule_id', 
                     'esa.examination_schedule_application_id', 
                     'esa.application_status as status',
-                    'esac.examination_schedule_applicnt_course_id', 
+                    'esac.examination_schedule_applicnt_course_id',
+                    'ps.university_program_id', 
                 ])
                 ->orderBy('mc.mst_courses_id')
                 ->get();
@@ -251,7 +252,8 @@ class ExamEnrollmentController extends Controller
             'esac.examination_schedule_applicnt_course_id as selected',
             'acsg.is_active',
             'acsg.name',
-            'acsg.is_cencle_result'
+            'acsg.is_cencle_result',
+            'ps.university_program_id'
         )
         ->join('courses as c', 'c.id', '=', 'adm_tran_course_student.course_id')
         ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
@@ -263,6 +265,10 @@ class ExamEnrollmentController extends Controller
                 ->whereRaw('es.term_id != adm_tran_course_student.term_id');
         })
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_tran_program_student as ps', function($join) {
+            $join->on('ps.user_id', '=', 'adm_tran_course_student.user_id')
+                ->where('ps.is_active', '=', 'y');
+        })
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
         ->join('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
         ->join('adm_tran_examination_schedule_application as esa', function($join) use ($student_id) {
@@ -475,6 +481,7 @@ class ExamEnrollmentController extends Controller
         $user = Auth::user();
         $examination_schedule_id = $request->input('examination_schedule_id');
         $program_id = $request->input('program_id');
+        $university_program_id = $request->input('university_program_id');
         $mst_courses_ids = $request->input('mst_courses_ids', []);
 
         DB::beginTransaction();
@@ -519,8 +526,8 @@ class ExamEnrollmentController extends Controller
 
             if (!empty($mst_courses_ids)) {
                 foreach ($mst_courses_ids as $mst_courses_id) {
-                    $university_program_id = UniversityProgramCourseModel::where('mst_courses_id', $mst_courses_id)
-                        ->value('university_program_id'); 
+                    // $university_program_id = UniversityProgramCourseModel::where('mst_courses_id', $mst_courses_id)
+                    //     ->value('university_program_id'); 
 
                     ExaminationScheduleApplicantCourse::create([
                         'examination_schedule_application_id' => $applicationId,

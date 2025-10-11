@@ -12,7 +12,7 @@ window.onload = (function () {
   loadDateRangePicker();
   loadStudentEngagementLast7Days();
   loadCourseByStructure();
-  initializeProgressCharts();
+  // initializeProgressCharts();
   loadAttendanceBarChart();
   loadTeacherActivity();
   
@@ -129,6 +129,12 @@ function initializeProgressCharts() {
   const isDarkStyle = document.documentElement.getAttribute('data-theme') === 'dark' || 
                       document.body.classList.contains('dark-style');
   
+  if (!$('.chart-progress').attr('data-series') || $('.chart-progress').attr('data-series') === '54') {
+    // Show skeleton/spinner instead
+    $('.chart-progress').html('<div class="spinner-border spinner-border-sm" role="status"></div>');
+    return;
+  }
+
   if (isDarkStyle) {
     cardColor = '#2f3349';
     headingColor = '#cbcbe2';
@@ -535,9 +541,15 @@ function displayCourse(index) {
 }
 
 function reinitializeProgressChart() {
-  // Clear existing chart
+  // Clear existing chart and destroy any ApexCharts instance
   const chartElement = document.querySelector('.chart-progress');
   if (chartElement) {
+    // Destroy existing chart if it exists
+    if (chartElement._apexChart) {
+      chartElement._apexChart.destroy();
+    }
+    
+    // Clear the container
     chartElement.innerHTML = '';
     
     // Reinitialize with new data
@@ -897,12 +909,11 @@ function extractAttendanceParams(responseData) {
 }
 
 function renderAttendanceBarChart(responseData) {
-  // Get theme colors
   let cardColor, headingColor, labelColor, borderColor;
-  
-  const isDarkStyle = document.documentElement.getAttribute('data-theme') === 'dark' || 
+
+  const isDarkStyle = document.documentElement.getAttribute('data-theme') === 'dark' ||
                       document.body.classList.contains('dark-style');
-  
+
   if (isDarkStyle) {
     cardColor = '#2f3349';
     headingColor = '#cbcbe2';
@@ -916,75 +927,39 @@ function renderAttendanceBarChart(responseData) {
   }
 
   const barChartEl = document.querySelector('#attendanceBarChart');
-  
-  if (!barChartEl) {
-    console.error('Attendance bar chart element not found');
-    return;
-  }
+  if (!barChartEl) return console.error('Attendance bar chart element not found');
 
-  // Extract chart data from the response
   let series = [];
   let categories = [];
-  
-  // Get the selected date range from the picker for proper X-axis generation
-  const picker = $('#bs-rangepicker-attendance').data('daterangepicker');
-  let startDate, endDate;
-  
-  if (picker && picker.startDate && picker.endDate) {
-    startDate = picker.startDate;
-    endDate = picker.endDate;
-  } else {
-    // Fallback to current date range
-    startDate = moment().subtract(6, 'days');
-    endDate = moment();
-  }
-  
-  console.log('Date range for chart:', {
-    start: startDate.format('YYYY-MM-DD'),
-    end: endDate.format('YYYY-MM-DD')
-  });
 
-  if (responseData.chart_data && Array.isArray(responseData.chart_data)) {
-    console.log('Raw chart data:', responseData.chart_data);
-    
-    // Create a map of existing data by date
-    const dataMap = {};
-    responseData.chart_data.forEach(item => {
-      if (item.date) {
-        dataMap[item.date] = item.percentage || 0;
+  // Get the selected course's daily attendance
+  let dailyData = [];
+  if (responseData.attendance_data && Array.isArray(responseData.attendance_data)) {
+    for (let structure of responseData.attendance_data) {
+      if (structure.courses_attendance && structure.courses_attendance.length > 0) {
+        const firstCourse = structure.courses_attendance[0];
+        if (firstCourse.daily_attendance && firstCourse.daily_attendance.length > 0) {
+          dailyData = firstCourse.daily_attendance;
+          break; // Use the first course with data
+        }
       }
-    });
-    
-    // Generate complete date range with data
-    const current = startDate.clone();
-    series = [];
-    categories = [];
-    
-    while (current.isSameOrBefore(endDate)) {
-      const dateKey = current.format('YYYY-MM-DD');
-      const displayDate = current.format('DD/M');
-      
-      categories.push(displayDate);
-      series.push(dataMap[dateKey] || 0); // Use actual data or 0 if no data
-      
-      current.add(1, 'day');
     }
-    
-    console.log('Generated categories:', categories);
-    console.log('Generated series:', series);
-    
-  } else if (responseData.attendance_data && Array.isArray(responseData.attendance_data)) {
-    // Fallback: extract from attendance_data if chart_data is not available
-    categories = responseData.attendance_data.map(item => item.structure_name || `Structure ${item.academic_struct_id}`);
-    series = responseData.attendance_data.map(item => item.overall_attendance_percentage || 0);
+  }
+
+  if (dailyData.length > 0) {
+    // Sort by date ascending
+    dailyData.sort((a, b) => new Date(a.date) - new Date(b.date));
+    dailyData.forEach(item => {
+      categories.push(moment(item.date).format('DD/M'));
+      series.push((parseFloat(item.percentage) || 0) / 100 * 50); // scale 100 → 50
+    });
   } else {
-    console.warn('No chart data found, generating empty data for date range');
-    
-    // Generate complete date range with empty data
-    const current = startDate.clone();
-    series = [];
-    categories = [];
-    
+    console.warn('No daily_attendance data found, generating empty chart');
+    const picker = $('#bs-rangepicker-attendance').data('daterangepicker');
+    let startDate = picker?.startDate || moment().subtract(6, 'days');
+    let endDate = picker?.endDate || moment();
+
+    let current = startDate.clone();
     while (current.isSameOrBefore(endDate)) {
       categories.push(current.format('DD/M'));
       series.push(0);
@@ -992,183 +967,83 @@ function renderAttendanceBarChart(responseData) {
     }
   }
 
-  console.log('Final rendering data:', { series, categories });
-
   const barChartConfig = {
-    chart: {
-      height: 300,
-      type: 'bar',
-      toolbar: { show: false },
-      background: 'transparent'
+    chart: { height: 300, type: 'bar', toolbar: { show: false }, background: 'transparent' },
+    series: [{ name: 'Attendance', data: series }],
+    plotOptions: { 
+      bar: { 
+        horizontal: false, 
+        columnWidth: '30%', 
+        endingShape: 'flat', 
+        borderRadius: 8, 
+        borderRadiusApplication: 'end', 
+        distributed: true,
+        // FIX: Use `position: 'top'` to place labels at the top of the bar
+        dataLabels: {
+          position: 'top',
+        },
+      } 
     },
-    series: [{
-      name: 'Attendance',
-      data: series
-    }],
-    plotOptions: {
-      bar: {
-        horizontal: false,
-        columnWidth: '60%',
-        endingShape: 'rounded',
-        borderRadius: 6,
-        distributed: false
-      }
-    },
-    colors: ['#696cff'], // Primary theme color
+    colors: series.map(v => v === Math.max(...series) ? '#696cff' : '#d9d9ff'),
     dataLabels: {
       enabled: true,
-      formatter: function (val) {
-        return Math.round(val) + '%';
+      formatter: function(val) {
+        return val > 0 ? Math.round(val) : '';
       },
-      style: {
-        fontSize: '12px',
-        fontWeight: '500',
-        colors: [headingColor]
-      },
-      offsetY: -20
+      style: { fontSize: '11px', fontWeight: '600', colors: ['#5d596c'] },
+      // FIX: Use a static negative offset for spacing above the bar
+      offsetY: -20, 
     },
-    stroke: {
-      show: true,
-      width: 2,
-      colors: ['transparent']
+    stroke: { show: true, width: 2, colors: ['transparent'] },
+    xaxis: { 
+      categories, 
+      labels: { style: { colors: labelColor, fontSize: '13px' }, rotate: categories.length > 7 ? -45 : 0, maxHeight: 80 }, 
+      axisBorder: { show: true, color: borderColor, height: 1 },
+      axisTicks: { show: true, color: borderColor, width: 1 },
+      tickAmount: categories.length, 
+      min: 0, 
+      max: categories.length - 1 
     },
-    xaxis: {
-      categories: categories,
-      labels: {
-        style: {
-          colors: labelColor,
-          fontSize: '13px',
-          fontWeight: '400'
-        },
-        rotate: categories.length > 7 ? -45 : 0, // Rotate labels if too many dates
-        maxHeight: 80
-      },
-      axisBorder: {
-        show: false
-      },
-      axisTicks: {
-        show: false
-      },
-      // Force showing all categories
-      tickAmount: categories.length,
-      min: 0,
-      max: categories.length - 1
+    yaxis: { 
+      min: 0, 
+      max: 50, 
+      tickAmount: 5, 
+      labels: { style: { colors: labelColor, fontSize: '13px' }, formatter: val => Math.round(val) },
+      axisBorder: { show: true, color: borderColor, width: 1 }
     },
-    yaxis: {
-      min: 0,
-      max: 100, // Changed from 50 to 100 for percentage data
-      tickAmount: 5, // This will create 5 ticks: 0, 20, 40, 60, 80, 100
-      labels: {
-        style: {
-          colors: labelColor,
-          fontSize: '13px'
-        },
-        formatter: function (value) {
-          return Math.round(value); // Removed % symbol
-        }
-      }
+    grid: { 
+      borderColor, 
+      strokeDashArray: 0, 
+      xaxis: { lines: { show: false } }, 
+      yaxis: { lines: { show: false } }, 
+      padding: { top: 0, right: 10, bottom: 0, left: 0 } 
     },
-    grid: {
-      borderColor: borderColor,
-      strokeDashArray: 5,
-      xaxis: {
-        lines: { show: false }
-      },
-      yaxis: {
-        lines: { show: true }
-      },
-      padding: {
-        top: -10,
-        right: 0,
-        bottom: -5,
-        left: 0
-      }
-    },
-    fill: {
-      opacity: 0.9,
-      type: 'gradient',
-      gradient: {
-        shade: isDarkStyle ? 'dark' : 'light',
-        type: 'vertical',
-        shadeIntensity: 0.1,
-        gradientToColors: ['#8b8bf7'],
-        inverseColors: false,
-        opacityFrom: 1,
-        opacityTo: 0.8,
-        stops: [0, 100]
-      }
-    },
+    fill: { opacity: 1, type: 'solid' },
     tooltip: {
       theme: isDarkStyle ? 'dark' : 'light',
-      y: {
-        formatter: function (val) {
-          return Math.round(val) + '% Attendance';
-        }
-      },
-      x: {
-        formatter: function(value, { dataPointIndex }) {
-          // Show full date in tooltip
-          if (picker && picker.startDate) {
-            const tooltipDate = picker.startDate.clone().add(dataPointIndex, 'days');
-            return tooltipDate.format('DD/MM/YYYY');
-          }
-          return categories[dataPointIndex];
+      y: { formatter: val => Math.round(val) + '% Attendance' },
+      x: { 
+        formatter: (value, { dataPointIndex }) => {
+          return dailyData[dataPointIndex]?.date || categories[dataPointIndex];
         }
       }
     },
-    legend: {
-      show: false
-    },
-    responsive: [{
-      breakpoint: 480,
-      options: {
-        chart: {
-          height: 250
-        },
-        plotOptions: {
-          bar: {
-            columnWidth: '80%'
-          }
-        },
-        xaxis: {
-          labels: {
-            rotate: -45,
-            style: {
-              fontSize: '11px'
-            }
-          }
-        }
-      }
+    legend: { show: false },
+    responsive: [{ 
+      breakpoint: 480, 
+      options: { 
+        chart: { height: 250 }, 
+        plotOptions: { bar: { columnWidth: '80%' } }, 
+        xaxis: { labels: { rotate: -45, style: { fontSize: '11px' } } } 
+      } 
     }]
   };
 
-  // Destroy existing chart if it exists
-  if (window.attendanceBarChart && typeof window.attendanceBarChart.destroy === 'function') {
-    try {
-      window.attendanceBarChart.destroy();
-      console.log('Previous chart destroyed');
-    } catch (error) {
-      console.warn('Error destroying previous chart:', error);
-    }
-    window.attendanceBarChart = null;
-  }
-
-  // Clear the chart container
+  if (window.attendanceBarChart?.destroy) window.attendanceBarChart.destroy();
   barChartEl.innerHTML = '';
-
-  // Check if ApexCharts is available
   if (typeof ApexCharts !== 'undefined') {
-    try {
-      window.attendanceBarChart = new ApexCharts(barChartEl, barChartConfig);
-      window.attendanceBarChart.render();
-      console.log('Attendance bar chart rendered successfully');
-    } catch (error) {
-      console.error('Error rendering chart:', error);
-      $('#attendanceBarChart').html('<div class="alert alert-danger">Error rendering chart</div>');
-    }
-  } else {
-    console.error('ApexCharts library is not loaded');
-    $('#attendanceBarChart').html('<div class="alert alert-danger">Chart library not loaded</div>');
+    window.attendanceBarChart = new ApexCharts(barChartEl, barChartConfig);
+    window.attendanceBarChart.render();
   }
 }
 

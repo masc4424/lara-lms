@@ -26,11 +26,23 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">Student Activity</h5>
+      <h5 class="card-header d-flex align-items-center">
+        @if(isset($academic_struct_id) && !empty($academic_struct_id))
+          <a href="{{ route('reports.user_structure_count_report', ['academic_struct_id' => $academic_struct_id]) }}" class="me-2 text-decoration-none">
+            <i class="ti ti-arrow-left"></i>
+          </a>
+        @else
+          <a href="{{ route('admin.index') }}" class="me-2 text-decoration-none">
+            <i class="ti ti-arrow-left"></i>
+          </a>
+        @endif
+        Student Activity
+      </h5>
     </div>
   </div>
 </div>
-<form class="row g-2" id="validation-form" method="get" action="{{route('reports.student_activity_attandance')}}" enctype="multipart/form-data">
+<form class="row g-2" id="validation-form" method="get" action="{{route('reports.student_activity_course_performance')}}" enctype="multipart/form-data">
+  <input type="hidden" name="academic_struct_id" value="{{$academic_struct_id}}">
   <div class="col-md-2 mb-3">
     <div class="form-group">
       <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Term">
@@ -161,23 +173,14 @@
                 @endforeach
                 
                 <td>
-                  <div class="d-inline-block">
-                    <a href="javascript:;" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                      <i class="text-primary ti ti-dots-vertical"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end m-0">
-                      <li>
-                        <a href="{{ route('reports.student_course_performance_report', [
-                            'student_id' => $student['user_id'],
-                            'program_id' => $program_id ?? 0,
-                            'term_id' => $term_id ?? 0,
-                            'course_id' => $course_id ?? 0
-                          ]) }}" class="dropdown-item">
-                          View Exam Report
-                        </a>
-                      </li>
-                    </ul>
-                  </div>
+                  <a href="{{ route('reports.student_course_performance_report', [
+                      'student_id' => $student['user_id'],
+                      'program_id' => $program_id ?? 0,
+                      'term_id' => $term_id ?? 0,
+                      'course_id' => $course_id ?? 0
+                    ]) }}" class="btn btn-label-primary">
+                    <i class="text-primary ti ti-arrow-right"></i>
+                  </a>
                 </td>
               </tr>
             @endforeach

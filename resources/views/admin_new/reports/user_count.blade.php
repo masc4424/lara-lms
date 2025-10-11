@@ -10,7 +10,7 @@
   <div class="col-md-12">
     <div class="card">
       <div class="card-header d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
-        <span class="avatar me-2">
+        <span class="avatar me-2 pe-none cursor-default">
           <span class="avatar-initial bg-label-primary rounded-pill">
             <img src="{{ asset('images/countries/india.svg') }}" style="height: 55%">
           </span>
@@ -38,8 +38,8 @@
                     <h4 class="mb-2">{{$value->number_role_user}}</h4>
                     <p class="mb-0 fw-medium text-body">{{$value->role_name}}</p>
                   </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-primary rounded-pill btn btn-group-sm">
+                  <span class="avatar pe-none cursor-default">
+                    <span class="avatar-initial bg-label-primary rounded-pill">
                       @if($value->role_name == 'Student')
                         <i class="fa-solid fa-user-graduate"></i>
                       @elseif($value->role_name == 'Teacher')
@@ -81,7 +81,7 @@
             <div class="row mb-2">
 
               @foreach($states_data['count'] as $state_count_key=>$state_count_val)
-              <div class="col-md-6">
+              <div class="col-md-6 pe-none cursor-default">
                 <div class="d-flex align-items-start card-widget-1 pb-3">
                     
 

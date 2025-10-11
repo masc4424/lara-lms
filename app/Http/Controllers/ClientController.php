@@ -347,6 +347,7 @@ class ClientController extends Controller
           'copyright'=>$request->input('copyright'),
           'parent_domain' => $request->input('parent_domain'),
           'completed_step' =>1,
+          'help_email' => $request->input('help_email'),
           'created_by'=>Auth::User()->id
         ];
         if(permissionCheck(['sub_domain','All Permission']))
@@ -598,7 +599,7 @@ class ClientController extends Controller
           'created_by'=>Auth::User()->id,
           'copyright'=>$request->input('copyright'),
           'parent_domain' => $request->input('parent_domain'),
-
+          'help_email' => $request->input('help_email'),
 
           'width_demo_data'=>$request->input('width_demo_data') == 1 ? 'y' : 'n',
 
@@ -1393,6 +1394,8 @@ class ClientController extends Controller
           'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'examination_max_time' => $request->examination_max_time,
+          'at_a_time_no_of_whatsapp_msg' => $request->at_a_time_no_of_whatsapp_msg,
+          'remainder_notification_max_user' => $request->remainder_notification_max_user,
           'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
           'minimise_exam_implementation' => isset($request->minimise_exam_implementation) ? 'y' : 'n',
           'is_marking_scheme_publish_by_teacher' => isset($request->is_marking_scheme_publish_by_teacher) ? 'y' : 'n',

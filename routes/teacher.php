@@ -770,6 +770,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/getAjaxQuestion/{id}','LessonPlanController@getAjaxQuestion')->name('teacher.lesson_plan.getAjaxQuestion');
 		Route::any('/remove_exam_question/{id}','LessonPlanController@removeExamQuestion')->name('teacher.lesson_plan.removeExamQuestion');
 		Route::any('/view-lesson-plan/{tlpc_id}/{lesson_plan_id}', 'LessonPlanController@viewdetailsLessonPlan')->name('teacher.course.add_lesson_modal');
+		Route::any('/view-unit-lesson-plan/{tlpc_id}/{lesson_plan_id}/{routine_id}', 'LessonPlanController@viewunitdetailsLessonPlan')->name('teacher.course.add_unit_lesson_modal');
 
 		Route::any('/assignment-edit/{tlpc_id}/{lesson_plan_id}/{examination_id}','LessonPlanController@assignment_edit')->name('teacher.lesson_plan.assignment_edit');
 
