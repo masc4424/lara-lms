@@ -27,7 +27,7 @@
 
             <ul style="margin:15px 0 25px 25px; color:#444; padding:0;">
               <li>Check announcements and new materials</li>
-              <li>Submit upcoming deadlines</li>
+              <li>Skim upcoming deadlines</li>
               <li>Set a small goal for the week</li>
             </ul>
 
@@ -39,7 +39,7 @@
         <!-- App Section -->
         <tr>
           <td align="center" style="padding:40px 20px;">
-            <img src="{{ asset('images/default/notification.png') }}" alt="Notification" width="475" style="width: 475px; display:block; margin:0 auto;">
+            <img src="{{ asset('images/default/notification.png') }}" alt="Notification" width="557" style="width: 557px; display:block; margin:0 auto;">
           </td>
         </tr>
         <!-- Support Section -->
@@ -73,7 +73,7 @@
         <tr>
           <td align="left" style="background-color:#000; color:#fff; padding:25px 10px;">
             <img src="{{ asset('images/logo/logo_arivoo_back.png') }}" alt="Arivo" height="30" style="margin-bottom:10px;">
-            <p style="font-size:12px; margin:0;">Adimed Tech Consultancy. All rights reserved.</p>
+            <p style="font-size:12px; margin:0;">Adamas Tech Consulting / All rights reserved</p>
           </td>
         </tr>
       </table>
