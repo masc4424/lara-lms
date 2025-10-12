@@ -27,7 +27,7 @@ use Carbon\Carbon;
   </div>
   <div>
     <span class="badge bg-label-primary">
-      <div id="rev_counter" data-end-time="{{ \Carbon\Carbon::parse($routine_details->end_time)->format('Y-m-d H:i:s') }}"></div>
+      <div id="rev_counter"  data-end-time="{{ \Carbon\Carbon::parse($routine_details->date . ' ' . $routine_details->end_time)->format('Y-m-d H:i:s') }}"></div>
     </span>
   </div>
 </div>
