@@ -5,7 +5,7 @@
       <table width="650" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
         <!-- Header -->
         <tr>
-          <td align="left" style="background: linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, .7) 76.47%); padding:20px;">
+          <td align="left" style="background: #7367f0; padding:20px;">
             <img src="{{ url('images/logo/'.$logo_url) }}" alt="Logo" height="35" style="display:block;">
           </td>
         </tr>
@@ -37,7 +37,7 @@
               <li>Set a small goal for the week</li>
             </ul>
 
-            <a href="{{ route('login') }}" style="background-color:linear-gradient(72.47deg, #7367f0 22.16%, rgba(115, 103, 240, .7) 76.47%); color:#fff; text-decoration:none; padding:10px 20px; border-radius:6px; display:inline-block; font-weight:500;">
+            <a href="{{ route('login') }}" style="background-color: #7367f0; color:#fff; text-decoration:none; padding:10px 20px; border-radius:6px; display:inline-block; font-weight:500;">
               Login Now
             </a>
           </td>
