@@ -31,6 +31,9 @@ $(function () {
         }
         
         // Calculate hours, minutes, seconds
+        const daysRemaining = Math.floor(diff / (1000 * 60 * 60 * 24));
+        diff -= daysRemaining * (1000 * 60 * 60 * 24);
+
         const hoursRemaining = Math.floor(diff / (1000 * 60 * 60));
         diff -= hoursRemaining * (1000 * 60 * 60);
         
@@ -40,12 +43,14 @@ $(function () {
         const secondsRemaining = Math.floor(diff / 1000);
         
         // Format the time components to have leading zeros if needed
+        const daysStr = daysRemaining > 0 ? `${daysRemaining}` : '0';
         const hoursStr = hoursRemaining.toString().padStart(2, '0');
         const minutesStr = minutesRemaining.toString().padStart(2, '0');
         const secondsStr = secondsRemaining.toString().padStart(2, '0');
         
         // Update the counter display with a more compact format for the badge
         $('#rev_counter').html(`
+            <span class="me-2">${daysStr}d</span>
             <span class="me-2">${hoursStr}h</span>
             <span class="me-2">${minutesStr}m</span>
             <span>${secondsStr}s</span>
