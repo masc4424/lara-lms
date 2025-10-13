@@ -54,12 +54,14 @@
             <table width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td align="left" style="color:#333; font-family:Arial, sans-serif; font-size:14px; line-height:20px;">
-                  <p style="margin:0 0 5px;">
-                    Need help? Write to 
-                    <a href="mailto:{{ $help_email ?? '' }}" style="color:#6b5bff; text-decoration:none;">
-                      {{ $help_email ?? '' }}
-                    </a>.
-                  </p>
+                  @if(!empty($help_email))
+                    <p style="margin:0 0 5px;">
+                      Need help? Write to 
+                      <a href="mailto:{{ $help_email }}" style="color:#6b5bff; text-decoration:none;">
+                        {{ $help_email }}
+                      </a>.
+                    </p>
+                  @endif
                   <p style="margin:5px 0 0;">Have a focused week ahead!</p>
                 </td>
 
