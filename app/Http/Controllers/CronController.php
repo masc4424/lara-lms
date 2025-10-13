@@ -469,7 +469,6 @@ class CronController extends Controller
       $external_api_query = ExternalApiDetails::where('external_api_code','R-ATTN-WHATSAPP')
         ->where('client_id',$client_id);
 
-        dd($external_api_query); 
       if($external_api_query->exists()) {
         $external_api_details = $external_api_query->first();
         $api_domain_name = $external_api_details->api_domain_name;
