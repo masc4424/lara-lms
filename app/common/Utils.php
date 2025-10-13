@@ -380,7 +380,7 @@ class Utils
 
 		$result = Mail::send('email.RemainderNotificationTemplate', $values, function ($message) use ($email, $template_subject) {
 			$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
-			$message->to('info@adamastech.in')
+			$message->to(env('MAIL_USERNAME'))
 							->bcc($email);
 			$message->subject($template_subject);
 		});

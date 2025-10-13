@@ -210,8 +210,8 @@ class CronController extends Controller
 
       NotificationMessages::insertGetId([
         'notification_header_id' => $header_id,
-        'msg_title'              => 'Remainder',
-        'msg_body'               => 'This is a remainder mail',
+        'msg_title'              => 'Reminder: Don’t Forget to Log In to the LMS Portal',
+        'msg_body'               => 'This is a Reminder mail',
         'client_id'              => $client_id,
         'is_active'              => 'y',
         'created_by'             => $client_id
@@ -295,8 +295,7 @@ class CronController extends Controller
       ->whereIn('cs.user_id', $studentUserIds)
       ->where('cs.client_id', $client_id)
       ->pluck('c.title')
-      ->unique() 
-      ->implode(', ');
+      ->unique();
 
     $notificationUserIds = $students->pluck('notification_user_id')->toArray();
 
