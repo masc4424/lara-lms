@@ -226,38 +226,36 @@ class TopsheetController extends Controller
 
 
     DB::statement("
+      INSERT INTO `adm_tran_assign_exam_student`(
+          `examination_schedule_details_id`,
+          `attendence_status`,
+          `venue_id`,
+          `examination_id`,
+          `student_id`,
+          `foil_registration_question_papper_id`,
+          `client_id`,
+          `created_by`
+      )
 
-INSERT INTO `adm_tran_assign_exam_student`(
-    `examination_schedule_details_id`,
-    `attendence_status`,
-    `venue_id`,
-    `examination_id`,
-    `student_id`,
-    `foil_registration_question_papper_id`,
-    `client_id`,
-    `created_by`
-)
-
-
-SELECT
-     esf.`examination_schedule_details_id`,
-    'p' as `attendence_status`,
-    esf.`venue_id`,
-    frqp.`examination_id`,
-    u.id as `student_id`,
-    frqp.`foil_registration_question_papper_id`,
-    u.`client_id`,
-    frqp.`created_by`
-FROM
-    `adm_tran_exam_schedule_foil` AS esf
-JOIN adm_tran_foil_registration_question_papper AS frqp
-ON
-    frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
-JOIN users as u on u.identification_number = frqp.registration_no    
-LEFT JOIN  adm_tran_assign_exam_student as aes on aes.student_id=u.id and frqp.examination_id=aes.examination_id   
-WHERE
-    esf.exam_schedule_foil_id = ".$foil_id." and aes.assign_exam_student_id is null;
-      ");
+      SELECT
+          esf.`examination_schedule_details_id`,
+          'p' as `attendence_status`,
+          esf.`venue_id`,
+          frqp.`examination_id`,
+          u.id as `student_id`,
+          frqp.`foil_registration_question_papper_id`,
+          u.`client_id`,
+          frqp.`created_by`
+      FROM
+          `adm_tran_exam_schedule_foil` AS esf
+      JOIN adm_tran_foil_registration_question_papper AS frqp
+      ON
+          frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+      JOIN users as u on u.identification_number = frqp.registration_no    
+      LEFT JOIN  adm_tran_assign_exam_student as aes on aes.student_id=u.id and frqp.examination_id=aes.examination_id   
+      WHERE
+      esf.exam_schedule_foil_id = ".$foil_id." and aes.assign_exam_student_id is null;
+    ");
     if ($request->ajax()) 
     {
       $result = ExamScheduleFoilModel::select(
@@ -334,6 +332,28 @@ WHERE
           ->where('adm_tran_top_sheet_details.top_sheet_details_id', $top_sheet_details_id)
           ->firstOrFail();
 
+        $absentCount = DB::table('adm_tran_assign_exam_student')
+          ->where('client_id', Auth::user()->client_id)
+          ->where('attendence_status', 'a')
+          ->whereIn('examination_schedule_details_id', function($q) use ($foil_id) {
+              $q->select('examination_schedule_details_id')
+                ->from('adm_tran_exam_schedule_foil')
+                ->where('exam_schedule_foil_id', $foil_id);
+          })
+          ->count();
+
+        $presentCount = DB::table('adm_tran_assign_exam_student')
+          ->where('client_id', Auth::user()->client_id)
+          ->where('attendence_status', 'p')
+          ->whereIn('examination_schedule_details_id', function($q) use ($foil_id) {
+              $q->select('examination_schedule_details_id')
+                ->from('adm_tran_exam_schedule_foil')
+                ->where('exam_schedule_foil_id', $foil_id);
+          })
+          ->count();
+
+        $this->data['absent_count'] = $absentCount;
+        $this->data['present_count'] = $presentCount;
         $this->data['top_sheet'] = $top_sheet;
         $this->data['evaluation_details_completed'] = $top_sheet->evaluator && $top_sheet->evaluator_recept_date && $top_sheet->evaluator_submition_date && $top_sheet->evaluator_reback_date;
         $this->data['scrutiny_details_completed']   = $top_sheet->scrutinizer && $top_sheet->scrutinizer_recept_date && $top_sheet->scrutinizer_submition_date && $top_sheet->scrutinizer_reback_date;

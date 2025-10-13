@@ -302,11 +302,14 @@ class ExaminationSegrigationController extends Controller
         ->leftJoin('users as u_e','u_e.id','tsd.evaluator')
         ->leftJoin('users as u_sq','u_sq.id','tsd.scrutinizer')
         ->leftJoin('users as u_he','u_he.id','tsd.head_examiner')
+        ->leftJoin('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'esd.mst_courses_id')
         ->where('tsd.top_sheet_details_id', $topsheetId)
         ->select(['tsd.*',
         'ec.total_marks',  
         'e.examination_id',
         'e.exam_configuration_id',
+        'amc.course_name',
+        'amc.course_code',
         'e.pdf_question_paper'])
         ->first();
 
