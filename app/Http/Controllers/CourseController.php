@@ -212,7 +212,10 @@ class CourseController extends Controller
                 }
                 $btn .= '</div>';
               } else {
+                $btn = '';
+                if(permissionCheck(['course_section_view','All Permission'])){
                 $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
+                }
               }
               return $btn;
             })
