@@ -71,7 +71,7 @@
                 <span class="badge bg-label-primary me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Present") }} {{ __("adminstaticword.Student") }}: {{ $top_sheet->number_of_student - $top_sheet->absent_student }}</span>
                 <span class="badge bg-label-warning me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Absent") }} {{ __("adminstaticword.Student") }}: {{ $top_sheet->absent_student }}</span>
                 <span class="badge bg-label-success me-2">{{ __("adminstaticword.TopSheet") }} {{ __("adminstaticword.Track") }} {{ __("adminstaticword.Status") }}: Completed</span>
-                <span class="badge bg-label-info">{{ __("adminstaticword.Last") }} {{ __("adminstaticword.Modification") }} {{ __('adminstaticword.Date') }}: 17/09/2025</span>
+                <span class="badge bg-label-info">{{ __("adminstaticword.Last") }} {{ __("adminstaticword.Modification") }} {{ __('adminstaticword.Date') }}: {{ $top_sheet->updated_at ? $top_sheet->updated_at->format('d/m/Y') : 'N/A' }}</span>
               </div>
               <hr>
 
