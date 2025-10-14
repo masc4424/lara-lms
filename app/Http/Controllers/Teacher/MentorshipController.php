@@ -862,10 +862,11 @@ class MentorshipController extends Controller
   }
   
 
-  public function addMedicalIncidentRow()
+  public function addMedicalIncidentRow(Request $request)
   {
+    $data['index'] = $request->index;
     return response()->json([
-      'html' => view(theme_teacher.'.mentor.add_medical_incident')->render()
+      'html' => view(theme_teacher.'.mentor.add_medical_incident',$data)->render()
     ]);
   }
 

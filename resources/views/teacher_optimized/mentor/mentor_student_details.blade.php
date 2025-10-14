@@ -167,23 +167,23 @@
                             
                             <div id="medical-incident-container" class="mt-3">
                                 @if(!empty($medical_incidents) && count($medical_incidents) > 0)
-                                    @foreach($medical_incidents as $incident)
-                                        <div class="row medical-incident-item mb-3">
+                                    @foreach($medical_incidents as $index => $incident)
+                                        <div class="row medical-incident-item mb-3" data-key="{{$index}}">
                                             <div class="col-md-6">
                                                 <label class="form-label">Explain Medical Incident <span class="text-danger">*</span></label>
-                                                <textarea name="medical_incidents[desc][]" class="form-control" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
+                                                <textarea name="medical_incidents[desc][{{$index}}]" class="form-control medical_incidents_desc" rows="2">{{ $incident->medical_incidant_desc }}</textarea>
                                             </div>
                                             <div class="col-md-6">
-                                                <label for="medical_incidents[date][]" class="form-label">{{ __('adminstaticword.Incident') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
+                                                <label for="medical_incidents_date_{{$index}}" class="form-label">{{ __('adminstaticword.Incident') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
                                                 <div class="form-group">
                                                   <div class="input-group datepicker-disable-future">
-                                                    <input type="text" id="medical_incidents[date][]" name="medical_incidents[date][]" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}">
+                                                    <input type="text" id="medical_incidents_date_{{$index}}" name="medical_incidents[date][{{$index}}]" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input="" value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('d-m-Y') : '' }}">
                                                     <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                                   </div>
                                                 </div>
                                             </div>
                                             <div class="col-12 mt-2">
-                                                <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident">Remove</button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger remove-medical-incident"><i class="ti ti-trash"></i> Remove</button>
                                             </div>
                                         </div>
                                     @endforeach
