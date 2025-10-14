@@ -131,8 +131,8 @@ class RoutineAttandanceController extends Controller
                                       })
                                       ->where(function ($query) {
                                           $query->on('adm_tran_course_student.group_id', '=', 'rhg.group_id')
-                                                ->orWhereNull('adm_tran_course_student.group_id')
-                                                ->orWhereNull('rhg.group_id');
+                                                ->orWhereNull('adm_tran_course_student.group_id');
+                                                //->orWhereNull('rhg.group_id');
                                       });
 
                               })
