@@ -1350,10 +1350,16 @@ class ClientController extends Controller
      
       $rules = [
         'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
-        'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+        'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
+        'routine_end_time' => 'required_with:routine_start_time',
       ];
 
-      $validator = Validator::make($request->all(), $rules);
+      $messages = [
+        'routine_end_time.required_with' => 'Routine end time is required when routine start time is filled.',
+      ];
+
+      $validator = Validator::make($request->all(), $rules, $messages);
+
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
@@ -1415,6 +1421,8 @@ class ClientController extends Controller
           'attendance_grace_period_for_teacher' => $request->attendance_grace_period_for_teacher,
           'exam_paper_format' => $request->exam_paper_format,
           'exam_enrolment_student_method' => $request->exam_enrolment_student_method,
+          'routine_start_time' => date("H:i:s", strtotime($request->input('routine_start_time'))),
+          'routine_end_time' => date("H:i:s", strtotime($request->input('routine_end_time'))),
           'is_active'=>'y'
         ];
         if($filename1!=''){
