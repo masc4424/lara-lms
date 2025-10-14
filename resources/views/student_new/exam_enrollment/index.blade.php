@@ -68,6 +68,7 @@
                         <th>Term</th>
                         <th>Start Date</th>
                         <th>End Date</th>
+                        <th>Download Admit Card</th>
                         {{-- <th>Status</th> --}}
                         <th>Action</th>
                     </tr>
