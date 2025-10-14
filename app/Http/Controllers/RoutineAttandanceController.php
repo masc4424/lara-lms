@@ -124,16 +124,21 @@ class RoutineAttandanceController extends Controller
                                   $join->on('r.course_id', '=', 'adm_tran_course_student.course_id')
                                       ->on('rhs.section_id', '=', 'adm_tran_course_student.section_id')
                                       ->where('r.routine_id', $routine_id)
+
                                       ->where(function($q) {
                                           $q->whereColumn('rhs.university_program_id', 'adm_tran_course_student.university_program_id')
                                             ->orWhereNull('rhs.university_program_id')
                                             ->orWhereNull('adm_tran_course_student.university_program_id');
                                       })
-                                      ->where(function ($query) {
+                                      
+                                      ->whereRaw('(rhg.group_id IS NULL OR adm_tran_course_student.group_id = rhg.group_id)');
+                                      
+
+                                      /*->where(function ($query) {
                                           $query->on('adm_tran_course_student.group_id', '=', 'rhg.group_id')
-                                                ->orWhereNull('adm_tran_course_student.group_id');
-                                                //->orWhereNull('rhg.group_id');
-                                      });
+                                          ->orWhereNull('adm_tran_course_student.group_id');
+                                          //->orWhereNull('rhg.group_id');
+                                      });*/
 
                               })
 

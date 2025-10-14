@@ -54,6 +54,7 @@ class ClientSettingsValueModel extends Model
         'password_format',
         'is_section_order',
         'answersheet_upload_without_attendance',
+        'calendar_display_type',
         'attendance_grace_period_for_teacher',
         'routine_start_time',
         'routine_end_time',
