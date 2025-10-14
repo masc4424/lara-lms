@@ -29,26 +29,7 @@ const validator = $('#validation-form').validate({
   unhighlight: function (element, errorClass, validClass) {
     $(element).removeClass('is-invalid');
   },
-  ignore: [],
-  submitHandler: function (form, event) {
-    event.preventDefault(); // stop browser refresh
-
-    // Optional: do your AJAX submit or logic here
-    console.log("Form is valid — you can now handle AJAX submission.");
-
-    // Example: serialize and post data
-    $.ajax({
-      url: $(form).attr('action'),
-      method: $(form).attr('method') || 'POST',
-      data: $(form).serialize(),
-      success: function (response) {
-        alert('Form submitted successfully!');
-      },
-      error: function () {
-        alert('Something went wrong.');
-      }
-    });
-  }
+  ignore: []
 });
 
 function validateDynamicFields() {

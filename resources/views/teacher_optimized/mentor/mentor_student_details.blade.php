@@ -177,7 +177,7 @@
                                                 <label for="medical_incidents_date_{{$index}}" class="form-label">{{ __('adminstaticword.Incident') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
                                                 <div class="form-group">
                                                   <div class="input-group datepicker-disable-future">
-                                                    <input type="text" id="medical_incidents_date_{{$index}}" name="medical_incidents[date][{{$index}}]" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('Y-m-d') : '' }}">
+                                                    <input type="text" id="medical_incidents_date_{{$index}}" name="medical_incidents[date][{{$index}}]" class="form-control" placeholder="DD-MM-YYYY" autocomplete="off" data-input="" value="{{ $incident->incident_date ? \Carbon\Carbon::parse($incident->incident_date)->format('d-m-Y') : '' }}">
                                                     <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                                   </div>
                                                 </div>
