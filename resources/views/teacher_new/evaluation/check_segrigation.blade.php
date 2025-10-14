@@ -26,14 +26,7 @@
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
-        <h5 class="card-header">Bulk Paper Checking</h5>
-        <p class="text-muted mt-1">
-          Role: 
-          
-            <i class="ti ti-point-filled fs-tiny"></i> 
-            Status: 
-         
-        </p>
+        <h5 class="card-header">Bulk Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})</h5>
       </div>
       
       <div>
