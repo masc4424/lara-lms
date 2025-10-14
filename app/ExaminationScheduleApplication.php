@@ -77,4 +77,58 @@ class ExaminationScheduleApplication extends Model
 
 
     }
+
+    public static function removeFromExamApplication($studentIds = [], $examination_schedule_id)
+    {
+        DB::beginTransaction();
+
+        try {
+            // Create temporary table
+            DB::statement("
+                CREATE TEMPORARY TABLE temp_delete_data (
+                    program_student_id INT,
+                    examination_schedule_id INT,
+                    random INT
+                )
+            ");
+
+            $rand_number = rand();
+            $delete_array = [];
+
+            // Prepare data
+            foreach ($studentIds as $value) {
+                $delete_array[] = [
+                    'program_student_id' => $value,
+                    'examination_schedule_id' => $examination_schedule_id,
+                    'random' => $rand_number
+                ];
+            }
+
+            // Insert into temp table
+            if (!empty($delete_array)) {
+                DB::table('temp_delete_data')->insert($delete_array);
+            }
+
+            // Delete matching records
+            DB::statement("
+                DELETE esa
+                FROM adm_tran_examination_schedule_application AS esa
+                JOIN adm_tran_program_student AS ps 
+                    ON ps.program_id = esa.program_id 
+                    AND ps.user_id = esa.student_id
+                JOIN temp_delete_data AS tdd 
+                    ON tdd.program_student_id = ps.program_student_id
+                    AND tdd.examination_schedule_id = esa.examination_schedule_id
+                WHERE tdd.random = {$rand_number}
+            ");
+
+            DB::commit();
+            return true;
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error removing exam applications: ' . $e->getMessage());
+            return false;
+        }
+    }
 }
