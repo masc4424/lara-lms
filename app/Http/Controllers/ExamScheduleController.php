@@ -719,7 +719,7 @@ class ExamScheduleController extends Controller
             }
 
         } elseif ($action === 'remove') {
-            dd( $examination_schedule_id, $studentIds);
+            ExaminationScheduleApplication::removeFromExamApplication($studentIds, $examination_schedule_id);
 
         }
 

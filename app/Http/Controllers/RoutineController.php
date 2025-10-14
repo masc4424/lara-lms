@@ -361,6 +361,21 @@ class RoutineController extends Controller
               $validator->errors()->add('time', 'Routine cannot end on the next day. Please adjust the time or duration.');
           });
       }
+
+      $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
+      if ($clientSettings && $clientSettings->routine_start_time && $clientSettings->routine_end_time) {
+          $routineStartTime = strtotime($request->input('begin_at'));
+          $routineEndTime = strtotime('+' . $request->input('duration') . ' minutes', $routineStartTime);
+          $allowedStartTime = strtotime($clientSettings->routine_start_time);
+          $allowedEndTime = strtotime($clientSettings->routine_end_time);
+          
+          if ($routineStartTime < $allowedStartTime || $routineEndTime > $allowedEndTime) {
+              $validator->after(function ($validator) use ($allowedStartTime, $allowedEndTime) {
+                  $validator->errors()->add('time_range', 'Routine time must be between ' . 
+                      date('h:i A', $allowedStartTime) . ' and ' . date('h:i A', $allowedEndTime));
+              });
+          }
+      }
       
       // CUSTOM VALIDATION: Prevent duplicate routines at same datetime & location
       $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d');
