@@ -125,8 +125,8 @@
                 <label for="status">Status <span class="text-danger">*</span></label>
                 <select id="status" name="status" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Status">
                   <option value="">Select Status</option>
-                  <option value="Not Applied" {{ request('status', 'Not Applied') == 'Not Applied' ? 'selected' : '' }}>Not Allowed</option>
-                  <option value="Already Applied" {{ request('status') == 'Already Applied' ? 'selected' : '' }}>Allowed</option>
+                  <option value="Not Applied" {{ request('status', 'Not Applied') == 'Not Applied' ? 'selected' : '' }}>Not Allowed for Enrollment</option>
+                  <option value="Already Applied" {{ request('status') == 'Already Applied' ? 'selected' : '' }}>Allowed for Enrollment</option>
                 </select>
               </div>
               <div class="col-md-4 mb-2">

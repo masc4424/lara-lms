@@ -227,6 +227,7 @@ class ExamEnrollmentController extends Controller
             ->where('adm_tran_course_student.user_id', $student_id) 
             ->where('es.examination_schedule_id', $examination_schedule_id) 
             ->where('ps.is_active','y')
+            ->where('ps.is_delete','n')
                 ->select([ 
                     'mc.mst_courses_id', 
                     'mc.course_name', 
