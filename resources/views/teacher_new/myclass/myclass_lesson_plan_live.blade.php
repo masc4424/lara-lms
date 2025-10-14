@@ -105,7 +105,7 @@
           {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
           {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
         </p>
-        @if($last_reason)
+        @if($last_reason && !empty($last_reason->reason))
           <div class="card mb-3">
             <div class="card-body d-flex p-2 align-items-center gap-2">
               <!-- <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid"> -->

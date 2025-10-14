@@ -142,6 +142,37 @@ $(function () {
     }
   });
 
+  $('#validation-form').validate({
+    rules: {
+      'unit_ids[]': {
+        required: function(element) {
+          return $('input[name="unit_ids[]"]:checked').length === 0;
+        }
+      }
+    },
+    messages: {
+      'unit_ids[]': {
+        required: "Please select at least one unit",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      if (element.attr("name") === "unit_ids[]") {
+        element.closest('.form-group').append(error);
+      } else {
+        element.closest('.form-group').append(error);
+      }
+    },
+    highlight: function (element) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element) {
+      $(element).removeClass('is-invalid');
+    }
+  });
+
+
   $(".allocate-assignment").on("click", function(e) {
     var routine_id = $(this).data('routine-id');
 
@@ -352,6 +383,10 @@ $(function () {
     });
     
     return false;
+  });
+
+  $(document).on('hidden.bs.modal', '.modal[data-id="commonModal"]', function () {
+    $('.mark-complete-btn').prop('disabled', false);
   });
 
 });
