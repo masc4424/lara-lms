@@ -662,7 +662,6 @@ class ExamScheduleController extends Controller
                 ->where('es.term_id', $term_id)
                 ->where('ps.program_id', $program_id)
                 ->where('ps.university_program_id', $university_program_id)
-                //
                 ->select(
                     'u.id',
                     'ps.program_student_id',
