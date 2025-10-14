@@ -1163,7 +1163,7 @@ class MyClassController extends Controller
       $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
 
       $rule = [
-        'reason' => 'required'
+        // 'reason' => 'required'
       ];
 
       $validator = Validator::make($request->all(), $rule);

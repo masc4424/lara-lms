@@ -58,6 +58,7 @@ class ExamEnrollmentController extends Controller
                     $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
                         ->where('esa.student_id', '=', Auth::user()->id);
                 })
+                ->join('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
                 ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
                 ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
                 ->orderBy('es.examination_schedule_id','DESC')
@@ -69,7 +70,9 @@ class ExamEnrollmentController extends Controller
                     'es.end_date as end_date',
                     'esa.application_status as status',
                     'es.is_enrollment_finalise as final',
-                    'es.application_end_date as application_end_date' 
+                    'es.application_end_date as application_end_date',
+                    'es.is_generate_admit_card',
+                    'ess.exam_schedule_student_id'
                 ]);
         
                 return DataTables::of($courses)
@@ -81,7 +84,16 @@ class ExamEnrollmentController extends Controller
                 })
                 ->addColumn('end_date', function ($row) {
                     return Carbon::parse($row['end_date'])->format('d-m-Y');
-                })                
+                })      
+                ->addColumn('download_admit_card', function($row){
+                    $btn = '';
+                    if ($row->is_generate_admit_card === 'y') {
+                        $btn = '<a href="'.route("admit_card_print.individual_card_print", ['id' => $row->exam_schedule_student_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-download"></i></a>';
+                    } else {
+                        $btn = '-';
+                    }
+                    return $btn;
+                })          
                 ->addColumn('actions', function ($row) {
                     $btn = '<div class="btn-group" role="group">';
                 
@@ -162,7 +174,7 @@ class ExamEnrollmentController extends Controller
                 })
                 
             
-                ->rawColumns(['actions'])
+                ->rawColumns(['download_admit_card','actions'])
                 ->make(true);
         }            
 
@@ -215,6 +227,7 @@ class ExamEnrollmentController extends Controller
             ->where('adm_tran_course_student.user_id', $student_id) 
             ->where('es.examination_schedule_id', $examination_schedule_id) 
             ->where('ps.is_active','y')
+            ->where('ps.is_delete','n')
                 ->select([ 
                     'mc.mst_courses_id', 
                     'mc.course_name', 

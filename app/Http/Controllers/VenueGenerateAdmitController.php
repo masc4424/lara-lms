@@ -59,6 +59,7 @@ class VenueGenerateAdmitController extends Controller
         'es.pre_exam_automation_status',
         'es.pre_exam_automation_failure_reason',
         'es.admit_card_generate_status',
+        'es.is_generate_admit_card',
         DB::raw('COUNT(DISTINCT ess.exam_schedule_student_id) as count_student'),
         DB::raw('COUNT(DISTINCT sac.schedule_admit_card_id) as gn_admint_card_student'),
         DB::raw('COUNT(DISTINCT CASE WHEN sac.is_dispatch = "y" THEN sac.schedule_admit_card_id END) AS numberof_dispatch'),
@@ -251,6 +252,41 @@ class VenueGenerateAdmitController extends Controller
 
       } else {
         return redirect()->back();
+      }
+    }
+  }
+
+  public function admit_card_publish(Request $request, $id)
+  {
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+        'id' => 'required',
+        'is_generate_admit_card' => 'required',
+      ]);
+
+      if($validator->fails()) {
+        return response()->json(['error' => trans('flash.UpdateError')]);
+      }
+
+      DB::beginTransaction();
+      try {
+        $data = ExamScheduleModel::findOrFail($request->id);
+        $data->is_generate_admit_card = $request->is_generate_admit_card;
+        $data->save();
+
+        DB::commit();
+
+        $status_change = [
+          'module' => __('adminstaticword.Generate').' '.__('adminstaticword.Admit').' '.__('adminstaticword.Card'),
+          'title' => $data->schedule_title
+        ];
+
+        return response()->json([
+          'success' => ($data->is_generate_admit_card == 'y') ? trans('flash.StatusPublished', $status_change) : trans('flash.StatusUnpublished', $status_change)
+        ]);
+      } catch (Exception $e) {   
+          DB::rollback(); 
+          return response()->json(['error' => 'Something went wrong.']);
       }
     }
   }

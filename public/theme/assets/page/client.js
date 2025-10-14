@@ -1,5 +1,6 @@
 'use strict';
 loadSelect2();
+loadTimePicker();
 
 var dt_ajax_table = '.datatables-ajax';
 
