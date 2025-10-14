@@ -83,7 +83,6 @@ class ExaminationScheduleApplication extends Model
         DB::beginTransaction();
 
         try {
-            // Create temporary table
             DB::statement("
                 CREATE TEMPORARY TABLE temp_delete_data (
                     program_student_id INT,
@@ -95,7 +94,6 @@ class ExaminationScheduleApplication extends Model
             $rand_number = rand();
             $delete_array = [];
 
-            // Prepare data
             foreach ($studentIds as $value) {
                 $delete_array[] = [
                     'program_student_id' => $value,
@@ -104,12 +102,10 @@ class ExaminationScheduleApplication extends Model
                 ];
             }
 
-            // Insert into temp table
             if (!empty($delete_array)) {
                 DB::table('temp_delete_data')->insert($delete_array);
             }
 
-            // Delete matching records
             DB::statement("
                 DELETE esa
                 FROM adm_tran_examination_schedule_application AS esa

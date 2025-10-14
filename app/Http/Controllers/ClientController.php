@@ -1359,7 +1359,7 @@ class ClientController extends Controller
       ];
 
       $validator = Validator::make($request->all(), $rules, $messages);
-      
+
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
@@ -1421,8 +1421,8 @@ class ClientController extends Controller
           'attendance_grace_period_for_teacher' => $request->attendance_grace_period_for_teacher,
           'exam_paper_format' => $request->exam_paper_format,
           'exam_enrolment_student_method' => $request->exam_enrolment_student_method,
-          'routine_start_time' => $request->routine_start_time,
-          'routine_end_time' => $request->routine_end_time,
+          'routine_start_time' => date("H:i:s", strtotime($request->input('routine_start_time'))),
+          'routine_end_time' => date("H:i:s", strtotime($request->input('routine_end_time'))),
           'is_active'=>'y'
         ];
         if($filename1!=''){
