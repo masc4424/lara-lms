@@ -137,6 +137,7 @@
       <thead>
         <tr>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+          <th class="text-center">{{ __('adminstaticword.Download') }} {{ __('adminstaticword.Foil') }}</th>
           <th>{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
