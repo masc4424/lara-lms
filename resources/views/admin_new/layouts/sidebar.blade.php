@@ -774,7 +774,7 @@
             </a>
           </li>
           @endif
-          @if(permissionCheck(['print_marksheet','All Permission']))
+          @if(permissionCheck(['print_marksheet','student_attendance_sheet_print','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1, 'active open') }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
               <div data-i18n="Exam">Print</div>
@@ -788,7 +788,7 @@
               </li>
               @endif
               
-              @if(permissionCheck(['print_marksheet','All Permission']))
+              @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
               <li class="menu-item {{ Nav::isRoute('student_attendance_sheet_print.attendancesheet_print_view') }}" >
                 <a href="{{route('student_attendance_sheet_print.attendancesheet_print_view')}}" class="menu-link">
                   <div data-i18n="{{ __('adminstaticword.Attandance') }}">{{ __('adminstaticword.Attendance Sheet') }} </div>

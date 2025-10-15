@@ -37,7 +37,7 @@
     <table class="table table-bordered border-dark border-2 mb-0">
       <tbody>
         <tr>
-          <td class="py-2 px-3 border-end border-2 border-dark w-75">
+          <td class="py-2 px-3 border border-2 border-dark w-75">
             <strong>Name:</strong> ADRISH MAJI
           </td>
           <td class="py-2 px-3 w-25 border-2 border-dark">
@@ -58,110 +58,110 @@
     </table>
 
     <!-- Results Table -->
-    <table class="table table-bordered border-dark border-2 mb-0 mt-4 border-top-0">
+    <table class="table mb-0 mt-4 border border-dark border-2">
       <thead>
         <tr>
-          <th class="py-2 px-3 text-center border-end border-dark border-2 border-bottom border-2">Subject Code</th>
-          <th class="py-2 px-3 border-end border-dark border-2 border-bottom border-2">Subjects Offered</th>
-          <th class="py-2 px-3 text-center border-end border-dark border-2 border-bottom border-2">Letter Grade</th>
-          <th class="py-2 px-3 text-center border-end border-dark border-2 border-bottom border-2">Points</th>
-          <th class="py-2 px-3 text-center border-end border-dark border-2 border-bottom border-2">Credits</th>
-          <th class="py-2 px-3 text-center border-dark border-2 border-bottom border-2">Credit Points</th>
+          <th class="py-2 px-3 text-center border border-bottom border-dark border-2">Subject Code</th>
+          <th class="py-2 px-3 border border-dark border-2">Subjects Offered</th>
+          <th class="py-2 px-3 text-center border border-dark border-2">Letter Grade</th>
+          <th class="py-2 px-3 text-center border border-dark border-2">Points</th>
+          <th class="py-2 px-3 text-center border border-dark border-2">Credits</th>
+          <th class="py-2 px-3 text-center border-bottom border-dark border-2">Credit Points</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td class="py-2 px-3 text-center border-end border-dark border-2">RCC-BSC-CH-101</td>
-          <td class="py-2 px-3 border-end border-dark border-2">Chemistry</td>
-          <td class="py-2 px-3 text-center border-end border-dark border-2">E</td>
-          <td class="py-2 px-3 text-center border-end border-dark border-2">9</td>
-          <td class="py-2 px-3 text-center border-end border-dark border-2">4</td>
-          <td class="py-2 px-3 text-center border-dark border-2">36</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-BSC-CH-101</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Chemistry</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">E</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">9</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">4</td>
+          <td class="py-2 px-3 text-center border-top border-dark border-2">36</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-BSC-M-101</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Mathematics - I-A</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">O</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">10</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">4</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-BSC-M-101</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Mathematics - I-A</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">O</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">10</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">4</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">40</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-ESC-CS-101</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Programming for Problem Solving</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">E</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">9</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">2</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-ESC-CS-101</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Programming for Problem Solving</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">E</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">9</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">2</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">18</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-ESC-EC-101</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Basic Electronics Engineering</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">O</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">10</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">2</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-ESC-EC-101</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Basic Electronics Engineering</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">O</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">10</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">2</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">20</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-HSMC-191</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">English and Technical Communication Laboratory</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">E</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">9</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">2</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-HSMC-191</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">English and Technical Communication Laboratory</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">E</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">9</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">2</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">18</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-ESC-ME-181</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Engineering Graphics & Design Laboratory</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">O</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">10</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">2</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-ESC-ME-181</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Engineering Graphics & Design Laboratory</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">O</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">10</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">2</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">20</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-BSC-CH-191</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Chemistry Laboratory</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">O</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">10</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">1</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-BSC-CH-191</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Chemistry Laboratory</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">O</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">10</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">1</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">10</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-ESC-CS-191</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Programming for Problem Solving Laboratory</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">O</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">10</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">2</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-ESC-CS-191</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Programming for Problem Solving Laboratory</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">O</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">10</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">2</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">20</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-ESC-EC-191</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Basic Electronics Engineering Laboratory</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">O</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">10</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">1</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-ESC-EC-191</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Basic Electronics Engineering Laboratory</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">O</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">10</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">1</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">10</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-AU-181</td>
-          <td class="py-2 px-3 border-top border-end border-dark border-2">Idea and Entrepreneurship</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">Q</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">0</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">0</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">RCC-AU-181</td>
+          <td class="py-2 px-3 border border-top border-dark border-2">Idea and Entrepreneurship</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">O</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">0</td>
+          <td class="py-2 px-3 text-center border border-top border-dark border-2">0</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">0</td>
         </tr>
         <tr>
-          <td class="py-2 px-3 border-top border-end border-dark border-2" colspan="2"></td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2"></td>
-          <td class="py-2 px-3 text-center fw-bold border-top border-end border-dark border-2">Total</td>
-          <td class="py-2 px-3 text-center fw-bold border-top border-end border-dark border-2">20</td>
+          <td class="py-2 px-3 border-top border border-dark border-2" colspan="2"></td>
+          <td class="py-2 px-3 text-center border-top border border-dark border-2"></td>
+          <td class="py-2 px-3 text-center fw-bold border-top border border-dark border-2">Total</td>
+          <td class="py-2 px-3 text-center fw-bold border-top border border-dark border-2">20</td>
           <td class="py-2 px-3 text-center fw-bold border-top border-dark border-2">192</td>
         </tr>
       </tbody>
     </table>
 
     <!-- SGPA Section -->
-    <table class="table table-bordered border-dark border-2 mb-4 mt-4">
+    <table class="table table-bordered border-dark border-2 mb-4" style="margin-top:100px">
       <tbody>
         <tr>
           <td class="py-2 px-3 border-top border-2 border-dark">
