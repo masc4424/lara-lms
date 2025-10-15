@@ -2,73 +2,157 @@
 @section('title', __('adminstaticword.Individual').' '.__('adminstaticword.Print'))
 @section('body')
 
-<div class="layout-demo-placeholder-new mt-4" id="print_div">
-  <div class="card mt-4">
-    <div class=" row light-style">
-      <div class="col-md-3  col-xs-3 col-sm-3  text-center">
-        <div class="card-body p-0 pt-4">
-          <div class="user-profile-header mt-4 mb-4">
-            <div class="flex-shrink-0 mt-4 mx-sm-0 mx-auto ">
-              <img src="{{ asset('images/batch/1684844563no-user-image.jpg') }}" class="rounded-circle w-px-100" alt="Bulb in hand" data-app-light-img="{{ asset('images/batch/1684844563no-user-image.jpg') }}" data-app-dark-img="{{ asset('images/batch/1684844563no-user-image.jpg') }}">
-            </div>
-          </div>
-                      
+<style>
+  @media print {
+    #print_button, .layout-demo-info, .navbar, .footer {
+      display: none !important;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+    .print-container {
+      page-break-inside: avoid;
+      border: none !important;
+    }
+  }
+</style>
+
+<div class="container bg-white p-4 border border-dark print-container" style="max-width: 800px; font-family:'Times New Roman', serif;">
+  <!-- ===== Header Section ===== -->
+  <div class="text-center text-black mb-3">
+    <div class="text-center mb-3">
+      <div class="d-flex justify-content-center align-items-center mb-2">
+        <h6 class="fw-bold mb-0 me-3">HALF</h6>
+
+        <img 
+          src="@if($client_details->full_logo) {{ url('lms_media/client_logo/'.$client_details->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif"
+          alt="Logo"
+          class="mx-3"
+          style="height:80px;"
+        >
+
+        <h6 class="fw-bold mb-0 ms-3">SEMESTER</h6>
+      </div>
+
+      <div class="d-flex justify-content-md-start" style="margin-left: 222px;">
+        <div class="border border-dark rounded-circle d-flex justify-content-center align-items-center me-3" style="width:50px; height:50px;">
+          <strong>1</strong>
+        </div>
+        <div class="border border-dark rounded-circle d-flex justify-content-center align-items-center" style="width:50px; height:50px;">
+          <strong>2</strong>
         </div>
       </div>
-      <div class="col-md-6 col-xs-6 col-sm-6">
-        <div class="app-academy-md-5 card-body d-flex  flex-column ">
-        <div class="flex-grow-1 mt-3 mt-sm-1">
-          <div class="">
-            <div class="user-profile-info">
-              <h4 class="text-center">{{$client_details->name}}</h4>
-              <h3 class="text-center">ADMIT CARD</h3>
-            </div>
-          </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-3 col-xs-3 col-sm-3"></div>
     </div>
 
-    <div class=" row">
-      <div class="col-md-8 col-xs-8 col-sm-8">
-        <table class="table ms-4">
-          <tbody>
-          <tr>
-            <td><b>ENROLLMENT NO : </b></td>
-            {{-- <td><b>Program: </b>{{ $schedule->university_program_name }}</td> --}}
-            <td></td>
-          </tr>
-          <tr>
-            <td><b>Student Name: </b></td>
-            <td><b>Sex: </td>
-          </tr>
-          <tr>
-            <td><b>Father Name: </b></td>
-            <td><b>DOB: </b></td>
-          </tr>
-          <tr>
-            <td colspan="2" style="    height: 125px;"><b>Address: </b></td>
-          </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="col-md-4 col-xs-4 col-sm-4">
-        <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">
-          @if(!empty($schedule->student_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$schedule->student_img))
-            <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$schedule->student_img)}}" alt="user-avatar" class="d-block w-px-150 h-px-150 rounded" id="uploadedAvatar">
-          @else
-            {!! default_user_profile_image('full_name','w-px-150 h-px-150','uploadedAvatar') !!}
-          @endif
-        </div>
-      </div>
+    <h5 class="fw-bold text-uppercase mb-1">RCC Institute of Information Technology</h5>
+    <p class="mb-0 small">(An Autonomous Engineering College)</p>
+    <p class="mb-0 small">Courses Affiliated to MAKAUT, WB; Approved by AICTE</p>
+  </div>
+
+  <!-- ===== Officer Section ===== -->
+  <p class="fw-bold text-black text-center mb-2">TO BE FILLED UP BY THE OFFICER-IN-CHARGE OF EXAMINATIONS</p>
+
+  <table class="table table-bordered border-dark text-center text-black align-middle table-sm mb-2">
+    <thead>
+      <tr>
+        <th>SEMESTER</th>
+        <th>DEGREE</th>
+        <th>COURSE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2ND</td>
+        <td>BCA</td>
+        <td>BCA</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="table table-bordered border-dark text-center text-black align-middle table-sm mb-3">
+    <thead>
+      <tr>
+        <th>PAPER NAME</th>
+        <th>PAPER CODE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>DATA STRUCTURE THROUGH C</td>
+        <td>RCC-BCA201</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ===== Roll Number Table ===== -->
+  <table class="table table-bordered border-dark text-center text-black align-middle table-sm mb-3">
+    <thead>
+      <tr>
+        <th colspan="4" class="text-uppercase small fw-bold">
+          ROLL NOS OF THE ANSWER STUDENTS WHOSE ANSWER SCRIPTS ARE ENCLOSED IN THIS PACKET
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          11701224001<br>
+          TO<br>
+          11701224031
+        </td>
+        <td>
+          11701224032<br>
+          TO<br>
+          11701224046
+        </td>
+        <td></td>
+        <td>
+          ABSENT ROLL<br>
+          11701224013
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ===== Instruction Section ===== -->
+  <p class="mb-1 fw-bold">PLEASE INSERT UP TO 60 ANSWER SCRIPTS</p>
+
+  <div class="d-flex align-items-center mb-2">
+    <span class="fw-bold me-2">TOTAL NUMBER OF USED ANSWER SCRIPTS:</span>
+    <div class="border border-dark text-center fw-bold d-flex justify-content-center align-items-center" style="width:100px; height:35px;">
+      45
+    </div>
+  </div>
+
+  <!-- ===== Certification Section ===== -->
+  <p class="small mt-3 mb-4">
+    This is to certify that this envelope was sealed after ascertaining that the Answer Scripts as indicated above have been placed inside this envelope.
+  </p>
+
+  <!-- ===== Signature Section ===== -->
+  <div class="row mt-5">
+    <div class="col-6">
+      <p class="mb-1">Date:</p>
+    </div>
+    <div class="col-6 text-end">
+      <p class="fw-bold border-top border-dark pt-2 d-inline-block">
+        Signature of officer-in-charge with seal
+      </p>
     </div>
   </div>
 </div>
-<div class="layout-demo-info">
- <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+
+<!-- ===== Print Button ===== -->
+<div class="layout-demo-info text-end mt-3">
+  <button class="btn btn-primary" id="print_button">
     {{__('adminstaticword.Print') }} {{ __('adminstaticword.Foil') }}
   </button>
 </div>
-
 @endsection
