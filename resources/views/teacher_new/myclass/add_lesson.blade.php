@@ -21,6 +21,10 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@php
+use Illuminate\Support\Str;
+@endphp
+
 <div class="d-flex justify-content-between align-items-center">
   <div class="row">
     <div class="d-flex justify-content-between">
@@ -72,7 +76,7 @@
               @if($lesson['details']['partial_status'] == 'p' && isset($lesson['details']['topicsLeft'][0]['reason']))
                 {{ $lesson['details']['topicsLeft'][0]['reason'] }}
               @else
-                {{ $lesson['details']['learningOutcomes'] }}
+                {{ Str::limit($lesson['details']['learningOutcomes'], 25) }}
               @endif
             </span>
 
