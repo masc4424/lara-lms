@@ -122,6 +122,7 @@
           <th>{{ __('adminstaticword.Print') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}</th>
           <th>{{ __('adminstaticword.Dispatch') }}</th>
           <th>{{ __('adminstaticword.application_status') }}</th>
+          <th>{{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }} {{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -141,6 +142,13 @@
             @endif
           </td>
           <td>
+            @if($value->is_generate_admit_card == 'y')
+              <span class="badge bg-label-success">{{ __('adminstaticword.Published') }}</span>
+            @else
+              <span class="badge bg-label-danger">{{ __('adminstaticword.Unpublished') }}</span>
+            @endif
+          </td>
+          <td>
             <div class="d-inline-block">
               <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
               @if($value->pre_exam_automation_status == 'c')
@@ -152,6 +160,23 @@
                 @if($value->admit_card_generate_status == 'c')
                 <div class="dropdown-menu dropdown-menu-end m-0">
                   <a href="{{route('generate_admit_card.admit_card_assign_student',$value->examination_schedule_id)}}" class="dropdown-item">View</a>                
+                  @if($value->is_generate_admit_card == 'y')
+                    <a href="javascript:void(0);" 
+                      class="dropdown-item change-status"
+                      data-id="{{ $value->examination_schedule_id }}"
+                      data-action="{{ route('generate_admit_card.admit_card_publish', $value->examination_schedule_id) }}"
+                      data-status="n">
+                      {{ __('adminstaticword.Unpublish') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}
+                    </a>
+                  @else
+                    <a href="javascript:void(0);" 
+                      class="dropdown-item change-status"
+                      data-id="{{ $value->examination_schedule_id }}"
+                      data-action="{{ route('generate_admit_card.admit_card_publish', $value->examination_schedule_id) }}"
+                      data-status="y">
+                      {{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}
+                    </a>
+                  @endif
                 </div>
                 @endif
               @else
@@ -240,31 +265,36 @@ loadSelect2()
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id'),
-        action = $(this).data('action');
-    if(id)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: action,
-        dataType : "json",
-        data: {id:id},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
+        action = $(this).data('action'),
+        status = $(this).data('status');
+
+    if(id && action) {
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "POST",
+            url: action,
+            dataType: "json",
+            data: {
+                id: id,
+                is_generate_admit_card: status
+            },
+            success: function(response) {
+                if(response.error) {
+                    toastr.error(response.error);
+                } else { 
+                    toastr.success(response.success);
+                    location.reload();
+                }
+            },
+            error: function() {
+                toastr.error("Something went wrong! Please try again");
+            }
+        });
     }   
-  })
+  });
+
 
   $(document).on('submit', '.form-generate', function(event) {
     event.preventDefault();

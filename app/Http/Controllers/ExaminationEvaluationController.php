@@ -78,6 +78,7 @@ class ExaminationEvaluationController extends Controller
 
       $results = ExamScheduleFoilModel::select('aet.teacher_id',
           'adm_tran_exam_schedule_foil.exam_schedule_foil_id',
+          'tsd.top_sheet_details_id',   
           DB::raw('(SELECT COUNT(ates.assign_exam_student_id) 
               FROM adm_tran_examination ate
               JOIN adm_mst_examination_configuration amec ON ate.exam_configuration_id = amec.examination_configuration_id
@@ -100,7 +101,8 @@ class ExaminationEvaluationController extends Controller
           DB::raw('"" as marks'),
           DB::raw('"" as duration'),
           'aes.examination_id',
-          'ate.exam_type'
+        //   'ate.exam_type'
+        DB::raw('COALESCE(ate.exam_type, "e") as exam_type')
       )
       ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'adm_tran_exam_schedule_foil.examination_schedule_details_id')
       ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
@@ -137,6 +139,10 @@ class ExaminationEvaluationController extends Controller
         ->on('aet.assign_exam_teacher_id','=', 'aets.assign_exam_teacher__id');
       })
       ->leftJoin('adm_tran_examination as ate', 'ate.examination_id', '=', 'aes.examination_id')
+
+      ->leftJoin('adm_tran_top_sheet_details as tsd', function($join) {
+        $join->on('tsd.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id');
+      })
 
 
       ->where('es.client_id', '=', Auth::user()->client_id)
@@ -200,7 +206,8 @@ class ExaminationEvaluationController extends Controller
 
             $segregateMarksUrl = route("examination.segregate_marks", [
                 'exam_type' => $row->exam_type,
-                'examination_id' => $row->examination_id
+                'examination_id' => $row->examination_id,
+                'topsheetId' => $row->top_sheet_details_id
             ]);
 
             $buttons .= '<li>

@@ -13,6 +13,8 @@ use App\ClientSettingsValueModel;
 use App\Models\NotificationHeader;
 use App\Models\NotificationMessages;
 use App\Models\NotificationUser;
+use App\Models\ExternalApiDetails;
+use App\Models\ExternalApiParameters;
 use App\StudentAttendenceModel;
 use Mail;
 use App\CommonModel;
@@ -464,15 +466,15 @@ class CronController extends Controller
     $notificationUserIds = $students->pluck('notification_user_id')->toArray();
 
     if (!empty($notificationUserIds)) {
-      $external_api_query = DB::table('adm_tran_external_api_details')->where('external_api_code','R-ATTN-WHATSAPP')
-                                                                            ->where('client_id',$client_id);
+      $external_api_query = ExternalApiDetails::where('external_api_code','R-ATTN-WHATSAPP')
+        ->where('client_id',$client_id);
+
       if($external_api_query->exists()) {
         $external_api_details = $external_api_query->first();
         $api_domain_name = $external_api_details->api_domain_name;
         $apiEndpoint = $external_api_details->api_endpoint;
 
-        $params = DB::table('adm_tran_external_api_parameters')
-        ->where('external_api_details_id', $external_api_details->external_api_details_id)
+        $params = ExternalApiParameters::where('external_api_details_id', $external_api_details->external_api_details_id)
         ->pluck('param_value', 'param_key')
         ->toArray();
 

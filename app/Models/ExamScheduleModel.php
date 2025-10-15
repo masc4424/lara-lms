@@ -32,6 +32,7 @@ class ExamScheduleModel extends Model
         'pre_exam_automation_failure_reason',
         'admit_card_generate_status',
         'is_result_process',
+        'is_generate_admit_card',
         'client_id',
         'erp_id',
         'is_active',

@@ -9,6 +9,7 @@ class StudentSemesterSubjectApplication extends Model
   protected $table = 'adm_tran_student_semester_subject_application';
   protected $primaryKey = 'student_semester_subject_application_id';
   protected $fillable = [
+    'program_student_id',
     'course_id',
     'section_id',
     'user_id',

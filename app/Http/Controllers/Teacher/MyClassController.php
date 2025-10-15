@@ -57,6 +57,43 @@ class MyClassController extends Controller
 
       $schedule_class = RoutineModel::getMyClass($is_scheduled = true, $search_param);
       //dd($schedule_class);
+
+      $schedule_class = collect($schedule_class)->sort(function ($a, $b) {
+        $current_time = str_replace(':', '', date("H:i:s"));
+        $current_date = date('Y-m-d');
+        
+        $getPriority = function($class) use ($current_time, $current_date) {
+          $start_time = str_replace(':', '', $class->start_time);
+          $end_time   = str_replace(':', '', $class->end_time);
+          $class_date = $class->date;
+          
+          if ($class_date == $current_date) {
+            if ($current_time >= $start_time && $current_time <= $end_time) {
+              return 1;
+            }
+            if ($current_time < $start_time) {
+              return 2;
+            }
+            return 4;
+          }
+          if ($class_date > $current_date) {
+            return 3;
+          }
+          return 4;
+        };
+        
+        $priorityA = $getPriority($a);
+        $priorityB = $getPriority($b);
+        
+        if ($priorityA != $priorityB) {
+          return $priorityA <=> $priorityB;
+        }
+        
+        $dateTimeA = strtotime($a->date . ' ' . $a->start_time);
+        $dateTimeB = strtotime($b->date . ' ' . $b->start_time);
+        
+        return $dateTimeA <=> $dateTimeB;
+      })->values();
   
       return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
@@ -128,7 +165,7 @@ class MyClassController extends Controller
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
                     if(permissionCheck(['teacher_myclass_lesson_plan','All Permission'])) {
-                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
                     }
@@ -233,7 +270,7 @@ class MyClassController extends Controller
                                           <i class="ti ti-subtask me-1"></i>
                                         </a>';
                               } else {
-                                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
                                           <i class="ti ti-subtask me-1"></i>
                                         </a>';
                               }
@@ -1007,6 +1044,10 @@ class MyClassController extends Controller
       ->orderBy('created_at', 'desc')
       ->first();
 
+    if ($this->data['routine_lesson_plan'] == 0) {
+      return redirect()->route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]);
+    }
+
     if ($this->data['lesson_plans']->count() > 0) {
       $lesson = $this->data['lesson_plans'][0];
       $this->data['PopQuiz'] = ExamLessonPlan::getroutinePopQuiz($lesson->lesson_plan_id, $routine_id);
@@ -1163,7 +1204,7 @@ class MyClassController extends Controller
       $session = RoutineLessonPlanSession::where('routine_id', $routine_id)->first();
 
       $rule = [
-        'reason' => 'required'
+        // 'reason' => 'required'
       ];
 
       $validator = Validator::make($request->all(), $rule);
