@@ -58,27 +58,41 @@ class MyClassController extends Controller
       $schedule_class = RoutineModel::getMyClass($is_scheduled = true, $search_param);
       //dd($schedule_class);
 
-      $schedule_class = collect($schedule_class)->sortBy(function ($class) {
+      $schedule_class = collect($schedule_class)->sort(function ($a, $b) {
         $current_time = str_replace(':', '', date("H:i:s"));
-        $start_time = str_replace(':', '', $class->start_time);
-        $end_time   = str_replace(':', '', $class->end_time);
-        $is_today   = \Carbon\Carbon::parse($class->date)->isToday();
-
-        if ($is_today) {
-          if ($current_time > $start_time && $current_time < $end_time) {
-            return 1;
-          } elseif ($current_time < $start_time) {
-              return 2;
-          } else {
-              return 3;
-          }
-        } else {
-            if (\Carbon\Carbon::parse($class->date)->isFuture()) {
-                return 2;
-            } else {
-                return 3;
+        $current_date = date('Y-m-d');
+        
+        $getPriority = function($class) use ($current_time, $current_date) {
+          $start_time = str_replace(':', '', $class->start_time);
+          $end_time   = str_replace(':', '', $class->end_time);
+          $class_date = $class->date;
+          
+          if ($class_date == $current_date) {
+            if ($current_time >= $start_time && $current_time <= $end_time) {
+              return 1;
             }
+            if ($current_time < $start_time) {
+              return 2;
+            }
+            return 4;
+          }
+          if ($class_date > $current_date) {
+            return 3;
+          }
+          return 4;
+        };
+        
+        $priorityA = $getPriority($a);
+        $priorityB = $getPriority($b);
+        
+        if ($priorityA != $priorityB) {
+          return $priorityA <=> $priorityB;
         }
+        
+        $dateTimeA = strtotime($a->date . ' ' . $a->start_time);
+        $dateTimeB = strtotime($b->date . ' ' . $b->start_time);
+        
+        return $dateTimeA <=> $dateTimeB;
       })->values();
   
       return DataTables::of(collect($schedule_class))

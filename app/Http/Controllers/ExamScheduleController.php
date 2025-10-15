@@ -654,6 +654,10 @@ class ExamScheduleController extends Controller
                     $join->on('app.student_id', '=', 'u.id')
                          ->where('app.examination_schedule_id', '=', $examination_schedule_id);
                 })
+                ->where(function ($q) {
+                    $q->whereNull('app.application_status')
+                      ->orWhere('app.application_status', '!=', 'c'); // exclude paid students as said by Satyajit da
+                })
                 ->where('esd.examination_schedule_id', $examination_schedule_id)
                 ->where('es.term_id', $term_id)
                 ->where('ps.program_id', $program_id)
@@ -672,11 +676,13 @@ class ExamScheduleController extends Controller
                 )
                 ->groupBy('u.id', 'ps.program_student_id', 'u.full_name', 'u.identification_number', 'u.email');
 
-            if ($status == 'Not Applied') {
-                $data->whereNull('app.examination_schedule_application_id');
-            } elseif ($status == 'Already Applied') {
-                $data->whereNotNull('app.examination_schedule_application_id');
-            }
+                if ($status == 'Not Applied') {
+                    $data->where(function($q){
+                        $q->whereNull('app.examination_schedule_application_id');
+                    });
+                } elseif ($status == 'Already Applied') {
+                    $data->whereNotNull('app.examination_schedule_application_id');
+                }
 
             if($request->filled('student_id')){
                 $data->where('u.identification_number', $request->input('student_id'));

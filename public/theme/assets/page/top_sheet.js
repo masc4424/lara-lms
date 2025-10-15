@@ -12,6 +12,7 @@ window.onload = (function () {
       },
       columns: [
         {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"},
+        {data: 'download_foil', name: 'download_foil', width: '5%', orderable: false, searchable: false, className: "text-center d-none"},
         {data: 'schedule_title', name: 'schedule_title', width: '30%'},
         {data: 'course_name', name: 'course_name', width: '30%'},
         {data: 'course_code', name: 'course_code', width: '30%'},
@@ -34,24 +35,6 @@ window.onload = (function () {
         {data: 'head_examiner_reback_date', name: 'head_examiner_reback_date', width: '30%'},
       ],
       columnDefs: [ 
-        {
-          targets: 6,
-          render: function(data, type, row) {
-            if (!data || data === 'i') {
-              return '<span class="badge bg-label-secondary">Initial</span>';
-            } else if (data === 'a') {
-                return '<span class="badge bg-label-warning">Receipt</span>';
-            } else if (data === 'r') {
-                return '<span class="badge bg-label-primary">Accept</span>';
-            } else if (data === 'rb') {
-                return '<span class="badge bg-label-danger">Reback</span>';
-            } else if (data === 's') {
-                return '<span class="badge bg-label-success">Submitted</span>';
-            } else {
-                return data;
-            }
-          }
-        },
         {
           targets: 7,
           render: function(data, type, row) {
@@ -87,11 +70,25 @@ window.onload = (function () {
                 return data;
             }
           }
-        }, 
+        },
         {
           targets: 9,
-          render: function(data) { return data ? data : '-'; }
-        },
+          render: function(data, type, row) {
+            if (!data || data === 'i') {
+              return '<span class="badge bg-label-secondary">Initial</span>';
+            } else if (data === 'a') {
+                return '<span class="badge bg-label-warning">Receipt</span>';
+            } else if (data === 'r') {
+                return '<span class="badge bg-label-primary">Accept</span>';
+            } else if (data === 'rb') {
+                return '<span class="badge bg-label-danger">Reback</span>';
+            } else if (data === 's') {
+                return '<span class="badge bg-label-success">Submitted</span>';
+            } else {
+                return data;
+            }
+          }
+        }, 
         {
           targets: 10,
           render: function(data) { return data ? data : '-'; }
@@ -134,6 +131,10 @@ window.onload = (function () {
         },
         {
           targets: 20,
+          render: function(data) { return data ? data : '-'; }
+        },
+        {
+          targets: 21,
           render: function(data) { return data ? data : '-'; }
         }
       ],

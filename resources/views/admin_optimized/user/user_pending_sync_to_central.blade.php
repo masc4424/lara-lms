@@ -46,11 +46,9 @@
   <input type="hidden" name="user_type" value="{{$user_type}}"/>
   <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
     <h5 class="card-header">{{ $title }}</h5>
-    @if(permissionCheck(['send_onboarding_mail','All Permission'])) 
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        <button type="submit" class="btn btn-primary"><i class="ti ti-refresh me-1"></i>Sync to Central Domain</button>
-      </div>
-    @endif
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+      <button type="submit" class="btn btn-primary"><i class="ti ti-refresh me-1"></i>Sync to Central Domain</button>
+    </div>
   </div>
   <div class="card">
     <div class="card-datatable table-responsive">
