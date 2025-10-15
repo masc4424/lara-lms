@@ -421,6 +421,77 @@ class ReportsContoller extends Controller
         return view(view_admin.'.reports.student_activity_attandance', $this->data);
     }
 
+    public function semester_attendance(Request $request)
+    {
+
+        if ($request->ajax()) {
+            try {
+                $client_id = Auth::User()->client_id;
+                $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+            
+                $result = UniversityProgramModel::where('client_id',$client_id)->get();
+                
+
+                return DataTables::of($result)
+                    ->addIndexColumn()
+                    ->addColumn('full_name', function ($row) {
+                        $shortname = 'KS';
+                        $image_path = default_user_profile_image($shortname, "rounded-circle");
+              
+                        // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+                        //   $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
+                        // } else {
+                            $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+                        //}
+              
+                        return '<div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-wrapper">
+                                        <div class="avatar me-2">' . $image_path . '</div>
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
+                                        <small class="text-muted">KHD7S6</small>
+                                    </div>
+                                </div>';
+                    })
+                    ->addColumn('course_name', function($row) {
+                        $courses = ['Computer Science', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+                        return implode(',', $courses);                    
+                    })
+                   
+                    ->addColumn('classes_attended', function($row) {
+                        return '<span class="">12/14</span>';
+                    })
+
+                    ->addColumn('attendance', function($row) {
+                        return '<span class="">76%</span>';
+                    })
+
+                    ->rawColumns(['full_name', 'course_name', 'classes_attended','attendance'])
+                    ->make(true);
+            } catch (Exception $e) {
+                return null;
+            }
+        } else {
+
+        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+            return view(view_admin.'.reports.semester_attendance', $this->data);
+        }
+    }
+
+    public function semester_attendance_courses(Request $request) 
+    {
+        $shortname = 'KS';
+        $this->data['image_path'] = default_user_profile_image($shortname, "rounded-circle");
+        $this->data['courses'] = ['Computer Science', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+
+        $returnHTML = view(view_admin.'.reports.semester_attendance_courses', $this->data)->render();
+
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+    }
+
     public function student_struct_attendance_report(Request $request, $course_id = null, $student_id= null, $academic_struct_id=null)
     {
         $course_id = $course_id;
