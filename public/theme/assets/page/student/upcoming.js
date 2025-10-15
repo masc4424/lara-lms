@@ -59,7 +59,8 @@ window.onload = (function () {
               // }
           ],
           
-          order: [[5, 'asc']],
+          // order: [[5, 'asc']],
+          ordering: false,
           // select: {
           //     style: 'multi',
           //     selector: 'td:first-child .dt-checkboxes'
