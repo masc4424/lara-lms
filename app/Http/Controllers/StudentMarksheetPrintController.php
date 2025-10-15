@@ -203,12 +203,7 @@ class StudentMarksheetPrintController extends Controller
 
   public function attendancesheet_print_view(Request $request)
   {
-      $client_id  = Auth::User()->client_id;
-      $perInfo = ClientModel::where('adm_mst_client.client_id',$client_id)
-                            ->select('adm_mst_client.*')
-                            ->first();
-      
-      $this->data['client_info'] = $perInfo;
+      $this->data['client_info'] = ClientModel::getPerInfo();
       $this->data['title'] = 'Attendance Sheet Print';
       
       return view(view_admin.'.student_marksheet_print.attendancesheet_print_view', $this->data);
