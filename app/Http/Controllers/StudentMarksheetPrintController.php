@@ -56,6 +56,7 @@ use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
+use App\ClientModel;
 
 
 class StudentMarksheetPrintController extends Controller
@@ -193,6 +194,24 @@ class StudentMarksheetPrintController extends Controller
       return view(view_admin.'.student_marksheet_print.program_wise_print', $this->data);
     }   
   }
-  
+
+  public function marksheet_print_view(Request $request)
+  {
+      $this->data['title'] = 'Mark Sheet Print';
+      return view(view_admin . '.student_marksheet_print.marksheet_print_view', $this->data);
+  }
+
+  public function attendancesheet_print_view(Request $request)
+  {
+      $client_id  = Auth::User()->client_id;
+      $perInfo = ClientModel::where('adm_mst_client.client_id',$client_id)
+                            ->select('adm_mst_client.*')
+                            ->first();
+      
+      $this->data['client_info'] = $perInfo;
+      $this->data['title'] = 'Attendance Sheet Print';
+      
+      return view(view_admin.'.student_marksheet_print.attendancesheet_print_view', $this->data);
+  }
 
 }
