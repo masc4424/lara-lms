@@ -325,7 +325,6 @@
   <script src='{{asset(theme."assets/vendor/libs/moment/moment.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
-  <script src='{{asset(theme."assets/js/forms-pickers.js")}}'></script>
 
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
