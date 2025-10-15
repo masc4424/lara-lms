@@ -240,6 +240,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/rejection-reason/{examination_schedule_id}', 'ExamEnrollmentController@rejection_reason')->name('student.exam-enrollment.rejection_reason');
     Route::post('/final-submit',  'ExamEnrollmentController@finalSubmitApplication')->name('student.exam-enrollment.final_submit');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('student.exam-enrollment.delete');
+    Route::any('/admit_card_print/{id}', 'ExamEnrollmentController@admit_card_print')->name('student.exam-enrollment.admit_card_print');
   });
 
     /*==== Review Exam Enrollment ===*/

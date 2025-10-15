@@ -40,25 +40,25 @@
   <div class=" row">
     <div class="col-md-8 col-xs-8 col-sm-8">
       <table class="table ms-4">
-              <tbody>
-              <tr>
-                <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
-                {{-- <td><b>Program: </b>{{ $schedule->university_program_name }}</td> --}}
-                <td></td>
-              </tr>
-              <tr>
-                <td><b>Student Name: </b>{{ $schedule->full_name }}</td>
-                <td><b>Sex: </b>{{ $schedule->gender_name }}</td>
-              </tr>
-              <tr>
-                <td><b>Father Name: </b>{{ $schedule->fathers_name }}</td>
-                <td><b>DOB: </b>{{date('d-M-Y',strtotime($schedule->student_dob))}}</td>
-              </tr>
-              <tr>
-                <td colspan="2" style="    height: 125px;"><b>Address: </b>{{ $schedule->address }}</td>
-              </tr>
-              </tbody>
-            </table>
+        <tbody>
+        <tr>
+          <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
+          {{-- <td><b>Program: </b>{{ $schedule->university_program_name }}</td> --}}
+          <td></td>
+        </tr>
+        <tr>
+          <td><b>Student Name: </b>{{ $schedule->full_name }}</td>
+          <td><b>Sex: </b>{{ $schedule->gender_name }}</td>
+        </tr>
+        <tr>
+          <td><b>Father Name: </b>{{ $schedule->fathers_name }}</td>
+          <td><b>DOB: </b>{{date('d-M-Y',strtotime($schedule->student_dob))}}</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="    height: 125px;"><b>Address: </b>{{ $schedule->address }}</td>
+        </tr>
+        </tbody>
+      </table>
     </div>
     <div class="col-md-4 col-xs-4 col-sm-4">
       <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">

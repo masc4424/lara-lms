@@ -7,3 +7,6 @@ ADD `is_generate_admit_card` enum('y','n') COLLATE 'utf8mb4_general_ci' NOT NULL
 ALTER TABLE `adm_client_settings_value`
 ADD COLUMN `routine_start_time` TIME NULL DEFAULT NULL AFTER `attendance_grace_period_for_teacher`,
 ADD COLUMN `routine_end_time` TIME NULL DEFAULT NULL AFTER `routine_start_time`;
+
+ALTER TABLE `adm_client_settings_value`
+	ADD COLUMN `calendar_display_type` ENUM('m','w','d','l') NOT NULL DEFAULT 'm' COMMENT '\'m\' ->month, \'w\'-> week, \'d\' -> day, \'l\' -> list' AFTER `answersheet_upload_without_attendance`;
