@@ -25,20 +25,20 @@
 <div class="card">
   <div class="card-body">
     <!-- Attendance Sheet -->
-    <div class="attendance-sheet container bg-white p-4">
+    <div class="attendance-sheet container bg-white p-4 pt-0">
       
       <!-- Header Section -->
       <div class="row mb-4 align-items-center">
         <div class="col-2 text-center">
-          <div class="border border-2 d-inline-block p-1">
+          <div class="d-inline-block p-1">
             <img title="{{ $project_title }}" src="@if($client_info->logomark && file_exists(AWS_PATH.'/client_logo/'.$client_info->logomark)) {{url('lms_media/client_logo/'.$client_info->logomark)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}"/>
           </div>
         </div>
         <div class="col-10 text-center">
           <h4 class="fw-bold mb-1">RCC INSTITUTE OF INFORMATION TECHNOLOGY</h4>
-          <p class="mb-0 small">Canal South Road, Kolkata - 700015 <strong>(Estd. - 1999)</strong></p>
-          <p class="mb-0 small fw-bold">Course Affiliated to MAKAUT, WB, Approved By AICTE</p>
-          <p class="mb-0 small">Theory Exam Attendance Sheet of Even Semester Examination 2024-25</p>
+          <h5 class="m-0">(An Autonomous Engineering Collage)</h5>
+          <h5 class="mb-0 fw-bold">Course Affiliated to MAKAUT, WB, Approved By AICTE</h5>
+          <h5 class="mb-0">Theory Exam Attendance Sheet of Even Semester Examination 2024-25</h5>
         </div>
       </div>
 
@@ -46,30 +46,30 @@
       <table class="table table-borderless mb-3">
         <tbody>
           <tr>
-            <td class="col-3 p-2"><strong>Serial No.</strong></td>
-            <td class="col-3 p-2">: 1 To 17</td>
-            <td class="col-1 p-2"><strong>Room No.</strong></td>
-            <td class="col-2 p-2"><strong>: N006</strong></td>
+            <td class="col-3 px-2 py-0"><strong>Serial No.</strong></td>
+            <td class="col-3 px-2 py-0">: 1 &nbsp;&nbsp;&nbsp;&nbsp;To&nbsp;&nbsp;&nbsp;&nbsp; 17</td>
+            <td class="col-1 px-2 py-0"><strong>Room No.</strong></td>
+            <td class="col-2 px-2 py-0"><strong>: N006</strong></td>
           </tr>
           <tr>
-            <td class="col-3 p-2"><strong>Course Name</strong></td>
-            <td class="col-9 p-2" colspan="5">: B.TECH (CSE)</td>
+            <td class="col-3 px-2 py-0"><strong>Course Name</strong></td>
+            <td class="col-9 px-2 py-0" colspan="5">: B.TECH (CSE)</td>
           </tr>
           <tr>
-            <td class="col-3 p-2"><strong>Semester</strong></td>
-            <td class="col-9 p-2" colspan="5">: (M-3)</td>
+            <td class="col-3 px-2 py-0"><strong>Semester</strong></td>
+            <td class="col-9 px-2 py-0" colspan="5">: (M-3)</td>
           </tr>
           <tr>
-            <td class="col-3 p-2"><strong>Paper Name</strong></td>
-            <td class="col-3 p-2">: Physics</td>
-            <td class="col-3 p-2"><strong>Paper Code</strong></td>
-            <td class="col-3 p-2" colspan="3"><strong>: RCC-BSC-PH-201</strong></td>
+            <td class="col-3 px-2 py-0"><strong>Paper Name</strong></td>
+            <td class="col-3 px-2 py-0">: Physics</td>
+            <td class="col-3 px-2 py-0"><strong>Paper Code</strong></td>
+            <td class="col-3 px-2 py-0" colspan="3"><strong>: RCC-BSC-PH-201</strong></td>
           </tr>
           <tr>
-            <td class="col-3 p-2"><strong>Date of Exam</strong></td>
-            <td class="col-3 p-2"><strong>: 03.06.2025</strong></td>
-            <td class="col-3 p-2"><strong>Half</strong></td>
-            <td class="col-3 p-2" colspan="3"><strong>: 1ST</strong></td>
+            <td class="col-3 px-2 py-0"><strong>Date of Exam</strong></td>
+            <td class="col-3 px-2 py-0"><strong>: 03.06.2025</strong></td>
+            <td class="col-3 px-2 py-0"><strong>Half</strong></td>
+            <td class="col-3 px-2 py-0" colspan="3"><strong>: 1ST</strong></td>
           </tr>
         </tbody>
       </table>
@@ -211,27 +211,27 @@
       </div>
 
       <!-- Footer Section -->
-      <div class="row mt-5 mb-5">
-        <div class="col-6">
+      <div class="row mt-5" style="margin-bottom: 100px;">
+        <div class="col-3">
           <div class="d-flex align-items-center">
-            <span class="me-2"><strong>Present:</strong></span>
-            <div class="border border-dark border-2 p-3"></div>
+            <span class="me-3"><strong>Present:</strong></span>
+            <div class="border border-dark border-2" style="width: 80px; height: 40px;"></div>
           </div>
         </div>
-        <div class="col-6">
-          <div class="d-flex align-items-center justify-content-end">
-            <span class="me-2"><strong>Absent:</strong></span>
-            <div class="border border-dark border-2 p-3"></div>
+        <div class="col-3">
+          <div class="d-flex align-items-center">
+            <span class="me-3"><strong>Absent:</strong></span>
+            <div class="border border-dark border-2" style="width: 80px; height: 40px;"></div>
           </div>
         </div>
       </div>
 
-      <div class="row mt-5">
+      <div class="row mt-5 position-relative">
         <div class="col-6">
           <p class="mb-0"><strong>Full Signature of Invigilators</strong></p>
         </div>
-        <div class="col-6 text-end">
-          <p class="mb-0"><strong>Full Signature of OIC</strong></p>
+        <div class="col-6">
+          <p class="mb-0" style="position: absolute; left: 47%;"><strong>Full Signature of OIC</strong></p>
         </div>
       </div>
 
