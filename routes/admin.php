@@ -1200,7 +1200,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/add-evaluator/{top_sheet_details_id}','TopsheetController@add_evaluator')->name('top_sheet.add_evaluator');
                     Route::any('/add-scrutinizer/{top_sheet_details_id}','TopsheetController@add_scrutinizer')->name('top_sheet.add_scrutinizer');
                     Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
-
+                    Route::any('/foil-download/{id}', 'TopsheetController@foil_download')->name('top_sheet.foil_download');
                 });
 
                 Route::prefix('schedule-exam-setup')->group(function (){
@@ -2300,6 +2300,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/generate_new_admit_card','VenueGenerateAdmitController@generate_new_admit_card')->name('generate_admit_card.generate_new_admit_card');
                     Route::any('/admit_card_assign_student/{id}', 'VenueGenerateAdmitController@admit_card_assign_student')->name('generate_admit_card.admit_card_assign_student');
                     Route::any('/add_new_admit_card/{id}', 'VenueGenerateAdmitController@add_new_admit_card')->name('generate_admit_card.add_new_admit_card');
+                    Route::any('/admit_card_publish/{id}', 'VenueGenerateAdmitController@admit_card_publish')->name('generate_admit_card.admit_card_publish');
 
                 });
 
@@ -2358,6 +2359,9 @@ Route::prefix('question')->group(function (){
 
                 Route::any('/program_list_by_schedule/{id}','StudentMarksheetPrintController@program_list_by_schedule')->name('student_marksheet_print.program_list_by_schedule');
 
+                Route::any('/marksheet-print-view','StudentMarksheetPrintController@marksheet_print_view')->name('student_marksheet_print.marksheet_print_view');
+                Route::any('/attendancesheet-print-view','StudentMarksheetPrintController@attendancesheet_print_view')->name('student_attendance_sheet_print.attendancesheet_print_view');
+
 
                 });
 
@@ -2365,7 +2369,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/','ExaminationEvaluationController@index')->name('examination.evaluation');
                     Route::get('/details/{id}','ExaminationEvaluationController@evaluation_details')->name('examination.evaluation_details');
                     Route::get('check-bulk-papers/{exam_type}/{examination_id}','ExaminationEvaluationController@checkBulkPapers')->name('examination.segregate_details');
-                    Route::get('segrigation/{exam_type}/{examination_id}','ExaminationSegrigationController@checkBulkPapers')->name('examination.segregate_marks');
+                    Route::get('segrigation/{exam_type}/{examination_id}/{topsheetId}','ExaminationSegrigationController@checkBulkPapers')->name('examination.segregate_marks');
                     Route::get('/marks-edit/{student_id?}', 'ExaminationEvaluationController@marksEdit')->name('examination.marks_edit');
                     Route::any('/save-marks','ExaminationEvaluationController@save_marks_edit')->name('examination.save_marks');
                     Route::post('/segrigated-marks-entry/{exam_type}/{id}', 'ExaminationSegrigationController@saveBulkMarks')->name('examination.segrigatedMarksEntry');

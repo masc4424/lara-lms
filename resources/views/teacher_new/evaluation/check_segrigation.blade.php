@@ -26,14 +26,7 @@
   <div class="col-12">
     <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-2">
       <div>
-        <h5 class="card-header">Bulk Paper Checking</h5>
-        <p class="text-muted mt-1">
-          Role: 
-          
-            <i class="ti ti-point-filled fs-tiny"></i> 
-            Status: 
-         
-        </p>
+        <h5 class="card-header">Bulk Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})</h5>
       </div>
       
       <div>
@@ -56,8 +49,10 @@
       <div>
         <h5 class="mb-0">Evaluator Section</h5>
         <small class="text-muted">
-          Teacher ID: 
+          Evaluator:{{ \App\Models\User::find($top_sheet_details->evaluator)->full_name ?? 'N/A' }}
+        @if(Auth::user()->id == $top_sheet_details->evaluator)
           <span class="badge bg-primary ms-2">You</span>
+        @endif
         </small>
       </div>
     </div>
@@ -70,8 +65,8 @@
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
-                  <th class="border text-center" style="min-width: 200px;">Student</th>
-                  <th class="border text-center" style="min-width: 80px;">Total</th>
+                  <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
                     <th class="border text-center" colspan="{{count($groupQuestions)}}" 
@@ -84,8 +79,6 @@
               @endif
               
               <tr>
-                <th class="border text-center" style="min-width: 200px;">STUDENT</th>
-                <th class="border text-center" style="min-width: 80px;">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 
@@ -169,8 +162,10 @@
       <div>
         <h5 class="mb-0">Scutinizer Section</h5>
         <small class="text-muted">
-          Teacher ID: 
-          <span class="badge bg-primary ms-2">You</span>
+          Scutinizer: {{ \App\Models\User::find($top_sheet_details->scrutinizer)->full_name ?? 'N/A' }}
+          @if(Auth::user()->id == $top_sheet_details->scrutinizer)
+            <span class="badge bg-primary ms-2">You</span>
+          @endif
         </small>
       </div>
     </div>
@@ -183,8 +178,8 @@
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
-                  <th class="border text-center" style="min-width: 200px;">Student</th>
-                  <th class="border text-center" style="min-width: 80px;">Total</th>
+                  <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
                     <th class="border text-center" colspan="{{count($groupQuestions)}}" 
@@ -197,8 +192,6 @@
               @endif
               
               <tr>
-                <th class="border text-center" style="min-width: 200px;">STUDENT</th>
-                <th class="border text-center" style="min-width: 80px;">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 
@@ -329,8 +322,10 @@
       <div>
         <h5 class="mb-0">Head Examiner Section</h5>
         <small class="text-muted">
-          Teacher ID: 
-          <span class="badge bg-primary ms-2">You</span>
+          Head Examiner: {{ \App\Models\User::find($top_sheet_details->head_examiner)->full_name ?? 'N/A' }}
+          @if(Auth::user()->id == $top_sheet_details->head_examiner)
+            <span class="badge bg-primary ms-2">You</span>
+          @endif
         </small>
       </div>
     </div>
@@ -343,8 +338,8 @@
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
-                  <th class="border text-center" style="min-width: 200px;">Student</th>
-                  <th class="border text-center" style="min-width: 80px;">Total</th>
+                  <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
                     <th class="border text-center" colspan="{{count($groupQuestions)}}" 
@@ -357,8 +352,6 @@
               @endif
               
               <tr>
-                <th class="border text-center" style="min-width: 200px;">STUDENT</th>
-                <th class="border text-center" style="min-width: 80px;">TOTAL</th>
                 @foreach($questions as $key => $question)
                 <th class="border text-center" style="min-width: 100px;">
                   <a href="javascript:void(0);" class="view-question-bulk" 

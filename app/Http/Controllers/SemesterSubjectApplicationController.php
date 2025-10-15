@@ -272,7 +272,7 @@ class SemesterSubjectApplicationController extends Controller
                 return response()->json([
                     'status' => 'true',
                     'success' => trans('flash.Successfully', ['module' => 'Application Approved']),
-                    'redirect_url' => route('semester_subject_application.index')
+                    'redirect_url' => route('semester_subject_application.view_application',$application->user_id) //admin bug 1495, for single approval it should redirect to same page not to index page
                 ]);
             } catch (\Exception $e) {
                 DB::rollBack();

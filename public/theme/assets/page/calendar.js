@@ -29,8 +29,8 @@ $( document ).ready(function() {
         off_classes: 'primary',
         on_exam: 'success',
         holiday: 'danger',
-        on_mentorship: 'gray',
-        off_mentorship: 'info',
+        // on_mentorship: 'gray',
+        // off_mentorship: 'info',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
       btnToggleSidebar = document.querySelector('.btn-toggle-sidebar'),
@@ -476,7 +476,7 @@ $( document ).ready(function() {
       // // }
     }
 
-    function refreshCalendar() {
+    window.refreshCalendar = function() {
       // if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
       //   var info = {
       //     start: calendar.view.activeStart, 
@@ -495,19 +495,33 @@ $( document ).ready(function() {
 
     // Debounce function to prevent multiple rapid calls
     var calendarRefreshTimeout;
-    function debouncedRefreshCalendar() {
+    window.debouncedRefreshCalendar = function() {
+      console.log('debouncedRefreshCalendar called')
       clearTimeout(calendarRefreshTimeout);
       calendarRefreshTimeout = setTimeout(refreshCalendar, 300);
     }
 
-  $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data, #department', function() {
-      console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
-      debouncedRefreshCalendar();
-  });
-  $(document).on('change', 'input[name="searchBy"]', function() {
-      console.log('Search mode changed to:', $(this).val());
-      debouncedRefreshCalendar();
-  });
+    window.isCalendarInitializing = false;
+    window.isAutoSelecting = false;
+
+
+    $(document).on('change select2:select select2:clear', 
+      '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data, #department', 
+      function() {
+        if (!window.isCalendarInitializing && !window.isAutoSelecting) {
+            console.log('User action - triggering refresh:', $(this).attr('id'));
+            debouncedRefreshCalendar();
+        } else {
+            console.log('Auto-selection - skipping refresh:', $(this).attr('id'));
+        }
+    });
+
+    $(document).on('change', 'input[name="searchBy"]', function() {
+        if (!window.isCalendarInitializing && !window.isAutoSelecting) {
+            console.log('Search mode changed to:', $(this).val());
+            debouncedRefreshCalendar();
+        }
+    });
     // SINGLE event listener - handles all dropdown changes
     // $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi', function() {
     //   console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
@@ -947,41 +961,57 @@ $(document).ready(function () {
     function autoSelect($select) {
         setTimeout(function () {
             if ($select.length > 0 && $select.find("option").length > 1) {
+                window.isAutoSelecting = true;
                 $select.val($select.find("option:eq(1)").val()).trigger("change");
                 return true;
             }
-         }, 400);
-      return false;
+        }, 400);
+        return false;
     }
 
     $("#term_id_1").on("change", function () {
+        // Set flag to prevent individual refreshes
+        window.isAutoSelecting = true;
+        
         setTimeout(function () {
             if (autoSelect($("#university_program"))) {
                 $("#university_program").one("change", function () {
                     setTimeout(function () {
-                      refreshCalendar();
-                      //  if (autoSelect($("#program"))) {
-                          //  $("#program").one("change", function () {
-                               // setTimeout(function () {
-                                  //  if (autoSelect($("#section"))) {
-                                        //refreshCalendar();
-                                   // }
-                               // }, 400);
-                          //  });
-                      //  }
+                        autoSelect($("#program"));
+                        
+                        // Wait for all auto-selections to complete, then refresh once
+                        setTimeout(function() {
+                            window.isAutoSelecting = false;
+                            console.log('All auto-selections complete - refreshing calendar');
+                            refreshCalendar();
+                        }, 600);
                     }, 400);
                 });
+            } else {
+                // If university_program auto-select failed
+                autoSelect($("#program"));
+                
+                setTimeout(function() {
+                    window.isAutoSelecting = false;
+                    console.log('Auto-selections complete - refreshing calendar');
+                    refreshCalendar();
+                }, 600);
             }
-            
-            autoSelect($("#program"));
-            
         }, 400);
     });
 
     $("#department").on("change", function () {
+        window.isAutoSelecting = true;
+        
         setTimeout(function () {
             if (autoSelect($("#teacher"))) {
-                refreshCalendar();
+                setTimeout(function() {
+                    window.isAutoSelecting = false;
+                    console.log('Teacher auto-selected - refreshing calendar');
+                    refreshCalendar();
+                }, 600);
+            } else {
+                window.isAutoSelecting = false;
             }
         }, 400);
     });

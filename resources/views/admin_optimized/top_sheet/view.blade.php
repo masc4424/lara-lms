@@ -68,10 +68,10 @@
           <div class="row justify-content-center">
             <div class="card-body">
               <div class="text-center">
-                <span class="badge bg-label-primary me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Present") }} {{ __("adminstaticword.Student") }}: {{ $top_sheet->number_of_student - $top_sheet->absent_student }}</span>
-                <span class="badge bg-label-warning me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Absent") }} {{ __("adminstaticword.Student") }}: {{ $top_sheet->absent_student }}</span>
+                <span class="badge bg-label-primary me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Present") }} {{ __("adminstaticword.Student") }}: {{ $present_count }}</span>
+                <span class="badge bg-label-warning me-2">{{ __("adminstaticword.No") }} {{ __("adminstaticword.Of") }} {{ __("adminstaticword.Absent") }} {{ __("adminstaticword.Student") }}: {{ $absent_count }}</span>
                 <span class="badge bg-label-success me-2">{{ __("adminstaticword.TopSheet") }} {{ __("adminstaticword.Track") }} {{ __("adminstaticword.Status") }}: Completed</span>
-                <span class="badge bg-label-info">{{ __("adminstaticword.Last") }} {{ __("adminstaticword.Modification") }} {{ __('adminstaticword.Date') }}: 17/09/2025</span>
+                <span class="badge bg-label-info">{{ __("adminstaticword.Last") }} {{ __("adminstaticword.Modification") }} {{ __('adminstaticword.Date') }}: {{ $top_sheet->updated_at ? $top_sheet->updated_at->format('d/m/Y') : 'N/A' }}</span>
               </div>
               <hr>
 
@@ -80,7 +80,7 @@
                 <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
 
                 <h5 class="mb-3">{{ __("adminstaticword.Evaluation") }} {{ __("adminstaticword.Details") }}</h5>
-                <p><strong>{{ __('adminstaticword.Evaluator') }}:</strong> {{ $top_sheet->evaluator_name }}</p>              
+                <p><strong>{{ __('adminstaticword.Evaluator') }}:</strong> {{ $top_sheet->evaluator_name }}{{ $top_sheet->evaluator_email ? ' (' . $top_sheet->evaluator_email . ')' : '' }}</p>           
                 <div class="row g-3 mb-4">
                   <div class="col-md-3">
                     <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
@@ -134,7 +134,7 @@
               <div class="update-section card p-3 mb-4 shadow-sm">
                 <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
                 <h5 class="mb-3">{{ __("adminstaticword.scrutiny") }} {{ __("adminstaticword.Details") }}</h5>
-                <p><strong>{{ __('adminstaticword.scrutinizer') }}:</strong> {{ $top_sheet->scrutinizer_name }}</p>
+                <p><strong>{{ __('adminstaticword.scrutinizer') }}:</strong> {{ $top_sheet->scrutinizer_name }}{{ $top_sheet->scrutinizer_email ? ' (' . $top_sheet->scrutinizer_email . ')' : '' }}</p>
                 <div class="row g-3 mb-4">
                   <div class="col-md-3">
                     <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>
@@ -192,7 +192,7 @@
                 <input type="hidden" name="top_sheet_details_id" value="{{ $top_sheet->top_sheet_details_id }}">
 
                 <h5 class="mb-3">{{ __("adminstaticword.hoe") }} {{ __("adminstaticword.Details") }}</h5>
-                <p><strong>{{ __('adminstaticword.hoe') }}:</strong> {{ $top_sheet->head_examiner_name }}</p>
+                <p><strong>{{ __('adminstaticword.hoe') }}:</strong> {{ $top_sheet->head_examiner_name }}{{ $top_sheet->head_examiner_email ? ' (' . $top_sheet->head_examiner_email . ')' : '' }}</p>
                 <div class="row g-3 mb-4">
                   <div class="col-md-3">
                     <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.receipt') }} {{ __('adminstaticword.Date') }}</label>

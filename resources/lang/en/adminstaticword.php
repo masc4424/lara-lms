@@ -1751,5 +1751,8 @@ return [
     'Help' => 'Help',
     'Mothers' => 'Mother\'s',
     'Fathers' => 'Father\'s',
-
+    'Units' => 'Units',
+    'Format' => 'Format',
+    'Attendance Sheet' => 'Attendance Sheet',
+    'Unpublish' => 'Unpublish',
 ];

@@ -52,6 +52,7 @@
     <div class="row">
       <div class="col-12">
         <ul class="nav nav-pills" role="tablist">
+          @if(permissionCheck(['user_profile_account_tab','All Permission']))
           <li class="nav-item" role="presentation">
             <a class="nav-link" 
               href="{{$route_profile}}" 
@@ -60,28 +61,34 @@
               {{ __('adminstaticword.Account') }}
             </a>
           </li>
+          @endif
           @if ($is_student)
-          <li class="nav-item me-2" role="presentation">
-            <a class="nav-link" 
-              href="{{$program_details}}" 
-              aria-selected="true" 
-              tabindex="-1">
-              <i class="tf-icons ti ti-school ti-xs me-1"></i>
-              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
-            </a>
-          </li>
+            @if(permissionCheck(['student_profile_program_details_tab','All Permission']))
+            <li class="nav-item me-2" role="presentation">
+              <a class="nav-link" 
+                href="{{$program_details}}" 
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-school ti-xs me-1"></i>
+                {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
+              </a>
+            </li>
+            @endif
           @endif
           @if(isset($course_details))
-          <li class="nav-item me-2" role="presentation">
-            <a class="nav-link" 
-              href="{{$course_details}}" 
-              aria-selected="true" 
-              tabindex="-1">
-              <i class="tf-icons ti ti-book ti-xs me-1"></i>
-              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Detail') }}
-            </a>
-          </li>
+            @if(permissionCheck(['student_profile_course_details_tab','All Permission']))
+            <li class="nav-item me-2" role="presentation">
+              <a class="nav-link" 
+                href="{{$course_details}}" 
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-book ti-xs me-1"></i>
+                {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Detail') }}
+              </a>
+            </li>
+            @endif
           @endif
+          @if(permissionCheck(['user_profile_security_tab','All Permission']))
           <li class="nav-item" role="presentation">
             <a class="nav-link active" 
               href="javascript:void(0);" 
@@ -91,20 +98,24 @@
               {{ __('adminstaticword.Security') }}
             </a>
           </li>
+          @endif
           @if($is_student)
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" 
-              href="{{$route_basic_information}}" 
-              aria-selected="true" 
-              tabindex="-1">
-              {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
-            </a>
-          </li>
+            @if(permissionCheck(['student_profile_basic_information_tab','All Permission']))
+            <li class="nav-item" role="presentation">
+              <a class="nav-link" 
+                href="{{$route_basic_information}}" 
+                aria-selected="true" 
+                tabindex="-1">
+                {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
+              </a>
+            </li>
+            @endif
           @endif
         </ul>
       </div>
       @if($is_student)
       <div class="col-12">
+        @if(permissionCheck(['change_academic_info','All Permission']))
               <a class="btn btn-label-primary mt-3" 
                 href="{{$route_change_academic_info}}"
                 aria-selected="true" 
@@ -112,6 +123,7 @@
                 <i class="tf-icons ti ti-certificate ti-xs me-1"></i>
                 Change Academic Info.
               </a>
+        @endif
       </div>
       @endif
     </div>

@@ -56,6 +56,13 @@ class LessonPlan extends Model
     $client_id = Auth::user()->client_id;
     $mst_courses_id = DB::table('courses')->where('id', $course_id)->value('mst_courses_id');
 
+    $routineUnitIds = DB::table('adm_mst_routine_lesson_plan_session')
+        ->where('routine_id', $routine_id)
+        ->where('is_active', 'y')
+        ->pluck('lesson_plan_units_id')
+        ->unique()
+        ->toArray();
+
     $lesson_plans = DB::table('adm_tran_lesson_plan as lp')
         ->join('adm_tran_teacher_lesson_plan_course_session as cs', 'lp.lesson_plan_id', '=', 'cs.lesson_plan_id')
         ->join('adm_tran_teacher_lesson_plan_course as tlc', 'cs.teacher_lesson_plan_course_id', '=', 'tlc.teacher_lesson_plan_course_id')
@@ -78,12 +85,13 @@ class LessonPlan extends Model
             'lu.unit_title',
             'lu.learning_outcome as unit_learning_outcome',
             'btl.name as blooms_taxonomy_level_name',
-            'rlps.routine_lesson_plan_session_id'
+            'rlps.routine_lesson_plan_session_id',
+            'rlps.lesson_plan_units_id'
         )
         ->groupBy('lp.lesson_plan_id', 'lp.module_title', 'cs.teacher_lesson_plan_course_session_id')
         ->get();
 
-    $lessonPlans = $lesson_plans->map(function ($lesson) use ($mst_courses_id){
+    $lessonPlans = $lesson_plans->map(function ($lesson) use ($mst_courses_id, $routineUnitIds) {
         $lesson->cos = DB::table('adm_tran_lesson_plan_cos as lp_cos')
             ->join('adm_mst_co as co', 'lp_cos.co_id', '=', 'co.co_id')
             ->leftJoin('adm_mst_co_blooms_taxonomy as co_blooms', 'co_blooms.co_id', '=', 'co.co_id')
@@ -125,11 +133,10 @@ class LessonPlan extends Model
 
         $lesson->units = DB::table('adm_tran_lesson_plan_units as lu')
             ->where('lu.lesson_plan_id', $lesson->lesson_plan_id)
-            ->select(
-                'lu.lesson_plan_units_id',
-                'lu.unit_title',
-                'lu.learning_outcome as unit_learning_outcome'
-            )
+            ->when(!empty($routineUnitIds), function ($query) use ($routineUnitIds) {
+                $query->whereIn('lu.lesson_plan_units_id', $routineUnitIds);
+            })
+            ->select('lu.lesson_plan_units_id', 'lu.unit_title', 'lu.learning_outcome as unit_learning_outcome')
             ->get();
 
         $lesson->units->transform(function ($unit) use ($lesson) {

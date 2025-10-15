@@ -1,4 +1,22 @@
 @if(isset($student_data) && $student_data)
+@php
+  $calc_total = 0;
+  
+  if(isset($questions_by_section) && $questions_by_section->count() > 0) {
+    foreach($questions_by_section as $questions) {
+      $arr = $questions->toArray();
+      $max = $arr[0]['max_attempt_question'] ?? 0;
+      
+      usort($arr, fn($a, $b) => $b['question_weightage'] <=> $a['question_weightage']);
+      
+      foreach(array_slice($arr, 0, $max) as $q) {
+        $calc_total += $q['question_weightage'];
+      }
+    }
+  }
+  
+  $display_total_marks = $student_data->total_marks ?: $calc_total;
+@endphp
 <form id="marksEditForm" method="POST">
   @csrf
   <input type="hidden" name="assign_exam_student_id" value="{{$student_data->assign_exam_student_id}}">
@@ -12,7 +30,7 @@
     <p>registration_no: {{$student_data->registration_no ?? ''}}</p>
     <h5 class="fw-bold mb-0">Edit Marks</h5>
     <div class="d-flex align-items-center gap-3 text-muted small">
-      <div class="text-dark">Calculated Marks - <span class="text-dark" id="calculatedMarks" data-expected-score="{{ $student_data->student_score ?? 0 }}">{{ (int)$student_data->student_score ?? 0 }}</span>/<span id="totalMarks">{{(int)$student_data->total_marks}}</span></div>
+      <div class="text-dark">Calculated Marks - <span class="text-dark" id="calculatedMarks" data-expected-score="{{ $student_data->student_score ?? 0 }}">{{ (int)$student_data->student_score ?? 0 }}</span>/<span id="totalMarks">{{ (int)$display_total_marks }}</span></div>
     </div>
   </div>
   

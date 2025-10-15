@@ -236,7 +236,7 @@
               checked />
             <label class="form-check-label" for="select-classes">Examination</label>
           </div>
-          <div class="form-check form-check-gray mb-2">
+          {{-- <div class="form-check form-check-gray mb-2">
             <input
               class="form-check-input input-filter"
               type="checkbox"
@@ -253,7 +253,7 @@
               data-value="off_mentorship"
               checked />
             <label class="form-check-label" for="select-classes">Offline Mentorship</label>
-          </div>
+          </div> --}}
           <div class="form-check form-check-danger mb-2">
             <input
               class="form-check-input input-filter"
@@ -299,7 +299,9 @@
             <div class="mb-3 d-flex justify-content-start my-3">
               <div class="btn-join"></div>
               <div class="mark-attendance"></div>
-              <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
+              @if(permissionCheck(['admin_routine_delete']))
+                <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
+              @endif
             </div>
             <div id="eventCenter"></div>
             <div id="eventInstructor"></div>
@@ -323,7 +325,6 @@
   <script src='{{asset(theme."assets/vendor/libs/moment/moment.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
-  <script src='{{asset(theme."assets/js/forms-pickers.js")}}'></script>
 
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection

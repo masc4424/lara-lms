@@ -212,7 +212,10 @@ class CourseController extends Controller
                 }
                 $btn .= '</div>';
               } else {
+                $btn = '';
+                if(permissionCheck(['course_section_view','All Permission'])){
                 $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
+                }
               }
               return $btn;
             })
@@ -1525,9 +1528,11 @@ class CourseController extends Controller
           }
 
 
-          $uni_var = $request->input('university_program_id') ? $request->input('university_program_id') : $up_id;         
-          $students = $students->where('ps.university_program_id',$uni_var);
-
+          $uni_var = $request->input('university_program_id') ? $request->input('university_program_id') : $up_id;   
+          
+          if($uni_var){
+            $students = $students->where('ps.university_program_id',$uni_var);
+          }
           
           if($request->input('program_id'))
           {

@@ -211,6 +211,7 @@ class RoutineController extends Controller
                           $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
 
                           $class_event =  $class_event->selectRaw("
+                          routine_head.routine_header_id,
                           routine.routine_id as id,
                           routine_head.description as title,
                           CONCAT(routine.date, 'T', routine_head.start_time)  as start,
@@ -360,6 +361,21 @@ class RoutineController extends Controller
               $validator->errors()->add('time', 'Routine cannot end on the next day. Please adjust the time or duration.');
           });
       }
+
+      $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
+      if ($clientSettings && $clientSettings->routine_start_time && $clientSettings->routine_end_time) {
+          $routineStartTime = strtotime($request->input('begin_at'));
+          $routineEndTime = strtotime('+' . $request->input('duration') . ' minutes', $routineStartTime);
+          $allowedStartTime = strtotime($clientSettings->routine_start_time);
+          $allowedEndTime = strtotime($clientSettings->routine_end_time);
+          
+          if ($routineStartTime < $allowedStartTime || $routineEndTime > $allowedEndTime) {
+              $validator->after(function ($validator) use ($allowedStartTime, $allowedEndTime) {
+                  $validator->errors()->add('time_range', 'Routine time must be between ' . 
+                      date('h:i A', $allowedStartTime) . ' and ' . date('h:i A', $allowedEndTime));
+              });
+          }
+      }
       
       // CUSTOM VALIDATION: Prevent duplicate routines at same datetime & location
       $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d');
@@ -421,7 +437,7 @@ class RoutineController extends Controller
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
           //'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
-          'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes +1 seconds', $time)),
+          'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes -1 seconds', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
           'description'=>$description,
@@ -868,7 +884,7 @@ class RoutineController extends Controller
         $shedule_list = RoutineHeaderModel::
         leftjoin('adm_tran_routine as tr','tr.routine_header_id','adm_tran_routine_header.routine_header_id')
         ->join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
-                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                          
                           ->join('courses as c',function($join) use($parentChildAccount){
                             $join->on('c.id','adm_tran_routine_header.course_id');
                             if(!empty($parentChildAccount))
@@ -890,7 +906,8 @@ class RoutineController extends Controller
                                 });
                               }  
                           })
-                          ->join('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
+                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                          ->leftjoin('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
                           ->join('users','users.id','adm_tran_routine_header.user_id')
                           ->where('adm_tran_routine_header.is_deleted','n')
                           ->where('t.is_active', 'y');
@@ -946,9 +963,10 @@ class RoutineController extends Controller
          // if ($request->input('search.value')) {              
             $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')
             ->whereNotNull('tr.routine_header_id')
-            ->get()
-            ->sortByDesc(function($item) { return $item->start_date . ' ' . $item->start_time; }) 
-            ->values();
+            ->get();
+          //dd($shedule_list);
+            //->sortByDesc(function($item) { return $item->start_date . ' ' . $item->start_time; }) 
+            //->values();
          // }
       return DataTables::of($shedule_list)
             ->addIndexColumn()

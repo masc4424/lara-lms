@@ -593,7 +593,6 @@ class CourseContentController extends Controller
  
       $filteredMediaTypes = $mediaTypes->filter(function ($mediaType) {
           return permissionCheck('media_type_' . $mediaType->code);
-          // assuming `slug` column exists in media_type table
       });
       $this->data['media_types'] = $filteredMediaTypes;
     } else {

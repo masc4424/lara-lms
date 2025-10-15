@@ -260,7 +260,7 @@ class VenueAdmitCardPrintController extends Controller
     ->first();
 
     
-    $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
+    $this->data['client_details'] = ClientModel::getPerInfo();
           
     //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
 

@@ -164,6 +164,20 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             </div>
                                           </div>
                                         </div>
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="calendar_display_type">Calendar Display Type</label>
+                                            <div class="list-group">
+                                              <select id="calendar_display_type" name="calendar_display_type" class="form-select select2" data-allow-clear="true" data-placeholder="Select Calendar Display Type" >
+                                                <option value="">Select Calendar Display Type</option>
+                                                <option value="m" {{(isset($settings->calendar_display_type) && ($settings->calendar_display_type=='m')) ? 'selected="selected"' : ''}}> Month</option>
+                                                <option value="w" {{(isset($settings->calendar_display_type) && ($settings->calendar_display_type=='w')) ? 'selected="selected"' : ''}}> Week</option>
+                                                <option value="d" {{(isset($settings->calendar_display_type) && ($settings->calendar_display_type=='d')) ? 'selected="selected"' : ''}}> Day</option>
+                                                <option value="l" {{(isset($settings->calendar_display_type) && ($settings->calendar_display_type=='l')) ? 'selected="selected"' : ''}}> List</option>
+                                              </select>
+                                            </div>
+                                          </div>
+                                        </div>
                                       </div>
                                     </div>
                                   </div>
@@ -600,6 +614,23 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             </div>
                                           </div>
 
+                                        </div>
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="routine_start_time" class="form-label">Routine Start Time </label>
+                                            <div class="d-flex">
+                                              <input type="text" id="routine_start_time" name="routine_start_time" class="form-control timepicker" placeholder="HH:MM" value="{{ old('routine_start_time', $settings->routine_start_time ?? '') }}">
+                                              <button type="button" class="btn btn-danger btn-sm d-flex" id="clearstartTime">Clear</button>
+                                            </div>
+                                          </div>
+
+                                          <div class="col-md-6">
+                                            <label for="routine_end_time" class="form-label">Routine End Time </label>
+                                            <div class="d-flex">
+                                              <input type="text" id="routine_end_time" name="routine_end_time" class="form-control timepicker" placeholder="HH:MM" value="{{ old('routine_end_time', $settings->routine_end_time ?? '') }}">
+                                              <button type="button" class="btn btn-danger btn-sm d-flex" id="clearendTime">Clear</button>
+                                            </div>
+                                          </div>
                                         </div>
                                        
                                       </div>
