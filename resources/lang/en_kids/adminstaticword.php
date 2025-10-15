@@ -1238,4 +1238,5 @@ return [
     'Units' => 'Units',
     'Attendance Sheet' => 'Attendance Sheet',
     'Unpublish' => 'Unpublish',
+    'NoStarted' => 'Not Started',
 ];
