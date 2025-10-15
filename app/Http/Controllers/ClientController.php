@@ -1422,8 +1422,13 @@ class ClientController extends Controller
           'exam_paper_format' => $request->exam_paper_format,
           'exam_enrolment_student_method' => $request->exam_enrolment_student_method,
           'calendar_display_type' => $request->calendar_display_type,
-          'routine_start_time' => date("H:i:s", strtotime($request->input('routine_start_time'))),
-          'routine_end_time' => date("H:i:s", strtotime($request->input('routine_end_time'))),
+          'routine_start_time' => $request->filled('routine_start_time') 
+              ? date("H:i:s", strtotime($request->input('routine_start_time')))
+              : null,
+
+          'routine_end_time' => $request->filled('routine_end_time') 
+              ? date("H:i:s", strtotime($request->input('routine_end_time')))
+              : null,
           'is_active'=>'y'
         ];
         if($filename1!=''){

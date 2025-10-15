@@ -618,15 +618,17 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                         <div class="row">
                                           <div class="col-md-6">
                                             <label for="routine_start_time" class="form-label">Routine Start Time </label>
-                                            <div class="list-group">
-                                              <input type="text" id="routine_start_time" name="routine_start_time" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('routine_start_time', $settings->routine_start_time ?? '') }}">
+                                            <div class="d-flex">
+                                              <input type="text" id="routine_start_time" name="routine_start_time" class="form-control timepicker" placeholder="HH:MM" value="{{ old('routine_start_time', $settings->routine_start_time ?? '') }}">
+                                              <button type="button" class="btn btn-danger btn-sm d-flex" id="clearstartTime">Clear</button>
                                             </div>
                                           </div>
 
                                           <div class="col-md-6">
                                             <label for="routine_end_time" class="form-label">Routine End Time </label>
-                                            <div class="list-group">
-                                              <input type="text" id="routine_end_time" name="routine_end_time" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('routine_end_time', $settings->routine_end_time ?? '') }}">
+                                            <div class="d-flex">
+                                              <input type="text" id="routine_end_time" name="routine_end_time" class="form-control timepicker" placeholder="HH:MM" value="{{ old('routine_end_time', $settings->routine_end_time ?? '') }}">
+                                              <button type="button" class="btn btn-danger btn-sm d-flex" id="clearendTime">Clear</button>
                                             </div>
                                           </div>
                                         </div>

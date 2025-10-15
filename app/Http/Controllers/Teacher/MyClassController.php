@@ -165,7 +165,7 @@ class MyClassController extends Controller
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
                     if(permissionCheck(['teacher_myclass_lesson_plan','All Permission'])) {
-                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                      $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
                     }
@@ -270,7 +270,7 @@ class MyClassController extends Controller
                                           <i class="ti ti-subtask me-1"></i>
                                         </a>';
                               } else {
-                                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan', $row->routine_id).'">
+                                  $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
                                           <i class="ti ti-subtask me-1"></i>
                                         </a>';
                               }
@@ -1043,6 +1043,10 @@ class MyClassController extends Controller
       ->where('client_id', Auth::user()->client_id)
       ->orderBy('created_at', 'desc')
       ->first();
+
+    if ($this->data['routine_lesson_plan'] == 0) {
+      return redirect()->route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]);
+    }
 
     if ($this->data['lesson_plans']->count() > 0) {
       $lesson = $this->data['lesson_plans'][0];
