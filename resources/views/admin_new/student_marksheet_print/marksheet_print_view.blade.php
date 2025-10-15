@@ -145,7 +145,7 @@
         <tr>
           <td class="py-2 px-3 text-center border-top border-end border-dark border-2">RCC-AU-181</td>
           <td class="py-2 px-3 border-top border-end border-dark border-2">Idea and Entrepreneurship</td>
-          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">Q</td>
+          <td class="py-2 px-3 text-center border-top border-end border-dark border-2">O</td>
           <td class="py-2 px-3 text-center border-top border-end border-dark border-2">0</td>
           <td class="py-2 px-3 text-center border-top border-end border-dark border-2">0</td>
           <td class="py-2 px-3 text-center border-top border-dark border-2">0</td>
@@ -161,7 +161,7 @@
     </table>
 
     <!-- SGPA Section -->
-    <table class="table table-bordered border-dark border-2 mb-4 mt-4">
+    <table class="table table-bordered border-dark border-2 mb-4" style="margin-top:100px">
       <tbody>
         <tr>
           <td class="py-2 px-3 border-top border-2 border-dark">
