@@ -1200,7 +1200,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/add-evaluator/{top_sheet_details_id}','TopsheetController@add_evaluator')->name('top_sheet.add_evaluator');
                     Route::any('/add-scrutinizer/{top_sheet_details_id}','TopsheetController@add_scrutinizer')->name('top_sheet.add_scrutinizer');
                     Route::any('/add-head-examiner/{top_sheet_details_id}','TopsheetController@add_head_examiner')->name('top_sheet.add_head_examiner');
-
+                    Route::any('/foil-download/{id}', 'TopsheetController@foil_download')->name('top_sheet.foil_download');
                 });
 
                 Route::prefix('schedule-exam-setup')->group(function (){
@@ -2300,6 +2300,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/generate_new_admit_card','VenueGenerateAdmitController@generate_new_admit_card')->name('generate_admit_card.generate_new_admit_card');
                     Route::any('/admit_card_assign_student/{id}', 'VenueGenerateAdmitController@admit_card_assign_student')->name('generate_admit_card.admit_card_assign_student');
                     Route::any('/add_new_admit_card/{id}', 'VenueGenerateAdmitController@add_new_admit_card')->name('generate_admit_card.add_new_admit_card');
+                    Route::any('/admit_card_publish/{id}', 'VenueGenerateAdmitController@admit_card_publish')->name('generate_admit_card.admit_card_publish');
 
                 });
 

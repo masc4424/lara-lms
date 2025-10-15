@@ -774,7 +774,7 @@
             </a>
           </li>
           @endif
-          @if(permissionCheck(['print_marksheet','All Permission']))
+          @if(permissionCheck(['under_development','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1, 'active open') }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
               <div data-i18n="Exam">Print</div>

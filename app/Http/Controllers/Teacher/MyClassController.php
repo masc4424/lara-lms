@@ -57,29 +57,6 @@ class MyClassController extends Controller
 
       $schedule_class = RoutineModel::getMyClass($is_scheduled = true, $search_param);
       //dd($schedule_class);
-
-      $schedule_class = collect($schedule_class)->sortBy(function ($class) {
-        $current_time = str_replace(':', '', date("H:i:s"));
-        $start_time = str_replace(':', '', $class->start_time);
-        $end_time   = str_replace(':', '', $class->end_time);
-        $is_today   = \Carbon\Carbon::parse($class->date)->isToday();
-
-        if ($is_today) {
-          if ($current_time > $start_time && $current_time < $end_time) {
-            return 1;
-          } elseif ($current_time < $start_time) {
-              return 2;
-          } else {
-              return 3;
-          }
-        } else {
-            if (\Carbon\Carbon::parse($class->date)->isFuture()) {
-                return 2;
-            } else {
-                return 3;
-            }
-        }
-      })->values();
   
       return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
