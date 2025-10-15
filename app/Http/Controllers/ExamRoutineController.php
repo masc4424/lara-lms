@@ -48,8 +48,13 @@ class ExamRoutineController extends Controller
     }
     $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
     $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
-   
     $this->data['courses'] = Course::getClientCourse();
+    $this->data['schedules'] = ExamScheduleModel::where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
+                                                ->select(
+                                                  'adm_tran_examination_schedule.examination_schedule_id',
+                                                  'adm_tran_examination_schedule.schedule_title as schedule_title' 
+                                                )
+                                                ->get();
 
     return view(view_admin.'.exam_routine.index',$this->data);
 
@@ -57,7 +62,7 @@ class ExamRoutineController extends Controller
 
   public function fetch_events(Request $request)
   {
-
+    $examination_schedule_id = $request->examination_schedule_id ? $request->examination_schedule_id : '-1';
     $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
@@ -80,6 +85,14 @@ class ExamRoutineController extends Controller
                             }
 
                           });
+
+                          if($examination_schedule_id)
+                          {
+
+                            // $exam_event =  $exam_event->where('details.course_id',$request->course);
+                            $exam_event =  $exam_event->where('details.examination_schedule_id',$examination_schedule_id);
+
+                          }
         
                           if($request->course)
                           {
@@ -92,9 +105,9 @@ class ExamRoutineController extends Controller
 
                           $exam_event =  $exam_event->selectRaw("
                           slot.examination_schedule_slot_id as id,
-                          schedule.schedule_title as title,
+                          courses.title as title,
                           CONCAT(slot.date, 'T', slot.start_time)  as start,
-                          courses.title as course_name,
+                          schedule.schedule_title as course_name,
                           'on_exam' as calendar
                         ")
                     
@@ -125,22 +138,16 @@ class ExamRoutineController extends Controller
    */
   public function create(Request $request)
   {
-
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
-     
     $this->data['courses'] = Course::getClientCourse();
     $this->data['sections'] = SectionModel::getClientSection();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
-    $schedule_titles = ExamScheduleModel::where('client_id', Auth::user()->client_id)
-      ->where('is_active', 'y')
-      ->pluck('schedule_title', 'examination_schedule_id');
+    $schedule_titles = ExamScheduleModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->pluck('schedule_title', 'examination_schedule_id');
     $this->data['schedule_titles'] = $schedule_titles;
     $this->data['semester'] = ProgramModel::getClientProgram();
     if($request->isMethod('post')){
-
-    
       /*Validation*/
       $data = [
         'term_id'=>'required',
@@ -153,12 +160,8 @@ class ExamRoutineController extends Controller
         'begin_at'=>'required',
         'duration'=>'required'
       ];
-
-
       $validator = Validator::make($request->all(),$data, []);
-
       $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->customRadioImage)->count();
-
       if(($request->input('class_mode') != 'off') && ($omp_details_id == 0))
       {
 
@@ -321,14 +324,12 @@ class ExamRoutineController extends Controller
   
   public function manual_create(Request $request)
   {
-    $this->data['schedules'] = ExamScheduleModel::
-    where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
-    ->select(
-        'adm_tran_examination_schedule.examination_schedule_id',
-        'adm_tran_examination_schedule.schedule_title as schedule_title' 
-    )
-    ->get();
-
+    $this->data['schedules'] = ExamScheduleModel::where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
+                                                ->select(
+                                                  'adm_tran_examination_schedule.examination_schedule_id',
+                                                  'adm_tran_examination_schedule.schedule_title as schedule_title' 
+                                                )
+                                                ->get();
     if ($request->isMethod('post')) {
 
         $validator = Validator::make($request->all(), [
