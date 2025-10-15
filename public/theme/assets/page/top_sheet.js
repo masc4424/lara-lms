@@ -12,7 +12,7 @@ window.onload = (function () {
       },
       columns: [
         {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"},
-        {data: 'download_foil', name: 'download_foil', width: '5%', orderable: false, searchable: false, className: "text-center d-none"},
+        {data: 'download_foil', name: 'download_foil', width: '5%', orderable: false, searchable: false, className: "text-center"},
         {data: 'schedule_title', name: 'schedule_title', width: '30%'},
         {data: 'course_name', name: 'course_name', width: '30%'},
         {data: 'course_code', name: 'course_code', width: '30%'},
