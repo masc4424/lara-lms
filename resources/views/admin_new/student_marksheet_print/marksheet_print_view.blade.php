@@ -161,7 +161,7 @@
     </table>
 
     <!-- SGPA Section -->
-    <table class="table table-bordered border-dark border-2 mb-0 mt-4">
+    <table class="table table-bordered border-dark border-2 mb-4 mt-4">
       <tbody>
         <tr>
           <td class="py-2 px-3 border-top border-2 border-dark">
@@ -182,24 +182,25 @@
     </table>
 
     <!-- Footer Section -->
-    <div class="mt-4 d-flex justify-content-between align-items-center">
+    <div class="position-relative d-flex justify-content-between align-items-center" style="margin-top: 35px">
       <!-- Date on the left -->
-      <div class="text-start">
-        <strong>Date:</strong> 14/10/2025
+      <div class="text-start" style="padding-left: 170px; position: absolute; left: 0;">
+        14/10/2025
       </div>
 
       <!-- QR in the center -->
-      <div class="text-center">
-        <strong>QR</strong><br>
-        <div class="d-inline-block border border-2 border-dark p-4">
-          <!-- Placeholder for QR code -->
-          <img src="https://chart.googleapis.com/chart?cht=qr&chs=120x120&chl={{ urlencode('Student: ADRISH MAJI, Roll: 1170012440/01') }}" alt="QR Code">
-        </div>
+      <div class="text-center mx-auto">
+          <div class="d-inline-block">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode('Student: ADRISH MAJI, Roll: 1170012440/01, Registration: 241176110001, SGPA: 9.60') }}" 
+                  alt="QR Code">
+          </div>
       </div>
 
       <!-- Signature on the right -->
-      <div class="text-end">
-        <strong>Signature</strong>
+      <div class="text-end" style="padding-right: 170px; position: absolute; right: 0; top: 20px;">
+        <img src="https://img.freepik.com/premium-vector/abstract-fake-signature-documents-contracts-isolated-white-background_608189-1150.jpg" 
+            alt="Signature" 
+            style="width: 150px; height: auto;">
       </div>
     </div>
   </div>
