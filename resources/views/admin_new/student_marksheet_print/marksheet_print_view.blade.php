@@ -197,7 +197,7 @@
       </div>
 
       <!-- Signature on the right -->
-      <div class="text-end" style="padding-right: 170px; position: absolute; right: 0; top: 20px;">
+      <div class="text-end" style="padding-right: 110px; position: absolute; right: 0; top: - 20px;">
         <img src="https://img.freepik.com/premium-vector/abstract-fake-signature-documents-contracts-isolated-white-background_608189-1150.jpg" 
             alt="Signature" 
             style="width: 150px; height: auto;">
