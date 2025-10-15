@@ -31,8 +31,8 @@ window.onload = (function () {
           columnDefs: [
               
           ],
-          
-          order: [[5, 'asc']],
+          ordering: false,
+          // order: [[5, 'asc']],
       };
 
       loadDT(dt_ajax_table, config);

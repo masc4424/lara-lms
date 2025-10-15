@@ -683,7 +683,7 @@
 
       <!-- Post Exam -->
       @if(permissionCheck(['attendance_sheet_entry','assign_evaluator','upload_answer_sheet','evaluation','result_entry','manual_result_entry','result_templates','schedule_result_template','result_process','print_marksheet','foil_distribution','top_sheet','All Permission']))
-      <li class="menu-item  {{ Nav::hasSegment(['foil_distribution','top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
+      <li class="menu-item  {{ Nav::hasSegment(['foil_distribution','top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','student_attendance_sheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
@@ -774,22 +774,30 @@
             </a>
           </li>
           @endif
-          {{-- @if(permissionCheck(['print_marksheet','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1,'active open') }}">
+          @if(permissionCheck(['print_marksheet','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1, 'active open') }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
               <div data-i18n="Exam">Print</div>
             </a>
             <ul class="menu-sub">
               @if(permissionCheck(['print_marksheet','All Permission']))
-              <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1) }}" >
-                <a href="{{route('student_marksheet_print.index')}}" class="menu-link">
+              <li class="menu-item {{ Nav::isRoute('student_marksheet_print.marksheet_print_view') }}" >
+                <a href="{{route('student_marksheet_print.marksheet_print_view')}}" class="menu-link">
                   <div data-i18n="{{ __('adminstaticword.Marks') }}">{{ __('adminstaticword.Marks') }} </div>
                 </a>
               </li>
-              @endif 
+              @endif
+              
+              @if(permissionCheck(['print_marksheet','All Permission']))
+              <li class="menu-item {{ Nav::isRoute('student_attendance_sheet_print.attendancesheet_print_view') }}" >
+                <a href="{{route('student_attendance_sheet_print.attendancesheet_print_view')}}" class="menu-link">
+                  <div data-i18n="{{ __('adminstaticword.Attandance') }}">{{ __('adminstaticword.Attendance Sheet') }} </div>
+                </a>
+              </li>
+              @endif
             </ul>
           </li>
-          @endif --}}
+          @endif
         </ul>
       </li>
       @endif

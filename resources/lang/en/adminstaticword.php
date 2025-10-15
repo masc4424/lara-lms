@@ -1753,4 +1753,5 @@ return [
     'Fathers' => 'Father\'s',
     'Units' => 'Units',
     'Format' => 'Format',
+    'Attendance Sheet' => 'Attendance Sheet'
 ];

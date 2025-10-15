@@ -2358,6 +2358,9 @@ Route::prefix('question')->group(function (){
 
                 Route::any('/program_list_by_schedule/{id}','StudentMarksheetPrintController@program_list_by_schedule')->name('student_marksheet_print.program_list_by_schedule');
 
+                Route::any('/marksheet-print-view','StudentMarksheetPrintController@marksheet_print_view')->name('student_marksheet_print.marksheet_print_view');
+                Route::any('/attendancesheet-print-view','StudentMarksheetPrintController@attendancesheet_print_view')->name('student_attendance_sheet_print.attendancesheet_print_view');
+
 
                 });
 

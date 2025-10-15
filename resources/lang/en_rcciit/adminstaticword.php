@@ -1711,4 +1711,5 @@ return [
     'Mothers' => 'Mother\'s',
     'Fathers' => 'Father\'s',
     'Units' => 'Units',
+    'Attendance Sheet' => 'Attendance Sheet',
 ];
