@@ -50,23 +50,19 @@
 </div>
 @endif
 
-{{-- <div class="row g-2">
-  <div class="col-md-2 mb-3">
+<div class="row g-2">
+  <div class="col-md-4 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Courses">
-
-        <option value="">Course</option>
-
-        @foreach($courses as $key=>$value)
-
-        <option value="{{$value->id}}">{{$value->title}}</option>
-
+      <select id="examinationScheduleId" class="form-select select2 filter_calendar_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Schedule') }}">
+        <option value="">{{ __('adminstaticword.Schedule') }}</option>
+        @foreach($schedules as $value)
+        <option value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
         @endforeach
       </select>
     </div>
   </div>
 
-</div> --}}
+</div>
 
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
@@ -76,11 +72,11 @@
         <div class="d-grid">
 
           @if(permissionCheck(['examination_routine_auto_create']))
-          <a class="btn btn-primary btn-toggle-sidebar mb-1" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+          <!-- <a class="btn btn-primary btn-toggle-sidebar mb-1" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a> -->
           @endif
 
           @if(permissionCheck(['examination_routine_manual_create']))
-          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.manual_create')}}"><i class="ti ti-plus me-1"></i> Manual Create Routine </a>
+          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.manual_create')}}"><i class="ti ti-plus me-1"></i> Create Routine </a>
           @endif 
         </div>
       </div>

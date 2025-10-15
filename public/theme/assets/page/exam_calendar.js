@@ -147,7 +147,7 @@ $( document ).ready(function() {
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
       // Fetch Events from API endpoint reference
-      var course = $('#course').val();
+      var examinationScheduleId = $('#examinationScheduleId').val();
 
       $.ajax({
         headers: {
@@ -155,7 +155,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/exam-routine/fetch-events',
         type:"get",
-        data:{course:course},
+        data:{examination_schedule_id:examinationScheduleId},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -460,11 +460,11 @@ $( document ).ready(function() {
     // });
 
     // Call removeEvent function
-    btnDeleteEvent.addEventListener('click', e => {
-      removeEvent(parseInt(eventToUpdate.id));
-      // eventToUpdate.remove();
-      bsAddEventSidebar.hide();
-    });
+    // btnDeleteEvent.addEventListener('click', e => {
+    //   removeEvent(parseInt(eventToUpdate.id));
+    //   // eventToUpdate.remove();
+    //   bsAddEventSidebar.hide();
+    // });
 
     // Reset event form inputs values
     // ------------------------------------------------
@@ -529,7 +529,7 @@ $( document ).ready(function() {
       appOverlay.classList.remove('show');
     });
 
-    $('.filter_data').on('change', function() {
+    $('.filter_calendar_data').on('change', function() {
       calendar.refetchEvents();
     })
 
