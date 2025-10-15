@@ -38,6 +38,9 @@ use App\Models\ExamScheduleFoilModel;
 use App\Models\FoilRegistrationQuestionPapperModel;
 use App\AssignExamTeacherModel;
 use App\AssignExamTeacherStudentModel;
+use App\Models\ExamScheduleStudent;
+use App\ClientModel;
+
 class TopsheetController extends Controller
 {
   public function index(Request $request)
@@ -201,6 +204,10 @@ class TopsheetController extends Controller
           }
           return $btn;
         })
+        ->addColumn('download_foil', function($row){
+            $btn = '<a href="'.route("top_sheet.foil_download", ['id' => $row->exam_schedule_foil_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-printer"></i></a>';
+            return $btn;
+        })
         ->addColumn('action', function($row) {
           $btn = '';
           if(permissionCheck(['top_sheet_view','All Permission'])){
@@ -209,7 +216,7 @@ class TopsheetController extends Controller
           return $btn;
         })
 
-        ->rawColumns(['evaluator','scrutinizer','head_examiner','evaluator_recept_date','evaluator_submition_date','evaluator_reback_date','scrutinizer_recept_date','scrutinizer_submition_date','scrutinizer_reback_date','head_examiner_recept_date','head_examiner_submition_date','head_examiner_reback_date','evaluation_status', 'scrutiny_status', 'hoe_status', 'action'])
+        ->rawColumns(['evaluator','scrutinizer','head_examiner','evaluator_recept_date','evaluator_submition_date','evaluator_reback_date','scrutinizer_recept_date','scrutinizer_submition_date','scrutinizer_reback_date','head_examiner_recept_date','head_examiner_submition_date','head_examiner_reback_date','evaluation_status', 'scrutiny_status', 'hoe_status', 'action', 'download_foil'])
         ->make(true);
     } 
     else 
@@ -1257,4 +1264,37 @@ class TopsheetController extends Controller
           ]);
       }
   }
+
+  public function foil_download(Request $request, $id)
+  { 
+    $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
+      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+      ->leftJoin('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_id', '=', 'es.examination_schedule_id')
+      ->leftJoin('adm_tran_exam_schedule_foil as esf', 'esf.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
+      ->leftJoin('adm_tran_top_sheet_details as tsd', 'tsd.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
+      ->leftJoin('users as u', 'u.identification_number', '=', 'ess.registration_no')
+      ->leftJoin('adm_mst_gender as g', 'g.gender_id', '=', 'u.gender_id')
+      ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', '=', 'u.identification_number')
+      ->where('ess.exam_schedule_student_id', $id)
+      ->select(
+          'ess.*',
+          'es.*',
+          'esd.*',
+          'esf.*',
+          'tsd.*',
+          'g.name as gender_name',
+          'spd.fathers_name',
+          'u.dob as student_dob',
+          'u.identification_number'
+        )
+        ->first();
+
+    $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    return view(theme_admin.'.top_sheet.foil_template', $this->data);
+  }
+
+
+
 }
