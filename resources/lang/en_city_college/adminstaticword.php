@@ -1355,7 +1355,7 @@ return [
     'ACTION' => 'ACTION',
     'Ongoing' => 'Ongoing',
     'Finished' => 'Finished',
-    'NoStarted' => 'No Started',
+    'NoStarted' => 'Not Started',
     'Joinhere' => 'Join here',
     'NoMark' => 'NoMark',
     'JoinNow' => 'Join Now',
