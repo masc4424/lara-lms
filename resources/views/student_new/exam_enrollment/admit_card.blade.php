@@ -1,5 +1,5 @@
 @extends(view_admin.'/layouts.master_admit_card')
-@section('title', 'Admit Card')
+@section('title', __('adminstaticword.Admit') . ' ' . __('adminstaticword.Card'))
 @section('body')
 
 <div class="container-fluid bg-white p-3 p-md-4">
@@ -16,7 +16,7 @@
               {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} 
             @endif" 
             alt="{{ $project_title }}" 
-            class="img-fluid" style="max-width: 120px;">
+            class="img-fluid">
         </div>
 
         <!-- Center Text -->
@@ -35,19 +35,19 @@
       </div>
     </div>
 
-    <hr class="text-black">
+    <hr class="mt-0 text-black">
 
     <!-- ===== Candidate Details ===== -->
-    <div class="mb-3">
+    <div class="">
       <div class="row">
         <!-- Candidate Info -->
         <div class="col-12 col-md-9 mb-3 mb-md-0">
-          <h5>Candidate Details</h5>
+          <h5 class="ms-3">Candidate Details</h5>
           <div class="table-responsive">
             <table class="table table-borderless table-sm mb-0">
               <tr><td class="fw-bold">Srl. No.:</td><td>RCCT/S2/R/1170012079</td></tr>
-              <tr><td class="fw-bold">Name of the Candidate:</td><td>SOHOM ROY</td></tr>
-              <tr><td class="fw-bold">Roll Number:</td><td>1170012079</td></tr>
+              <tr><td class="fw-bold">Name of the Candidate:</td><td>{{ $schedule['full_name']}}</td></tr>
+              <tr><td class="fw-bold">Roll Number:</td><td class="fw-bold">1170012079</td></tr>
               <tr><td class="fw-bold">Registration No.:</td><td>241170112079 OF 2024 – 2025</td></tr>
               <tr><td class="fw-bold">To be Examination for:</td><td>B.Tech – CSE</td></tr>
               <tr><td class="fw-bold">Semester:</td><td>SEM – 2</td></tr>
@@ -57,11 +57,30 @@
 
         <!-- Photo + Signature -->
         <div class="col-12 col-md-3 text-center">
-          <div class="border border-dark mb-3" style="aspect-ratio: 3/4;">
-            <img src="{{ url('images/student_photo_placeholder.png') }}" alt="Candidate Photo" class="img-fluid h-100 w-100">
+          <div class="border border-dark mb-3 d-flex justify-content-center align-items-center overflow-hidden" style="aspect-ratio: 3/4;">
+            @php
+              $profileImg = $schedule['user_img'] ?? null;
+              $instructorName = $schedule->full_name ?? 'User';
+            @endphp
+
+            @if($profileImg && App\Helpers\ImageHelper::file_exists_check('profile_img/' . $profileImg))
+              @php
+                $imagePath = App\Helpers\ImageHelper::file_get_path('profile_img/' . $profileImg);
+              @endphp
+              <img src="{{ $imagePath }}" alt="Avatar" class="w-100 h-100 object-fit-cover">
+            @else
+              @php
+                $shortName = strtoupper(substr($instructorName, 0, 1));
+                $imagePath = default_user_profile_image($shortName, "");
+              @endphp
+              <div class="w-100 h-100 d-flex justify-content-center align-items-center bg-light text-dark fw-bold" style="font-size: 2rem;">
+                {!! $imagePath !!}
+              </div>
+            @endif
           </div>
+
           <div class="border border-dark" style="aspect-ratio: 3/1;">
-            <img src="https://img.freepik.com/premium-vector/abstract-fake-signature-documents-contracts-isolated-white-background_608189-1150.jpg" 
+            <img src="{{ url('images/default/signature.png') }}"
               alt="Signature" class="img-fluid h-100 w-100">
           </div>
         </div>
@@ -82,12 +101,12 @@
       </div>
     </div>
 
-    <hr class="text-black">
+    <hr class="mt-0 text-black">
 
     <!-- ===== Papers Table ===== -->
     <h5>Papers to be Appeared For:</h5>
     <div class="table-responsive">
-      <table class="table table-bordered border-dark mb-4 mt-3">
+      <table class="table table-bordered border-dark mb-4">
         <thead class="text-center">
           <tr>
             <th>Sl.No</th>
@@ -120,7 +139,7 @@
 
 <div class="layout-demo-info text-end mt-3">
   <button class="btn btn-primary" id="print_button">
-    {{__('adminstaticword.Print') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}
+    {{__('adminstaticword.Print') }}
   </button>
 </div>
 @endsection

@@ -746,14 +746,13 @@ class ExamEnrollmentController extends Controller
         //   ->first();
 
         $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
-        ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
-        ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
-        ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', 'u.identification_number')
-        ->where('ess.exam_schedule_student_id', $id)
-        ->select('ess.*', 'es.*', 'g.name as gender_name', 'spd.fathers_name', 'u.dob as student_dob')
-        ->first();
-
+            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
+            ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
+            ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
+            ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', 'u.identification_number')
+            ->where('ess.exam_schedule_student_id', $id)
+            ->select('ess.*', 'es.*', 'u.user_img', 'u.full_name')
+            ->first();
         
         $this->data['client_details'] = ClientModel::getPerInfo();
             
