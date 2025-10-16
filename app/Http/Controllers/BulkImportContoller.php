@@ -128,6 +128,7 @@ use App\Models\ExamScheduleDetailsModel;
 use App\Models\ExamScheduleVenueModel;
 use App\Models\BulkImportValidation;
 use App\Models\SystemDowloadGnFile;
+use App\MstCourse;
 use App\Helpers\ImageHelper;
 use ZipArchive;
 
@@ -5793,7 +5794,7 @@ class BulkImportContoller extends Controller
 
         /*Acadamic Structure*/
 
-        $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+        $academic_structure_group = AcademicGroupModel::from('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
        
@@ -5815,7 +5816,7 @@ class BulkImportContoller extends Controller
 
         /*Level*/
 
-        $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+        $academic_structure_g = AcademicGroupModel::from('adm_tran_academic_group as t1')
         ->select('t1.name','t1.academic_group_id')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.name',$this->data['row']->c4)
@@ -5992,7 +5993,7 @@ class BulkImportContoller extends Controller
 
       /*Acadamic Structure*/
 
-      $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+      $academic_structure_group = AcademicGroupModel::from('adm_tran_academic_group as t1')
       ->select('t1.name','t1.academic_group_id')
       ->where('t1.client_id',Auth::User()->client_id)
       
@@ -6014,7 +6015,7 @@ class BulkImportContoller extends Controller
 
       /*Level*/
 
-      $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+      $academic_structure_g = AcademicGroupModel::from('adm_tran_academic_group as t1')
       ->select('t1.name','t1.academic_group_id')
       ->where('t1.client_id',Auth::User()->client_id)
       ->where('t1.name',$this->data['row']->c4)
@@ -6104,7 +6105,7 @@ class BulkImportContoller extends Controller
 
       /*Acadamic Structure*/
 
-      $academic_structure_group = DB::table('adm_tran_academic_group as t1')
+      $academic_structure_group = AcademicGroupModel::from('adm_tran_academic_group as t1')
       ->select('t1.name','t1.academic_group_id')
       ->where('t1.client_id',Auth::User()->client_id)
       
@@ -6126,7 +6127,7 @@ class BulkImportContoller extends Controller
 
       /*Level*/
 
-      $academic_structure_g = DB::table('adm_tran_academic_group as t1')
+      $academic_structure_g = AcademicGroupModel::from('adm_tran_academic_group as t1')
       ->select('t1.name','t1.academic_group_id')
       ->where('t1.client_id',Auth::User()->client_id)
       ->where('t1.name',$this->data['row']->c4)
@@ -6265,7 +6266,7 @@ class BulkImportContoller extends Controller
 
         */
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -6426,7 +6427,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -6587,7 +6588,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -6678,7 +6679,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -6769,7 +6770,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -6860,7 +6861,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -6951,7 +6952,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7042,7 +7043,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7133,7 +7134,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7224,7 +7225,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7315,7 +7316,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7406,7 +7407,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7497,7 +7498,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7588,7 +7589,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7679,7 +7680,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7770,7 +7771,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7861,7 +7862,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -7952,7 +7953,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8043,7 +8044,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8134,7 +8135,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8225,7 +8226,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8316,7 +8317,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8407,7 +8408,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8498,7 +8499,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8589,7 +8590,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8680,7 +8681,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8771,7 +8772,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8862,7 +8863,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -8953,7 +8954,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -9044,7 +9045,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -9135,7 +9136,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -9227,7 +9228,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -9320,7 +9321,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -9554,7 +9555,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -9849,7 +9850,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $course_code = DB::table('adm_mst_courses as t1')
+         $course_code = MstCourse::from('adm_mst_courses as t1')
         ->select('t1.course_code')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
