@@ -958,7 +958,7 @@ class DepartmentController extends Controller
     }
   }
 
-  public function updateElectiveGroup(Request $request, $program_id, $sem_id, $elective_group_id)
+  public function updateElectiveGroup(Request $request, $program_id, $sem_id, $elective_group_id=NULL)
   {
     if ($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [
