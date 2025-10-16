@@ -48,7 +48,7 @@
               <tr><td class="fw-bold">Srl. No.:</td><td>RCCT/S2/R/1170012079</td></tr>
               <tr><td class="fw-bold">Name of the Candidate:</td><td>{{ $schedule['full_name']}}</td></tr>
               <tr><td class="fw-bold">Roll Number:</td><td class="fw-bold">1170012079</td></tr>
-              <tr><td class="fw-bold">Registration No.:</td><td>241170112079 OF 2024 – 2025</td></tr>
+              <tr><td class="fw-bold">Registration No.:</td><td>{{ $schedule['registration_no']}} OF 2024 – 2025</td></tr>
               <tr><td class="fw-bold">To be Examination for:</td><td>B.Tech – CSE</td></tr>
               <tr><td class="fw-bold">Semester:</td><td>SEM – 2</td></tr>
             </table>
@@ -116,6 +116,14 @@
           </tr>
         </thead>
         <tbody>
+          <tr><td>1</td><td>RCC-BSC-EE-201</td><td>Basic Electrical Engineering</td><td></td></tr>
+          <tr><td>2</td><td>RCC-BSC-PH-201</td><td>Physics</td><td></td></tr>
+          <tr><td>3</td><td>RCC-HSMC-201</td><td>UHV – II Understanding Harmony</td><td></td></tr>
+          <tr><td>4</td><td>RCC-BSM-MA-201</td><td>Mathematics – II A</td><td></td></tr>
+          <tr><td>5</td><td>RCC-BSC-PH-291</td><td>Physics Laboratory</td><td></td></tr>
+          <tr><td>6</td><td>RCC-BSC-EE-291</td><td>Basic Electrical Engineering Laboratory</td><td></td></tr>
+          <tr><td>7</td><td>RCC-ESC-ME-292</td><td>Workshop / Manufacturing Practices</td><td></td></tr>
+          <tr><td>8</td><td>RCC-AU-282</td><td>NSS & Yoga</td><td></td></tr>
           <tr><td>1</td><td>RCC-BSC-EE-201</td><td>Basic Electrical Engineering</td><td></td></tr>
           <tr><td>2</td><td>RCC-BSC-PH-201</td><td>Physics</td><td></td></tr>
           <tr><td>3</td><td>RCC-HSMC-201</td><td>UHV – II Understanding Harmony</td><td></td></tr>

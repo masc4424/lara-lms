@@ -735,16 +735,7 @@ class ExamEnrollmentController extends Controller
     }
 
     public function admit_card_print(Request $request, $id)
-    { 
-        // $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
-        //   ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
-        //   ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
-        //   ->leftJoin('users as u','u.id','ast.user_id')
-        //   ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
-        //   ->where('ess.exam_schedule_student_id', $id)
-        //   ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
-        //   ->first();
-
+    {
         $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
             ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
             ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
@@ -759,7 +750,6 @@ class ExamEnrollmentController extends Controller
         //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
 
         $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-        return view(view_student.'.exam_enrollment.admit_card', $this->data);
-        
+        return view(view_student.'.exam_enrollment.admit_card', $this->data); 
     }
 }
