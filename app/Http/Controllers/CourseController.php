@@ -1624,6 +1624,8 @@ class CourseController extends Controller
       
       
       $this->data['course_sections'] = $course_sections->get();
+
+      //dd($this->data['course_sections']);
       
       if($up_id){ 
         $active_section = $course_sections->where(['cu.section_id' => $sid, 'cu.university_program_id' => $up_id]); 
@@ -1634,7 +1636,7 @@ class CourseController extends Controller
 
      
       $this->data['active_section'] = $active_section;
-      //dd($this->data['active_section']);
+      //dd($this->data['course_sections'], $this->data['active_section']);
       $this->data['sid'] = $sid;
       $this->data['up_id'] = $up_id;
       $this->data['title'] = __('adminstaticword.Students');
