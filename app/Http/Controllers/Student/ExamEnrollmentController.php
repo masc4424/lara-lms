@@ -736,20 +736,33 @@ class ExamEnrollmentController extends Controller
 
     public function admit_card_print(Request $request, $id)
     {
-        $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
-            ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
-            ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
-            ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', 'u.identification_number')
+        $studentSchedule = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
+            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+            ->leftjoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', 'es.examination_schedule_id')
+            ->leftJoin('adm_mst_university_program as up','up.university_program_id', 'esup.university_program_id')
+            ->leftjoin('adm_tran_examination_schedule_program_or_semester as esps', 'esps.examination_schedule_id', 'es.examination_schedule_id')
+            ->leftJoin('adm_mst_program as p','p.program_id', 'esps.program_id')
+            ->leftJoin('users as u', 'u.identification_number', '=', 'ess.registration_no')
+            ->select('ess.*', 'es.examination_schedule_id', 'u.user_img', 'u.full_name', 'up.name as program_name', 'p.name as semester_name')
             ->where('ess.exam_schedule_student_id', $id)
-            ->select('ess.*', 'es.*', 'u.user_img', 'u.full_name')
             ->first();
-        
-        $this->data['client_details'] = ClientModel::getPerInfo();
-            
-        //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
 
+        $examScheduleId = $studentSchedule->examination_schedule_id;
+
+        $this->data['schedule'] = DB::table('adm_tran_examination_schedule_details as esd')
+            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'esd.mst_courses_id')
+            ->where('esd.examination_schedule_id', $examScheduleId)
+            ->select('mc.mst_courses_id', 'mc.course_code', 'mc.course_name', 'esd.*')
+            ->get();
+
+        $this->data['student'] = $studentSchedule;
+        $this->data['client_details'] = ClientModel::getPerInfo();
         $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-        return view(view_student.'.exam_enrollment.admit_card', $this->data); 
+
+        // 🔹 Debug if needed
+        // dd($this->data['schedule']);
+
+        return view(view_student . '.exam_enrollment.admit_card', $this->data);
     }
+
 }
