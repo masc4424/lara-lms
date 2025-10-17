@@ -1813,7 +1813,7 @@ Route::prefix('question')->group(function (){
 
                     Route::prefix('course')->group(function (){
                     
-                        Route::any('/todays-course','ReportsContoller@todays_course')->name('reports.course.todays');
+                        Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');
                         Route::any('/student-course','ReportsContoller@student_course')->name('reports.course.student');
 
                         Route::any('/student-course-list/{course_id}','ReportsContoller@student_course_list')->name('reports.course.student.list');
@@ -2767,6 +2767,7 @@ Route::prefix('mentorship-diary')->group(function () {
         Route::any('/mentee-details/{student_id}','MentorController@student_details')->name('mentors.student_details');
         Route::any('/change-mentor/{mentor_id}/{student_id}','MentorController@change_mentor')->name('mentors.change_mentor');
         Route::any('/delete-mentor/{id}','MentorController@delete')->name('mentors.delete');
+        Route::any('/add_mentor/{id}','MentorController@add_mentor')->name('mentors.add_mentor');
     });
  
     Route::prefix('change-mentor-request')->group(function () {

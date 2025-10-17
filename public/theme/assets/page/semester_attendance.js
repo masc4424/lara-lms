@@ -42,38 +42,38 @@ window.onload = (function () {
                 {
                     extend: 'collection',
                     className: 'btn btn-label-primary dropdown-toggle',
-                    text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export</span>',
+                    text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export Detailed Report</span>',
                     buttons: [
-                        {
-                            extend: 'csv',
-                            text: '<i class="ti ti-file-text me-1"></i>CSV',
-                            className: 'dropdown-item',
-                            exportOptions: { columns: [0, 1, 2] }
-                        },
-                        {
-                            extend: 'excel',
-                            text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
-                            className: 'dropdown-item',
-                            exportOptions: { columns: [0, 1, 2] }
-                        },
-                        {
-                            extend: 'pdf',
-                            text: '<i class="ti ti-file-description me-1"></i>PDF',
-                            className: 'dropdown-item',
-                            exportOptions: { columns: [0, 1, 2] },
-                            customize: function (doc) {
-                                doc.styles.tableHeader.alignment = 'center';
-                                doc.content[1].table.body.forEach(function (row) {
-                                    row.forEach(function (cell) {
-                                        cell.alignment = 'center';
-                                    });
-                                });
-                                doc.content[1].margin = [80, 20, 80, 20];
-                                doc.styles.tableHeader.fontSize = 12;
-                                doc.styles.tableHeader.bold = true;
-                                doc.content[1].table.widths = ['30%', '30%', '40%'];
-                            }
-                        }
+                        // {
+                        //     extend: 'csv',
+                        //     text: '<i class="ti ti-file-text me-1"></i>CSV',
+                        //     className: 'dropdown-item',
+                        //     exportOptions: { columns: [0, 1, 2] }
+                        // },
+                        // {
+                        //     extend: 'excel',
+                        //     text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
+                        //     className: 'dropdown-item',
+                        //     exportOptions: { columns: [0, 1, 2] }
+                        // },
+                        // {
+                        //     extend: 'pdf',
+                        //     text: '<i class="ti ti-file-description me-1"></i>PDF',
+                        //     className: 'dropdown-item',
+                        //     exportOptions: { columns: [0, 1, 2] },
+                        //     customize: function (doc) {
+                        //         doc.styles.tableHeader.alignment = 'center';
+                        //         doc.content[1].table.body.forEach(function (row) {
+                        //             row.forEach(function (cell) {
+                        //                 cell.alignment = 'center';
+                        //             });
+                        //         });
+                        //         doc.content[1].margin = [80, 20, 80, 20];
+                        //         doc.styles.tableHeader.fontSize = 12;
+                        //         doc.styles.tableHeader.bold = true;
+                        //         doc.content[1].table.widths = ['30%', '30%', '40%'];
+                        //     }
+                        // }
                     ]
                 }
             ]
