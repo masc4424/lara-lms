@@ -27,6 +27,8 @@ use App\Models\ActivityLog;
 use App\AwardModel;
 use App\DegreeTypeModel;
 use App\Models\UniversityProgramCourseModel;
+use App\Models\ExamScheduleStudent;
+use App\ClientModel;
 
 class ExamEnrollmentController extends Controller
 {
@@ -58,7 +60,7 @@ class ExamEnrollmentController extends Controller
                     $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
                         ->where('esa.student_id', '=', Auth::user()->id);
                 })
-                ->join('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
+                ->leftJoin('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
                 ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
                 ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
                 ->orderBy('es.examination_schedule_id','DESC')
@@ -88,7 +90,7 @@ class ExamEnrollmentController extends Controller
                 ->addColumn('download_admit_card', function($row){
                     $btn = '';
                     if ($row->is_generate_admit_card === 'y') {
-                        $btn = '<a href="'.route("admit_card_print.individual_card_print", ['id' => $row->exam_schedule_student_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-download"></i></a>';
+                        $btn = '<a href="'.route("student.exam-enrollment.admit_card_print", ['id' => $row->exam_schedule_student_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-download"></i></a>';
                     } else {
                         $btn = '-';
                     }
@@ -730,5 +732,35 @@ class ExamEnrollmentController extends Controller
             DB::rollBack();
             return back()->with('error', 'Error: ' . $e->getMessage());
         }
+    }
+
+    public function admit_card_print(Request $request, $id)
+    { 
+        // $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
+        //   ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
+        //   ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
+        //   ->leftJoin('users as u','u.id','ast.user_id')
+        //   ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
+        //   ->where('ess.exam_schedule_student_id', $id)
+        //   ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
+        //   ->first();
+
+        $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
+        ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
+        ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
+        ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
+        ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', 'u.identification_number')
+        ->where('ess.exam_schedule_student_id', $id)
+        ->select('ess.*', 'es.*', 'g.name as gender_name', 'spd.fathers_name', 'u.dob as student_dob')
+        ->first();
+
+        
+        $this->data['client_details'] = ClientModel::getPerInfo();
+            
+        //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
+
+        $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+        return view(view_student.'.exam_enrollment.admit_card', $this->data);
+        
     }
 }

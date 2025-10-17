@@ -843,11 +843,13 @@ class DepartmentController extends Controller
         'no_of_section' => 'required',
       ]);
 
-      $validator->after(function ($validator) use ($request, $manual_order) {
-        if ($request->no_of_section > $manual_order) {
-          $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
-        }
-      });
+      if (!is_null($manual_order)) {
+        $validator->after(function ($validator) use ($request, $manual_order) {
+          if ($request->no_of_section > $manual_order) {
+            $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
+          }
+        });
+      }
 
       if ($validator->fails()) {
         return redirect()->back()->withErrors($validator)->withInput();
@@ -910,11 +912,13 @@ class DepartmentController extends Controller
         'no_of_section' => 'required',
       ]);
 
-      $validator->after(function ($validator) use ($request, $manual_order) {
-        if ($request->no_of_section > $manual_order) {
-          $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
-        }
-      });
+      if (!is_null($manual_order)) {
+        $validator->after(function ($validator) use ($request, $manual_order) {
+          if ($request->no_of_section > $manual_order) {
+            $validator->errors()->add('no_of_section', "You cannot assign more than {$manual_order} sections.");
+          }
+        });
+      }
 
       if ($validator->fails()) {
         return redirect()->back()->withErrors($validator)->withInput();
@@ -954,7 +958,7 @@ class DepartmentController extends Controller
     }
   }
 
-  public function updateElectiveGroup(Request $request, $program_id, $sem_id, $elective_group_id)
+  public function updateElectiveGroup(Request $request, $program_id, $sem_id, $elective_group_id=NULL)
   {
     if ($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [

@@ -2814,6 +2814,24 @@ class AjaxController extends Controller
         return response()->json($courses);
     }
 
+    public function getsc_detailsByScheduleWithoutSlot(Request $request)
+    {
+        $scheduleId = $request->examination_schedule_id;
+
+        // $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+         $courses = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $scheduleId)
+            ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id') 
+            ->join('courses', function($join){
+             $join->on('courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
+             ->on('es.term_id','courses.term_id');
+            })
+            ->leftJoin('adm_tran_examination_schedule_slot as exs','exs.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id')
+            ->whereNull('exs.examination_schedule_slot_id')
+            ->pluck('courses.title', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+        return response()->json($courses);
+    }
+
     // Web API for user specific secret key generate
     public function createUserSecretKey(Request $request){        
         $email = $request->email;
