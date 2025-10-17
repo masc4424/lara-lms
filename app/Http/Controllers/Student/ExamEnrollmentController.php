@@ -60,7 +60,7 @@ class ExamEnrollmentController extends Controller
                     $join->on('esa.examination_schedule_id', '=', 'es.examination_schedule_id')
                         ->where('esa.student_id', '=', Auth::user()->id);
                 })
-                ->join('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
+                ->leftJoin('adm_tran_exam_schedule_student as ess', 'ess.examination_schedule_application_id', 'esa.examination_schedule_application_id')
                 ->where('adm_tran_course_student.user_id','=', Auth::user()->id)
                 ->groupBy('es.examination_schedule_id', 'en.name', 't.term_name', 'es.start_date', 'es.end_date', 'esa.application_status')
                 ->orderBy('es.examination_schedule_id','DESC')
