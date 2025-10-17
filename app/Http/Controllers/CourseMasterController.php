@@ -342,7 +342,26 @@ class CourseMasterController extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $input['is_elective_course'] = $request->input('is_elective_course') ? $request->input('is_elective_course') : 'n';
+          $haveProgramCourse = DB::table('adm_mst_university_program_course')->where('mst_courses_id', $id)->exists();
+          $haveActiveCourse = DB::table('courses')->where('mst_courses_id', $id)->exists();
+
+          if (!$haveProgramCourse && !$haveActiveCourse) {
+            $input['is_elective_course'] = $request->input('is_elective_course') ? $request->input('is_elective_course') : 'n';
+          } else {
+              if ($request->has('is_elective_course') && $request->input('is_elective_course') != $MstCourse->is_elective_course) {
+                $validator = Validator::make([], []);
+                $validator->after(function ($validator) use ($MstCourse) {
+                  $validator->errors()->add(
+                    'is_elective_course',
+                    'This course is already mapped with programs or course as an active course, so you cannot modify the course type.'                  
+                  );
+                });
+                  return response()->json(['errors' => $validator->errors()]);
+              }
+              $input['is_elective_course'] = $MstCourse->is_elective_course;
+          }
+
+          // $input['is_elective_course'] = $request->input('is_elective_course') ? $request->input('is_elective_course') : 'n';
           $input['client_id'] = Auth::User()->client_id;
           if(!isset($request->featured)) {
             $input['featured'] = 0;
