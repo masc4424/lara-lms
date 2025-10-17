@@ -15,10 +15,16 @@
       <select id="course_section" class="form-select select2" data-allow-clear="false" data-placeholder="">
         @foreach($course_sections as $key => $course_user)
         @php
-        if($active_section->section_id==$course_user->section_id && $active_section->university_program_id == $course_user->university_program_id)
-        {
-          $activeSectionTotalStudent = (int)$course_user->total_student;
-        }
+        if (
+              ($active_section->university_program_id !== null &&
+                  $active_section->section_id == $course_user->section_id &&
+                  $active_section->university_program_id == $course_user->university_program_id)
+              ||
+              ($active_section->university_program_id === null &&
+                  $active_section->section_id == $course_user->section_id)
+          ) {
+              $activeSectionTotalStudent = (int) $course_user->total_student;
+          }
         @endphp
         <option 
         value="{{route('course.section_student',[$row->id, $course_user->section_id, $course_user->university_program_id])}}" 
