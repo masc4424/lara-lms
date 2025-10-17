@@ -43,6 +43,52 @@ use Carbon\Carbon;
       <div class="mb-4">
         <p>{{ $lesson->learning_outcome }}</p>
       </div>
+
+      
+      <!-- Units start -->
+      @if(!empty($lesson->units) && $lesson->units->count() > 0)
+        <div class="mt-2 mb-3">
+          <small class="fw-bold">UNITS</small>
+        </div>
+
+        <div class="col-md mb-4">
+          <div class="accordion mt-3" id="accordionExample">
+            @foreach($lesson->units as $unit)
+                <div class="card accordion-item">
+                    <h2 class="accordion-header" id="heading{{ $loop->index }}">
+                        <button
+                            type="button"
+                            class="accordion-button collapsed"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#accordion{{ $loop->index }}"
+                            aria-expanded="false"
+                            aria-controls="accordion{{ $loop->index }}">
+                            <span>{{ $unit->unit_title }}</span>
+                        </button>
+                    </h2>
+                    <div id="accordion{{ $loop->index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                        <div class="accordion-body">
+                            <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+                                @foreach($unit->blooms_taxonomy_levels as $btl)
+                                    <span class="badge rounded-pill bg-label-secondary text-black">
+                                        {{ $btl->blooms_taxonomy_level_name }}
+                                    </span>
+                                @endforeach
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <small class="text-muted">DESCRIPTION</small>
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <small class="text-muted">{{ $unit->unit_learning_outcome }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+          </div>
+        </div>
+      @endif
+      <!-- Units end -->
     @endforeach
   </div>
 </div>
