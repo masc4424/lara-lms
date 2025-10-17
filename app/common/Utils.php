@@ -381,7 +381,7 @@ class Utils
 		$result = Mail::send('email.RemainderNotificationTemplate', $values, function ($message) use ($email, $template_subject) {
 			$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
 			$message->to(env('MAIL_USERNAME'))
-							->bcc($email);
+							->bcc(array_merge((array) $email, ['madhusudhan.hm@pisquaretech.com', 'Dasharatha.M@iset.academy']));
 			$message->subject($template_subject);
 		});
 		
