@@ -1812,8 +1812,13 @@ Route::prefix('question')->group(function (){
                     });
 
                     Route::prefix('course')->group(function (){
+                        Route::prefix('attendance')->group(function () {
+                            Route::any('/','ReportsContoller@attendance')->name('reports.attendance');
+                            Route::any('/online','ReportsContoller@onlineAttendanceAjax')->name('reports.onlineAttendanceAjax');
+                            Route::any('/offline','ReportsContoller@offlineAttendanceAjax')->name('reports.offlineAttendanceAjax');
+                        });
                     
-                        Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');
+                        //Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');
                         Route::any('/student-course','ReportsContoller@student_course')->name('reports.course.student');
 
                         Route::any('/student-course-list/{course_id}','ReportsContoller@student_course_list')->name('reports.course.student.list');

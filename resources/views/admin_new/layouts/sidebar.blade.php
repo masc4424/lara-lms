@@ -1094,9 +1094,9 @@
 
           @if(permissionCheck(['reports_course_todays','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.course.todays') }}">
-            <a href="{{route('reports.course.todays')}}" class="menu-link">
-              <div data-i18n="Today's Classes">Today's Classes</div>
+          <li class="menu-item {{ Nav::isRoute('reports.attendance') }}">
+            <a href="{{route('reports.attendance')}}" class="menu-link">
+              <div data-i18n="Attendance">Attendance</div>
             </a>
           </li>
           @endif
