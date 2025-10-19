@@ -421,6 +421,12 @@ $( document ).ready(function() {
         department = $('#department').val();
         teacher = $('#teacher').val();
       }
+
+      if (window.isCalendarInitializing) {
+        console.log("Skipping initial fetch-events call (initializing...)");
+        successCallback([]); // return no events
+        return;
+      }
      
       $.ajax({
         headers: {
@@ -501,7 +507,7 @@ $( document ).ready(function() {
       calendarRefreshTimeout = setTimeout(refreshCalendar, 300);
     }
 
-    window.isCalendarInitializing = false;
+    window.isCalendarInitializing = true;
     window.isAutoSelecting = false;
 
 
@@ -1017,7 +1023,18 @@ $(document).ready(function () {
     });
 
     if ($("#term_id_1").val()) {
+        // mark initialization started
+        window.isCalendarInitializing = true;
+
         $("#term_id_1").trigger("change");
+
+        // clear flag after filters loaded
+        setTimeout(function() {
+            window.isCalendarInitializing = false;
+            window.isAutoSelecting = false;
+            console.log('Initial load complete - fetching events');
+            refreshCalendar(); // this one will now trigger the *only* fetch
+        }, 2500);
     }
     // if ($("#department").val()) {
     //     $("#department").trigger("change");
