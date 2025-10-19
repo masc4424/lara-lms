@@ -512,11 +512,11 @@ $( document ).ready(function() {
 
 
     $(document).on('change select2:select select2:clear', 
-      '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data, #department', 
+      '#term_id_1, #university_program, #program, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data, #department',
       function() {
         if (!window.isCalendarInitializing && !window.isAutoSelecting) {
             console.log('User action - triggering refresh:', $(this).attr('id'));
-            debouncedRefreshCalendar();
+            debouncedRefreshCalendar(); 
         } else {
             console.log('Auto-selection - skipping refresh:', $(this).attr('id'));
         }
@@ -1006,21 +1006,21 @@ $(document).ready(function () {
         }, 400);
     });
 
-    $("#department").on("change", function () {
-        window.isAutoSelecting = true;
+    // $("#department").on("change", function () {
+    //     window.isAutoSelecting = true;
         
-        setTimeout(function () {
-            if (autoSelect($("#teacher"))) {
-                setTimeout(function() {
-                    window.isAutoSelecting = false;
-                    console.log('Teacher auto-selected - refreshing calendar');
-                    refreshCalendar();
-                }, 600);
-            } else {
-                window.isAutoSelecting = false;
-            }
-        }, 400);
-    });
+    //     setTimeout(function () {
+    //         if (autoSelect($("#teacher"))) {
+    //             setTimeout(function() {
+    //                 window.isAutoSelecting = false;
+    //                 console.log('Teacher auto-selected - refreshing calendar');
+    //                 refreshCalendar();
+    //             }, 600);
+    //         } else {
+    //             window.isAutoSelecting = false;
+    //         }
+    //     }, 400);
+    // });
 
     if ($("#term_id_1").val()) {
         // mark initialization started
