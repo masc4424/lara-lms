@@ -976,7 +976,6 @@ $(document).ready(function () {
     }
 
     $("#term_id_1").on("change", function () {
-        // Set flag to prevent individual refreshes
         window.isAutoSelecting = true;
         
         setTimeout(function () {
@@ -985,7 +984,6 @@ $(document).ready(function () {
                     setTimeout(function () {
                         autoSelect($("#program"));
                         
-                        // Wait for all auto-selections to complete, then refresh once
                         setTimeout(function() {
                             window.isAutoSelecting = false;
                             console.log('All auto-selections complete - refreshing calendar');
@@ -994,7 +992,6 @@ $(document).ready(function () {
                     }, 400);
                 });
             } else {
-                // If university_program auto-select failed
                 autoSelect($("#program"));
                 
                 setTimeout(function() {
@@ -1023,17 +1020,15 @@ $(document).ready(function () {
     // });
 
     if ($("#term_id_1").val()) {
-        // mark initialization started
         window.isCalendarInitializing = true;
 
         $("#term_id_1").trigger("change");
 
-        // clear flag after filters loaded
         setTimeout(function() {
             window.isCalendarInitializing = false;
             window.isAutoSelecting = false;
             console.log('Initial load complete - fetching events');
-            refreshCalendar(); // this one will now trigger the *only* fetch
+            refreshCalendar(); 
         }, 2500);
     }
     // if ($("#department").val()) {

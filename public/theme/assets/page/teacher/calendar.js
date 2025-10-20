@@ -156,7 +156,7 @@ $( document ).ready(function() {
       dateRangePicker = flatpickr("#flatpickr-multi", {
         mode: "range",
         dateFormat: "Y-m-d",
-        defaultDate: [new Date(), new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)], // Default to current date + 30 days
+        defaultDate: [new Date(), new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)], 
         onChange: function(selectedDates, dateStr, instance) {
           console.log('Date range changed:', dateStr);
           debouncedRefreshCalendar();
@@ -525,17 +525,35 @@ $( document ).ready(function() {
         btnCancel.classList.remove('d-none');
       });
     }
-    $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #group_id, #flatpickr-multi', function() {
-      console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
-      debouncedRefreshCalendar();
-    });
+    // $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #group_id, #flatpickr-multi', function() {
+    //   console.log('Dropdown changed:', $(this).attr('id'), $(this).val());
+    //   debouncedRefreshCalendar();
+    // });
 
-    // Only for cascading dropdowns that might not be covered above
+    // // Only for cascading dropdowns that might not be covered above
+    // $(document).on('change', 'select.filter_data, select.filter_multi', function() {
+    //   var id = $(this).attr('id');
+    //   if (['term_id_1', 'course', 'section', 'group_id'].includes(id)) {
+    //     console.log('Filter dropdown changed:', id, $(this).val());
+    //     debouncedRefreshCalendar();
+    //   }
+    // });
+
+    $(document).on('change select2:select select2:clear', '#term_id_1, #course, #section, #group_id, #flatpickr-multi', function() {
+      if (!window.isCalendarInitializing && !window.isAutoSelecting) {
+        console.log('User action - triggering refresh:', $(this).attr('id'));
+        debouncedRefreshCalendar();
+      } else {
+        console.log('Auto-selection - skipping refresh:', $(this).attr('id'));
+      }
+    });
     $(document).on('change', 'select.filter_data, select.filter_multi', function() {
       var id = $(this).attr('id');
       if (['term_id_1', 'course', 'section', 'group_id'].includes(id)) {
-        console.log('Filter dropdown changed:', id, $(this).val());
-        debouncedRefreshCalendar();
+        if (!window.isCalendarInitializing && !window.isAutoSelecting) {
+          console.log('Filter dropdown changed:', id, $(this).val());
+          debouncedRefreshCalendar();
+        }
       }
     });
 
@@ -772,15 +790,23 @@ $( document ).ready(function() {
   
 
 $(document).ready(function () {
+    window.isCalendarInitializing = true;
+    window.isAutoSelecting = false;
+
     function autoSelect($select) {
-        if ($select.length > 0 && $select.find("option").length > 1) {
-            $select.val($select.find("option:eq(1)").val()).trigger("change");
-            return true;
-        }
+        setTimeout(function () {
+            if ($select.length > 0 && $select.find("option").length > 1) {
+                window.isAutoSelecting = true;
+                $select.val($select.find("option:eq(1)").val()).trigger("change");
+                return true;
+            }
+        }, 400);
         return false;
     }
 
     $("#term_id_1").on("change", function () {
+        window.isAutoSelecting = true;
+        
         setTimeout(function () {
             if (autoSelect($("#university_program"))) {
                 $("#university_program").one("change", function () {
@@ -788,33 +814,49 @@ $(document).ready(function () {
                         if (autoSelect($("#course"))) {
                             $("#course").one("change", function () {
                                 setTimeout(function () {
-                                    if (autoSelect($("#section"))) {
-                                        refreshCalendar();
-                                    }
+                                    autoSelect($("#section"));
+                                    
+                                    setTimeout(function() {
+                                        window.isAutoSelecting = false;
+                                        console.log('All auto-selections complete - refreshing calendar');
+                                        // refreshCalendar();
+                                    }, 600);
                                 }, 400);
                             });
+                        } else {
+                            autoSelect($("#section"));
+                            
+                            setTimeout(function() {
+                                window.isAutoSelecting = false;
+                                console.log('Auto-selections complete - refreshing calendar');
+                                // refreshCalendar();
+                            }, 600);
                         }
                     }, 400);
                 });
-            }
-            
-            autoSelect($("#program"));
-            
-        }, 400);
-    });
-
-    $("#department").on("change", function () {
-        setTimeout(function () {
-            if (autoSelect($("#teacher"))) {
-                refreshCalendar();
+            } else {
+                autoSelect($("#program"));
+                autoSelect($("#course"));
+                autoSelect($("#section"));
+                
+                setTimeout(function() {
+                    window.isAutoSelecting = false;
+                    console.log('Auto-selections complete - refreshing calendar');
+                    // refreshCalendar();
+                }, 600);
             }
         }, 400);
     });
 
     if ($("#term_id_1").val()) {
+        window.isCalendarInitializing = true;
         $("#term_id_1").trigger("change");
+
+        setTimeout(function() {
+            window.isCalendarInitializing = false;
+            window.isAutoSelecting = false;
+            console.log('Initial load complete - fetching events');
+            // refreshCalendar();
+        }, 2500);
     }
-    // if ($("#department").val()) {
-    //     $("#department").trigger("change");
-    // }
 });
