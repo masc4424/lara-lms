@@ -1713,4 +1713,7 @@ return [
     'Units' => 'Units',
     'Attendance Sheet' => 'Attendance Sheet',
     'Unpublish' => 'Unpublish',
+    'Unallocated' => 'Unallocated',
+    'NonAllocated' => 'Non Allocated',
+    'Examiner' => 'Examiner',
 ];

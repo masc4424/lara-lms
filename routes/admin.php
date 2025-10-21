@@ -1647,6 +1647,11 @@ Route::prefix('question')->group(function (){
                     Route::any('/create', 'ExamRoutineController@create')->name('exam_routine.create');
                     Route::any('/manual-create', 'ExamRoutineController@manual_create')->name('exam_routine.manual_create');
                     Route::any('/fetch-events', 'ExamRoutineController@fetch_events')->name('exam_routine.fetch_events');
+                    Route::any('/delete', 'ExamRoutineController@delete')->name('exam_routine.delete');
+                });
+
+                Route::prefix('exam-room')->group(function (){
+                    Route::any('/', 'ExamRoomController@index')->name('exam_room.index');
                 });
 
 
