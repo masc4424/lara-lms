@@ -62,7 +62,7 @@
             </div>
 
             <div class="col-md-3 mb-2">
-              <div class="input-group datepicker-disable-future" id="date">
+              <div class="input-group datepicker-disable-future">
                 <input type="text" id="date" name="date" class="form-control" placeholder="Date" autocomplete="off" data-input>
                 <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
               </div>
@@ -120,7 +120,7 @@
                 <tr>
                   <th>Course Name</th>
                   <th>Section</th>
-                  <th>Start Time</th>
+                  <th>Duration</th>
                   <th>Teacher</th>
                   <th>Student Attendance</th>
                   <th>Action</th>
@@ -137,7 +137,7 @@
                 <tr>
                   <th>Course Name</th>
                   <th>Section</th>
-                  <th>Start Time</th>
+                  <th>Duration</th>
                   <th>Teacher</th>
                   <th>Location</th>
                   <th>Student Attendance</th>

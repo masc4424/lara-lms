@@ -143,7 +143,6 @@ window.onload = (function () {
     }
   });
 
-  // Handle search button click
   $(document).on('click', '#search', function() {
     var searchData = {
       term_id: $('#term_id').val(),

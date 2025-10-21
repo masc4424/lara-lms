@@ -428,44 +428,102 @@ class ReportsContoller extends Controller
             try {
                 $client_id = Auth::User()->client_id;
                 $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+                $custom_condition = '';
+
+                if ($request->input('term_id')) {
+                    $custom_condition .= ' AND c.term_id = ' . $request->input('term_id');
+                }
+                if ($request->input('university_program_id')) {
+                    $custom_condition .= ' AND ps.university_program_id = ' . $request->input('university_program_id');
+                }
+                if ($request->input('program_id')) {
+                    $custom_condition .= ' AND ps.program_id = ' . $request->input('program_id');
+                }
             
-                $result = UniversityProgramModel::where('client_id',$client_id)->get();
+                $result = DB::Select("
+                    SELECT
+                        u.full_name,
+                        u.id,
+                        u.identification_number,
+                        u.user_img,
+                        u.identification_number,
+                        ps.program_id,
+                        ps.university_program_id,
+                        c.term_id,
+                        COUNT(sa.student_attendence_id) as total_class,
+                        COUNT(IF(sa.attendence_type = 0, 1, NULL)) AS total_absent,
+                        COUNT(IF(sa.attendence_type = 1, 1, NULL)) AS total_present,
+                        GROUP_CONCAT(DISTINCT c.title SEPARATOR ', ') AS course_name
+                        
+                    FROM
+                        `adm_trn_student_attendence` as sa
+                        JOIN adm_tran_routine as r on r.routine_id = sa.routine_id
+                        JOIN users as u on u.id = sa.student_id
+                        JOIN adm_tran_program_student as ps on ps.user_id = u.id
+                        JOIN courses as c on c.id = r.course_id
+                        WHERE r.client_id = $client_id
+                        ".$custom_condition."
+                        GROUP BY u.id, c.term_id;
+                ");
                 
 
                 return DataTables::of($result)
                     ->addIndexColumn()
                     ->addColumn('full_name', function ($row) {
-                        $shortname = 'KS';
+                        $shortname = strtoupper(substr($row->full_name, 0, 1));
                         $image_path = default_user_profile_image($shortname, "rounded-circle");
               
-                        // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-                        //   $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
-                        // } else {
+                        if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+                          $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
+                        } else {
                             $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
-                        //}
+                        }
               
                         return '<div class="d-flex align-items-center gap-2">
                                     <div class="avatar-wrapper">
                                         <div class="avatar me-2">' . $image_path . '</div>
                                     </div>
                                     <div class="d-flex flex-column">
-                                        <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
-                                        <small class="text-muted">KHD7S6</small>
+                                        <div class="fw-semibold text-decoration-none">'.$row->full_name.'</div>
+                                        <small class="text-muted">'.$row->identification_number.'</small>
                                     </div>
                                 </div>';
                     })
                     ->addColumn('course_name', function($row) {
-                        $courses = ['Computer Science', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+                        $courses = $row->course_name ? explode(",", $row->course_name) : [];
                         return implode(',', $courses);                    
                     })
                    
                     ->addColumn('classes_attended', function($row) {
-                        return '<span class="">12/14</span>';
+                        $taken = $row->total_present;
+                        $total = $row->total_class;
+                    
+                        return $taken . '/' . $total;
                     })
 
+                    // ->addColumn('attendance', function($row) {
+                    //     $taken = $row->total_present;
+                    //     $total = $row->total_class;
+                    
+                    //     $attendance_percentage = $total > 0 ? round(($taken / $total) * 100) : 0;
+                    //     $color = $attendance_percentage > 75 ? 'success' : 'danger';
+                    
+                    //     return '<div class="chart-progress me-3" data-color="'.$color.'" data-series="'.$attendance_percentage.'" data-progress_variant="true"></div>';
+                    // }) 
                     ->addColumn('attendance', function($row) {
-                        return '<span class="">76%</span>';
-                    })
+                        $taken = $row->total_present;
+                        $total = $row->total_class;
+                    
+                        if ($total > 0) {
+                            $percentage = round(($taken / $total) * 100);
+                        } else {
+                            $percentage = 0;
+                        }
+                    
+                    
+                        return  $percentage .'%';
+                    })                                        
 
                     ->rawColumns(['full_name', 'course_name', 'classes_attended','attendance'])
                     ->make(true);
@@ -481,11 +539,46 @@ class ReportsContoller extends Controller
         }
     }
 
-    public function semester_attendance_courses(Request $request) 
+    public function semester_attendance_courses(Request $request, $user_id, $term_id) 
     {
-        $shortname = 'KS';
-        $this->data['image_path'] = default_user_profile_image($shortname, "rounded-circle");
-        $this->data['courses'] = ['Computer Science', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+        $user = User::find($user_id);
+        $shortname = strtoupper(substr($user->full_name, 0, 1));         
+        if (!empty($user->user_img) && ImageHelper::file_exists_check('profile_img/' . $user->user_img)) {
+            $image_path = ImageHelper::file_get_path('profile_img/' . $user->user_img);
+        } else {
+            $image_path = default_user_profile_image($shortname, "rounded-circle");
+        }
+
+        $this->data['user'] = $user;
+        $this->data['image_path'] = $image_path;
+        $this->data['courses'] = DB::Select("SELECT
+                u.full_name,
+                u.identification_number,
+                up.name as university_program_name,
+                p.name as semester_name,
+                c.title as course_name,
+                c.course_code 
+            FROM
+                `adm_tran_program_student` AS ps
+            JOIN users AS u
+            ON
+                u.id = ps.user_id
+            JOIN adm_mst_university_program AS up
+            ON
+                up.university_program_id = ps.university_program_id
+            JOIN adm_mst_program AS p
+            ON
+                p.program_id = ps.program_id
+            JOIN adm_tran_course_student AS cs
+            ON
+                cs.term_id = ps.term_id AND ps.user_id = cs.user_id
+            JOIN courses AS c
+            ON
+                c.id = cs.course_id
+            WHERE
+                ps.term_id = $term_id AND ps.user_id = $user_id AND
+                ps.is_delete = 'n';")
+            ;
 
         $returnHTML = view(view_admin.'.reports.semester_attendance_courses', $this->data)->render();
 
@@ -3293,8 +3386,7 @@ ON
                 u.full_name as teacher_name,
                 u.identification_number,
                 u.email,
-                rh.duration,
-                rh.location,
+                rh.duration
                     
                 FROM
                     `adm_tran_routine` AS r
@@ -3337,11 +3429,19 @@ ON
                 ->addColumn('section', function($row){
                     return $row->section_name;
                 })
-                ->addColumn('start_time', function($row){
-                    return !empty($row->start_time)
+                ->addColumn('start_time', function($row) {
+                    $startTime = !empty($row->start_time)
                         ? date('g:i A', strtotime($row->start_time))
                         : '-';
-                })
+                    $duration = !empty($row->duration) ? $row->duration . ' mins' : '-';
+                
+                    return '
+                        <div class="d-flex flex-column">
+                            <span class="emp_name text-truncate">' . $startTime . '</span>
+                            <small class="emp_post text-truncate text-muted">' . $duration . '</small>
+                        </div>
+                    ';
+                })                
                 ->addColumn('teacher', function($row){
                     return $row->teacher_name;
                 })
@@ -3364,7 +3464,7 @@ ON
                     }
                     return $btn;
                 })
-                ->rawColumns(['course_name','section','start_time','teacher','action'])
+                ->rawColumns(['course_name','section','start_time','teacher','student_attendance','action'])
                 ->make(true);
         }
     }
@@ -3458,11 +3558,19 @@ ON
                 ->addColumn('section', function($row){
                     return $row->section_name;
                 })
-                ->addColumn('start_time', function($row){
-                    return !empty($row->start_time)
+                ->addColumn('start_time', function($row) {
+                    $startTime = !empty($row->start_time)
                         ? date('g:i A', strtotime($row->start_time))
                         : '-';
-                })
+                    $duration = !empty($row->duration) ? $row->duration . ' mins' : '-';
+                
+                    return '
+                        <div class="d-flex flex-column">
+                            <span class="emp_name text-truncate">' . $startTime . '</span>
+                            <small class="emp_post text-truncate text-muted">' . $duration . '</small>
+                        </div>
+                    ';
+                })                
                 ->addColumn('teacher', function($row){
                     return $row->teacher_name;
                 })
@@ -3488,7 +3596,7 @@ ON
                     }
                     return $btn;
                 })
-                ->rawColumns(['course_name','section','start_time','teacher','location','action'])
+                ->rawColumns(['course_name','section','start_time','teacher','location','student_attendance','action'])
                 ->make(true);
         }
     }

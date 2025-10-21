@@ -917,14 +917,14 @@
       </li>
       @endif
 
-      @if(permissionCheck(['under_development','All Permission']))
+      {{-- @if(permissionCheck(['under_development','All Permission'])) --}}
 
       <li class="menu-item {{ Nav::isResource('report/semester_attendance') }}">
           <a href="{{route('reports.semester_attendance')}}" class="menu-link">
             <div data-i18n="Semester Attendance">Semester Attendance</div>
           </a>
       </li>
-      @endif
+      {{-- @endif --}}
 
       @if(permissionCheck(['reports.teacher_activity_attandance','All Permission']))
 
@@ -1096,7 +1096,7 @@
 
           <li class="menu-item {{ Nav::isRoute('reports.attendance') }}">
             <a href="{{route('reports.attendance')}}" class="menu-link">
-              <div data-i18n="Attendance">Attendance</div>
+              <div data-i18n="Today's Classes">Today's Classes</div>
             </a>
           </li>
           @endif
