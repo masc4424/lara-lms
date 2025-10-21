@@ -684,6 +684,8 @@ class RoutineController extends Controller
           
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
 
+          //dd($result);
+
            //DB::commit();
           //dd($result);
           if($result[0]->is_confict > 0)
@@ -694,10 +696,22 @@ class RoutineController extends Controller
             DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
             DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
             ");
+
+
+            $getConflictDetails = RoutineHeaderModel::getConflictDetails($result[0]->routine_header_id);
+            
             
             $validator = Validator::make($request->all(),[], []);
-              $validator->after(function ($validator){
-              $validator->errors()->add('OMP', 'Your Routine shedule is confict');
+            $validator->after(function ($validator) use ($getConflictDetails) {
+                if (!empty($getConflictDetails)) {                   
+                    $conflictMessages = [];
+                   
+                        $conflictMessages[] = "Term: {$getConflictDetails->term_name}, Course: {$getConflictDetails->course_name}, Faculty: {$getConflictDetails->full_name}, "
+                                            . "Time: {$getConflictDetails->start_time} - {$getConflictDetails->end_time}, Date: {$getConflictDetails->start_date}";
+                   
+                    $detailsText = implode("\n", $conflictMessages);
+                    $validator->errors()->add('OMP', "Your routine schedule is in conflict.\nConflict Details:\n" . $detailsText);
+                }
             });
             if($validator->fails()) {
               return back()->withErrors($validator)->withInput();
