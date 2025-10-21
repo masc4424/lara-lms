@@ -44,6 +44,8 @@ use App\Models\CoBloomsTaxonomy;
 use App\Helpers\ImageHelper;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseMasterReportExport;
+use App\Models\MarkingSchemeHeader;
+use App\Models\MarkingSchemeCourseMaster;
 
 class CourseMasterController extends Controller
 {
@@ -264,6 +266,13 @@ class CourseMasterController extends Controller
           $insertId = $data->mst_courses_id;
           ActivityLog::create_activity_log('create', 'Course Master', $insertId);
 
+          $markingSchemeData['mst_course_id'] = $insertId;
+          $markingSchemeData['gc_marking_scheme_header_id'] = $request->input('gc_marking_scheme_header_id');
+          $markingSchemeData['client_id'] = Auth::User()->client_id;
+          $markingSchemeData['created_by'] = Auth::User()->id;
+
+          $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($markingSchemeData);
+       
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
         }
@@ -297,6 +306,8 @@ class CourseMasterController extends Controller
         ->get();
 
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme();
+      //dd($this->data['marking_schemes']);
       $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $formHtml = view(theme_admin.'.course_master.form_popup', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.create')]);
@@ -388,16 +399,37 @@ class CourseMasterController extends Controller
           $MstCourse->update($input);
           ActivityLog::create_activity_log('update', 'Course Master', $id);
 
+
+          $markingSchemeData['mst_course_id'] = $id;
+          $markingSchemeData['gc_marking_scheme_header_id'] = $request->input('gc_marking_scheme_header_id');
+          $markingSchemeData['client_id'] = Auth::User()->client_id;
+          $markingSchemeData['created_by'] = Auth::User()->id;
+
+          
+          $checkMCExist = MarkingSchemeCourseMaster::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y','mst_course_id' => $id])->first();
+
+          if($checkMCExist){
+            $MarkingSchemeCourseId = MarkingSchemeCourseMaster::where('gc_marking_scheme_mst_course_id', $checkMCExist->gc_marking_scheme_mst_course_id)->update($markingSchemeData);
+          } else {            
+            $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($markingSchemeData);
+          }         
+
+
+
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$MstCourse->title])]);
         }
         catch(Exception $e) {
+          //dd($e);
           DB::rollback(); 
           return back();
         }
       }
     } else {
       $this->data['per_info'] = MstCourse::find($id);
+      $this->data['tagged_marking_schemes'] = MarkingSchemeCourseMaster::where(['client_id' => Auth::user()->client_id, 'is_active' => 'y','mst_course_id' => $id])->select('gc_marking_scheme_header_id')->first();
+      //dd($this->data['tagged_marking_schemes']->gc_marking_scheme_header_id);
+
       if(Auth::user()->academic_group_id) {
         $this->data['academic_structure_group'] = AcademicGroupModel::where('academic_group_id',Auth::user()->academic_group_id)->where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       } else {
@@ -466,6 +498,7 @@ class CourseMasterController extends Controller
         ->get();
 
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->get();
+      $this->data['marking_schemes'] = MarkingSchemeHeader::getMarkingScheme();
       $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $formHtml = view(theme_admin.'.course_master.form_popup_edit', $this->data)->render();
       return \Response::json(['html'=>$formHtml, 'action'=>route('course-mst.edit',$id)]);
