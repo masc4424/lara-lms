@@ -494,8 +494,8 @@ $( document ).ready(function() {
       //   });
       // }
       if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
-        calendar.removeAllEvents(); // Move it here instead
-        calendar.refetchEvents(); // Use refetchEvents instead of manual fetch
+        calendar.removeAllEvents(); 
+        calendar.refetchEvents(); 
        }
     }
 
