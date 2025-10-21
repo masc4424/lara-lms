@@ -398,14 +398,16 @@ $( document ).ready(function() {
         course = $('#course').val();
         section = $('#section').val();
       
-        if(!termId && !universityProgram && !programId){
-          return false;
+        if(!termId || !universityProgram || !programId){
+          successCallback([]); // prevent fetch
+          return;
         }
       } else if (searchBy == 'teacher') {
         department = $('#department').val();
         teacher = $('#teacher').val();
         if(!department){
-          return false;
+          successCallback([]); // prevent fetch
+          return;
         }
       }
       
@@ -845,6 +847,7 @@ $( document ).ready(function() {
     });
 
     $('.calender_filter_data').on('change', function() {
+      console.log($(this).attr('id'));
       calendar.refetchEvents();
     })
 
@@ -902,75 +905,8 @@ $( document ).ready(function() {
   });
 });
 $(document).ready(function () {
-    function autoSelect($select) {
-        setTimeout(function () {
-            if ($select.length > 0 && $select.find("option").length > 1) {
-                window.isAutoSelecting = true;
-                $select.val($select.find("option:eq(1)").val()).trigger("change");
-                return true;
-            }
-        }, 400);
-        return false;
-    }
-
-    $("#term_id_1").on("change", function () {
-        window.isAutoSelecting = true;
-        
-        setTimeout(function () {
-            if (autoSelect($("#university_program"))) {
-                $("#university_program").one("change", function () {
-                    setTimeout(function () {
-                        autoSelect($("#program"));
-                        
-                        setTimeout(function() {
-                            window.isAutoSelecting = false;
-                            console.log('All auto-selections complete - refreshing calendar');
-                            refreshCalendar();
-                        }, 600);
-                    }, 400);
-                });
-            } else {
-                autoSelect($("#program"));
-                
-                setTimeout(function() {
-                    window.isAutoSelecting = false;
-                    console.log('Auto-selections complete - refreshing calendar');
-                    refreshCalendar();
-                }, 600);
-            }
-        }, 400);
-    });
-
-    // $("#department").on("change", function () {
-    //     window.isAutoSelecting = true;
-        
-    //     setTimeout(function () {
-    //         if (autoSelect($("#teacher"))) {
-    //             setTimeout(function() {
-    //                 window.isAutoSelecting = false;
-    //                 console.log('Teacher auto-selected - refreshing calendar');
-    //                 refreshCalendar();
-    //             }, 600);
-    //         } else {
-    //             window.isAutoSelecting = false;
-    //         }
-    //     }, 400);
-    // });
-
-    if ($("#term_id_1").val()) {
-        window.isCalendarInitializing = true;
-
-        $("#term_id_1").trigger("change");
-
-        setTimeout(function() {
-            window.isCalendarInitializing = false;
-            window.isAutoSelecting = false;
-            console.log('Initial load complete - fetching events');
-            refreshCalendar(); 
-        }, 2500);
-    }
-    // if ($("#department").val()) {
-    //     $("#department").trigger("change");
-    // }
+  if ($("#term_id_1").val()) {
+    $("#term_id_1").trigger("change");
+  }
 });
 
