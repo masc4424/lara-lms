@@ -205,7 +205,7 @@ class TopsheetController extends Controller
           return $btn;
         })
         ->addColumn('download_foil', function($row){
-            $btn = '<a href="'.route("top_sheet.foil_download", ['id' => $row->exam_schedule_foil_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-printer"></i></a>';
+            $btn = '<a href="'.route("top_sheet.foil_download", ['top_sheet_details_id' => $row->top_sheet_details_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-printer"></i></a>';
             return $btn;
         })
         ->addColumn('action', function($row) {
@@ -1265,29 +1265,27 @@ class TopsheetController extends Controller
       }
   }
 
-  public function foil_download(Request $request, $id)
+  public function foil_download(Request $request, $top_sheet_details_id)
   { 
-    $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
-      ->leftJoin('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_id', '=', 'es.examination_schedule_id')
-      ->leftJoin('adm_tran_exam_schedule_foil as esf', 'esf.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
-      ->leftJoin('adm_tran_top_sheet_details as tsd', 'tsd.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
-      ->leftJoin('users as u', 'u.identification_number', '=', 'ess.registration_no')
-      ->leftJoin('adm_mst_gender as g', 'g.gender_id', '=', 'u.gender_id')
-      ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', '=', 'u.identification_number')
-      ->where('ess.exam_schedule_student_id', $id)
-      ->select(
-          'ess.*',
-          'es.*',
-          'esd.*',
-          'esf.*',
-          'tsd.*',
-          'g.name as gender_name',
-          'spd.fathers_name',
-          'u.dob as student_dob',
-          'u.identification_number'
-        )
-        ->first();
+    $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+    $foil_id = $topSheetDetail->exam_schedule_foil_id;
+
+    $studentSchedule = TopSheetDetailModel::join('adm_tran_exam_schedule_foil as esf', 'esf.exam_schedule_foil_id', 'adm_tran_top_sheet_details.exam_schedule_foil_id')
+      ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+      ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'esd.mst_courses_id')
+      ->leftjoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', 'esd.examination_schedule_id')
+      ->leftJoin('adm_mst_university_program as up','up.university_program_id', 'esup.university_program_id')
+      ->leftjoin('adm_tran_examination_schedule_program_or_semester as esps', 'esps.examination_schedule_id', 'esd.examination_schedule_id')
+      ->leftJoin('adm_mst_program as p','p.program_id', 'esps.program_id')
+      ->select('esd.examination_schedule_id', 'up.name as program_name', 'p.name as semester_name', 'mc.mst_courses_id', 'mc.course_code', 'mc.course_name')
+      ->where('adm_tran_top_sheet_details.top_sheet_details_id', $top_sheet_details_id)
+      ->first();
+
+   
+
+    $this->data['student'] = $studentSchedule;
+        
+    // dd($this->data['student']);
 
     $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
