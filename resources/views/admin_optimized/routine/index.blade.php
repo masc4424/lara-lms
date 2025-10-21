@@ -109,7 +109,7 @@
 
       <div class="col-md-2 mb-3">
         <div class="form-group">
-          <select id="program" name="program" class="form-select select2 filter_data calender_filter_data" 
+          <select id="program" name="program" class="form-select select2 filter_data" 
                   data-allow-clear="true" 
                   data-placeholder="{{ __('adminstaticword.Semester') }}">
             <option value="">{{ __('adminstaticword.Semester') }}</option>
@@ -128,7 +128,7 @@
       <div class="col-md-2 mb-3">
         <div class="form-group">
           <select id="course" name="course" 
-                  class="form-select select2 filter_data calender_filter_data"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true" 
                   data-placeholder="All Courses"
                   data-id="course_id"
@@ -147,7 +147,7 @@
       <div class="col-md-2 mb-3">
         <div class="form-group">
           <select id="section" name="section" 
-                  class="form-select select2 calender_filter_data"
+                  class="form-select select2"
                   data-allow-clear="true" 
                   data-placeholder="All Sections"
                   data-id="section_id"
@@ -171,7 +171,7 @@
       <div class="col-md-3 mb-3">
         <div class="form-group">
           <select id="department" name="department" 
-                  class="form-select select2 filter_data calender_filter_data"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true"
                   data-placeholder="{{ __('adminstaticword.Department') }}"
                   data-next-id="teacher"
@@ -189,7 +189,7 @@
       </div>
        <div class="col-md-3 mb-3">
           <div class="form-group">
-            <select id="teacher" name="teacher" class="form-select select2 filter_data calender_filter_data"
+            <select id="teacher" name="teacher" class="form-select select2 filter_data"
                     data-allow-clear="true"
                     data-placeholder="{{ __('adminstaticword.Teacher') }}">
               <option value="">{{ __('adminstaticword.Teacher') }}</option>
@@ -198,7 +198,7 @@
         </div>
     </div>
     <div class="mt-2 text-center">
-      <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+      <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1 calender_filter_data">{{ __('adminstaticword.Search') }}</button>
     </div>
 
 </div>
