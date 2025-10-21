@@ -23,13 +23,15 @@
         dataType: "json",
         data: data,
         success:function(data){
+          var isFirst = true;
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
             html+= "<option value='"+id+"'"
-            if(nextElementId && id==nextElementId) {
+            if(nextElementId && (id==nextElementId || (nextElementId=='first' && isFirst==true))) {
               html+= " selected"
             }
             html+= ">"+value+"</option>"
+            isFirst = false;
           })
           nextElement.html(html);
           nextElement.change();
@@ -75,6 +77,7 @@
         dataType: "json",
         data: data,
         success:function(data){
+          var isFirst = true;
           var html = "<option value=''>Select</option>";
           $.each(data, function(id, value) {
             html+= "<option value='"+id+"'"
@@ -86,11 +89,12 @@
                 }
             } else {
                 // nextElementId is a single value
-                if (nextElementId == id) {
+                if (nextElementId == id || (nextElementId == 'first' && isFirst == true)) {
                   html+= " selected"
                 }
             }
             html+= ">"+value+"</option>"
+            isFirst = false;
           })
           nextElement.html(html);
           nextElement.change();
@@ -112,13 +116,15 @@
               dataType: "json",
               data: data,
               success:function(data){
+                var isFirst2 = true;
                 var html = "<option value=''>Select</option>";
                 $.each(data, function(id, value) {
                   html+= "<option value='"+id+"'"
-                  if(successNextElementId && id==successNextElementId) {
+                  if(successNextElementId && (id==successNextElementId || (successNextElementId=='first' && isFirst2==true))) {
                     html+= " selected"
                   }
                   html+= ">"+value+"</option>"
+                  isFirst2 = false;
                 })
                 successNextElement.html(html);
                 successNextElement.change();

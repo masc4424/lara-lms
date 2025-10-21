@@ -847,6 +847,7 @@ $( document ).ready(function() {
     });
 
     $('.calender_filter_data').on('change', function() {
+      console.log($(this).attr('id'));
       calendar.refetchEvents();
     })
 
