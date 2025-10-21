@@ -904,9 +904,16 @@ $( document ).ready(function() {
     }
   });
 });
+
 $(document).ready(function () {
-  if ($("#term_id_1").val()) {
-    $("#term_id_1").trigger("change");
-  }
+    if ($("#program").val()) {
+        calendar.refetchEvents();
+    }
 });
+
+// $(document).ready(function () {
+//   if ($("#term_id_1").val()) {
+//     $("#term_id_1").trigger("change");
+//   }
+// });
 

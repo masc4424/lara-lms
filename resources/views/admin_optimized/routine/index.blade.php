@@ -97,6 +97,11 @@
                   data-next-id="course"
                   data-next-url="{{ route('ajax.getCourseByTermOrUniversityProgram') }}">
             <option value="">{{ __('adminstaticword.Program') }}</option>
+            @foreach($university_programs as $id => $name)
+              <option value="{{ $id }}" @if($selected_university_program_id == $id) selected @endif>
+                {{ $name }}
+              </option>
+            @endforeach
            
           </select>
         </div>
@@ -108,6 +113,11 @@
                   data-allow-clear="true" 
                   data-placeholder="{{ __('adminstaticword.Semester') }}">
             <option value="">{{ __('adminstaticword.Semester') }}</option>
+            @foreach($programs as $id => $name)
+              <option value="{{ $id }}" @if($selected_program_id == $id) selected @endif>
+                {{ $name }}
+              </option>
+            @endforeach
            
           </select>
         </div>
@@ -125,7 +135,11 @@
                   data-next-id="section"
                   data-next-url="{{ route('ajax.getSectionListByCourse') }}">
             <option value="">Course</option>
-            
+            @foreach($courses as $id => $name)
+              <option value="{{ $id }}">
+                {{ $name }}
+              </option>
+            @endforeach
           </select>
         </div>
       </div>
@@ -142,6 +156,11 @@
                   data-success-next-id="group_id" 
                   data-success-next-url="{{route('ajax.get_group_bysections')}}">
             <option value="">Section</option>
+             @foreach($sections as $id => $name)
+              <option value="{{ $id }}">
+                {{ $name }}
+              </option>
+            @endforeach
           </select>
         </div>
       </div>
@@ -178,6 +197,10 @@
           </div>
         </div>
     </div>
+    <div class="mt-2 text-center">
+      <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+    </div>
+
 </div>
 
 <div class="card app-calendar-wrapper">
