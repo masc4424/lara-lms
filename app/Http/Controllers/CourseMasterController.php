@@ -69,7 +69,10 @@ class CourseMasterController extends Controller
       try {
         sleep(1);
         // $courses = MstCourse::where('adm_mst_courses.client_id', '=' , Auth::User()->client_id);
-        $courses = MstCourse::join('adm_tran_academic_struct as atas','atas.academic_struct_id','adm_mst_courses.academic_struct_id')->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
+        $courses = MstCourse::join('adm_tran_academic_struct as atas','atas.academic_struct_id','adm_mst_courses.academic_struct_id')
+        ->leftJoin('adm_gc_marking_scheme_mst_course as msmc', 'msmc.mst_course_id', '=', 'adm_mst_courses.mst_courses_id')
+        ->leftJoin('adm_mst_gc_marking_scheme_header as gmsh', 'gmsh.gc_marking_scheme_header_id', '=', 'msmc.gc_marking_scheme_header_id')
+        ->where('adm_mst_courses.client_id', '=' , Auth::User()->client_id)
 
           ->where('adm_mst_courses.is_deleted', '!=', 'y');
 
@@ -99,7 +102,7 @@ class CourseMasterController extends Controller
           $courses =$courses->where('adm_mst_courses.course_category_id',$request->course_category_id);
         }
 
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.non_academic_exam_paper', 'adm_mst_courses.course_name', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name'])
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.non_academic_exam_paper', 'adm_mst_courses.course_name', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name','gmsh.name as marking_scheme','gmsh.gc_marking_scheme_header_id'])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;  
@@ -115,6 +118,9 @@ class CourseMasterController extends Controller
         })
         ->addColumn('account_name', function($row){
           return $row->account_name;
+        })
+        ->addColumn('marking_scheme', function($row){
+          return $row->marking_scheme != null ? '<a href="'.route('grading-certificate.marking-scheme.view', $row->gc_marking_scheme_header_id).'">'.$row->marking_scheme.'</a>' : '--';
         })
         ->addColumn('academic_exampaper', function($row){          
           return $row->non_academic_exam_paper === 'y' ? '<span class="badge  bg-label-success">Yes</span>' : '<span class="badge  bg-label-warning">No</span>';
@@ -163,7 +169,7 @@ class CourseMasterController extends Controller
         }
           return $btn;
         })
-        ->rawColumns(['sl_no','action','account_name','academic_exampaper'])
+        ->rawColumns(['sl_no','action','account_name','marking_scheme','academic_exampaper'])
         ->make(true);
 
 
