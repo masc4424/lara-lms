@@ -193,7 +193,9 @@ join(
 
             ");
 
+    //DB::commit();
 
+    //dd($result);
         
     DB::select("
     DELETE  FROM `adm_tran_temp_routine` WHERE `routine_header_id` = $routineInsertId;
