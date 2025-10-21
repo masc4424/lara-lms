@@ -1,5 +1,6 @@
 'use strict';
 loadSelect2();
+loadDatePicker();
 
 window.onload = (function () {
   var dt_ajax_table1 = '.datatables-ajax-1';
@@ -12,6 +13,7 @@ window.onload = (function () {
       {data: 'section', name: 'section'},
       {data: 'start_time', name: 'start_time'},
       {data: 'teacher', name: 'teacher'},
+      {data: 'student_attendance', name: 'student_attendance'},
       {data: 'action', name: 'action', orderable: false, searchable: false},
     ],
     columnDefs: [],
@@ -66,6 +68,7 @@ window.onload = (function () {
       {data: 'start_time', name: 'start_time'},
       {data: 'teacher', name: 'teacher'},
       {data: 'location', name: 'location'},
+      {data: 'student_attendance', name: 'student_attendance'},
       {data: 'action', name: 'action', orderable: false, searchable: false},
     ],
     order: [],  
@@ -146,6 +149,7 @@ window.onload = (function () {
       term_id: $('#term_id').val(),
       program_id: $('#program_id').val(),
       course_id: $('#course_id').val(),
+      date: $('#date').val(),
       datatable: true
     };
 
