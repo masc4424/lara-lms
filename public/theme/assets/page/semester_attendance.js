@@ -97,9 +97,9 @@ window.onload = (function () {
             ]
         };
         loadDT(dt_ajax_table, config);
-        $(dt_ajax_table).on('draw.dt', function () {
-          applyDTChartStyles();
-        });
+        // $(dt_ajax_table).on('draw.dt', function () {
+        //   applyDTChartStyles();
+        // });
     }
 
     loadSelect2();
