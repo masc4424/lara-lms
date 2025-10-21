@@ -990,6 +990,12 @@ class MyClassController extends Controller
         }
       }
 
+      $this->data['lesson_plan_course'] = DB::table('adm_tran_teacher_lesson_plan_course')
+        ->where('mst_courses_id', $routine_details->mst_courses_id)
+        ->where('user_id', Auth::id())
+        ->where('is_active', 'y')
+        ->first();
+
       $this->data['title'] = 'My Classes';
       $this->data['parent_title'] = __('adminstaticword.Routine');
       $this->data['route_list'] = route('routine.index');
