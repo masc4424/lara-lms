@@ -207,12 +207,13 @@ use Carbon\Carbon;
         <!-- BLOOMS TAXONOMY LEVELS end -->
 
         <!-- Units start -->
-        <div class="mt-2 mb-3">
-          <small class="fw-bold">UNITS</small>
-        </div>
+        @if(!empty($lesson->units) && $lesson->units->count() > 0)
+          <div class="mt-2 mb-3">
+            <small class="fw-bold">UNITS</small>
+          </div>
 
-        <div class="col-md mb-4">
-          <div class="accordion mt-3" id="accordionExample">
+          <div class="col-md mb-4">
+            <div class="accordion mt-3" id="accordionExample">
               @foreach($lesson->units as $unit)
                   <div class="card accordion-item">
                       <h2 class="accordion-header" id="heading{{ $loop->index }}">
@@ -245,8 +246,9 @@ use Carbon\Carbon;
                       </div>
                   </div>
               @endforeach
+            </div>
           </div>
-        </div>
+        @endif
         <!-- Units end -->
 
         @if(!$assesment->isEmpty())

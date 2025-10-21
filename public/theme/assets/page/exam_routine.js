@@ -5,6 +5,11 @@
   loadTimePicker();
   $(function () {
 
+    $('#clearTime').on('click', function() {
+      const fp = $('#start_time')[0]._flatpickr;
+      if (fp) fp.clear();
+    });
+
     $(document).on('submit', '.form-delete', function(event) {
       event.preventDefault();
       var termText = $(this).data('title'),

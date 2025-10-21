@@ -421,6 +421,12 @@ $( document ).ready(function() {
         department = $('#department').val();
         teacher = $('#teacher').val();
       }
+
+      if (window.isCalendarInitializing) {
+        console.log("Skipping initial fetch-events call (initializing...)");
+        successCallback([]); // return no events
+        return;
+      }
      
       $.ajax({
         headers: {
@@ -488,8 +494,8 @@ $( document ).ready(function() {
       //   });
       // }
       if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
-        calendar.removeAllEvents(); // Move it here instead
-        calendar.refetchEvents(); // Use refetchEvents instead of manual fetch
+        calendar.removeAllEvents(); 
+        calendar.refetchEvents(); 
        }
     }
 
@@ -501,16 +507,16 @@ $( document ).ready(function() {
       calendarRefreshTimeout = setTimeout(refreshCalendar, 300);
     }
 
-    window.isCalendarInitializing = false;
+    window.isCalendarInitializing = true;
     window.isAutoSelecting = false;
 
 
     $(document).on('change select2:select select2:clear', 
-      '#term_id_1, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data, #department', 
+      '#term_id_1, #university_program, #program, #course, #section, #teacher, #group_id, #flatpickr-multi, .filter_data, #department',
       function() {
         if (!window.isCalendarInitializing && !window.isAutoSelecting) {
             console.log('User action - triggering refresh:', $(this).attr('id'));
-            debouncedRefreshCalendar();
+            debouncedRefreshCalendar(); 
         } else {
             console.log('Auto-selection - skipping refresh:', $(this).attr('id'));
         }
@@ -970,7 +976,6 @@ $(document).ready(function () {
     }
 
     $("#term_id_1").on("change", function () {
-        // Set flag to prevent individual refreshes
         window.isAutoSelecting = true;
         
         setTimeout(function () {
@@ -979,7 +984,6 @@ $(document).ready(function () {
                     setTimeout(function () {
                         autoSelect($("#program"));
                         
-                        // Wait for all auto-selections to complete, then refresh once
                         setTimeout(function() {
                             window.isAutoSelecting = false;
                             console.log('All auto-selections complete - refreshing calendar');
@@ -988,7 +992,6 @@ $(document).ready(function () {
                     }, 400);
                 });
             } else {
-                // If university_program auto-select failed
                 autoSelect($("#program"));
                 
                 setTimeout(function() {
@@ -1000,24 +1003,33 @@ $(document).ready(function () {
         }, 400);
     });
 
-    $("#department").on("change", function () {
-        window.isAutoSelecting = true;
+    // $("#department").on("change", function () {
+    //     window.isAutoSelecting = true;
         
-        setTimeout(function () {
-            if (autoSelect($("#teacher"))) {
-                setTimeout(function() {
-                    window.isAutoSelecting = false;
-                    console.log('Teacher auto-selected - refreshing calendar');
-                    refreshCalendar();
-                }, 600);
-            } else {
-                window.isAutoSelecting = false;
-            }
-        }, 400);
-    });
+    //     setTimeout(function () {
+    //         if (autoSelect($("#teacher"))) {
+    //             setTimeout(function() {
+    //                 window.isAutoSelecting = false;
+    //                 console.log('Teacher auto-selected - refreshing calendar');
+    //                 refreshCalendar();
+    //             }, 600);
+    //         } else {
+    //             window.isAutoSelecting = false;
+    //         }
+    //     }, 400);
+    // });
 
     if ($("#term_id_1").val()) {
+        window.isCalendarInitializing = true;
+
         $("#term_id_1").trigger("change");
+
+        setTimeout(function() {
+            window.isCalendarInitializing = false;
+            window.isAutoSelecting = false;
+            console.log('Initial load complete - fetching events');
+            refreshCalendar(); 
+        }, 2500);
     }
     // if ($("#department").val()) {
     //     $("#department").trigger("change");
