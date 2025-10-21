@@ -34,7 +34,10 @@
             isFirst = false;
           })
           nextElement.html(html);
-          nextElement.change();
+          if(nextElementId) {
+            nextElement.change();
+          }
+          
         }
       });
     }
@@ -97,7 +100,9 @@
             isFirst = false;
           })
           nextElement.html(html);
-          nextElement.change();
+          if(nextElementId) {
+            nextElement.change();
+          }
           if(successNextElement.length>0) 
           {
             var data = {};
@@ -127,7 +132,9 @@
                   isFirst2 = false;
                 })
                 successNextElement.html(html);
-                successNextElement.change();
+                if(successNextElementId) {
+                  successNextElement.change();
+                }
               }
             });
           }
