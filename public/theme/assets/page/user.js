@@ -15,10 +15,11 @@ window.onload = (function () {
       columns: [
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
         {data: 'full_name', name: 'users.full_name', width: '20%'},
-        {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
-        {data: 'account_name', name: 'account_name', width: '10%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
         {data: 'dob', name: 'dob', width: '10%'},
+        {data: 'account_name', name: 'account_name', width: '10%', searchable: false},
+        // {data: 'section_name', name: 'section_name', width: '10%', searchable: false},
+        {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
         {data: 'mobile', name: 'users.mobile', width: '10%'},
         {data: 'verified', width: '10%', searchable: false, class: 'text-center'},
         {data: 'status', width: '10%', searchable: false},
