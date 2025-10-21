@@ -846,10 +846,21 @@ $( document ).ready(function() {
       appOverlay.classList.remove('show');
     });
 
-    $('.calender_filter_data').on('change', function() {
-      console.log($(this).attr('id'));
+    $('.calender_filter_data').on('click', function() {
       calendar.refetchEvents();
     })
+
+    $('input[name="searchBy"]').on('change', function () {
+      if ($(this).val() === 'course') {
+        $('.filter-by-course').removeClass('d-none');
+        $('.filter-by-teacher').addClass('d-none');
+        calendar.refetchEvents();
+      } else if ($(this).val() === 'teacher') {
+        $('.filter-by-teacher').removeClass('d-none');
+        $('.filter-by-course').addClass('d-none');
+        calendar.refetchEvents();
+      }
+    });
 
   })();
 
@@ -894,19 +905,15 @@ $( document ).ready(function() {
       }
     });
   })
-  $('input[name="searchBy"]').on('change', function () {
-    if ($(this).val() === 'course') {
-      $('.filter-by-course').removeClass('d-none');
-      $('.filter-by-teacher').addClass('d-none');
-    } else if ($(this).val() === 'teacher') {
-      $('.filter-by-teacher').removeClass('d-none');
-      $('.filter-by-course').addClass('d-none');
-    }
-  });
 });
+
 $(document).ready(function () {
-  if ($("#term_id_1").val()) {
-    $("#term_id_1").trigger("change");
-  }
+  
 });
+
+// $(document).ready(function () {
+//   if ($("#term_id_1").val()) {
+//     $("#term_id_1").trigger("change");
+//   }
+// });
 
