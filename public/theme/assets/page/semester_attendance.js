@@ -2,21 +2,14 @@
 
 window.onload = (function () {
     var dt_ajax_table = '.datatables-ajax',
-        page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url');
 
     if ($(dt_ajax_table).length) {
         var config = {
-            processing: true,
-            serverSide: true,
             ajax: {
                 url: ajaxUrl,
                 type: "GET"
             },
-            language: {
-                searchPlaceholder: "Search " + page.toLowerCase() + " here",
-            },
-            searching: false,
             columns: [
                 { data: 'full_name', name: 'full_name' },
                 { data: 'course_name', name: 'course_name' },
@@ -78,8 +71,8 @@ window.onload = (function () {
                 }
             ]
         };
+        loadDT(dt_ajax_table, config);
 
-        var table = $(dt_ajax_table).DataTable(config);
     }
 
     loadSelect2();

@@ -3278,7 +3278,6 @@ ON
                 r.start_time,
                 r.end_time,
                 r.routine_type,
-                v.name as location_name,
                 c.title,
                 u.fname,
                 u.mname,
@@ -3288,10 +3287,9 @@ ON
                 FROM `adm_tran_routine` as r 
                 JOIN courses as c on c.id = r.course_id 
                 JOIN users as u on u.id = r.user_id 
-                JOIN adm_tran_venue as v on v.venue_id = r.location
                 LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
                 LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
-                JOIN adm_mst_section as se on se.section_id = trhs.section_id 
+                LEFT JOIN adm_mst_section as se on se.section_id = trhs.section_id 
                 WHERE r.routine_type = 'on' ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
     
             return DataTables::of($running_exam_list)
@@ -3361,7 +3359,7 @@ ON
                 JOIN adm_tran_venue as v on v.venue_id = r.location
                 LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
                 LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
-                JOIN adm_mst_section as se on se.section_id = trhs.section_id 
+                LEFT JOIN adm_mst_section as se on se.section_id = trhs.section_id 
                 WHERE r.routine_type = 'off' ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
     
             return DataTables::of($running_exam_list)
