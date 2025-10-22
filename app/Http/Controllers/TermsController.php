@@ -27,6 +27,7 @@ use App\CommonModel;
 use App\Models\ActivityLog;
 use App\ClientSettingsValueModel;
 use App\Course;
+use App\Models\ActiveCourseStudentGrade;
 
 class TermsController extends Controller
 {
@@ -110,8 +111,10 @@ class TermsController extends Controller
 																	<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
 																	'.csrf_field().'
 																	<button type="submit" class="dropdown-item text-danger">Delete</button>
-																	</form>';
+																	</form>
+                                  <div class="dropdown-divider"></div>';
 													}
+                          $btn .= '<a href="'.route('terms.result_process',$row->term_id).'" class="dropdown-item auto-assign-active-course1 d-none" data-id="'.$row->term_id.'" data-action="'.route('terms.result_process',$row->term_id).'">Result Process (Ending Term)</a>';
 								$btn .= '</div>
 												</div>';
 								if(permissionCheck(['terms_update','All Permission'])){
@@ -1022,4 +1025,88 @@ class TermsController extends Controller
     }
   }
 
+  public function result_process(Request $request, $term_id)
+  {
+    $this->data['term_id'] = $term_id;
+    $rand_number = rand();
+
+    DB::select('call user_selection_result_process('.$term_id.','.$rand_number.')');
+
+    if ($request->ajax()) {
+      try {
+        $status = ActiveCourseStudentGrade::leftJoin('adm_tran_selected_user_result_process as surp', function ($join) {
+          $join->on('surp.term_id', '=', 'adm_tran_active_course_student_grade.term_id')
+                ->on('surp.mst_course_id', '=', 'adm_tran_active_course_student_grade.mst_course_id')
+                ->on('surp.student_id', '=', 'adm_tran_active_course_student_grade.student_id')
+                ->where('surp.result_process_type', 'ac');
+          })
+          ->where('adm_tran_active_course_student_grade.term_id', $term_id)
+          ->selectRaw('
+            COUNT(adm_tran_active_course_student_grade.active_course_student_grade_id) as total_acsg,
+            SUM(CASE WHEN surp.selected_user_result_process_id IS NULL THEN 1 ELSE 0 END) as total_surp,
+            SUM(CASE WHEN adm_tran_active_course_student_grade.is_publish = "y" THEN 1 ELSE 0 END) as publish,
+            SUM(CASE WHEN adm_tran_active_course_student_grade.process_status = "f" THEN 1 ELSE 0 END) as finalize
+          ')
+          ->first();
+
+        $data = [
+          ['process_name' => 'Academic Result Process'],
+          ['process_name' => 'Review Result Process'],
+        ];
+
+        return DataTables::of($data)
+          ->addIndexColumn()
+          ->addColumn('status', function($row) use ($status) {
+              if ($status->total_surp > 0) {
+                return '<span class="badge bg-label-info">' . __('adminstaticword.Inprocessed') . '</span>';
+              } elseif ($status->total_acsg > 0 && $status->total_surp == 0 && $status->finalize == $status->total_acsg) {
+                  return '<span class="badge bg-label-primary">' . __('adminstaticword.Finalized') . '</span>';
+              } elseif ($status->total_acsg > 0 && $status->total_surp == 0 && $status->publish == $status->total_acsg) {
+                  return '<span class="badge bg-label-success">' . __('adminstaticword.Published') . '</span>';
+              } else {
+                  return '<span class="badge bg-label-warning">' . __('adminstaticword.ProvisionalResultProcessed') . '</span>';
+              }
+          })
+          ->addColumn('action', function($row) use ($status, $term_id) {
+              if ($status->total_surp > 0) $currentStatus = 'i';
+              elseif ($status->total_acsg > 0 && $status->total_surp == 0 && $status->finalize == $status->total_acsg) $currentStatus = 'f';
+              elseif ($status->total_acsg > 0 && $status->total_surp == 0 && $status->publish == $status->total_acsg) $currentStatus = 'p';
+              else $currentStatus = 'prf';
+
+              $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow"
+                      data-bs-toggle="dropdown" aria-expanded="false">
+                      <i class="text-primary ti ti-dots-vertical"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">';
+              
+              if ($currentStatus === 'i') {
+                  $btn .= '<a href="javascript:void(0)" class="dropdown-item" data-id="' . $term_id . '" data-action="">' . __('adminstaticword.ProvisionalResultProcess') . '</a>';
+              } elseif ($currentStatus === 'prf') {
+                  $btn .= '<a href="javascript:void(0)" class="dropdown-item" data-id="' . $term_id . '" data-action="">' . __('adminstaticword.Finalize') . '</a>';
+                  $btn .= '<div class="dropdown-divider"></div>';
+                  $btn .= '<a href="javascript:void(0)" class="dropdown-item" data-id="' . $term_id . '" data-action="">' . __('adminstaticword.RollBack') . '</a>';
+              } elseif ($currentStatus === 'f') {
+                  $btn .= '<a href="javascript:void(0)" class="dropdown-item" data-id="' . $term_id . '" data-action="">' . __('adminstaticword.Publish') . '</a>';
+                  $btn .= '<div class="dropdown-divider"></div>';
+                  $btn .= '<a href="javascript:void(0)" class="dropdown-item" data-id="' . $term_id . '" data-action="">' . __('adminstaticword.RollBack') . '</a>';
+              } elseif ($currentStatus === 'p') {
+                  $btn .= '';
+              }
+
+              $btn .= '</div></div>';
+              return $btn;
+          })
+          ->rawColumns(['status', 'action'])
+          ->make(true);
+
+      } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
+      }
+
+    } else {
+        $this->data['route_list'] = route('terms.index');
+        return view(theme_admin.'.terms.result_process_index', $this->data);
+      }
+  }
 }

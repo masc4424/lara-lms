@@ -482,6 +482,7 @@ Route::prefix('question')->group(function (){
                         Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
                         Route::post('/change-admission','TermsController@change_admission')->name('terms.change_admission');
                         Route::any('/create-active-course/{term_id}','TermsController@createTermActiveCourse')->name('terms.createTermActiveCourse');
+                        Route::any('/result-process/{term_id}','TermsController@result_process')->name('terms.result_process');
                     });
 
 

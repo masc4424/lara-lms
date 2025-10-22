@@ -1418,4 +1418,10 @@ return [
     'Units' => 'Units',
     'Attendance Sheet' => 'Attendance Sheet',
     'Unpublish' => 'Unpublish',
+    'Inprocessed' => 'Inprocessed',
+    'Finalized' => 'Finalized',
+    'ProvisionalResultProcessed' => 'Provisional Result Processed',
+    'Finalize' => 'Finalize',
+    'ProvisionalResultProcess' => 'Provisional Result Process',
+    'RollBack' => 'Roll Back',
 ];
