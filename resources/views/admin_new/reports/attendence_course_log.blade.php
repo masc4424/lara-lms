@@ -88,6 +88,7 @@
               @else
                   <span>-</span>
               @endif
+              {{-- {{ $value->attendence_status }} --}}
           </td>
         </tr>
        @endforeach 
