@@ -218,8 +218,8 @@ join(
             ->join('adm_mst_program as p', 'p.program_id', '=', 'rh.program_id')
             ->join('courses as c', 'c.id', '=', 'rh.course_id')
             ->join('users as u', 'u.id', '=', 'rh.user_id')
-            ->join('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', '=', 'rh.routine_header_id')
-            ->join('adm_mst_section as s', 's.section_id', '=', 'rhs.section_id')
+            ->leftjoin('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', '=', 'rh.routine_header_id')
+            ->leftjoin('adm_mst_section as s', 's.section_id', '=', 'rhs.section_id')
             ->leftJoin('adm_tran_routine_header_group as rhg', 'rhg.routine_header_id', '=', 'rh.routine_header_id')
             ->leftJoin('adm_mst_groups as g', 'g.group_id', '=', 'rhg.group_id')
             ->where('rh.routine_header_id', $conflictRoutineHeaderID)
@@ -235,7 +235,7 @@ join(
                 DB::raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') as group_names")
             )
             ->groupBy(
-                't.term_name',
+            't.term_name',
             'c.title',
             'u.full_name',
             'rh.start_date',
