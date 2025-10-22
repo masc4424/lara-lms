@@ -603,7 +603,7 @@ class RoutineController extends Controller
                 if (!empty($getConflictDetails)) {                   
                     $conflictMessages = [];
                    
-                        $conflictMessages[] = "Term: {$getConflictDetails->term_name}, Course: {$getConflictDetails->course_name}, Faculty: {$getConflictDetails->full_name}, "
+                        $conflictMessages[] = "Term: {$getConflictDetails->term_name}, Course: {$getConflictDetails->course_name},Section: {$getConflictDetails->section_names},Group: {$getConflictDetails->group_names}, Faculty: {$getConflictDetails->full_name}, "
                                             . "Time: {$getConflictDetails->start_time} - {$getConflictDetails->end_time}, Date: {$getConflictDetails->start_date}";
                    
                     $detailsText = implode("\n", $conflictMessages);
