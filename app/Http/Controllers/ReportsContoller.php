@@ -434,6 +434,11 @@ class ReportsContoller extends Controller
                 if ($request->input('term_id')) {
                     $custom_condition .= ' AND c.term_id = ' . $request->input('term_id');
                 }
+                else
+                {
+                    $term_id = Terms::where('term_type','a')->where('is_active','y')->count() ? Terms::where('term_type','a')->where('is_active','y')->orderBy('term_id','DESC')->first()->term_id : 0;
+                    $custom_condition .= ' AND c.term_id = ' . $term_id;
+                }
                 if ($request->input('university_program_id')) {
                     $custom_condition .= ' AND ps.university_program_id = ' . $request->input('university_program_id');
                 }
@@ -447,13 +452,12 @@ class ReportsContoller extends Controller
                         u.id,
                         u.identification_number,
                         u.user_img,
-                        u.identification_number,
                         ps.program_id,
                         ps.university_program_id,
                         c.term_id,
                         COUNT(sa.student_attendence_id) as total_class,
-                        COUNT(IF(sa.attendence_type = 0, 1, NULL)) AS total_absent,
-                        COUNT(IF(sa.attendence_type = 1, 1, NULL)) AS total_present,
+                        COUNT(IF(sa.attendence_type = '0', 1, NULL)) AS total_absent,
+                        COUNT(IF(sa.attendence_type = '1', 1, NULL)) AS total_present,
                         GROUP_CONCAT(DISTINCT c.title SEPARATOR ', ') AS course_name
                         
                     FROM
@@ -3940,54 +3944,50 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         }
 
         $this->data['running_exam_list'] = DB::Select("
+        SELECT 
+            c.title AS course_name,
+            s.name AS section_name,
+            r.routine_id,
+            r.date,
+            r.start_time,
+            r.end_time,
+            r.routine_type,
+            r.user_id,
+            sa.student_attendence_id,
+            CASE 
+                WHEN sa.attendence_type = 1 THEN 'present'
+                ELSE 'absent'
+            END AS attendence_status,
+            u.full_name AS teacher_name,
+            u.identification_number AS t_identification_number,
+            u.email AS t_email,
+            u_s.full_name AS student_name,
+            u_s.identification_number AS s_identification_number,
+            u_s.email AS s_email,
+            rh.duration,
+            rh.location
+        FROM adm_tran_routine AS r
+        JOIN users AS u ON u.id = r.user_id
+        JOIN adm_tran_routine_header AS rh ON rh.routine_header_id = r.routine_header_id
+        JOIN courses AS c ON c.id = r.course_id
+        JOIN adm_trn_student_attendence AS sa ON sa.routine_id = r.routine_id
+        JOIN users AS u_s ON u_s.id = sa.student_id
+        LEFT JOIN adm_tran_routine_header_section AS rhs ON rhs.routine_header_id = rh.routine_header_id
+        LEFT JOIN adm_mst_section AS s ON s.section_id = rhs.section_id
+        LEFT JOIN adm_tran_routine_header_group AS rhg ON rhg.routine_header_id = rh.routine_header_id
+        LEFT JOIN adm_mst_groups AS g ON g.group_id = rhg.group_id
+        WHERE 
+            r.routine_id = $routine_id
+            AND r.client_id = " . Auth::user()->client_id . "
+            ".$costom_condition."
+        GROUP BY sa.student_attendence_id;
+    ");
 
 
-            SELECT
-            u.id,
-            u.fname,
-            u.mname,
-            u.lname,
-            u.email,
-            u.full_name,
-            IF(
-                sa.student_attendence_id,
-                if(sa.attendence_type='1','p','a'),
-                'N_start'
-            ) AS status
-        FROM
-            `adm_tran_routine` AS r
-        JOIN courses AS c
-        ON
-            c.id = r.course_id
-
-
-LEFT JOIN `adm_tran_routine_header` AS trh
-ON
-    trh.routine_header_id = r.routine_header_id
-LEFT JOIN `adm_tran_routine_header_section` AS trhs
-ON
-    trhs.routine_header_id = trh.routine_header_id
-    
-
-
-
-
-        JOIN adm_tran_course_student AS cs
-        ON
-            cs.course_id = c.id and cs.section_id = trhs.section_id
-        JOIN users AS u
-        ON
-            u.id = cs.user_id and u.user_type = 's'
-        LEFT JOIN adm_trn_student_attendence AS sa
-        ON
-            sa.routine_id = r.routine_id AND u.id = sa.student_id
-        WHERE
-            r.routine_id = ".$routine_id." ".$costom_condition);
-
-        //dd($this->data['running_exam_list']);
 
     return view(view_admin.'.reports.attendence_course_log', $this->data);
   }
+
 
 
 

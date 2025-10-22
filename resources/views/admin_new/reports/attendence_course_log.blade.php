@@ -78,12 +78,12 @@
       <tbody>
         @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
-          <td>{{$value->email}}</td>
+          <td>{{$value->student_name}}</td>
+          <td>{{$value->s_email}}</td>
           <td class="text-center">
-              @if($value->status != 'N_start' && isset(lable[$value->status]))
-                  <span class="badge {{ lebale_color[$value->status] ?? '' }}">
-                      {{ lable[$value->status] }}
+              @if($value->attendence_status != 'N_start' && isset(lable[$value->attendence_status]))
+                  <span class="badge {{ lebale_color[$value->attendence_status] ?? '' }}">
+                      {{ lable[$value->attendence_status] }}
                   </span>
               @else
                   <span>-</span>
