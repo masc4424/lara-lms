@@ -37,6 +37,8 @@ use App\Models\RoutineHeaderGroup;
 use App\AcademicStructModel;
 use App\CourseUser;
 use App\ClientSettingsValueModel;
+use App\StudentAttendenceModel;
+
 use App\AcademicStructureUserRoleModel;
 class RoutineController extends Controller
 {
@@ -713,7 +715,7 @@ class RoutineController extends Controller
                 if (!empty($getConflictDetails)) {                   
                     $conflictMessages = [];
                    
-                        $conflictMessages[] = "Term: {$getConflictDetails->term_name}, Course: {$getConflictDetails->course_name}, Faculty: {$getConflictDetails->full_name}, "
+                        $conflictMessages[] = "Term: {$getConflictDetails->term_name}, Course: {$getConflictDetails->course_name},Section: {$getConflictDetails->section_names},Group: {$getConflictDetails->group_names}, Faculty: {$getConflictDetails->full_name}, "
                                             . "Time: {$getConflictDetails->start_time} - {$getConflictDetails->end_time}, Date: {$getConflictDetails->start_date}";
                    
                     $detailsText = implode("\n", $conflictMessages);
@@ -1207,18 +1209,21 @@ class RoutineController extends Controller
    */
   public function deleteRoutine(Request $request)
   {
-    // if(!(Gate::check('All Permission') || Gate::check('user.delete')))
-    // {
-    //   return response()->json(['error' => trans('flash.NoPermission')]);
-    // }
     if($request->id) {
       DB::beginTransaction();
       try {
-        $data = $temp_data = RoutineModel::findOrFail($request->id);
-        $data->delete();
-        ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
-        DB::commit();
-        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
+        if(StudentAttendenceModel::where('routine_id',$request->id)->exists()) {
+          DB::commit();
+          return response()->json(['error' => "You Cannot delete this routine/class as attendance records exist."]);                                       
+        } else {
+          $data = $temp_data = RoutineModel::findOrFail($request->id);
+          $data->is_deleted ='y';
+          $data->save();
+          ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
+          DB::commit();
+          return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
+        }
+        
       }   
       catch(Exception $e) {   
           DB::rollback(); 
@@ -1232,12 +1237,19 @@ class RoutineController extends Controller
     if($request->ajax()) {
       DB::beginTransaction();
       try {
+        $routineData = StudentAttendenceModel::join('adm_tran_routine as r','r.routine_id','adm_tran_student_attendence.routine_id')
+                                              ->where('r.routine_header_id',$request->id);
+        if($routineData->exists()) {
+          DB::commit();
+          return response()->json(['error' => "You Cannot delete this routine/class as attendance records exist."]);                                       
+        } else {
           $data = RoutineHeaderModel::findOrFail($request->id);
           $data->is_deleted ='y';
           $data->save();
           ActivityLog::create_activity_log('update', 'Routine', $request->id);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->description])]);
+        }  
       }   
       catch(Exception $e) {   
           DB::rollback(); 
