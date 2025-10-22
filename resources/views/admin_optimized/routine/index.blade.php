@@ -16,6 +16,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr.css/flatpickr.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
   <style>
     .fc-disabled-day {
       background: #e4dddd;
@@ -76,7 +77,7 @@
           <select id="term_id_1" name="term_id" 
                   class="form-select select2 filter_multi"
                   data-allow-clear="true" 
-                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-next-value="first"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-value="first">
+                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}">
             <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
             @foreach($terms as $term)
               <option value="{{$term->term_id}}" 
@@ -353,7 +354,7 @@
   <script src='{{asset(theme."assets/vendor/libs/moment/moment.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
-
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')

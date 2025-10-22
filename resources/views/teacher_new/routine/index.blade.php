@@ -73,7 +73,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
       <div class="col-md-3 mb-3">
         <div class="form-group">
           <select id="course" name="course" 
-                  class="form-select select2 filter_data calender_filter_data"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true" 
                   data-placeholder="All Courses"
                   data-id="course_id"
@@ -93,7 +93,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
       <div class="col-md-3 mb-3">
         <div class="form-group">
           <select id="section" name="section" 
-                  class="form-select select2 filter_data calender_filter_data"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true" 
                   data-placeholder="All Sections"
                   data-id="section_id"
@@ -110,6 +110,9 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
           </select>
         </div>
       </div>
+       <div class="col-md-3 mb-3 mt-1">
+          <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1 calender_filter_data">{{ __('adminstaticword.Search') }}</button>
+       </div>
     </div>
 
 </div>
