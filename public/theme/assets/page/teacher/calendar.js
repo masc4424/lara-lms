@@ -711,6 +711,22 @@ $( document ).ready(function() {
         calendar.refetchEvents();
     })
 
+  function toggleSearchButton() {
+    const term = $('#term_id_1').val();
+    const course = $('#course').val();
+
+    if (term && course) {
+      $('#search').prop('disabled', false);
+    } else {
+      $('#search').prop('disabled', true);
+    }
+  }
+
+  $('#term_id_1, #course').on('change', toggleSearchButton);
+
+  toggleSearchButton();
+
+
 
   })();
 

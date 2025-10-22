@@ -55,46 +55,6 @@ window.onload = (function () {
               },
             ],
             order: [],
-            dom: '<"card-header flex-column flex-md-row"<"head-label text-center"><"dt-action-buttons text-end pt-3 pt-md-0"B>><"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 d-flex justify-content-center justify-content-md-end"f>>t<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',  // Ensures buttons show up
-            buttons: [
-                {
-                    extend: 'collection',
-                    className: 'btn btn-label-primary dropdown-toggle',
-                    text: '<i class="ti ti-file-export me-sm-1"></i> <span class="d-none d-sm-inline-block">Export Detailed Report</span>',
-                    buttons: [
-                        // {
-                        //     extend: 'csv',
-                        //     text: '<i class="ti ti-file-text me-1"></i>CSV',
-                        //     className: 'dropdown-item',
-                        //     exportOptions: { columns: [0, 1, 2] }
-                        // },
-                        // {
-                        //     extend: 'excel',
-                        //     text: '<i class="ti ti-file-spreadsheet me-1"></i>Excel',
-                        //     className: 'dropdown-item',
-                        //     exportOptions: { columns: [0, 1, 2] }
-                        // },
-                        // {
-                        //     extend: 'pdf',
-                        //     text: '<i class="ti ti-file-description me-1"></i>PDF',
-                        //     className: 'dropdown-item',
-                        //     exportOptions: { columns: [0, 1, 2] },
-                        //     customize: function (doc) {
-                        //         doc.styles.tableHeader.alignment = 'center';
-                        //         doc.content[1].table.body.forEach(function (row) {
-                        //             row.forEach(function (cell) {
-                        //                 cell.alignment = 'center';
-                        //             });
-                        //         });
-                        //         doc.content[1].margin = [80, 20, 80, 20];
-                        //         doc.styles.tableHeader.fontSize = 12;
-                        //         doc.styles.tableHeader.bold = true;
-                        //         doc.content[1].table.widths = ['30%', '30%', '40%'];
-                        //     }
-                        // }
-                    ]
-                }
-            ]
         };
         loadDT(dt_ajax_table, config);
         // $(dt_ajax_table).on('draw.dt', function () {
@@ -185,6 +145,44 @@ window.onload = (function () {
             $('.side_modal[data-id="common_sideModal"] .side_modal_body').html(data.html);
             $('.side_modal[data-id="common_sideModal"]').offcanvas('show');          
           }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });   
+    });
+
+    $(document).on('click', '.form-export', function() {
+      var title = $(this).data('title'),
+          ajaxFormUrl = $(this).data('action');
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"get",
+        url: ajaxFormUrl,
+        dataType : "json",
+        beforeSend:function(){ 
+          $('.modal[data-id="exportModal"] .modal-title').html(title);
+          $('.modal[data-id="exportModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+          $('.modal[data-id="exportModal"] .modal-body').html(modal_ajax_loader);
+          $('.modal[data-id="exportModal"]').modal('show');
+        },
+        success:function(data){
+          if(data.error) {
+            toastr.error(data.error);
+            $('.modal[data-id="exportModal"]').modal('hide');
+          } else {
+            //$('.modal[data-id="exportModal"] form').attr('id','stfFrm');
+            $('.modal[data-id="exportModal"] form').attr('action',data.action);
+            $('.modal[data-id="exportModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+            $('.modal[data-id="exportModal"] .modal-body').html(data.html);
+            $('.modal[data-id="exportModal"]').modal('show');
+            $('#accordionTwo').find('.form-select, .form-control').each(function() {
+              $('#export_'+$(this).attr('id')).val($(this).val());
+            })
+          }
+  
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
