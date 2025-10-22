@@ -1,4 +1,15 @@
 @extends(view_teacher.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __('adminstaticword.ReportsAndAnalytics') }}</span>
+</li>
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __('adminstaticword.Course') }}</span>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('teacher.reports.course.todays')}}">{{ __('adminstaticword.Todays') }} {{ __('adminstaticword.Classes') }}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 

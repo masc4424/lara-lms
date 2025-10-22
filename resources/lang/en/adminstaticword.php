@@ -1755,4 +1755,6 @@ return [
     'Format' => 'Format',
     'Attendance Sheet' => 'Attendance Sheet',
     'Unpublish' => 'Unpublish',
+    'Classes' => 'Classes',
+    'Todays' => 'Today\'s',
 ];
