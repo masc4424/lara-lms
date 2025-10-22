@@ -1239,4 +1239,6 @@ return [
     'Attendance Sheet' => 'Attendance Sheet',
     'Unpublish' => 'Unpublish',
     'NoStarted' => 'Not Started',
+    'Classes' => 'Classes',
+    'Todays' => 'Today\'s',
 ];

@@ -16,6 +16,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr.css/flatpickr.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
   <style>
     .fc-disabled-day {
       background: #e4dddd;
@@ -76,7 +77,7 @@
           <select id="term_id_1" name="term_id" 
                   class="form-select select2 filter_multi"
                   data-allow-clear="true" 
-                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-next-value="first"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-value="first">
+                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}">
             <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
             @foreach($terms as $term)
               <option value="{{$term->term_id}}" 
@@ -97,6 +98,11 @@
                   data-next-id="course"
                   data-next-url="{{ route('ajax.getCourseByTermOrUniversityProgram') }}">
             <option value="">{{ __('adminstaticword.Program') }}</option>
+            @foreach($university_programs as $id => $name)
+              <option value="{{ $id }}" @if($selected_university_program_id == $id) selected @endif>
+                {{ $name }}
+              </option>
+            @endforeach
            
           </select>
         </div>
@@ -104,10 +110,15 @@
 
       <div class="col-md-2 mb-3">
         <div class="form-group">
-          <select id="program" name="program" class="form-select select2 filter_data calender_filter_data" 
+          <select id="program" name="program" class="form-select select2 filter_data" 
                   data-allow-clear="true" 
                   data-placeholder="{{ __('adminstaticword.Semester') }}">
             <option value="">{{ __('adminstaticword.Semester') }}</option>
+            @foreach($programs as $id => $name)
+              <option value="{{ $id }}" @if($selected_program_id == $id) selected @endif>
+                {{ $name }}
+              </option>
+            @endforeach
            
           </select>
         </div>
@@ -118,14 +129,18 @@
       <div class="col-md-2 mb-3">
         <div class="form-group">
           <select id="course" name="course" 
-                  class="form-select select2 filter_data calender_filter_data"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true" 
                   data-placeholder="All Courses"
                   data-id="course_id"
                   data-next-id="section"
                   data-next-url="{{ route('ajax.getSectionListByCourse') }}">
             <option value="">Course</option>
-            
+            @foreach($courses as $id => $name)
+              <option value="{{ $id }}">
+                {{ $name }}
+              </option>
+            @endforeach
           </select>
         </div>
       </div>
@@ -133,7 +148,7 @@
       <div class="col-md-2 mb-3">
         <div class="form-group">
           <select id="section" name="section" 
-                  class="form-select select2 calender_filter_data"
+                  class="form-select select2"
                   data-allow-clear="true" 
                   data-placeholder="All Sections"
                   data-id="section_id"
@@ -142,6 +157,11 @@
                   data-success-next-id="group_id" 
                   data-success-next-url="{{route('ajax.get_group_bysections')}}">
             <option value="">Section</option>
+             @foreach($sections as $id => $name)
+              <option value="{{ $id }}">
+                {{ $name }}
+              </option>
+            @endforeach
           </select>
         </div>
       </div>
@@ -152,7 +172,7 @@
       <div class="col-md-3 mb-3">
         <div class="form-group">
           <select id="department" name="department" 
-                  class="form-select select2 filter_data calender_filter_data"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true"
                   data-placeholder="{{ __('adminstaticword.Department') }}"
                   data-next-id="teacher"
@@ -170,14 +190,23 @@
       </div>
        <div class="col-md-3 mb-3">
           <div class="form-group">
-            <select id="teacher" name="teacher" class="form-select select2 filter_data calender_filter_data"
+            <select id="teacher" name="teacher" class="form-select select2 filter_data"
                     data-allow-clear="true"
                     data-placeholder="{{ __('adminstaticword.Teacher') }}">
               <option value="">{{ __('adminstaticword.Teacher') }}</option>
+              @foreach($teachers as $id => $name)
+                  <option value="{{ $id }}">
+                      {{ $name }}
+                  </option>
+              @endforeach
             </select>
           </div>
         </div>
     </div>
+    <div class="mt-2 text-center">
+      <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1 calender_filter_data">{{ __('adminstaticword.Search') }}</button>
+    </div>
+
 </div>
 
 <div class="card app-calendar-wrapper">
@@ -325,7 +354,7 @@
   <script src='{{asset(theme."assets/vendor/libs/moment/moment.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
-
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
