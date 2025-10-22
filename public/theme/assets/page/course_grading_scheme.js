@@ -20,8 +20,7 @@ window.onload = (function () {
         {data: 'name', name: 'name', width: '15%'},
         {data: 'marks_to', name: 'marks_to', width: '16%'},
         {data: 'credit', name: 'credit', width: '18%'},
-        {data: 'description', name: 'description', width: '20%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'description', name: 'description', width: '20%'}
       ],
       columnDefs  : [
         { 
@@ -51,16 +50,6 @@ window.onload = (function () {
               return data;
             }
           }
-        },
-        { 
-          targets: 4, 
-          render: function (data, type, full, meta) {
-            if(full.result_formate_marks_divition_id>0) {
-              return data;
-            } else  {
-              return '';
-            }
-          },
         }
       ],
       order: [],
