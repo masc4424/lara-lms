@@ -322,7 +322,7 @@ $( document ).ready(function() {
         section = $('#section').val();
 
         if(!termId || !course ){
-          successCallback([]); // prevent fetch
+          successCallback([]); 
           return;
         }
       
@@ -713,6 +713,13 @@ $( document ).ready(function() {
 
 
   })();
+
+  $('#term_id_1').on('change', function() {
+    $('#course').val('').trigger('change');
+    
+    $('#section').val('').trigger('change');
+    
+  });
 
   // View Recording
   // ------------------------------------------------
