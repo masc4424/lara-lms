@@ -77,7 +77,7 @@
           <select id="term_id_1" name="term_id" 
                   class="form-select select2 filter_multi"
                   data-allow-clear="true" 
-                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-next-value="first"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-value="first">
+                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}">
             <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
             @foreach($terms as $term)
               <option value="{{$term->term_id}}" 
@@ -194,6 +194,11 @@
                     data-allow-clear="true"
                     data-placeholder="{{ __('adminstaticword.Teacher') }}">
               <option value="">{{ __('adminstaticword.Teacher') }}</option>
+              @foreach($teachers as $id => $name)
+                  <option value="{{ $id }}">
+                      {{ $name }}
+                  </option>
+              @endforeach
             </select>
           </div>
         </div>

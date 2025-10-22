@@ -39,6 +39,7 @@ use App\CourseUser;
 use App\ClientSettingsValueModel;
 use App\StudentAttendenceModel;
 
+use App\AcademicStructureUserRoleModel;
 class RoutineController extends Controller
 {
   /**
@@ -65,14 +66,6 @@ class RoutineController extends Controller
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-    // $this->data['university_programs'] = UniversityProgramModel::where('client_id', Auth::User()->client_id)
-    //     ->where('is_active', 'y')
-    //     ->when(!empty($parentChildAccount), function($q) use ($parentChildAccount) {
-    //         $q->whereIn('academic_struct_id', $parentChildAccount)
-    //           ->orWhereNull('academic_struct_id');
-    //     })
-    //     ->pluck('name','university_program_id')
-    //     ->all();
     $this->data['departments'] = AcademicStructModel::where('client_id', Auth::user()->client_id)
       ->where('academic_type_id', 2)
       ->where('is_active', 'y')
@@ -188,7 +181,21 @@ class RoutineController extends Controller
             ? array_key_first($course_sections->toArray())
             : null;
 
-        
+    $selectedDepartmentId = $this->data['selected_department_id'];
+
+    $teachers = AcademicStructureUserRoleModel::from('adm_trn_academic_structure_user_role as asur')
+        ->join('roles as r', 'r.id', '=', 'asur.role_id')
+        ->join('users as u', 'u.id', '=', 'asur.user_id')
+        ->where('asur.academic_struct_id', $selectedDepartmentId)
+        ->where('r.is_teacher_spacific', 'y')
+        ->where('asur.client_id', Auth::user()->client_id)
+        ->where('asur.status', 'y')
+        ->pluck('u.full_name', 'u.id');  
+
+    $this->data['teachers'] = $teachers;
+    $firstTeacher = $teachers->first();
+    $this->data['selected_teacher_id'] = $firstTeacher ? array_key_first($teachers->toArray()) : null;
+
 
     return view(theme_admin.'.routine.index',$this->data);
 
