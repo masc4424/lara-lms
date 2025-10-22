@@ -39,6 +39,7 @@ use App\Models\StudentProfileModel;
 use App\Exports\StateDashboardReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Helpers\ImageHelper;
+use App\Exports\TodaysAttendanceReportExport;
 
 class ReportsContoller extends Controller
 {
@@ -579,9 +580,18 @@ class ReportsContoller extends Controller
             JOIN courses AS c
             ON
                 c.id = cs.course_id
+            JOIN adm_trn_student_attendence AS sa
+            ON
+                sa.student_id = ps.user_id
+            JOIN adm_tran_routine as r
+            ON 
+                r.routine_id = sa.routine_id
+            AND
+                r.course_id = c.id
             WHERE
                 ps.term_id = $term_id AND ps.user_id = $user_id AND
-                ps.is_delete = 'n';")
+                ps.is_delete = 'n'
+            GROUP BY c.id;")
             ;
 
         $returnHTML = view(view_admin.'.reports.semester_attendance_courses', $this->data)->render();
@@ -3335,13 +3345,18 @@ ON
         $this->data['program_list'] = ProgramModel::getClientProgram();
         $this->data['course_list'] = Course::getClientCourse();
         $this->data['term_list'] = Terms::getClientTerms();
+        // if(permissionCheck(['student_export','All Permission'])){
+            $this->data['route_export'] = route('reports.attendance.export');
+        // } else{
+        //     $this->data['route_export'] = null;
+        // }
     
         $type = $request->query('type');
 
-        if ($type === 'off') {
-            $this->data['is_new'] = 'off';
-        } else {
+        if ($type === 'on') {
             $this->data['is_new'] = 'on';
+        } else {
+            $this->data['is_new'] = 'off';
         }
       
       return view(view_admin.'.reports.todays_course', $this->data);
@@ -3376,7 +3391,8 @@ ON
     
             $running_exam_list = DB::Select("SELECT 
                 c.title as course_name,
-                s.name as section_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ;') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ;') as group_name,
                 r.routine_id,
                 r.date,
                 r.start_time,
@@ -3432,6 +3448,9 @@ ON
                 })
                 ->addColumn('section', function($row){
                     return $row->section_name;
+                })
+                ->addColumn('group', function($row){
+                    return $row->group_name;
                 })
                 ->addColumn('start_time', function($row) {
                     $startTime = !empty($row->start_time)
@@ -3502,7 +3521,8 @@ ON
     
             $running_exam_list = DB::Select("SELECT 
                 c.title as course_name,
-                s.name as section_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ;') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ;') as group_name,
                 r.routine_id,
                 r.date,
                 r.start_time,
@@ -3562,6 +3582,9 @@ ON
                 ->addColumn('section', function($row){
                     return $row->section_name;
                 })
+                ->addColumn('group', function($row){
+                    return $row->group_name;
+                })
                 ->addColumn('start_time', function($row) {
                     $startTime = !empty($row->start_time)
                         ? date('g:i A', strtotime($row->start_time))
@@ -3603,6 +3626,15 @@ ON
                 ->rawColumns(['course_name','section','start_time','teacher','location','student_attendance','action'])
                 ->make(true);
         }
+    }
+
+    public function export(Request $request)
+    {
+        $request->merge([
+            'columns' => ['course_name', 'section', 'group', 'duration', 'teacher', 'location', 'student_attendance']
+        ]);   
+        $file_name="todays_classes_attendance_report_".time().".xls";
+        return Excel::download(new TodaysAttendanceReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 
   public function student_course(Request $request)
@@ -3926,10 +3958,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         }
 
-        if($request->input('full_name'))
-        {
-            $costom_condition .= " AND u_s.full_name like '%".$request->input('full_name')."%'";
-
+        
+        if ($request->filled('full_name')) {
+            $full_name = trim($request->input('full_name'));
+            // remove all spaces from both sides before comparing
+            $costom_condition .= " AND REPLACE(LOWER(u_s.full_name), ' ', '') LIKE LOWER(REPLACE('%{$full_name}%', ' ', ''))";
         }
 
         if($request->input('email'))
