@@ -3473,7 +3473,7 @@ ON
                     $total = $row->number_student;
                 
                     if ($total > 0) {
-                        return $taken . '/' . $total;
+                        return '<b>' . $taken . '/' . $total . '</b>';
                     }
                     else {
                         return '<span class="badge bg-label-warning">Not Taken</span>';
@@ -3609,7 +3609,7 @@ ON
                     $total = $row->number_student;
                 
                     if ($total > 0) {
-                        return $taken . '/' . $total;
+                        return '<b>' . $taken . '/' . $total . '</b>';
                     }
                     else {
                         return '<span class="badge bg-label-warning">Not Taken</span>';
