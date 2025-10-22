@@ -76,7 +76,7 @@
           <select id="term_id_1" name="term_id" 
                   class="form-select select2 filter_multi"
                   data-allow-clear="true" 
-                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}">
+                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-next-value="first"  data-success-next-id="program" data-success-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-value="first">
             <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
             @foreach($terms as $term)
               <option value="{{$term->term_id}}" 
@@ -90,13 +90,18 @@
       <div class="col-md-2 mb-3">
         <div class="form-group">
           <select id="university_program" name="university_program" 
-                  class="form-select select2 filter_data"
+                  class="form-select select2 filter_multi "
                   data-allow-clear="true" 
                   data-placeholder="All Programs"
                   data-id="university_program_id"
                   data-next-id="course"
                   data-next-url="{{ route('ajax.getCourseByTermOrUniversityProgram') }}">
             <option value="">{{ __('adminstaticword.Program') }}</option>
+            @foreach($university_programs as $id => $name)
+              <option value="{{ $id }}" @if($selected_university_program_id == $id) selected @endif>
+                {{ $name }}
+              </option>
+            @endforeach
            
           </select>
         </div>
@@ -108,6 +113,11 @@
                   data-allow-clear="true" 
                   data-placeholder="{{ __('adminstaticword.Semester') }}">
             <option value="">{{ __('adminstaticword.Semester') }}</option>
+            @foreach($programs as $id => $name)
+              <option value="{{ $id }}" @if($selected_program_id == $id) selected @endif>
+                {{ $name }}
+              </option>
+            @endforeach
            
           </select>
         </div>
@@ -118,14 +128,18 @@
       <div class="col-md-2 mb-3">
         <div class="form-group">
           <select id="course" name="course" 
-                  class="form-select select2 filter_multi"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true" 
                   data-placeholder="All Courses"
                   data-id="course_id"
                   data-next-id="section"
                   data-next-url="{{ route('ajax.getSectionListByCourse') }}">
             <option value="">Course</option>
-            
+            @foreach($courses as $id => $name)
+              <option value="{{ $id }}">
+                {{ $name }}
+              </option>
+            @endforeach
           </select>
         </div>
       </div>
@@ -133,7 +147,7 @@
       <div class="col-md-2 mb-3">
         <div class="form-group">
           <select id="section" name="section" 
-                  class="form-select select2 filter_multi"
+                  class="form-select select2"
                   data-allow-clear="true" 
                   data-placeholder="All Sections"
                   data-id="section_id"
@@ -142,6 +156,11 @@
                   data-success-next-id="group_id" 
                   data-success-next-url="{{route('ajax.get_group_bysections')}}">
             <option value="">Section</option>
+             @foreach($sections as $id => $name)
+              <option value="{{ $id }}">
+                {{ $name }}
+              </option>
+            @endforeach
           </select>
         </div>
       </div>
@@ -174,10 +193,19 @@
                     data-allow-clear="true"
                     data-placeholder="{{ __('adminstaticword.Teacher') }}">
               <option value="">{{ __('adminstaticword.Teacher') }}</option>
+              @foreach($teachers as $id => $name)
+                  <option value="{{ $id }}">
+                      {{ $name }}
+                  </option>
+              @endforeach
             </select>
           </div>
         </div>
     </div>
+    <div class="mt-2 text-center">
+      <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1 calender_filter_data">{{ __('adminstaticword.Search') }}</button>
+    </div>
+
 </div>
 
 <div class="card app-calendar-wrapper">

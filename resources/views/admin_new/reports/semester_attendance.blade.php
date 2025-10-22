@@ -1,7 +1,17 @@
-@extends(view_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master')
 @section('title', 'Semester Attendance')
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Reports & Analytics')
+@section('stylesheets')
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+@endsection
 @section('body')
 
 @if(Session::has('success'))
@@ -52,7 +62,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
 
-            <div class="col-md-3 mb-4">
+            <div class="col-md-4 mb-4">
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Terms') }}" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
                 <option value="">{{ __('adminstaticword.Term') }}</option>
                 @foreach($terms as $term)
@@ -61,16 +71,15 @@
               </select>
             </div>
 
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4 mb-3">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programs')}}" data-next-id="program_id" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}">
                 <option value="">{{__('adminstaticword.Program')}}</option>
               </select>
             </div> 
 
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4 mb-3">
               <select id="program_id" name="program_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Semesters')}}">
                 <option value="">{{__('adminstaticword.Semesters')}}</option>
-          
               </select>
             </div>
 
@@ -102,9 +111,18 @@
   </div>
 </div>
 @endsection
+@section('scriptsLib')
+  <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/pickr/pickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+@endsection
 @section('scripts')
 <script>
-  var semesterAttendanceCourseUrl = "{{ route('reports.semester_attendance_course') }}";
+  var semesterAttendanceCourseUrl = "{{ route('reports.semester_attendance_course', ['user_id' => ':user_id', 'term_id' => ':term_id']) }}";
 </script>
 <script src='{{asset(theme."assets/page/semester_attendance.js?v=".time())}}'></script>
 @endsection

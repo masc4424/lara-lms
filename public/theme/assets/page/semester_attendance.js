@@ -2,21 +2,27 @@
 
 window.onload = (function () {
     var dt_ajax_table = '.datatables-ajax',
-        page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url');
+
+    // let cardColor, headingColor, legendColor, labelColor;
+    // if (isDarkStyle) {
+    //   cardColor = config.colors_dark.cardColor;
+    //   labelColor = config.colors_dark.textMuted;
+    //   legendColor = config.colors_dark.bodyColor;
+    //   headingColor = config.colors_dark.headingColor;
+    // } else {
+    //   cardColor = config.colors.cardColor;
+    //   labelColor = config.colors.textMuted;
+    //   legendColor = config.colors.bodyColor;
+    //   headingColor = config.colors.headingColor;
+    // }
 
     if ($(dt_ajax_table).length) {
         var config = {
-            processing: true,
-            serverSide: true,
             ajax: {
                 url: ajaxUrl,
                 type: "GET"
             },
-            language: {
-                searchPlaceholder: "Search " + page.toLowerCase() + " here",
-            },
-            searching: false,
             columns: [
                 { data: 'full_name', name: 'full_name' },
                 { data: 'course_name', name: 'course_name' },
@@ -29,7 +35,19 @@ window.onload = (function () {
                 render: function ( data, type, row ) {
                   if(data) {
                     var course_array = data.split(',');
-                    return course_array.length > 1 ? course_array[0]+'<a href="javascript:void(0);" aria-controls="offcanvasEnd1" class="side_modal_open" data-action="'+semesterAttendanceCourseUrl+'" data-bs-html="true" data-bs-content="'+course_array.join(', ')+'" data-bs-original-title="COURSE"> +'+(course_array.length-1)+' more</a>' : data;
+                    var actionUrl = semesterAttendanceCourseUrl
+                    .replace(':user_id', row.id)
+                    .replace(':term_id', row.term_id);
+
+                    if (course_array.length > 1) {
+                      return course_array[0] +
+                        ' <a href="javascript:void(0);" class="side_modal_open" ' +
+                        'data-action="' + actionUrl + '" ' +
+                        'data-bs-html="true" data-bs-original-title="COURSE">' +
+                        ' +' + (course_array.length - 1) + ' more</a>';
+                    } else {
+                      return data;
+                    }
                   } else {
                     return data;
                   }
@@ -78,11 +96,74 @@ window.onload = (function () {
                 }
             ]
         };
-
-        var table = $(dt_ajax_table).DataTable(config);
+        loadDT(dt_ajax_table, config);
+        // $(dt_ajax_table).on('draw.dt', function () {
+        //   applyDTChartStyles();
+        // });
     }
 
     loadSelect2();
+    
+    // function applyDTChartStyles() {
+    //   const chartProgressList = document.querySelectorAll('.chart-progress');
+    //   if (chartProgressList) {
+    //     chartProgressList.forEach(function (chartProgressEl) {
+    //       const color = config.colors[chartProgressEl.dataset.color],
+    //         series = chartProgressEl.dataset.series;
+    //       const progress_variant = chartProgressEl.dataset.progress_variant
+    //         ? chartProgressEl.dataset.progress_variant
+    //         : 'false';
+    //       const optionsBundle = radialBarChart(color, series, progress_variant);
+    //       const chart = new ApexCharts(chartProgressEl, optionsBundle);
+    //       chart.render();
+    //     });
+    //   }
+    // }
+
+    // function radialBarChart(color, value, show) {
+    //   const radialBarChartOpt = {
+    //     chart: {
+    //       height: show == 'true' ? 48 : 53,
+    //       width: show == 'true' ? 48 : 43,
+    //       type: 'radialBar'
+    //     },
+    //     plotOptions: {
+    //       radialBar: {
+    //         hollow: {
+    //           size: show == 'true' ? '45%' : '33%'
+    //         },
+    //         dataLabels: {
+    //           show: show == 'true' ? true : false,
+    //           value: {
+    //             offsetY: -10,
+    //             fontSize: '12px',
+    //             fontWeight: 500,
+    //             fontFamily: 'Public Sans',
+    //             color: headingColor
+    //           }
+    //         },
+    //         track: {
+    //           background: config.colors_label.secondary
+    //         }
+    //       }
+    //     },
+    //     stroke: {
+    //       lineCap: 'round'
+    //     },
+    //     colors: [color],
+    //     grid: {
+    //       padding: {
+    //         top: show == 'true' ? -12 : -15,
+    //         bottom: show == 'true' ? -17 : -15,
+    //         left: show == 'true' ? -17 : -5,
+    //         right: -15
+    //       }
+    //     },
+    //     series: [value],
+    //     labels: show == 'true' ? [''] : ['Progress']
+    //   };
+    //   return radialBarChartOpt;
+    // }
 
     $(document).on('click', '.side_modal_open', function() {
       var ajaxFormUrl = $(this).data('action');
@@ -109,5 +190,15 @@ window.onload = (function () {
           toastr.error("Something went wrong! Please try again");
         }
       });   
+    });
+
+    $(document).on('click', '#search', function() {
+      config.data = {
+        term_id : $('#term_id').val(),
+        university_program_id : $('#university_program_id').val(),
+        program_id : $('#program_id').val(),
+        datatable:true
+      };
+      loadDT(dt_ajax_table, config);
     });
 });

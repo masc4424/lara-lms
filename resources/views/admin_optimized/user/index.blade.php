@@ -256,14 +256,15 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Role') }}</th>
+          <th>{{ __('adminstaticword.Email') }}</th>
+          <th>{{ __('adminstaticword.DOB') }}</th>
           @if(($is_staff) || ($is_teacher))
           <th>{{ __('adminstaticword.Account') }}</th>
           @else
           <th>{{ __('adminstaticword.Program') }}</th>
+          {{-- <th>{{ __('adminstaticword.Section') }}</th> --}}
           @endif
-          <th>{{ __('adminstaticword.Email') }}</th>
-          <th>{{ __('adminstaticword.DOB') }}</th>
+          <th>{{ __('adminstaticword.Role') }}</th>
           <th>{{ __('adminstaticword.Mobile') }}</th>
           <th>{{ __('adminstaticword.Verification') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
