@@ -64,14 +64,6 @@ class RoutineController extends Controller
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-    // $this->data['university_programs'] = UniversityProgramModel::where('client_id', Auth::User()->client_id)
-    //     ->where('is_active', 'y')
-    //     ->when(!empty($parentChildAccount), function($q) use ($parentChildAccount) {
-    //         $q->whereIn('academic_struct_id', $parentChildAccount)
-    //           ->orWhereNull('academic_struct_id');
-    //     })
-    //     ->pluck('name','university_program_id')
-    //     ->all();
     $this->data['departments'] = AcademicStructModel::where('client_id', Auth::user()->client_id)
       ->where('academic_type_id', 2)
       ->where('is_active', 'y')
