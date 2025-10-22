@@ -81,14 +81,14 @@
           <td>{{$value->student_name}}</td>
           <td>{{$value->s_email}}</td>
           <td class="text-center">
-              {{-- @if($value->attendence_status != 'N_start' && isset(lable[$value->attendence_status]))
+              @if($value->attendence_status != 'N_start' && isset(lable[$value->attendence_status]))
                   <span class="badge {{ lebale_color[$value->attendence_status] ?? '' }}">
                       {{ lable[$value->attendence_status] }}
                   </span>
               @else
                   <span>-</span>
-              @endif --}}
-              {{ $value->attendence_status }}
+              @endif
+              {{-- {{ $value->attendence_status }} --}}
           </td>
         </tr>
        @endforeach 

@@ -3955,8 +3955,8 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             r.user_id,
             sa.student_attendence_id,
             CASE 
-                WHEN sa.attendence_type = '1' THEN 'present'
-                ELSE 'absent'
+                WHEN sa.attendence_type = '1' THEN 'p'
+                ELSE 'a'
             END AS attendence_status,
             u.full_name AS teacher_name,
             u.identification_number AS t_identification_number,
