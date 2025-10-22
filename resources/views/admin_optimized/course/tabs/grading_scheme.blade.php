@@ -11,7 +11,7 @@
   <div class="card">
     <div class="card-body">
       <!-- Labels for the ranges -->
-      <div class="slider-labels">
+      <!-- <div class="slider-labels">
         @foreach($marks_divisions as $key => $marks_division)
         <div class="slider-label" id="label{{$key+1}}"></div>
         <div class="slider-label-original d-none" id="label{{$key+1}}">{{$marks_division->name}}</div>
@@ -26,8 +26,8 @@
           <input type="hidden" name="result_formate_marks[{{$key}}][marks_to]" id="input_mt{{$key}}" class="form-control" value="{{ rtrim(rtrim($marks_division->marks_to, '0'), '.') }}" />
         </div>
         @endforeach
-      </div>
-      <h6 class="mt-3 text-uppercase">Last Updated</h6>
+      </div> -->
+      <!-- <h6 class="mt-3 text-uppercase">Last Updated</h6> -->
       <div class="card-datatable table-responsive" data-ajax-url="{{route('course.grading_scheme',$row->id)}}" data-page="{{__('adminstaticword.Grading_Scheme')}}">
         <table class="datatables-ajax table table-bordered">
           <thead>
@@ -36,14 +36,14 @@
               <th>{{ __('adminstaticword.Scale') }}</th>
               <th>{{ __('adminstaticword.Point') }}</th>
               <th>{{ __('adminstaticword.Description') }}</th>
-              <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+              <!-- <th class="text-center">{{ __('adminstaticword.Action') }}</th> -->
             </tr>
           </thead>
         </table>
       </div>
     </div>
   </div>
-  <div class="submit-reset-button mt-2 float-end">
+  <!-- <div class="submit-reset-button mt-2 float-end">
     <input type="hidden" id="action" name="action"/>
     @if(permissionCheck(['grading_scheme_delete','All Permission']))
       <button class="btn btn-label-danger" type="button" id="deleteScheme" value="delete">Delete</button>
@@ -51,7 +51,7 @@
     @if(permissionCheck(['grading_scheme_save','All Permission']))
       <button class="btn btn-primary" type="button" id="saveScheme" value="save">Save</button>
     @endif
-  </div>
+  </div> -->
 </form>
 @else
 <form id="validation-form" method="post" action="{{route('course.grading_scheme.apply',$row->id)}}">
@@ -61,7 +61,7 @@
       <h5>No {{__('adminstaticword.Grading_Scheme')}} found.</h5>
       <img src="{{ asset('images/default/marking_scheme.png') }}" alt="No {{__('adminstaticword.Grading_Scheme')}} found" class="img-fluid w-20 mb-4">
       @if(permissionCheck(['apply_grading_scheme','All Permission']))
-        <div class="d-flex justify-content-center w-px-500">
+        <!-- <div class="d-flex justify-content-center w-px-500">
           <div class="form-group">
           <select class="form-select select2" id="result_formate_header_id" name="result_formate_header_id">
             <option value="">Choose {{__('adminstaticword.Grading_Scheme')}}</option>
@@ -71,7 +71,7 @@
           </select>
           </div>
           <button class="btn btn-primary h-px-40 w-px-100 mx-2" type="submit" name="apply">Apply</button>
-        </div> 
+        </div>  -->
       @endif
     </div>
   </div>
