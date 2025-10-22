@@ -1719,4 +1719,7 @@ return [
     'Finalize' => 'Finalize',
     'ProvisionalResultProcess' => 'Provisional Result Process',
     'RollBack' => 'Roll Back',
+    'Unallocated' => 'Unallocated',
+    'NonAllocated' => 'Non Allocated',
+    'Examiner' => 'Examiner',
 ];
