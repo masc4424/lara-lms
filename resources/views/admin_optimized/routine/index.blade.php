@@ -193,6 +193,11 @@
                     data-allow-clear="true"
                     data-placeholder="{{ __('adminstaticword.Teacher') }}">
               <option value="">{{ __('adminstaticword.Teacher') }}</option>
+              @foreach($teachers as $id => $name)
+                  <option value="{{ $id }}">
+                      {{ $name }}
+                  </option>
+              @endforeach
             </select>
           </div>
         </div>
