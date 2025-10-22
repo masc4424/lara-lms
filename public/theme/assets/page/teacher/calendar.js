@@ -707,8 +707,7 @@ $( document ).ready(function() {
       appOverlay.classList.remove('show');
     });
 
-   $('.calender_filter_data').on('change', function() {
-        console.log($(this).attr('id')); 
+    $('.calender_filter_data').on('click', function() {
         calendar.refetchEvents();
     })
 
@@ -734,81 +733,4 @@ $( document ).ready(function() {
   })
  
 });
-  
-// $(document).ready(function () {
-//   if ($("#term_id_1").val()) {
-//     $("#term_id_1").trigger("change");
-//   }
-// });
-
-// $(document).ready(function () {
-//     window.isCalendarInitializing = true;
-//     window.isAutoSelecting = false;
-
-//     function autoSelect($select) {
-//         setTimeout(function () {
-//             if ($select.length > 0 && $select.find("option").length > 1) {
-//                 window.isAutoSelecting = true;
-//                 $select.val($select.find("option:eq(1)").val()).trigger("change");
-//                 return true;
-//             }
-//         }, 400);
-//         return false;
-//     }
-
-//     $("#term_id_1").on("change", function () {
-//         window.isAutoSelecting = true;
-        
-//         setTimeout(function () {
-//             if (autoSelect($("#university_program"))) {
-//                 $("#university_program").one("change", function () {
-//                     setTimeout(function () {
-//                         if (autoSelect($("#course"))) {
-//                             $("#course").one("change", function () {
-//                                 setTimeout(function () {
-//                                     autoSelect($("#section"));
-                                    
-//                                     setTimeout(function() {
-//                                         window.isAutoSelecting = false;
-//                                         console.log('All auto-selections complete - refreshing calendar');
-//                                         // refreshCalendar();
-//                                     }, 600);
-//                                 }, 400);
-//                             });
-//                         } else {
-//                             autoSelect($("#section"));
-                            
-//                             setTimeout(function() {
-//                                 window.isAutoSelecting = false;
-//                                 console.log('Auto-selections complete - refreshing calendar');
-//                                 // refreshCalendar();
-//                             }, 600);
-//                         }
-//                     }, 400);
-//                 });
-//             } else {
-//                 autoSelect($("#program"));
-//                 autoSelect($("#course"));
-//                 autoSelect($("#section"));
-                
-//                 setTimeout(function() {
-//                     window.isAutoSelecting = false;
-//                     console.log('Auto-selections complete - refreshing calendar');
-//                     // refreshCalendar();
-//                 }, 600);
-//             }
-//         }, 400);
-//     });
-
-//     if ($("#term_id_1").val()) {
-//         window.isCalendarInitializing = true;
-//         $("#term_id_1").trigger("change");
-
-//         setTimeout(function() {
-//             window.isCalendarInitializing = false;
-//             window.isAutoSelecting = false;
-//             console.log('Initial load complete - fetching events');
-//             // refreshCalendar();
-//         }, 2500);
-//     }
-// });
+ 
