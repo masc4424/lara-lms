@@ -3922,19 +3922,19 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         if($request->input('mobile'))
         {
-            $costom_condition .= " AND u.mobile like '%".$request->input('mobile')."%'";
+            $costom_condition .= " AND u_s.mobile like '%".$request->input('mobile')."%'";
 
         }
 
         if($request->input('full_name'))
         {
-            $costom_condition .= " AND u.full_name like '%".$request->input('full_name')."%'";
+            $costom_condition .= " AND u_s.full_name like '%".$request->input('full_name')."%'";
 
         }
 
         if($request->input('email'))
         {
-            $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
+            $costom_condition .= " AND u_s.email like '%".$request->input('email')."%'";
 
         }
 
@@ -3964,6 +3964,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             u_s.full_name AS student_name,
             u_s.identification_number AS s_identification_number,
             u_s.email AS s_email,
+            u_s.mobile AS s_mobile,
             rh.duration,
             rh.location
         FROM adm_tran_routine AS r
