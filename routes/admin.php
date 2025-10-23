@@ -1726,6 +1726,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
                     Route::any('/semester_attendance','ReportsContoller@semester_attendance')->name('reports.semester_attendance');
                     Route::any('/semester_attendance_course/{user_id}/{term_id}','ReportsContoller@semester_attendance_courses')->name('reports.semester_attendance_course');
+                    Route::any('/semester_attendance_export','ReportsContoller@semesterAttendanceReportExport')->name('reports.semester_attendance.export');
 
                     Route::any('/dept_program/staff','ReportsContoller@deptprogramstaff')->name('reports.deptprogramstaff');
 
@@ -1812,12 +1813,11 @@ Route::prefix('question')->group(function (){
                     });
 
                     Route::prefix('course')->group(function (){
-                        Route::prefix('attendance')->group(function () {
+                        Route::prefix('todays-classes')->group(function () {
                             Route::any('/','ReportsContoller@attendance')->name('reports.attendance');
                             Route::any('/online','ReportsContoller@onlineAttendanceAjax')->name('reports.onlineAttendanceAjax');
                             Route::any('/offline','ReportsContoller@offlineAttendanceAjax')->name('reports.offlineAttendanceAjax');
-                            Route::any('/export-criteria','ReportsContoller@export_criteria')->name('reports.attendance.export_criteria');
-                            Route::any('/export','ReportsContoller@export')->name('reports.attendance.export');
+                            Route::any('/export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
                         });
                     
                         //Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');

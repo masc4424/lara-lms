@@ -40,6 +40,7 @@ use App\Exports\StateDashboardReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Helpers\ImageHelper;
 use App\Exports\TodaysAttendanceReportExport;
+use App\Exports\SemesterAttendanceReportExport;
 
 class ReportsContoller extends Controller
 {
@@ -538,6 +539,13 @@ class ReportsContoller extends Controller
         } else {
 
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+        // if(permissionCheck(['student_export','All Permission'])){
+            $this->data['route_export'] = route('reports.semester_attendance.export');
+            // } else{
+        //     $this->data['route_export'] = null;
+        // }
+        $this->data['title'] = "Semester Attendance";
+
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
             return view(view_admin.'.reports.semester_attendance', $this->data);
@@ -3346,7 +3354,7 @@ ON
         $this->data['course_list'] = Course::getClientCourse();
         $this->data['term_list'] = Terms::getClientTerms();
         // if(permissionCheck(['student_export','All Permission'])){
-            $this->data['route_export'] = route('reports.attendance.export');
+            $this->data['route_export'] = route('reports.todays_classes.export');
         // } else{
         //     $this->data['route_export'] = null;
         // }
@@ -3628,13 +3636,26 @@ ON
         }
     }
 
-    public function export(Request $request)
+    public function todaysAttendanceReportExport(Request $request)
     {
         $request->merge([
             'columns' => ['course_name', 'section', 'group', 'duration', 'teacher', 'location', 'student_attendance']
         ]);   
+        ob_end_clean();
+        ob_start();
         $file_name="todays_classes_attendance_report_".time().".xls";
         return Excel::download(new TodaysAttendanceReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+    }
+
+    public function semesterAttendanceReportExport(Request $request)
+    {
+        $request->merge([
+            'columns' => ['student_name', 'courses', 'classes_attended', 'attendance']
+        ]);   
+        ob_end_clean();
+        ob_start();
+        $file_name="semester_attendance_report_".time().".xls";
+        return Excel::download(new SemesterAttendanceReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 
   public function student_course(Request $request)
