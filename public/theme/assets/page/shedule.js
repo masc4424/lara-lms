@@ -236,6 +236,54 @@ window.onload = (function () {
     }
   });
 
+  $('#validation-delete-form').validate({
+    rules: {
+      start_date: {
+        required: true,
+      }
+    },
+    messages: {
+      start_date: {
+        required: "Choose from date",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    },
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="deleteModal"]').modal('hide');
+          loadDT(dt_ajax_table, config);
+          Swal.fire({
+            title: response.success,
+            text:  response.success_details,
+            icon: 'success',
+            customClass: {
+              confirmButton: 'btn btn-primary'
+            },
+            buttonsStyling: false
+          }); 
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+
   // Get Form
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
@@ -263,6 +311,42 @@ window.onload = (function () {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadModalSelect2();
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
+  // Get Form
+  $(document).on('click', '.form-modify-delete', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="deleteModal"] .modal-title').html(title);
+        $('.modal[data-id="deleteModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="deleteModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="deleteModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="deleteModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="deleteModal"] form').attr('action',data.action)
+          $('.modal[data-id="deleteModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="deleteModal"] .modal-body').html(data.html);
+          $('.modal[data-id="deleteModal"]').modal('show');
           loadDatePicker();
         }
 

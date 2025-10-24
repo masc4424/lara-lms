@@ -264,6 +264,24 @@ window.onload = (function () {
         }
       ]
     } 
+
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+
     else {
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -525,7 +543,25 @@ window.onload = (function () {
           orderable:  false
         }
       ]
-    }   
+    }
+    
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+    
     else{
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -874,6 +910,8 @@ window.onload = (function () {
   $('input[name="colorOptions"]').on("click", function () {
     changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
+
+
 
 });
 function updateButtonText(text) {
