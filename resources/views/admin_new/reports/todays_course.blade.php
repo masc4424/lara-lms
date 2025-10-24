@@ -24,7 +24,7 @@
   <div class = "col-12 mb-2 d-flex float-end">
     @if($route_export != null)
       <button type="button" 
-          class="btn btn-label-primary waves-effect btn-ajax-export" 
+          class="btn btn-label-primary waves-effect form-export" 
           data-action="{{ $route_export }}"
           data-title="Export {{ $title }} as XLS file">
         <i class="ti ti-file-export me-1"></i> Export {{ $title }}

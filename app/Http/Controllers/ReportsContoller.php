@@ -539,11 +539,11 @@ class ReportsContoller extends Controller
         } else {
 
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
-        // if(permissionCheck(['student_export','All Permission'])){
+        if(permissionCheck(['semester_attendance_export','All Permission'])){
             $this->data['route_export'] = route('reports.semester_attendance.export');
-            // } else{
-        //     $this->data['route_export'] = null;
-        // }
+            } else{
+            $this->data['route_export'] = null;
+        }
         $this->data['title'] = "Semester Attendance";
 
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
@@ -1218,8 +1218,8 @@ class ReportsContoller extends Controller
                     $maxMark = $maxMark < $value->max_weightage ?  $value->max_weightage  : $maxMark;
 
                     $xLabels[] = $value->name;
-                    $highestMarks[] = $value->max_weightage;
-                    $myMarks[] = $value->won_weightage;
+                    $highestMarks[] = (float)$value->max_weightage;
+                    $myMarks[] = (float)$value->won_weightage;
                 }
 
 
@@ -1345,7 +1345,7 @@ class ReportsContoller extends Controller
 
         }
 
-
+        // dd($chartData);
         $this->data['chartData'] = json_encode($chartData);
         return view(view_admin.'.reports.course_performance_struct_report', $this->data);
     }
@@ -3353,11 +3353,11 @@ ON
         $this->data['program_list'] = ProgramModel::getClientProgram();
         $this->data['course_list'] = Course::getClientCourse();
         $this->data['term_list'] = Terms::getClientTerms();
-        // if(permissionCheck(['student_export','All Permission'])){
+        if(permissionCheck(['todays_classes_export','All Permission'])){
             $this->data['route_export'] = route('reports.todays_classes.export');
-        // } else{
-        //     $this->data['route_export'] = null;
-        // }
+        } else{
+            $this->data['route_export'] = null;
+        }
     
         $type = $request->query('type');
 

@@ -1817,7 +1817,7 @@ Route::prefix('question')->group(function (){
                             Route::any('/','ReportsContoller@attendance')->name('reports.attendance');
                             Route::any('/online','ReportsContoller@onlineAttendanceAjax')->name('reports.onlineAttendanceAjax');
                             Route::any('/offline','ReportsContoller@offlineAttendanceAjax')->name('reports.offlineAttendanceAjax');
-                            Route::any('/export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
+                            Route::any('/todays_classes_export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
                         });
                     
                         //Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');
