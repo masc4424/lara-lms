@@ -683,11 +683,12 @@
 
       <!-- Post Exam -->
       @if(permissionCheck(['attendance_sheet_entry','assign_evaluator','upload_answer_sheet','evaluation','result_entry','manual_result_entry','result_templates','schedule_result_template','result_process','print_marksheet','foil_distribution','top_sheet','All Permission']))
-      <li class="menu-item  {{ Nav::hasSegment(['foil_distribution','top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
+      <li class="menu-item  {{ Nav::hasSegment(['foil_distribution','top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','student_attendance_sheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
         <ul class="menu-sub">
+
           @if(permissionCheck(['top_sheet','All Permission']))
             <li class="menu-item {{ Nav::hasSegment(['top_sheet'],1) }}">
               <a href="{{route('top_sheet')}}" class="menu-link">
@@ -695,7 +696,6 @@
               </a>
             </li>
           @endif
-          
           @if(permissionCheck(['foil_distribution','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['foil_distribution'],1) }}">
             <a href="{{route('foil_distribution')}}" class="menu-link">
@@ -774,22 +774,30 @@
             </a>
           </li>
           @endif
-          {{-- @if(permissionCheck(['print_marksheet','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1,'active open') }}">
+          @if(permissionCheck(['print_marksheet','student_attendance_sheet_print','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1, 'active open') }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
               <div data-i18n="Exam">Print</div>
             </a>
             <ul class="menu-sub">
               @if(permissionCheck(['print_marksheet','All Permission']))
-              <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1) }}" >
-                <a href="{{route('student_marksheet_print.index')}}" class="menu-link">
+              <li class="menu-item {{ Nav::isRoute('student_marksheet_print.marksheet_print_view') }}" >
+                <a href="{{route('student_marksheet_print.marksheet_print_view')}}" class="menu-link">
                   <div data-i18n="{{ __('adminstaticword.Marks') }}">{{ __('adminstaticword.Marks') }} </div>
                 </a>
               </li>
-              @endif 
+              @endif
+              
+              @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
+              <li class="menu-item {{ Nav::isRoute('student_attendance_sheet_print.attendancesheet_print_view') }}" >
+                <a href="{{route('student_attendance_sheet_print.attendancesheet_print_view')}}" class="menu-link">
+                  <div data-i18n="{{ __('adminstaticword.Attandance') }}">{{ __('adminstaticword.Attendance Sheet') }} </div>
+                </a>
+              </li>
+              @endif
             </ul>
           </li>
-          @endif --}}
+          @endif
         </ul>
       </li>
       @endif
@@ -876,7 +884,7 @@
     </a>
     <ul class="menu-sub">
      @if(permissionCheck(['report_user_count','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('reports.user_count_report') }}">
+      <li class="menu-item {{ Nav::isRoute(['reports.user_count_report', 'reports.user_structure_count_report']) }}">
         <a href="{{route('reports.user_count_report')}}" class="menu-link">
           <div data-i18n="User Count">User Count</div>
         </a>
@@ -905,6 +913,15 @@
       <li class="menu-item {{ Nav::isResource('report/student-activity') }}">
           <a href="{{route('reports.student_activity_attandance')}}" class="menu-link">
             <div data-i18n="Student Activity">Student Activity</div>
+          </a>
+      </li>
+      @endif
+
+      @if(permissionCheck(['reports.semester_attendance','All Permission']))
+
+      <li class="menu-item {{ Nav::isResource('report/semester_attendance') }}">
+          <a href="{{route('reports.semester_attendance')}}" class="menu-link">
+            <div data-i18n="Semester Attendance">Semester Attendance</div>
           </a>
       </li>
       @endif
@@ -1077,8 +1094,8 @@
 
           @if(permissionCheck(['reports_course_todays','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.course.todays') }}">
-            <a href="{{route('reports.course.todays')}}" class="menu-link">
+          <li class="menu-item {{ Nav::isRoute(['reports.attendance','reports.course.routine_attendance']) }}">
+            <a href="{{route('reports.attendance')}}" class="menu-link">
               <div data-i18n="Today's Classes">Today's Classes</div>
             </a>
           </li>
