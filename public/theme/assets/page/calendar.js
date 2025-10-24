@@ -862,6 +862,30 @@ $( document ).ready(function() {
       }
     });
 
+    function toggleSearchButton() {
+      const searchBy = $('input[name="searchBy"]:checked').val();
+      const $searchBtn = $('#search');
+
+      if (searchBy === 'course') {
+          const term = $('#term_id_1').val();
+          const uniProgram = $('#university_program').val();
+          const program = $('#program').val();
+          $searchBtn.prop('disabled', !(term && uniProgram && program));
+      } else if (searchBy === 'teacher') {
+          const department = $('#department').val();
+          $searchBtn.prop('disabled', !department);
+      } else {
+          $searchBtn.prop('disabled', true);
+      }
+  }
+    $('#term_id_1, #university_program, #program, #department').on('change', toggleSearchButton);
+
+    $('input[name="searchBy"]').on('change', toggleSearchButton);
+
+    toggleSearchButton();
+
+
+
   })();
 
   // View Recording
