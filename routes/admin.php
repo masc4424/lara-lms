@@ -361,7 +361,8 @@ Route::prefix('question')->group(function (){
                         Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
 
                         Route::any('/assignedCourseTypeToDegreeType/{degree_type_id}','MasterSetupController@assignedCourseTypeToDegreeType')->name('master_setup.assignedCourseTypeToDegreeType');
-
+                        
+                        Route::any('/delete_gdscheme/{id}','MasterSetupController@delete_gradingScheme')->name('master_setup.delete_gradingScheme');
 
                     });
 
