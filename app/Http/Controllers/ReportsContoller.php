@@ -539,11 +539,11 @@ class ReportsContoller extends Controller
         } else {
 
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
-        if(permissionCheck(['semester_attendance_export','All Permission'])){
+        // if(permissionCheck(['semester_attendance_export','All Permission'])){
             $this->data['route_export'] = route('reports.semester_attendance.export');
-            } else{
-            $this->data['route_export'] = null;
-        }
+        //     } else{
+        //     $this->data['route_export'] = null;
+        // }
         $this->data['title'] = "Semester Attendance";
 
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
