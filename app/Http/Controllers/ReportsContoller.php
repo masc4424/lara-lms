@@ -40,6 +40,7 @@ use App\Exports\StateDashboardReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Helpers\ImageHelper;
 use App\Exports\TodaysAttendanceReportExport;
+use App\Exports\SemesterAttendanceReportExport;
 
 class ReportsContoller extends Controller
 {
@@ -538,6 +539,13 @@ class ReportsContoller extends Controller
         } else {
 
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+        // if(permissionCheck(['student_export','All Permission'])){
+            $this->data['route_export'] = route('reports.semester_attendance.export');
+            // } else{
+        //     $this->data['route_export'] = null;
+        // }
+        $this->data['title'] = "Semester Attendance";
+
         $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
             return view(view_admin.'.reports.semester_attendance', $this->data);
@@ -3346,7 +3354,7 @@ ON
         $this->data['course_list'] = Course::getClientCourse();
         $this->data['term_list'] = Terms::getClientTerms();
         // if(permissionCheck(['student_export','All Permission'])){
-            $this->data['route_export'] = route('reports.attendance.export');
+            $this->data['route_export'] = route('reports.todays_classes.export');
         // } else{
         //     $this->data['route_export'] = null;
         // }
@@ -3628,13 +3636,26 @@ ON
         }
     }
 
-    public function export(Request $request)
+    public function todaysAttendanceReportExport(Request $request)
     {
         $request->merge([
             'columns' => ['course_name', 'section', 'group', 'duration', 'teacher', 'location', 'student_attendance']
         ]);   
+        ob_end_clean();
+        ob_start();
         $file_name="todays_classes_attendance_report_".time().".xls";
         return Excel::download(new TodaysAttendanceReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+    }
+
+    public function semesterAttendanceReportExport(Request $request)
+    {
+        $request->merge([
+            'columns' => ['student_name', 'courses', 'classes_attended', 'attendance']
+        ]);   
+        ob_end_clean();
+        ob_start();
+        $file_name="semester_attendance_report_".time().".xls";
+        return Excel::download(new SemesterAttendanceReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 
   public function student_course(Request $request)
@@ -4834,12 +4855,26 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                         $imageSrc = null;
                         $imageHtml = null;
                         
-                        if (!empty($course->preview_image) && ImageHelper::file_exists_check('course/'.$course->preview_image)) {
-                            $imageSrc = ImageHelper::file_get_path('course/'.$course->preview_image);
-                            $imageHtml = '<img src="' . $imageSrc . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
-                        } else {
-                            // Instead of calling default_course_image(), create the HTML directly
-                            $defaultImageUrl = asset('images/default/default_cover_image.png'); // or use your actual default image path
+                        try {
+                            if (!empty($course->preview_image)) {
+                                // Try to check if file exists
+                                if (ImageHelper::file_exists_check('course/'.$course->preview_image)) {
+                                    $imageSrc = ImageHelper::file_get_path('course/'.$course->preview_image);
+                                    $imageHtml = '<img src="' . $imageSrc . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                                } else {
+                                    // File doesn't exist, use default
+                                    $defaultImageUrl = asset('images/default/default_cover_image.png');
+                                    $imageHtml = '<img src="' . $defaultImageUrl . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                                }
+                            } else {
+                                // No preview image set, use default
+                                $defaultImageUrl = asset('images/default/default_cover_image.png');
+                                $imageHtml = '<img src="' . $defaultImageUrl . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                            }
+                        } catch (\Exception $imgException) {
+                            // If image checking fails, log it but continue with default image
+                            \Log::warning("Image check failed for course {$course->courses_id}: " . $imgException->getMessage());
+                            $defaultImageUrl = asset('images/default/default_cover_image.png');
                             $imageHtml = '<img src="' . $defaultImageUrl . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
                         }
                         
@@ -4938,7 +4973,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                         // Get last N routines with marked attendance
                         $routines = DB::table('adm_tran_routine as r')
                             ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                            ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
+                            ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
                             ->join('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                            ->where('s.academic_struct_id', $academic_struct_id)
                             ->where('rh.course_id', $course->courses_id)
                             ->where('r.is_active', 'y')
                             ->where('rh.is_active', 'y')
