@@ -91,9 +91,29 @@ window.onload = (function () {
     }
   });
 
-  $(document).on('click', '.btn-ajax-export', function() {
-    var ajaxUrl = $(this).data('action');
-    window.location = ajaxUrl;
+  $(document).on('click', '.form-export', function(e) {
+    e.preventDefault(); 
+
+    var formUrl = $(this).data('action');
+
+    var $form = $('<form>', {
+        action: formUrl,
+        method: 'GET', 
+        style: 'display:none'
+    });
+
+    $('#accordionTwo').find('.form-select, .form-control').each(function() {
+        var name = $(this).attr('id');
+        var value = $(this).val();
+        $form.append($('<input>', { type: 'hidden', name: name, value: value }));
+    });
+
+    var activeTab = $('.nav-tabs .nav-link.active').data('table'); // 1 = Online, 2 = Offline
+    $form.append($('<input>', { type: 'hidden', name: 'attendance_type', value: activeTab }));
+
+    $('body').append($form);
+    $form.submit();
+    $form.remove();
   });
 
   setTimeout(() => {
