@@ -1761,4 +1761,7 @@ return [
     'Finalize' => 'Finalize',
     'ProvisionalResultProcess' => 'Provisional Result Process',
     'RollBack' => 'Roll Back',
+    'of' => 'of',
+    'Provisional' => 'Provisional',
+    'GetScore' => 'Get Score',
 ];

@@ -482,7 +482,22 @@ Route::prefix('question')->group(function (){
                         Route::post('/change-status','TermsController@change_status')->name('terms.change_status');
                         Route::post('/change-admission','TermsController@change_admission')->name('terms.change_admission');
                         Route::any('/create-active-course/{term_id}','TermsController@createTermActiveCourse')->name('terms.createTermActiveCourse');
-                        Route::any('/result-process/{term_id}','TermsController@result_process')->name('terms.result_process');
+
+                        /* Term Result Process*/
+                        Route::prefix('result-process')->group(function (){
+                            Route::any('/{term_id}','TermResultProcessController@result_process')->name('terms.result_process');
+                            Route::any('/provisitional-result-process/{term_id}','TermResultProcessController@provisitionalResultListAjax')->name('terms.provisitionalResultListAjax');
+                            Route::any('/finalize-result-process/{term_id}','TermResultProcessController@finalizeResultListAjax')->name('terms.finalizeResultListAjax');
+                            Route::any('/partially-result-process/{term_id}','TermResultProcessController@partiallyResultListAjax')->name('terms.partiallyResultListAjax');
+                            Route::any('/term-wise-result-process/{term_id}','TermResultProcessController@termwiseResultListAjax')->name('terms.termwiseResultListAjax');
+
+                            Route::any('/provisional-student-list/{university_program_id}/{program_id}','TermResultProcessController@provisional_student_list')->name('terms.result.provisional_student_list');
+                            Route::any('/finalize-student-list/{university_program_id}/{program_id}','TermResultProcessController@finalize_student_list')->name('terms.result.finalize_student_list');
+                            Route::any('/partially-student-list/{university_program_id}/{program_id}','TermResultProcessController@partially_student_list')->name('terms.result.partially_student_list');
+                            Route::any('/term-wise-student-list/{university_program_id}/{program_id}','TermResultProcessController@term_wise_student_list')->name('terms.result.term_wise_student_list');
+
+                            Route::any('/marksheet/{student_id}','TermResultProcessController@marksheet')->name('terms.result.marksheet');
+                        });
                     });
 
 
