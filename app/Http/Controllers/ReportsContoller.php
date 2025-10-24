@@ -1218,8 +1218,8 @@ class ReportsContoller extends Controller
                     $maxMark = $maxMark < $value->max_weightage ?  $value->max_weightage  : $maxMark;
 
                     $xLabels[] = $value->name;
-                    $highestMarks[] = $value->max_weightage;
-                    $myMarks[] = $value->won_weightage;
+                    $highestMarks[] = (float)$value->max_weightage;
+                    $myMarks[] = (float)$value->won_weightage;
                 }
 
 
@@ -1345,7 +1345,7 @@ class ReportsContoller extends Controller
 
         }
 
-
+        // dd($chartData);
         $this->data['chartData'] = json_encode($chartData);
         return view(view_admin.'.reports.course_performance_struct_report', $this->data);
     }
