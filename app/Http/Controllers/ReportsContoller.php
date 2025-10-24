@@ -3399,8 +3399,8 @@ ON
     
             $running_exam_list = DB::Select("SELECT 
                 c.title as course_name,
-                GROUP_CONCAT(DISTINCT s.name , ' ;') as section_name,
-                GROUP_CONCAT(DISTINCT g.name , ' ;') as group_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
                 r.routine_id,
                 r.date,
                 r.start_time,
@@ -3529,8 +3529,8 @@ ON
     
             $running_exam_list = DB::Select("SELECT 
                 c.title as course_name,
-                GROUP_CONCAT(DISTINCT s.name , ' ;') as section_name,
-                GROUP_CONCAT(DISTINCT g.name , ' ;') as group_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
                 r.routine_id,
                 r.date,
                 r.start_time,
