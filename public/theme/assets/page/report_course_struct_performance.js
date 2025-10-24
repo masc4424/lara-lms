@@ -224,40 +224,67 @@ window.onload = (function () {
     chartListItem.height = chartListItem.dataset.height;
   });
 
+  // Check if chartData exists and has required properties, if not set defaults
+  if (typeof chartData === 'undefined' || !chartData || Object.keys(chartData).length === 0) {
+    chartData = {
+      lineChart: {
+        maxMark: 100,
+        xLabels: [],
+        highestMarks: [],
+        myMarks: []
+      },
+      analysisChart: {
+        labels: ['Correct 0%', 'Incorrect 0%', 'Not Attempted 0%'],
+        series: [0, 0, 0],
+        correctValue: 0
+      },
+      accuracyChart: {
+        series: [0]
+      },
+      percentileChart: {
+        series: [0]
+      }
+    };
+  }
+
   const lineAreaChart = document.getElementById('lineAreaChart');
   if (lineAreaChart) {
     const lineAreaChartVar = new Chart(lineAreaChart, {
       type: 'line',
       data: {
-        labels: chartData.lineChart.xLabels,
+        labels: chartData.lineChart.xLabels || [],
         datasets: [
           {
             label: 'My Marks',
-            data: chartData.lineChart.myMarks,
-            tension: 0,
+            data: chartData.lineChart.myMarks || [],
+            tension: 0.4,
             fill: true,
-            backgroundColor: blueColor,
+            backgroundColor: 'rgba(43, 154, 255, 0.2)',
+            borderColor: blueColor,
+            borderWidth: 2,
             pointStyle: 'circle',
-            borderColor: 'transparent',
-            pointRadius: 0.5,
-            pointHoverRadius: 5,
-            pointHoverBorderWidth: 5,
-            pointBorderColor: 'transparent',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointHoverBorderWidth: 2,
+            pointBackgroundColor: blueColor,
+            pointBorderColor: '#fff',
             pointHoverBackgroundColor: blueColor,
             pointHoverBorderColor: cardColor
           },
           {
             label: 'Highest Marks',
-            data: chartData.lineChart.highestMarks,
-            tension: 0,
+            data: chartData.lineChart.highestMarks || [],
+            tension: 0.4,
             fill: true,
-            backgroundColor: greyLightColor,
+            backgroundColor: 'rgba(237, 241, 244, 0.5)',
+            borderColor: greyLightColor,
+            borderWidth: 2,
             pointStyle: 'circle',
-            borderColor: 'transparent',
-            pointRadius: 0.5,
-            pointHoverRadius: 5,
-            pointHoverBorderWidth: 5,
-            pointBorderColor: 'transparent',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            pointHoverBorderWidth: 2,
+            pointBackgroundColor: greyLightColor,
+            pointBorderColor: '#fff',
             pointHoverBackgroundColor: greyLightColor,
             pointHoverBorderColor: cardColor
           },
@@ -301,7 +328,7 @@ window.onload = (function () {
           },
           y: {
             min: 0,
-            max: chartData.lineChart.maxMark,
+            max: chartData.lineChart.maxMark || 100,
             grid: {
               color: 'transparent',
               borderColor: borderColor
@@ -322,8 +349,8 @@ window.onload = (function () {
       height: 390,
       type: 'donut'
     },
-    labels: chartData.analysisChart.labels,
-    series: chartData.analysisChart.series,
+    labels: chartData.analysisChart.labels || ['Correct 0%', 'Incorrect 0%', 'Not Attempted 0%'],
+    series: chartData.analysisChart.series || [0, 0, 0],
     colors: [
       chartColors.donut.series1,
       chartColors.donut.series2,
@@ -375,7 +402,7 @@ window.onload = (function () {
               color: headingColor,
               label: 'Correct',
               formatter: function (w) {
-                return chartData.analysisChart.correctValue+'%';
+                return (chartData.analysisChart.correctValue || 0) + '%';
               }
             }
           }
@@ -472,7 +499,7 @@ window.onload = (function () {
       type: 'radialBar'
     },
     colors: [config.colors.warning],
-    series: chartData.accuracyChart.series,
+    series: chartData.accuracyChart.series || [0],
     plotOptions: {
       radialBar: {
         offsetY: 0,
@@ -617,7 +644,7 @@ window.onload = (function () {
       type: 'radialBar'
     },
     colors: [config.colors.success],
-    series: chartData.percentileChart.series,
+    series: chartData.percentileChart.series || [0],
     plotOptions: {
       radialBar: {
         offsetY: 0,
@@ -758,25 +785,30 @@ $('#button_course_performance').on('click', function () {
 
    // Assuming you have a canvas with the ID 'myCanvas'
   var canvas = document.getElementById('lineAreaChart');
-  var canvasImage = canvas.toDataURL('image/png'); // Convert canvas to data URL
-
-  // Include the canvas image in the HTML content
-  var canvasImageHtml = '<div class="card mb-3"><div class="card-body pt-2"><img src="' + canvasImage + '" style="width: 100%; height: auto;" /></div></div>';
   
+  if (canvas) {
+    var canvasImage = canvas.toDataURL('image/png'); // Convert canvas to data URL
 
-  var old_html = $("#course-performance").html();
-  var new_html = pdf_header_title_wrapper + canvasImageHtml + old_html;
+    // Include the canvas image in the HTML content
+    var canvasImageHtml = '<div class="card mb-3"><div class="card-body pt-2"><img src="' + canvasImage + '" style="width: 100%; height: auto;" /></div></div>';
+    
 
-
-  // Add custom CSS for the PDF page
-  var custom_css = '<style>';
-  custom_css += '#hidden-print-div #canvas-line-area-chart{display: none;}'; // Add your custom styles here
-  custom_css += '</style>';
-
-  // Include the custom CSS in the new HTML content
-  new_html = custom_css + new_html;
+    var old_html = $("#course-performance").html();
+    var new_html = pdf_header_title_wrapper + canvasImageHtml + old_html;
 
 
-  $("#hidden-print-div").html(new_html);
-  $("#hidden-print-div").print();
+    // Add custom CSS for the PDF page
+    var custom_css = '<style>';
+    custom_css += '#hidden-print-div #canvas-line-area-chart{display: none;}'; // Add your custom styles here
+    custom_css += '</style>';
+
+    // Include the custom CSS in the new HTML content
+    new_html = custom_css + new_html;
+
+
+    $("#hidden-print-div").html(new_html);
+    $("#hidden-print-div").print();
+  } else {
+    console.error('Canvas element not found');
+  }
 });

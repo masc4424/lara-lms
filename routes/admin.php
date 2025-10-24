@@ -1725,7 +1725,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
                     Route::any('/semester_attendance','ReportsContoller@semester_attendance')->name('reports.semester_attendance');
-                    Route::any('/semester_attendance_course','ReportsContoller@semester_attendance_courses')->name('reports.semester_attendance_course');
+                    Route::any('/semester_attendance_course/{user_id}/{term_id}','ReportsContoller@semester_attendance_courses')->name('reports.semester_attendance_course');
+                    Route::any('/semester_attendance_export','ReportsContoller@semesterAttendanceReportExport')->name('reports.semester_attendance.export');
 
                     Route::any('/dept_program/staff','ReportsContoller@deptprogramstaff')->name('reports.deptprogramstaff');
 
@@ -1812,8 +1813,14 @@ Route::prefix('question')->group(function (){
                     });
 
                     Route::prefix('course')->group(function (){
+                        Route::prefix('todays-classes')->group(function () {
+                            Route::any('/','ReportsContoller@attendance')->name('reports.attendance');
+                            Route::any('/online','ReportsContoller@onlineAttendanceAjax')->name('reports.onlineAttendanceAjax');
+                            Route::any('/offline','ReportsContoller@offlineAttendanceAjax')->name('reports.offlineAttendanceAjax');
+                            Route::any('/todays_classes_export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
+                        });
                     
-                        Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');
+                        //Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');
                         Route::any('/student-course','ReportsContoller@student_course')->name('reports.course.student');
 
                         Route::any('/student-course-list/{course_id}','ReportsContoller@student_course_list')->name('reports.course.student.list');

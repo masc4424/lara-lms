@@ -16,8 +16,13 @@ class CourseGradingSchemeController extends Controller
 {
   public function grading_scheme(Request $request, $id)
   {
+    $course = Course::from('courses as c')
+                    ->join('adm_mst_courses as cm','c.mst_courses_id','cm.mst_courses_id')
+                    ->where('c.id',$id)
+                    ->first(['c.id','c.mst_courses_id','c.title','cm.result_formate_header_id']);
+    $result_formate_header_id = $course->result_formate_header_id ?? 0;
     if ($request->ajax()) {
-			$results = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$id)->orderBy('marks_to','desc')->get();
+			$results = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$result_formate_header_id)->orderBy('marks_to','desc')->get();
       // Add a static row at the end
       $staticRow = [
         'result_formate_marks_divition_id' => -1,
@@ -41,14 +46,12 @@ class CourseGradingSchemeController extends Controller
 				->rawColumns(['action'])
 				->make(true);
     } else {
-      $this->data['row'] =  Course::from('courses as c')
-                              ->join('adm_mst_courses as cm','c.mst_courses_id','cm.mst_courses_id')
-                              ->where('c.id',$id)
-                              ->first(['c.id','c.mst_courses_id','c.title','cm.result_formate_header_id']);
+
+      $this->data['row'] =  $course;
       $this->data['grading_schemes'] = ResultFormateHeaderModel::where('client_id',Auth::User()->client_id)->get();
-      $this->data['marks_divisions'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('course_id',$id)->orderBy('marks_to','asc')->get();
+      $this->data['marks_divisions'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$result_formate_header_id)->orderBy('marks_to','asc')->get();
       $this->data['title'] = __('adminstaticword.Grading_Scheme');
-      $this->data['custom_js'] = 'course_grading_scheme.js';
+      $this->data['custom_js'] = 'course_grading_scheme.js?v=1.2';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.grading_scheme', $this->data)->render();
       return view(theme_admin.'.course.form', $this->data);
     }

@@ -108,6 +108,8 @@ class StudentController extends Controller
                       ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
                       ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
                       ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
+                      // ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'ps.section_id')
+
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id);
@@ -203,7 +205,9 @@ class StudentController extends Controller
                        ->selectRaw("GROUP_CONCAT(DISTINCT up.name SEPARATOR ',') as account_name")
                       //  ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")
                       ->selectRaw("GROUP_CONCAT(DISTINCT IF(r.system_create='y', r.name, cr.role_name) SEPARATOR ',') as role_name")
+                      // ->selectRaw("GROUP_CONCAT(DISTINCT sec.name SEPARATOR ',') as section_name")
                       ->groupBy('users.id');
+                      
        
         return DataTables::of($users)
           ->addIndexColumn()

@@ -37,6 +37,9 @@ use App\Models\RoutineHeaderGroup;
 use App\AcademicStructModel;
 use App\CourseUser;
 use App\ClientSettingsValueModel;
+use App\StudentAttendenceModel;
+
+use App\AcademicStructureUserRoleModel;
 class RoutineController extends Controller
 {
   /**
@@ -63,14 +66,6 @@ class RoutineController extends Controller
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-    $this->data['university_programs'] = UniversityProgramModel::where('client_id', Auth::User()->client_id)
-        ->where('is_active', 'y')
-        ->when(!empty($parentChildAccount), function($q) use ($parentChildAccount) {
-            $q->whereIn('academic_struct_id', $parentChildAccount)
-              ->orWhereNull('academic_struct_id');
-        })
-        ->pluck('name','university_program_id')
-        ->all();
     $this->data['departments'] = AcademicStructModel::where('client_id', Auth::user()->client_id)
       ->where('academic_type_id', 2)
       ->where('is_active', 'y')
@@ -84,7 +79,124 @@ class RoutineController extends Controller
     //$this->data['sections'] = SectionModel::getClientSection();
 
     $this->data['sections'] = SectionModel::programSectionConCatData();
-    //dd($this->data['sections']);
+
+
+    $term_id = $this->data['selected_term_id'];
+    $universityProgramsQuery = UniversityProgramModel::join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_mst_university_program.academic_struct_id')
+        ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id')
+        ->join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id')
+        ->where('adm_mst_university_program.client_id', Auth::User()->client_id)
+        ->where('c.term_id', $term_id);
+
+    if (!empty($parentChildAccount)) {
+        $universityProgramsQuery->whereIn('adm_mst_university_program.academic_struct_id', $parentChildAccount);
+    }
+
+    $this->data['university_programs'] = $universityProgramsQuery
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('adm_mst_university_program.name', 'adm_mst_university_program.university_program_id');
+
+    $firstUniversityProgram = $this->data['university_programs']->first();
+    $this->data['selected_university_program_id'] = $firstUniversityProgram
+        ? array_key_first($this->data['university_programs']->toArray())
+        : null;
+
+
+    $programsQuery = Course::join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'courses.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
+        ->join('adm_mst_program as p', 'p.program_id', 'upcs.program_id')
+        ->where('courses.term_id', $term_id)
+        ->where('p.is_active', 'y')
+        ->orderBy('p.program_id', 'asc');
+
+    $this->data['programs'] = $programsQuery->pluck('p.name', 'p.program_id');
+    
+
+    $firstProgram = $this->data['programs']->first();
+    $this->data['selected_program_id'] = $firstProgram
+        ? array_key_first($this->data['programs']->toArray())
+        : null;
+
+
+    $university_program_id = $this->data['selected_university_program_id'];
+
+    $this->data['courses'] = Course::getCourseByTermOrUniversityProgram($university_program_id, $term_id);
+
+    $firstCourse = collect($this->data['courses'])->first();
+    if ($firstCourse) {
+        if (is_array($this->data['courses'])) {
+            $this->data['selected_course_id'] = array_key_first($this->data['courses']);
+        } else {
+            $this->data['selected_course_id'] = $firstCourse->id ?? null;
+        }
+    } else {
+        $this->data['selected_course_id'] = null;
+    }
+
+    $course_id = $this->data['selected_course_id'];
+    $course_sections = CourseUser::from('adm_trn_course_user as cu')
+            ->select([
+                'up.university_program_id',
+                'cu.course_user_id',
+                'cu.section_id',
+                DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
+                DB::raw("CASE 
+                    WHEN up.name IS NULL OR up.name = '' 
+                    THEN sec.name 
+                    ELSE CONCAT(up.name, ' : ', sec.name) 
+                    END AS name"),
+            ])
+            ->join('adm_mst_section as sec', function($join) use ($parentChildAccount) {
+                $join->on('cu.section_id', '=', 'sec.section_id');
+                if (!empty($parentChildAccount)) {
+                    $join->where(function($con) use ($parentChildAccount) {
+                        $con->whereIn('sec.academic_struct_id', $parentChildAccount)
+                            ->orWhereNull('sec.academic_struct_id');
+                    });
+                }
+            })
+            ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+            ->leftJoin('adm_mst_university_program as up', function($join) use ($parentChildAccount) {
+                $join->on('up.university_program_id', '=', 'cu.university_program_id');
+                if (!empty($parentChildAccount)) {
+                    $join->whereIn('up.academic_struct_id', $parentChildAccount);
+                }
+            })
+            ->where('cu.client_id', Auth::user()->client_id)
+            ->where(function($con) {
+                $con->WhereNotNull('cu.university_program_id')
+                    ->orWhereNull('cu.university_program_id');
+            })
+            ->where('cu.course_id', $course_id)
+            ->where(function($q) {
+                $q->where('users.status', 1)
+                  ->orWhereNull('cu.user_id');
+            })
+            ->groupBy('cu.section_id', 'cu.university_program_id')
+            ->pluck('name', 'section_id');
+
+        $this->data['sections'] = $course_sections;
+        $firstSection = $course_sections->first();
+        $this->data['selected_section_id'] = $firstSection
+            ? array_key_first($course_sections->toArray())
+            : null;
+
+    $selectedDepartmentId = $this->data['selected_department_id'];
+
+    $teachers = AcademicStructureUserRoleModel::from('adm_trn_academic_structure_user_role as asur')
+        ->join('roles as r', 'r.id', '=', 'asur.role_id')
+        ->join('users as u', 'u.id', '=', 'asur.user_id')
+        ->where('asur.academic_struct_id', $selectedDepartmentId)
+        ->where('r.is_teacher_spacific', 'y')
+        ->where('asur.client_id', Auth::user()->client_id)
+        ->where('asur.status', 'y')
+        ->pluck('u.full_name', 'u.id');  
+
+    $this->data['teachers'] = $teachers;
+    $firstTeacher = $teachers->first();
+    $this->data['selected_teacher_id'] = $firstTeacher ? array_key_first($teachers->toArray()) : null;
+
+
     return view(theme_admin.'.routine.index',$this->data);
 
   }
@@ -581,6 +693,8 @@ class RoutineController extends Controller
           
           $result = RoutineHeaderModel::conflictCheck($routineInsertId);
 
+          //dd($result);
+
            //DB::commit();
           //dd($result);
           if($result[0]->is_confict > 0)
@@ -591,10 +705,22 @@ class RoutineController extends Controller
             DELETE  FROM `adm_tran_routine_header_section` WHERE `routine_header_id` = $routineInsertId;
             DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
             ");
+
+
+            $getConflictDetails = RoutineHeaderModel::getConflictDetails($result[0]->routine_header_id);
+            
             
             $validator = Validator::make($request->all(),[], []);
-              $validator->after(function ($validator){
-              $validator->errors()->add('OMP', 'Your Routine shedule is confict');
+            $validator->after(function ($validator) use ($getConflictDetails) {
+                if (!empty($getConflictDetails)) {                   
+                    $conflictMessages = [];
+                   
+                        $conflictMessages[] = "Term: {$getConflictDetails->term_name}, Course: {$getConflictDetails->course_name},Section: {$getConflictDetails->section_names},Group: {$getConflictDetails->group_names}, Faculty: {$getConflictDetails->full_name}, "
+                                            . "Time: {$getConflictDetails->start_time} - {$getConflictDetails->end_time}, Date: {$getConflictDetails->start_date}";
+                   
+                    $detailsText = implode("\n", $conflictMessages);
+                    $validator->errors()->add('OMP', "Your routine schedule is in conflict.\nConflict Details:\n" . $detailsText);
+                }
             });
             if($validator->fails()) {
               return back()->withErrors($validator)->withInput();
@@ -1083,18 +1209,21 @@ class RoutineController extends Controller
    */
   public function deleteRoutine(Request $request)
   {
-    // if(!(Gate::check('All Permission') || Gate::check('user.delete')))
-    // {
-    //   return response()->json(['error' => trans('flash.NoPermission')]);
-    // }
     if($request->id) {
       DB::beginTransaction();
       try {
-        $data = $temp_data = RoutineModel::findOrFail($request->id);
-        $data->delete();
-        ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
-        DB::commit();
-        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
+        if(StudentAttendenceModel::where('routine_id',$request->id)->exists()) {
+          DB::commit();
+          return response()->json(['error' => "You Cannot delete this routine/class as attendance records exist."]);                                       
+        } else {
+          $data = $temp_data = RoutineModel::findOrFail($request->id);
+          $data->is_deleted ='y';
+          $data->save();
+          ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
+          DB::commit();
+          return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
+        }
+        
       }   
       catch(Exception $e) {   
           DB::rollback(); 
@@ -1108,12 +1237,19 @@ class RoutineController extends Controller
     if($request->ajax()) {
       DB::beginTransaction();
       try {
+        $routineData = StudentAttendenceModel::join('adm_tran_routine as r','r.routine_id','adm_tran_student_attendence.routine_id')
+                                              ->where('r.routine_header_id',$request->id);
+        if($routineData->exists()) {
+          DB::commit();
+          return response()->json(['error' => "You Cannot delete this routine/class as attendance records exist."]);                                       
+        } else {
           $data = RoutineHeaderModel::findOrFail($request->id);
           $data->is_deleted ='y';
           $data->save();
           ActivityLog::create_activity_log('update', 'Routine', $request->id);          
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->description])]);
+        }  
       }   
       catch(Exception $e) {   
           DB::rollback(); 

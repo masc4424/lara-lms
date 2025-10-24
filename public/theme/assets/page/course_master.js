@@ -16,6 +16,7 @@ window.onload = (function () {
         {data: 'course_code', name: 'course_code', width: '15%'},
         {data: 'course_name', name: 'course_name', width: '30%'},
         {data: 'account_name', name: 'account_name', width: '30%'},
+        {data: 'marking_scheme', name: 'marking_scheme', width: '30%'},
         {data: 'academic_exampaper', name: 'academic_exampaper', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '5%'},
         {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"}
@@ -34,7 +35,7 @@ window.onload = (function () {
         //   }
         // },
         {
-          targets: 5,
+          targets: 6,
           searchable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -51,7 +52,7 @@ window.onload = (function () {
           }
         },
         { 
-          targets: 6, 
+          targets: 7, 
           orderable:  false
         }
       ],

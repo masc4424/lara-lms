@@ -477,9 +477,9 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             <label for="section_create_method">Section Create Method</label>
                                             <select id="section_create_method" name="section_create_method" class="form-select select2" data-allow-clear="true" data-placeholder="Select Section Create Method" >
                                               <option value="">Select Section Create Method</option>
-                                              <option value="by_program_name" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_program_name')) ? 'selected="selected"' : ''}}> By Program Name</option>
+                                              <option value="by_program_name" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_program_name')) ? 'selected="selected"' : ''}}> Program Name Specific Section Creation</option>
                                               <option value="by_account_name" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_account_name')) ? 'selected="selected"' : ''}}> By Account Name</option>
-                                              <option value="by_program_with_section" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_program_with_section')) ? 'selected="selected"' : ''}}>By Program With Section</option>
+                                              <option value="by_program_with_section" {{(isset($settings->section_create_method) && ($settings->section_create_method=='by_program_with_section')) ? 'selected="selected"' : ''}}>Program Wise Section Tagging</option>
                                               <option value="custom" {{(isset($settings->section_create_method) && ($settings->section_create_method=='custom')) ? 'selected="selected"' : ''}}> Custom</option>
                                             </select>
                                           </div>
