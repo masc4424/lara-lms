@@ -92,6 +92,6 @@
   const dragDrop = new DragDropHandler(
     'dropArea',
     '{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}',
-  ),
+  );
   </script>
 @endsection
