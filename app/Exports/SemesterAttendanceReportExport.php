@@ -2,118 +2,186 @@
 
 namespace App\Exports;
 
-use Illuminate\Http\Request;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithCustomCsvSettings;
+use Maatwebsite\Excel\Concerns\WithCustomStartCell;
+use Maatwebsite\Excel\Events\AfterSheet;
 
-use App\User;
-use App\CommonModel;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use DB;
 use Auth;
+use App\CommonModel;
+use App\Terms;
 
-class SemesterAttendanceReportExport implements FromCollection, WithHeadings, WithCustomCsvSettings
+class SemesterAttendanceReportExport implements 
+    FromCollection, 
+    WithHeadings, 
+    WithEvents, 
+    WithStyles, 
+    ShouldAutoSize, 
+    WithCustomCsvSettings,
+    WithCustomStartCell
 {
-  protected $inputs;
-  protected $columns;
-  protected $mapping;
+    protected $inputs;
 
-  public function __construct($request)
-  {
-    $this->columns = $request->columns;
-    $this->inputs = $request;
-    // Define the mapping of column names to display names
-    $this->mapping = [
-      "student_name" => "Student Name",
-      "courses" => "Courses",
-      "classes_attended" => "Classes Attended",
-      "attendance" => "Attendance %",
-    ];
-  }
-  /**
-  * @return \Illuminate\Support\Collection
-  */
-  public function collection()
-  {
-    $request = $this->inputs;
-    $client_id = Auth::User()->client_id;
-    // Define the SQL for each column
-    $availableColumns = [
-      "student_name" => "CONCAT(users.fname, ' ', COALESCE(users.mname, ''), ' ', users.lname) AS user_name",
-      "courses" => "users.identification_number",
-      "classes_attended" => "users.email",
-      "attendance" => "DATE_FORMAT(users.dob, '%d-%m-%Y') as dob",
-    ];
-    // Filter the SQL columns based on selected columns
-    $queryColumns = array_intersect_key($availableColumns, array_flip($this->columns));
+    public function __construct($request)
+    {
+        $this->inputs = $request;
+    }
 
-    // Build the SQL query dynamically
-    $selectedColumns = implode(", ", $queryColumns);
+    /**
+     * ✅ Data for the report
+     */
+    public function collection()
+    {
+        $request = $this->inputs;
+        $client_id = Auth::User()->client_id;
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-    return  User::join('model_has_roles as mhr','mhr.model_id','users.id')
-                ->join('roles as r','r.id','mhr.role_id')
-                ->join('adm_tran_program_student as ps',function($join) {
-                  $join->on('ps.user_id','users.id')
-                        ->where('ps.is_active','y');
-                })
-                ->join('adm_trn_term as t','t.term_id','ps.term_id')
-                ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
-                ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
-                ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','ps.academic_struct_id')
-                ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                ->where('users.is_deleted','n')
-                ->where('users.client_id',$client_id)
-                // Apply condition if 'Term' filter is provided
-                ->when($request->term_id, function($q) use ($request) {
-                  $q->where('ps.term_id', $request->term_id);
-                })
-                // Apply condition if 'Program' filter is provided
-                ->when($request->university_program_id, function($q) use ($request) {
-                  $q->where('up.university_program_id', $request->university_program_id);
-                })
-                // Apply condition if 'Semester' filter is provided
-                ->when($request->program_id, function($q) use ($request) {
-                  $q->where('ps.program_id', $request->program_id);
-                })
-                // Apply condition if 'Email' filter is provided
-                ->when($request->email, function($q) use ($request) {
-                  $q->where('users.email','like','%'.$request->email.'%');
-                })
-                // Apply condition if 'Mobile' filter is provided
-                ->when($request->mobile_no, function($q) use ($request) {
-                  $q->where('users.mobile','like','%'.$request->mobile_no.'%');
-                })
-                // Apply condition if 'Role' filter is provided
-                ->when($request->role, function($q) use ($request) {
-                  $q->where('r.id',$request->role);
-                })
-                // Apply condition if 'verified' filter is 1/0
-                ->when($request->filled('verified') && in_array($request->verified, [0, 1]), function ($q) use ($request) {
-                  $q->where('users.verified', $request->verified);
-                })
-                // Apply condition if 'status' filter is 1/0
-                ->when($request->filled('status') && in_array($request->status, [0, 1]), function ($q) use ($request) {
-                  $q->where('users.status', $request->status);
-                })
-                // Apply condition if 'Account' filter is provided
-                ->when($parentChildAccount, function($q) use ($parentChildAccount) {
-                  $q->whereIn('up.academic_struct_id',$parentChildAccount);
-                })
-                ->groupBy('users.id')
-                ->selectRaw($selectedColumns)
-                ->get();
-  }
+        $custom_condition = '';
 
-  public function headings(): array
-  {
-    // Map the column keys to their display names
-    return array_values(array_intersect_key($this->mapping, array_flip($this->columns)));
-  }
+        if ($request->input('term_id')) {
+            $custom_condition .= ' AND c.term_id = ' . $request->input('term_id');
+        } else {
+            $term_id = Terms::where('term_type', 'a')->where('is_active', 'y')->count()
+                ? Terms::where('term_type', 'a')->where('is_active', 'y')->orderBy('term_id', 'DESC')->first()->term_id
+                : 0;
+            $custom_condition .= ' AND c.term_id = ' . $term_id;
+        }
 
-  public function getCsvSettings(): array
-  {
-    return [
-        'enclosure' => '', // No quotes
-    ];
-  }
+        if ($request->input('university_program_id')) {
+            $custom_condition .= ' AND ps.university_program_id = ' . $request->input('university_program_id');
+        }
+
+        if ($request->input('program_id')) {
+            $custom_condition .= ' AND ps.program_id = ' . $request->input('program_id');
+        }
+
+        $query = "
+            SELECT
+                u.full_name,
+                u.identification_number,
+                GROUP_CONCAT(DISTINCT c.title SEPARATOR ', ') AS course_name,
+                COUNT(sa.student_attendence_id) as total_class,
+                COUNT(IF(sa.attendence_type = '1', 1, NULL)) AS total_present
+            FROM adm_trn_student_attendence AS sa
+            JOIN adm_tran_routine AS r ON r.routine_id = sa.routine_id
+            JOIN users AS u ON u.id = sa.student_id
+            JOIN adm_tran_program_student AS ps ON ps.user_id = u.id
+            JOIN courses AS c ON c.id = r.course_id
+            WHERE r.client_id = $client_id
+            $custom_condition
+            GROUP BY u.id, c.term_id
+        ";
+
+        $result = DB::select($query);
+
+        $data = collect($result)->map(function ($row) {
+            $taken = $row->total_present;
+            $total = $row->total_class;
+            $attendance = $total > 0 ? round(($taken / $total) * 100, 2) . '%' : '0%';
+
+            return [
+                'student_name' => $row->full_name,
+                'identification_number' => $row->identification_number,
+                'courses' => $row->course_name,
+                'classes_attended' => "{$taken}/{$total}",
+                'attendance' => $attendance,
+            ];
+        });
+
+        return $data;
+    }
+
+    public function headings(): array
+    {
+        return [];
+    }
+
+    public function startCell(): string
+    {
+        return 'A4';
+    }
+
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet->getDelegate();
+
+                $sheet->mergeCells('A1:E1');
+                $sheet->setCellValue('A1', 'Semester Attendance Report');
+                $sheet->getStyle('A1')->applyFromArray([
+                    'font' => ['bold' => true, 'size' => 14],
+                    'alignment' => [
+                        'horizontal' => Alignment::HORIZONTAL_CENTER,
+                        'vertical' => Alignment::VERTICAL_CENTER,
+                    ],
+                ]);
+
+                $sheet->mergeCells('A2:B2');
+                $sheet->setCellValue('A2', 'Student Information');
+
+                $sheet->mergeCells('C2:C3');
+                $sheet->setCellValue('C2', 'Courses');
+
+                $sheet->mergeCells('D2:E2');
+                $sheet->setCellValue('D2', 'Attendance Info');
+
+                $sheet->setCellValue('A3', 'Student Name');
+                $sheet->setCellValue('B3', 'Identification No.');
+                $sheet->setCellValue('D3', 'Classes Attended');
+                $sheet->setCellValue('E3', 'Attendance %');
+
+                $sheet->getStyle('A1:E3')->applyFromArray([
+                    'font' => ['bold' => true],
+                    'alignment' => [
+                        'horizontal' => Alignment::HORIZONTAL_CENTER,
+                        'vertical' => Alignment::VERTICAL_CENTER,
+                        'wrapText' => true,
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            'color' => ['rgb' => '000000'],
+                        ],
+                    ],
+                    'fill' => [
+                        'fillType' => Fill::FILL_SOLID,
+                        'color' => ['rgb' => 'D9E1F2'],
+                    ],
+                ]);
+
+              $sheet->getColumnDimension('A')->setWidth(25);
+              $sheet->getColumnDimension('B')->setWidth(25);
+              $sheet->getColumnDimension('C')->setWidth(40); 
+              $sheet->getColumnDimension('D')->setWidth(20);
+              $sheet->getColumnDimension('E')->setWidth(20);
+
+                $sheet->freezePane('A4');
+
+                $sheet->getRowDimension(1)->setRowHeight(25);
+                $sheet->getRowDimension(2)->setRowHeight(20);
+                $sheet->getRowDimension(3)->setRowHeight(20);
+            },
+        ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        return [];
+    }
+
+    public function getCsvSettings(): array
+    {
+        return ['enclosure' => ''];
+    }
 }
