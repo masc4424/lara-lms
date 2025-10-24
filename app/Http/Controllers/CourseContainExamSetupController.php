@@ -3177,6 +3177,24 @@ class CourseContainExamSetupController extends Controller
         
       });
 
+      $validator->after(function ($validator) use ($examination_id, $examination_configuration_id) {
+        $config = DB::table('adm_mst_examination_configuration')->where('examination_configuration_id', $examination_configuration_id)->first();
+
+        if ($config) {
+          $assigned_marks = DB::table('adm_tran_examination_question as eq')
+            ->join('adm_tran_examination as e', 'e.examination_id', '=', 'eq.examination_id')
+            ->where('e.exam_configuration_id', $examination_configuration_id)
+            ->where('eq.examination_id', $examination_id)
+            ->sum('eq.weightage');
+
+          if (($assigned_marks > $config->total_marks) || ($assigned_marks < $config->total_marks)) {
+            $validator->errors()->add(
+              'total_marks',
+              'Total assigned marks ('.$assigned_marks.') must be exactly equal to the configured total marks ('.$config->total_marks.').'
+            );
+          }
+        }
+      });
       
       if ($validator->fails()) {
         if($request->ajax())

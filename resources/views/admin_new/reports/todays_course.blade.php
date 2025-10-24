@@ -20,7 +20,18 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 @section('body')
-
+<div class="row">
+  <div class = "col-12 mb-2 d-flex float-end">
+    @if($route_export != null)
+      <button type="button" 
+          class="btn btn-label-primary waves-effect form-export" 
+          data-action="{{ $route_export }}"
+          data-title="Export {{ $title }} as XLS file">
+        <i class="ti ti-file-export me-1"></i> Export {{ $title }}
+      </button>    
+    @endif
+  </div>
+</div>
 <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
@@ -88,19 +99,6 @@
         <li class="nav-item">
           <button
             type="button"
-            class="nav-link {{$is_new == 'on' ? 'active' : ''}}"
-            role="tab"
-            data-bs-toggle="tab"
-            data-bs-target="#nav-on-attendance"
-            data-table="1"
-            aria-controls="nav-on-attendance"
-            aria-selected="{{$is_new == 'on' ? 'true' : 'false'}}">
-            {{ __('adminstaticword.Online')}}
-          </button>
-        </li>
-        <li class="nav-item">
-          <button
-            type="button"
             class="nav-link {{$is_new == 'off' ? 'active' : ''}}"
             role="tab"
             data-bs-toggle="tab"
@@ -109,6 +107,19 @@
             aria-controls="nav-off-attendance"
             aria-selected="{{$is_new == 'off' ? 'true' : 'false'}}">
             {{ __('adminstaticword.Offline') }}
+          </button>
+        </li>
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link {{$is_new == 'on' ? 'active' : ''}}"
+            role="tab"
+            data-bs-toggle="tab"
+            data-bs-target="#nav-on-attendance"
+            data-table="1"
+            aria-controls="nav-on-attendance"
+            aria-selected="{{$is_new == 'on' ? 'true' : 'false'}}">
+            {{ __('adminstaticword.Online')}}
           </button>
         </li>
       </ul>
@@ -120,6 +131,7 @@
                 <tr>
                   <th>Course Name</th>
                   <th>Section</th>
+                  <th>Group</th>
                   <th>Duration</th>
                   <th>Teacher</th>
                   <th>Student Attendance</th>
@@ -137,6 +149,7 @@
                 <tr>
                   <th>Course Name</th>
                   <th>Section</th>
+                  <th>Group</th>
                   <th>Duration</th>
                   <th>Teacher</th>
                   <th>Location</th>

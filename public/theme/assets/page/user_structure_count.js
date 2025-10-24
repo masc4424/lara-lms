@@ -526,8 +526,8 @@ function displayCourse(index) {
   // Update stats
   $("#studentCount").text(courseData.student_count);
   $("#classesTaken").text(courseData.classes_taken);
-  $("#attendancePercentage").text(courseData.attendance_percentage + "%");
-  $("#courseCompletion").text(courseData.course_completion_percentage + "%");
+  $("#attendancePercentage").text(parseFloat(courseData.attendance_percentage).toFixed(1) + "%");
+  $("#courseCompletion").text(parseFloat(courseData.course_completion_percentage).toFixed(1) + "%");
   $("#quizAssigned").text(courseData.quiz_assigned);
 
   // Update progress circle with new data

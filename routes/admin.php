@@ -361,7 +361,8 @@ Route::prefix('question')->group(function (){
                         Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
 
                         Route::any('/assignedCourseTypeToDegreeType/{degree_type_id}','MasterSetupController@assignedCourseTypeToDegreeType')->name('master_setup.assignedCourseTypeToDegreeType');
-
+                        
+                        Route::any('/delete_gdscheme/{id}','MasterSetupController@delete_gradingScheme')->name('master_setup.delete_gradingScheme');
 
                     });
 
@@ -1727,6 +1728,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
                     Route::any('/semester_attendance','ReportsContoller@semester_attendance')->name('reports.semester_attendance');
                     Route::any('/semester_attendance_course/{user_id}/{term_id}','ReportsContoller@semester_attendance_courses')->name('reports.semester_attendance_course');
+                    Route::any('/semester_attendance_export','ReportsContoller@semesterAttendanceReportExport')->name('reports.semester_attendance.export');
 
                     Route::any('/dept_program/staff','ReportsContoller@deptprogramstaff')->name('reports.deptprogramstaff');
 
@@ -1813,10 +1815,11 @@ Route::prefix('question')->group(function (){
                     });
 
                     Route::prefix('course')->group(function (){
-                        Route::prefix('attendance')->group(function () {
+                        Route::prefix('todays-classes')->group(function () {
                             Route::any('/','ReportsContoller@attendance')->name('reports.attendance');
                             Route::any('/online','ReportsContoller@onlineAttendanceAjax')->name('reports.onlineAttendanceAjax');
                             Route::any('/offline','ReportsContoller@offlineAttendanceAjax')->name('reports.offlineAttendanceAjax');
+                            Route::any('/todays_classes_export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
                         });
                     
                         //Route::any('/todays-course/{type?}','ReportsContoller@todays_course')->name('reports.course.todays');
