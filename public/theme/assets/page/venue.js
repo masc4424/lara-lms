@@ -245,6 +245,12 @@ window.onload = (function () {
     rules: {
       venue_name: {
         required: true,
+      },
+      parent_venue_id: {
+          required: function(element) {
+              var isRoom = $('#venue_type_id option:selected').data('is-room'); 
+              return isRoom === 'y';
+          }
       }
       // code: {
       //   required: true,
@@ -290,6 +296,9 @@ window.onload = (function () {
       venue_name: {
         required: "Please enter a venue_name",
       },
+        parent_venue_id: {
+            required: "Please select parent venue",
+        }
       // code: {
       //   required: "Please enter code",
       // },
@@ -422,6 +431,31 @@ window.onload = (function () {
       }
     });    
   });
+
+  $(document).on('change', '#venue_type_id', function() {
+      var venueTypeId = $(this).val();
+
+      $('#dynamic_room_type').html('');
+
+      if (venueTypeId) {
+          $.ajax({
+              headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              type: "GET",
+              url: roomType,  
+              data: { venue_type_id: venueTypeId },
+              success: function(data) {
+                   $('#dynamic_room_type').html(data);
+                  loadSelect2();
+              },
+              error: function(xhr, textStatus, errorThrown) {
+                  console.error(xhr.responseText);
+              }
+          });
+      }
+  });
+
 
 });
 

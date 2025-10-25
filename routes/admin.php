@@ -320,7 +320,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/', 'VenueController@index')->name('venue.index');
                         Route::any('/add_venue', 'VenueController@add_venue')->name('venue.add_venue');
                         Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
-
+                        Route::get('/room-type', 'VenueController@room_type')->name('venue.room_type');
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
                         Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
                         Route::post('venue/change-exam-venue', 'VenueController@changeExamVenue')->name('venue.change_exam_venue');
