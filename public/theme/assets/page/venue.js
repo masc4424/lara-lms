@@ -245,20 +245,20 @@ window.onload = (function () {
     rules: {
       venue_name: {
         required: true,
-      },
-      code: {
-        required: true,
-      },
-      total_capacity: {
-        required: true,
-      },
-      actual_capacity: {
-        required: true,
-        number: true,
-        max: function () {
-            return parseInt($('#total_capacity').val()); // Ensure actual_capacity ≤ total_capacity
-        }
       }
+      // code: {
+      //   required: true,
+      // },
+      // total_capacity: {
+      //   required: true,
+      // },
+      // actual_capacity: {
+      //   required: true,
+      //   number: true,
+      //   max: function () {
+      //       return parseInt($('#total_capacity').val()); // Ensure actual_capacity ≤ total_capacity
+      //   }
+      // }
       /*,
       code_numeric: {
         required: true,
@@ -290,14 +290,14 @@ window.onload = (function () {
       venue_name: {
         required: "Please enter a venue_name",
       },
-      code: {
-        required: "Please enter code",
-      },
-      actual_capacity: {
-        required: "Please enter actual capacity",
-        number: "Please enter a valid number",
-        max: "Actual capacity cannot be greater than total capacity",
-      }
+      // code: {
+      //   required: "Please enter code",
+      // },
+      // actual_capacity: {
+      //   required: "Please enter actual capacity",
+      //   number: "Please enter a valid number",
+      //   max: "Actual capacity cannot be greater than total capacity",
+      // }
       /*,
       code_numeric: {
         required: "Please enter code numeric",
