@@ -512,6 +512,7 @@ use App\Course;
 
         Route::get('/get-course-by-term','AjaxController@getCourseByTerm')->name('teacher.course_by_term');
         Route::get('/get-section-by-course','AjaxController@getSectionByCourse')->name('teacher.section_by_course');
+        Route::get('/get-section-by-course-acadmicstructure','AjaxController@getSectionByCourseAndAcademicStructure')->name('teacher.section_by_course_acadmicstructure');
         Route::get('/get-all-section-by-course','AjaxController@getAllSectionByCourse')->name('teacher.all_section_by_course');
 
         Route::get('/sectionTeacher','AjaxController@sectionTeacher')->name('ajax.sectionTeacher');

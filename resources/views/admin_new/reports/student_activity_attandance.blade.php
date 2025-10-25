@@ -45,7 +45,7 @@
 
 
   @isset($academic_struct_id)
-      <input type="hidden" name="academic_struct_id" value="{{$academic_struct_id}}">
+      <input type="hidden" id="academic_struct_id" name="academic_struct_id" class="filter_multi" value="{{$academic_struct_id}}">
   @endisset
   <div class="col-md-3 mb-2">
     <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" data-success-next-id="course_id" data-success-next-url="{{route('ajax.course_by_programterm_user')}}" data-success-next-value="{{$course_id}}"  data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
@@ -60,10 +60,23 @@
       <option value="">Select {{ __('adminstaticword.Semester') }}</option>
     </select>
   </div>
-  <div class="col-md-3 mb-2">
+  {{-- <div class="col-md-3 mb-2">
     <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Select Course" style="width:100%" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Select Course">
       <option value="">Select Course</option>
     </select>
+  </div> --}}
+
+  <div class="col-md-3 mb-2">
+      <select id="course_id" name="course_id" class="form-select select2 filter_multi" 
+          data-id="course_id"
+          data-next-id="section_id" 
+          data-next-url="@if(isset($academic_struct_id) && !empty($academic_struct_id)){{route('teacher.section_by_course_acadmicstructure')}}@else{{route('teacher.section_by_course')}}@endif" 
+          data-next-value="{{$section_id}}" 
+          data-allow-clear="true" 
+          data-placeholder="Select Course" 
+          style="width:100%">
+          <option value="">Select Course</option>
+      </select>
   </div>
   
   
