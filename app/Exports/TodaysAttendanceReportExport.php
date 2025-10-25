@@ -82,6 +82,7 @@ class TodaysAttendanceReportExport implements FromCollection,
         . "
         WHERE r.routine_type = '".$this->type."' 
         AND r.client_id = $client_id
+        AND rh.is_deleted = 'n'
         $custom_condition
         GROUP BY r.routine_id";
 
