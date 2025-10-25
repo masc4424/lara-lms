@@ -1,10 +1,13 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{ __('adminstaticword.MentorshipDiary') }}</a>
+</li>
+<li class="breadcrumb-item">
   <a href="{{ route('mentors.index') }}">{{ __("adminstaticword.Mentor") }}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);">{{ __("adminstaticword.Student") }}</a>
+  <a href="{{route('mentors.students',$current_mentor_id)}}">{{ __("adminstaticword.Student") }}</a>
 </li>
 @endsection
 @section('title', $student->full_name)
