@@ -146,6 +146,7 @@ class MentorController extends Controller
                     ->join('roles as r',function($join){
                     $join->on('r.id','mhr.role_id')
                     ->where('is_teacher_spacific','y');
+                    // ->where('student_specific','!=','y');
                     })
                     ->join('adm_trn_academic_structure_user_role as asur',function($join){
                     $join->on('asur.user_id','users.id')
@@ -158,11 +159,15 @@ class MentorController extends Controller
                            ->where('ma.is_active','y'); 
                     })
                     ->whereNull('ma.teacher__id') 
-                    ->where('users.user_type','t')
+                    // ->where('users.user_type','t')
                     ->where('users.client_id',Auth::User()->client_id)
                     ->where('users.is_deleted','n')
                     ->orderBy('users.id', 'desc');
 
+        if(!empty($parentChildAccount))
+        { 
+          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+        } 
         if($request->mobile_no)
         {
         $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');

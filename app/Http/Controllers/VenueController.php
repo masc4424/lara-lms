@@ -222,9 +222,8 @@ class VenueController extends Controller
         $data = [
           'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+          // 'code' => 'required',
+          
           'venue_type_id' => 'required',
         //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           

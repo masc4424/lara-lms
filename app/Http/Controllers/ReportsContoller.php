@@ -3451,7 +3451,8 @@ ON
                 WHERE r.routine_type = 'on'
                     ".$costom_condition."
                 AND r.client_id = " . Auth::user()->client_id . "
-                    GROUP BY r.routine_id;
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
                 ");
     
             return DataTables::of($running_exam_list)
@@ -3594,7 +3595,8 @@ ON
                 WHERE r.routine_type = 'off'
                     ".$costom_condition."
                 AND r.client_id = " . Auth::user()->client_id . "
-                    GROUP BY r.routine_id;
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
                 ");
             return DataTables::of($running_exam_list)
                 ->addIndexColumn()
