@@ -86,11 +86,13 @@
                  <select id="venue_type_id" name="venue_type_id" class="form-select select2" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Type') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Type') }}</option>
                   @foreach ($venue_type_list as $val)
-                  <option value="{{ $val->venue_type_id }}">{{ $val->name }}</option>
+                  <option value="{{ $val->venue_type_id }}"  data-is-room="{{ $val->is_room }}">{{ $val->name }}</option>
                   @endforeach
                 </select>
               </div>
             </div>
+            <div id="dynamic_room_type"></div>
+
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Venue {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
@@ -257,5 +259,8 @@
 <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var roomType = "{{route('venue.room_type')}}"
+</script>
 <script src='{{asset(theme."assets/page/venue.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

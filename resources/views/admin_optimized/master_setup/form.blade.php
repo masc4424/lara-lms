@@ -234,11 +234,11 @@
 </div>
 
 <div class="d-flex">
-<div class="col-md-12 mb-3">
-  <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
+<div class="col-md-8 mb-3">
+  <label for="mst_courses_id" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
   <div class="form-group">
     <select multiple id="mst_courses_id" name="mst_courses_id[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" required>
-      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
+      
       @if(isset($mst_courses) && !empty($mst_courses))
         @foreach($mst_courses as $cname)
         <option value="{{$cname->mst_courses_id}}" {{(isset($row) && ($cname->mst_courses_id==$row->mst_courses_id)) ? 'selected="selected"' : ''}}>{{$cname->course_name}}</option>
@@ -248,12 +248,12 @@
   </div>
 </div>
 
-  <!-- <div class="col-md-4">
+  <div class="col-md-4">
     <div class="mt-2 mt-4 p-2">
     <button type="button" id="selectAllCourses" class="btn btn-sm btn-primary">Select All</button>
     <button type="button" id="deselectAllCourses" class="btn btn-sm btn-secondary">Deselect All</button>
     </div>
-  </div> -->
+  </div>
 
 </div>
 @endif
