@@ -53,9 +53,13 @@
         <div class="d-flex justify-content-between">
           <span class="badge btn btn-label-success mb-2 waves-effect">{{ $allocatedRoom->allocated_students }} students allotted</span>
           <div class="d-flex justify-content-end gap-2">
-            <a href="javascript:void(0);" class="text-muted " data-bs-toggle="popover" data-bs-placement="top" data-bs-content="Delete">
-              <i class="ti ti-trash"></i>
-            </a>
+            <form class="form-delete text-muted" id="form_delete_{{ $allocatedRoom->exam_schedule_room_allocation_id }}" data-title="student allocation from {{ $allocatedRoom->venue_name }}" action="{{ route('exam_room.delete', $allocatedRoom->examination_schedule_details_id) }}" method="post">
+              {{csrf_field()}}
+              <input type="hidden" name="room_allocation_id" value="{{ $allocatedRoom->exam_schedule_room_allocation_id }}">
+              <input type="hidden" name="venue_name" value="{{ $allocatedRoom->venue_name }}">
+              <button class="btn p-0 text-muted" type="submit"><i class="ti ti-trash"></i></button>
+            </form>
+            
           </div>
         </div>
         <h6 class="card-title">{{ $allocatedRoom->venue_name }}</h6>

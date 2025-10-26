@@ -210,7 +210,14 @@ class ExamRoomController extends Controller
 
   public function delete(Request $request, $id)
   {
-    $examRoomAllocation = ExamScheduleRoomAllocationModel::find($id);
+    if($request->isMethod('post')) {
+      ExamScheduleRoomAllotedStudentModel::where('exam_schedule_room_allocation_id', $request->room_allocation_id)->delete();
+      ExamScheduleRoomAllocationModel::where('exam_schedule_room_allocation_id', $request->room_allocation_id)->delete();
+      Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Venue')]));
+      Session::flash('success_details',trans('flash.DeleteSuccessfully',['title'=>$request->venue_name]));
+      return redirect()->route('exam_room.view', $id);
+    }
+    
   }
     
 
