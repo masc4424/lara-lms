@@ -114,6 +114,7 @@ class CourseController extends Controller
                           ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
                           ->leftJoin('adm_gc_marking_scheme_mst_course as msmc', 'msmc.mst_course_id', '=', 'mc.mst_courses_id')
                           ->leftJoin('adm_mst_gc_marking_scheme_header as gmsh', 'gmsh.gc_marking_scheme_header_id', '=', 'msmc.gc_marking_scheme_header_id')
+                          ->leftJoin('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
                           ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                           ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
                           ->leftJoin('users as u','cu.user_id','u.id')
@@ -173,7 +174,7 @@ class CourseController extends Controller
         } else {
           $courses =$courses->where('courses.is_elective_course','like','%n%');
         }
-        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','courses.course_code', 'courses.title', 'term_name', 'courses.is_active', 'gmsh.name as marking_scheme','gmsh.gc_marking_scheme_header_id', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','courses.course_code', 'courses.title', 'term_name', 'courses.is_active', 'gmsh.name as marking_scheme','rfh.name as grading_scheme','rfh.result_formate_header_id','gmsh.gc_marking_scheme_header_id', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 
@@ -192,6 +193,9 @@ class CourseController extends Controller
             ->addIndexColumn()
             ->addColumn('marking_scheme', function($row){
                 return $row->marking_scheme != null ? '<a href="'.route('grading-certificate.marking-scheme.view', $row->gc_marking_scheme_header_id).'">'.$row->marking_scheme.'</a>' : '--';
+              })
+              ->addColumn('grading_scheme', function($row){
+                return $row->grading_scheme != null ? '<a href="'.route('master_setup.details', [11, $row->result_formate_header_id]).'">'.$row->grading_scheme.'</a>' : '--';
               })
             ->addColumn('instructors', function($row) {
               if($row->instructors) {
@@ -277,7 +281,7 @@ class CourseController extends Controller
               }
                 return $btn;
             })
-            ->rawColumns(['instructors','marking_scheme','action','programs','title_link'])
+            ->rawColumns(['instructors','marking_scheme','grading_scheme','action','programs','title_link'])
             ->make(true);
 
 
