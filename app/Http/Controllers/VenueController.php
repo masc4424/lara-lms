@@ -222,9 +222,8 @@ class VenueController extends Controller
         $data = [
           'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+          // 'code' => 'required',
+          
           'venue_type_id' => 'required',
         //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           
@@ -234,6 +233,10 @@ class VenueController extends Controller
        //   'camera_id' => 'nullable',
         //  'rfid_id' => 'nullable',
         ];
+        $venueType = VenueTypeModel::find($request->venue_type_id);
+        if ($venueType && $venueType->is_room === 'y') {
+            $data['parent_venue_id'] = 'required';
+        }
         $validator = Validator::make($request->all(),$data, [
           'pin.required' => 'The pin code is required.',
           'pin.digits' => 'The pin code must be exactly 6 digits.',
@@ -275,6 +278,9 @@ class VenueController extends Controller
 
             $data->account_struct_id = $request['account_struct_id'];
             $data->venue_type_id = $request['venue_type_id'];
+            if ($venueType && $venueType->is_room === 'y') {
+                $data->parent_venue_id = $request['parent_venue_id'];
+            }
 
             $data->client_id = Auth::User()->client_id;
 
@@ -460,6 +466,26 @@ class VenueController extends Controller
         return view(theme_admin.'.venue.edit_venue',$this->data);
       }
   }
+
+  public function room_type(Request $request)
+{
+    $venueType = VenueTypeModel::where('venue_type_id', $request->venue_type_id)
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+    if ($venueType && $venueType->is_room == 'y') {
+        $this->data['venue_types'] = VenueTypeModel::where([
+            'is_room' => 'n',
+            'client_id' => Auth::user()->client_id,
+            'is_active' => 'y'
+        ])->get(['venue_type_id', 'name']);
+
+        return view(theme_admin . '.venue.room_type', $this->data);
+    }
+
+    return ''; 
+}
+
 
   
 

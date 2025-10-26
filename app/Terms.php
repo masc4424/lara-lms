@@ -78,6 +78,7 @@ class Terms extends Model
     {
       $sql = $sql->whereIn('adm_trn_term.academic_struct_id',$parentChildAccount);
     }
+    $sql = $sql->orderBy('adm_trn_term.term_id','DESC');
     $sql = $sql->groupBy('courses.term_id');
     return $sql->get();      
   }

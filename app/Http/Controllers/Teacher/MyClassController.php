@@ -183,11 +183,11 @@ class MyClassController extends Controller
                 {
                   if ($current_time > $start_time && $current_time < $end_time) {
                     $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
+                            <a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
                           </div>';
                   } elseif ($current_time > $end_time) {
                     $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                            <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
+                            <a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>
                           </div>';
                   } elseif ($current_time < $start_time) {
                     $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
@@ -224,9 +224,9 @@ class MyClassController extends Controller
                                 if(Carbon::parse($row->date)->isToday())
                                 {
                                   if ($current_time > $start_time && $current_time < $end_time) {
-                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
+                                    $btn .= '<a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
                                   } elseif ($current_time > $end_time) {
-                                    $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
+                                    $btn .= '<a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-schedule" class="dropdown-item">Mark Attendance</a>';
                                   }elseif ($current_time < $start_time) {
                                      $btn .= '<a href="javascript:void(0);" class="dropdown-item btn-label-secondary">Mark Attendance</a>';
                                   } else {
@@ -686,7 +686,7 @@ class MyClassController extends Controller
                   }
 
                   if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
-                  $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
+                  $btn .= '<a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
                   }
                   $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
 
@@ -718,7 +718,7 @@ class MyClassController extends Controller
                   if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
                     if($markattendance_graceday_over == 'y')
                     {
-                      $btn .= '<a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
+                      $btn .= '<a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
                     }
                     else
                     {
@@ -762,7 +762,7 @@ class MyClassController extends Controller
             if($row->is_conducted == 'y'){
               if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
                 $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
+                    <a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
                 </div>';
               }
             }
@@ -772,7 +772,7 @@ class MyClassController extends Controller
                 if($markattendance_graceday_over == 'y')
                 {
                   $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
+                    <a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
                   </div>';
                 }
                 else
@@ -787,7 +787,7 @@ class MyClassController extends Controller
                 if($markattendance_graceday_over == 'y')
                 {
                   $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="' . route("teacher.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
+                    <a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
                   </div>';
                 }
                 else

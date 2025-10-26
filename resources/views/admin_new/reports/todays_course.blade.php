@@ -9,17 +9,29 @@
 @endsection
 @section('title', $title)
 @section('stylesheets')
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-checkboxes-jquery/datatables.checkboxes.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
 @endsection
 @section('body')
-
+<div class="row">
+  <div class = "col-12 mb-2 d-flex float-end">
+    @if($route_export != null)
+      <button type="button" 
+          class="btn btn-label-primary waves-effect form-export" 
+          data-action="{{ $route_export }}"
+          data-title="Export {{ $title }} as XLS file">
+        <i class="ti ti-file-export me-1"></i> Export {{ $title }}
+      </button>    
+    @endif
+  </div>
+</div>
 <div class="row g-2 mb-2">
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item">
@@ -59,6 +71,14 @@
                 <option value="">Select Course</option>
               </select>
             </div>
+
+            <div class="col-md-3 mb-2">
+              <div class="input-group datepicker-disable-future">
+                <input type="text" id="date" name="date" class="form-control" placeholder="Date" autocomplete="off" data-input>
+                <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+              </div>
+            </div>
+
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -79,19 +99,6 @@
         <li class="nav-item">
           <button
             type="button"
-            class="nav-link {{$is_new == 'on' ? 'active' : ''}}"
-            role="tab"
-            data-bs-toggle="tab"
-            data-bs-target="#nav-on-attendance"
-            data-table="1"
-            aria-controls="nav-on-attendance"
-            aria-selected="{{$is_new == 'on' ? 'true' : 'false'}}">
-            {{ __('adminstaticword.Online')}}
-          </button>
-        </li>
-        <li class="nav-item">
-          <button
-            type="button"
             class="nav-link {{$is_new == 'off' ? 'active' : ''}}"
             role="tab"
             data-bs-toggle="tab"
@@ -100,6 +107,19 @@
             aria-controls="nav-off-attendance"
             aria-selected="{{$is_new == 'off' ? 'true' : 'false'}}">
             {{ __('adminstaticword.Offline') }}
+          </button>
+        </li>
+        <li class="nav-item">
+          <button
+            type="button"
+            class="nav-link {{$is_new == 'on' ? 'active' : ''}}"
+            role="tab"
+            data-bs-toggle="tab"
+            data-bs-target="#nav-on-attendance"
+            data-table="1"
+            aria-controls="nav-on-attendance"
+            aria-selected="{{$is_new == 'on' ? 'true' : 'false'}}">
+            {{ __('adminstaticword.Online')}}
           </button>
         </li>
       </ul>
@@ -111,9 +131,11 @@
                 <tr>
                   <th>Course Name</th>
                   <th>Section</th>
-                  <th>Start Time</th>
+                  <th>Group</th>
+                  <th>Duration</th>
                   <th>Teacher</th>
                   <th>Student Attendance</th>
+                  <th>Action</th>
                 </tr>
               </thead>
             </table>
@@ -127,10 +149,12 @@
                 <tr>
                   <th>Course Name</th>
                   <th>Section</th>
-                  <th>Start Time</th>
+                  <th>Group</th>
+                  <th>Duration</th>
                   <th>Teacher</th>
                   <th>Location</th>
                   <th>Student Attendance</th>
+                  <th>Action</th>
                 </tr>
               </thead>
             </table>
@@ -146,11 +170,9 @@
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/jquery-timepicker/jquery-timepicker.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/pickr/pickr.min.js")}}'></script>
-  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>

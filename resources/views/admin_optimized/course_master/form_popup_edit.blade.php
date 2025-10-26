@@ -128,6 +128,19 @@
     </div>
   </div>
 </div>
+
+<div class="col-md-6 mb-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.MarkingScheme') }} </label>
+    <div class="form-group mb-2">
+      <select id="gc_marking_scheme_header_id" name="gc_marking_scheme_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.MarkingScheme') }}">
+        <option value="">Select {{ __('adminstaticword.MarkingScheme') }}</option>
+        @foreach($marking_schemes as $mscheme)
+        <option value="{{$mscheme->gc_marking_scheme_header_id}}" {{isset($tagged_marking_schemes->gc_marking_scheme_header_id) && $mscheme->gc_marking_scheme_header_id==$tagged_marking_schemes->gc_marking_scheme_header_id ? 'selected="selected"' : ''}} >{{$mscheme->name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">

@@ -56,9 +56,9 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
       <div class="col-md-3 mb-3">
         <div class="form-group">
           <select id="term_id_1" name="term_id" 
-                  class="form-select select2 filter_multi"
+                  class="form-select select2"
                   data-allow-clear="true" 
-                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"  >
+                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id"  >
             <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
             @foreach($terms as $term)
               <option value="{{$term->term_id}}" 
@@ -73,7 +73,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
       <div class="col-md-3 mb-3">
         <div class="form-group">
           <select id="course" name="course" 
-                  class="form-select select2 filter_multi"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true" 
                   data-placeholder="All Courses"
                   data-id="course_id"
@@ -93,7 +93,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
       <div class="col-md-3 mb-3">
         <div class="form-group">
           <select id="section" name="section" 
-                  class="form-select select2 filter_multi"
+                  class="form-select select2 filter_data"
                   data-allow-clear="true" 
                   data-placeholder="All Sections"
                   data-id="section_id"
@@ -102,9 +102,17 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
                   data-success-next-id="group_id" 
                   data-success-next-url="{{route('ajax.get_group_bysections')}}">
             <option value="">Section</option>
+             @foreach($sections as $key => $value)
+              <option value="{{ $key }}" >
+                {{ $value }}
+              </option>
+            @endforeach
           </select>
         </div>
       </div>
+       <div class="col-md-3 mb-3 mt-1">
+          <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1 calender_filter_data">{{ __('adminstaticword.Search') }}</button>
+       </div>
     </div>
 
 </div>

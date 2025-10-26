@@ -205,9 +205,9 @@
                       <h5 class="card-title mb-0">Teachers Activity</h5>
                       <p class="card-text text-muted mb-0">Today</p>
                   </div>
-                  <div>
+                  {{-- <div>
                       <a href="#" class="text-primary text-decoration-none small">View All</a>
-                  </div>
+                  </div> --}}
               </div>
               <div class="card-body p-0">
                   <div id="teacher-activity-list" style="max-height: 400px; overflow-y: auto;">

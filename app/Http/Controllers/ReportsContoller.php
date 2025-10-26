@@ -39,6 +39,8 @@ use App\Models\StudentProfileModel;
 use App\Exports\StateDashboardReportExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Helpers\ImageHelper;
+use App\Exports\TodaysAttendanceReportExport;
+use App\Exports\SemesterAttendanceReportExport;
 
 class ReportsContoller extends Controller
 {
@@ -428,44 +430,112 @@ class ReportsContoller extends Controller
             try {
                 $client_id = Auth::User()->client_id;
                 $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+                $custom_condition = '';
+                if(!empty($parentChildAccount))
+                {
+                    $parentChildAccount = implode(',', $parentChildAccount);
+                    $custom_condition .= ' AND up.academic_struct_id IN ('.$parentChildAccount.')';
+                }
+
+                if ($request->input('term_id')) {
+                    $custom_condition .= ' AND c.term_id = ' . $request->input('term_id');
+                }
+                else
+                {
+                    $term_id = Terms::where('term_type','a')->where('is_active','y')->count() ? Terms::where('term_type','a')->where('is_active','y')->orderBy('term_id','DESC')->first()->term_id : 0;
+                    $custom_condition .= ' AND c.term_id = ' . $term_id;
+                }
+                if ($request->input('university_program_id')) {
+                    $custom_condition .= ' AND ps.university_program_id = ' . $request->input('university_program_id');
+                }
+                if ($request->input('program_id')) {
+                    $custom_condition .= ' AND ps.program_id = ' . $request->input('program_id');
+                }
             
-                $result = UniversityProgramModel::where('client_id',$client_id)->get();
+                $result = DB::Select("
+                    SELECT
+                        u.full_name,
+                        u.id,
+                        u.identification_number,
+                        u.user_img,
+                        ps.program_id,
+                        ps.university_program_id,
+                        c.term_id,
+                        COUNT(sa.student_attendence_id) as total_class,
+                        COUNT(IF(sa.attendence_type = '0', 1, NULL)) AS total_absent,
+                        COUNT(IF(sa.attendence_type = '1', 1, NULL)) AS total_present,
+                        GROUP_CONCAT(DISTINCT c.title SEPARATOR ', ') AS course_name
+                        
+                    FROM
+                        `adm_trn_student_attendence` as sa
+                        JOIN adm_tran_routine as r on r.routine_id = sa.routine_id
+                        JOIN users as u on u.id = sa.student_id
+                        JOIN adm_tran_program_student as ps on ps.user_id = u.id
+                        JOIN adm_mst_university_program as up on up.university_program_id = ps.university_program_id
+                        JOIN courses as c on c.id = r.course_id
+                        WHERE r.client_id = $client_id
+                        ".$custom_condition."
+                        GROUP BY u.id, c.term_id;
+                ");
                 
 
                 return DataTables::of($result)
                     ->addIndexColumn()
                     ->addColumn('full_name', function ($row) {
-                        $shortname = 'KS';
+                        $shortname = strtoupper(substr($row->full_name, 0, 1));
                         $image_path = default_user_profile_image($shortname, "rounded-circle");
               
-                        // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-                        //   $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
-                        // } else {
+                        if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+                          $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
+                        } else {
                             $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
-                        //}
+                        }
               
                         return '<div class="d-flex align-items-center gap-2">
                                     <div class="avatar-wrapper">
                                         <div class="avatar me-2">' . $image_path . '</div>
                                     </div>
                                     <div class="d-flex flex-column">
-                                        <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
-                                        <small class="text-muted">KHD7S6</small>
+                                        <div class="fw-semibold text-decoration-none">'.$row->full_name.'</div>
+                                        <small class="text-muted">'.$row->identification_number.'</small>
                                     </div>
                                 </div>';
                     })
                     ->addColumn('course_name', function($row) {
-                        $courses = ['Computer Science', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+                        $courses = $row->course_name ? explode(",", $row->course_name) : [];
                         return implode(',', $courses);                    
                     })
                    
                     ->addColumn('classes_attended', function($row) {
-                        return '<span class="">12/14</span>';
+                        $taken = $row->total_present;
+                        $total = $row->total_class;
+                    
+                        return $taken . '/' . $total;
                     })
 
+                    // ->addColumn('attendance', function($row) {
+                    //     $taken = $row->total_present;
+                    //     $total = $row->total_class;
+                    
+                    //     $attendance_percentage = $total > 0 ? round(($taken / $total) * 100) : 0;
+                    //     $color = $attendance_percentage > 75 ? 'success' : 'danger';
+                    
+                    //     return '<div class="chart-progress me-3" data-color="'.$color.'" data-series="'.$attendance_percentage.'" data-progress_variant="true"></div>';
+                    // }) 
                     ->addColumn('attendance', function($row) {
-                        return '<span class="">76%</span>';
-                    })
+                        $taken = $row->total_present;
+                        $total = $row->total_class;
+                    
+                        if ($total > 0) {
+                            $percentage = round(($taken / $total) * 100);
+                        } else {
+                            $percentage = 0;
+                        }
+                    
+                    
+                        return  $percentage .'%';
+                    })                                        
 
                     ->rawColumns(['full_name', 'course_name', 'classes_attended','attendance'])
                     ->make(true);
@@ -473,19 +543,69 @@ class ReportsContoller extends Controller
                 return null;
             }
         } else {
+            $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+            if(permissionCheck(['semester_attendance_export','All Permission'])){
+                $this->data['route_export'] = route('reports.semester_attendance.export');
+                } else{
+                $this->data['route_export'] = null;
+            }
+            $this->data['title'] = "Semester Attendance";
 
-        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
-        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
             return view(view_admin.'.reports.semester_attendance', $this->data);
         }
     }
 
-    public function semester_attendance_courses(Request $request) 
+    public function semester_attendance_courses(Request $request, $user_id, $term_id) 
     {
-        $shortname = 'KS';
-        $this->data['image_path'] = default_user_profile_image($shortname, "rounded-circle");
-        $this->data['courses'] = ['Computer Science', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+        $user = User::find($user_id);
+        $shortname = strtoupper(substr($user->full_name, 0, 1));         
+        if (!empty($user->user_img) && ImageHelper::file_exists_check('profile_img/' . $user->user_img)) {
+            $image_path = ImageHelper::file_get_path('profile_img/' . $user->user_img);
+        } else {
+            $image_path = default_user_profile_image($shortname, "rounded-circle");
+        }
+
+        $this->data['user'] = $user;
+        $this->data['image_path'] = $image_path;
+        $this->data['courses'] = DB::Select("SELECT
+                u.full_name,
+                u.identification_number,
+                up.name as university_program_name,
+                p.name as semester_name,
+                c.title as course_name,
+                c.course_code 
+            FROM
+                `adm_tran_program_student` AS ps
+            JOIN users AS u
+            ON
+                u.id = ps.user_id
+            JOIN adm_mst_university_program AS up
+            ON
+                up.university_program_id = ps.university_program_id
+            JOIN adm_mst_program AS p
+            ON
+                p.program_id = ps.program_id
+            JOIN adm_tran_course_student AS cs
+            ON
+                cs.term_id = ps.term_id AND ps.user_id = cs.user_id
+            JOIN courses AS c
+            ON
+                c.id = cs.course_id
+            JOIN adm_trn_student_attendence AS sa
+            ON
+                sa.student_id = ps.user_id
+            JOIN adm_tran_routine as r
+            ON 
+                r.routine_id = sa.routine_id
+            AND
+                r.course_id = c.id
+            WHERE
+                ps.term_id = $term_id AND ps.user_id = $user_id AND
+                ps.is_delete = 'n'
+            GROUP BY c.id;")
+            ;
 
         $returnHTML = view(view_admin.'.reports.semester_attendance_courses', $this->data)->render();
 
@@ -1103,8 +1223,8 @@ class ReportsContoller extends Controller
                     $maxMark = $maxMark < $value->max_weightage ?  $value->max_weightage  : $maxMark;
 
                     $xLabels[] = $value->name;
-                    $highestMarks[] = $value->max_weightage;
-                    $myMarks[] = $value->won_weightage;
+                    $highestMarks[] = (float)$value->max_weightage;
+                    $myMarks[] = (float)$value->won_weightage;
                 }
 
 
@@ -1230,7 +1350,7 @@ class ReportsContoller extends Controller
 
         }
 
-
+        // dd($chartData);
         $this->data['chartData'] = json_encode($chartData);
         return view(view_admin.'.reports.course_performance_struct_report', $this->data);
     }
@@ -3229,7 +3349,7 @@ ON
 
     public function attendance(Request $request)
     {
-        $this->data['title'] = "Attendance";
+        $this->data['title'] = "Today's Classes";
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
@@ -3238,13 +3358,18 @@ ON
         $this->data['program_list'] = ProgramModel::getClientProgram();
         $this->data['course_list'] = Course::getClientCourse();
         $this->data['term_list'] = Terms::getClientTerms();
+        if(permissionCheck(['todays_classes_export','All Permission'])){
+            $this->data['route_export'] = route('reports.todays_classes.export');
+        } else{
+            $this->data['route_export'] = null;
+        }
     
         $type = $request->query('type');
 
-        if ($type === 'off') {
-            $this->data['is_new'] = 'off';
-        } else {
+        if ($type === 'on') {
             $this->data['is_new'] = 'on';
+        } else {
+            $this->data['is_new'] = 'off';
         }
       
       return view(view_admin.'.reports.todays_course', $this->data);
@@ -3269,51 +3394,123 @@ ON
             {
                 $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
             }
+
+            if ($request->input('date')) {
+                $date = \Carbon\Carbon::createFromFormat('d-m-Y', $request->date)->format('Y-m-d');
+                $costom_condition .= " AND r.date = '" . $date . "'";
+            } else {
+                $costom_condition .= " AND r.date = CURDATE()";
+            }
     
             $running_exam_list = DB::Select("SELECT 
-                c.id,
-                se.section_id,
-                r.routine_id, 
+                c.title as course_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
+                r.routine_id,
                 r.date,
                 r.start_time,
                 r.end_time,
                 r.routine_type,
-                c.title,
-                u.fname,
-                u.mname,
-                u.lname,
-                CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) as full_name,
-                se.name as section 
-                FROM `adm_tran_routine` as r 
-                JOIN courses as c on c.id = r.course_id 
-                JOIN users as u on u.id = r.user_id 
-                LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
-                LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
-                LEFT JOIN adm_mst_section as se on se.section_id = trhs.section_id 
-                WHERE r.routine_type = 'on' ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
+                r.user_id,
+                COUNT(DISTINCT sa.student_attendence_id) AS number_student,
+                COUNT(DISTINCT CASE 
+                WHEN sa.attendence_type = '1' THEN sa.student_attendence_id 
+                END) AS num_present_student,
+                u.full_name as teacher_name,
+                u.identification_number,
+                u.email,
+                rh.duration
+                    
+                FROM
+                    `adm_tran_routine` AS r
+                JOIN adm_tran_routine_header AS rh
+                ON
+                    rh.routine_header_id = r.routine_header_id
+                JOIN users AS u
+                ON
+                    u.id = r.user_id
+                JOIN courses AS c 
+                ON 
+                    c.id = r.course_id  
+                LEFT JOIN adm_tran_routine_header_section AS rhs
+                ON
+                    rhs.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_section AS s
+                ON
+                    s.section_id = rhs.section_id
+                LEFT JOIN adm_tran_routine_header_group AS rhg
+                ON
+                    rhg.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_groups AS g
+                ON
+                    g.group_id = rhg.group_id
+                LEFT JOIN adm_trn_student_attendence AS sa
+                ON
+                    sa.routine_id = r.routine_id
+
+                WHERE r.routine_type = 'on'
+                    ".$costom_condition."
+                AND r.client_id = " . Auth::user()->client_id . "
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
+                ");
     
             return DataTables::of($running_exam_list)
                 ->addIndexColumn()
                 ->addColumn('course_name', function($row){
-                    return $row->title;
+                    return $row->course_name;
                 })
                 ->addColumn('section', function($row){
-                    return $row->section;
+                    return $row->section_name;
                 })
-                ->addColumn('start_time', function($row){
-                    return $row->start_time;
+                ->addColumn('group', function($row){
+                    return $row->group_name;
                 })
+                ->addColumn('start_time', function($row) {
+                    $startTime = !empty($row->start_time)
+                        ? date('g:i A', strtotime($row->start_time))
+                        : '-';
+                    $duration = !empty($row->duration) ? $row->duration . ' mins' : '-';
+                
+                    return '
+                        <div class="d-flex flex-column">
+                            <span class="emp_name text-truncate">' . $startTime . '</span>
+                            <small class="emp_post text-truncate text-muted">' . $duration . '</small>
+                        </div>
+                    ';
+                })                
                 ->addColumn('teacher', function($row){
-                    return $row->full_name;
+                    return $row->teacher_name;
+                })
+                ->addColumn('student_attendance', function($row){
+                    $taken = $row->num_present_student;
+                    $total = $row->number_student;
+                
+                    if ($total > 0) {
+                        return '<b>' . $taken . '/' . $total . '</b>';
+                    }
+                    else {
+                        return '<span class="badge bg-label-warning">Not Taken</span>';
+                    }
+                    return '-';
                 })
                 ->addColumn('action', function($row){
                     $btn = '';
-                    if(permissionCheck(['admin_course_routine_attendance', 'All Permission'])){
-                        $btn = '<a href="'.route("reports.course.routine_attendance", ['routine_id' => $row->routine_id, 'section_id' => $row->section_id]).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
+                    if ($row->number_student == 0) {
+                        $btn = '<button class="btn btn-sm btn-icon btn-label-secondary" disabled>
+                                    <i class="text-primary ti ti-arrow-right"></i>
+                                </button>';
+                    } else {
+                        if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                            $btn = '<a href="' . route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]) . '" 
+                                        class="btn btn-sm btn-icon btn-label-primary">
+                                        <i class="text-primary ti ti-arrow-right"></i>
+                                    </a>';
+                        }
                     }
                     return $btn;
                 })
-                ->rawColumns(['course_name','section','start_time','teacher','action'])
+                ->rawColumns(['course_name','section','start_time','teacher','student_attendance','action'])
                 ->make(true);
         }
     }
@@ -3337,205 +3534,154 @@ ON
             {
                 $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
             }
+
+            if ($request->input('date')) {
+                $date = \Carbon\Carbon::createFromFormat('d-m-Y', $request->date)->format('Y-m-d');
+                $costom_condition .= " AND r.date = '" . $date . "'";
+            } else {
+                $costom_condition .= " AND r.date = CURDATE()";
+            }
     
             $running_exam_list = DB::Select("SELECT 
-                c.id,
-                se.section_id,
-                r.routine_id, 
+                c.title as course_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
+                r.routine_id,
                 r.date,
                 r.start_time,
                 r.end_time,
                 r.routine_type,
-                v.name as location_name,
-                c.title,
-                u.fname,
-                u.mname,
-                u.lname,
-                CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) as full_name,
-                se.name as section 
-                FROM `adm_tran_routine` as r 
-                JOIN courses as c on c.id = r.course_id 
-                JOIN users as u on u.id = r.user_id 
-                JOIN adm_tran_venue as v on v.venue_id = r.location
-                LEFT JOIN `adm_tran_routine_header` AS trh ON trh.routine_header_id = r.routine_header_id
-                LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
-                LEFT JOIN adm_mst_section as se on se.section_id = trhs.section_id 
-                WHERE r.routine_type = 'off' ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
-    
+                r.user_id,
+                COUNT(DISTINCT sa.student_attendence_id) AS number_student,
+                COUNT(DISTINCT CASE 
+                WHEN sa.attendence_type = '1' THEN sa.student_attendence_id 
+                END) AS num_present_student,
+                u.full_name as teacher_name,
+                u.identification_number,
+                u.email,
+                rh.duration,
+                rh.location,
+                v.name as location_name
+
+                FROM
+                    `adm_tran_routine` AS r
+                JOIN adm_tran_routine_header AS rh
+                ON
+                    rh.routine_header_id = r.routine_header_id
+                JOIN users AS u
+                ON
+                    u.id = r.user_id
+                JOIN courses AS c 
+                ON 
+                    c.id = r.course_id  
+                JOIN adm_tran_venue AS v 
+                ON 
+                    v.venue_id = rh.location  
+                LEFT JOIN adm_tran_routine_header_section AS rhs
+                ON
+                    rhs.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_section AS s
+                ON
+                    s.section_id = rhs.section_id
+                LEFT JOIN adm_tran_routine_header_group AS rhg
+                ON
+                    rhg.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_groups AS g
+                ON
+                    g.group_id = rhg.group_id
+                LEFT JOIN adm_trn_student_attendence AS sa
+                ON
+                    sa.routine_id = r.routine_id
+                WHERE r.routine_type = 'off'
+                    ".$costom_condition."
+                AND r.client_id = " . Auth::user()->client_id . "
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
+                ");
             return DataTables::of($running_exam_list)
                 ->addIndexColumn()
                 ->addColumn('course_name', function($row){
-                    return $row->title;
+                    return $row->course_name;
                 })
                 ->addColumn('section', function($row){
-                    return $row->section;
+                    return $row->section_name;
                 })
-                ->addColumn('start_time', function($row){
-                    return $row->start_time;
+                ->addColumn('group', function($row){
+                    return $row->group_name;
                 })
+                ->addColumn('start_time', function($row) {
+                    $startTime = !empty($row->start_time)
+                        ? date('g:i A', strtotime($row->start_time))
+                        : '-';
+                    $duration = !empty($row->duration) ? $row->duration . ' mins' : '-';
+                
+                    return '
+                        <div class="d-flex flex-column">
+                            <span class="emp_name text-truncate">' . $startTime . '</span>
+                            <small class="emp_post text-truncate text-muted">' . $duration . '</small>
+                        </div>
+                    ';
+                })                
                 ->addColumn('teacher', function($row){
-                    return $row->full_name;
+                    return $row->teacher_name;
                 })
                 ->addColumn('location', function($row){
                     return $row->location_name;
                 })
+                ->addColumn('student_attendance', function($row){
+                    $taken = $row->num_present_student;
+                    $total = $row->number_student;
+                
+                    if ($total > 0) {
+                        return '<b>' . $taken . '/' . $total . '</b>';
+                    }
+                    else {
+                        return '<span class="badge bg-label-warning">Not Taken</span>';
+                    }
+                    return '-';
+                })
                 ->addColumn('action', function($row){
                     $btn = '';
-                    if(permissionCheck(['admin_course_routine_attendance', 'All Permission'])){
-                        $btn = '<a href="'.route("reports.course.routine_attendance", ['routine_id' => $row->routine_id, 'section_id' => $row->section_id]).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
+                    if ($row->number_student == 0) {
+                        $btn = '<button class="btn btn-sm btn-icon btn-label-secondary" disabled>
+                                    <i class="text-primary ti ti-arrow-right"></i>
+                                </button>';
+                    } else {
+                        if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                            $btn = '<a href="' . route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]) . '" 
+                                        class="btn btn-sm btn-icon btn-label-primary">
+                                        <i class="text-primary ti ti-arrow-right"></i>
+                                    </a>';
+                        }
                     }
                     return $btn;
                 })
-                ->rawColumns(['course_name','section','start_time','teacher','location','action'])
+                ->rawColumns(['course_name','section','start_time','teacher','location','student_attendance','action'])
                 ->make(true);
         }
     }
 
-//     public function todays_course(Request $request, $type=null){
-//     $this->data['title'] = "Attendance";
-//     $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
-//     $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
-//     $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
-    
-//    $costom_condition = '';
+    public function todaysAttendanceReportExport(Request $request)
+    {
+        $request->merge([
+            'columns' => ['course_name', 'section', 'group', 'duration', 'teacher', 'location', 'student_attendance']
+        ]);   
+        ob_end_clean();
+        ob_start();
+        $file_name="todays_classes_attendance_report_".time().".xls";
+        return Excel::download(new TodaysAttendanceReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+    }
 
-//     if($request->ajax()) {
-//         if($request->input('program_id'))
-//         {
-//             $costom_condition .= ' AND c.program_id='.$request->input('program_id');
-
-//         }
-
-//         if($request->input('course_id'))
-//         {
-
-//             $costom_condition .= ' AND c.id='.$request->input('course_id');
-
-//         }
-
-//         if($request->input('term_id'))
-//         {
-
-//             $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
-
-//         }
-
-//                 $running_exam_list = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,v.name as location_name,c.title ,u.fname ,u.mname ,u.lname ,se.name as section 
-//                     FROM `adm_tran_routine` as r 
-//                     JOIN courses as c on c.id = r.course_id 
-//                     JOIN users as u on u.id = r.user_id 
-//                     JOIN adm_tran_venue as v on v.venue_id = r.location
-
-
-//                     LEFT JOIN `adm_tran_routine_header` AS trh
-//             ON
-//                 trh.routine_header_id = r.routine_header_id
-//             LEFT JOIN `adm_tran_routine_header_section` AS trhs
-//             ON
-//                 trhs.routine_header_id = trh.routine_header_id
-
-
-
-//                     JOIN adm_mst_section as se on se.section_id = trhs.section_id 
-//                     WHERE r.routine_type = 'off' ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
-
-//             return DataTables::of($running_exam_list)
-//                     ->addIndexColumn()
-// 	              	->addColumn('course_name', function($row){
-	                    
-// 	                    return $row->title;
-// 	                })
-// 	               ->addColumn('section', function($row){
-	                    
-// 	                    return $row->section;
-// 	                })
-//                     ->addColumn('start_time', function($row){
-	                    
-// 	                    return $row->start_time;
-// 	                })
-//                     ->addColumn('teacher', function($row){
-	                    
-// 	                    return $row->full_name;
-// 	                })
-//                     ->addColumn('location', function($row){
-	                    
-// 	                    return $row->location_name;
-// 	                })
-//                     ->addColumn('action', function($row){
-//                         $btn = '';
-//                         if(permissionCheck(['admin_course_routine_attendance', 'All Permission'])){
-          
-//                           $btn = '<a href="'.route("reports.course.routine_attendance", ['routine_id' => $row->routine_id, 'section_id' => $row->section_id]).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
-//                         }
-//                           return $btn;
-//                     })
-// 	              ->rawColumns(['course_name','section','start_time','teacher','location','action'])
-// 	              ->make(true);
-//         }
-//     //     else
-//     //     {
-
-//     //         $running_exam_list = DB::Select("SELECT c.id,se.section_id ,r.routine_id, r.date ,r.start_time,r.end_time ,r.routine_type ,v.name as location_name,c.title ,u.fname ,u.mname ,u.lname ,se.name as section 
-//     //         FROM `adm_tran_routine` as r 
-//     //         JOIN courses as c on c.id = r.course_id 
-//     //         JOIN users as u on u.id = r.user_id 
-//     //         JOIN adm_tran_venue as v on v.venue_id = r.location
-
-
-//     //         LEFT JOIN `adm_tran_routine_header` AS trh
-//     // ON
-//     //     trh.routine_header_id = r.routine_header_id
-//     // LEFT JOIN `adm_tran_routine_header_section` AS trhs
-//     // ON
-//     //     trhs.routine_header_id = trh.routine_header_id
-
-
-
-//     //         JOIN adm_mst_section as se on se.section_id = trhs.section_id 
-//     //         WHERE r.routine_type = 'on' ".$costom_condition." AND r.client_id =".Auth::User()->client_id);
-
-//     // return DataTables::of($running_exam_list)
-//     //         ->addIndexColumn()
-//     //           ->addColumn('course_name', function($row){
-                
-//     //             return $row->title;
-//     //         })
-//     //        ->addColumn('section', function($row){
-                
-//     //             return $row->section;
-//     //         })
-//     //         ->addColumn('start_time', function($row){
-                
-//     //             return $row->start_time;
-//     //         })
-//     //         ->addColumn('teacher', function($row){
-                
-//     //             return $row->full_name;
-//     //         })
-//     //         ->addColumn('action', function($row){
-//     //             $btn = '';
-//     //             if(permissionCheck(['admin_course_routine_attendance', 'All Permission'])){
-  
-//     //               $btn = '<a href="'.route("reports.course.routine_attendance", ['routine_id' => $row->routine_id, 'section_id' => $row->section_id]).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
-//     //             }
-//     //               return $btn;
-//     //         })
-//     //       ->rawColumns(['course_name','section','start_time','teacher','action'])
-//     //       ->make(true);
-//     // }
-
-  
-//     $this->data['program_list'] = ProgramModel::getClientProgram();
-//     $this->data['course_list'] = Course::getClientCourse();
-//     $this->data['term_list'] = Terms::getClientTerms();
-//     $this->data['dt_ajax_url'] = route('reports.course.todays', ['type' => 'on']);
-//     $this->data['dt_ajax_url_new'] = route('reports.course.todays', ['type' => 'off']);
-//     $this->data['active'] = $type ?? 'on';
-    
-//     //dd($this->data['running_exam_list']);
-//     return view(view_admin.'.reports.todays_course', $this->data);
-//   //}
-//     }
+    public function semesterAttendanceReportExport(Request $request)
+    {
+        $request->merge([
+            'columns' => ['student_name', 'courses', 'classes_attended', 'attendance']
+        ]);   
+        ob_end_clean();
+        ob_start();
+        $file_name="semester_attendance_report_".time().".xls";
+        return Excel::download(new SemesterAttendanceReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+    }
 
   public function student_course(Request $request)
   {
@@ -3854,19 +4000,20 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         if($request->input('mobile'))
         {
-            $costom_condition .= " AND u.mobile like '%".$request->input('mobile')."%'";
+            $costom_condition .= " AND u_s.mobile like '%".$request->input('mobile')."%'";
 
         }
 
-        if($request->input('full_name'))
-        {
-            $costom_condition .= " AND u.full_name like '%".$request->input('full_name')."%'";
-
+        
+        if ($request->filled('full_name')) {
+            $full_name = trim($request->input('full_name'));
+            // remove all spaces from both sides before comparing
+            $costom_condition .= " AND REPLACE(LOWER(u_s.full_name), ' ', '') LIKE LOWER(REPLACE('%{$full_name}%', ' ', ''))";
         }
 
         if($request->input('email'))
         {
-            $costom_condition .= " AND u.email like '%".$request->input('email')."%'";
+            $costom_condition .= " AND u_s.email like '%".$request->input('email')."%'";
 
         }
 
@@ -3876,54 +4023,51 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         }
 
         $this->data['running_exam_list'] = DB::Select("
+        SELECT 
+            c.title AS course_name,
+            s.name AS section_name,
+            r.routine_id,
+            r.date,
+            r.start_time,
+            r.end_time,
+            r.routine_type,
+            r.user_id,
+            sa.student_attendence_id,
+            CASE 
+                WHEN sa.attendence_type = '1' THEN 'p'
+                ELSE 'a'
+            END AS attendence_status,
+            u.full_name AS teacher_name,
+            u.identification_number AS t_identification_number,
+            u.email AS t_email,
+            u_s.full_name AS student_name,
+            u_s.identification_number AS s_identification_number,
+            u_s.email AS s_email,
+            u_s.mobile AS s_mobile,
+            rh.duration,
+            rh.location
+        FROM adm_tran_routine AS r
+        JOIN users AS u ON u.id = r.user_id
+        JOIN adm_tran_routine_header AS rh ON rh.routine_header_id = r.routine_header_id
+        JOIN courses AS c ON c.id = r.course_id
+        JOIN adm_trn_student_attendence AS sa ON sa.routine_id = r.routine_id
+        JOIN users AS u_s ON u_s.id = sa.student_id
+        LEFT JOIN adm_tran_routine_header_section AS rhs ON rhs.routine_header_id = rh.routine_header_id
+        LEFT JOIN adm_mst_section AS s ON s.section_id = rhs.section_id
+        LEFT JOIN adm_tran_routine_header_group AS rhg ON rhg.routine_header_id = rh.routine_header_id
+        LEFT JOIN adm_mst_groups AS g ON g.group_id = rhg.group_id
+        WHERE 
+            r.routine_id = $routine_id
+            AND r.client_id = " . Auth::user()->client_id . "
+            ".$costom_condition."
+        GROUP BY sa.student_attendence_id;
+    ");
 
 
-            SELECT
-            u.id,
-            u.fname,
-            u.mname,
-            u.lname,
-            u.email,
-            u.full_name,
-            IF(
-                sa.student_attendence_id,
-                if(sa.attendence_type='1','p','a'),
-                'N_start'
-            ) AS status
-        FROM
-            `adm_tran_routine` AS r
-        JOIN courses AS c
-        ON
-            c.id = r.course_id
-
-
-LEFT JOIN `adm_tran_routine_header` AS trh
-ON
-    trh.routine_header_id = r.routine_header_id
-LEFT JOIN `adm_tran_routine_header_section` AS trhs
-ON
-    trhs.routine_header_id = trh.routine_header_id
-    
-
-
-
-
-        JOIN adm_tran_course_student AS cs
-        ON
-            cs.course_id = c.id and cs.section_id = trhs.section_id
-        JOIN users AS u
-        ON
-            u.id = cs.user_id and u.user_type = 's'
-        LEFT JOIN adm_trn_student_attendence AS sa
-        ON
-            sa.routine_id = r.routine_id AND u.id = sa.student_id
-        WHERE
-            r.routine_id = ".$routine_id." ".$costom_condition);
-
-        //dd($this->data['running_exam_list']);
 
     return view(view_admin.'.reports.attendence_course_log', $this->data);
   }
+
 
 
 
@@ -4736,12 +4880,26 @@ ON
                         $imageSrc = null;
                         $imageHtml = null;
                         
-                        if (!empty($course->preview_image) && ImageHelper::file_exists_check('course/'.$course->preview_image)) {
-                            $imageSrc = ImageHelper::file_get_path('course/'.$course->preview_image);
-                            $imageHtml = '<img src="' . $imageSrc . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
-                        } else {
-                            // Instead of calling default_course_image(), create the HTML directly
-                            $defaultImageUrl = asset('images/default/default_cover_image.png'); // or use your actual default image path
+                        try {
+                            if (!empty($course->preview_image)) {
+                                // Try to check if file exists
+                                if (ImageHelper::file_exists_check('course/'.$course->preview_image)) {
+                                    $imageSrc = ImageHelper::file_get_path('course/'.$course->preview_image);
+                                    $imageHtml = '<img src="' . $imageSrc . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                                } else {
+                                    // File doesn't exist, use default
+                                    $defaultImageUrl = asset('images/default/default_cover_image.png');
+                                    $imageHtml = '<img src="' . $defaultImageUrl . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                                }
+                            } else {
+                                // No preview image set, use default
+                                $defaultImageUrl = asset('images/default/default_cover_image.png');
+                                $imageHtml = '<img src="' . $defaultImageUrl . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
+                            }
+                        } catch (\Exception $imgException) {
+                            // If image checking fails, log it but continue with default image
+                            \Log::warning("Image check failed for course {$course->courses_id}: " . $imgException->getMessage());
+                            $defaultImageUrl = asset('images/default/default_cover_image.png');
                             $imageHtml = '<img src="' . $defaultImageUrl . '" alt="Course" class="rounded-circle me-2" width="40" height="40">';
                         }
                         
@@ -4840,7 +4998,10 @@ ON
                         // Get last N routines with marked attendance
                         $routines = DB::table('adm_tran_routine as r')
                             ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                            ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
+                            ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
                             ->join('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                            ->where('s.academic_struct_id', $academic_struct_id)
                             ->where('rh.course_id', $course->courses_id)
                             ->where('r.is_active', 'y')
                             ->where('rh.is_active', 'y')

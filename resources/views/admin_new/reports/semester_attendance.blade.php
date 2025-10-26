@@ -37,6 +37,14 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">Semester Attendance</h5>
+      @if($route_export != null)
+        <button type="button" 
+            class="btn btn-label-primary waves-effect form-export" 
+            data-action="{{ $route_export }}"
+            data-title="Export {{ $title }} as XLS file">
+          <i class="ti ti-file-export me-1"></i> Export {{ $title }}
+        </button>    
+      @endif
     </div>
   </div>
 </div>
@@ -62,7 +70,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
 
-            <div class="col-md-3 mb-4">
+            <div class="col-md-4 mb-4">
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Terms') }}" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
                 <option value="">{{ __('adminstaticword.Term') }}</option>
                 @foreach($terms as $term)
@@ -71,16 +79,15 @@
               </select>
             </div>
 
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4 mb-3">
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Programs')}}" data-next-id="program_id" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}">
                 <option value="">{{__('adminstaticword.Program')}}</option>
               </select>
             </div> 
 
-            <div class="col-md-3 mb-3">
+            <div class="col-md-4 mb-3">
               <select id="program_id" name="program_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Semesters')}}">
                 <option value="">{{__('adminstaticword.Semesters')}}</option>
-          
               </select>
             </div>
 
@@ -123,7 +130,7 @@
 @endsection
 @section('scripts')
 <script>
-  var semesterAttendanceCourseUrl = "{{ route('reports.semester_attendance_course') }}";
+  var semesterAttendanceCourseUrl = "{{ route('reports.semester_attendance_course', ['user_id' => ':user_id', 'term_id' => ':term_id']) }}";
 </script>
 <script src='{{asset(theme."assets/page/semester_attendance.js?v=".time())}}'></script>
 @endsection
