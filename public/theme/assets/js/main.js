@@ -504,6 +504,13 @@ if (document.getElementById('layout-menu')) {
     return this.optional(element) || /^(https?:\/\/)?(www\.)?(youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})$/.test(value);
   }, 'Please enter a valid YouTube URL.');
 
+  $.validator.addMethod("maxSelect", function(value, element, param) {
+    if ($(element).val() && $(element).val().length > param) {
+      return false;
+    }
+    return true;
+  }, "You can select only up to {0} examiners.");
+
   $(document).on('change', 'select#academic_group_id', function() {
     $("#exporttemplate").addClass('disablehref');
     var levelSelector = $('select#academic_struct_id');

@@ -7,13 +7,14 @@
   <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
 </li>
 @endsection
-@section('title', __('adminstaticword.Examination').' '. __('adminstaticword.Room'))
+@section('title', $title)
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
 @endsection
 @section('body')
@@ -68,6 +69,7 @@
 @section('scriptsLib')
 <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
 @endsection
 @section('scripts')

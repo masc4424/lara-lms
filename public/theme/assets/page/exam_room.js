@@ -16,10 +16,10 @@ window.onload = (function () {
         {data: 'course_name', name: 'course_name', width: '20%'},
         {data: 'exam_date', name: 'exam_date', width: '20%'},
         {data: 'exam_time', name: 'exam_time', width: '20%'},
-        {data: 'total_students', name: 'total_students', width: '20%'},
-        {data: 'total_alloted_room', name: 'total_alloted_room', width: '20%'},
-        {data: 'total_nonallocated_students', name: 'total_nonallocated_students', width: '20%'},
-        {data: 'total_nonallocated_examiner', name: 'total_nonallocated_examiner', width: '10%'},
+        {data: 'total_students', name: 'total_students', width: '20%', className: "text-center"},
+        {data: 'total_alloted_room', name: 'total_alloted_room', width: '20%', className: "text-center"},
+        {data: 'total_nonallocated_students', name: 'total_nonallocated_students', width: '20%', className: "text-center"},
+        {data: 'total_nonallocated_examiner', name: 'total_nonallocated_examiner', width: '10%', className: "text-center"},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -78,9 +78,6 @@ window.onload = (function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
-
-      return true;
-      /*
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
@@ -115,96 +112,34 @@ window.onload = (function () {
           toastr.error("Something went wrong! Please try again");
         }
       });
-
-      */
     }
   });
   $('#validation-form').validate({
     rules: {
-      venue_name: {
+      venue_id: {
         required: true,
       },
-      code: {
+      from_roll_number: {
         required: true,
       },
-      total_capacity: {
+      total_students: {
         required: true,
       },
-      actual_capacity: {
-        required: true,
-        number: true,
-        max: function () {
-            return parseInt($('#total_capacity').val()); // Ensure actual_capacity ≤ total_capacity
-        }
+      'examiner_id[]': {
+        maxSelect: 5,
       }
-      /*,
-      code_numeric: {
-        required: true,
-      },
-      phone: {
-        required: true,
-      },
-      email: {
-        required: true,
-      },
-      country_id: {
-        required: true,
-      },
-      state_id: {
-        required: true,
-      },
-      city_id: {
-        required: true,
-      },
-      pin: {
-        required: true,
-      },
-      address: {
-        required: true,
-      }*/
       
     },
     messages: {
-      venue_name: {
-        required: "Please enter a venue_name",
+      venue_id: {
+        required: "Please choose one room",
       },
-      code: {
-        required: "Please enter code",
+      from_roll_number: {
+        required: "Enter From Roll Number",
       },
-      actual_capacity: {
-        required: "Please enter actual capacity",
-        number: "Please enter a valid number",
-        max: "Actual capacity cannot be greater than total capacity",
+      total_students: {
+        required: "Enter Total Students",
       }
-      /*,
-      code_numeric: {
-        required: "Please enter code numeric",
-      },
-      
-      total_capacity: {
-        required: "Please enter total capacity",
-      },
-      phone: {
-        required:" Please enter phone",
-      },
-      email: {
-        required: "Please enter email",
-      },
-      country_id: {
-        required: "Please enter country",
-      },
-      state_id: {
-        required: "Please enter state",
-      },
-      city_id: {
-        required:" Please enter city",
-      },
-      pin: {
-        required: "Please enter pincode",
-      },
-      address: {
-        required: "Please enter address",
-      }*/
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
