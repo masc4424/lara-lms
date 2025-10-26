@@ -100,7 +100,7 @@ TRUNCATE `adm_tran_venu_selection_temp`;
 TRUNCATE `adm_trn_academic_structure_user_role`;
 TRUNCATE `adm_trn_bulk_import_validation`;
 TRUNCATE `adm_trn_bulk_import_validation_ind_status`;
-TRUNCATE `adm_trn_client_role`;
+-- TRUNCATE `adm_trn_client_role`;
 TRUNCATE `adm_trn_course_page`;
 TRUNCATE `adm_trn_course_user`;
 TRUNCATE `adm_trn_employee_details`;
@@ -147,7 +147,7 @@ DELETE FROM `adm_mst_question_difficulty` where client_id != 1
 DELETE FROM `adm_mst_question_type_label` where client_id != 1
 delete FROM `adm_mst_section` where client_id != 1;	
 DELETE FROM `model_has_roles` where `model_id` != 1
-DELETE  FROM `roles` WHERE client_id != 1
+-- DELETE  FROM `roles` WHERE client_id != 1
 DELETE FROM `users` where id != 1	
 
 

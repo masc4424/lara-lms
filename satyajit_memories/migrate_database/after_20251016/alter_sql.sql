@@ -1,1 +1,13 @@
 ALTER TABLE `adm_tran_examination_schedule_slot` ADD `is_deleted` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `updated_by`;
+
+ALTER TABLE `adm_tran_venue` MODIFY `code` VARCHAR(30) NULL;
+ 
+ALTER TABLE `adm_tran_venue` MODIFY `total_capacity` VARCHAR(50) NULL;
+
+ALTER TABLE `adm_mst_venue_type` ADD `is_room` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `venue_type_id`;
+ 
+ALTER TABLE `adm_tran_venue` ADD `parent_venue_id` INT NULL DEFAULT NULL AFTER `venue_id`;
+
+ALTER TABLE `adm_tran_active_course_student_grade` ADD `term_id` INT NOT NULL AFTER `mst_course_id`;
+
+ALTER TABLE `adm_tran_active_course_student_grade` ADD `process_status` ENUM('p','f') NOT NULL DEFAULT 'p' COMMENT 'p=>\'provisonal result process process\',f=>\'result process finalize\'' AFTER `is_cencle_result`, ADD `is_publish` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `process_status`;

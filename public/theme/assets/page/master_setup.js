@@ -911,6 +911,20 @@ window.onload = (function () {
     changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
 
+$(document).on('click', '#selectAllCourses', function(){
+    var selectAllValues = [];
+    $('#mst_courses_id option').each(function () {
+        selectAllValues.push($(this).val());
+    });
+    $('#mst_courses_id').val(selectAllValues).trigger('change');
+})
+
+
+
+// Unselect All
+$(document).on('click', '#deselectAllCourses', function(){
+    $('#mst_courses_id').val(null).trigger('change');
+});
 
 
 });
@@ -934,3 +948,4 @@ function changeColor(color) {
   let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
   $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
 }
+
