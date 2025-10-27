@@ -7,7 +7,6 @@ $(function () {
         let total = 0;
         $('.marks-input').each(function () {
             const value = $(this).val();
-            // Only add to total if the field has a value (including 0)
             if (value !== '' && value !== null && value !== undefined) {
                 total += parseFloat(value) || 0;
             }
@@ -19,19 +18,16 @@ $(function () {
         const calculatedTotal = calculateTotalMarks();
         $('#calculatedMarks').text(calculatedTotal);
 
-        // Only update totalMarksInput if it exists
         if ($('#totalMarksInput').length) {
             $('#totalMarksInput')
                 .data('expected-score', calculatedTotal)
                 .attr('data-expected-score', calculatedTotal);
         }
 
-        // Run all validations to determine submit button state
         updateSubmitButtonState();
     }
 
     function validateTotalMarks() {
-        // If totalMarksInput doesn't exist, return true (skip validation)
         if (!$('#totalMarksInput').length) {
             return true;
         }
@@ -65,12 +61,30 @@ $(function () {
         $('.validation-message').hide().text('');
         $('.marks-input').removeClass('is-invalid');
 
+        // Validate only individual marks against max marks (max-attempt validation removed)
+        $('.marks-input').each(function () {
+            const input = $(this);
+            const value = input.val();
+            const numericValue = parseFloat(value) || 0;
+            const maxMarks = parseFloat(input.data('max-marks')) || 0;
+
+            // Only validate if there's a value and check if it exceeds max marks
+            if (value !== '' && value !== null && value !== undefined) {
+                if (numericValue > maxMarks) {
+                    isValid = false;
+                    input.addClass('is-invalid');
+                }
+            }
+        });
+
+        /* COMMENTED OUT: Max attempt validation - Allow marks entry for all questions
         $('[data-section]').each(function () {
             const sectionDiv = $(this);
             const sectionName = sectionDiv.data('section');
             const maxAttempt = parseInt(sectionDiv.data('max-attempt'));
 
-            if (!maxAttempt) return;
+            // Skip if no max-attempt constraint
+            if (!maxAttempt || maxAttempt === 0) return;
 
             const marksInputs = sectionDiv.find('.marks-input');
             let filledCount = 0;
@@ -82,9 +96,10 @@ $(function () {
                 const numericValue = parseFloat(value) || 0;
                 const maxMarks = parseFloat(input.data('max-marks')) || 0;
 
-                // Count as filled if value is not empty/null/undefined (including 0)
+                // Count filled inputs
                 if (value !== '' && value !== null && value !== undefined) {
                     filledCount++;
+                    // Check if value exceeds max marks
                     if (numericValue > maxMarks) {
                         invalidInputs.push(input);
                         input.addClass('is-invalid');
@@ -95,9 +110,11 @@ $(function () {
             // Check if filled count exceeds max attempt
             if (filledCount > maxAttempt) {
                 isValid = false;
-                const message = `Section "${sectionName}": Only ${maxAttempt} questions should have marks, but ${filledCount} questions have marks.`;
+                const message = `Section "${sectionName}": Only ${maxAttempt} question(s) should have marks, but ${filledCount} question(s) have marks.`;
                 errorMessages.push(message);
                 sectionDiv.find('.validation-message').text(message).show();
+                
+                // Mark all filled inputs as invalid
                 marksInputs.each(function () {
                     const inputValue = $(this).val();
                     if (inputValue !== '' && inputValue !== null && inputValue !== undefined) {
@@ -105,17 +122,18 @@ $(function () {
                     }
                 });
             }
-            // UPDATED: Check if section is not complete (not exactly max-attempt filled)
-            else if (filledCount !== maxAttempt) {
+            // Check if section is incomplete (less than max-attempt filled)
+            else if (filledCount > 0 && filledCount < maxAttempt) {
                 allSectionsComplete = false;
-                // If some marks are filled but not complete, it's not an error but not complete
-                if (filledCount > 0) {
-                    // Section partially filled - no error message but not complete
-                } else {
-                    // Section completely empty - not complete
-                }
+                const message = `Section "${sectionName}": Please fill exactly ${maxAttempt} question(s). Currently ${filledCount} filled.`;
+                sectionDiv.find('.validation-message').text(message).show().css('color', 'orange');
+            }
+            // Section is complete
+            else if (filledCount === maxAttempt) {
+                // Valid section
             }
 
+            // Handle inputs that exceed max marks
             if (invalidInputs.length > 0) {
                 isValid = false;
                 invalidInputs.forEach(input => {
@@ -124,14 +142,15 @@ $(function () {
             }
         });
 
-        // UPDATED: Only valid if no errors AND all sections are complete
+        // Only valid if no errors AND all sections with constraints are complete
         isValid = isValid && allSectionsComplete;
+        */
 
         return { isValid, errorMessages, allSectionsComplete };
     }
 
-    // NEW: Centralized function to manage submit button state
     function updateSubmitButtonState() {
+        // Check if all inputs are empty
         const allEmpty = $('.marks-input').toArray().every(input => {
             const val = $(input).val();
             return val === '' || val === null || val === undefined;
@@ -143,10 +162,8 @@ $(function () {
         }
 
         const marksValidation = validateMarksInput();
-        // Only validate total marks if the input exists (when exam_method !== 'on')
         const totalValidation = $('#totalMarksInput').length ? validateTotalMarks() : true;
         
-        // Check if any validation fails
         if (!marksValidation.isValid || !totalValidation) {
             $submitBtn.addClass('disabled');
         } else {
@@ -154,6 +171,7 @@ $(function () {
         }
     }
 
+    // Input event handler for marks inputs
     $(document).on('input', '.marks-input', function () {
         const input = $(this);
         const value = input.val();
@@ -162,7 +180,6 @@ $(function () {
 
         input.removeClass('is-invalid');
 
-        // Only validate if there's a value entered
         if (value !== '' && value !== null && value !== undefined && numericValue > maxMarks) {
             input.addClass('is-invalid');
             input.attr('title', `Maximum marks allowed: ${maxMarks}`);
@@ -172,16 +189,15 @@ $(function () {
 
         updateCalculatedMarks();
 
-        // FIXED: Run validation immediately instead of with delay
-        // This ensures real-time validation of section limits
+        // Real-time validation with slight delay
         clearTimeout(window.validationTimeout);
         window.validationTimeout = setTimeout(function () {
             updateSubmitButtonState();
-        }, 300); // Reduced delay for better responsiveness
+        }, 300);
     });
 
     $(document).on('input change', '#totalMarksInput', function () {
-        if (!$(this).length) return; // Skip if element doesn't exist
+        if (!$(this).length) return;
         
         const input = $(this);
         const enteredValue = parseFloat(input.val()) || 0;
@@ -198,7 +214,6 @@ $(function () {
             input.removeAttr('title');
         }
 
-        // FIXED: Use centralized function instead of individual validations
         updateSubmitButtonState();
     });
 
@@ -207,7 +222,6 @@ $(function () {
         const totalValidation = validateTotalMarks();
         const calculatedTotal = calculateTotalMarks();
         
-        // Only check total marks validation if totalMarksInput exists
         let totalMarksValid = true;
         let totalInputValid = true;
         let expectedScoreValid = true;
@@ -220,7 +234,6 @@ $(function () {
             expectedScoreValid = totalInput === expectedScore;
         }
 
-        // UPDATED: Check if all sections are complete
         if (!marksValidation.isValid || !totalValidation || !totalInputValid || !expectedScoreValid) {
             e.preventDefault();
             e.stopPropagation();
@@ -228,18 +241,16 @@ $(function () {
 
             $('#marksEditForm .alert-danger').remove();
 
-            let errorHtml = '<div class="alert alert-danger"><strong>Validation Errors:</strong><ul class="mb-0 mt-2">';
+            let errorHtml = '<div class="alert alert-danger alert-dismissible"><button type="button" class="btn-close" data-bs-dismiss="alert"></button><strong>Validation Errors:</strong><ul class="mb-0 mt-2">';
 
             marksValidation.errorMessages.forEach(message => {
                 errorHtml += `<li>${message}</li>`;
             });
 
-            // Add error for incomplete sections
             if (!marksValidation.allSectionsComplete) {
-                errorHtml += `<li>All sections must have exactly their maximum attempt number of questions filled with marks.</li>`;
+                errorHtml += `<li>All sections with attempt limits must have exactly the specified number of questions filled.</li>`;
             }
 
-            // Only add total marks errors if totalMarksInput exists
             if ($('#totalMarksInput').length) {
                 const totalInput = parseFloat($('#totalMarksInput').val()) || 0;
                 const expectedScore = parseFloat($('#totalMarksInput').data('expected-score')) || 0;
@@ -254,7 +265,7 @@ $(function () {
 
             errorHtml += '</ul></div>';
             $('#marksEditForm').prepend(errorHtml);
-            $('#marksEditForm')[0].scrollIntoView({ behavior: 'smooth' });
+            $('#marksEditForm')[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
 
             $submitBtn.addClass('disabled');
             return false;
@@ -274,7 +285,6 @@ $(function () {
             const value = input.val();
             const questionDiv = input.closest('.col');
 
-            // Highlight if input has any value (including 0) and is not empty
             if (value !== '' && value !== null && value !== undefined) {
                 questionDiv.addClass('border-primary bg-light');
             } else {
@@ -285,18 +295,23 @@ $(function () {
 
     $(document).on('input', '.marks-input', function () {
         const sectionName = $(this).data('section');
-        highlightFilledQuestions(sectionName);
+        if (sectionName) {
+            highlightFilledQuestions(sectionName);
+        }
     });
 
+    // Initialize highlighting
     $('.marks-input').each(function () {
         const sectionName = $(this).data('section');
-        highlightFilledQuestions(sectionName);
+        if (sectionName) {
+            highlightFilledQuestions(sectionName);
+        }
     });
 
     updateCalculatedMarks();
 
+    // Restrict input to numbers and decimal
     $(document).on('keypress', '.marks-input, #totalMarksInput', function (e) {
-        // Only apply to existing elements
         if ($(this).attr('id') === 'totalMarksInput' && !$('#totalMarksInput').length) return;
         
         const charCode = e.which || e.keyCode;
@@ -310,6 +325,7 @@ $(function () {
         }
     });
 
+    // Prevent negative values
     $(document).on('blur', '.marks-input, #totalMarksInput', function () {
         const value = parseFloat($(this).val());
         if (value < 0) {
@@ -323,9 +339,9 @@ $(function () {
     });
 
     $(document).on('click', '#view-question', function(e) {
-        e.preventDefault();      // prevent accordion toggle
-        e.stopPropagation();     // stop bubbling up to accordion
-        window.open($(this).attr('href'), '_blank'); // open in new tab
+        e.preventDefault();
+        e.stopPropagation();
+        window.open($(this).attr('href'), '_blank');
     });
 
     // Save Scrutinizer Marks
@@ -336,7 +352,6 @@ $(function () {
         const originalText = button.html();
         const topsheetId = button.data('topsheet-id');
         
-        // Validate topsheet ID
         if (!topsheetId) {
             if (typeof toastr !== 'undefined') {
                 toastr.error('Topsheet ID not found');
@@ -346,10 +361,8 @@ $(function () {
             return;
         }
         
-        // Disable button and show loading state
         button.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i>Saving Scrutinizer Marks...');
         
-        // Collect marks data from the scrutinizer table
         const marksData = [];
         const scrutinizerTable = $('#datatable_scrutinizer');
         
@@ -358,7 +371,6 @@ $(function () {
             const studentId = row.data('student-id');
             const questions = [];
             
-            // Get marks from display spans
             row.find('.marks-display').each(function() {
                 const span = $(this);
                 const questionId = span.data('question-id');
@@ -380,7 +392,6 @@ $(function () {
             }
         });
         
-        // Validate we have data to save
         if (marksData.length === 0) {
             if (typeof toastr !== 'undefined') {
                 toastr.warning('No scrutinizer marks data found to save');
@@ -391,7 +402,6 @@ $(function () {
             return;
         }
         
-        // Make AJAX request to save marks
         $.ajax({
             url: saveRoleMarksUrl,
             method: 'POST',
@@ -408,7 +418,6 @@ $(function () {
                         alert(response.message || 'Scrutinizer marks saved successfully');
                     }
                     
-                    // Reload the page to show updated data
                     setTimeout(function() {
                         window.location.reload();
                     }, 1500);
@@ -431,9 +440,7 @@ $(function () {
                     if (response.message) {
                         errorMessage = response.message;
                     }
-                } catch (e) {
-                    // Use default error message
-                }
+                } catch (e) {}
                 
                 if (typeof toastr !== 'undefined') {
                     toastr.error(errorMessage);
@@ -453,7 +460,6 @@ $(function () {
         const originalText = button.html();
         const topsheetId = button.data('topsheet-id');
         
-        // Validate topsheet ID
         if (!topsheetId) {
             if (typeof toastr !== 'undefined') {
                 toastr.error('Topsheet ID not found');
@@ -463,10 +469,8 @@ $(function () {
             return;
         }
         
-        // Disable button and show loading state
         button.prop('disabled', true).html('<i class="ti ti-loader ti-spin me-1"></i>Saving Head Examiner Marks...');
         
-        // Collect marks data from the head examiner table
         const marksData = [];
         const headExaminerTable = $('#datatable_head_examiner');
         
@@ -475,7 +479,6 @@ $(function () {
             const studentId = row.data('student-id');
             const questions = [];
             
-            // Get marks from display spans
             row.find('.marks-display').each(function() {
                 const span = $(this);
                 const questionId = span.data('question-id');
@@ -497,7 +500,6 @@ $(function () {
             }
         });
         
-        // Validate we have data to save
         if (marksData.length === 0) {
             if (typeof toastr !== 'undefined') {
                 toastr.warning('No head examiner marks data found to save');
@@ -508,7 +510,6 @@ $(function () {
             return;
         }
         
-        // Make AJAX request to save marks
         $.ajax({
             url: saveRoleMarksUrl,
             method: 'POST',
@@ -525,7 +526,6 @@ $(function () {
                         alert(response.message || 'Head examiner marks saved successfully');
                     }
                     
-                    // Reload the page to show updated data
                     setTimeout(function() {
                         window.location.reload();
                     }, 1500);
@@ -548,9 +548,7 @@ $(function () {
                     if (response.message) {
                         errorMessage = response.message;
                     }
-                } catch (e) {
-                    // Use default error message
-                }
+                } catch (e) {}
                 
                 if (typeof toastr !== 'undefined') {
                     toastr.error(errorMessage);
