@@ -602,7 +602,8 @@ class RoutineController extends Controller
                   'up.university_program_id',
                   'cu.course_user_id',
                   'cu.section_id',
-                  DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_id"),
+                   DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
+                  //DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_idss"),
               ])
               ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
                   $join->on('cu.section_id', '=', 'sec.section_id');
@@ -616,7 +617,14 @@ class RoutineController extends Controller
                     } 
               })
               ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-              ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+              //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+              ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+                  $join->on('up.university_program_id', '=', 'cu.university_program_id');
+                  if(!empty($parentChildAccount))
+                  {
+                      $join->whereIn('up.academic_struct_id',$parentChildAccount);
+                  } 
+              })
               ->leftJoin(DB::raw("(
                   SELECT
                       cs.course_id,
@@ -634,7 +642,15 @@ class RoutineController extends Controller
                             ->orWhereNull('cu.university_program_id');
                       });
               })
-              ->where('cu.client_id', Auth::user()->client_id);
+              ->where('cu.client_id', Auth::user()->client_id)
+              ->where(function($con){
+                $con->WhereNotNull('up.university_program_id');
+                $con->orWhereNull('cu.university_program_id');
+              })
+              ->where(function($con){
+                $con->WhereNotNull('up.university_program_id');
+                $con->orWhereNull('cu.university_program_id');
+              });
 
               if($course_id)
               {
@@ -646,8 +662,9 @@ class RoutineController extends Controller
                   ->orWhereNull('cu.user_id');
               });
 
-              $sections = $course_sections->groupBy('cu.section_id', 'cu.university_program_id'); //->get();
+              $sections = $course_sections->groupBy('cu.section_id', 'cu.university_program_id')->get();
               $sections = $sections->pluck('section_id')->all();
+              //dd($sections);
 
           } else {
             $sections = isset($request->section_id) ?  $request->section_id : [];
@@ -1222,8 +1239,7 @@ class RoutineController extends Controller
           return response()->json(['error' => "You Cannot delete this routine/class as attendance records exist."]);                                       
         } else {
           $data = $temp_data = RoutineModel::findOrFail($request->id);
-          $data->is_deleted ='y';
-          $data->save();
+          $data->delete();
           ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
           DB::commit();
           return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);

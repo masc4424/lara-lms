@@ -130,6 +130,7 @@
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Account') }}</th>
           <th>{{ __('adminstaticword.MarkingScheme') }}</th>
+          <th>{{ __('adminstaticword.Grading_Scheme') }}</th>
           <th>{{ __('adminstaticword.Academic') }} {{ __('adminstaticword.Paper') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
