@@ -58,6 +58,7 @@ class ClientSettingsValueModel extends Model
         'attendance_grace_period_for_teacher',
         'routine_start_time',
         'routine_end_time',
+        'over_all_result_process_method',
         'created_at',
         'created_by',
         'updated_at',
