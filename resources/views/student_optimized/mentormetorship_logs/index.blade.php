@@ -140,7 +140,7 @@
 
               <div class="mt-3">
                 <h4 class="mb-1 text-center">{{ $student_profile_data['full_name'] }}</h4>
-                <div class="flex-wrap my-2 position-relative" style="left: 64px;">
+                <div class="my-2" style="left: 64px;">
                   <div class="d-flex align-items-center gap-2 mb-">
                     <div class="align-items-center d-flex gap-2 justify-content-between">
                       <span class="btn btn-sm btn-label-primary waves-effect">
