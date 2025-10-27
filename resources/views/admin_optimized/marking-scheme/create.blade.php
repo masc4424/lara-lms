@@ -91,12 +91,12 @@
   <div class="card">
     <div class="card-body my-xl-n3">
       <div class="row align-items-center">
-        <div class="col-md-4 mb-3">
+        <div class="col-md-3 mb-3">
           <label for="name" class="form-label">Title <span class="text-danger">*</span></label>
           <input type="text" id="name" name="name" class="form-control" placeholder="Enter a title" value="{{ isset($markingSchemeHeader->name) && $markingSchemeHeader->name != '' ? $markingSchemeHeader->name : ''}}" required>
         </div>
 
-        <div class="col-md-4 mb-3">
+        <div class="col-md-3 mb-3">
           <label for="course_category_id" class="form-label">{{ __('adminstaticword.Integrated') }} {{ __('adminstaticword.with') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</label>
           <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
             <option value="">{{ __('adminstaticword.Select') }} a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option>
@@ -105,8 +105,28 @@
             @endforeach
           </select>
         </div>
+
+        @if($show_top_concept)
+          <div class="col-md-3 mb-3">
+            <label for="" class="form-label">Top Concept</label>
+            <div class="form-group mb-3" id="top_concept_container">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="is_rcc_top_concept" id="inlineRadio3" value="y"
+                  {{ isset($markingSchemeHeader) && $markingSchemeHeader->is_rcc_top_concept == 'y' ? 'checked' : '' }}>
+                <label class="form-check-label" for="inlineRadio3">{{ __('adminstaticword.Yes') }}</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="is_rcc_top_concept" id="inlineRadio4" value="n"
+                  {{ !isset($markingSchemeHeader) || $markingSchemeHeader->is_rcc_top_concept == 'n' ? 'checked' : '' }}>
+                <label class="form-check-label" for="inlineRadio4">{{ __('adminstaticword.No') }}</label>
+              </div>
+            </div>
+          </div>
+        @else
+          <div class="col-md-3 mb-3"></div>
+        @endif
         
-        <div class="col-md-4 text-end">
+        <div class="col-md-3 text-end">
           <p class="mb-0 weightage"></p>
           @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
             <p class="btn btn-label-danger btn-sm weightage_per">0% allotted</p>

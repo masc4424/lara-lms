@@ -11,3 +11,7 @@ ALTER TABLE `adm_tran_venue` ADD `parent_venue_id` INT NULL DEFAULT NULL AFTER `
 ALTER TABLE `adm_tran_active_course_student_grade` ADD `term_id` INT NOT NULL AFTER `mst_course_id`;
 
 ALTER TABLE `adm_tran_active_course_student_grade` ADD `process_status` ENUM('p','f') NOT NULL DEFAULT 'p' COMMENT 'p=>\'provisonal result process process\',f=>\'result process finalize\'' AFTER `is_cencle_result`, ADD `is_publish` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `process_status`;
+
+ALTER TABLE `adm_client_settings_value` ADD `over_all_result_process_method` ENUM('d','rcc') NOT NULL DEFAULT 'd' AFTER `routine_end_time`;
+
+ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `is_rcc_top_concept` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `gc_marking_scheme_header_id`;

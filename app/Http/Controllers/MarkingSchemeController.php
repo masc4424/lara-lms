@@ -42,7 +42,7 @@ class MarkingSchemeController extends Controller
   public function create(Request $request, $id = null)
   {
     if ($request->isMethod('post')) {
-      //dd($request->all());
+      // dd($request->all());
       $validator = Validator::make($request->all(), [
         'name' => 'required',
         'cards' => 'required',
@@ -110,6 +110,7 @@ class MarkingSchemeController extends Controller
             $markingSchemeHeader->update([
                 'name' => trim($request->name),
                 'course_category_id' => $request->course_category_id,
+                'is_rcc_top_concept' => $request->input('is_rcc_top_concept') === 'y' ? 'y' : 'n',
                 'updated_by' => Auth::user()->id,
             ]);
             ActivityLog::create_activity_log('update', 'Marking Scheme Header', $request->gc_marking_scheme_header_id);
@@ -120,9 +121,11 @@ class MarkingSchemeController extends Controller
             $markingschemeHeader = MarkingSchemeHeader::create([
               'name' => trim($request->name),
               'course_category_id' => $request->course_category_id,
+              'is_rcc_top_concept' => $request->input('is_rcc_top_concept', 'n'),
               'client_id' => Auth::user()->client_id,
               'created_by' => Auth::user()->id,
             ]);
+            // dd($markingschemeHeader);
             ActivityLog::create_activity_log('create', 'Marking Scheme Header', $markingschemeHeader->gc_marking_scheme_header_id);
           }
           
@@ -190,6 +193,9 @@ class MarkingSchemeController extends Controller
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
     $this->data['show_percentage'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
+$this->data['show_top_concept'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+    ->where('over_all_result_process_method', 'rcc')
+    ->exists();
     $this->data['internal_activity_list'] = CategoryCalenderActivityModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
     return view(theme_admin . '.marking-scheme.create', $this->data);
   }
