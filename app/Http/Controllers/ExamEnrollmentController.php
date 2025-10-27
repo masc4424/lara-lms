@@ -792,12 +792,10 @@ class ExamEnrollmentController extends Controller
             try {
                 $examination_schedule_applicnt_course_id = $request->input('examination_schedule_applicnt_course_id');
                 
-                // Add validation to check if ID exists
                 if (!$examination_schedule_applicnt_course_id) {
                     throw new \Exception('Missing examination_schedule_applicnt_course_id parameter');
                 }
                 
-                // Check if record exists before deleting
                 $record = ExaminationScheduleApplicntCourse::where('examination_schedule_applicnt_course_id', $examination_schedule_applicnt_course_id)
                     ->first();
                     
@@ -861,6 +859,5 @@ class ExamEnrollmentController extends Controller
                 return redirect()->back();
             }
         }
-    }
-    
+    } 
 }

@@ -775,27 +775,21 @@ class MentorshipController extends Controller
               $mentor_diractory_id = $mentorDiractory->mentor_diractory_id;
           }
   
-          // Delete existing medical details
           MentorDiractoryMedicalDetails::where('mentor_diractory_id', $mentor_diractory_id)
               ->delete();
   
-          // DEBUG: Log the request data
           \Log::info('Medical Incidents Data:', $request->all());
   
           if ($request->has('medical_incidents')) {
               $medicalData = $request->input('medical_incidents');
               
-              // DEBUG: Log the medical data structure
               \Log::info('Medical Data Structure:', $medicalData);
   
-              // Check if data exists
               if (!empty($medicalData) && is_array($medicalData)) {
                   
-                  // Handle both array structures
                   $descriptions = $medicalData['desc'] ?? [];
                   $dates = $medicalData['date'] ?? [];
   
-                  // DEBUG: Log descriptions and dates
                   \Log::info('Descriptions:', $descriptions);
                   \Log::info('Dates:', $dates);
   
@@ -813,14 +807,12 @@ class MentorshipController extends Controller
                               }
                           }
   
-                          // DEBUG: Log each incident before saving
                           \Log::info('Processing incident', [
                               'explanation' => $explanation,
                               'date' => $date,
                               'index' => $index
                           ]);
   
-                          // Only save if either explanation or date exists
                           if ($explanation !== '' || !empty($date)) {
                               $created = MentorDiractoryMedicalDetails::create([
                                   'mentor_diractory_id'    => $mentor_diractory_id,
@@ -872,7 +864,6 @@ class MentorshipController extends Controller
 
   public function addSession(Request $request)
   {
-
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
@@ -964,7 +955,7 @@ class MentorshipController extends Controller
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
-          'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes +1 seconds', $time)),
+          'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes -1 seconds', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
           'description'=>$request->description,

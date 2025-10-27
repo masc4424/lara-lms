@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_course_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','master_setup_partial_mark_rules','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_course_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','master_setup_partial_mark_rules','bulk_assign_grading_scheme','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup','faq'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -53,7 +53,7 @@
       @endif
 
       <!-- Master Setup -->
-      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','master_setup_course_categories','master_setup_partial_mark_rules','master_setup_file_format','All Permission']))
+      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','master_setup_course_categories','master_setup_partial_mark_rules','master_setup_file_format','bulk_assign_grading_scheme','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
         <a href="{{route('master_setup.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -917,6 +917,15 @@
       </li>
       @endif
 
+      @if(permissionCheck(['reports.semester_attendance','All Permission']))
+
+      <li class="menu-item {{ Nav::isResource('report/semester_attendance') }}">
+          <a href="{{route('reports.semester_attendance')}}" class="menu-link">
+            <div data-i18n="Semester Attendance">Semester Attendance</div>
+          </a>
+      </li>
+      @endif
+
       @if(permissionCheck(['reports.teacher_activity_attandance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/teacher-activity') }}">
@@ -1085,8 +1094,8 @@
 
           @if(permissionCheck(['reports_course_todays','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.course.todays') }}">
-            <a href="{{route('reports.course.todays')}}" class="menu-link">
+          <li class="menu-item {{ Nav::isRoute(['reports.attendance','reports.course.routine_attendance']) }}">
+            <a href="{{route('reports.attendance')}}" class="menu-link">
               <div data-i18n="Today's Classes">Today's Classes</div>
             </a>
           </li>

@@ -1221,6 +1221,7 @@ function loadDatePicker()
   var datePicker = $('.datepicker');
   var datePickerDisableFuture = $('.datepicker-disable-future');
   var datePickerDisablePast = $('.datepicker-disable-past');
+  var datePickerEnableRange = $('.datepicker-enable-range');
 
   if(datePicker.length>0)
   {
@@ -1284,6 +1285,26 @@ function loadDatePicker()
           }
           if (dateStr) instance.close();
         }
+      });
+    })
+  }
+
+  if(datePickerEnableRange.length>0)
+  {
+    datePickerEnableRange.each(function() {
+      var from_date = $(this).data('from-date');
+      var to_date = $(this).data('to-date');
+      console.log(from_date,to_date);
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        dateFormat: 'd-m-Y',
+        wrap: true,
+        enable: [
+          {
+            from: from_date,
+            to: to_date
+          }
+        ],
       });
     })
   }

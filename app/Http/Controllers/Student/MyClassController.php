@@ -47,6 +47,43 @@ class MyClassController extends Controller
           $schedule_class = RoutineModel::getStudentClass($is_scheduled = true, $search_param);
           // dd($schedule_class);
 
+          $schedule_class = collect($schedule_class)->sort(function ($a, $b) {
+            $current_time = str_replace(':', '', date("H:i:s"));
+            $current_date = date('Y-m-d');
+            
+            $getPriority = function($class) use ($current_time, $current_date) {
+              $start_time = str_replace(':', '', $class->start_time);
+              $end_time   = str_replace(':', '', $class->end_time);
+              $class_date = $class->date;
+              
+              if ($class_date == $current_date) {
+                if ($current_time >= $start_time && $current_time <= $end_time) {
+                  return 1;
+                }
+                if ($current_time < $start_time) {
+                  return 2;
+                }
+                return 4;
+              }
+              if ($class_date > $current_date) {
+                return 3;
+              }
+              return 4;
+            };
+            
+            $priorityA = $getPriority($a);
+            $priorityB = $getPriority($b);
+            
+            if ($priorityA != $priorityB) {
+              return $priorityA <=> $priorityB;
+            }
+            
+            $dateTimeA = strtotime($a->date . ' ' . $a->start_time);
+            $dateTimeB = strtotime($b->date . ' ' . $b->start_time);
+            
+            return $dateTimeA <=> $dateTimeB;
+          })->values();
+
           return DataTables::of(collect($schedule_class))
               ->addIndexColumn()
               ->addColumn('class_name', function ($row) {

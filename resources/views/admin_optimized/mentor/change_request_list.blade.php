@@ -1,5 +1,8 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">{{ __('adminstaticword.MentorshipDiary') }}</a>
+</li>
 @endsection
 @section('title', __('adminstaticword.StudentRequest'))
 @section('stylesheets')
@@ -48,9 +51,6 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="d-flex mb-2">
-        @if(permissionCheck(['mentors_list','All Permission']))
-          <a href="{{route('mentors.index')}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
-        @endif
         <h4 class="card-header">{{__('adminstaticword.StudentRequest')}}</h4>
       </div>
     </div>

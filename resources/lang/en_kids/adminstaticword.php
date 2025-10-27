@@ -1244,4 +1244,7 @@ return [
     'Finalize' => 'Finalize',
     'ProvisionalResultProcess' => 'Provisional Result Process',
     'RollBack' => 'Roll Back',
+    'NoStarted' => 'Not Started',
+    'Classes' => 'Classes',
+    'Todays' => 'Today\'s',
 ];

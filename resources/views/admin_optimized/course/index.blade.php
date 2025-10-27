@@ -180,6 +180,8 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
+          <th>{{ __('adminstaticword.MarkingScheme') }}</th>
+          <th>{{ __('adminstaticword.Grading_Scheme') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

@@ -222,9 +222,8 @@ class VenueController extends Controller
         $data = [
           'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+          // 'code' => 'required',
+          
           'venue_type_id' => 'required',
         //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           
@@ -234,6 +233,10 @@ class VenueController extends Controller
        //   'camera_id' => 'nullable',
         //  'rfid_id' => 'nullable',
         ];
+        $venueType = VenueTypeModel::find($request->venue_type_id);
+        if ($venueType && $venueType->is_room === 'y') {
+            $data['parent_venue_id'] = 'required';
+        }
         $validator = Validator::make($request->all(),$data, [
           'pin.required' => 'The pin code is required.',
           'pin.digits' => 'The pin code must be exactly 6 digits.',
@@ -275,6 +278,9 @@ class VenueController extends Controller
 
             $data->account_struct_id = $request['account_struct_id'];
             $data->venue_type_id = $request['venue_type_id'];
+            if ($venueType && $venueType->is_room === 'y') {
+                $data->parent_venue_id = $request['parent_venue_id'];
+            }
 
             $data->client_id = Auth::User()->client_id;
 
@@ -336,9 +342,7 @@ class VenueController extends Controller
       $data = [
         'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+       
           'venue_type_id' => 'required',
       /*  'venue_name' => 'required',
         'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
@@ -347,6 +351,10 @@ class VenueController extends Controller
         'email' => 'required|email',
         'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',*/
       ];
+      $venueType = VenueTypeModel::find($request->venue_type_id);
+      if ($venueType && $venueType->is_room === 'y') {
+          $data['parent_venue_id'] = 'required';
+      }
       $validator = Validator::make($request->all(),$data, [
         'pin.required' => 'The pin code is required.',
         'pin.digits' => 'The pin code must be exactly 6 digits.',
@@ -369,9 +377,7 @@ class VenueController extends Controller
             // 'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
             'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+        
           ];
 
           $validator = Validator::make($request->all(), $data, []);
@@ -402,6 +408,10 @@ class VenueController extends Controller
 
           $insertData['account_struct_id'] = $request->account_struct_id;
           $insertData['venue_type_id'] = $request->venue_type_id;
+          if ($venueType && $venueType->is_room === 'y') {
+              $insertData['parent_venue_id'] = $request->parent_venue_id;
+          }
+
           $insertData['camera_id'] = $request->camera_id;
           $insertData['rfid_id'] = $request->rfid_id;
           $insertData['client_id'] = Auth::User()->client_id;
@@ -457,9 +467,47 @@ class VenueController extends Controller
         $this->data['route_list'] = route('venue.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
+        $row = $this->data['row'];
+        $venueType = VenueTypeModel::find($row->venue_type_id);
+
+        if ($venueType && $venueType->is_room == 'y') {
+            $this->data['venue_types'] = VenueTypeModel::where([
+                'is_room' => 'n',
+                'client_id' => Auth::user()->client_id,
+                'is_active' => 'y'
+            ])->get(['venue_type_id', 'name']);
+
+            $this->data['parent_venue_html'] = view(theme_admin . '.venue.room_type', [
+                'venue_types' => $this->data['venue_types'],
+                'selected_parent_id' => $row->parent_venue_id
+            ])->render();
+        } else {
+            $this->data['parent_venue_html'] = '';
+        }
+
         return view(theme_admin.'.venue.edit_venue',$this->data);
       }
   }
+
+  public function room_type(Request $request)
+{
+    $venueType = VenueTypeModel::where('venue_type_id', $request->venue_type_id)
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+    if ($venueType && $venueType->is_room == 'y') {
+        $this->data['venue_types'] = VenueTypeModel::where([
+            'is_room' => 'n',
+            'client_id' => Auth::user()->client_id,
+            'is_active' => 'y'
+        ])->get(['venue_type_id', 'name']);
+
+        return view(theme_admin . '.venue.room_type', $this->data);
+    }
+
+    return ''; 
+}
+
 
   
 

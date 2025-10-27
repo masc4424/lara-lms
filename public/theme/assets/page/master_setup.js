@@ -264,6 +264,24 @@ window.onload = (function () {
         }
       ]
     } 
+
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+
     else {
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -525,7 +543,25 @@ window.onload = (function () {
           orderable:  false
         }
       ]
-    }   
+    }
+    
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+    
     else{
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -875,6 +911,22 @@ window.onload = (function () {
     changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
 
+$(document).on('click', '#selectAllCourses', function(){
+    var selectAllValues = [];
+    $('#mst_courses_id option').each(function () {
+        selectAllValues.push($(this).val());
+    });
+    $('#mst_courses_id').val(selectAllValues).trigger('change');
+})
+
+
+
+// Unselect All
+$(document).on('click', '#deselectAllCourses', function(){
+    $('#mst_courses_id').val(null).trigger('change');
+});
+
+
 });
 function updateButtonText(text) {
   var button = document.getElementById('previewButton');
@@ -896,3 +948,4 @@ function changeColor(color) {
   let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
   $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
 }
+

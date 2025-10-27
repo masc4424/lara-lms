@@ -19,6 +19,8 @@ window.onload = (function () {
         {data: 'title_link', name: 'title_link', width: '15%'},
         {data: 'name', name: 'name', width: '10%'},
         {data: 'instructors', name: 'instructors', width: '17%'},
+        {data: 'marking_scheme', name: 'marking_scheme', width: '20%'},
+        {data: 'grading_scheme', name: 'grading_scheme', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -36,7 +38,7 @@ window.onload = (function () {
         //   }
         // },
         {
-          targets: 4,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -52,7 +54,7 @@ window.onload = (function () {
           }
         },
         { 
-          targets: 5, 
+          targets: 7, 
           orderable:  false
         }
       ],
