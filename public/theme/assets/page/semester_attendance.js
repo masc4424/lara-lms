@@ -40,7 +40,6 @@ window.onload = (function () {
                     .replace(':term_id', row.term_id);
             
                   if (course_array.length > 1) {
-                    // both first course and "+X more" are clickable
                     return (
                       '<a href="javascript:void(0);" class="side_modal_open text-black" ' +
                       'data-action="' + actionUrl + '" ' +
@@ -52,7 +51,6 @@ window.onload = (function () {
                       '+' + (course_array.length - 1) + ' more</a>'
                     );
                   } else {
-                    // single course, clickable
                     return (
                       '<a href="javascript:void(0);" class="side_modal_open text-black" ' +
                       'data-action="' + actionUrl + '" ' +
