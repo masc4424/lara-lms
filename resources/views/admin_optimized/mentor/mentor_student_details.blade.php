@@ -98,12 +98,14 @@
             @if(!empty($student_profile_data['user_img']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student_profile_data['user_img']))
               <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student_profile_data['user_img']) }}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
-              {!! default_user_profile_image($student_profile_data['short_name'],'w-px-100 h-px-100','uploadedAvatar') !!}
+              <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
+                {{ strtoupper($student_profile_data['short_name']) }}
+              </div>
             @endif
 
             <div class="mt-3">
               <h4 class="mb-1 text-center">{{ $student_profile_data['full_name'] }}</h4>
-              <div class="flex-wrap my-2 position-relative" style="left: 64px;">
+              <div class="my-2">
                 <div class="d-flex align-items-center gap-2 mb-">
                   <div class="align-items-center d-flex gap-2 justify-content-between">
                     <span class="btn btn-sm btn-label-primary waves-effect">

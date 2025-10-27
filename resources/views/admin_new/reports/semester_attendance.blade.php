@@ -13,7 +13,6 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
 @endsection
 @section('body')
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -32,7 +31,6 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -111,7 +109,6 @@
           <th>STUDENT NAME</th>
           <th>COURSES</th>
           <th>CLASSES ATTENDED</th>
-          
           <th>ATTENDANCE %</th>
         </tr>
       </thead>
