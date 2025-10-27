@@ -1047,7 +1047,7 @@ class RoutineController extends Controller
                                                 });
                                               }  
                                           })
-                                          ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', 'tr.routine_id')
+                                           ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', 'tr.routine_id')
                                           ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
                                           ->leftjoin('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
                                           ->join('users','users.id','adm_tran_routine_header.user_id')
@@ -1076,7 +1076,7 @@ class RoutineController extends Controller
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
-          ->join('adm_tran_routine', 'adm_tran_routine.routine_header_id', '=', 'adm_tran_routine_header.routine_header_id')
+          
           ->selectRaw('
             adm_tran_routine_header.start_time as time,
             adm_tran_routine_header.start_date as date_from,
@@ -1087,10 +1087,10 @@ class RoutineController extends Controller
             rc.name as category_name,
             CASE
               WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
-                  AND adm_tran_routine.is_conducted = "y" 
+                  AND tr.is_conducted = "y" 
               THEN "CON"
               WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
-                  AND adm_tran_routine.is_conducted = "n" 
+                  AND tr.is_conducted = "n" 
               THEN "NOTCON"
               WHEN adm_tran_routine_header.is_active = "n"
               THEN "INACT"

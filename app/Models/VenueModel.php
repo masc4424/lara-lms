@@ -16,6 +16,7 @@ class VenueModel extends Model
 	protected $primaryKey = 'venue_id';
 
 	protected $fillable = [
+        'parent_venue_id',
         'account_struct_id',
         'venue_type_id',
         'code',
