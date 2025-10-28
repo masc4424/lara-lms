@@ -1183,7 +1183,7 @@ class RoutineController extends Controller
                             }
                             if($admin_routine_delete) {
                               if((int)$row->attendence_exists > 0) {
-                                $btn .= '<button type="button" class="dropdown-item text-danger form-modify-delete" data-title="'.$row->c_title.'" data-action="'.route("routine.routeScheduleModifyDelete",$row->routine_header_id).'">Modify & Delete</button>';
+                                $btn .= '<button type="button" class="dropdown-item text-danger form-modify-delete" data-title="Delete Schedule" data-action="'.route("routine.routeScheduleModifyDelete",$row->routine_header_id).'">Modify & Delete</button>';
                               } else {
                                 $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="this class" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                                 '.csrf_field().'
@@ -1304,6 +1304,7 @@ class RoutineController extends Controller
                                   rh.end_date,
                                   rh.end_time,
                                   u.full_name as teacher,
+                                  c.title as course_name,
                                   tr.routine_id as last_attendance_routine_id,
                                   tr.date as last_attendance_routine_date'
                                 )

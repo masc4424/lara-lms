@@ -265,7 +265,7 @@ window.onload = (function () {
         data: data,
         type: 'POST',
         success: function(response) {
-          $('.modal[data-id="deleteModal"]').modal('hide');
+          $('.modal[data-id="deleteScheduleModal"]').modal('hide');
           loadDT(dt_ajax_table, config);
           Swal.fire({
             title: response.success,
@@ -333,20 +333,20 @@ window.onload = (function () {
       url: ajaxFormUrl,
       dataType : "json",
       beforeSend:function(){ 
-        $('.modal[data-id="deleteModal"] .modal-title').html(title);
-        $('.modal[data-id="deleteModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="deleteModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="deleteModal"]').modal('show');
+        $('.modal[data-id="deleteScheduleModal"] .modal-title').html(title);
+        $('.modal[data-id="deleteScheduleModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="deleteScheduleModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="deleteScheduleModal"]').modal('show');
       },
       success:function(data){
         if(data.error) {
           toastr.error(data.error);
-          $('.modal[data-id="deleteModal"]').modal('hide');
+          $('.modal[data-id="deleteScheduleModal"]').modal('hide');
         } else {
-          $('.modal[data-id="deleteModal"] form').attr('action',data.action)
-          $('.modal[data-id="deleteModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="deleteModal"] .modal-body').html(data.html);
-          $('.modal[data-id="deleteModal"]').modal('show');
+          $('.modal[data-id="deleteScheduleModal"] form').attr('action',data.action)
+          $('.modal[data-id="deleteScheduleModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="deleteScheduleModal"] .modal-body').html(data.html);
+          $('.modal[data-id="deleteScheduleModal"]').modal('show');
           loadDatePicker();
         }
 
@@ -363,13 +363,13 @@ window.onload = (function () {
         data = $(this).serialize(),
         action = $(this).attr('action');
     Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
+      title: 'No attendance has been recorded for this schedule. Deleting it will permanently remove all associated classes.',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No',
+      confirmButtonText: 'Yes, Delete Schedule',
+      cancelButtonText: 'Cancel',
       customClass: {
-        confirmButton: 'btn btn-primary me-3',
+        confirmButton: 'btn btn-danger me-3',
         cancelButton: 'btn btn-label-secondary'
       },
       buttonsStyling: false
