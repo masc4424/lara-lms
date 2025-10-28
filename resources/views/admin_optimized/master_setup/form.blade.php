@@ -233,27 +233,43 @@
   </div>
 </div>
 
-<div class="d-flex">
-<div class="col-md-8 mb-3">
-  <label for="mst_courses_id" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
-  <div class="form-group">
-    <select multiple id="mst_courses_id" name="mst_courses_id[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" required>
-      
-      @if(isset($mst_courses) && !empty($mst_courses))
-        @foreach($mst_courses as $cname)
-        <option value="{{$cname->mst_courses_id}}" {{(isset($row) && ($cname->mst_courses_id==$row->mst_courses_id)) ? 'selected="selected"' : ''}}>{{$cname->course_name}}</option>
-        @endforeach
-      @endif
-    </select>
-  </div>
-</div>
 
-  <div class="col-md-4">
-    <div class="mt-2 mt-4 p-2">
-    <button type="button" id="selectAllCourses" class="btn btn-sm btn-primary">Select All</button>
-    <button type="button" id="deselectAllCourses" class="btn btn-sm btn-secondary">Deselect All</button>
+<div class="col-md-12 mb-2">
+
+  <div class="card">
+    <div class="card-datatable table-responsive pt-0">
+      @if($mst_courses->isEmpty())
+      <div class="alert alert-danger" role="alert">This is no new Course to assign into {{ __('adminstaticword.Grading_Scheme') }}</div>
+      @else                    
+      <table class="datatables-basic table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" class="form-check-input checkall" ></th>
+            <th>Name</th>
+            <th>Code</th>
+        </thead>
+
+        <tbody>
+          
+          @foreach($mst_courses as $val)
+          <tr class="odd">
+            <td class="dt-checkboxes-cell">
+              <input type="checkbox" class="dt-checkboxes form-check-input multi_mst_course" name="mst_courses_id[]" value="{{$val->mst_courses_id}}">
+            </td>
+            <td>{{$val->course_name}}</td>
+            
+            <td>{{$val->course_code}}</td>                        
+          </tr>
+          @endforeach
+        
+        </tbody>
+      </table>
+      
+      @endif
     </div>
   </div>
 
 </div>
+
+
 @endif
