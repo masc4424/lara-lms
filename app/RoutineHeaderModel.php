@@ -248,5 +248,38 @@ join(
         return $routineDetails;
 
     }
+
+    public static function getSessionConflictDetails($conflictRoutineHeaderID = null)
+    {
+       
+
+        $routineDetails = DB::table('adm_tran_routine_header as rh')
+            ->join('adm_trn_term as t', 't.term_id', '=', 'rh.term_id')
+            ->join('users as u', 'u.id', '=', 'rh.user_id')
+            ->leftJoin('adm_tran_routine_header_group as rhg', 'rhg.routine_header_id', '=', 'rh.routine_header_id')
+            ->leftJoin('adm_mst_groups as g', 'g.group_id', '=', 'rhg.group_id')
+            ->where('rh.routine_header_id', $conflictRoutineHeaderID)
+            ->select(
+                't.term_name',
+                'u.full_name',
+                'rh.start_date',
+                'rh.end_date',
+                'rh.start_time',
+                'rh.end_time',
+                DB::raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') as group_names")
+            )
+            ->groupBy(
+            't.term_name',
+            'u.full_name',
+            'rh.start_date',
+            'rh.end_date',
+            'rh.start_time',
+            'rh.end_time'
+            )
+            ->first(); 
+
+        return $routineDetails;
+
+    }
   
 }

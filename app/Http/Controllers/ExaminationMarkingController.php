@@ -29,6 +29,7 @@ class ExaminationMarkingController extends Controller
 {
   public function evaluation_marking(Request $request, $id)
   {
+    // dd(123);
     if(!permissionCheck(['exam_management','All Permission'])){
       //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -37,8 +38,9 @@ class ExaminationMarkingController extends Controller
     $assignExamStudentId = $id;
     ExaminationModel::checkGrammer($assignExamStudentId);
     $exam_method = AssignExamStudentModel::join('adm_tran_examination as e', 'e.examination_id', '=', 'adm_tran_assign_exam_student.examination_id')->where('adm_tran_assign_exam_student.assign_exam_student_id',$assignExamStudentId)->first('e.exam_method')->exam_method;
-    
+    // dd($exam_method);
     if($exam_method == 'on') {
+      // dd(123);
       $exam_summary = AssignExamStudentModel::fromSub(function ($query) use ($assignExamStudentId) {
         $query->select(
             'us.full_name as student_name',
@@ -65,7 +67,7 @@ class ExaminationMarkingController extends Controller
             DB::raw("'0' AS examination_schedule_details_id"),
             DB::raw("'Set 1' AS question_paper_set"),
             DB::raw("'0' AS registration_no"),
-            DB::raw('SUM(IF(rd.result_details_id, 1, 0)) AS total_checked'),
+            DB::raw('SUM(IF(rd.result_details_tab_entry_id, 1, 0)) AS total_checked'),
             DB::raw('COALESCE(SUM(rd.weightage), 0) AS student_score')
         )
         ->from('adm_tran_assign_exam_teacher_student AS aets')
@@ -77,7 +79,7 @@ class ExaminationMarkingController extends Controller
         ->join('adm_mst_examination_name as c','c.examination_name_id','e.examination_name_id')
         ->join('users as ut','ut.id','aet.teacher_id')
         ->join('users as us','us.id','aes.student_id')
-        ->leftJoin('adm_tran_result_details AS rd', 'rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
+        ->leftJoin('adm_tran_result_details_tab_entry AS rd', 'rd.assign_exam_student_id', '=', 'aes.assign_exam_student_id')
         ->where('aes.assign_exam_student_id', '=', $assignExamStudentId);
     }, 't1')
     ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_id', '=', 't1.exam_configuration_id')
@@ -88,6 +90,7 @@ class ExaminationMarkingController extends Controller
         DB::raw('GROUP_CONCAT(DISTINCT c.title) AS course_name')
     )
     ->first();
+    // dd($exam_summary);
 
 
       $question_groups =  ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
@@ -123,7 +126,7 @@ class ExaminationMarkingController extends Controller
             ->where('se.assign_exam_student_id', $exam_summary->assign_exam_student_id);
         })
         ->join('adm_tran_question as q', 'q.question_id', '=', 'eq.question_id')
-        ->leftJoin('adm_tran_result_details AS rd', function ($join) use($exam_summary) {
+        ->leftJoin('adm_tran_result_details_tab_entry AS rd', function ($join) use($exam_summary) {
           $join->on('rd.examination_configuration_details_id', '=', 'eq.examination_configuration_details_id')
               ->on('rd.question_id', '=', 'eq.question_id')
               ->where('rd.assign_exam_student_id', $exam_summary->assign_exam_student_id);
@@ -146,7 +149,7 @@ class ExaminationMarkingController extends Controller
           'ai_re.coloured_original_ans1',
           'ai_re.coloured_predicted_ans1',
           'eq.negative_marks',
-          DB::raw('IF(rd.result_details_id, 1, 0) AS question_checked'),
+          DB::raw('IF(rd.result_details_tab_entry_id, 1, 0) AS question_checked'),
           'rd.weightage as student_score'
         )
         ->get();
