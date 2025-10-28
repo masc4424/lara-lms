@@ -1519,6 +1519,8 @@ Route::prefix('question')->group(function (){
 
                     Route::prefix('examination')->group(function (){
                         Route::any('/{id}','CourseExaminationController@index')->name('course.examination');
+                        Route::get('/admin-confirm-paper-checked/{id}','CourseExaminationController@confirm_paper_checked')->name('admin.examination.confirm_paper_checked');
+                        Route::post('/admin-result-process/{id}/{elp_schedule_id?}','CourseExaminationController@result_process')->name('admin.examination.result_process');
                         
                     });
 
