@@ -75,45 +75,6 @@ window.onload = (function () {
     $('.dataTables_length .form-select').removeClass('form-select-sm');
   }, 200);
 
-  // validation
-  $.validator.setDefaults({
-    submitHandler: function(form){
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } else {
-            loadDT(dt_ajax_table, config);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }
-  });
   $('#validation-form').validate({
     rules: {
       venue_id: {
@@ -151,6 +112,65 @@ window.onload = (function () {
     },
     unhighlight: function (element, errorClass, validClass) {
       $(element).removeClass('is-invalid');
+    },
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            Swal.fire({
+              title: 'Warning',
+              html:  ajaxError(response.errors),
+              icon: 'warning',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          } else {
+            loadDT(dt_ajax_table, config);
+            Swal.fire({
+              title: response.success,
+              text:  response.success_details,
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+
+  $('#validation-form-2').validate({
+    rules: {
+      'examiner_id[]': {
+        maxSelect: 5,
+      }
+      
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    },
+    submitHandler: function(form){
+      return true
     }
   });
 
@@ -192,6 +212,7 @@ window.onload = (function () {
 
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
+    var form = this;
     var termText = $(this).data('title'),
         data = $(this).serialize(),
         action = $(this).attr('action');
@@ -207,32 +228,9 @@ window.onload = (function () {
       },
       buttonsStyling: false
     }).then(function (result) {
-      if (result.value) {
-        return true;
-        // $.ajax({
-        //   url: action,
-        //   data: data,
-        //   type: 'POST',
-        //   success: function(response) {
-        //     if(response.error) {
-        //       toastr.error(response.error);
-        //     } else {
-        //       loadDT(dt_ajax_table, config);
-        //       Swal.fire({
-        //         title: response.success,
-        //         text:  response.success_details,
-        //         icon: 'success',
-        //         customClass: {
-        //           confirmButton: 'btn btn-primary'
-        //         },
-        //         buttonsStyling: false
-        //       }); 
-        //     }
-        //   },
-        //   error: function(XMLHttpRequest, textStatus, errorThrown) {
-        //     toastr.error("Something went wrong! Please try again");
-        //   }
-        // });
+      if (result.isConfirmed) {
+        // 👇 Manually submit the form
+        form.submit();
       }
     });    
   });

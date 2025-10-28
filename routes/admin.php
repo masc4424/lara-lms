@@ -1669,7 +1669,9 @@ Route::prefix('question')->group(function (){
                 Route::prefix('exam-room')->group(function (){
                   Route::any('/', 'ExamRoomController@index')->name('exam_room.index');
                   Route::any('/add/{id}', 'ExamRoomController@add')->name('exam_room.add');
+                  Route::any('/update/{id}/{rid}', 'ExamRoomController@update')->name('exam_room.update');
                   Route::any('/view/{id}', 'ExamRoomController@view')->name('exam_room.view');
+                  Route::any('/view-individual/{id}/{rid}', 'ExamRoomController@view_individual')->name('exam_room.view_individual');
                   Route::any('/delete/{id}', 'ExamRoomController@delete')->name('exam_room.delete');
                 });
 

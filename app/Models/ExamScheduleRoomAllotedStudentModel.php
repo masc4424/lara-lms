@@ -31,8 +31,10 @@ class ExamScheduleRoomAllotedStudentModel extends Model
                   $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
                       ->on('esac.mst_courses_id', '=', 'esd.mst_courses_id');
               })
+              ->leftJoin('adm_tran_exam_schedule_room_allocation as esra', 'esra.examination_schedule_details_id', '=', 'esd.examination_schedule_details_id')
               ->leftJoin('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
-                $join->on('esa.examination_schedule_application_id', '=', 'esras.examination_schedule_application_id')
+                $join->on('esra.exam_schedule_room_allocation_id', '=', 'esras.exam_schedule_room_allocation_id')
+                      ->on('esa.examination_schedule_application_id', '=', 'esras.examination_schedule_application_id')
                       ->on('esa.registration_no', '=', 'esras.registration_no');
               })
               ->where('esd.examination_schedule_details_id', $examination_schedule_details_id)
