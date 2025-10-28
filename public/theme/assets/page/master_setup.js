@@ -631,6 +631,32 @@ window.onload = (function () {
           $('.modal[data-id="commonModal"]').modal('show');
           loadDateTimePicker();
           loadModalSelect2();
+          // Wait for DOM update to finish
+          setTimeout(function() {
+            var dt_basic_table = '.datatables-basic';
+
+            // Check if the datatable-basic class exists inside the loaded HTML
+            if ($('.modal[data-id="commonModal"] ' + dt_basic_table).length > 0) {
+              var config = {
+                language: {
+                  searchPlaceholder: "Search " + page.toLowerCase() + " here",
+                },
+                paging:false,
+                searching:true,
+                info:false,
+                lengthChange:false,
+                columnDefs: [
+                  {
+                    targets: 0,
+                    className:'text-center',
+                    orderable:false
+                  }
+                ],
+                order: [1],
+              };
+              loadStaticDT(dt_basic_table, config);
+            }
+          }, 100); // small delay ensures modal content is inserted
         }
 
       },
@@ -911,22 +937,17 @@ window.onload = (function () {
     changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
 
-$(document).on('click', '#selectAllCourses', function(){
-    var selectAllValues = [];
-    $('#mst_courses_id option').each(function () {
-        selectAllValues.push($(this).val());
-    });
-    $('#mst_courses_id').val(selectAllValues).trigger('change');
-})
-
-
-
-// Unselect All
-$(document).on('click', '#deselectAllCourses', function(){
-    $('#mst_courses_id').val(null).trigger('change');
+$(document).on('change', '.checkall', function() {
+    $('.multi_mst_course').prop('checked', $(this).prop('checked'));
 });
 
-
+$(document).on('change', '.multi_mst_course', function() {
+  if ($('.multi_mst_course:checked').length === $('.multi_mst_course').length) {
+      $('.checkall').prop('checked', true);
+  } else {
+      $('.checkall').prop('checked', false);
+  }
+});
 });
 function updateButtonText(text) {
   var button = document.getElementById('previewButton');

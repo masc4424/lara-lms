@@ -1111,6 +1111,16 @@ class RoutineController extends Controller
             //->sortByDesc(function($item) { return $item->start_date . ' ' . $item->start_time; }) 
             //->values();
          // }
+         if(permissionCheck(['admin_routine_delete', 'All Permission'])) {
+          $admin_routine_delete = true;
+         } else {
+          $admin_routine_delete = false;
+         }
+         if(permissionCheck(['admin_routine_status', 'All Permission'])) {
+          $admin_routine_status = true;
+         } else {
+          $admin_routine_status = false;
+         }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
             // ->addColumn('teacher', function($row){
@@ -1135,12 +1145,9 @@ class RoutineController extends Controller
             // })
             ->addColumn('teacher', function($row){
               // Check for teacher image
-              if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
-                  $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->teacher_image).'" alt="Avatar" class="rounded-circle">';
-              } else {
+             
                   $shortname = strtoupper(substr($row->teacher, 0, 1));
                   $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
-              }  
               
               // Truncate section name to 25 characters
               $section_name = $row->teacher_section;
@@ -1166,17 +1173,17 @@ class RoutineController extends Controller
           })
           
           
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($admin_routine_delete, $admin_routine_status){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
-                            if(permissionCheck(['admin_routine_status', 'All Permission'])) {
+                            if($admin_routine_status) {
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['admin_routine_delete', 'All Permission'])) {
+                            if($admin_routine_delete) {
                               if((int)$row->attendence_exists > 0) {
-                                $btn .= '<button type="button" class="dropdown-item text-danger form-modify-delete" data-title="'.$row->c_title.'" data-action="'.route("routine.routeScheduleModifyDelete",$row->routine_header_id).'">Modify & Delete</button>';
+                                $btn .= '<button type="button" class="dropdown-item text-danger form-modify-delete" data-title="Delete Schedule" data-action="'.route("routine.routeScheduleModifyDelete",$row->routine_header_id).'">Modify & Delete</button>';
                               } else {
                                 $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="this class" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                                 '.csrf_field().'
@@ -1297,6 +1304,7 @@ class RoutineController extends Controller
                                   rh.end_date,
                                   rh.end_time,
                                   u.full_name as teacher,
+                                  c.title as course_name,
                                   tr.routine_id as last_attendance_routine_id,
                                   tr.date as last_attendance_routine_date'
                                 )
