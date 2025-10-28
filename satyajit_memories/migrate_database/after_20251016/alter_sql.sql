@@ -15,3 +15,5 @@ ALTER TABLE `adm_tran_active_course_student_grade` ADD `process_status` ENUM('p'
 ALTER TABLE `adm_client_settings_value` ADD `over_all_result_process_method` ENUM('d','rcc') NOT NULL DEFAULT 'd' AFTER `routine_end_time`;
 
 ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `is_rcc_top_concept` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `gc_marking_scheme_header_id`;
+
+ALTER TABLE `adm_mst_courses` ADD `full_marks` INT NULL DEFAULT NULL AFTER `t`;
