@@ -352,6 +352,48 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                             </div>
                           </div>
 
+                          <div class="accordion mt-2 mb-2" id="accordionExample">
+                            <div class="card accordion-item">
+                              <h2 class="accordion-header" id="headingTwo">
+                                <button
+                                  type="button"
+                                  class="accordion-button collapsed"
+                                  data-bs-toggle="collapse"
+                                  data-bs-target="#accordionTwo15"
+                                  aria-expanded="true"
+                                  aria-controls="accordionTwo15">
+                                  End Term Result Process                             
+                                </button>
+                              </h2>
+                              <div
+                                id="accordionTwo15"
+                                class="accordion-collapse collapse"
+                                aria-labelledby="headingTwo"
+                                data-bs-parent="#accordionExample">
+                                <div class="accordion-body">
+                                  <div class="row justify-content-center1">
+                                    <div class="demo-inline-spacing mt-1">
+                                      <div class="demo-inline-spacing mt-1">
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="over_all_result_process_method">Overall Result Process Method</label>
+                                            <div class="list-group">
+                                              <select id="over_all_result_process_method" name="over_all_result_process_method" class="form-select select2" data-allow-clear="true" data-placeholder="Select Overall Result Process Method" >
+                                                <option value="">Select Overall Result Process Method</option>
+                                                <option value="d" {{(isset($settings->over_all_result_process_method) && ($settings->over_all_result_process_method=='d')) ? 'selected="selected"' : ''}}> Default</option>
+                                                <option value="rcc" {{(isset($settings->over_all_result_process_method) && ($settings->over_all_result_process_method=='rcc')) ? 'selected="selected"' : ''}}> RCC</option>
+                                              </select>
+                                            </div>
+                                          </div>
+                                        </div>    
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
                           {{-- <div class="accordion mt-2 mb-2" id="accordionExample">
                             <div class="card accordion-item">
                               <h2 class="accordion-header" id="headingTwo">
