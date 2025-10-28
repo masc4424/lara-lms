@@ -17,3 +17,9 @@ ALTER TABLE `adm_client_settings_value` ADD `over_all_result_process_method` ENU
 ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `is_rcc_top_concept` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `gc_marking_scheme_header_id`;
 
 ALTER TABLE `adm_mst_courses` ADD `full_marks` INT NULL DEFAULT NULL AFTER `t`;
+
+RENAME TABLE `result_process_20251026`.`adm_tran_active_course_student_grade` TO `result_process_20251026`.`adm_tran_course_student_grade`;
+ 
+ALTER TABLE `adm_tran_course_student_grade` CHANGE `active_course_student_grade_id` `course_student_grade_id` INT NOT NULL AUTO_INCREMENT;
+
+ALTER TABLE `adm_tran_course_student_grade` ADD `credit_score` DECIMAL(10,2) NULL DEFAULT NULL AFTER `name`;
