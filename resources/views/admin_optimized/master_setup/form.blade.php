@@ -2,7 +2,7 @@
 <div class="row">
   <div class="col-md-12 mb-3">
     <div class="form-group">
-      @if ($header_code !== 'master_setup_external_link')
+      @if ($header_code !== 'master_setup_external_link' && $header_code !== 'bulk_assign_grading_scheme')
         <label for="name" class="form-label">{{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
         <input type="text" id="name" name="name" class="form-control" placeholder="Enter the name" value="{{ isset($row) ? $row->name : '' }}">
       @endif
@@ -216,4 +216,60 @@
          placeholder="Enter code" 
          value="{{ isset($row) ? $row->code : '' }}" required>
 </div>
+@endif
+
+@if($header_code == "bulk_assign_grading_scheme")
+<div class="col-md-12 mb-3">
+  <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Grading_Scheme') }} <span class="text-danger">*</span></label>
+  <div class="form-group">
+    <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Grading_Scheme') }}" required>
+      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Grading_Scheme') }}</option>
+      @if(isset($gd_schemes) && !empty($gd_schemes))
+        @foreach($gd_schemes as $gd_scheme)
+        <option value="{{$gd_scheme->result_formate_header_id}}" {{(isset($row) && ($gd_scheme->result_formate_header_id==$row->result_formate_header_id)) ? 'selected="selected"' : ''}}>{{$gd_scheme->name}}</option>
+        @endforeach
+      @endif
+    </select>
+  </div>
+</div>
+
+
+<div class="col-md-12 mb-2">
+
+  <div class="card">
+    <div class="card-datatable table-responsive pt-0">
+      @if($mst_courses->isEmpty())
+      <div class="alert alert-danger" role="alert">This is no new Course to assign into {{ __('adminstaticword.Grading_Scheme') }}</div>
+      @else                    
+      <table class="datatables-basic table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" class="form-check-input checkall" ></th>
+            <th>Name</th>
+            <th>Code</th>
+        </thead>
+
+        <tbody>
+          
+          @foreach($mst_courses as $val)
+          <tr class="odd">
+            <td class="dt-checkboxes-cell">
+              <input type="checkbox" class="dt-checkboxes form-check-input multi_mst_course" name="mst_courses_id[]" value="{{$val->mst_courses_id}}">
+            </td>
+            <td>{{$val->course_name}}</td>
+            
+            <td>{{$val->course_code}}</td>                        
+          </tr>
+          @endforeach
+        
+        </tbody>
+      </table>
+      
+      @endif
+    </div>
+  </div>
+
+</div>
+
+
 @endif

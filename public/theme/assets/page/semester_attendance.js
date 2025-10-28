@@ -18,48 +18,58 @@ window.onload = (function () {
     // }
 
     if ($(dt_ajax_table).length) {
-        var config = {
-            ajax: {
-                url: ajaxUrl,
-                type: "GET"
-            },
-            columns: [
-                { data: 'full_name', name: 'full_name' },
-                { data: 'course_name', name: 'course_name' },
-                { data: 'classes_attended', name: 'classes_attended' },
-                { data: 'attendance', name: 'attendance' },
-            ],
-            columnDefs: [
-              {
-                targets: 1,
-                render: function ( data, type, row ) {
-                  if(data) {
-                    var course_array = data.split(',');
-                    var actionUrl = semesterAttendanceCourseUrl
+      var config = {
+          ajax: {
+              url: ajaxUrl,
+              type: "GET"
+          },
+          columns: [
+              { data: 'full_name', name: 'full_name' },
+              { data: 'course_name', name: 'course_name' },
+              { data: 'classes_attended', name: 'classes_attended' },
+              { data: 'attendance', name: 'attendance' },
+          ],
+          columnDefs: [
+            {
+              targets: 1,
+              render: function (data, type, row) {
+                if (data) {
+                  var course_array = data.split(',');
+                  var actionUrl = semesterAttendanceCourseUrl
                     .replace(':user_id', row.id)
                     .replace(':term_id', row.term_id);
-
-                    if (course_array.length > 1) {
-                      return course_array[0] +
-                        ' <a href="javascript:void(0);" class="side_modal_open" ' +
-                        'data-action="' + actionUrl + '" ' +
-                        'data-bs-html="true" data-bs-original-title="COURSE">' +
-                        ' +' + (course_array.length - 1) + ' more</a>';
-                    } else {
-                      return data;
-                    }
+            
+                  if (course_array.length > 1) {
+                    return (
+                      '<a href="javascript:void(0);" class="side_modal_open text-black" ' +
+                      'data-action="' + actionUrl + '" ' +
+                      'data-bs-html="true" data-bs-original-title="COURSE">' +
+                      course_array[0].trim() + '</a>' +
+                      ' <a href="javascript:void(0);" class="side_modal_open" ' +
+                      'data-action="' + actionUrl + '" ' +
+                      'data-bs-html="true" data-bs-original-title="COURSE">' +
+                      '+' + (course_array.length - 1) + ' more</a>'
+                    );
                   } else {
-                    return data;
+                    return (
+                      '<a href="javascript:void(0);" class="side_modal_open text-black" ' +
+                      'data-action="' + actionUrl + '" ' +
+                      'data-bs-html="true" data-bs-original-title="COURSE">' +
+                      course_array[0].trim() + '</a>'
+                    );
                   }
+                } else {
+                  return data;
                 }
-              },
-            ],
-            order: [],
-        };
-        loadDT(dt_ajax_table, config);
-        // $(dt_ajax_table).on('draw.dt', function () {
-        //   applyDTChartStyles();
-        // });
+              }
+            },            
+          ],
+          order: [],
+      };
+      loadDT(dt_ajax_table, config);
+      // $(dt_ajax_table).on('draw.dt', function () {
+      //   applyDTChartStyles();
+      // });
     }
 
     loadSelect2();

@@ -264,6 +264,24 @@ window.onload = (function () {
         }
       ]
     } 
+
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+
     else {
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -525,7 +543,25 @@ window.onload = (function () {
           orderable:  false
         }
       ]
-    }   
+    }
+    
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+    
     else{
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -595,6 +631,32 @@ window.onload = (function () {
           $('.modal[data-id="commonModal"]').modal('show');
           loadDateTimePicker();
           loadModalSelect2();
+          // Wait for DOM update to finish
+          setTimeout(function() {
+            var dt_basic_table = '.datatables-basic';
+
+            // Check if the datatable-basic class exists inside the loaded HTML
+            if ($('.modal[data-id="commonModal"] ' + dt_basic_table).length > 0) {
+              var config = {
+                language: {
+                  searchPlaceholder: "Search " + page.toLowerCase() + " here",
+                },
+                paging:false,
+                searching:true,
+                info:false,
+                lengthChange:false,
+                columnDefs: [
+                  {
+                    targets: 0,
+                    className:'text-center',
+                    orderable:false
+                  }
+                ],
+                order: [1],
+              };
+              loadStaticDT(dt_basic_table, config);
+            }
+          }, 100); // small delay ensures modal content is inserted
         }
 
       },
@@ -875,6 +937,17 @@ window.onload = (function () {
     changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
 
+$(document).on('change', '.checkall', function() {
+    $('.multi_mst_course').prop('checked', $(this).prop('checked'));
+});
+
+$(document).on('change', '.multi_mst_course', function() {
+  if ($('.multi_mst_course:checked').length === $('.multi_mst_course').length) {
+      $('.checkall').prop('checked', true);
+  } else {
+      $('.checkall').prop('checked', false);
+  }
+});
 });
 function updateButtonText(text) {
   var button = document.getElementById('previewButton');
@@ -896,3 +969,4 @@ function changeColor(color) {
   let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
   $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
 }
+

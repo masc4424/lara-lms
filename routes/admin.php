@@ -320,7 +320,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/', 'VenueController@index')->name('venue.index');
                         Route::any('/add_venue', 'VenueController@add_venue')->name('venue.add_venue');
                         Route::any('/edit_venue/{id}', 'VenueController@edit_venue')->name('venue.edit_venue');
-
+                        Route::get('/room-type', 'VenueController@room_type')->name('venue.room_type');
                         Route::post('/delete/{venue_id}','VenueController@delete')->name('venue.delete');
                         Route::post('venue/change-default-status', 'VenueController@changeDefaultStatus')->name('venue.change_default_status');
                         Route::post('venue/change-exam-venue', 'VenueController@changeExamVenue')->name('venue.change_exam_venue');
@@ -361,7 +361,8 @@ Route::prefix('question')->group(function (){
                         Route::any('/delete_all_po_by_degree_type/{degree_type_id?}','MasterSetupController@delete_all_po_by_degree_type')->name('master_setup.delete_all_po_by_degree_type');
 
                         Route::any('/assignedCourseTypeToDegreeType/{degree_type_id}','MasterSetupController@assignedCourseTypeToDegreeType')->name('master_setup.assignedCourseTypeToDegreeType');
-
+                        
+                        Route::any('/delete_gdscheme/{id}','MasterSetupController@delete_gradingScheme')->name('master_setup.delete_gradingScheme');
 
                     });
 
@@ -1630,6 +1631,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/create', 'RoutineController@create')->name('routine.create');
                     Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
                     Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
+                    Route::any('/route_schedule/modify-delete/{id}','RoutineController@routeScheduleModifyDelete')->name('routine.routeScheduleModifyDelete');
                     Route::post('/route_schedule/delete/{id}','RoutineController@routeScheduleDelete')->name('routine.routeScheduleDelete');
                     Route::post('/route_schedule/change-status','RoutineController@schduleChangeStatus')->name('routine.schduleChangeStatus');
 

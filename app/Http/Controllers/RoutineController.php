@@ -602,7 +602,8 @@ class RoutineController extends Controller
                   'up.university_program_id',
                   'cu.course_user_id',
                   'cu.section_id',
-                  DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_id"),
+                   DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
+                  //DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_idss"),
               ])
               ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
                   $join->on('cu.section_id', '=', 'sec.section_id');
@@ -616,7 +617,14 @@ class RoutineController extends Controller
                     } 
               })
               ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-              ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+              //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+              ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+                  $join->on('up.university_program_id', '=', 'cu.university_program_id');
+                  if(!empty($parentChildAccount))
+                  {
+                      $join->whereIn('up.academic_struct_id',$parentChildAccount);
+                  } 
+              })
               ->leftJoin(DB::raw("(
                   SELECT
                       cs.course_id,
@@ -634,7 +642,15 @@ class RoutineController extends Controller
                             ->orWhereNull('cu.university_program_id');
                       });
               })
-              ->where('cu.client_id', Auth::user()->client_id);
+              ->where('cu.client_id', Auth::user()->client_id)
+              ->where(function($con){
+                $con->WhereNotNull('up.university_program_id');
+                $con->orWhereNull('cu.university_program_id');
+              })
+              ->where(function($con){
+                $con->WhereNotNull('up.university_program_id');
+                $con->orWhereNull('cu.university_program_id');
+              });
 
               if($course_id)
               {
@@ -646,8 +662,9 @@ class RoutineController extends Controller
                   ->orWhereNull('cu.user_id');
               });
 
-              $sections = $course_sections->groupBy('cu.section_id', 'cu.university_program_id'); //->get();
+              $sections = $course_sections->groupBy('cu.section_id', 'cu.university_program_id')->get();
               $sections = $sections->pluck('section_id')->all();
+              //dd($sections);
 
           } else {
             $sections = isset($request->section_id) ?  $request->section_id : [];
@@ -1007,36 +1024,35 @@ class RoutineController extends Controller
 
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $shedule_list = RoutineHeaderModel::
-        leftjoin('adm_tran_routine as tr','tr.routine_header_id','adm_tran_routine_header.routine_header_id')
-        ->join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
-                          
-                          ->join('courses as c',function($join) use($parentChildAccount){
-                            $join->on('c.id','adm_tran_routine_header.course_id');
-                            if(!empty($parentChildAccount))
-                              {
-                                $join->where(function($con) use($parentChildAccount){
-                                $con->whereIn('c.academic_struct_id',$parentChildAccount)
-                                  ->orWhereNull('c.academic_struct_id');
-                                });
-                            }
-                          })
-                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
-                          ->join('adm_mst_section as s',function($join) use($ChildAccount){
-                              $join->on('s.section_id','rhs.section_id');
-                              if(!empty($ChildAccount))
-                              {
-                                $join->where(function($con) use($ChildAccount){
-                                $con->whereIn('s.academic_struct_id',$ChildAccount)
-                                  ->orWhereNull('s.academic_struct_id');
-                                });
-                              }  
-                          })
-                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
-                          ->leftjoin('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
-                          ->join('users','users.id','adm_tran_routine_header.user_id')
-                          ->where('adm_tran_routine_header.is_deleted','n')
-                          ->where('t.is_active', 'y');
+        $shedule_list = RoutineHeaderModel::join('adm_tran_routine as tr','tr.routine_header_id','adm_tran_routine_header.routine_header_id')
+                                          ->join('adm_trn_term as t','t.term_id','adm_tran_routine_header.term_id')
+                                          ->join('courses as c',function($join) use($parentChildAccount){
+                                            $join->on('c.id','adm_tran_routine_header.course_id');
+                                            if(!empty($parentChildAccount))
+                                              {
+                                                $join->where(function($con) use($parentChildAccount){
+                                                $con->whereIn('c.academic_struct_id',$parentChildAccount)
+                                                  ->orWhereNull('c.academic_struct_id');
+                                                });
+                                            }
+                                          })
+                                          ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','adm_tran_routine_header.routine_header_id')
+                                          ->join('adm_mst_section as s',function($join) use($ChildAccount){
+                                              $join->on('s.section_id','rhs.section_id');
+                                              if(!empty($ChildAccount))
+                                              {
+                                                $join->where(function($con) use($ChildAccount){
+                                                $con->whereIn('s.academic_struct_id',$ChildAccount)
+                                                  ->orWhereNull('s.academic_struct_id');
+                                                });
+                                              }  
+                                          })
+                                           ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', 'tr.routine_id')
+                                          ->leftJoin('adm_mst_program as p','p.program_id','adm_tran_routine_header.program_id') 
+                                          ->leftjoin('adm_mst_routine_categories as rc', 'rc.category_id', 'adm_tran_routine_header.category_id')
+                                          ->join('users','users.id','adm_tran_routine_header.user_id')
+                                          ->where('adm_tran_routine_header.is_deleted','n')
+                                          ->where('t.is_active', 'y');
 
           if($request->term_id)
           {
@@ -1060,7 +1076,7 @@ class RoutineController extends Controller
 
           $shedule_list =$shedule_list->where('adm_tran_routine_header.client_id',Auth::User()->client_id);
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
-          ->join('adm_tran_routine', 'adm_tran_routine.routine_header_id', '=', 'adm_tran_routine_header.routine_header_id')
+          
           ->selectRaw('
             adm_tran_routine_header.start_time as time,
             adm_tran_routine_header.start_date as date_from,
@@ -1071,17 +1087,18 @@ class RoutineController extends Controller
             rc.name as category_name,
             CASE
               WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
-                  AND adm_tran_routine.is_conducted = "y" 
+                  AND tr.is_conducted = "y" 
               THEN "CON"
               WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
-                  AND adm_tran_routine.is_conducted = "n" 
+                  AND tr.is_conducted = "n" 
               THEN "NOTCON"
               WHEN adm_tran_routine_header.is_active = "n"
               THEN "INACT"
               WHEN CONCAT(adm_tran_routine_header.start_date, " ", adm_tran_routine_header.start_time) > NOW() 
               THEN "YTS"
               ELSE "R" 
-            END as is_active_time'
+            END as is_active_time,
+            COUNT(sa.student_attendence_id) as attendence_exists'
           );
 
           $shedule_list = $shedule_list->orderByDesc('adm_tran_routine_header.routine_header_id');
@@ -1090,10 +1107,20 @@ class RoutineController extends Controller
             $shedule_list = $shedule_list->groupBY('adm_tran_routine_header.routine_header_id')
             ->whereNotNull('tr.routine_header_id')
             ->get();
-          //dd($shedule_list);
+          //dd($shedule_list->toArray());
             //->sortByDesc(function($item) { return $item->start_date . ' ' . $item->start_time; }) 
             //->values();
          // }
+         if(permissionCheck(['admin_routine_delete', 'All Permission'])) {
+          $admin_routine_delete = true;
+         } else {
+          $admin_routine_delete = false;
+         }
+         if(permissionCheck(['admin_routine_status', 'All Permission'])) {
+          $admin_routine_status = true;
+         } else {
+          $admin_routine_status = false;
+         }
       return DataTables::of($shedule_list)
             ->addIndexColumn()
             // ->addColumn('teacher', function($row){
@@ -1118,12 +1145,9 @@ class RoutineController extends Controller
             // })
             ->addColumn('teacher', function($row){
               // Check for teacher image
-              if((isset($row->teacher_image)) && ($row->teacher_image != "") && (ImageHelper::file_exists_check('profile_img/'.$row->teacher_image))) {
-                  $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->teacher_image).'" alt="Avatar" class="rounded-circle">';
-              } else {
+             
                   $shortname = strtoupper(substr($row->teacher, 0, 1));
                   $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
-              }  
               
               // Truncate section name to 25 characters
               $section_name = $row->teacher_section;
@@ -1149,19 +1173,24 @@ class RoutineController extends Controller
           })
           
           
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($admin_routine_delete, $admin_routine_status){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
-                            if(permissionCheck(['admin_routine_status', 'All Permission'])) {
+                            if($admin_routine_status) {
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_header_id.'" data-action="'.route('routine.schduleChangeStatus').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['admin_routine_delete', 'All Permission'])) {
-                              $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="this class" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
+                            if($admin_routine_delete) {
+                              if((int)$row->attendence_exists > 0) {
+                                $btn .= '<button type="button" class="dropdown-item text-danger form-modify-delete" data-title="Delete Schedule" data-action="'.route("routine.routeScheduleModifyDelete",$row->routine_header_id).'">Modify & Delete</button>';
+                              } else {
+                                $btn .= '<form class="form-delete" id="form_delete_'.$row->routine_header_id.'" data-title="this class" action="'.route("routine.routeScheduleDelete",$row->routine_header_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
+                              }
+                              
                             }
                         $btn .= '</div>
                         </div>';
@@ -1217,8 +1246,7 @@ class RoutineController extends Controller
           return response()->json(['error' => "You Cannot delete this routine/class as attendance records exist."]);                                       
         } else {
           $data = $temp_data = RoutineModel::findOrFail($request->id);
-          $data->is_deleted ='y';
-          $data->save();
+          $data->delete();
           ActivityLog::create_activity_log('delete', 'Routine', $request->id);          
           DB::commit();
           return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Class '. $temp_data->description])]);
@@ -1232,24 +1260,77 @@ class RoutineController extends Controller
     }
   }
 
+  public function routeScheduleModifyDelete(Request $request,$id)
+  {
+    if($request->isMethod('post')) {
+      $from_date = $request->input('start_date');
+      $header_id = $id; // assuming $id is your routine_header_id
+
+      // Step 1: Delete routines from the given date onward
+      DB::table('adm_tran_routine as r')
+          ->join('adm_tran_routine_header as rh', 'rh.routine_header_id', '=', 'r.routine_header_id')
+          ->where('rh.routine_header_id', $header_id)
+          ->where('r.date', '>=', date('Y-m-d', strtotime($from_date)))
+          ->delete();
+
+      // Step 2: Update end_date in header to (from_date - 1 day)
+      $previous_day = date('Y-m-d', strtotime($from_date . ' -1 day'));
+
+      DB::table('adm_tran_routine_header')
+          ->where('routine_header_id', $header_id)
+          ->update(['end_date' => $previous_day]);
+      
+      $data = RoutineHeaderModel::findOrFail($header_id);
+      return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->description])]); 
+
+		} else {
+      $sub = DB::table('adm_trn_student_attendence as sa')
+               ->selectRaw('MAX(sa.routine_id) as last_attendance_routine_id')
+               ->join('adm_tran_routine as tr', 'tr.routine_id', '=', 'sa.routine_id')
+               ->where('tr.routine_header_id', $id);
+
+      $this->data['routine_header'] = RoutineHeaderModel::from('adm_tran_routine_header as rh')
+                                ->join('courses as c','c.id','rh.course_id')
+                                ->join('users as u', 'u.id', 'rh.user_id')
+                                ->leftJoinSub($sub, 'sa_max', function ($join) use($id) {
+                                    $join->on('rh.routine_header_id', '=', DB::raw($id));
+                                })
+                                ->leftJoin('adm_tran_routine as tr', 'tr.routine_id', '=', 'sa_max.last_attendance_routine_id')
+                                ->where('rh.routine_header_id',$id)
+                                ->where('rh.client_id',Auth::User()->client_id)
+                                ->selectRaw('
+                                  rh.start_date,
+                                  rh.start_time,
+                                  rh.end_date,
+                                  rh.end_time,
+                                  u.full_name as teacher,
+                                  c.title as course_name,
+                                  tr.routine_id as last_attendance_routine_id,
+                                  tr.date as last_attendance_routine_date'
+                                )
+                                ->first();
+			$formHtml = view(theme_admin.'.routine.form_schedule', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('routine.routeScheduleModifyDelete',$id)]);
+		}
+  }
+
+  /**
+   * Delete
+   * @param Request
+   * @return JSON [success]
+   */
+
   public function routeScheduleDelete(Request $request,$id)
   {
     if($request->ajax()) {
       DB::beginTransaction();
       try {
-        $routineData = StudentAttendenceModel::join('adm_tran_routine as r','r.routine_id','adm_tran_student_attendence.routine_id')
-                                              ->where('r.routine_header_id',$request->id);
-        if($routineData->exists()) {
-          DB::commit();
-          return response()->json(['error' => "You Cannot delete this routine/class as attendance records exist."]);                                       
-        } else {
-          $data = RoutineHeaderModel::findOrFail($request->id);
-          $data->is_deleted ='y';
-          $data->save();
-          ActivityLog::create_activity_log('update', 'Routine', $request->id);          
-          DB::commit();
-          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->description])]);
-        }  
+        $data = RoutineHeaderModel::findOrFail($request->id);
+        $data->is_deleted ='y';
+        $data->save();
+        ActivityLog::create_activity_log('update', 'Routine', $request->id);          
+        DB::commit();
+        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>__('adminstaticword.Schedule')]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->description])]);  
       }   
       catch(Exception $e) {   
           DB::rollback(); 

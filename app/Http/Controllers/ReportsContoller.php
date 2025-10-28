@@ -432,6 +432,11 @@ class ReportsContoller extends Controller
                 $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
                 $custom_condition = '';
+                if(!empty($parentChildAccount))
+                {
+                    $parentChildAccount = implode(',', $parentChildAccount);
+                    $custom_condition .= ' AND up.academic_struct_id IN ('.$parentChildAccount.')';
+                }
 
                 if ($request->input('term_id')) {
                     $custom_condition .= ' AND c.term_id = ' . $request->input('term_id');
@@ -467,6 +472,7 @@ class ReportsContoller extends Controller
                         JOIN adm_tran_routine as r on r.routine_id = sa.routine_id
                         JOIN users as u on u.id = sa.student_id
                         JOIN adm_tran_program_student as ps on ps.user_id = u.id
+                        JOIN adm_mst_university_program as up on up.university_program_id = ps.university_program_id
                         JOIN courses as c on c.id = r.course_id
                         WHERE r.client_id = $client_id
                         ".$custom_condition."
@@ -537,16 +543,15 @@ class ReportsContoller extends Controller
                 return null;
             }
         } else {
+            $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+            if(permissionCheck(['semester_attendance_export','All Permission'])){
+                $this->data['route_export'] = route('reports.semester_attendance.export');
+                } else{
+                $this->data['route_export'] = null;
+            }
+            $this->data['title'] = "Semester Attendance";
 
-        $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
-        if(permissionCheck(['semester_attendance_export','All Permission'])){
-            $this->data['route_export'] = route('reports.semester_attendance.export');
-            } else{
-            $this->data['route_export'] = null;
-        }
-        $this->data['title'] = "Semester Attendance";
-
-        $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+            $childAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
 
             return view(view_admin.'.reports.semester_attendance', $this->data);
         }
@@ -3446,7 +3451,8 @@ ON
                 WHERE r.routine_type = 'on'
                     ".$costom_condition."
                 AND r.client_id = " . Auth::user()->client_id . "
-                    GROUP BY r.routine_id;
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
                 ");
     
             return DataTables::of($running_exam_list)
@@ -3490,8 +3496,17 @@ ON
                 })
                 ->addColumn('action', function($row){
                     $btn = '';
-                    if(permissionCheck(['admin_course_routine_attendance', 'All Permission'])){
-                        $btn = '<a href="'.route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
+                    if ($row->number_student == 0) {
+                        $btn = '<button class="btn btn-sm btn-icon btn-label-secondary" disabled>
+                                    <i class="text-primary ti ti-arrow-right"></i>
+                                </button>';
+                    } else {
+                        if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                            $btn = '<a href="' . route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]) . '" 
+                                        class="btn btn-sm btn-icon btn-label-primary">
+                                        <i class="text-primary ti ti-arrow-right"></i>
+                                    </a>';
+                        }
                     }
                     return $btn;
                 })
@@ -3580,7 +3595,8 @@ ON
                 WHERE r.routine_type = 'off'
                     ".$costom_condition."
                 AND r.client_id = " . Auth::user()->client_id . "
-                    GROUP BY r.routine_id;
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
                 ");
             return DataTables::of($running_exam_list)
                 ->addIndexColumn()
@@ -3626,8 +3642,17 @@ ON
                 })
                 ->addColumn('action', function($row){
                     $btn = '';
-                    if(permissionCheck(['admin_course_routine_attendance', 'All Permission'])){
-                        $btn = '<a href="'.route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
+                    if ($row->number_student == 0) {
+                        $btn = '<button class="btn btn-sm btn-icon btn-label-secondary" disabled>
+                                    <i class="text-primary ti ti-arrow-right"></i>
+                                </button>';
+                    } else {
+                        if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                            $btn = '<a href="' . route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]) . '" 
+                                        class="btn btn-sm btn-icon btn-label-primary">
+                                        <i class="text-primary ti ti-arrow-right"></i>
+                                    </a>';
+                        }
                     }
                     return $btn;
                 })

@@ -473,6 +473,26 @@
                   </form>
                 </div>
               </div>
+              <div class="modal fade" id="deleteScheduleModal" data-id="deleteScheduleModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                  <form class="modal-content" id="validation-delete-form" method="post" action="" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <div class="modal-header justify-content-center">
+                      <h5 class="modal-title text-center" id="backDropModalTitle"></h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                      
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button type="submit" class="btn btn-danger waves-effect waves-light">Delete from Selected Date</button>
+                      <button type="button" class="btn btn-label-primary waves-effect" data-bs-dismiss="modal">
+                        {{ __('adminstaticword.cancel') }}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
               <div class="modal fade" data-id="previewModal" data-bs-backdrop="static" tabindex="-1" style="display: none;" aria-hidden="true">
                 <div class="modal-dialog modal-xl modal-dialog-centered">
                   <form class="modal-content" id="export-form" method="post" action="" enctype="multipart/form-data">

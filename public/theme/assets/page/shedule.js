@@ -12,7 +12,7 @@ window.onload = (function () {
       language: {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
-      processing: false,
+      processing: true, //processing:true changed from processing:false as instructed by Amit da so that loader is displayed while datatable loading
 
       columns: [
         { data: 'routine_header_id', name: 'routine_header_id', width: '5%', visible: false },
@@ -236,6 +236,54 @@ window.onload = (function () {
     }
   });
 
+  $('#validation-delete-form').validate({
+    rules: {
+      start_date: {
+        required: true,
+      }
+    },
+    messages: {
+      start_date: {
+        required: "Choose from date",
+      }
+    },
+    errorElement: 'span',
+    errorPlacement: function (error, element) {
+      error.addClass('invalid-feedback');
+      element.closest('.form-group').append(error);
+    },
+    highlight: function (element, errorClass, validClass) {
+      $(element).addClass('is-invalid');
+    },
+    unhighlight: function (element, errorClass, validClass) {
+      $(element).removeClass('is-invalid');
+    },
+    submitHandler: function(form){
+      var data = $(form).serialize();
+      $.ajax({
+        url: $(form).attr('action'),
+        data: data,
+        type: 'POST',
+        success: function(response) {
+          $('.modal[data-id="deleteScheduleModal"]').modal('hide');
+          loadDT(dt_ajax_table, config);
+          Swal.fire({
+            title: response.success,
+            text:  response.success_details,
+            icon: 'success',
+            customClass: {
+              confirmButton: 'btn btn-primary'
+            },
+            buttonsStyling: false
+          }); 
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
+  });
+
   // Get Form
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
@@ -273,19 +321,55 @@ window.onload = (function () {
     });   
   })
 
+  // Get Form
+  $(document).on('click', '.form-modify-delete', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action');
+    $.ajax({
+      headers: {
+      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type:"get",
+      url: ajaxFormUrl,
+      dataType : "json",
+      beforeSend:function(){ 
+        $('.modal[data-id="deleteScheduleModal"] .modal-title').html(title);
+        $('.modal[data-id="deleteScheduleModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="deleteScheduleModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="deleteScheduleModal"]').modal('show');
+      },
+      success:function(data){
+        if(data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="deleteScheduleModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="deleteScheduleModal"] form').attr('action',data.action)
+          $('.modal[data-id="deleteScheduleModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="deleteScheduleModal"] .modal-body').html(data.html);
+          $('.modal[data-id="deleteScheduleModal"]').modal('show');
+          loadDatePicker();
+        }
+
+      },
+      error: function(XMLHttpRequest, textStatus, errorThrown) {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  })
+
   $(document).on('submit', '.form-delete', function(event) {
     event.preventDefault();
     var termText = $(this).data('title'),
         data = $(this).serialize(),
         action = $(this).attr('action');
     Swal.fire({
-      title: 'Are you sure you want to delete '+termText+' ?',
+      title: 'No attendance has been recorded for this schedule. Deleting it will permanently remove all associated classes.',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonText: 'Yes',
-      cancelButtonText: 'No',
+      confirmButtonText: 'Yes, Delete Schedule',
+      cancelButtonText: 'Cancel',
       customClass: {
-        confirmButton: 'btn btn-primary me-3',
+        confirmButton: 'btn btn-danger me-3',
         cancelButton: 'btn btn-label-secondary'
       },
       buttonsStyling: false

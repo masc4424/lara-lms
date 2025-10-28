@@ -245,5 +245,17 @@ class MstCourse extends Model
     }
     
 
+    public static function getUnassignedGDMstCourseList(){
+      $result = MstCourse::select('course_name','course_code','mst_courses_id')->where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereNull('result_formate_header_id')->get();
+      return $result;
+    }
+
+    public static function getAssignedGDMstCourseList(){
+      $result = MstCourse::select('adm_mst_courses.course_name','adm_mst_courses.course_code','adm_mst_courses.mst_courses_id','rfh.result_formate_header_id','rfh.name as gd_name')
+      ->join('adm_mst_result_formate_header as rfh','rfh.result_formate_header_id','adm_mst_courses.result_formate_header_id')
+      ->where(['adm_mst_courses.client_id' => Auth::user()->client_id, 'adm_mst_courses.is_active' => 'y'])->whereNotNull('adm_mst_courses.result_formate_header_id')->get();
+      return $result;
+    }
+
     
 }
