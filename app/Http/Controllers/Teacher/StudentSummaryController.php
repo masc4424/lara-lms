@@ -87,7 +87,7 @@ class StudentSummaryController extends Controller
           ->joinSub($t_s_status, 't_s_status', function ($join) {
               $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
           })
-          ->leftJoin('adm_tran_result_details as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+          ->leftJoin('adm_tran_result_details_tab_entry as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
             $join->on('cs.user_id', '=', 'aes.student_id')
               ->where('cs.course_id', $id);
