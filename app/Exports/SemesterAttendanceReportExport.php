@@ -105,20 +105,20 @@ class SemesterAttendanceReportExport implements
         foreach ($courseTitles as $courseTitle) {
           $found = $courseRows->firstWhere('course_name', $courseTitle);
           if ($found) {
-            $att = $found->total_present;
-            $tot = $found->total_class;
+            $att = (int) ($found->total_present ?? 0);
+            $tot = (int) ($found->total_class ?? 0);
             $pct = $tot > 0 ? round(($att / $tot) * 100, 2) . '%' : '0%';
-
-            $student[$courseTitle . '_attended'] = $att;
-            $student[$courseTitle . '_conducted'] = $tot;
+        
+            $student[$courseTitle . '_attended'] = $att === 0 ? '0' : (string)$att;
+            $student[$courseTitle . '_conducted'] = $tot === 0 ? '0' : (string)$tot;
             $student[$courseTitle . '_percent'] = $pct;
-
+        
             $totalPresent += $att;
             $totalClass += $tot;
           } else {
-            $student[$courseTitle . '_attended'] = '-';
-            $student[$courseTitle . '_conducted'] = '-';
-            $student[$courseTitle . '_percent'] = '-';
+              $student[$courseTitle . '_attended'] = '-';
+              $student[$courseTitle . '_conducted'] = '-';
+              $student[$courseTitle . '_percent'] = '-';
           }
         }
 
