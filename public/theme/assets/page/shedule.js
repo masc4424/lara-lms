@@ -12,7 +12,7 @@ window.onload = (function () {
       language: {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
-      processing: false,
+      processing: true, //processing:true changed from processing:false as instructed by Amit da so that loader is displayed while datatable loading
 
       columns: [
         { data: 'routine_header_id', name: 'routine_header_id', width: '5%', visible: false },
