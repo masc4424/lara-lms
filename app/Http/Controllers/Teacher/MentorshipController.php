@@ -865,7 +865,6 @@ class MentorshipController extends Controller
   public function addSession(Request $request)
   {
     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-    $this->data['programs'] = ProgramModel::getClientProgram();
     $this->data['term_list'] = Terms::getClientTerms();
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
@@ -961,7 +960,6 @@ class MentorshipController extends Controller
           'routine_type'=>$request->class_mode,
           'online_platform' => $request->online_platform,
           'category_id' => $request->category_id,
-          'program_id' => $request->program_id,
           'routine_categories'=>'Mentorship',
           'term_id'=>$request->term_id,
           'user_id'=>Auth::user()->id,
@@ -1005,7 +1003,7 @@ class MentorshipController extends Controller
         {
           ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);          
 
-          $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+          $result = RoutineHeaderModel::sessionConflictCheck($routineInsertId);
 
           if($result[0]->is_confict > 0)
           {
@@ -1060,117 +1058,205 @@ class MentorshipController extends Controller
     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
 
     $this->data['back_log_routine_enabled_data'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first('back_log_routine_enabled');
+
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+
+    $firstTerm = $this->data['terms']->first();
+    $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
   
     return view(theme_teacher.'.mentor.add_session',$this->data);
   }
 
   public function CreateRoutineByInsertId($routineInsertId)
   {
-    try {
-        $routineHeader = RoutineHeaderModel::where('routine_header_id', $routineInsertId)
-            ->first();
 
-        if (!$routineHeader) {
-            Log::error("Routine header not found for ID: " . $routineInsertId);
-            return false;
-        }
+   
+         
+      /* Insert Routine data */
+      DB::statement("
+      INSERT INTO adm_tran_routine(
+          routine_header_id
+          ,routine_type
+          ,online_platform
+          ,routine_categories
+          ,program_id
+          ,course_id
+          ,category_id
+          
+          ,user_id
+          ,class_joining_link
+          ,location
+          ,description
+          ,client_id
+          ,date
+          ,start_time
+          ,end_time
+          ,created_by
 
-        $startTime = Carbon::parse($routineHeader->start_time);
-        $endTime = $startTime->copy()->addMinutes($routineHeader->duration);
-        $endTimeFormatted = $endTime->format('H:i:s');
+     
+      )
+      SELECT t1.routine_header_id
+      ,t1.routine_type
+      ,t1.online_platform
+      ,t1.routine_categories
+      ,t1.program_id
+      ,t1.course_id
+      ,t1.category_id
+     
+      ,t1.user_id
+      ,t1.class_joining_link
+      ,t1.location
+      ,t1.description
+      ,t1.client_id
+      ,t1.dt
+      ,t1.start_time
+      ,t1.end_time
+      ,t1.created_by FROM
+      ( 
+      SELECT 
+          t1.routine_header_id
+          ,t1.routine_type
+          ,t1.online_platform
+          ,t1.routine_categories
+          ,t1.program_id
+          ,t1.course_id
+          ,t1.category_id
+         
+          ,t1.user_id
+          ,t1.class_joining_link
+          ,t1.location
+          ,t1.description
+          ,t1.client_id
+          ,date_add(start_date, interval (t2.id-1) day) as dt
+          ,t1.start_time
+          ,t1.end_time
+          ,t1.created_by
+          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
+          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
+          else 0
+          end  as active_day
+          FROM `adm_tran_routine_header` as t1
+          join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
+          WHERE t1.routine_header_id=".$routineInsertId."
+          ) as t1 where active_day=1;"
+      );
 
-        $incrCount = Incr::count();
-        if ($incrCount == 0) {
-            Log::error("adm_incr table is empty");
-            return false;
-        }
-
-        $insertResult = DB::statement("
-        INSERT INTO adm_tran_routine(
-            routine_header_id,
-            routine_type,
-            online_platform,
-            routine_categories,
-            program_id,
-            course_id,
-            category_id,
-            user_id,
-            class_joining_link,
-            location,
-            description,
-            client_id,
-            date,
-            start_time,
-            end_time,
-            created_by
-        )
-        SELECT 
-            t1.routine_header_id,
-            t1.routine_type,
-            t1.online_platform,
-            t1.routine_categories,
-            t1.program_id,
-            t1.course_id,
-            t1.category_id,
-            t1.user_id,
-            t1.class_joining_link,
-            t1.location,
-            t1.description,
-            t1.client_id,
-            t1.dt,
-            t1.start_time,
-            ?, -- Use parameter for calculated end_time
-            t1.created_by 
-        FROM (
-            SELECT 
-                t1.routine_header_id,
-                t1.routine_type,
-                t1.online_platform,
-                t1.routine_categories,
-                t1.program_id,
-                t1.course_id,
-                t1.category_id,
-                t1.user_id,
-                t1.class_joining_link,
-                t1.location,
-                t1.description,
-                t1.client_id,
-                DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY) as dt,
-                t1.start_time,
-                t1.created_by,
-                CASE 
-                    WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 6 AND t1.sun = 'y' THEN 1
-                    WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 0 AND t1.mon = 'y' THEN 1
-                    WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 1 AND t1.tue = 'y' THEN 1
-                    WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 2 AND t1.wed = 'y' THEN 1
-                    WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 3 AND t1.thu = 'y' THEN 1
-                    WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 4 AND t1.fri = 'y' THEN 1
-                    WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 5 AND t1.sat = 'y' THEN 1
-                    ELSE 0
-                END as active_day
-            FROM adm_tran_routine_header as t1
-            CROSS JOIN adm_incr as t2 
-            WHERE t1.routine_header_id = ?
-                AND t2.id <= CASE 
-                    WHEN t1.end_date IS NOT NULL THEN DATEDIFF(t1.end_date, t1.start_date) + 1
-                    ELSE 1 -- For single day sessions
-                END
-        ) as t1 
-        WHERE t1.active_day = 1", [$endTimeFormatted, $routineInsertId]);
-
-        if ($insertResult) {
-            $insertedCount = RoutineModel::where('routine_header_id', $routineInsertId)
-                ->count();
-            
-            Log::info("Inserted {$insertedCount} routine records for routine_header_id: {$routineInsertId}");
-            return $insertedCount > 0;
-        }
-
-        return false;
-
-    } catch (Exception $e) {
-        Log::error("Error in CreateRoutineByInsertId: " . $e->getMessage());
-        return false;
-    }
+      return true;
+          
   }
+
+  // public function CreateRoutineByInsertId($routineInsertId)
+  // {
+  //   try {
+  //       $routineHeader = RoutineHeaderModel::where('routine_header_id', $routineInsertId)
+  //           ->first();
+
+  //       if (!$routineHeader) {
+  //           Log::error("Routine header not found for ID: " . $routineInsertId);
+  //           return false;
+  //       }
+
+  //       $startTime = Carbon::parse($routineHeader->start_time);
+  //       $endTime = $startTime->copy()->addMinutes($routineHeader->duration);
+  //       $endTimeFormatted = $endTime->format('H:i:s');
+
+  //       $incrCount = Incr::count();
+  //       if ($incrCount == 0) {
+  //           Log::error("adm_incr table is empty");
+  //           return false;
+  //       }
+
+  //       $insertResult = DB::statement("
+  //       INSERT INTO adm_tran_routine(
+  //           routine_header_id,
+  //           routine_type,
+  //           online_platform,
+  //           routine_categories,
+  //           program_id,
+  //           course_id,
+  //           category_id,
+  //           user_id,
+  //           class_joining_link,
+  //           location,
+  //           description,
+  //           client_id,
+  //           date,
+  //           start_time,
+  //           end_time,
+  //           created_by
+  //       )
+  //       SELECT 
+  //           t1.routine_header_id,
+  //           t1.routine_type,
+  //           t1.online_platform,
+  //           t1.routine_categories,
+  //           t1.program_id,
+  //           t1.course_id,
+  //           t1.category_id,
+  //           t1.user_id,
+  //           t1.class_joining_link,
+  //           t1.location,
+  //           t1.description,
+  //           t1.client_id,
+  //           t1.dt,
+  //           t1.start_time,
+  //           ?, -- Use parameter for calculated end_time
+  //           t1.created_by 
+  //       FROM (
+  //           SELECT 
+  //               t1.routine_header_id,
+  //               t1.routine_type,
+  //               t1.online_platform,
+  //               t1.routine_categories,
+  //               t1.program_id,
+  //               t1.course_id,
+  //               t1.category_id,
+  //               t1.user_id,
+  //               t1.class_joining_link,
+  //               t1.location,
+  //               t1.description,
+  //               t1.client_id,
+  //               DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY) as dt,
+  //               t1.start_time,
+  //               t1.created_by,
+  //               CASE 
+  //                   WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 6 AND t1.sun = 'y' THEN 1
+  //                   WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 0 AND t1.mon = 'y' THEN 1
+  //                   WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 1 AND t1.tue = 'y' THEN 1
+  //                   WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 2 AND t1.wed = 'y' THEN 1
+  //                   WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 3 AND t1.thu = 'y' THEN 1
+  //                   WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 4 AND t1.fri = 'y' THEN 1
+  //                   WHEN WEEKDAY(DATE_ADD(t1.start_date, INTERVAL (t2.id-1) DAY)) = 5 AND t1.sat = 'y' THEN 1
+  //                   ELSE 0
+  //               END as active_day
+  //           FROM adm_tran_routine_header as t1
+  //           CROSS JOIN adm_incr as t2 
+  //           WHERE t1.routine_header_id = ?
+  //               AND t2.id <= CASE 
+  //                   WHEN t1.end_date IS NOT NULL THEN DATEDIFF(t1.end_date, t1.start_date) + 1
+  //                   ELSE 1 -- For single day sessions
+  //               END
+  //       ) as t1 
+  //       WHERE t1.active_day = 1", [$endTimeFormatted, $routineInsertId]);
+
+  //       if ($insertResult) {
+  //           $insertedCount = RoutineModel::where('routine_header_id', $routineInsertId)
+  //               ->count();
+            
+  //           Log::info("Inserted {$insertedCount} routine records for routine_header_id: {$routineInsertId}");
+  //           return $insertedCount > 0;
+  //       }
+
+  //       return false;
+
+  //   } catch (Exception $e) {
+  //       Log::error("Error in CreateRoutineByInsertId: " . $e->getMessage());
+  //       return false;
+  //   }
+  // }
 }

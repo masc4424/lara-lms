@@ -72,16 +72,16 @@
 </div>
 @php Session::forget('error'); @endphp
 @endif
-<div class="row">
+{{-- <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
         <div class="d-flex mb-2">
             <a href="{{route('teacher.mentors.session_index',$routine_id)}}" class="mt-1 me-1"><i class="fas fa-arrow-left"></i></a>
-            {{-- <h4 class="card-header">{{ $student->full_name }} {{ $mentorship_name }}</h4> --}}
+            <h4 class="card-header">{{ $student->full_name }} {{ $mentorship_name }}</h4>
         </div>
     </div>
   </div>
-</div>
+</div> --}}
 <div class="card">
   <div class="card-body">
     <div class="row">
