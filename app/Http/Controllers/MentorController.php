@@ -51,6 +51,10 @@ class MentorController extends Controller
           ->where('users.client_id',Auth::User()->client_id)
           ->where('users.is_deleted','n')
           ->orderBy('users.id', 'desc');
+    if(!empty($parentChildAccount))
+    { 
+      $mentor = $mentor->whereIn('asur.academic_struct_id',$parentChildAccount);
+    } 
 
     if($request->mobile_no)
     {
@@ -276,7 +280,17 @@ class MentorController extends Controller
   {
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
-      $mentee = User::join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
+      $mentee = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        //->join('roles as r','r.id','mhr.role_id')
+        ->join('roles as r',function($join){
+            $join->on('r.id','mhr.role_id')
+            ->where('student_specific','y');
+        })
+        ->join('adm_trn_academic_structure_user_role as asur',function($join){
+          $join->on('asur.user_id','users.id')
+          ->on('r.id','asur.role_id');
+        })
+        ->join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
         ->join('adm_tran_program_student as ps',function($join) {
           $join->on('ps.user_id','users.id')
               ->where('ps.is_active','y');
@@ -284,9 +298,9 @@ class MentorController extends Controller
         ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
         ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
         ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
         ->where('ma.is_active','y')
         ->where('ma.teacher__id',$mentor_id)
-        ->where('users.user_type','s')
         ->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n')
         ->groupBy('users.id')
@@ -301,6 +315,10 @@ class MentorController extends Controller
           DB::raw('ast.name as account_name'),
           DB::raw("CONCAT(SUBSTRING(users.fname, 1, 1), SUBSTRING(users.lname, 1, 1)) AS student_short_name"),
         ]);
+        if(!empty($parentChildAccount))
+        {
+          $mentee = $mentee->whereIn('up.academic_struct_id',$parentChildAccount);
+        }
         if($request->term_id)
         {
           $mentee = $mentee->where('ps.term_id',$request->term_id);
@@ -424,7 +442,18 @@ class MentorController extends Controller
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     if ($request->ajax()) {
-      $users =  User::join('adm_tran_program_student as ps',function($join) {
+      $users =  User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                    //->join('roles as r','r.id','mhr.role_id')
+                    ->join('roles as r',function($join){
+                        $join->on('r.id','mhr.role_id')
+                        ->where('student_specific','y');
+                    })
+
+                    ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                      $join->on('asur.user_id','users.id')
+                      ->on('r.id','asur.role_id');
+                    })
+                    ->join('adm_tran_program_student as ps',function($join) {
                         $join->on('ps.user_id','users.id')
                             ->where('ps.is_active','y');
                       })
@@ -435,11 +464,16 @@ class MentorController extends Controller
                     $join->on('ma.student_id','users.id')
                           ->where('ma.is_active','y'); 
                   })
+                  ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                   ->whereNull('ma.student_id') 
-                  ->where('users.user_type','s')
                   ->where('users.client_id',Auth::User()->client_id)
                   ->where('users.is_deleted','n')
                   ->orderBy('users.id', 'desc');
+
+                  if(!empty($parentChildAccount))
+                  {
+                    $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                  }
 
                   if($request->term_id)
                   {
