@@ -554,6 +554,8 @@ class AdminController extends Controller
         }
         else
         {
+
+
           $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
           $this->data['student'] = count(User::getStudent(Auth::User()->client_id,$parentChildAccount));
           $this->data['teachers'] = count(User::getTeacher(Auth::User()->client_id, $parentChildAccount));
@@ -618,6 +620,14 @@ class AdminController extends Controller
                       ->get();
             $this->data['today_list'] = $query;
             $this->data['chart_date'] = [];
+
+
+            /*Arky write new pi_squer_dashboar development*/
+
+
+
+
+
             return view(theme_admin.'.index',$this->data);
         }
 
