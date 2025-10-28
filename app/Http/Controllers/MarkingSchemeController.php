@@ -193,9 +193,7 @@ class MarkingSchemeController extends Controller
     $this->data['exam_name'] = ExaminationNameModel::getClientExaminationName();
     $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
     $this->data['show_percentage'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('marking_scheme_value');
-$this->data['show_top_concept'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
-    ->where('over_all_result_process_method', 'rcc')
-    ->exists();
+    $this->data['show_top_concept'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('over_all_result_process_method', 'rcc')->exists();
     $this->data['internal_activity_list'] = CategoryCalenderActivityModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
     return view(theme_admin . '.marking-scheme.create', $this->data);
   }
