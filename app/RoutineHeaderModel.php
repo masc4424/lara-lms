@@ -146,7 +146,7 @@ class RoutineHeaderModel extends Model
         $result = DB::select("
 
 
-SELECT count(t1.routine_header_id) as is_confict FROM
+SELECT count(t1.routine_header_id) as is_confict,t1.routine_header_id  FROM
 (
     SELECT
     rhs.section_id
@@ -193,7 +193,9 @@ join(
 
             ");
 
+    //DB::commit();
 
+    //dd($result);
         
     DB::select("
     DELETE  FROM `adm_tran_temp_routine` WHERE `routine_header_id` = $routineInsertId;
@@ -206,5 +208,45 @@ join(
         return $result;
     }
 
+
+    public static function getConflictDetails($conflictRoutineHeaderID = null)
+    {
+       
+
+        $routineDetails = DB::table('adm_tran_routine_header as rh')
+            ->join('adm_trn_term as t', 't.term_id', '=', 'rh.term_id')
+            ->join('adm_mst_program as p', 'p.program_id', '=', 'rh.program_id')
+            ->join('courses as c', 'c.id', '=', 'rh.course_id')
+            ->join('users as u', 'u.id', '=', 'rh.user_id')
+            ->leftjoin('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', '=', 'rh.routine_header_id')
+            ->leftjoin('adm_mst_section as s', 's.section_id', '=', 'rhs.section_id')
+            ->leftJoin('adm_tran_routine_header_group as rhg', 'rhg.routine_header_id', '=', 'rh.routine_header_id')
+            ->leftJoin('adm_mst_groups as g', 'g.group_id', '=', 'rhg.group_id')
+            ->where('rh.routine_header_id', $conflictRoutineHeaderID)
+            ->select(
+                't.term_name',
+                'c.title as course_name',
+                'u.full_name',
+                'rh.start_date',
+                'rh.end_date',
+                'rh.start_time',
+                'rh.end_time',
+                DB::raw("GROUP_CONCAT(DISTINCT s.name SEPARATOR ', ') as section_names"),
+                DB::raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') as group_names")
+            )
+            ->groupBy(
+            't.term_name',
+            'c.title',
+            'u.full_name',
+            'rh.start_date',
+            'rh.end_date',
+            'rh.start_time',
+            'rh.end_time'
+            )
+            ->first(); 
+
+        return $routineDetails;
+
+    }
   
 }

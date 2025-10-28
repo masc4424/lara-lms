@@ -2,7 +2,7 @@
 <div class="row">
   <div class="col-md-12 mb-3">
     <div class="form-group">
-      @if ($header_code !== 'master_setup_external_link')
+      @if ($header_code !== 'master_setup_external_link' && $header_code !== 'bulk_assign_grading_scheme')
         <label for="name" class="form-label">{{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
         <input type="text" id="name" name="name" class="form-control" placeholder="Enter the name" value="{{ isset($row) ? $row->name : '' }}">
       @endif
@@ -215,5 +215,45 @@
   <input type="text" id="code" name="code" class="form-control" 
          placeholder="Enter code" 
          value="{{ isset($row) ? $row->code : '' }}" required>
+</div>
+@endif
+
+@if($header_code == "bulk_assign_grading_scheme")
+<div class="col-md-12 mb-3">
+  <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Grading_Scheme') }} <span class="text-danger">*</span></label>
+  <div class="form-group">
+    <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Grading_Scheme') }}" required>
+      <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Grading_Scheme') }}</option>
+      @if(isset($gd_schemes) && !empty($gd_schemes))
+        @foreach($gd_schemes as $gd_scheme)
+        <option value="{{$gd_scheme->result_formate_header_id}}" {{(isset($row) && ($gd_scheme->result_formate_header_id==$row->result_formate_header_id)) ? 'selected="selected"' : ''}}>{{$gd_scheme->name}}</option>
+        @endforeach
+      @endif
+    </select>
+  </div>
+</div>
+
+<div class="d-flex">
+<div class="col-md-8 mb-3">
+  <label for="mst_courses_id" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
+  <div class="form-group">
+    <select multiple id="mst_courses_id" name="mst_courses_id[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" required>
+      
+      @if(isset($mst_courses) && !empty($mst_courses))
+        @foreach($mst_courses as $cname)
+        <option value="{{$cname->mst_courses_id}}" {{(isset($row) && ($cname->mst_courses_id==$row->mst_courses_id)) ? 'selected="selected"' : ''}}>{{$cname->course_name}}</option>
+        @endforeach
+      @endif
+    </select>
+  </div>
+</div>
+
+  <div class="col-md-4">
+    <div class="mt-2 mt-4 p-2">
+    <button type="button" id="selectAllCourses" class="btn btn-sm btn-primary">Select All</button>
+    <button type="button" id="deselectAllCourses" class="btn btn-sm btn-secondary">Deselect All</button>
+    </div>
+  </div>
+
 </div>
 @endif

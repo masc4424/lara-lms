@@ -23,6 +23,10 @@
 @php Session::forget('success'); @endphp
 @endif
 
+@isset($academic_struct_id)
+    <input type="hidden" id="academic_struct_id" name="academic_struct_id" class="filter_multi" value="{{$academic_struct_id}}">
+@endisset
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
@@ -63,12 +67,24 @@
       </select>
     </div>
   </div>
-  <div class="col-md-2 mb-2">
+  {{-- <div class="col-md-2 mb-2">
     <div class="form-group">
       <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="{{$section_id}}" data-allow-clear="true" data-placeholder="Course">
         <option value="">Course</option>
       </select>
     </div>
+  </div> --}}
+  <div class="col-md-3 mb-2">
+    <select id="course_id" name="course_id" class="form-select select2 filter_multi" 
+        data-id="course_id"
+        data-next-id="section_id" 
+        data-next-url="@if(isset($academic_struct_id) && !empty($academic_struct_id)){{route('teacher.section_by_course_acadmicstructure')}}@else{{route('teacher.section_by_course')}}@endif" 
+        data-next-value="{{$section_id}}" 
+        data-allow-clear="true" 
+        data-placeholder="Select Course" 
+        style="width:100%">
+        <option value="">Select Course</option>
+    </select>
   </div>
   <div class="col-md-2 mb-2">
     <div class="form-group">

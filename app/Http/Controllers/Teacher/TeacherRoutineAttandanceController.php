@@ -41,7 +41,8 @@ class TeacherRoutineAttandanceController extends Controller
       ->join('adm_mst_section as se','se.section_id','rhs.section_id')
       ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
       ->leftjoin('adm_mst_groups as g','g.group_id','rhg.group_id')
-      ->select('adm_tran_routine.*','c.title',DB::raw('GROUP_CONCAT(DISTINCT se.name) as se_name'), 'g.name as group_name')
+      //->select('adm_tran_routine.*','c.title',DB::raw('GROUP_CONCAT(DISTINCT se.name) as se_name'), 'g.name as group_name')
+      ->select('adm_tran_routine.*','c.title',DB::raw('GROUP_CONCAT(DISTINCT se.name) as se_name'), DB::raw('GROUP_CONCAT(DISTINCT g.name) as group_name'))
       ->groupBy('adm_tran_routine.routine_header_id')
 
       ->find($routine_id);
@@ -157,11 +158,13 @@ class TeacherRoutineAttandanceController extends Controller
                                             ->orWhereNull('rhs.university_program_id')
                                             ->orWhereNull('adm_tran_course_student.university_program_id');
                                       })
-                                      ->where(function ($query) {
+                                      ->whereRaw('(rhg.group_id IS NULL OR adm_tran_course_student.group_id = rhg.group_id)');
+                                      
+                                      /*->where(function ($query) {
                                           $query->on('adm_tran_course_student.group_id', '=', 'rhg.group_id')
                                                 ->orWhereNull('adm_tran_course_student.group_id');
                                                 //->orWhereNull('rhg.group_id');
-                                      });
+                                      });*/
 
                               })
 

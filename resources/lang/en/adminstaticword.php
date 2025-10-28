@@ -1355,7 +1355,7 @@ return [
     'ACTION' => 'ACTION',
     'Ongoing' => 'Ongoing',
     'Finished' => 'Finished',
-    'NoStarted' => 'No Started',
+    'NoStarted' => 'Not Started',
     'Joinhere' => 'Join here',
     'NoMark' => 'NoMark',
     'JoinNow' => 'Join Now',
@@ -1764,4 +1764,6 @@ return [
     'of' => 'of',
     'Provisional' => 'Provisional',
     'GetScore' => 'Get Score',
+    'Classes' => 'Classes',
+    'Todays' => 'Today\'s',
 ];

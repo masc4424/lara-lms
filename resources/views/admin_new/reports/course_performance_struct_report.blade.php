@@ -1,4 +1,4 @@
-@extends(view_student.'/layouts.master')
+@extends(view_admin.'/layouts.master')
 @section('title', __('adminstaticword.My').' '.__('adminstaticword.CoursePerformance'))
 @section('parent_url', 'javascript:void(0);')
 @section('parent_title', 'Reports & Analytics')
@@ -128,10 +128,76 @@
   </div>
 </div>
 @else
-<div class="card mt-2 text-center">
-  <div class="card-body py-5">
-    <h5 class="card-title">{{ __('adminstaticword.Nocoursereportlinedup') }}</h5>
-    <p class="card-text">{{ __('adminstaticword.coursereports') }}</p>
+<div class="card text-center">
+  <div class="card-body" id="course-performance">
+    <div class="pb-3">
+      <div class="d-flex align-items-center justify-content-center">
+        <div class="text-center">
+          <h5 class="mb-1">Course Performance Data Is Empty</h5>
+        </div>
+      </div>
+    </div>
+    <div class="card mb-3">
+      <div class="card-body pt-2">
+        <canvas id="lineAreaChart" class="chartjs" data-height="450"></canvas>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6 col-sm-12">
+        <div class="card">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <div>
+              <h5 class="card-title mb-0">{{__('adminstaticword.My')}} {{ __('frontstaticword.Response') }} {{ __('adminstaticword.Analysis') }}</h5>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="analysisChart"></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-sm-12">
+        <div class="card">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <div>
+              <h5 class="card-title mb-0">{{ __('adminstaticword.Accuracy') }}</h5>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="accuracyChart"></div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <div>
+              <h5 class="card-title mb-0">{{ __('adminstaticword.percentile') }}</h5>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="percentileChart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mt-3">
+  <div class="card-datatable table-responsive">
+    <table class="datatables-basic table">
+      <thead>
+        <tr>
+          <th>{{ __('adminstaticword.Course2') }}</th>
+          <th>{{ __('adminstaticword.Score') }}</th>  
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="text-center text-muted">No Data Available</td>
+          <td class="text-center text-muted"></td>
+        </tr>
+      </tbody>
+
+    </table>
   </div>
 </div>
 @endif

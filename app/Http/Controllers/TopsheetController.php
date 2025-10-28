@@ -255,10 +255,14 @@ class TopsheetController extends Controller
           frqp.`created_by`
       FROM
           `adm_tran_exam_schedule_foil` AS esf
+      JOIN adm_tran_examination_schedule_details AS esd
+          ON esd.examination_schedule_details_id = esf.examination_schedule_details_id
+      JOIN adm_tran_examination_schedule AS es
+      ON es.examination_schedule_id = esd.examination_schedule_id
       JOIN adm_tran_foil_registration_question_papper AS frqp
       ON
           frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
-      JOIN users as u on u.identification_number = frqp.registration_no    
+      JOIN users as u on u.identification_number = frqp.registration_no AND u.client_id = es.client_id 
       LEFT JOIN  adm_tran_assign_exam_student as aes on aes.student_id=u.id and frqp.examination_id=aes.examination_id   
       WHERE
       esf.exam_schedule_foil_id = ".$foil_id." and aes.assign_exam_student_id is null;

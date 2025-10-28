@@ -111,6 +111,10 @@ class CourseController extends Controller
         $courses =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                           ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+                          ->leftJoin('adm_gc_marking_scheme_mst_course as msmc', 'msmc.mst_course_id', '=', 'mc.mst_courses_id')
+                          ->leftJoin('adm_mst_gc_marking_scheme_header as gmsh', 'gmsh.gc_marking_scheme_header_id', '=', 'msmc.gc_marking_scheme_header_id')
+                          ->leftJoin('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
                           ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                           ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
                           ->leftJoin('users as u','cu.user_id','u.id')
@@ -156,8 +160,7 @@ class CourseController extends Controller
         }
 
         if ($request->academic_struct_id) {
-          $courses = $courses->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'courses.mst_courses_id')
-                            ->where('amc.academic_struct_id', $request->academic_struct_id);
+          $courses = $courses->where('mc.academic_struct_id', $request->academic_struct_id);
         }
 
         if($request->course_category_id)
@@ -171,7 +174,7 @@ class CourseController extends Controller
         } else {
           $courses =$courses->where('courses.is_elective_course','like','%n%');
         }
-        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','courses.course_code', 'courses.title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','courses.course_code', 'courses.title', 'term_name', 'courses.is_active', 'gmsh.name as marking_scheme','rfh.name as grading_scheme','rfh.result_formate_header_id','gmsh.gc_marking_scheme_header_id', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 
@@ -188,6 +191,12 @@ class CourseController extends Controller
 
         return DataTables::of($courses)
             ->addIndexColumn()
+            ->addColumn('marking_scheme', function($row){
+                return $row->marking_scheme != null ? '<a href="'.route('grading-certificate.marking-scheme.view', $row->gc_marking_scheme_header_id).'">'.$row->marking_scheme.'</a>' : '--';
+              })
+              ->addColumn('grading_scheme', function($row){
+                return $row->grading_scheme != null ? '<a href="'.route('master_setup.details', [11, $row->result_formate_header_id]).'">'.$row->grading_scheme.'</a>' : '--';
+              })
             ->addColumn('instructors', function($row) {
               if($row->instructors) {
                 $instructors = explode(',',$row->instructors);
@@ -272,7 +281,7 @@ class CourseController extends Controller
               }
                 return $btn;
             })
-            ->rawColumns(['instructors','action','programs','title_link'])
+            ->rawColumns(['instructors','marking_scheme','grading_scheme','action','programs','title_link'])
             ->make(true);
 
 
@@ -1624,6 +1633,8 @@ class CourseController extends Controller
       
       
       $this->data['course_sections'] = $course_sections->get();
+
+      //dd($this->data['course_sections']);
       
       if($up_id){ 
         $active_section = $course_sections->where(['cu.section_id' => $sid, 'cu.university_program_id' => $up_id]); 
@@ -1634,7 +1645,7 @@ class CourseController extends Controller
 
      
       $this->data['active_section'] = $active_section;
-      //dd($this->data['active_section']);
+      //dd($this->data['course_sections'], $this->data['active_section']);
       $this->data['sid'] = $sid;
       $this->data['up_id'] = $up_id;
       $this->data['title'] = __('adminstaticword.Students');

@@ -91,6 +91,10 @@
                 </select>
               </div>
             </div>
+            <div id="dynamic_room_type">
+              {!! $parent_venue_html ?? '' !!}
+            </div>
+
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Venue {{ __('adminstaticword.Name') }} <span class="text-danger">*</span></label>
@@ -100,11 +104,11 @@
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}  <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }} </label>
                 <input type="text" id="code" class="form-control" placeholder="{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}" name="code"
 
                  @if(!empty($row->code)) value="{{$row->code}}" @else value="{{old('code')}}" @endif
-                 required />
+                  />
               </div>
             </div>
             @if(permissionCheck(['non_mandatory_venue_information','All Permission']))
@@ -118,16 +122,16 @@
             @endif
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}  <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}  </label>
                 <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="total_capacity" class="form-control" placeholder="{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}" name="total_capacity"
-                @if(!empty($row->total_capacity)) value="{{$row->total_capacity}}" @else value="{{old('total_capacity')}}" @endif required />
+                @if(!empty($row->total_capacity)) value="{{$row->total_capacity}}" @else value="{{old('total_capacity')}}" @endif  />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}  <span class="text-danger">*</span></label>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }} </label>
                 <input type="text" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, '').substring(0, 6)" maxlength="6" id="actual_capacity" class="form-control" placeholder="{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}" name="actual_capacity"
-                @if(!empty($row->actual_capacity)) value="{{$row->actual_capacity}}" @else value="{{old('actual_capacity')}}" @endif required />
+                @if(!empty($row->actual_capacity)) value="{{$row->actual_capacity}}" @else value="{{old('actual_capacity')}}" @endif  />
               </div>
             </div>
             @if(permissionCheck(['non_mandatory_venue_information','All Permission']))
@@ -274,5 +278,8 @@
 <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var roomType = "{{route('venue.room_type')}}"
+</script>
 <script src='{{asset(theme."assets/page/venue.js?v=".time())}}'></script>
 @endsection

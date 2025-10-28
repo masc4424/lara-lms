@@ -3,6 +3,7 @@
 namespace App;
 
 use DB;
+use Auth;
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
@@ -64,23 +65,35 @@ class AssignExamStudentModel extends Model
      * @param int $examinationId
      * @return int Number of students inserted
      */
-    public static function insertMissingStudents($examScheduleFoilId, $examinationId)
+    public static function insertMissingStudents($examScheduleFoilId, $examinationId, $clientId = null)
     {
-        // Get existing students
+        $clientId = $clientId ?? Auth::user()->client_id;
+        
         $existingStudents = DB::table('adm_tran_assign_exam_student as aes')
             ->join('adm_tran_foil_registration_question_papper as frqp', function($join) use ($examScheduleFoilId) {
                 $join->on('aes.foil_registration_question_papper_id', '=', 'frqp.foil_registration_question_papper_id')
                     ->where('frqp.exam_schedule_foil_id', '=', $examScheduleFoilId);
             })
             ->where('aes.examination_id', $examinationId)
+            ->where('aes.client_id', $clientId)
             ->pluck('aes.student_id');
 
-        // Get students to insert
         $studentsToInsert = DB::table('adm_tran_exam_schedule_foil as esf')
-            ->join('adm_tran_foil_registration_question_papper as frqp', 'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
-            ->join('users as u', 'u.identification_number', '=', 'frqp.registration_no')
+            ->join('adm_tran_examination_schedule_details as esd', 
+                'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
+            ->join('adm_tran_examination_schedule as es', 
+                'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
+            ->join('adm_tran_foil_registration_question_papper as frqp', 
+                'frqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
+
+            ->join('users as u', function($join) {
+                $join->on('u.identification_number', '=', 'frqp.registration_no')
+                    ->on('u.client_id', '=', 'es.client_id');
+            })
+            
             ->where('esf.exam_schedule_foil_id', $examScheduleFoilId)
-            ->whereNotIn('u.id', $existingStudents)
+            ->where('es.client_id', $clientId) // Filter by client
+            ->whereNotIn('u.id', $existingStudents->isNotEmpty() ? $existingStudents : [0])
             ->select([
                 'esf.examination_schedule_details_id',
                 DB::raw("'p' as attendence_status"),
