@@ -898,29 +898,44 @@ class MentorshipController extends Controller
           });
       }
 
+      $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
+      if ($clientSettings && $clientSettings->routine_start_time && $clientSettings->routine_end_time) {
+          $routineStartTime = strtotime($request->input('begin_at'));
+          $routineEndTime = strtotime('+' . $request->input('duration') . ' minutes', $routineStartTime);
+          $allowedStartTime = strtotime($clientSettings->routine_start_time);
+          $allowedEndTime = strtotime($clientSettings->routine_end_time);
+          
+          if ($routineStartTime < $allowedStartTime || $routineEndTime > $allowedEndTime) {
+              $validator->after(function ($validator) use ($allowedStartTime, $allowedEndTime) {
+                  $validator->errors()->add('time_range', 'Session time must be between ' . 
+                      date('h:i A', $allowedStartTime) . ' and ' . date('h:i A', $allowedEndTime));
+              });
+          }
+      }
+
         // CUSTOM VALIDATION: Prevent duplicate routines at same datetime & location
         $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d');
         $startTime = date("H:i:s", strtotime($request->input('begin_at')));
         $endTime   = date("H:i:s", strtotime('+'.$request->input('duration').' minutes', strtotime($request->input('begin_at'))));
 
-        $conflictRoutine = RoutineHeaderModel::where('client_id', Auth::user()->client_id)
-          ->where('start_date', $startDate)
-          ->where('location', $request->input('location'))
-          ->where(function($q) use ($startTime, $endTime) {
-              $q->whereBetween('start_time', [$startTime, $endTime])
-                ->orWhereBetween('end_time', [$startTime, $endTime])
-                ->orWhere(function($q2) use ($startTime, $endTime) {
-                    $q2->where('start_time', '<=', $startTime)
-                      ->where('end_time', '>=', $endTime);
-                });
-          })
-          ->exists();
+        // $conflictRoutine = RoutineHeaderModel::where('client_id', Auth::user()->client_id)
+        //   ->where('start_date', $startDate)
+        //   ->where('location', $request->input('location'))
+        //   ->where(function($q) use ($startTime, $endTime) {
+        //       $q->whereBetween('start_time', [$startTime, $endTime])
+        //         ->orWhereBetween('end_time', [$startTime, $endTime])
+        //         ->orWhere(function($q2) use ($startTime, $endTime) {
+        //             $q2->where('start_time', '<=', $startTime)
+        //               ->where('end_time', '>=', $endTime);
+        //         });
+        //   })
+        //   ->exists();
 
-        if ($conflictRoutine) {
-          $validator->after(function ($validator) {
-              $validator->errors()->add('location', 'A routine already exists at this location and time.');
-          });
-        }
+        // if ($conflictRoutine) {
+        //   $validator->after(function ($validator) {
+        //       $validator->errors()->add('location', 'A routine already exists at this location and time.');
+        //   });
+        // }
 
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -999,10 +1014,20 @@ class MentorshipController extends Controller
 
             DELETE  FROM `adm_tran_routine_header` WHERE `routine_header_id` = $routineInsertId;
             ");
+
+            $getConflictDetails = RoutineHeaderModel::getSessionConflictDetails($result[0]->routine_header_id);
             
             $validator = Validator::make($request->all(),[], []);
-              $validator->after(function ($validator){
-              $validator->errors()->add('OMP', 'Your Routine shedule is conflicted');
+            $validator->after(function ($validator) use ($getConflictDetails) {
+              if (!empty($getConflictDetails)) {                   
+                  $conflictMessages = [];
+                 
+                      $conflictMessages[] = "Term: {$getConflictDetails->term_name}, "
+                                          . "Time: {$getConflictDetails->start_time} - {$getConflictDetails->end_time}, Date: {$getConflictDetails->start_date}";
+                 
+                  $detailsText = implode("\n", $conflictMessages);
+                  $validator->errors()->add('OMP', "Your session is in conflict.\nConflict Details:\n" . $detailsText);
+              }
             });
             if($validator->fails()) {
               return back()->withErrors($validator)->withInput();

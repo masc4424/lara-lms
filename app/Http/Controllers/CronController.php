@@ -25,6 +25,7 @@ use App\common\Utils;
 use Carbon\Carbon;
 use Session;
 use DB;
+use App\RoutineModel;
 
 class CronController extends Controller
 {
@@ -559,6 +560,176 @@ class CronController extends Controller
         return response()->json(json_decode($response, true));
       }
     }
+    return true;
+  }
+
+  public function set_routine_notification_for_students(Request $request, $client_id)
+  {
+    $today = now()->format('Y-m-d');
+    $startOfWeek = now()->startOfWeek(Carbon::SUNDAY)->format('Y-m-d');
+    $endOfWeek   = now()->endOfWeek(Carbon::SATURDAY)->format('Y-m-d');
+
+    $count = DB::table('adm_tran_course_student as cs')
+      ->join('adm_tran_routine as r', function ($join) use ($today) {
+          $join->on('r.course_id', '=', 'cs.course_id')
+              ->where('r.date', '=', $today);
+      })
+      ->leftJoin('adm_trn_notification_users as nu', 'nu.user_id', '=', 'cs.user_id')
+      ->leftJoin('adm_trn_notification_headers as nh', function ($join) use ($startOfWeek, $endOfWeek) {
+          $join->on('nh.notification_header_id', '=', 'nu.notification_header_id')
+            ->where('nh.platform', 'e')
+            ->where('nh.notification_type', 'rn')
+            ->whereBetween('nh.action_date', [$startOfWeek, $endOfWeek]);
+      })
+      ->where('cs.client_id', $client_id)
+      ->whereNull('nh.notification_header_id')
+      ->select('cs.user_id')
+      ->count();
+
+      if ($count != 0) {
+        $studentRow = DB::table('adm_tran_course_student')->where('client_id', $client_id)->select('client_id', 'created_by')->first();
+
+        if ($studentRow) {
+          $header_id = NotificationHeader::insertGetId([
+            'user_type'         => 's',
+            'send_date_time'    => now(),
+            'action_date'       => $today,
+            'platform'          => 'e',
+            'notification_type' => 'rn',
+            'client_id'         => $studentRow->client_id,
+            'is_sent'           => 'n',
+            'created_by'        => $studentRow->created_by,
+          ]);
+
+          NotificationMessages::insertGetId([
+            'notification_header_id' => $header_id,
+            'msg_title'              => "Routine Notification: Here is your class routine",
+            'msg_body'               => "This is your routine notification mail.",
+            'client_id'              => $client_id,
+            'is_active'              => 'y',
+            'created_by'             => $client_id,
+          ]);
+
+          DB::statement("
+            INSERT INTO adm_trn_notification_users (
+              notification_header_id,
+              user_id,
+              client_id,
+              created_by
+            )
+            SELECT 
+              {$header_id} AS notification_header_id,
+              cs.user_id AS user_id,
+              cs.client_id AS client_id,
+              cs.created_by
+            FROM adm_tran_course_student AS cs
+            JOIN adm_tran_routine AS r
+              ON r.course_id = cs.course_id
+              AND r.date = DATE_FORMAT(CURDATE(), '%Y-%m-%d')
+            LEFT JOIN adm_trn_notification_users AS nu
+              ON nu.user_id = cs.user_id
+            LEFT JOIN adm_trn_notification_headers AS nh
+              ON nh.notification_header_id = nu.notification_header_id
+              AND nh.platform = 'e'
+              AND nh.notification_type = 'rn'
+              AND nh.action_date BETWEEN DATE('{$startOfWeek}') AND DATE('{$endOfWeek}')
+            WHERE cs.client_id = {$client_id}
+            AND nh.notification_header_id IS NULL
+            GROUP BY cs.user_id;
+          ");
+        }
+      }
+
+    return true;
+  }
+
+  public function send_routine_notification(Request $request, $client_id)
+  {
+    $today = now()->format('Y-m-d');
+    $max_no_of_routine_notification = checkMailConfiguration('max_no_of_routine_notification', $client_id);
+
+    $settings = Setting::first();
+    $logo_url = $settings->logo ?? '';
+
+    $client = ClientModel::where('client_id', $client_id)->first();
+    $institution_name = $client->name ?? '';
+    $help_email = $client->help_email ?? '';
+
+    $students = DB::table('adm_trn_notification_headers as nh')
+      ->join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'nh.notification_header_id')
+      ->join('users as u', 'u.id', '=', 'nu.user_id')
+      ->join('adm_tran_course_student as cs', function ($join) use ($client_id) {
+          $join->on('cs.user_id', '=', 'u.id')
+              ->where('cs.client_id', '=', $client_id);
+      })
+      ->join('courses as c', 'c.id', '=', 'cs.course_id')
+      ->join('adm_tran_routine_header as rh', 'rh.course_id', '=', 'cs.course_id')
+      ->join('users as faculty', 'faculty.id', '=', 'rh.user_id')
+      ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'rh.location')
+      ->where('nh.is_sent', '=', 'n')
+      ->where('nu.is_sent', '=', 'n')
+      ->where('nh.platform', '=', 'e')
+      ->where('nh.notification_type', '=', 'rn')
+      ->where('nh.client_id', '=', $client_id)
+      ->select(
+          'nu.notification_user_id',
+          'u.id as user_id',
+          'u.full_name as student_name',
+          'u.email',
+          'c.title as course_name',
+          'faculty.full_name as instructor_name',
+          'rh.class_joining_link',
+          'rh.duration',
+          'rh.start_time',
+          'v.name as venue_name',
+          'nh.notification_header_id',
+          'nu.updated_at',
+          'rh.routine_type'
+      )
+      ->orderByDesc('nu.updated_at')
+      ->limit((int)$max_no_of_routine_notification)
+      ->get();
+
+    // dd($students);
+
+    $notificationUserIds = $students->pluck('notification_user_id')->toArray();
+    $header_id = $students->first()->notification_header_id;
+    $header_data = NotificationHeader::find($header_id);
+
+    NotificationUser::whereIn('notification_user_id', $notificationUserIds)
+        ->update(['updated_at' => now()]);
+
+    if ($header_data && $header_data->platform === 'e') {
+      $email_list = $students->pluck('email')->filter()->unique()->values()->toArray();
+
+      if (!empty($email_list)) {
+        $msg_data = NotificationMessages::where('notification_header_id', $header_id)->first();
+
+        $email_data = [
+          'msg_title'        => $msg_data->msg_title ?? '',
+          'msg_body'         => $msg_data->msg_body ?? '',
+          'email_list'       => $email_list,
+          'logo_url'         => $logo_url,
+          'institution_name' => $institution_name,
+          'help_email'       => $help_email,
+          'students'         => $students,
+        ];
+
+        Utils::sendRoutineNotificationEmail($email_data);
+
+        NotificationUser::where('notification_header_id', $header_id)->whereIn('user_id', $students->pluck('user_id'))->update(['is_sent' => 'y']);
+      }
+    }
+
+    NotificationHeader::join('adm_trn_notification_users as nu', 'nu.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+      ->leftJoin('adm_trn_notification_users as nu2', function ($join) {
+          $join->on('nu2.notification_header_id', '=', 'adm_trn_notification_headers.notification_header_id')
+              ->where('nu2.is_sent', '=', 'n');
+      })
+      ->whereIn('nu.notification_user_id', $notificationUserIds)
+      ->whereNull('nu2.notification_user_id')
+      ->update(['adm_trn_notification_headers.is_sent' => 'y']);
+
     return true;
   }
 }
