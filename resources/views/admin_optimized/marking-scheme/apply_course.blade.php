@@ -270,7 +270,7 @@
             <li class="nav-item">
               <button
                 type="button"
-                class="nav-link "
+                class="nav-link {{$active == 'new' ?  'active' : ''}}"
                 role="tab"
                 data-bs-toggle="tab"
                 data-bs-target="#navs-justified-profile1"

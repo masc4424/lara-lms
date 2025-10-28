@@ -339,6 +339,7 @@ class CourseStructureHelper
                                                         }
                                                       }
                                                     }
+                                                    // dd($user_type);
                                                     if(!in_array($user_type,['s','sv']))
                                                     {
                                                       CourseStructureHelper::$html .= '<div class="d-inline-block me-3">
@@ -379,8 +380,17 @@ class CourseStructureHelper
                                                                     $exam_status = 'publish_result';
                                                                   }
                                                                 }
+                                                              } else {
+                                                                if($general_exam_status['exam_scheduled_status'] == 'completed')
+                                                                {
+                                                                  if($general_exam_status['result_process_status'] == 'i')
+                                                                  {
+                                                                    $exam_status = 'publish_result';
+                                                                  }
+                                                                }
                                                               }
                                                             }
+                                                            // dd($exam_status);
                                                             if($exam_status == 'publish_result') {
                                                               CourseStructureHelper::$html .=  '<form class="form-publish-exam submit-no-disable" id="form_publish_result_'.$content['course_structure_content_session_id'].'" data-title="'.$content['media_title'].'" data-ajax-url="'.route('teacher.examination.confirm_paper_checked',$content['media_content']).'"  action="'.route('teacher.examination.result_process',$content['media_content']).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item">Publish Result</button></form><div class="dropdown-divider"></div>';
                                                             }
