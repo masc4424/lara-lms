@@ -3,6 +3,7 @@
  */
 
 'use strict';
+loadSelect2()
 
 let fv, offCanvasEl;
 
@@ -196,8 +197,8 @@ window.onload = (function () {
   if (courseCompletionChartEl !== null && typeof courseCompletionChartEl !== 'undefined') {
     const courseCompletionChartConfig = {
       chart: {
-        width: 100,
-        height: 145,
+        width: 150,
+        height: 200,
         sparkline: {
           enabled: true
         },
@@ -223,7 +224,7 @@ window.onload = (function () {
               show: false
             },
             value: {
-              fontSize: '22px',
+              fontSize: '28px',
               color: config.colors.headingColor,
               fontWeight: 500,
               offsetY: -5
@@ -246,13 +247,13 @@ window.onload = (function () {
           breakpoint: 1442,
           options: {
             chart: {
-              height: 120
+              height: 160
             },
             plotOptions: {
               radialBar: {
                 dataLabels: {
                   value: {
-                    fontSize: '18px'
+                    fontSize: '24px'
                   }
                 },
                 hollow: {
@@ -266,7 +267,7 @@ window.onload = (function () {
           breakpoint: 1025,
           options: {
             chart: {
-              height: 136
+              height: 180
             },
             plotOptions: {
               radialBar: {
@@ -275,7 +276,7 @@ window.onload = (function () {
                 },
                 dataLabels: {
                   value: {
-                    fontSize: '18px'
+                    fontSize: '24px'
                   }
                 }
               }
@@ -286,7 +287,7 @@ window.onload = (function () {
           breakpoint: 769,
           options: {
             chart: {
-              height: 120
+              height: 160
             },
             plotOptions: {
               radialBar: {
@@ -301,7 +302,7 @@ window.onload = (function () {
           breakpoint: 426,
           options: {
             chart: {
-              height: 145
+              height: 200
             },
             plotOptions: {
               radialBar: {
@@ -321,7 +322,7 @@ window.onload = (function () {
           breakpoint: 376,
           options: {
             chart: {
-              height: 105
+              height: 145
             },
             plotOptions: {
               radialBar: {

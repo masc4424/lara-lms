@@ -24,7 +24,7 @@
     <div class="card">
       <div class="card-body">
         @if(isset($report_count['country']['info']) && $report_count['country']['info'])
-          <h6 class="mb-4">Overview ({{$report_count['country']['info']->name}})</h6>
+          <h6 class="mb-2">Overview ({{$report_count['country']['info']->name}})</h6>
         @else
           <h4>No Country Data Available</h4>
         @endif
@@ -133,47 +133,94 @@
             <!-- Left Section Content -->
             <div class="card-body">
               <div class="row">
+                <!-- First Row: Admin, Program Manager, Teacher -->
                 @foreach($states_data['count'] as $state_count_key=>$state_count_val)
-                <div class="col-md-6 pe-none cursor-default">
+                  @if($state_count_val->role_name == 'Admin')
+                  <div class="col-md-4 pe-none cursor-default">
+                    <div class="d-flex align-items-start card-widget-1 pb-3">
+                      <span class="btn btn-group-sm btn-label-danger mt-0 me-3">
+                        <span>
+                          <i class="fa fa-user-gear mt-1 mb-1 fa-5 me-lg-n2 ms-lg-n1"></i>
+                        </span>
+                      </span>
+                      <div>
+                        <p class="mb-0 fw-medium text-body">{{ $state_count_val->role_name }}</p>
+                        <h4 class="mb-2">{{ $state_count_val->number_role_user }}</h4>
+                      </div>
+                    </div>
+                  </div>
+                  @endif
+                @endforeach
+                
+                @foreach($states_data['count'] as $state_count_key=>$state_count_val)
+                  @if($state_count_val->role_name == 'Program Manager')
+                  <div class="col-md-4 pe-none cursor-default">
+                    <div class="d-flex align-items-start card-widget-1 pb-3">
+                      <span class="btn btn-group-sm btn-label-success mt-0 me-3">
+                        <span>
+                          <i class="fa fa-users-rays mt-1 mb-1 fa-5 me-lg-n2 ms-lg-n1"></i>
+                        </span>
+                      </span>
+                      <div>
+                        <p class="mb-0 fw-medium text-body">{{ $state_count_val->role_name }}</p>
+                        <h4 class="mb-2">{{ $state_count_val->number_role_user }}</h4>
+                      </div>
+                    </div>
+                  </div>
+                  @endif
+                @endforeach
+                
+                @foreach($states_data['count'] as $state_count_key=>$state_count_val)
+                  @if($state_count_val->role_name == 'Teacher')
+                  <div class="col-md-4 pe-none cursor-default">
+                    <div class="d-flex align-items-start card-widget-1 pb-3">
+                      <span class="btn btn-group-sm btn-label-info mt-0 me-3">
+                        <span>
+                          <i class="fa fa-chalkboard-user mt-1 mb-1 fa-5 me-lg-n1 ms-lg-n2"></i>
+                        </span>
+                      </span>
+                      <div>
+                        <p class="mb-0 fw-medium text-body">{{ $state_count_val->role_name }}</p>
+                        <h4 class="mb-2">{{ $state_count_val->number_role_user }}</h4>
+                      </div>
+                    </div>
+                  </div>
+                  @endif
+                @endforeach
+                
+                <!-- Second Row: Student, Certificates -->
+                @foreach($states_data['count'] as $state_count_key=>$state_count_val)
+                  @if($state_count_val->role_name == 'Student')
+                  <div class="col-md-4 pe-none cursor-default">
+                    <div class="d-flex align-items-start card-widget-1 pb-3">
+                      <span class="btn btn-group-sm btn-label-primary mt-0 me-3">
+                        <span>
+                          <i class="fa fa-user-graduate mt-1 mb-1 fa-5 me-lg-n1 ms-lg-n1"></i>
+                        </span>
+                      </span>
+                      <div>
+                        <p class="mb-0 fw-medium text-body">{{ $state_count_val->role_name }}</p>
+                        <h4 class="mb-2">{{ $state_count_val->number_role_user }}</h4>
+                      </div>
+                    </div>
+                  </div>
+                  @endif
+                @endforeach
+                
+                <!-- Static Certificates Card -->
+                <div class="col-md-4 pe-none cursor-default">
                   <div class="d-flex align-items-start card-widget-1 pb-3">
-                    @if($state_count_val->role_name == 'Student')
-                    <span class="btn btn-group-sm btn-label-primary mt-0 me-3">
+                    <span class="btn btn-group-sm btn-label-warning mt-0 me-3">
                       <span>
-                        <i class="fa fa-user-graduate mt-1 mb-1 fa-5 me-lg-n1 ms-lg-n1"></i>
+                        <i class="fa fa-certificate mt-1 mb-1 fa-5 me-lg-n1 ms-lg-n1"></i>
                       </span>
                     </span>
-                    @elseif($state_count_val->role_name == 'Teacher')
-                    <span class="btn btn-group-sm btn-label-info mt-0 me-3">
-                      <span>
-                        <i class="fa fa-chalkboard-user mt-1 mb-1 fa-5 me-lg-n1 ms-lg-n2"></i>
-                      </span>
-                    </span>
-                    @elseif($state_count_val->role_name == 'Admin')
-                    <span class="btn btn-group-sm btn-label-danger mt-0 me-3">
-                      <span>
-                        <i class="fa fa-user-gear mt-1 mb-1 fa-5 me-lg-n2 ms-lg-n1"></i>
-                      </span>
-                    </span>
-                    @elseif($state_count_val->role_name == 'Program Manager')
-                    <span class="btn btn-group-sm btn-label-success mt-0 me-3">
-                      <span>
-                        <i class="fa fa-users-rays mt-1 mb-1 fa-5 me-lg-n2 ms-lg-n1"></i>
-                      </span>
-                    </span>
-                    @else
-                    <span class="btn btn-icon btn-label-danger mt-2 me-2">
-                      <span>
-                        <i class="fa-solid fa-user-gear mt-2 ti-xs m-2"></i>
-                      </span>
-                    </span>
-                    @endif
                     <div>
-                      <p class="mb-0 fw-medium text-body">{{ $state_count_val->role_name }}</p>
-                      <h4 class="mb-2">{{ $state_count_val->number_role_user }}</h4>
+                      <p class="mb-0 fw-medium text-body">Certificates</p>
+                      <h4 class="mb-2">0</h4>
                     </div>
                   </div>
                 </div>
-                @endforeach
               </div>
             </div>
           </div>
@@ -211,40 +258,50 @@
             <div class="card-body">
               <!-- Course Completion -->
               <div class="mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <div>
+                <div class="row align-items-center mb-2">
+                  <div class="col-5">
                     <h6 class="m-0">Course Completion</h6>
                     <p class="mb-0 text-muted small">Percentage</p>
                   </div>
-                  <h5 class="mb-0">85%</h5>
-                </div>
-                <div class="progress" style="height: 6px;">
-                  <div class="progress-bar bg-danger" role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="col-7">
+                    <div class="d-flex align-items-center">
+                      <div class="progress flex-grow-1 me-3" style="height: 6px;">
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                      </div>
+                      <h5 class="mb-0">85%</h5>
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <!-- Attendance -->
               <div class="mb-4">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <div>
+                <div class="row align-items-center mb-2">
+                  <div class="col-5">
                     <h6 class="m-0">Attendance</h6>
                     <p class="mb-0 text-muted small">Percentage</p>
                   </div>
-                  <h5 class="mb-0">88%</h5>
-                </div>
-                <div class="progress" style="height: 6px;">
-                  <div class="progress-bar bg-primary" role="progressbar" style="width: 88%" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100"></div>
+                  <div class="col-7">
+                    <div class="d-flex align-items-center">
+                      <div class="progress flex-grow-1 me-3" style="height: 6px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: 88%" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100"></div>
+                      </div>
+                      <h5 class="mb-0">88%</h5>
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <!-- Certificate Issued -->
               <div>
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <div>
+                <div class="row align-items-center mb-2">
+                  <div class="col-5">
                     <h6 class="m-0">Certificate Issued</h6>
                     <p class="mb-0 text-muted small">Count</p>
                   </div>
-                  <h5 class="mb-0">5.5K</h5>
+                  <div class="col-7">
+                    <h5 class="mb-0">5.5K</h5>
+                  </div>
                 </div>
               </div>
             </div>
@@ -284,6 +341,7 @@
               <th>Teachers</th>
               <th>P.M</th>
               <th>Admins</th>
+              <th>Certificate</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -295,6 +353,7 @@
               <td>{{$institute_value->Teacher}}</td>
               <td>{{$institute_value->pm}}</td>
               <td>{{$institute_value->Admin}}</td>
+              <td>{{$certificate_issued}}</td>
               <td>
                 <a href="{{ route('reports.user_structure_count_report', $institute_value->academic_struct_id) }}" class="btn btn-label-primary">
                   <i class="ti ti-arrow-right"></i>
