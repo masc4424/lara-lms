@@ -47,8 +47,7 @@ class GradeBookController extends Controller
                 });
                 $studentGrade = $studentGrade->join('users as u', 'u.id', 'adm_tran_course_student_grade.student_id');
                 $studentGrade = $studentGrade->where('c.id', $id)->where('adm_tran_course_student_grade.process_status','p');
-                //dd($studentGrade);
-
+                
                 if(isset($request->search['value']) && !empty($request->search['value'])){
                 $studentGrade = $studentGrade->get();
                 }
