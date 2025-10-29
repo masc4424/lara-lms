@@ -28,7 +28,7 @@ use App\AccountWiseDataFetchModel;
 use App\AnnouncementModel;
 use App\Models\ActivityLog;
 use App\Models\RoutineLessonPlanSession;
-
+use App\AcademicStructModel;
 
 
 use Carbon\Carbon;
@@ -58,7 +58,7 @@ class AdminController extends Controller
      */
 
    
-    public function index()
+    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null)
     {
 
 
@@ -624,11 +624,89 @@ class AdminController extends Controller
 
             /*Arky write new pi_squer_dashboar development*/
 
+            if($city_id==null && $state_id==null && $country_id==null)
+            {
+                $countryStruct = AcademicStructModel::where('client_id', Auth::user()->client_id)
+                    ->where('academic_type_id', 9)
+                    ->orderBy('name','asc')
+                    ->first();
+                // dd($countryStruct);
+                if ($countryStruct) {
+                    // dd("in if");
+                    $country_id = $countryStruct->academic_struct_id;
+                } else {
+                    // dd("in else");
+                    $country_id = null;
+                }
+            }
+        
+            
+            if($city_id)
+            {
+            if($state_id==null)
+            {
+                $state_id = AcademicStructModel::where('academic_struct_id',$city_id)->first()->parent_academic_struct_id;
+            } 
+            
+            if($country_id==null)
+            {
+                $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+            }
+            }
+
+            if($state_id)
+            {
+            
+            if($country_id==null)
+            {
+                $country_id =AcademicStructModel::where('academic_struct_id',$state_id)->first()->parent_academic_struct_id;
+
+            }
+            if($city_id==null)
+            {
+                $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+            }
+            }
+
+            if($country_id)
+            {
+            
+            if($state_id==null)
+            {
+                $state_id = AcademicStructModel::where('parent_academic_struct_id',$country_id)->orderBy('name','asc')->first()->academic_struct_id;
+            }
+            if($city_id==null)
+            {
+                $city_id = AcademicStructModel::where('parent_academic_struct_id',$state_id)->orderBy('name','asc')->first()->academic_struct_id;
+            }
+            }
+
+            
+
+        
+            $this->data['report_count'] = User::getReportUserCount($city_id,$state_id,$country_id);
+
+            //dd($this->data['report_count']['center_details']);
+            
+        
+
+            $this->data['city_id_param'] = $city_id;
+
+
+            $this->data['state_id_param'] = $state_id;
+            $this->data['country_id_param'] = $country_id;
+
+            $this->data['title'] = "User Count";    
+            $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
+            $this->data['certificate_issued'] = "1.2k" ;
+            return view(theme_admin.'.pi_square_dashboard.pi_square_dashboard', $this->data);
 
 
 
 
-            return view(theme_admin.'.index',$this->data);
+
+            // return view(theme_admin.'.index',$this->data);
         }
 
     }
