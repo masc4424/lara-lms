@@ -636,7 +636,7 @@ $( document ).ready(function() {
       // ? Delete existing event data to current events object and refetch it to display on calender
       // ? You can write below code to AJAX call success response
       Swal.fire({
-        title: 'Are you sure you want to remove this schedule ?',
+        title: 'Are you sure you want to remove this Event ?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonText: 'Yes',
