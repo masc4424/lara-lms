@@ -29,73 +29,64 @@ use App\Models\ActivityLog;
 
 class GradeBookController extends Controller
 {
-    public function index(Request $request,$id)
+    public function index(Request $request,$id, $type = null)
     {
         
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
-        $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
-
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);     
-
-        if(isset($request->percent)){
-            $this->data['percent'] = $request->percent;
-        } 
-        
-
-        $this->data['id'] = $id;
-        // dd($this->data['id']);
         $this->data['row'] = Course::find($id);
-        $this->data['title'] = __('adminstaticword.Gradebook');
-        $this->data['custom_js'] = 'course_marking_scheme.js';
-        $this->data['gd_scheme'] = ResultFormateMarksDivision::where('course_id', $id)->count();
-        $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
-        $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-        $this->data['courses'] = Course::getClientCourse();
-        $this->data['sections'] = SectionModel::programSectionConCatData($id);
-        //dd($this->data['sections']);
-        if(isset($request->section_id)){
-            $this->data['section_id'] = $section_id = $request->section_id;
-        } else {
-            if(isset($this->data['sections']) && !empty($this->data['sections'])){
-                $this->data['section_id']= $section_id = $this->data['sections'][0]->section_id;
-            } else {
-                $this->data['section_id']= $section_id = [];
+
+        if($request->ajax()) {
+            if($type == 'provisional')
+            {
+
+                $studentGrade = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*','u.full_name','u.email')
+                ->join('courses as c', function($join){
+                    $join->on('c.mst_courses_id', 'adm_tran_course_student_grade.mst_course_id')
+                    ->on('c.term_id', 'adm_tran_course_student_grade.term_id');                    
+                });
+                $studentGrade = $studentGrade->join('users as u', 'u.id', 'adm_tran_course_student_grade.student_id');
+                $studentGrade = $studentGrade->where('c.id', $id)->where('adm_tran_course_student_grade.process_status','p');
+                //dd($studentGrade);
+
+                if(isset($request->search['value']) && !empty($request->search['value'])){
+                $studentGrade = $studentGrade->get();
+                }
+                
+                return DataTables::of($studentGrade)
+                    ->make(true);
             }
+            else
+            {
+    
+             $studentGrade = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*','u.full_name','u.email')
+                ->join('courses as c', function($join){
+                    $join->on('c.mst_courses_id', 'adm_tran_course_student_grade.mst_course_id')
+                    ->on('c.term_id', 'adm_tran_course_student_grade.term_id');                    
+                });
+                $studentGrade = $studentGrade->join('users as u', 'u.id', 'adm_tran_course_student_grade.student_id');
+                $studentGrade = $studentGrade->where('c.id', $id)->where('adm_tran_course_student_grade.process_status','f');
+                //dd($studentGrade);
+
+                if(isset($request->search['value']) && !empty($request->search['value'])){
+                $studentGrade = $studentGrade->get();
+                }
+                
+                return DataTables::of($studentGrade)
+                    ->make(true);
+            }        
+  
+            return response()->json($records);
         }
 
-        //dd($this->data['section_id']);
-        
+        $this->data['dt_ajax_url'] = route('teacher.gradebook.index',[$id,'provisional']);
+        $this->data['dt_ajax_url_new'] = route('teacher.gradebook.index',[$id,'final']);
 
-        $this->data['header_indexes'] = [];
-
-        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_mst_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
-        ->join('courses as c','c.mst_courses_id','msc.mst_course_id')->where('c.id', $id)->first();
-
-        if(!empty($section_id)){
-            $up_sec = explode(',',$section_id);
-        } else {
-            $up_sec[0] = 0;
-        }
-
-        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.','.$up_sec[0].')');
-        //dd($this->data['header_data']);
-        $hdata = collect($this->data['header_data']);
-        $this->data['header_indexes'] = $hdata->keys()->toArray();
-        //dd($indexes);
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0,'.$up_sec[0].')');
-
-        //dd($grade_student_data);
-        $groupedData = array();
-        if(isset($grade_student_data) && !empty($grade_student_data)){
-            $dataCollection = collect($grade_student_data);
-            // Group by `user_id`
-            $groupedData = $dataCollection->groupBy('user_id');
-        }
-        $this->data['gd_student_list'] = $groupedData;
         //dd($this->data['gd_student_list']);
-        $this->data['tab_content'] = view(view_teacher.'.course.tabs.list_gradebook', $this->data)->render();
+        $this->data['active'] = 'provisional';
+        $this->data['title'] = __('adminstaticword.Gradebook');
+        $this->data['custom_js'] = 'edit_gradebook.js';
+        $this->data['tab_content'] = view(view_teacher.'.course.tabs.list_gradebook_new', $this->data)->render();
         return view(view_teacher.'.course.form', $this->data); 
           
     }
