@@ -2538,7 +2538,7 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('gradebook')->group(function () {
-                    Route::any('/', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
+                    Route::any('/{type?}', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
                     Route::get('/scheme-details-info/{header_id}/{course_id}', 'GradeBookController@schemeDetailsInfo')
                                 ->where('header_id', '[0-9]+')  
                                 ->name('grading-certificate.gradebook.scheme-details-info');
