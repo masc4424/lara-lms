@@ -195,12 +195,6 @@ $(function () {
     $('#term_id').change();
   }
 
-  //Allow Class for all Section
-  $('input[name="allow_for_all_sections"]').on('change', function (e) {
-    var afas = $('input[name="allow_for_all_sections"]:checked').val();
-    (afas=='y') ? ($('#section_id').prop("disabled", true),$('#section_id').val([]).change(),$('#section_id').removeAttr('required')) : ($('#section_id').prop("disabled", false),$('#section_id').attr('required','required'));  
-  })
-
   // Class Mode Change
   $('input[name="class_mode"]').on('change', function (e) {
     var cm = $('input[name="class_mode"]:checked').val();
@@ -211,7 +205,7 @@ $(function () {
 
   $('input[name="isRepetition"]').on('change', function (e) {
     ($(this).is(':checked')) ? $(".repetition-fields").removeClass('d-none') : $(".repetition-fields").addClass('d-none');
-    ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', '');
+    // ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', '');
   });
 
   $('input[name="online_platform"]').on('change', function (e) {
