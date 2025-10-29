@@ -623,6 +623,8 @@ Route::prefix('question')->group(function (){
                     Route::any('security/{id}','MyCTOController@security')->name('cto.security');
                     Route::any('/export-criteria','MyCTOController@export_criteria')->name('cto.export_criteria');
                     Route::any('/export','MyCTOController@export')->name('cto.export');
+                    Route::post('/change-status','MyCTOController@change_status')->name('cto.change_status');
+
                 });
 
                 /*Student*/
