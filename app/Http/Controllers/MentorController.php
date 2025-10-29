@@ -51,6 +51,10 @@ class MentorController extends Controller
           ->where('users.client_id',Auth::User()->client_id)
           ->where('users.is_deleted','n')
           ->orderBy('users.id', 'desc');
+    if(!empty($parentChildAccount))
+    { 
+      $mentor = $mentor->whereIn('asur.academic_struct_id',$parentChildAccount);
+    } 
 
     if($request->mobile_no)
     {
@@ -81,49 +85,59 @@ class MentorController extends Controller
     ])
     ->get();
 
+    if(permissionCheck(['mentor_delete', 'All Permission'])) {
+      $mentor_delete = true;
+    } else {
+      $mentor_delete = false;
+    }
+    if(permissionCheck(['mentor_student_list','All Permission'])) {
+      $mentor_student_list = true;
+    }
+    else{
+      $mentor_student_list = false;
+    }
  
-        return DataTables::of($mentor)
-            ->addIndexColumn()
-            ->addColumn('user_id', function($row) {
-                return $row->id;
-            })
-            ->addColumn('teacher_name', function($row) {
-              return '<div class="d-flex justify-content-start align-items-center user-name">
-              <div class="d-flex flex-column">
-                <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
-                <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
-              </div>
-            </div>';
-            })
-            ->addColumn('department_name', function($row) {
-              return $row->account_name;
-            })
-            ->addColumn('total_students', function($row) {
-              return $row->student_count;
-            })
-            ->addColumn('action', function($row){
-              $btn = '';
-              if(permissionCheck(['mentor_delete','All Permission'])) {
-                $btn = '<div class="d-inline-block">
-                          <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="text-primary ti ti-dots-vertical"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end m-0">
-                            <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->full_name.'" action="'.route("mentors.delete", $row->id).'" method="post">
-                              '.csrf_field().'
-                              <button type="submit" class="dropdown-item text-danger"><i class="text-danger ti ti-trash me-1"></i>'.__('adminstaticword.Delete').' '.__('adminstaticword.Mentor').'</button>
-                            </form>
-                          </div>
-                        </div>';
-              }
-              if(permissionCheck(['mentor_student_list','All Permission'])) {
-
-                $btn .= '<a href="'.route("mentors.students", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
-              }
-                return $btn;
-              })
-            ->rawColumns(['action', 'teacher_name'])
-            ->make(true);
+      return DataTables::of($mentor)
+        ->addIndexColumn()
+        ->addColumn('user_id', function($row) {
+            return $row->id;
+        })
+        ->addColumn('teacher_name', function($row) {
+          return '<div class="d-flex justify-content-start align-items-center user-name">
+          <div class="d-flex flex-column">
+            <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+            <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
+          </div>
+        </div>';
+        })
+        ->addColumn('department_name', function($row) {
+          return $row->account_name;
+        })
+        ->addColumn('total_students', function($row) {
+          return $row->student_count;
+        })
+        ->addColumn('action', function($row) use($mentor_delete, $mentor_student_list) {
+          $btn = '';
+          if($mentor_delete) {
+            $btn = '<div class="d-inline-block">
+                      <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="text-primary ti ti-dots-vertical"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end m-0">
+                        <form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->full_name.'" action="'.route("mentors.delete", $row->id).'" method="post">
+                          '.csrf_field().'
+                          <button type="submit" class="dropdown-item text-danger"><i class="text-danger ti ti-trash me-1"></i>'.__('adminstaticword.Delete').' '.__('adminstaticword.Mentor').'</button>
+                        </form>
+                      </div>
+                    </div>';
+          }
+          if($mentor_student_list) {
+            $btn .= '<a href="'.route("mentors.students", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
+          }
+            return $btn;
+          })
+        ->rawColumns(['action', 'teacher_name'])
+        ->make(true);
       } catch (Exception $e) {
           return null;
       }
@@ -276,7 +290,17 @@ class MentorController extends Controller
   {
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if ($request->ajax()) {
-      $mentee = User::join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
+      $mentee = User::join('model_has_roles as mhr','mhr.model_id','users.id')
+        //->join('roles as r','r.id','mhr.role_id')
+        ->join('roles as r',function($join){
+            $join->on('r.id','mhr.role_id')
+            ->where('student_specific','y');
+        })
+        ->join('adm_trn_academic_structure_user_role as asur',function($join){
+          $join->on('asur.user_id','users.id')
+          ->on('r.id','asur.role_id');
+        })
+        ->join('adm_tran_mentor_assign as ma','ma.student_id','users.id')
         ->join('adm_tran_program_student as ps',function($join) {
           $join->on('ps.user_id','users.id')
               ->where('ps.is_active','y');
@@ -284,9 +308,9 @@ class MentorController extends Controller
         ->join('adm_mst_university_program as up','up.university_program_id','ps.university_program_id')
         ->leftJoin('adm_mst_program as p','ps.program_id','p.program_id')
         ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
+        ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
         ->where('ma.is_active','y')
         ->where('ma.teacher__id',$mentor_id)
-        ->where('users.user_type','s')
         ->where('users.client_id',Auth::User()->client_id)
         ->where('users.is_deleted','n')
         ->groupBy('users.id')
@@ -301,6 +325,10 @@ class MentorController extends Controller
           DB::raw('ast.name as account_name'),
           DB::raw("CONCAT(SUBSTRING(users.fname, 1, 1), SUBSTRING(users.lname, 1, 1)) AS student_short_name"),
         ]);
+        if(!empty($parentChildAccount))
+        {
+          $mentee = $mentee->whereIn('up.academic_struct_id',$parentChildAccount);
+        }
         if($request->term_id)
         {
           $mentee = $mentee->where('ps.term_id',$request->term_id);
@@ -330,18 +358,26 @@ class MentorController extends Controller
           $mentee =$mentee->where('users.identification_number','like','%'.$request->identification_number.'%');
         }
 
+        if(permissionCheck(['change_mentor','All Permission'])){
+          $change_mentor = true;
+        } else {
+          $change_mentor = false;
+        }
+
+        if(permissionCheck(['mentee_details','All Permission'])){
+          $mentee_details = true;
+        } else {
+          $mentee_details = false;
+        }
+
       return DataTables::of($mentee)
           ->addIndexColumn()
           ->addColumn('student_name', function ($row) {
             $shortname = strtoupper(substr($row->student_short_name, 0, 2));
             $image_path = default_user_profile_image($shortname, "rounded-circle");
-  
-            if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-              $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
-            } else {
-                $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
-            }
-  
+
+            $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+            
             return '<div class="d-flex align-items-center gap-2">
                         <div class="avatar-wrapper">
                             <div class="avatar me-2">' . $image_path . '</div>
@@ -369,9 +405,9 @@ class MentorController extends Controller
             
             return $completedSessions;
           })
-          ->addColumn('action', function($row) use ($mentor_id) {
+          ->addColumn('action', function($row) use ($mentor_id, $change_mentor ,$mentee_details) {
             $btn = '';
-            if(permissionCheck(['change_mentor','All Permission'])){
+            if($change_mentor){
             $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="text-primary ti ti-dots-vertical"></i>
@@ -384,7 +420,7 @@ class MentorController extends Controller
                       </div>
                     </div>';
             }
-          if(permissionCheck(['mentee_details','All Permission'])){
+          if($mentee_details){
             $btn .= '<a href="'.route("mentors.student_details", $row->id).'" class="btn btn-sm btn-icon btn-label-primary"><i class="text-primary ti ti-arrow-right"></i></a>';
           }
             return $btn;
@@ -424,7 +460,18 @@ class MentorController extends Controller
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
     if ($request->ajax()) {
-      $users =  User::join('adm_tran_program_student as ps',function($join) {
+      $users =  User::join('model_has_roles as mhr','mhr.model_id','users.id')
+                    //->join('roles as r','r.id','mhr.role_id')
+                    ->join('roles as r',function($join){
+                        $join->on('r.id','mhr.role_id')
+                        ->where('student_specific','y');
+                    })
+
+                    ->join('adm_trn_academic_structure_user_role as asur',function($join){
+                      $join->on('asur.user_id','users.id')
+                      ->on('r.id','asur.role_id');
+                    })
+                    ->join('adm_tran_program_student as ps',function($join) {
                         $join->on('ps.user_id','users.id')
                             ->where('ps.is_active','y');
                       })
@@ -435,11 +482,16 @@ class MentorController extends Controller
                     $join->on('ma.student_id','users.id')
                           ->where('ma.is_active','y'); 
                   })
+                  ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                   ->whereNull('ma.student_id') 
-                  ->where('users.user_type','s')
                   ->where('users.client_id',Auth::User()->client_id)
                   ->where('users.is_deleted','n')
                   ->orderBy('users.id', 'desc');
+
+                  if(!empty($parentChildAccount))
+                  {
+                    $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                  }
 
                   if($request->term_id)
                   {
@@ -1336,6 +1388,12 @@ class MentorController extends Controller
             ])
             ->get();
 
+            if(permissionCheck(['change_mentor','All Permission'])){
+              $change_mentor = true;
+            } else {
+              $change_mentor = false;
+            }
+
         return DataTables::of($pending_list)
             ->addIndexColumn()
             ->addColumn('mentee_name', function($row) {
@@ -1369,9 +1427,9 @@ class MentorController extends Controller
                 }
                 return '';
             })
-            ->addColumn('action', function($row) {
+            ->addColumn('action', function($row) use($change_mentor) {
                 $btn = '';
-                if(permissionCheck(['change_mentor','All Permission'])){
+                if($change_mentor){
                     if ($row->mentor_assign_id && $row->teacher_id) {
                         $btn = '<a href="javascript:void(0);"
                                     data-action="'.route("mentors.change_mentor_with_reason",[$row->teacher_id, $row->id]).'" 
