@@ -4667,6 +4667,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['country_id_param'] = $country_id;
 
         $this->data['title'] = "User Count";    
+        $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
         return view(view_admin.'.reports.user_count', $this->data);
         
 
