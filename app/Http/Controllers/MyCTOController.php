@@ -87,7 +87,7 @@ class MyCTOController extends Controller
                       ->where('users.is_deleted','n')
                       ->where('users.client_id', Auth::User()->client_id)
                       ->whereIn('users.user_type',['op','t'])
-                      ->where('users.status', 1) // Only active CTOs
+                      // ->where('users.status', 1) // Only active CTOs
                       ->where(function($con){
                           $con->where('users.suppot_user_type','<>','c')
                               ->orWhereNull('users.suppot_user_type');
