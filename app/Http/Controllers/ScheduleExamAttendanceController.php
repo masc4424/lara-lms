@@ -274,7 +274,7 @@ class ScheduleExamAttendanceController extends Controller
 
 
     WHERE
-        `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.' AND (aes.attendence_status = "i" or aes.attendence_status is null)
+        `es`.`client_id` = '.Auth::user()->client_id.' AND frqp.exam_schedule_foil_id = '.$foil_id.'
     GROUP BY ess.registration_no, frqp.foil_registration_question_papper_id
     ORDER BY ess.registration_no;';
 
