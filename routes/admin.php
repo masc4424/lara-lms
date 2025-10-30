@@ -639,6 +639,8 @@ Route::prefix('question')->group(function (){
                     Route::any('security/{id}','MyCTOController@security')->name('cto.security');
                     Route::any('/export-criteria','MyCTOController@export_criteria')->name('cto.export_criteria');
                     Route::any('/export','MyCTOController@export')->name('cto.export');
+                    Route::post('/change-status','MyCTOController@change_status')->name('cto.change_status');
+
                 });
 
                 /*Student*/
@@ -2538,7 +2540,7 @@ Route::prefix('question')->group(function (){
                 });
 
                 Route::prefix('gradebook')->group(function () {
-                    Route::any('/', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
+                    Route::any('/{type?}', 'GradeBookController@index')->name('grading-certificate.gradebook.index');
                     Route::get('/scheme-details-info/{header_id}/{course_id}', 'GradeBookController@schemeDetailsInfo')
                                 ->where('header_id', '[0-9]+')  
                                 ->name('grading-certificate.gradebook.scheme-details-info');

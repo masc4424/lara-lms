@@ -129,6 +129,10 @@ use App\Models\ExamScheduleVenueModel;
 use App\Models\BulkImportValidation;
 use App\Models\SystemDowloadGnFile;
 use App\MstCourse;
+use App\Models\BulkImportValidationRule;
+use App\Models\HolyDayType;
+use App\Models\ExamScheduleFoilModel;
+use App\Models\BulkQuestionTagging;
 use App\Helpers\ImageHelper;
 use ZipArchive;
 
@@ -2046,10 +2050,12 @@ class BulkImportContoller extends Controller
 
       ];
 
-      $bqt_id=DB::table('adm_tran_bulk_question_tagging')->insertGetId($bqt);
+
+      $bulkQuestionTagging = BulkQuestionTagging::create($bqt);
+
+      $bqt_id = $bulkQuestionTagging->bulk_question_tagging_id;
       ActivityLog::create_activity_log('create', 'Bulk Question Tagging', $bqt_id);
    
-
     }    
     
 
@@ -3532,9 +3538,8 @@ class BulkImportContoller extends Controller
 
      
       /*Start Fetch validation rule */
-      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
-            ->select('ambivr.*')
-            ->get();
+      $select_type = BulkImportValidationRule::all();
+
       /*End Fetch validation rule */
 
       /*Start Fetch validation rule selected for particular field */
@@ -4215,9 +4220,8 @@ class BulkImportContoller extends Controller
         );
       }
 
-      $select_type = DB::table('adm_mst_bulk_import_validation_rule as ambivr')
-            ->select('ambivr.*')
-            ->get();
+      $select_type = BulkImportValidationRule::all();
+
 
         $i = $request->input('i');
         $new_qua = '';
@@ -5808,7 +5812,7 @@ class BulkImportContoller extends Controller
 
         /*Template*/
 
-        $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+        $this->data['templates'] = CourseTemplateHeaderModel::from('adm_tran_course_template_header as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -6007,7 +6011,7 @@ class BulkImportContoller extends Controller
 
       /*Template*/
 
-      $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+      $this->data['templates'] = CourseTemplateHeaderModel::from('adm_tran_course_template_header as t1')
       ->select('t1.name')
       ->where('t1.client_id',Auth::User()->client_id)
       ->where('t1.is_active','y')
@@ -6119,7 +6123,7 @@ class BulkImportContoller extends Controller
 
       /*Template*/
 
-      $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+      $this->data['templates'] = CourseTemplateHeaderModel::from('adm_tran_course_template_header as t1')
       ->select('t1.name')
       ->where('t1.client_id',Auth::User()->client_id)
       ->where('t1.is_active','y')
@@ -9580,7 +9584,7 @@ class BulkImportContoller extends Controller
         ->where('t1.is_active','y')
         ->get();
 
-        $this->data['templates'] = DB::table('adm_tran_course_template_header as t1')
+        $this->data['templates'] = CourseTemplateHeaderModel::from('adm_tran_course_template_header as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -9982,7 +9986,7 @@ class BulkImportContoller extends Controller
 
        $this->data['semester'] = ProgramModel::where('client_id',  Auth::user()->client_id)->select('name')->get();
 
-       $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+       $this->data['mst_question_type'] = QuestionTypeModel::where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
 
         return view(theme_admin.'.bulk_import.form_question_type_bulk_data_modify_for_all',$this->data);
       }
@@ -10061,7 +10065,7 @@ class BulkImportContoller extends Controller
         ->first();
        
 
-         $holy_day_type = DB::table('adm_mst_holy_day_type as t1')
+         $holy_day_type = HolyDayType::from('adm_mst_holy_day_type as t1')
         ->select('t1.name')
         ->where('t1.client_id',Auth::User()->client_id)
         ->where('t1.is_active','y')
@@ -10266,7 +10270,7 @@ class BulkImportContoller extends Controller
   }
   public function foil_no_by_exam_venue_id(Request $request ,$id)
   {
-      $schedule_foil = DB::table('adm_tran_exam_schedule_foil as esf')
+      $schedule_foil = ExamScheduleFoilModel::from('adm_tran_exam_schedule_foil as esf')
                             ->select('esf.foil_no as foil_no','esf.exam_schedule_foil_id')
                             ->where('esf.venue_id',$id)
                             ->groupBy('esf.exam_schedule_foil_id')
@@ -11324,7 +11328,7 @@ class BulkImportContoller extends Controller
           //  if(isset($no_of_optional_subjects[$key]) || isset($no_of_compulsory_subjects[$key]))
          //   {
 
-              $select_course_criteria = DB::table('adm_tran_course_criteria as cc')
+              $select_course_criteria = CourseCriteriaModel::from('adm_tran_course_criteria as cc')
               ->where('cc.university_program_id',$val)
               ->where('cc.program_id',$program_id[$key])
               ->first();
@@ -11387,7 +11391,7 @@ class BulkImportContoller extends Controller
       ->orderBy('upcs.program_id')
       ->get()
       ->map(function ($t1) {
-          $cc = DB::table('adm_tran_course_criteria as cc')
+          $cc = CourseCriteriaModel::from('adm_tran_course_criteria as cc')
               ->select('cc.number_of_core_course', 'cc.number_of_elective_course')
               ->where('cc.university_program_id', $t1->university_program_id)
               ->where('cc.program_id', $t1->program_id)
@@ -11615,7 +11619,7 @@ class BulkImportContoller extends Controller
           return response()->json(['error' => 'Data not found.']);
         }
 
-        $this->data['user_image'] = DB::table('users')->select('user_img')->where('identification_number', $this->data['row']->c1)->first();
+        $this->data['user_image'] = User::select('user_img')->where('identification_number', $this->data['row']->c1)->first();
 
         $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id', $this->data['row']->bulk_import_header_id)->first();
 

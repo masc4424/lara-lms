@@ -52,7 +52,7 @@ class CourseProgressController extends Controller
     return \Response::json(['html'=>$formHtml, 'action'=>route('student.course.view_question', ['id', $id])]);
   }
 
-  public function fetch_student_progress(Request $request){
+  public function fetch_student_progress_Back(Request $request){
 
 
     $quiz_weightage = 0; $quiz_actual_marks = 0; $quiz_full_marks = 0; $quiz_wed_marks = 0;
@@ -204,6 +204,38 @@ class CourseProgressController extends Controller
       $this->data['grade_student_data'] = $grade_student_data;
       $this->data['marking_scheme_value'] = $marking_scheme_value;
       //dd($this->data['grade_student_data']);
+
+    $formHtml = view(view_student.'.course.tabs.std_progress_ajax', $this->data)->render();
+    return \Response::json(['html'=>$formHtml]);
+  }
+
+  public function fetch_student_progress(Request $request){
+
+    $student_id = $request->student_id;
+    $course_id = $request->course_id;
+
+    $studentGrade = CourseStudentModel::from('adm_tran_course_student as cs')                        
+    ->join('courses as c', 'c.id', 'cs.course_id')
+    ->join('users as u', 'u.id', 'cs.user_id')    
+    ->Join('adm_tran_program_student as ps', function($join) {
+    $join->on('ps.user_id', 'cs.user_id')
+    ->on('c.term_id', 'ps.term_id');
+    })
+    ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+    ->where('cs.client_id', Auth::User()->client_id)
+    ->where('sg.process_status','p')
+    ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
+    if($request->course_id){
+      $studentGrade = $studentGrade->where('cs.course_id', $request->course_id);
+    };
+    if($request->course_id){
+      $studentGrade = $studentGrade->where('sg.student_id', $request->student_id);
+    };
+    $studentGrade = $studentGrade->first();
+    $this->data['studentGrade'] = $studentGrade;
+    //dd($studentGrade);
+    
 
     $formHtml = view(view_student.'.course.tabs.std_progress_ajax', $this->data)->render();
     return \Response::json(['html'=>$formHtml]);

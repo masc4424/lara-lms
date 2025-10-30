@@ -135,7 +135,7 @@
 										<th>Reg.No</th>
 										
 										<!-- <th>Exam Paper</th> -->
-										<th >{{ __('adminstaticword.Action') }}</th>
+										<th >{{ __('adminstaticword.Status') }}</th>
 									</tr>
 								</thead>
 							</table>

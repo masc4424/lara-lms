@@ -48,7 +48,7 @@ class MarksheetCourseStudent extends Model
       ],
       $sql =  DB::table('adm_tran_marksheet_ind_student AS mis')
         ->join('adm_tran_program_student AS ps', 'ps.program_student_id', '=', 'mis.program_student_id')
-        ->join('adm_tran_active_course_student_grade AS acsg', 'acsg.student_id', '=', 'ps.user_id')
+        ->join('adm_tran_course_student_grade AS acsg', 'acsg.student_id', '=', 'ps.user_id')
         ->join('courses AS c', function ($join) {
             $join->on('c.mst_courses_id', '=', 'acsg.mst_course_id')
                   ->on('ps.term_id', '=', 'c.term_id');
