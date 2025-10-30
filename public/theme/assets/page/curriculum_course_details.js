@@ -56,19 +56,21 @@ window.onload = (function () {
     }
   });
   
-  $(document).on('click', '#search', function() {
-    var searchData = {
+  $(document).on('click', '#search', function () {
+    $('#dataTableCard').show();
+  
+    const searchData = {
       term_id: $('#term_id').val(),
-      program_id: $('#program_id').val(),
-      course_id: $('#course_id').val(),
-      date: $('#date').val(),
+      department_id: $('#department_id').val(),
+      university_program_id: $('#university_program_id').val(),
       datatable: true
     };
-    
-    // Check which tab is active
+  
+    config.data = searchData;
+    loadDT(dt_ajax_table2, config2);
+  
     var activeTab = $('.nav-link.active').attr('aria-controls');
-    
-    // Destroy and reload the appropriate table
+  
     if (activeTab === 'nav-attendance-attendance') {
       if ($.fn.DataTable.isDataTable(dt_ajax_table2)) {
         $(dt_ajax_table2).DataTable().destroy();

@@ -5632,7 +5632,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 })
                                     
                 ->addColumn('actions', function ($row) {
-                    $btn = '<a href="" 
+                    $btn = '<a href="' . route('reports.curriculum_semester') . '" 
                                 class="btn btn-sm btn-icon btn-label-primary">
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
@@ -5702,7 +5702,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 })
                                     
                 ->addColumn('actions', function ($row) {
-                    $btn = '<a href="" 
+                    $btn = '<a href="' . route('reports.curriculum_course') . '" 
                                         class="btn btn-sm btn-icon btn-label-primary">
                                         <i class="text-primary ti ti-arrow-right"></i>
                                     </a>';
@@ -5768,7 +5768,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                     return '76';
                 })                  
                 ->addColumn('actions', function ($row) {
-                    $btn = '<a href="" 
+                    $btn = '<a href="' . route('reports.curriculum_course_details') . '" 
                                 class="btn btn-sm btn-icon btn-label-primary">
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
