@@ -7,7 +7,7 @@ window.onload = (function () {
   var dt_ajax_table2 = '.datatables-ajax-2';  // Attendance table
   
   var config1 = {
-    url: ajaxUrl,  // This should be gradebook URL
+    url: ajaxUrl,  
     columns: [
       {data: 'full_name', name: 'full_name'},
       {data: 'total_marks', name: 'total_marks'},
@@ -18,7 +18,7 @@ window.onload = (function () {
   
   // Config for ATTENDANCE (table 2)
   var config2 = {
-    url: ajaxUrl2,  // This should be attendance URL
+    url: ajaxUrl2,  
     columns: [
       {data: 'full_name', name: 'full_name'},
       {data: 'class_attended', name: 'class_attended'},
