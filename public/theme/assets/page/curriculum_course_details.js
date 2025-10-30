@@ -1,0 +1,111 @@
+'use strict';
+loadSelect2();
+loadDatePicker();
+
+window.onload = (function () {
+  var dt_ajax_table1 = '.datatables-ajax-1';  // Gradebook table
+  var dt_ajax_table2 = '.datatables-ajax-2';  // Attendance table
+  
+  // Config for GRADEBOOK (table 1)
+  var config1 = {
+    url: ajaxUrl,  // This should be gradebook URL
+    columns: [
+      {data: 'full_name', name: 'full_name'},
+      {data: 'total_marks', name: 'total_marks'},
+      {data: 'grade', name: 'grade'},
+    ],
+    columnDefs: [],
+  };
+  
+  // Config for ATTENDANCE (table 2)
+  var config2 = {
+    url: ajaxUrl2,  // This should be attendance URL
+    columns: [
+      {data: 'full_name', name: 'full_name'},
+      {data: 'class_attended', name: 'class_attended'},
+      {data: 'assessment', name: 'assessment'},
+      {data: 'attendance', name: 'attendance'},
+      {data: 'course_completion', name: 'course_completion'},
+    ],
+  };
+  
+  // Initial load - FIXED: Match correct table with correct config
+  if (is_new == 'gradebook') {
+    loadDT(dt_ajax_table1, config1);  // Load gradebook table with gradebook config
+  } else {
+    loadDT(dt_ajax_table2, config2);  // Load attendance table with attendance config
+  }
+  
+  // Handle tab switching
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    var table = $(e.target).data("table");  // 1 = gradebook, 2 = attendance
+    
+    // Destroy existing DataTables before creating new ones
+    if ($.fn.DataTable.isDataTable(dt_ajax_table1)) {
+      $(dt_ajax_table1).DataTable().destroy();
+    }
+    if ($.fn.DataTable.isDataTable(dt_ajax_table2)) {
+      $(dt_ajax_table2).DataTable().destroy();
+    }
+    
+    // Load the appropriate table - FIXED: Match table number with correct config
+    if (table == 1) {
+      loadDT(dt_ajax_table1, config1);  // Gradebook
+    } else if (table == 2) {
+      loadDT(dt_ajax_table2, config2);  // Attendance
+    }
+  });
+  
+  $(document).on('click', '#search', function() {
+    var searchData = {
+      term_id: $('#term_id').val(),
+      program_id: $('#program_id').val(),
+      course_id: $('#course_id').val(),
+      date: $('#date').val(),
+      datatable: true
+    };
+    
+    // Check which tab is active
+    var activeTab = $('.nav-link.active').attr('aria-controls');
+    
+    // Destroy and reload the appropriate table
+    if (activeTab === 'nav-attendance-attendance') {
+      if ($.fn.DataTable.isDataTable(dt_ajax_table2)) {
+        $(dt_ajax_table2).DataTable().destroy();
+      }
+      config2.data = searchData;
+      loadDT(dt_ajax_table2, config2);
+    } else if (activeTab === 'nav-gradebook-attendance') {
+      if ($.fn.DataTable.isDataTable(dt_ajax_table1)) {
+        $(dt_ajax_table1).DataTable().destroy();
+      }
+      config1.data = searchData;
+      loadDT(dt_ajax_table1, config1);
+    }
+  });
+  
+  $(document).on('click', '.form-export', function(e) {
+    e.preventDefault(); 
+    var formUrl = $(this).data('action');
+    var $form = $('<form>', {
+        action: formUrl,
+        method: 'GET', 
+        style: 'display:none'
+    });
+    $('#accordionTwo').find('.form-select, .form-control').each(function() {
+        var name = $(this).attr('id');
+        var value = $(this).val();
+        $form.append($('<input>', { type: 'hidden', name: name, value: value }));
+    });
+    var activeTab = $('.nav-tabs .nav-link.active').data('table');
+    $form.append($('<input>', { type: 'hidden', name: 'attendance_type', value: activeTab }));
+    $('body').append($form);
+    $form.submit();
+    $form.remove();
+  });
+  
+  setTimeout(() => {
+    $('.dataTables_filter .form-control').removeClass('form-control-sm');
+    $('.dataTables_length .form-select').removeClass('form-select-sm');
+  }, 200);
+});

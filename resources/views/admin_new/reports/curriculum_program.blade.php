@@ -56,7 +56,8 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-3 mb-2">
+            <div class="col-md-4 mb-2">
+              <label for="term_id">Term <span class="text-danger">*</span></label>
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
                 <option value="">Select Term</option>
                 @foreach($terms as $key=>$value)
@@ -64,16 +65,18 @@
                 @endforeach
               </select>
             </div>
-            <div class="col-md-3 mb-2">
-              <select id="department_id" name="department_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" data-next-id="course_id" data-next-url="{{route('ajax.getUniversityProgramByTermOrDepartment')}}" data-next-value="{{$course_id}}" style="width:100%">
+            <div class="col-md-4 mb-2">
+              <label for="department_id">{{__('adminstaticword.Department')}} <span class="text-danger">*</span></label>
+              <select id="department_id" name="department_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Department')}}" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTermOrDepartment')}}" data-next-value="{{$university_program_id}}" style="width:100%">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Department')}}</option>
                 @foreach($departments as $key=>$value)
-                  <option value="{{$value->academic_struct_id}}" {{request()->academic_struct_id == $value->academic_struct_id ? 'selected' : ''}}>{{$value->name}}</option>
+                  <option value="{{$value->academic_struct_id}}">{{$value->name}}</option>
                 @endforeach
               </select>
             </div>
-            <div class="col-md-3 mb-2">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Course" style="width:100%">
+            <div class="col-md-4 mb-2">
+              <label for="university_program_id">{{__('adminstaticword.Program')}} <span class="text-danger">*</span></label>
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Program" style="width:100%">
                 <option value="">Select Program</option>
               </select>
             </div>
@@ -91,78 +94,22 @@
   </div>
 </div>
 
-<div class="row mt-2">
-  <div class="col-xl-12"> 
-    <div class="nav-align-top  mb-4">
-      <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">
-        <li class="nav-item">
-          <button
-            type="button"
-            class="nav-link {{$is_new == 'off' ? 'active' : ''}}"
-            role="tab"
-            data-bs-toggle="tab"
-            data-bs-target="#nav-off-attendance"
-            data-table="2"
-            aria-controls="nav-off-attendance"
-            aria-selected="{{$is_new == 'off' ? 'true' : 'false'}}">
-            {{ __('adminstaticword.Offline') }}
-          </button>
-        </li>
-        <li class="nav-item">
-          <button
-            type="button"
-            class="nav-link {{$is_new == 'on' ? 'active' : ''}}"
-            role="tab"
-            data-bs-toggle="tab"
-            data-bs-target="#nav-on-attendance"
-            data-table="1"
-            aria-controls="nav-on-attendance"
-            aria-selected="{{$is_new == 'on' ? 'true' : 'false'}}">
-            {{ __('adminstaticword.Online')}}
-          </button>
-        </li>
-      </ul>
-      <div class="tab-content px-0">
-        <div class="tab-pane fade {{$is_new == 'on' ? 'show active' : ''}}" id="nav-on-attendance" role="tabpanel">
-          <div class="card-datatable table-responsive">
-            <table class="datatables-ajax-1 table">
-              <thead>
-                <tr>
-                  <th>Course Name</th>
-                  <th>Section</th>
-                  <th>Group</th>
-                  <th>Duration</th>
-                  <th>Teacher</th>
-                  <th>Student Attendance</th>
+<div class="card mt-3" id = "dataTableCard" style="display: none;">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('reports.curriculum_program')}}" data-page="Program">
+      <table class="datatables-ajax table">
+          <thead>
+              <tr>
+                  <th>Program</th>
+                  <th>Level Of Study</th>
+                  <th>Semester Count</th>
+                  <th>Number Of Courses</th>
+                  <th>Completion %</th>
                   <th>Action</th>
-                </tr>
-              </thead>
-            </table>
-          </div>
-        </div>
-      
-        <div class="tab-pane fade {{$is_new == 'off' ? 'show active' : ''}}" id="nav-off-attendance" role="tabpanel">
-          <div class="card-datatable table-responsive">
-            <table class="datatables-ajax-2 table">
-              <thead>
-                <tr>
-                  <th>Course Name</th>
-                  <th>Section</th>
-                  <th>Group</th>
-                  <th>Duration</th>
-                  <th>Teacher</th>
-                  <th>Location</th>
-                  <th>Student Attendance</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+              </tr>
+          </thead>
+      </table>
   </div>
-</div>  
+</div>
 
 @endsection
 
@@ -174,10 +121,5 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-<script>
-  var ajaxUrl = "{!! $dt_ajax_url_on !!}",
-      ajaxUrl2 = "{!! $dt_ajax_url_off !!}",
-      is_new = "{!! $is_new !!}"
-</script>
-<script src='{{asset(theme."assets/page/attendance_reports.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/curriculum_program.js?v=".time())}}'></script>
 @endsection
