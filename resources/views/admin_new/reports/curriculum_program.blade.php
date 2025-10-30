@@ -75,7 +75,7 @@
               </select>
             </div>
             <div class="col-md-4 mb-2">
-              <label for="university_program_id">{{__('adminstaticword.Program')}} <span class="text-danger">*</span></label>
+              <label for="university_program_id">{{__('adminstaticword.Program')}} </label>
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Program" style="width:100%">
                 <option value="">Select Program</option>
               </select>
@@ -86,7 +86,7 @@
             <a href="" class="btn btn-label-primary waves-effect">
               Reset
             </a>
-            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1" disabled>{{ __('adminstaticword.Search') }}</button>
           </div>
         </div>
       </div>

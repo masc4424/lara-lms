@@ -56,7 +56,8 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-3 mb-2">
+            <div class="col-md-4 mb-2">
+              <label for="term_id">{{__('adminstaticword.Term')}}<span class="text-danger">*</span></label>
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-id="course_id" data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="{{$course_id}}" data-allow-clear="true" data-placeholder="Select Term" style="width:100%">
                 <option value="">Select Term</option>
                 @foreach($term_list as $key=>$value)
@@ -64,13 +65,15 @@
                 @endforeach
               </select>
             </div>
-            <div class="col-md-3 mb-2">
+            <div class="col-md-4 mb-2">
+              <label for="course_id">{{__('adminstaticword.Course')}}<span class="text-danger">*</span></label>
               <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Course" data-next-id="section_id" data-next-url={{route('ajax.courseSectionFormatted')}} data-next-value = {{$section_id}} style="width:100%">
                 <option value="">Select Course</option>
               </select>
             </div>
 
-            <div class="col-md-3 mb-2">
+            <div class="col-md-4 mb-2">
+              <label for="section_id">{{__('adminstaticword.Section')}}<span class="text-danger">*</span></label>
               <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Section" style="width:100%">
                 <option value="">Select Section</option>
               </select>
@@ -89,7 +92,7 @@
   </div>
 </div>
 
-<div class="row mt-2">
+<div class="row mt-2" id = "dataTableCard" style="display: none;">
   <div class="col-xl-12"> 
     <div class="nav-align-top  mb-4">
       <ul class="nav nav-tabs nav-fill me-0 ms-0" role="tablist">

@@ -28,20 +28,41 @@ window.onload = (function () {
           },
           pageLength: 100
         };
-        loadDT(dt_ajax_table, config);
+        // loadDT(dt_ajax_table, config);
       }
     
-      $(document).on('click', '#search', function() {
+      $(document).on('click', '#search', function (e) {
         $('#dataTableCard').show();
-
+  
         config.data = {
           term_id: $('#term_id').val(),
-          department_id : $('#department_id').val(),
+          department_id: $('#department_id').val(),
           university_program_id: $('#university_program_id').val(),
-          datatable:true
+          datatable: true
         };
+  
         loadDT(dt_ajax_table, config);
       });
+
+      $(document).ready(function () {
+        function toggleSearchButton() {
+          const termSelected = $('#term_id').val() !== '';
+          const departmentSelected = $('#department_id').val() !== '';
+      
+          if (termSelected && departmentSelected) {
+            $('#search').prop('disabled', false);
+          } else {
+            $('#search').prop('disabled', true);
+          }
+        }
+      
+        toggleSearchButton();
+      
+        $('#term_id, #department_id').on('change', function () {
+          toggleSearchButton();
+        });
+      });
+      
 
   if (typeof term_id !== 'undefined' && term_id !== '') {
     $('#term_id').change();
@@ -53,37 +74,6 @@ window.onload = (function () {
   }, 300);
 
   loadSelect2();
-
-  
-  $('#validation-form').validate({
-    rules: {
-      term_id: {
-        required: true,
-      },
-      department_id: {
-        required: true,
-      },
-    },
-    messages: {
-      term_id: {
-        required: "Please select a term",
-      },
-      department_id: {
-        required: "Please select a department",
-      },
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
-    }
-  });
 
   if ($('#term_id').val()) {
     $('#term_id').change();
