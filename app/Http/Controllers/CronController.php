@@ -288,7 +288,7 @@ class CronController extends Controller
       )
       ->groupBy('nu.user_id')
       ->orderByDesc('nu.updated_at')
-      ->limit((int) $max_no_of_remainder)
+      // ->limit((int) $max_no_of_remainder)
       ->get();
 
     $studentUserIds = $students->pluck('user_id')->toArray();
@@ -314,30 +314,42 @@ class CronController extends Controller
           ->whereIn('ns.notification_user_id', $notificationUserIds)
           ->pluck('users.email')
           ->toArray();
+        
+        // dd($email_list);
 
         if (!empty($email_list)) 
         {
           $msg_data = NotificationMessages::where('notification_header_id', $header_id)->first();
+          $batch_size = (int) ($max_no_of_remainder);
 
-          $email_data = [
-            'msg_title'         => $msg_data->msg_title,
-            'msg_body'          => $msg_data->msg_body,
-            'email_list'        => $email_list,
-            'logo_url'          => $logo_url,
-            'institution_name' 	=> $institution_name,
-            'help_email'   			=> $help_email,
-            'course_names'      => $course_names,
-    
-          ];
+          $chunks = array_chunk($email_list, $batch_size);
+          $total_chunks = count($chunks);
 
-          Utils::sendRemainderNotificationEmail($email_data);
+          // dd($batch_size);
 
-          NotificationUser::where('notification_header_id', $header_id)
-            ->whereIn('user_id', function($query) use ($email_list) {
-              $query->select('id')
-                    ->from('users')
-                    ->whereIn('email', $email_list);
-            })->update(['is_sent' => 'y']);
+          foreach ($chunks as $index => $chunked_emails) {
+            $email_data = [
+              'msg_title'         => $msg_data->msg_title,
+              'msg_body'          => $msg_data->msg_body,
+              'email_list'        => $chunked_emails,
+              'logo_url'          => $logo_url,
+              'institution_name'  => $institution_name,
+              'help_email'      => $help_email,
+              'course_names'      => $course_names,
+              'is_last_batch'    => ($index === $total_chunks - 1),
+            ];
+
+            Utils::sendRemainderNotificationEmail($email_data);
+
+            NotificationUser::where('notification_header_id', $header_id)
+              ->whereIn('user_id', function($query) use ($chunked_emails) {
+                $query->select('id')
+                      ->from('users')
+                      ->whereIn('email', $chunked_emails);
+              })->update(['is_sent' => 'y']);
+
+            sleep(1);
+          }
         }
       }
 
