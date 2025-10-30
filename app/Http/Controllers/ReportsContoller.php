@@ -5566,4 +5566,67 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         return view(view_admin.'.student_report.student_list_view',$this->data);
     }
 
+    public function curriculum_program(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering_key', 'DESC')
+            ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+
+        $this->data['term_id'] = $request->input('term_id');
+        $this->data['department_id'] = $request->input('department_id');
+        $this->data['university_program_id'] = $request->input('university_program_id');
+        
+                       
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+        $university_program_id = $request->input('university_program_id');
+        
+        if($request->ajax()) {                
+            $data = UniversityProgramModel::where('client_id', $client_id);
+                     
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('name', function($row){
+                    $name = $row->name;
+                    return $name;
+                  })
+
+                ->addColumn('level_of_study', function($row){
+                    return 'UG';
+                  })
+                ->addColumn('semester_count', function ($row)  {
+                    return '4';
+                })
+                ->addColumn('no_of_courses', function ($row)  {
+                    return '9';
+                })
+                ->addColumn('completion', function ($row)  {
+                    return '76%';
+                })
+                                    
+                ->addColumn('actions', function ($row) {
+                    $btn = '<a href="" 
+                                        class="btn btn-sm btn-icon btn-label-primary">
+                                        <i class="text-primary ti ti-arrow-right"></i>
+                                    </a>';
+                    return $btn;
+                })                        
+                
+                ->rawColumns(['name', 'level_of_study', 'semester_count', 'no_of_courses', 'completion', 'actions'])
+                ->make(true);
+        }
+            
+
+        $this->data['title'] = 'Program';
+        $this->data['terms'] = Terms::getClientTerms();
+        $this->data['departments'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y']);
+
+
+        return view(view_admin . '.reports.curriculum_program', $this->data);     
+    }
 }
