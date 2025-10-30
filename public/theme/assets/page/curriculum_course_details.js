@@ -6,7 +6,6 @@ window.onload = (function () {
   var dt_ajax_table1 = '.datatables-ajax-1';  // Gradebook table
   var dt_ajax_table2 = '.datatables-ajax-2';  // Attendance table
   
-  // Config for GRADEBOOK (table 1)
   var config1 = {
     url: ajaxUrl,  // This should be gradebook URL
     columns: [
@@ -29,18 +28,15 @@ window.onload = (function () {
     ],
   };
   
-  // Initial load - FIXED: Match correct table with correct config
   if (is_new == 'gradebook') {
-    loadDT(dt_ajax_table1, config1);  // Load gradebook table with gradebook config
+    loadDT(dt_ajax_table1, config1);  
   } else {
-    loadDT(dt_ajax_table2, config2);  // Load attendance table with attendance config
+    loadDT(dt_ajax_table2, config2);  
   }
   
-  // Handle tab switching
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table");  // 1 = gradebook, 2 = attendance
     
-    // Destroy existing DataTables before creating new ones
     if ($.fn.DataTable.isDataTable(dt_ajax_table1)) {
       $(dt_ajax_table1).DataTable().destroy();
     }
@@ -48,7 +44,6 @@ window.onload = (function () {
       $(dt_ajax_table2).DataTable().destroy();
     }
     
-    // Load the appropriate table - FIXED: Match table number with correct config
     if (table == 1) {
       loadDT(dt_ajax_table1, config1);  // Gradebook
     } else if (table == 2) {
