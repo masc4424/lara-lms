@@ -246,7 +246,7 @@ class ExamEnrollmentController extends Controller
             ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+            ->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
             ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
                 $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
                     ->where('esa.student_id', '=', $student_id);
@@ -297,7 +297,7 @@ class ExamEnrollmentController extends Controller
             ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'c.mst_courses_id')
             ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
-            ->leftJoin('adm_tran_active_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
+            ->leftJoin('adm_tran_course_student_grade as acsg', 'acsg.mst_course_id', '=', 'esd.mst_courses_id')
             ->leftJoin('adm_tran_examination_schedule_application as esa', function ($join) use ($student_id) {
                 $join->on('es.examination_schedule_id', '=', 'esa.examination_schedule_id')
                     ->where('esa.student_id', '=', $student_id);

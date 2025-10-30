@@ -102,12 +102,12 @@ class CertificatesController extends Controller
       $this->data['students'] = CourseStudentModel::from('adm_tran_course_student as ats')
       ->Join('users as u', 'ats.user_id', '=', 'u.id')
       ->join('courses as c', 'c.id', '=', 'ats.course_id') 
-      // ->Join('adm_tran_active_course_student_grade as acsg', function($join){
+      // ->Join('adm_tran_course_student_grade as acsg', function($join){
       //     $join->on('acsg.course_id', 'ats.course_id')
       //     ->on('ats.user_id' ,'acsg.student_id');
       //   }
       // )
-      ->join('adm_tran_active_course_student_grade as acsg', function($join) {
+      ->join('adm_tran_course_student_grade as acsg', function($join) {
         $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
              ->on('acsg.student_id', '=', 'ats.user_id');
       })
@@ -258,7 +258,7 @@ class CertificatesController extends Controller
       ->join('users as u', 'cs.user_id', '=', 'u.id')
       ->join('courses as c', 'cs.course_id', '=', 'c.id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
-      ->Join('adm_tran_active_course_student_grade as acsg', function($join){
+      ->Join('adm_tran_course_student_grade as acsg', function($join){
           // $join->on('acsg.course_id', 'cs.course_id')
           $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
           ->on('cs.user_id' ,'acsg.student_id');
@@ -1208,7 +1208,7 @@ class CertificatesController extends Controller
              ->on('cs.term_id', '=', 'ps_.term_id');
     })
     ->join('courses as c', 'c.id', '=', 'cs.course_id')
-    ->join('adm_tran_active_course_student_grade as acsg', 'ps_.user_id', '=', 'acsg.student_id')
+    ->join('adm_tran_course_student_grade as acsg', 'ps_.user_id', '=', 'acsg.student_id')
     // ->join('adm_mst_program as p', 'p.program_id', '=', 'ps_.program_id')
     ->join('adm_mst_program as p', function($join) {
         $join->on('p.program_id', '=', 'ps_.program_id')

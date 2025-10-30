@@ -42,7 +42,7 @@ class MasterSetupTableCheck extends Model
         'adm_mst_upcomming_course', 'adm_mst_venue_selection', 'adm_off_line_question_lebel',
         'adm_off_line_question_sl', 'adm_result_template', 'adm_schedule_result_template',
         'adm_student', 'adm_sync_student_profile_data', 'adm_test_gurd_exam_center',
-        'adm_tran_academic_group', 'adm_tran_academic_struct', 'adm_tran_active_course_student_grade',
+        'adm_tran_academic_group', 'adm_tran_academic_struct', 'adm_tran_course_student_grade',
         'adm_tran_announcements', 'adm_tran_api_import_details', 'adm_tran_api_import_header',
         'adm_tran_assign_exam_student', 'adm_tran_assign_exam_student_activity',
         'adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher_student',
