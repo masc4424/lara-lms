@@ -132,6 +132,7 @@
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/apex-charts/apexcharts.js")}}'></script>
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/curriculum_course.js?v=".time())}}'></script>

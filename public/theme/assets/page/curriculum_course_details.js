@@ -6,19 +6,129 @@ window.onload = (function () {
   var dt_ajax_table1 = '.datatables-ajax-1';  // Gradebook table
   var dt_ajax_table2 = '.datatables-ajax-2';  // Attendance table
   
+  var dataTable1 = null;
+  var dataTable2 = null;
+  
+  // Radial Bar Chart Function
+  function radialBarChart(color, value, show) {
+    const radialBarChartOpt = {
+      chart: {
+        height: show == 'true' ? 48 : 53,
+        width: show == 'true' ? 48 : 43,
+        type: 'radialBar'
+      },
+      plotOptions: {
+        radialBar: {
+          hollow: {
+            size: show == 'true' ? '45%' : '33%'
+          },
+          dataLabels: {
+            show: show == 'true' ? true : false,
+            value: {
+              offsetY: -10,
+              fontSize: '12px',
+              fontWeight: 500,
+              fontFamily: 'Public Sans',
+              color: typeof headingColor !== 'undefined' ? headingColor : '#566a7f'
+            }
+          },
+          track: {
+            background: typeof config !== 'undefined' && config.colors_label ? config.colors_label.secondary : '#e7e7e7'
+          }
+        }
+      },
+      stroke: {
+        lineCap: 'round'
+      },
+      colors: [color],
+      grid: {
+        padding: {
+          top: show == 'true' ? -12 : -15,
+          bottom: show == 'true' ? -17 : -15,
+          left: show == 'true' ? -17 : -5,
+          right: -15
+        }
+      },
+      series: [value],
+      labels: show == 'true' ? [''] : ['Progress']
+    };
+    return radialBarChartOpt;
+  }
+
+  // Function to get color based on percentage
+  function getPercentageColor(value) {
+    if (value >= 75) return '#28c76f'; // Green
+    if (value >= 50) return '#ff9f43'; // Orange
+    if (value >= 25) return '#ffc107'; // Yellow
+    return '#ea5455'; // Red
+  }
+
+  // Function to render charts
+  function renderCharts() {
+    setTimeout(function() {
+      $('.chart-container').each(function() {
+        var $container = $(this);
+        var chartId = $container.attr('id');
+        var value = parseFloat($container.data('value'));
+        
+        // Skip if already rendered
+        if ($container.data('chart-rendered')) {
+          return;
+        }
+        
+        if (!isNaN(value)) {
+          var color = getPercentageColor(value);
+          var chartOptions = radialBarChart(color, value, 'true');
+          
+          // Clear any existing content
+          $container.empty();
+          
+          // Render new chart
+          var chart = new ApexCharts(document.querySelector('#' + chartId), chartOptions);
+          chart.render();
+          
+          // Mark as rendered
+          $container.data('chart-rendered', true);
+        }
+      });
+    }, 100);
+  }
+  
+  // Config for GRADEBOOK (table 1)
   var config1 = {
-    url: ajaxUrl,  // This should be gradebook URL
+    ajax: {
+      url: ajaxUrl,
+      data: function(d) {
+        d.term_id = $('#term_id').val();
+        d.course_id = $('#course_id').val();
+        d.section_id = $('#section_id').val();
+        d.datatable = true;
+      }
+    },
+    processing: true,
+    serverSide: true,
     columns: [
       {data: 'full_name', name: 'full_name'},
       {data: 'total_marks', name: 'total_marks'},
       {data: 'grade', name: 'grade'},
     ],
-    columnDefs: [],
+    order: [[0, 'asc']],
+    pageLength: 25
   };
   
   // Config for ATTENDANCE (table 2)
   var config2 = {
-    url: ajaxUrl2,  // This should be attendance URL
+    ajax: {
+      url: ajaxUrl2,
+      data: function(d) {
+        d.term_id = $('#term_id').val();
+        d.course_id = $('#course_id').val();
+        d.section_id = $('#section_id').val();
+        d.datatable = true;
+      }
+    },
+    processing: true,
+    serverSide: true,
     columns: [
       {data: 'full_name', name: 'full_name'},
       {data: 'class_attended', name: 'class_attended'},
@@ -26,61 +136,90 @@ window.onload = (function () {
       {data: 'attendance', name: 'attendance'},
       {data: 'course_completion', name: 'course_completion'},
     ],
+    columnDefs: [
+      {
+        targets: 3, // attendance column (0-indexed)
+        render: function (data, type, row, meta) {
+          if (type === 'display') {
+            var attendanceValue = parseFloat(data);
+            if (isNaN(attendanceValue)) {
+              return data;
+            }
+            var chartId = 'attendance-chart-' + meta.row;
+            return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="chart-container" data-value="' + attendanceValue + '"></div></div>';
+          }
+          return data;
+        }
+      },
+      {
+        targets: 4, // course_completion column (0-indexed)
+        render: function (data, type, row, meta) {
+          if (type === 'display') {
+            var completionValue = parseFloat(data);
+            if (isNaN(completionValue)) {
+              return data;
+            }
+            var chartId = 'completion-chart-' + meta.row;
+            return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="chart-container" data-value="' + completionValue + '"></div></div>';
+          }
+          return data;
+        }
+      }
+    ],
+    order: [[0, 'asc']],
+    pageLength: 25,
+    drawCallback: function() {
+      renderCharts();
+    }
   };
   
+  // Initialize tables based on active tab
   if (is_new == 'gradebook') {
-    loadDT(dt_ajax_table1, config1);  
+    dataTable1 = $(dt_ajax_table1).DataTable(config1);
   } else {
-    loadDT(dt_ajax_table2, config2);  
+    dataTable2 = $(dt_ajax_table2).DataTable(config2);
   }
 
+  // Handle tab switching
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    var table = $(e.target).data("table");  // 1 = gradebook, 2 = attendance
+    var table = $(e.target).data("table");
     
-    if ($.fn.DataTable.isDataTable(dt_ajax_table1)) {
-      $(dt_ajax_table1).DataTable().destroy();
+    if (dataTable1 !== null) {
+      dataTable1.destroy();
+      dataTable1 = null;
     }
-    if ($.fn.DataTable.isDataTable(dt_ajax_table2)) {
-      $(dt_ajax_table2).DataTable().destroy();
+    if (dataTable2 !== null) {
+      dataTable2.destroy();
+      dataTable2 = null;
     }
     
     if (table == 1) {
-      loadDT(dt_ajax_table1, config1);  // Gradebook
+      dataTable1 = $(dt_ajax_table1).DataTable(config1);
     } else if (table == 2) {
-      loadDT(dt_ajax_table2, config2);  // Attendance
+      dataTable2 = $(dt_ajax_table2).DataTable(config2);
     }
   });
   
+  // Handle search button click
   $(document).on('click', '#search', function () {
     $('#dataTableCard').show();
-  
-    const searchData = {
-      term_id: $('#term_id').val(),
-      department_id: $('#department_id').val(),
-      university_program_id: $('#university_program_id').val(),
-      datatable: true
-    };
-  
-    config.data = searchData;
-    loadDT(dt_ajax_table2, config2);
   
     var activeTab = $('.nav-link.active').attr('aria-controls');
   
     if (activeTab === 'nav-attendance-attendance') {
-      if ($.fn.DataTable.isDataTable(dt_ajax_table2)) {
-        $(dt_ajax_table2).DataTable().destroy();
+      if (dataTable2 !== null) {
+        dataTable2.destroy();
       }
-      config2.data = searchData;
-      loadDT(dt_ajax_table2, config2);
+      dataTable2 = $(dt_ajax_table2).DataTable(config2);
     } else if (activeTab === 'nav-gradebook-attendance') {
-      if ($.fn.DataTable.isDataTable(dt_ajax_table1)) {
-        $(dt_ajax_table1).DataTable().destroy();
+      if (dataTable1 !== null) {
+        dataTable1.destroy();
       }
-      config1.data = searchData;
-      loadDT(dt_ajax_table1, config1);
+      dataTable1 = $(dt_ajax_table1).DataTable(config1);
     }
   });
 
+  // Toggle search button based on selections
   $(document).ready(function () {
     function toggleSearchButton() {
       const termSelected = $('#term_id').val() !== '';
@@ -101,6 +240,7 @@ window.onload = (function () {
     });
   });
   
+  // Handle export button
   $(document).on('click', '.form-export', function(e) {
     e.preventDefault(); 
     var formUrl = $(this).data('action');
@@ -121,6 +261,7 @@ window.onload = (function () {
     $form.remove();
   });
   
+  // Remove small class from datatable controls
   setTimeout(() => {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
