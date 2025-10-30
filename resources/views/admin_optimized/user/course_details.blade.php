@@ -170,33 +170,22 @@
                               @endif
                             </div>
                           </div>
-                          <table class="table newtab">
-                              <thead>
-                                  <tr>
-                                      <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
-                                      <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
-                                  </tr>
-                              </thead>
-                              <tbody>
-                                  @php $hasActiveCourses = false; @endphp
-                                  @foreach($row as $key1=>$value)
-                                      @if($value->course_is_active == 'y' && $value->title)
-                                          @php $hasActiveCourses = true; @endphp
-                                          <tr class="examsem_2">
-                                              <td class="text-truncate" rowspan="">{{$value->term_name}}</td>
-                                              <td class="text-truncate">{{$value->title}}</td>
-                                          </tr>
-                                      @endif
-                                  @endforeach
-                                  @if(!$hasActiveCourses)
-                                      <tr>
-                                          <td colspan="2" class="text-center text-muted">
-                                              <em>No active courses available</em>
-                                          </td>
-                                      </tr>
-                                  @endif
-                              </tbody>
-                          </table>
+                            <table class="table newtab">
+                                <thead>
+                                    <tr>
+                                        <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
+                                        <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($row as $key1=>$value)
+                                        <tr class="examsem_2">
+                                            <td class="text-truncate">{{$value->term_name}}</td>
+                                            <td class="text-truncate">{{$value->course_title}}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
                       </div>
                     </div>
