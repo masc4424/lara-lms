@@ -280,7 +280,7 @@ class ScheduleExamAttendanceController extends Controller
 
     $result =  DB::select($sql);
 
-   
+    //dd($result);
       
     //$exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
     // $select = '<select class="form-select exam_paper select2" data-allow-clear="true" data-placeholder="Select Select Exam Paper">
@@ -289,23 +289,24 @@ class ScheduleExamAttendanceController extends Controller
     //   $select .= '<option value='.$paper->examination_id.'  >'.$paper->exam_name. ' ' .$paper->set.'</option>';
     // }
 
-    // $select .= '</select>';
-
-
-    
-
-    
+    // $select .= '</select>';    
     //dd($result);
     return DataTables::of($result)
       ->addIndexColumn()
 
       ->addColumn('action', function($row){        
-          $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+         /* $btn = '<div class="btn-group" role="group" aria-label="Basic radio toggle button group">
                   <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation'.$row->foil_registration_question_papper_id.'" value="p" data-examfoil="'.$row->foil_registration_question_papper_id.'" data-foil="'.$row->exam_schedule_foil_id.'">
                   <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation'.$row->foil_registration_question_papper_id.'">Present</label>
                   <input type="radio" class="btn-check mark_attendance" name="question_navigation" id="question_navigation1'.$row->foil_registration_question_papper_id.'" value="a" data-examfoil="'.$row->foil_registration_question_papper_id.'" data-foil="'.$row->exam_schedule_foil_id.'">
                   <label class="btn btn-outline-primary btn-sm waves-effect" for="question_navigation1'.$row->foil_registration_question_papper_id.'">Absent</label>
-                </div>';
+                </div>';*/
+          $btn = "--";
+          if($row->attendence_status == 'p'){
+            $btn = '<span class="badge btn-label-success mb-2 waves-effect">Present</span>';
+          } else if($row->attendence_status == 'a'){
+            $btn = '<span class="badge btn-label-danger mb-2 waves-effect">Absent</span>';
+          }
           return $btn;
         })
 
@@ -402,7 +403,7 @@ class ScheduleExamAttendanceController extends Controller
 
         $scheduleDetails = ExamScheduleFoilModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->first('examination_schedule_details_id');
         //$data['examination_schedule_details_id'] = $scheduleDetails->examination_schedule_details_id;
-
+        //dd($foil_registration_question_papper_id);
         try
         {
           DB::beginTransaction();
@@ -411,17 +412,27 @@ class ScheduleExamAttendanceController extends Controller
                 $insData['foil_registration_question_papper_id'] = $value;
                 $insData['examination_schedule_details_id'] = $scheduleDetails->examination_schedule_details_id;
                 $insData['examination_id'] = $examination_id;
-                $insData['attendence_status'] = $attendence_status;
-                $insData['client_id'] = $client_id;
-                $insData['created_by'] = $created_by;
+                $insData['attendence_status'] = $attendence_status;            
+                
 
                 //dd($insData);
 
-                
-                $insert = AssignExamStudentModel::insertGetId($insData);
+                $checkExist = AssignExamStudentModel::where(['foil_registration_question_papper_id' => $value, 'examination_schedule_details_id' => $scheduleDetails->examination_schedule_details_id, 'client_id' => Auth::user()->client_id])->exists();
+                if($checkExist){
+                  // updaye
+                  $insData['updated_by'] = $created_by;                  
+                  $result = AssignExamStudentModel::where('foil_registration_question_papper_id',$value)->update($insData);
 
-                if($insert){
-                  ActivityLog::create_activity_log('create', 'Assign Exam Student', $insert);
+                }else{
+                  // insert
+                  $insData['created_by'] = $created_by;
+                  $insData['client_id'] = $client_id;
+                  $result = AssignExamStudentModel::insertGetId($insData);
+                }
+                
+
+                if($result){
+                  ActivityLog::create_activity_log('create', 'Assign Exam Student', $result);
                   if(empty($examination_id)){
                     $update = FoilRegistrationQuestionPapperModel::where('foil_registration_question_papper_id', $value)->update(['examination_id' => $examination_id,'updated_by' => Auth::user()->id]);
                     ActivityLog::create_activity_log('update', 'Foil Registration Question Paper', $value);
@@ -444,6 +455,7 @@ class ScheduleExamAttendanceController extends Controller
             }            
         }
         catch(\Throwable  $e){ 
+          //dd($e);
           DB::rollback();
           return response()->json(['errors' => "Some error occurred. Please try again!"]);
         }
