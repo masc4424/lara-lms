@@ -20,6 +20,7 @@ use App\CourseUser;
 use App\Models\MarkingScheme;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\ActiveCourseStudentGrade;
+use App\CourseStudentModel;
 
 class GradeBookController extends Controller
 {
@@ -36,16 +37,42 @@ class GradeBookController extends Controller
         if($request->ajax()) {
             if($type == 'provisional')
             {
+                $studentGrade = CourseStudentModel::from('adm_tran_course_student as cs')
+                        
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('users as u', 'u.id', 'cs.user_id')
 
-                $studentGrade = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*','u.full_name','u.email')
+                
+                ->Join('adm_tran_program_student as ps', function($join) {
+                $join->on('ps.user_id', 'cs.user_id')
+                ->on('c.term_id', 'ps.term_id');
+                })
+                ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('sg.process_status','p')
+                ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
+                if($request->course_id){
+                    $studentGrade = $studentGrade->where('cs.course_id', $request->course_id);
+                }
+                if($request->university_program_id){
+                    $studentGrade = $studentGrade->where('ps.university_program_id', $request->university_program_id);
+                }
+                if($request->term_id){
+                    $studentGrade = $studentGrade->where('sg.term_id', $request->term_id);
+                }
+
+                /*$studentGrade = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*','u.full_name','u.email')
                 ->join('courses as c', function($join){
                     $join->on('c.mst_courses_id', 'adm_tran_course_student_grade.mst_course_id')
                     ->on('c.term_id', 'adm_tran_course_student_grade.term_id');                    
                 });
                 $studentGrade = $studentGrade->join('users as u', 'u.id', 'adm_tran_course_student_grade.student_id');
+                $studentGrade = $studentGrade->where('c.client_id', Auth::user()->client_id);
                 if($request->course_id){
                     $studentGrade = $studentGrade->where('c.id', $request->course_id);
                 }
+                    */
 
                 //dd($studentGrade);
                 
@@ -59,17 +86,30 @@ class GradeBookController extends Controller
             else
             {
     
-             $studentGrade = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*','u.full_name','u.email')
-                ->join('courses as c', function($join){
-                    $join->on('c.mst_courses_id', 'adm_tran_course_student_grade.mst_course_id')
-                    ->on('c.term_id', 'adm_tran_course_student_grade.term_id');                    
-                });
-                $studentGrade = $studentGrade->join('users as u', 'u.id', 'adm_tran_course_student_grade.student_id');
-                $studentGrade = $studentGrade->where('adm_tran_course_student_grade.process_status','f');
+                $studentGrade = CourseStudentModel::from('adm_tran_course_student as cs')
+                        
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('users as u', 'u.id', 'cs.user_id')
+
+                
+                ->Join('adm_tran_program_student as ps', function($join) {
+                $join->on('ps.user_id', 'cs.user_id')
+                ->on('c.term_id', 'ps.term_id');
+                })
+                ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('sg.process_status','p')
+                ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
                 if($request->course_id){
-                    $studentGrade = $studentGrade->where('c.id', $request->course_id);
+                    $studentGrade = $studentGrade->where('cs.course_id', $request->course_id);
                 }
-                //dd($studentGrade);
+                if($request->university_program_id){
+                    $studentGrade = $studentGrade->where('ps.university_program_id', $request->university_program_id);
+                }
+                if($request->term_id){
+                    $studentGrade = $studentGrade->where('sg.term_id', $request->term_id);
+                }
 
                 if(isset($request->search['value']) && !empty($request->search['value'])){
                 $studentGrade = $studentGrade->get();
