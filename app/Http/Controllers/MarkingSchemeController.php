@@ -1170,7 +1170,7 @@ public function delete_courses(Request $request, $mch_id)
 
         $deleted = MarkingSchemeCourseMaster::from('adm_gc_marking_scheme_mst_course AS g')
           ->leftJoin('courses AS c', 'c.mst_courses_id', '=', 'g.mst_course_id')
-          ->leftJoin('adm_tran_active_course_student_grade AS a', function($join) {
+          ->leftJoin('adm_tran_course_student_grade AS a', function($join) {
               $join->on('a.gc_marking_scheme_header_id', '=', 'g.gc_marking_scheme_header_id')
                   ->on('c.mst_courses_id', '=', 'a.mst_course_id');
           })

@@ -774,7 +774,7 @@ class ExamScheduleController extends Controller
 //                 })
 //                 ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
 //                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-//                 ->join('adm_tran_active_course_student_grade as csg', function($join) {
+//                 ->join('adm_tran_course_student_grade as csg', function($join) {
 //                     $join->on('csg.mst_course_id', '=', 'esd.mst_courses_id')
 //                         ->where(function($q) {
 //                             $q->where('csg.name', '=', 'F')
@@ -884,7 +884,7 @@ class ExamScheduleController extends Controller
                 })
                 ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')
                 ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-                ->join('adm_tran_active_course_student_grade as csg', function($join) {
+                ->join('adm_tran_course_student_grade as csg', function($join) {
                     $join->on('csg.mst_course_id', '=', 'esd.mst_courses_id')
                         ->where(function($q) {
                             $q->where('csg.name', '=', 'F')

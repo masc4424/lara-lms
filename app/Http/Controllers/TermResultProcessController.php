@@ -27,23 +27,23 @@ class TermResultProcessController extends Controller
     if ($request->ajax()) {
       try {
         $status = ActiveCourseStudentGrade::leftJoin('adm_tran_selected_user_result_process as surp', function ($join) {
-          $join->on('surp.term_id', '=', 'adm_tran_active_course_student_grade.term_id')
-                ->on('surp.mst_course_id', '=', 'adm_tran_active_course_student_grade.mst_course_id')
-                ->on('surp.student_id', '=', 'adm_tran_active_course_student_grade.student_id')
+          $join->on('surp.term_id', '=', 'adm_tran_course_student_grade.term_id')
+                ->on('surp.mst_course_id', '=', 'adm_tran_course_student_grade.mst_course_id')
+                ->on('surp.student_id', '=', 'adm_tran_course_student_grade.student_id')
                 ->where('surp.result_process_type', 'ac');
           })
-          ->where('adm_tran_active_course_student_grade.term_id', $term_id)
+          ->where('adm_tran_course_student_grade.term_id', $term_id)
           // ->selectRaw('
-          //   COUNT(adm_tran_active_course_student_grade.active_course_student_grade_id) as total_acsg,
+          //   COUNT(adm_tran_course_student_grade.active_course_student_grade_id) as total_acsg,
           //   SUM(CASE WHEN surp.selected_user_result_process_id IS NULL THEN 1 ELSE 0 END) as total_surp,
-          //   SUM(CASE WHEN adm_tran_active_course_student_grade.is_publish = "y" THEN 1 ELSE 0 END) as publish,
-          //   SUM(CASE WHEN adm_tran_active_course_student_grade.process_status = "f" THEN 1 ELSE 0 END) as finalize
+          //   SUM(CASE WHEN adm_tran_course_student_grade.is_publish = "y" THEN 1 ELSE 0 END) as publish,
+          //   SUM(CASE WHEN adm_tran_course_student_grade.process_status = "f" THEN 1 ELSE 0 END) as finalize
           // ')
           ->selectRaw('
-                COUNT(DISTINCT adm_tran_active_course_student_grade.student_id) as total_acsg,
-                COUNT(DISTINCT CASE WHEN adm_tran_active_course_student_grade.process_status = "p" THEN adm_tran_active_course_student_grade.student_id END) as total_surp,
-                COUNT(DISTINCT CASE WHEN adm_tran_active_course_student_grade.is_publish = "y" THEN adm_tran_active_course_student_grade.student_id END) as publish,
-                COUNT(DISTINCT CASE WHEN adm_tran_active_course_student_grade.process_status = "f" THEN adm_tran_active_course_student_grade.student_id END) as finalize,
+                COUNT(DISTINCT adm_tran_course_student_grade.student_id) as total_acsg,
+                COUNT(DISTINCT CASE WHEN adm_tran_course_student_grade.process_status = "p" THEN adm_tran_course_student_grade.student_id END) as total_surp,
+                COUNT(DISTINCT CASE WHEN adm_tran_course_student_grade.is_publish = "y" THEN adm_tran_course_student_grade.student_id END) as publish,
+                COUNT(DISTINCT CASE WHEN adm_tran_course_student_grade.process_status = "f" THEN adm_tran_course_student_grade.student_id END) as finalize,
                 "ac" as result_process_type
             ')
             ->groupBy('surp.result_process_type')
@@ -149,7 +149,7 @@ class TermResultProcessController extends Controller
       ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
       ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
       ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
-      ->join('adm_tran_active_course_student_grade as acsg', function ($join) {
+      ->join('adm_tran_course_student_grade as acsg', function ($join) {
           $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
               ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
               ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
@@ -190,7 +190,7 @@ class TermResultProcessController extends Controller
       ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
       ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
       ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
-      ->join('adm_tran_active_course_student_grade as acsg', function ($join) {
+      ->join('adm_tran_course_student_grade as acsg', function ($join) {
           $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
               ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
               ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
@@ -301,7 +301,7 @@ class TermResultProcessController extends Controller
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
         ->join('users as u', 'u.id', '=', 'adm_tran_selected_user_result_process.student_id')
-        ->join('adm_tran_active_course_student_grade as acsg', function ($join) {
+        ->join('adm_tran_course_student_grade as acsg', function ($join) {
             $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
                   ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
                   ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
@@ -341,7 +341,7 @@ class TermResultProcessController extends Controller
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
         ->join('users as u', 'u.id', '=', 'adm_tran_selected_user_result_process.student_id')
-        ->join('adm_tran_active_course_student_grade as acsg', function ($join) {
+        ->join('adm_tran_course_student_grade as acsg', function ($join) {
             $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
                   ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
                   ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
@@ -382,7 +382,7 @@ class TermResultProcessController extends Controller
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
         ->join('users as u', 'u.id', '=', 'adm_tran_selected_user_result_process.student_id')
-        ->join('adm_tran_active_course_student_grade as acsg', function ($join) {
+        ->join('adm_tran_course_student_grade as acsg', function ($join) {
             $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
                   ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
                   ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
@@ -423,7 +423,7 @@ class TermResultProcessController extends Controller
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
         ->join('users as u', 'u.id', '=', 'adm_tran_selected_user_result_process.student_id')
-        ->join('adm_tran_active_course_student_grade as acsg', function ($join) {
+        ->join('adm_tran_course_student_grade as acsg', function ($join) {
             $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
                   ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
                   ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
@@ -461,7 +461,7 @@ class TermResultProcessController extends Controller
     try 
     {
       $this->data['marksheets'] = SelectedUserResultProcess::join('courses as c', 'c.mst_courses_id', 'adm_tran_selected_user_result_process.mst_course_id')
-        ->join('adm_tran_active_course_student_grade as acsg', 'acsg.student_id', 'adm_tran_selected_user_result_process.student_id')
+        ->join('adm_tran_course_student_grade as acsg', 'acsg.student_id', 'adm_tran_selected_user_result_process.student_id')
         ->join('adm_tran_program_student as ps', 'ps.user_id', 'acsg.student_id')
         ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
         ->join('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
