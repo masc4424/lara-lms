@@ -87,7 +87,7 @@ class MyCTOController extends Controller
                       ->where('users.is_deleted','n')
                       ->where('users.client_id', Auth::User()->client_id)
                       ->whereIn('users.user_type',['op','t'])
-                      ->where('users.status', 1) // Only active CTOs
+                      // ->where('users.status', 1) // Only active CTOs
                       ->where(function($con){
                           $con->where('users.suppot_user_type','<>','c')
                               ->orWhereNull('users.suppot_user_type');
@@ -264,7 +264,7 @@ class MyCTOController extends Controller
               $this->data['action_column'] = false;
           }
           
-          $this->data['route_change_status'] = route('user.change_status');
+          $this->data['route_change_status'] = route('cto.change_status');
           $this->data['is_student'] = false;
           $this->data['is_teacher'] = false;
           $this->data['is_staff'] = false;
@@ -276,6 +276,37 @@ class MyCTOController extends Controller
           
           return view(theme_admin.'.my_cto.index', $this->data); // You'll need to create this view
       }
+  }
+
+  public function change_status(Request $request)
+  {
+    if(!permissionCheck(['cto_update','All Permission'])) {
+      return response()->json(['error' => trans('flash.NoPermission')]);
+    }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = User::findOrFail($request->id);
+              $data->status = $request->status;
+              $data->save();
+              ActivityLog::create_activity_log('change status', 'User', $request->id);          
+              DB::commit();
+              $status_change = ['module'=>__('adminstaticword.CTO'),'title'=>$data->full_name];
+              return response()->json(['success' => ($data->status == '1') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
   }
 
   public function edit(Request $request, $id)
