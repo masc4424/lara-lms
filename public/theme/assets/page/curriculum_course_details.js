@@ -33,7 +33,7 @@ window.onload = (function () {
   } else {
     loadDT(dt_ajax_table2, config2);  
   }
-  
+
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     var table = $(e.target).data("table");  // 1 = gradebook, 2 = attendance
     
@@ -79,6 +79,26 @@ window.onload = (function () {
       config1.data = searchData;
       loadDT(dt_ajax_table1, config1);
     }
+  });
+
+  $(document).ready(function () {
+    function toggleSearchButton() {
+      const termSelected = $('#term_id').val() !== '';
+      const courseSelected = $('#course_id').val() !== '';
+      const sectionSelected = $('#section_id').val() !== '';
+  
+      if (termSelected && courseSelected && sectionSelected) {
+        $('#search').prop('disabled', false);
+      } else {
+        $('#search').prop('disabled', true);
+      }
+    }
+  
+    toggleSearchButton();
+  
+    $('#term_id, #course_id, #section_id').on('change', function () {
+      toggleSearchButton();
+    });
   });
   
   $(document).on('click', '.form-export', function(e) {

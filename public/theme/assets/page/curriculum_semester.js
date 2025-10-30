@@ -43,6 +43,26 @@ window.onload = (function () {
         loadDT(dt_ajax_table, config);
       });
 
+      $(document).ready(function () {
+        function toggleSearchButton() {
+          const termSelected = $('#term_id').val() !== '';
+          const departmentSelected = $('#department_id').val() !== '';
+          const universityProgramSelected = $('#university_program_id').val() !== '';
+      
+          if (termSelected && departmentSelected && universityProgramSelected) {
+            $('#search').prop('disabled', false);
+          } else {
+            $('#search').prop('disabled', true);
+          }
+        }
+      
+        toggleSearchButton();
+      
+        $('#term_id, #department_id, #university_program_id').on('change', function () {
+          toggleSearchButton();
+        });
+      });
+
   if (typeof term_id !== 'undefined' && term_id !== '') {
     $('#term_id').change();
   }
