@@ -1346,11 +1346,12 @@ class StudentController extends Controller
                         'up.name AS program_name',
                         'p.name AS semester_name',
                         'c.id',
-                        'c.title'
+                        'c.title as course_title'
                     )
                     ->where('u.id', '=', $id)
                     ->where('ps.is_active', '=', 'y')
                     ->where('ps.is_delete', '=', 'n')
+                    ->where('cs.is_active', '=', 'y')
                     ->whereNotNull('c.id')
                     ->get();
 
@@ -1457,6 +1458,7 @@ class StudentController extends Controller
         $this->data['program_details'] = route('student.program_details', $id);
 
         $this->data['id'] = $id;
+        // dd($this->data['result']);
 
         return view(theme_admin.'.user.course_details',$this->data);
       

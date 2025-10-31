@@ -146,7 +146,7 @@
       <div class="card-header">
         <h5 class="card-title mb-1">
           <i class="menu-icon tf-icons ti ti-chart-bar"></i>
-          Course handeling
+          Course handling
         </h5>
       </div>
       <div class="card-datatable mx-4">
@@ -284,7 +284,7 @@
           <h2 class="accordion-header d-flex align-items-center justify-content-between">
            
             <div class="ms-3 mt-3">
-              <h6 class="mb-0"><i class="menu-icon tf-icons ti ti-chart-bar"></i>PHD Detials</h6>
+              <h6 class="mb-0"><i class="menu-icon tf-icons ti ti-chart-bar"></i>PHD Details</h6>
             </div>
             <div class="ms-auto">
 
