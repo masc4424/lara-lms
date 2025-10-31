@@ -10,8 +10,8 @@
     <div class="row align-items-center mb-3">
       <div class="col-md-4 ms-auto">
         <label for="term_id" class="form-label">{{ __('adminstaticword.Session') }}</label>
-        <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" required>
-          <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
+        <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Session') }}" required>
+          <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Session') }}</option>
           @foreach($terms as $key => $value)
           <option value="{{ $value->term_id }}">{{ $value->term_name }}</option>
           @endforeach
