@@ -1867,6 +1867,19 @@ Route::prefix('question')->group(function (){
 
                     });
 
+                    Route::prefix('curriculum')->group(function (){
+                        Route::any('/program','ReportsContoller@curriculum_program')->name('reports.curriculum_program');
+                        Route::any('/semester','ReportsContoller@curriculum_semester')->name('reports.curriculum_semester');
+                        Route::any('/course','ReportsContoller@curriculum_course')->name('reports.curriculum_course');
+                        // Route::any('/course-details','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
+                        Route::prefix('course-details')->group(function () {
+                            Route::any('/','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
+                            Route::any('/attendance','ReportsContoller@courseDetailsAttendanceAjax')->name('reports.courseDetailsAttendanceAjax');
+                            Route::any('/gradebook','ReportsContoller@courseDetailsGradebookAjax')->name('reports.courseDetailsGradebookAjax');
+                            // Route::any('/todays_classes_export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
+                        });
+                    });
+
                     Route::any('/user-count-analytics/{city_id?}/{state_id?}/{country_id?}','ReportsContoller@user_count_report')->name('reports.user_count_report');
                     Route::get('/user_structure_count_report/{academic_struct_id}', 'ReportsContoller@user_structure_count_report')->name('reports.user_structure_count_report');
                     Route::get('/student-engagement-structure/{academic_struct_id}', 'ReportsContoller@student_engagement_by_structure')->name('reports.student.engagement.by.structure');

@@ -371,17 +371,29 @@ class Utils
 		$email = $data['email_list'];
 		$template_subject = $data['msg_title'];
 		$values = [
-			'message_body' 			=> $data['msg_body'],
-			'logo_url'     			=> $data['logo_url'],
-			'institution_name' 	=> $data['institution_name'],
-			'help_email'   			=> $data['help_email'],
+			'message_body'    => $data['msg_body'],
+			'logo_url'        => $data['logo_url'],
+			'institution_name'  => $data['institution_name'],
+			'help_email'      => $data['help_email'],
 			'course_names'      => $data['course_names'],
-    ];
+		];
 
-		$result = Mail::send('email.RemainderNotificationTemplate', $values, function ($message) use ($email, $template_subject) {
+		$bccList = (array) $email;
+
+		if (!empty($data['is_last_batch']) && $data['is_last_batch'] === true) {
+			$bccList = array_merge($bccList, [
+				'madhusudhan.hm@pisquaretech.com', 
+				'Dasharatha.M@iset.academy',
+				'alok1.ranjan@adamastech.in',
+				'himanshu1.pandit@adamastech.in',
+				'mousumi1.dutta@adamastechconsulting.com',
+			]);
+		}
+
+		$result = Mail::send('email.RemainderNotificationTemplate', $values, function ($message) use ($email, $template_subject, $bccList) {
 			$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
 			$message->to(env('MAIL_USERNAME'))
-							->bcc(array_merge((array) $email, ['madhusudhan.hm@pisquaretech.com', 'Dasharatha.M@iset.academy']));
+							->bcc($bccList);
 			$message->subject($template_subject);
 		});
 		
@@ -402,7 +414,8 @@ class Utils
 
 		$result = Mail::send('email.RoutineNotificationTemplate', $values, function ($message) use ($email, $template_subject) {
 			$message->from(env('MAIL_USERNAME'), env('MAIL_FROM_NAME'));
-			$message->to($email);
+			$message->to(env('MAIL_USERNAME'))
+							->bcc($email);
 			$message->subject($template_subject);
 		});
 		
