@@ -104,26 +104,85 @@ class VenueAdmitCardPrintController extends Controller
         return view(view_admin.'.admit_card_print.index', $this->data);
       }
   }
-  public function all_card_print(Request $request, $id)
-  { 
-      $this->data['schedule_array'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
-        // ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
-        // ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
-        // ->leftJoin('users as u','u.id','ast.user_id')
-        ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
-        ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
-        ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
-        ->where('ess.examination_schedule_id', $id)
-        ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name','u.dob as student_dob')
-        ->get();
+  // public function all_card_print(Request $request, $id)
+  // { 
+  //     $this->data['schedule_array'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
+  //       // ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
+  //       // ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
+  //       // ->leftJoin('users as u','u.id','ast.user_id')
+  //       ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
+  //       ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
+  //       ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
+  //       ->where('ess.examination_schedule_id', $id)
+  //       ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name','u.dob as student_dob')
+  //       ->get();
 
-      $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
-   // if($request->isMethod('post')) {     
-        $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-        // dd();
-        return view(view_admin.'.admit_card_print.card_print', $this->data);
-    //}
+  //     $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
+  //  // if($request->isMethod('post')) {     
+  //       $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+  //       // dd();
+  //       return view(view_admin.'.admit_card_print.card_print', $this->data);
+  //   //}
+  // }
+
+  public function all_card_print(Request $request, $id)
+  {
+    $exam_schedule_students = DB::table('adm_tran_exam_schedule_student as ess')
+      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+      ->leftJoin('users as u', 'u.identification_number', '=', 'ess.registration_no')
+      ->leftJoin('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
+      ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+      ->leftJoin('adm_mst_program as prog', 'prog.program_id', '=', 'ps.program_id')
+      ->leftJoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+      ->leftJoin('adm_mst_university_program_course as upc', function($join) {
+          $join->on('upc.university_program_id', '=', 'up.university_program_id')
+                ->where('upc.is_active', '=', 'y');
+      })
+      ->leftJoin('adm_mst_university_program_course_semester as upcs', function($join) {
+          $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+                ->whereColumn('upcs.program_id', '=', 'ps.program_id');
+      })
+      ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+      ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
+      ->leftJoin('adm_mst_gender as g', 'g.gender_id', '=', 'u.gender_id')
+      ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', '=', 'u.identification_number')
+      ->where('ess.examination_schedule_id', $id)
+      ->where('t.is_active', 'y')
+      ->select(
+          'ess.*',
+          'u.id as user_id',
+          'u.full_name',
+          'u.identification_number as registration_no',
+          'u.user_img',
+          'u.dob as student_dob',
+          'g.name as gender_name',
+          'spd.fathers_name',
+          'ps.university_program_id',
+          'ps.program_id',
+          'ps.term_id',
+          'up.name as program_name',
+          'prog.name as current_semester_name',
+          't.term_name',
+          'c.mst_courses_id',
+          'c.course_code',
+          'c.course_name',
+          'sem.name as semester_name',
+          'upc.is_mandatory',
+          'upc.alternative_course_id'
+      )
+      ->orderBy('u.full_name')
+      ->orderBy('c.course_code')
+      ->get();
+
+    $schedule_array = $exam_schedule_students->groupBy('registration_no');
+
+    $this->data['schedule_array'] = $schedule_array;
+    $this->data['client_details'] = ClientModel::find(Auth::user()->client_id);
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    return view(view_admin.'.admit_card_print.card_print', $this->data);
   }
+
   public function get_venue_by_schedule_details_id(Request $request)
   {      
         $venues_result = ExamScheduleVenueModel::from('adm_tran_exam_schedule_venue as esv')
@@ -239,34 +298,80 @@ class VenueAdmitCardPrintController extends Controller
       }
   }
 
-  public function individual_card_print(Request $request, $id)
-  { 
-    // $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
-    //   ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
-    //   ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
-    //   ->leftJoin('users as u','u.id','ast.user_id')
-    //   ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
-    //   ->where('ess.exam_schedule_student_id', $id)
-    //   ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
-    //   ->first();
+  // public function individual_card_print(Request $request, $id)
+  // { 
+  //   // $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
+  //   //   ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
+  //   //   ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
+  //   //   ->leftJoin('users as u','u.id','ast.user_id')
+  //   //   ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
+  //   //   ->where('ess.exam_schedule_student_id', $id)
+  //   //   ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
+  //   //   ->first();
 
-    $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-    ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
-    ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
-    ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
-    ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', 'u.identification_number')
-    ->where('ess.exam_schedule_student_id', $id)
-    ->select('ess.*', 'es.*', 'g.name as gender_name', 'spd.fathers_name', 'u.dob as student_dob')
-    ->first();
+  //   $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
+  //   ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
+  //   ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
+  //   ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
+  //   ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', 'u.identification_number')
+  //   ->where('ess.exam_schedule_student_id', $id)
+  //   ->select('ess.*', 'es.*', 'g.name as gender_name', 'spd.fathers_name', 'u.dob as student_dob')
+  //   ->first();
 
     
-    $this->data['client_details'] = ClientModel::getPerInfo();
+  //   $this->data['client_details'] = ClientModel::getPerInfo();
           
-    //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
+  //   //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
 
-    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-    return view(view_admin.'.admit_card_print.individual_card_print', $this->data);
+  //   $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+  //   return view(view_admin.'.admit_card_print.individual_card_print', $this->data);
     
+  // }
+
+  public function individual_card_print(Request $request, $id)
+  {
+    $student_schedule = ExamScheduleStudent::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_exam_schedule_student.examination_schedule_id')
+        ->leftJoin('users as u', 'u.identification_number', '=', 'adm_tran_exam_schedule_student.registration_no')
+        ->leftJoin('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
+        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+        ->leftJoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+        ->leftJoin('adm_mst_program as prog', 'prog.program_id', '=', 'ps.program_id')
+        ->leftJoin('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+        ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+        ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+        ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
+        ->where('adm_tran_exam_schedule_student.exam_schedule_student_id', $id)
+        ->where('t.is_active', 'y')
+        ->where('upc.is_active', 'y')
+        ->whereColumn('upcs.program_id', 'ps.program_id')
+        ->select(
+            'adm_tran_exam_schedule_student.*',
+            'es.examination_schedule_id',
+            'u.user_img',
+            'u.full_name',
+            'ps.user_id',
+            'ps.university_program_id',
+            'ps.program_id',
+            'ps.term_id',
+            'up.name as program_name',
+            'prog.name as current_semester_name',
+            't.term_name',
+            'c.mst_courses_id',
+            'c.course_code',
+            'c.course_name',
+            'sem.name as semester_name',
+            'upc.is_mandatory',
+            'upc.alternative_course_id'
+        )
+        ->get();
+
+        // dd($student_schedule);
+
+    $this->data['student'] = $student_schedule;
+    $this->data['client_details'] = ClientModel::getPerInfo();
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    return view(view_student . '.exam_enrollment.admit_card', $this->data);
   }
   
 }

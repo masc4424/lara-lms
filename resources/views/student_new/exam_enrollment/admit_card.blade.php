@@ -61,7 +61,7 @@
 
         <div class="col-12 col-md-4 d-flex flex-column align-items-end justify-content-start">
           <!-- Photo -->
-          <div class="border border-dark mb-3 d-flex justify-content-center align-items-center overflow-hidden" style="width: 3.5cm; height: 4.5cm;">
+          <div class="border border-dark mb-3 d-flex justify-content-center align-items-center overflow-hidden rounded" style="width: 3.5cm; height: 4.5cm;">
             @php
               $profileImg = $student_info->user_img ?? null;
               $instructorName = $student_info->full_name ?? 'User';
@@ -78,7 +78,7 @@
                 $imagePath = default_user_profile_image($shortName, "");
               @endphp
               
-              {!! $imagePath !!}
+              {!! default_user_profile_image($instructorName, 'w-100 h-100', '') !!}
             @endif
           </div>
 
