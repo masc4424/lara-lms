@@ -288,7 +288,7 @@ class CronController extends Controller
       )
       ->groupBy('nu.user_id')
       ->orderByDesc('nu.updated_at')
-      // ->limit((int) $max_no_of_remainder)
+      ->limit((int) $max_no_of_remainder)
       ->get();
 
     $studentUserIds = $students->pluck('user_id')->toArray();
@@ -314,42 +314,30 @@ class CronController extends Controller
           ->whereIn('ns.notification_user_id', $notificationUserIds)
           ->pluck('users.email')
           ->toArray();
-        
-        // dd($email_list);
 
         if (!empty($email_list)) 
         {
           $msg_data = NotificationMessages::where('notification_header_id', $header_id)->first();
-          $batch_size = (int) ($max_no_of_remainder);
 
-          $chunks = array_chunk($email_list, $batch_size);
-          $total_chunks = count($chunks);
+          $email_data = [
+            'msg_title'         => $msg_data->msg_title,
+            'msg_body'          => $msg_data->msg_body,
+            'email_list'        => $email_list,
+            'logo_url'          => $logo_url,
+            'institution_name' 	=> $institution_name,
+            'help_email'   			=> $help_email,
+            'course_names'      => $course_names,
+    
+          ];
 
-          // dd($batch_size);
+          Utils::sendRemainderNotificationEmail($email_data);
 
-          foreach ($chunks as $index => $chunked_emails) {
-            $email_data = [
-              'msg_title'         => $msg_data->msg_title,
-              'msg_body'          => $msg_data->msg_body,
-              'email_list'        => $chunked_emails,
-              'logo_url'          => $logo_url,
-              'institution_name'  => $institution_name,
-              'help_email'      => $help_email,
-              'course_names'      => $course_names,
-              'is_last_batch'    => ($index === $total_chunks - 1),
-            ];
-
-            Utils::sendRemainderNotificationEmail($email_data);
-
-            NotificationUser::where('notification_header_id', $header_id)
-              ->whereIn('user_id', function($query) use ($chunked_emails) {
-                $query->select('id')
-                      ->from('users')
-                      ->whereIn('email', $chunked_emails);
-              })->update(['is_sent' => 'y']);
-
-            sleep(1);
-          }
+          NotificationUser::where('notification_header_id', $header_id)
+            ->whereIn('user_id', function($query) use ($email_list) {
+              $query->select('id')
+                    ->from('users')
+                    ->whereIn('email', $email_list);
+            })->update(['is_sent' => 'y']);
         }
       }
 
@@ -582,18 +570,25 @@ class CronController extends Controller
     $endOfWeek   = now()->endOfWeek(Carbon::SATURDAY)->format('Y-m-d');
 
     $count = DB::table('adm_tran_course_student as cs')
-      ->join('adm_tran_routine as r', function ($join) use ($today) {
+      ->join('adm_tran_routine as r', function ($join) use ($startOfWeek, $endOfWeek) {
           $join->on('r.course_id', '=', 'cs.course_id')
-              ->where('r.date', '=', $today);
+              ->whereBetween('r.date', [$startOfWeek, $endOfWeek]);
+
       })
+      ->join('users', 'users.id', '=', 'cs.user_id')
+      ->join('adm_trn_academic_structure_user_role as asur', 'asur.user_id', '=', 'users.id')
+      ->join('roles as rl', 'rl.id', '=', 'asur.role_id')
       ->leftJoin('adm_trn_notification_users as nu', 'nu.user_id', '=', 'cs.user_id')
       ->leftJoin('adm_trn_notification_headers as nh', function ($join) use ($startOfWeek, $endOfWeek) {
           $join->on('nh.notification_header_id', '=', 'nu.notification_header_id')
-            ->where('nh.platform', 'e')
-            ->where('nh.notification_type', 'rn')
-            ->whereBetween('nh.action_date', [$startOfWeek, $endOfWeek]);
+              ->where('nh.platform', 'e')
+              ->where('nh.notification_type', 'rn')
+              ->whereBetween('nh.action_date', [$startOfWeek, $endOfWeek]);
       })
-      ->where('cs.client_id', $client_id)
+      ->where('rl.client_id', $client_id)
+      ->where('rl.student_specific', 'y')
+      ->where('users.status', 1)
+      ->where('users.is_deleted', 'n')
       ->whereNull('nh.notification_header_id')
       ->select('cs.user_id')
       ->count();
@@ -635,9 +630,10 @@ class CronController extends Controller
               cs.client_id AS client_id,
               cs.created_by
             FROM adm_tran_course_student AS cs
+            JOIN users AS u ON u.id = cs.user_id
             JOIN adm_tran_routine AS r
               ON r.course_id = cs.course_id
-              AND r.date = DATE_FORMAT(CURDATE(), '%Y-%m-%d')
+              AND r.date BETWEEN DATE('{$startOfWeek}') AND DATE('{$endOfWeek}')
             LEFT JOIN adm_trn_notification_users AS nu
               ON nu.user_id = cs.user_id
             LEFT JOIN adm_trn_notification_headers AS nh
@@ -646,7 +642,10 @@ class CronController extends Controller
               AND nh.notification_type = 'rn'
               AND nh.action_date BETWEEN DATE('{$startOfWeek}') AND DATE('{$endOfWeek}')
             WHERE cs.client_id = {$client_id}
-            AND nh.notification_header_id IS NULL
+              AND u.status = 1
+              AND u.is_deleted = 'n'
+              AND u.user_type = 's'
+              AND nh.notification_header_id IS NULL
             GROUP BY cs.user_id;
           ");
         }
@@ -659,6 +658,8 @@ class CronController extends Controller
   {
     $today = now()->format('Y-m-d');
     $max_no_of_routine_notification = checkMailConfiguration('max_no_of_routine_notification', $client_id);
+    $startOfWeek = Carbon::now()->copy()->startOfWeek(Carbon::SUNDAY)->format('Y-m-d');
+    $endOfWeek   = Carbon::now()->copy()->endOfWeek(Carbon::SATURDAY)->format('Y-m-d');
 
     $settings = Setting::first();
     $logo_url = $settings->logo ?? '';
@@ -676,6 +677,10 @@ class CronController extends Controller
       })
       ->join('courses as c', 'c.id', '=', 'cs.course_id')
       ->join('adm_tran_routine_header as rh', 'rh.course_id', '=', 'cs.course_id')
+      ->join('adm_tran_routine as r', function ($join) use ($startOfWeek, $endOfWeek) {
+          $join->on('r.routine_header_id', '=', 'rh.routine_header_id')
+            ->whereBetween('r.date', [$startOfWeek, $endOfWeek]);
+      })
       ->join('users as faculty', 'faculty.id', '=', 'rh.user_id')
       ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'rh.location')
       ->where('nh.is_sent', '=', 'n')
@@ -692,14 +697,17 @@ class CronController extends Controller
           'faculty.full_name as instructor_name',
           'rh.class_joining_link',
           'rh.duration',
+          'r.date',
           'rh.start_time',
           'v.name as venue_name',
           'nh.notification_header_id',
           'nu.updated_at',
           'rh.routine_type'
       )
+      ->orderBy('r.date', 'asc')
+      ->orderBy('rh.start_time', 'asc')
       ->orderByDesc('nu.updated_at')
-      ->limit((int)$max_no_of_routine_notification)
+      // ->limit((int)$max_no_of_routine_notification)
       ->get();
 
     // dd($students);
@@ -711,21 +719,34 @@ class CronController extends Controller
     NotificationUser::whereIn('notification_user_id', $notificationUserIds)
         ->update(['updated_at' => now()]);
 
-    if ($header_data && $header_data->platform === 'e') {
-      $email_list = $students->pluck('email')->filter()->unique()->values()->toArray();
+    if ($header_data->platform == "e") {
+      $email_list = DB::table('adm_trn_notification_users as ns')
+        ->join('users', 'users.id', '=', 'ns.user_id')
+        ->whereIn('ns.notification_user_id', $notificationUserIds)
+        ->pluck('users.email')
+        ->toArray();
 
-      if (!empty($email_list)) {
+      if (!empty($email_list)) 
+      {
         $msg_data = NotificationMessages::where('notification_header_id', $header_id)->first();
+        $batch_size = (int) ($max_no_of_routine_notification);
 
-        $email_data = [
-          'msg_title'        => $msg_data->msg_title ?? '',
-          'msg_body'         => $msg_data->msg_body ?? '',
-          'email_list'       => $email_list,
-          'logo_url'         => $logo_url,
-          'institution_name' => $institution_name,
-          'help_email'       => $help_email,
-          'students'         => $students,
-        ];
+        $chunks = array_chunk($email_list, $batch_size);
+        $total_chunks = count($chunks);
+
+        // dd($batch_size);
+
+        foreach ($chunks as $index => $chunked_emails) {
+          $email_data = [
+            'msg_title'        => $msg_data->msg_title ?? '',
+            'msg_body'         => $msg_data->msg_body ?? '',
+            'email_list'       => $email_list,
+            'logo_url'         => $logo_url,
+            'institution_name' => $institution_name,
+            'help_email'       => $help_email,
+            'students'         => $students,
+          ];
+        }
 
         Utils::sendRoutineNotificationEmail($email_data);
 
