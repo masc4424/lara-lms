@@ -51,16 +51,18 @@
       <div class="col-lg-4 col-md-4 col-sm-12">
         <div class="card h-100">
           <div class="card-body py-2 px-3">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h6 class="mb-0">Attendance</h6>
-                <p class="text-muted mb-0" style="font-size: 0.75rem;">Last Week Report</p>
-                <h5 class="mb-0 mt-1">{{$last_week_attendance->num_prasent_student}}<span class="text-muted" style="font-size: 0.875rem;">/{{$last_week_attendance->num_student}}</span></h5>
-                <small class="text-success"><i class="fa-solid fa-angle-up"></i>&nbsp;{{$last_week_attendance->percentage_of_present}}-{{$last_2week_attendance->percentage_of_present}}%</small>
+            <div class="d-flex justify-content-between" style="position: relative;">
+              <div class="d-flex flex-column">
+                <div class="card-title mb-auto">
+                  <h6 class="mb-1 text-nowrap">Attendance</h6>
+                  <small>Last Week Report</small>
+                </div>
+                <div class="chart-statistics">
+                  <h3 class="card-title mb-1">{{$last_week_attendance->num_prasent_student}}<span class="text-muted" style="font-size: 0.875rem;">/{{$last_week_attendance->num_student}}</span></h3>
+                  <small class="text-success text-nowrap fw-medium"><i class="ti ti-chevron-up me-1"></i> {{(int)$last_week_attendance->percentage_of_present - (int)$last_2week_attendance->percentage_of_present}}%</small>
+                </div>
               </div>
-              <div>
-                <div id="attendanceChart"></div>
-              </div>
+              <div id="attendanceChart"></div>
             </div>
           </div>
         </div>
@@ -70,15 +72,14 @@
       <div class="col-lg-4 col-md-4 col-sm-12">
         <div class="card h-100">
           <div class="card-body py-2 px-3">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h6 class="mb-0">Course Completion</h6>
-                <p class="text-muted mb-0" style="font-size: 0.75rem;">{{!empty($lest_term_details) ? $lest_term_details->term_name : ''}}</p>
-                
+            <div class="d-flex justify-content-between" style="position: relative;">
+              <div class="d-flex flex-column">
+                <div class="card-title mb-auto">
+                  <h6 class="mb-1 text-nowrap">Course Completion</h6>
+                  <small>{{!empty($lest_term_details) ? $lest_term_details->term_name : ''}}</small>
+                </div>
               </div>
-              <div>
-                <div id="courseCompletionChart"></div>
-              </div>
+              <div id="courseCompletionChart"></div>
             </div>
           </div>
         </div>
@@ -88,16 +89,18 @@
       <div class="col-lg-4 col-md-4 col-sm-12">
         <div class="card h-100">
           <div class="card-body py-2 px-3">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h6 class="mb-0">Certificate Issued</h6>
-                <p class="text-muted mb-0" style="font-size: 0.75rem;">Total Count</p>
-                <h5 class="mb-0 mt-1">{{$certificate_issued}}</h5>
-                <small class="text-success">{{$certificate_issued}}</small>
+            <div class="d-flex justify-content-between" style="position: relative;">
+              <div class="d-flex flex-column">
+                <div class="card-title mb-auto">
+                  <h6 class="mb-1 text-nowrap">Certificate Issued</h6>
+                  <small>Total Count</small>
+                </div>
+                <div class="chart-statistics">
+                  <h3 class="card-title mb-1">{{$certificate_issued}}</h3>
+                  <small class="text-success text-nowrap fw-medium">{{$certificate_issued}}</small>
+                </div>
               </div>
-              <div>
-                <div id="certificateIssuedChart"></div>
-              </div>
+              <div id="certificateIssuedChart"></div>
             </div>
           </div>
         </div>
@@ -219,9 +222,9 @@
             <div class="card-header" style="background-color: #f8f9fa;">
               <div class="d-flex justify-content-between align-items-center">
                 <!-- Left Arrow -->
-                <a href="javascript:void(0);" class="text-body">
+                <!-- <a href="javascript:void(0);" class="text-body">
                   <i class="fa-solid fa-chevron-left"></i>
-                </a>
+                </a> -->
                 
                 <!-- Center: Circle Avatar and Name -->
                 <div class="d-flex align-items-center">
@@ -230,13 +233,13 @@
                       <i class="fa-solid fa-building"></i>
                     </span>
                   </div>
-                  <h6 class="mb-0 text-dark">QNX RTOS</h6>
+                  <h6 class="mb-0 text-dark">{{$state_summary[$report_count_key]->title}}</h6>
                 </div>
                 
                 <!-- Right Arrow -->
-                <a href="javascript:void(0);" class="text-body">
+                <!-- <a href="javascript:void(0);" class="text-body">
                   <i class="fa-solid fa-chevron-right"></i>
-                </a>
+                </a> -->
               </div>
             </div>
 
@@ -252,9 +255,9 @@
                   <div class="col-7">
                     <div class="d-flex align-items-center">
                       <div class="progress flex-grow-1 me-3" style="height: 6px;">
-                        <div class="progress-bar bg-danger" role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress-bar bg-danger" role="progressbar" style="width: {{round($state_summary[$report_count_key]->number_present_persentage)}}%" aria-valuenow="{{round($state_summary[$report_count_key]->number_present_persentage)}}" aria-valuemin="0" aria-valuemax="100"></div>
                       </div>
-                      <h5 class="mb-0">85%</h5>
+                      <h5 class="mb-0">{{round($state_summary[$report_count_key]->number_present_persentage)}}%</h5>
                     </div>
                   </div>
                 </div>
@@ -270,9 +273,9 @@
                   <div class="col-7">
                     <div class="d-flex align-items-center">
                       <div class="progress flex-grow-1 me-3" style="height: 6px;">
-                        <div class="progress-bar bg-primary" role="progressbar" style="width: 88%" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100"></div>
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{round($state_summary[$report_count_key]->total_conducted_percentage)}}%" aria-valuenow="{{round($state_summary[$report_count_key]->total_conducted_percentage)}}" aria-valuemin="0" aria-valuemax="100"></div>
                       </div>
-                      <h5 class="mb-0">88%</h5>
+                      <h5 class="mb-0">{{round($state_summary[$report_count_key]->total_conducted_percentage)}}%</h5>
                     </div>
                   </div>
                 </div>
@@ -286,7 +289,7 @@
                     <p class="mb-0 text-muted small">Count</p>
                   </div>
                   <div class="col-7">
-                    <h5 class="mb-0">0.0</h5>
+                    <h5 class="mb-0">{{round($state_summary[$report_count_key]->issue_certificate)}}</h5>
                   </div>
                 </div>
               </div>

@@ -202,7 +202,6 @@ window.onload = (function () {
   
   if (courseCompletionChartEl !== null && typeof courseCompletionChartEl !== 'undefined') {
     const courseCompletionPercent = chartData.courseCompletionPercent;
-    const color = (courseCompletionPercent>50) ? config.colors.success : config.colors.warning
 
     const courseCompletionChartConfig = {
       chart: {
@@ -214,7 +213,7 @@ window.onload = (function () {
         parentHeightOffset: 0,
         type: 'radialBar'
       },
-      colors: [color],
+      colors: [config.colors.warning],
       series: [courseCompletionPercent],
       plotOptions: {
         radialBar: {
