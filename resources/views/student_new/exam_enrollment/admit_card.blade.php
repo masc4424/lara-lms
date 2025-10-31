@@ -77,10 +77,8 @@
                 $shortName = strtoupper(substr($instructorName, 0, 1));
                 $imagePath = default_user_profile_image($shortName, "");
               @endphp
-              <div class="w-100 h-100 d-flex justify-content-center align-items-center bg-light text-dark fw-bold" 
-                  style="font-size: 1.5rem;">
-                {!! $imagePath !!}
-              </div>
+              
+              {!! $imagePath !!}
             @endif
           </div>
 
