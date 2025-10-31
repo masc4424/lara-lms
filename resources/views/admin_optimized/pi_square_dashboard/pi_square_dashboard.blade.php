@@ -365,6 +365,7 @@ var page = "{{$title}}",
 </script>
 <script>
   var title = 'Institute Report';
+  var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1,2,3,4];
 </script>
 <script src='{{asset(theme."assets/page/report_user_account.js")}}'></script>

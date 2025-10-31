@@ -115,24 +115,27 @@ window.onload = (function () {
   const attendanceChartEl = document.querySelector('#attendanceChart');
 
   if (attendanceChartEl !== null && typeof attendanceChartEl !== 'undefined') {
-    const value = 50; // your attendance %
-    
+    const Present = chartData.attendancePercent; // your attendance %
+    const Absent = 100 - Number(Present);
     const attendanceChartConfig = {
       chart: {
-        height: 120,
-        width: 120,
+        height: 150,
+        width: 150,
         parentHeightOffset: 0,
         type: 'donut'
       },
-      labels: ['Present', ''],
-      series: [value, 100 - value],
+      labels: ['Present', 'Absent'],
+      series: [Present, Absent],
       colors: [config.colors.success, 'rgba(0,0,0,0.08)'], // light gray for the empty portion
       stroke: { width: 0 },
       dataLabels: {
-        enabled: false
+        enabled: false,
+        formatter: function (val, opt) {
+          return parseInt(val) + '%';
+        }
       },
       legend: { show: false },
-      tooltip: { enabled: false },
+      tooltip: { theme: false },
       grid: {
         padding: { top: 15, right: -20, left: -20 }
       },
@@ -151,7 +154,9 @@ window.onload = (function () {
                 color: config.colors.headingColor,
                 fontWeight: 500,
                 offsetY: -15,
-                formatter: val => value + '%'
+                formatter: function (val) {
+                  return parseInt(val) + '%';
+                }
               },
               name: {
                 offsetY: 20,
@@ -165,7 +170,7 @@ window.onload = (function () {
                 fontSize: '.8125rem',
                 label: 'Attendance',
                 fontFamily: 'Public Sans',
-                formatter: () => value + '%'
+                formatter: () => Present + '%'
               }
             }
           }
@@ -189,12 +194,16 @@ window.onload = (function () {
 
     const attendanceChart = new ApexCharts(attendanceChartEl, attendanceChartConfig);
     attendanceChart.render();
+    loadTooltip();
   }
 
   // Course Completion Chart
   const courseCompletionChartEl = document.querySelector('#courseCompletionChart');
   
   if (courseCompletionChartEl !== null && typeof courseCompletionChartEl !== 'undefined') {
+    const courseCompletionPercent = chartData.courseCompletionPercent;
+    const color = (courseCompletionPercent>50) ? config.colors.success : config.colors.warning
+
     const courseCompletionChartConfig = {
       chart: {
         width: 150,
@@ -205,18 +214,18 @@ window.onload = (function () {
         parentHeightOffset: 0,
         type: 'radialBar'
       },
-      colors: [config.colors.warning],
-      series: [78],
+      colors: [color],
+      series: [courseCompletionPercent],
       plotOptions: {
         radialBar: {
           offsetY: 0,
           startAngle: -90,
           endAngle: 90,
           hollow: {
-            size: '65%'
+            size: '58%'
           },
           track: {
-            strokeWidth: '45%',
+            strokeWidth: '30%',
             background: config.colors.borderColor
           },
           dataLabels: {
@@ -224,7 +233,7 @@ window.onload = (function () {
               show: false
             },
             value: {
-              fontSize: '28px',
+              fontSize: '24px',
               color: config.colors.headingColor,
               fontWeight: 500,
               offsetY: -5

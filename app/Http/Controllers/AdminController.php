@@ -656,9 +656,15 @@ class AdminController extends Controller
 
 
                 $this->data['lest_term_details'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first() :[];
+                
+                $attendancePercent = 50;
+                $courseCompletionPercent = 48;
 
-               
-
+                $chartData = array(
+                  'attendancePercent' => $attendancePercent,
+                  'courseCompletionPercent' => $courseCompletionPercent,
+                );
+                $this->data['chartData'] = json_encode($chartData);
                 return view(theme_admin.'.pi_square_dashboard.pi_square_dashboard', $this->data);
 
                 
