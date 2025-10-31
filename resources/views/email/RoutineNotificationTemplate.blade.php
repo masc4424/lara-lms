@@ -13,12 +13,16 @@
             <h3 style="margin:0; font-weight:400;">Here is your Class Routine</h3>
             <p style="margin:10px 0; font-size:24px;">Dear {{ $students->first()->student_name ?? 'Student' }},</p>
             <p style="color:#ccc; font-size:14px; margin:0;">
-              Please find below the class routine for {{ now()->format('d M Y') }}
               @php
+                $startOfWeek = \Carbon\Carbon::now()->startOfWeek(\Carbon\Carbon::SUNDAY);
+                $endOfWeek = \Carbon\Carbon::now()->endOfWeek(\Carbon\Carbon::SATURDAY);
                 $courseList = $students->pluck('course_name')->unique()->implode(', ');
               @endphp
+              Please find below the class routine for the week 
+              {{ $startOfWeek->format('d M Y') }} - {{ $endOfWeek->format('d M Y') }}
               for {{ $courseList ?: 'your enrolled courses' }}.
             </p>
+
           </td>
         </tr>
 
@@ -30,10 +34,10 @@
                 <tr style="border-bottom:1px solid #ddd;">
                   <td width="70" align="center" style="padding:15px;">
                     <div style="font-size:22px; font-weight:600; color:#000;">
-                      {{ \Carbon\Carbon::parse($routine->updated_at)->format('M') }}
+                      {{ \Carbon\Carbon::parse($routine->date)->format('M') }}
                     </div>
                     <div style="font-size:22px; font-weight:700; color:#000; line-height:1;">
-                      {{ \Carbon\Carbon::parse($routine->updated_at)->format('d') }}
+                      {{ \Carbon\Carbon::parse($routine->date)->format('d') }}
                     </div>
                   </td>
 
