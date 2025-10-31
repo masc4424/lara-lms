@@ -28,7 +28,7 @@ use App\MstCourse;
 use App\ResultFormateHeaderModel;
 use App\Models\MarkingSchemeHeader;
 use App\Models\ResultFormateMarksDivision;
-use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeCourseMaster;
 use App\CourseCategoryModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
@@ -222,16 +222,19 @@ class EvaluateResultParameterController extends Controller
           DB::beginTransaction();
           try {
             $course = Course::findOrFail($id);
+            $mstcourse_id = $course->mst_courses_id;
 
-            $query = MarkingSchemeCourse::create([
+            $query = MarkingSchemeCourseMaster::create([
               'gc_marking_scheme_header_id' => $request->gc_marking_scheme_header_id,
-              'course_id' => $course->id,
+              'mst_course_id' => $mstcourse_id,
               'client_id' => Auth::user()->client_id,
               'is_active' => 'y',
               'created_by' => Auth::id(),
               'created_at' => now(),
             ]);
 
+
+            // dd($query);
             DB::commit();
 
             $successMsg = trans('flash.Assigned', ['module' => __('adminstaticword.MarkingScheme')]);
