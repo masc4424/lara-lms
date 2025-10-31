@@ -736,33 +736,47 @@ class ExamEnrollmentController extends Controller
 
     public function admit_card_print(Request $request, $id)
     {
-        $studentSchedule = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
-            ->leftjoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', 'es.examination_schedule_id')
-            ->leftJoin('adm_mst_university_program as up','up.university_program_id', 'esup.university_program_id')
-            ->leftjoin('adm_tran_examination_schedule_program_or_semester as esps', 'esps.examination_schedule_id', 'es.examination_schedule_id')
-            ->leftJoin('adm_mst_program as p','p.program_id', 'esps.program_id')
-            ->leftJoin('users as u', 'u.identification_number', '=', 'ess.registration_no')
-            ->select('ess.*', 'es.examination_schedule_id', 'u.user_img', 'u.full_name', 'up.name as program_name', 'p.name as semester_name')
-            ->where('ess.exam_schedule_student_id', $id)
-            ->first();
-
-        $examScheduleId = $studentSchedule->examination_schedule_id;
-
-        $this->data['schedule'] = DB::table('adm_tran_examination_schedule_details as esd')
-            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'esd.mst_courses_id')
-            ->where('esd.examination_schedule_id', $examScheduleId)
-            ->select('mc.mst_courses_id', 'mc.course_code', 'mc.course_name', 'esd.*')
+        $student_schedule = ExamScheduleStudent::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_exam_schedule_student.examination_schedule_id')
+            ->leftJoin('users as u', 'u.identification_number', '=', 'adm_tran_exam_schedule_student.registration_no')
+            ->leftJoin('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
+            ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+            ->leftJoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+            ->leftJoin('adm_mst_program as prog', 'prog.program_id', '=', 'ps.program_id')
+            ->leftJoin('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+            ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+            ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+            ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
+            ->where('adm_tran_exam_schedule_student.exam_schedule_student_id', $id)
+            ->where('t.is_active', 'y')
+            ->where('upc.is_active', 'y')
+            ->whereColumn('upcs.program_id', 'ps.program_id')
+            ->select(
+                'adm_tran_exam_schedule_student.*',
+                'es.examination_schedule_id',
+                'u.user_img',
+                'u.full_name',
+                'ps.user_id',
+                'ps.university_program_id',
+                'ps.program_id',
+                'ps.term_id',
+                'up.name as program_name',
+                'prog.name as current_semester_name',
+                't.term_name',
+                'c.mst_courses_id',
+                'c.course_code',
+                'c.course_name',
+                'sem.name as semester_name',
+                'upc.is_mandatory',
+                'upc.alternative_course_id'
+            )
             ->get();
 
-        $this->data['student'] = $studentSchedule;
+            // dd($student_schedule);
+
+        $this->data['student'] = $student_schedule;
         $this->data['client_details'] = ClientModel::getPerInfo();
         $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
 
-        // 🔹 Debug if needed
-        // dd($this->data['schedule']);
-
         return view(view_student . '.exam_enrollment.admit_card', $this->data);
     }
-
 }

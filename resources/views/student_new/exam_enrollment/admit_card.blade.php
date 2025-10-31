@@ -2,6 +2,10 @@
 @section('title', __('adminstaticword.Admit') . ' ' . __('adminstaticword.Card'))
 @section('body')
 
+@php
+  $student_info = $student->first();
+@endphp
+
 <div class="container-fluid bg-white p-3 p-md-4">
   <!-- ===== Header Section ===== -->
   <div class="border border-dark p-3 p-md-4">
@@ -22,11 +26,11 @@
         <!-- Center Text -->
         <div class="col-9 col-md-8 text-center">
           <h4 class="mb-1 text-uppercase fw-bold">{{ $client_details->name }}</h4>
-          <h6 class="mb-0">(Autonomous w.e.f Academic Year: 2024 – 2025)</h6>
+          <h6 class="mb-0">(Autonomous w.e.f Academic Year: {{ $student_info->term_name }})</h6>
           <h6 class="fw-light mb-0">Run by a Society of Higher Education Department, Govt. of West Bengal</h6>
           <h6 class="fw-light mb-0">All Courses Approved by AICTE and Affiliated to MAKAUT</h6>
           <h4 class="mt-2 mb-0">ADMIT CARD</h4>
-          <h6 class="mb-0">(REGULAR EVEN Semester Examinations 2024 – 2025)</h6>
+          <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->term_name }}))</h6>
           <h6 class="mb-0">(For Confidential and Individual Use Only)</h6>
         </div>
 
@@ -46,22 +50,21 @@
           <div class="table-responsive">
             <table class="table table-borderless table-sm mb-0">
               <tr><td class="px-2 fw-bold">Srl. No.:</td><td>RCCT/S2/R/1170012079</td></tr>
-              <tr><td class="px-2 fw-bold">Name of the Candidate:</td><td>{{ $student['full_name'] ?? 'N/A' }}</td></tr>
+              <tr><td class="px-2 fw-bold">Name of the Candidate:</td><td>{{ $student_info->full_name ?? 'N/A' }}</td></tr>
               <tr><td class="px-2 fw-bold">Roll Number:</td><td class="fw-bold">1170012079</td></tr>
-              <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student['registration_no'] ?? 'N/A' }} OF 2024 – 2025</td></tr>
-              <tr><td class="px-2 fw-bold">To be Examination for:</td><td>{{ $student['program_name'] }}</td></tr>
-              <tr><td class="px-2 fw-bold">Semester:</td><td>{{ $student['semester_name'] }}</td></tr>
+              <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->term_name }})</td></tr>
+              <tr><td class="px-2 fw-bold">To be Examination for:</td><td>{{ $student_info->program_name ?? 'N/A' }}</td></tr>
+              <tr><td class="px-2 fw-bold">Semester:</td><td>{{ $student_info->semester_name ?? 'N/A' }}</td></tr>
             </table>
           </div>
         </div>
 
-        <!-- Photo -->
         <div class="col-12 col-md-4 d-flex flex-column align-items-end justify-content-start">
           <!-- Photo -->
-          <div class="border border-dark mb-3 d-flex justify-content-center align-items-center overflow-hidden" style="width: 3.5cm; height: 4.5cm;">
+          <div class="border border-dark mb-3 d-flex justify-content-center align-items-center overflow-hidden rounded" style="width: 3.5cm; height: 4.5cm;">
             @php
-              $profileImg = $student['user_img'] ?? null;
-              $instructorName = $student->full_name ?? 'User';
+              $profileImg = $student_info->user_img ?? null;
+              $instructorName = $student_info->full_name ?? 'User';
             @endphp
 
             @if($profileImg && App\Helpers\ImageHelper::file_exists_check('profile_img/' . $profileImg))
@@ -74,10 +77,8 @@
                 $shortName = strtoupper(substr($instructorName, 0, 1));
                 $imagePath = default_user_profile_image($shortName, "");
               @endphp
-              <div class="w-100 h-100 d-flex justify-content-center align-items-center bg-light text-dark fw-bold" 
-                  style="font-size: 1.5rem;">
-                {!! $imagePath !!}
-              </div>
+              
+              {!! default_user_profile_image($instructorName, 'w-100 h-100', '') !!}
             @endif
           </div>
 
@@ -117,18 +118,14 @@
           </tr>
         </thead>
         <tbody>
-          @forelse($schedule as $index => $course)
+          @foreach($student as $index => $course)
             <tr>
               <td class="text-center">{{ $index + 1 }}</td>
               <td>{{ $course->course_code ?? '-' }}</td>
               <td>{{ $course->course_name ?? '-' }}</td>
               <td></td>
             </tr>
-          @empty
-            <tr>
-              <td colspan="4" class="text-center text-muted">No course records found.</td>
-            </tr>
-          @endforelse
+          @endforeach
         </tbody>
       </table>
     </div>
@@ -140,5 +137,11 @@
       Please keep a copy of this Admit Card for future reference. After the Examination, Admit Cards will not be available on the Portal.
     </p>
   </div>
+</div>
+
+<div class="layout-demo-info">
+ <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+    {{__('adminstaticword.Print')}} {{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}}
+  </button>
 </div>
 @endsection
