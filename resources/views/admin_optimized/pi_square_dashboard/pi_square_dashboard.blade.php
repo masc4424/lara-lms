@@ -6,18 +6,7 @@
 
 <div class="row">
   <div class="col-md-12">
-    <!-- Term Dropdown Section -->
-    <div class="row align-items-center mb-3">
-      <div class="col-md-4 ms-auto">
-        <label for="term_id" class="form-label">{{ __('adminstaticword.Session') }}</label>
-        <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" required>
-          <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
-          @foreach($terms as $key => $value)
-            <option value="{{ $value->term_id }}">{{ $value->term_name }}</option>
-          @endforeach
-        </select>
-      </div>
-    </div>
+  
     <div class="card">
       <div class="card-body">
         @if(isset($report_count['country']['info']) && $report_count['country']['info'])
@@ -66,8 +55,8 @@
               <div>
                 <h6 class="mb-0">Attendance</h6>
                 <p class="text-muted mb-0" style="font-size: 0.75rem;">Last Week Report</p>
-                <h5 class="mb-0 mt-1">4,350<span class="text-muted" style="font-size: 0.875rem;">/5000</span></h5>
-                <small class="text-success"><i class="fa-solid fa-angle-up"></i>&nbsp;15.8%</small>
+                <h5 class="mb-0 mt-1">{{$last_week_attendance->num_prasent_student}}<span class="text-muted" style="font-size: 0.875rem;">/{{$last_week_attendance->num_student}}</span></h5>
+                <small class="text-success"><i class="fa-solid fa-angle-up"></i>&nbsp;{{$last_week_attendance->percentage_of_present}}-{{$last_2week_attendance->percentage_of_present}}%</small>
               </div>
               <div>
                 <div id="attendanceChart"></div>
@@ -84,8 +73,8 @@
             <div class="d-flex justify-content-between align-items-center">
               <div>
                 <h6 class="mb-0">Course Completion</h6>
-                <p class="text-muted mb-0" style="font-size: 0.75rem;">Term II</p>
-                <small class="text-success mt-1 d-block"><i class="fa-solid fa-angle-up"></i>&nbsp;5.85%</small>
+                <p class="text-muted mb-0" style="font-size: 0.75rem;">{{!empty($lest_term_details) ? $lest_term_details->term_name : ''}}</p>
+                
               </div>
               <div>
                 <div id="courseCompletionChart"></div>
@@ -103,8 +92,8 @@
               <div>
                 <h6 class="mb-0">Certificate Issued</h6>
                 <p class="text-muted mb-0" style="font-size: 0.75rem;">Total Count</p>
-                <h5 class="mb-0 mt-1">20.1K</h5>
-                <small class="text-success">+3000</small>
+                <h5 class="mb-0 mt-1">{{$certificate_issued}}</h5>
+                <small class="text-success">{{$certificate_issued}}</small>
               </div>
               <div>
                 <div id="certificateIssuedChart"></div>
@@ -297,7 +286,7 @@
                     <p class="mb-0 text-muted small">Count</p>
                   </div>
                   <div class="col-7">
-                    <h5 class="mb-0">5.5K</h5>
+                    <h5 class="mb-0">0.0</h5>
                   </div>
                 </div>
               </div>
