@@ -4667,6 +4667,8 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['country_id_param'] = $country_id;
 
         $this->data['title'] = "User Count";    
+        $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
+        $this->data['certificate_issued'] = "1.2k" ;
         return view(view_admin.'.reports.user_count', $this->data);
         
 
@@ -4675,6 +4677,8 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
     public function user_structure_count_report(Request $request, $academic_struct_id = null)
     {
+
+   
         if ($academic_struct_id) {
             // Get the specific institute/college data
             $struct = AcademicStructModel::find($academic_struct_id);
@@ -5566,4 +5570,480 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         return view(view_admin.'.student_report.student_list_view',$this->data);
     }
 
+    public function curriculum_program(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering_key', 'DESC')
+            ->count() ? Terms::where('client_id', $client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+
+        $this->data['term_id'] = $request->input('term_id');
+        $this->data['department_id'] = $request->input('department_id');
+        $this->data['university_program_id'] = $request->input('university_program_id');
+
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+
+        if ($request->ajax()) {
+            if (!empty($term_id) && !empty($department_id)) {
+                $custom_condition = '';
+                if (!empty($parentChildAccount)) {
+                    $parentChildAccount = implode(',', $parentChildAccount);
+                    $custom_condition .= ' AND up.academic_struct_id IN (' . $parentChildAccount . ')';
+                }
+                if ($request->input('university_program_id')) {
+                    $custom_condition .= ' AND up.university_program_id = ' . $request->input('university_program_id');
+                }
+
+                $data = DB::Select("
+                    SELECT
+                        up.name as program_name,
+                        c.*
+                    FROM
+                        `courses` AS c
+                        JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+                        JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id
+                        JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
+                        JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+                        JOIN adm_mst_program as p on p.program_id = upcs.program_id
+                    WHERE c.client_id = $client_id AND c.term_id = $term_id AND up.academic_struct_id = $department_id  " . $custom_condition ."
+                    GROUP BY up.university_program_id;
+                ");
+
+                
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('name', function($row){
+                    $name = $row->program_name;
+                    return $name;
+                  })
+
+                ->addColumn('level_of_study', function($row){
+                    return 'UG';
+                  })
+                ->addColumn('semester_count', function ($row)  {
+                    return '4';
+                })
+                ->addColumn('no_of_courses', function ($row)  {
+                    return '9';
+                })
+                ->addColumn('completion', function ($row)  {
+                    return '76%';
+                })
+                                    
+                ->addColumn('actions', function ($row) {
+                    $btn = '<a href="' . route('reports.curriculum_semester') . '" 
+                                class="btn btn-sm btn-icon btn-label-primary">
+                                <i class="text-primary ti ti-arrow-right"></i>
+                            </a>';
+                    return $btn;
+                })                        
+                ->rawColumns(['name', 'level_of_study', 'semester_count', 'no_of_courses', 'completion', 'actions'])
+                ->make(true);
+            } else {
+                return response()->json(['error' => 'Term and Department are required.'], 400);
+            }
+        }
+
+        $this->data['title'] = 'Program';
+        $this->data['terms'] = Terms::getClientTerms();
+        $this->data['departments'] = AcademicStructModel::where([
+            'academic_type_id' => 2,
+            'client_id' => $client_id,
+            'is_active' => 'y'
+        ])->get();
+
+        return view(view_admin . '.reports.curriculum_program', $this->data);
+    }
+
+    public function curriculum_semester(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering_key', 'DESC')
+            ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+
+        $this->data['term_id'] = $request->input('term_id');
+        $this->data['department_id'] = $request->input('department_id');
+        $this->data['university_program_id'] = $request->input('university_program_id');
+        $this->data['program_id'] = $request->input('program_id');
+                       
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+        $university_program_id = $request->input('university_program_id');
+        $program_id = $request->input('program_id');
+        
+        if($request->ajax()) {                
+            $data = ProgramModel::where('client_id', $client_id);
+                     
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('name', function($row){
+                    $name = $row->name;
+                    return $name;
+                  })
+
+                ->addColumn('course', function($row){
+                    return '<div class="d-flex justify-content-start align-items-center">
+                    <div class="d-flex flex-column">
+                      <span>Computer Aided Engineering Drawing</span>
+                      <small class="emp_post text-truncate text-muted">BCEDK203/203</small>
+                    </div>
+                  </div>';                  })
+                ->addColumn('section_count', function ($row)  {
+                    return '4';
+                })
+                ->addColumn('no_of_students', function ($row)  {
+                    return '45';
+                })
+                                    
+                ->addColumn('actions', function ($row) {
+                    $btn = '<a href="' . route('reports.curriculum_course') . '" 
+                                        class="btn btn-sm btn-icon btn-label-primary">
+                                        <i class="text-primary ti ti-arrow-right"></i>
+                                    </a>';
+                    return $btn;
+                })                        
+                
+                ->rawColumns(['name', 'course', 'section_count', 'no_of_students', 'actions'])
+                ->make(true);
+        }
+            
+
+        $this->data['title'] = 'Semester';
+        $this->data['terms'] = Terms::getClientTerms();
+        $this->data['departments'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
+
+        return view(view_admin . '.reports.curriculum_semester', $this->data);     
+    }
+
+    public function curriculum_course(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering_key', 'DESC')
+            ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+
+        $this->data['term_id'] = $request->input('term_id');
+        $this->data['department_id'] = $request->input('department_id');
+        $this->data['university_program_id'] = $request->input('university_program_id');
+        $this->data['program_id'] = $request->input('program_id');
+        $this->data['course_id'] = $request->input('course_id');
+                       
+        $term_id = $request->input('term_id');
+        $department_id = $request->input('department_id');
+        $university_program_id = $request->input('university_program_id');
+        $program_id = $request->input('program_id');
+        $course_id = $request->input('course_id');
+        
+        if($request->ajax()) {                
+            $data = ProgramModel::where('client_id', $client_id);
+                     
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('section', function($row){
+                    return 'Section A';
+                })
+                ->addColumn('student_count', function ($row)  {
+                    return '45';
+                })
+                ->addColumn('classes', function ($row)  {
+                    return '45';
+                })
+                ->addColumn('faculty', function ($row)  {
+                    return 'Ravi';
+                })
+                ->addColumn('attendance', function ($row)  {
+                    return '76';
+                })
+                ->addColumn('completion', function ($row)  {
+                    return '76';
+                })                  
+                ->addColumn('actions', function ($row) {
+                    $btn = '<a href="' . route('reports.curriculum_course_details') . '" 
+                                class="btn btn-sm btn-icon btn-label-primary">
+                                <i class="text-primary ti ti-arrow-right"></i>
+                            </a>';
+                    return $btn;
+                })                        
+                
+                ->rawColumns(['section', 'student_count', 'classes', 'faculty', 'attendance', 'completion','actions'])
+                ->make(true);
+        }
+            
+
+        $this->data['title'] = 'Course';
+        $this->data['terms'] = Terms::getClientTerms();
+        $this->data['departments'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
+
+        return view(view_admin . '.reports.curriculum_course', $this->data);     
+    }
+
+    public function curriculum_course_details(Request $request)
+    {
+        $this->data['title'] = "Course Detail Report";
+        $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
+        $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
+        $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
+        $this->data['dt_ajax_url_attendance'] = route('reports.courseDetailsAttendanceAjax');
+        $this->data['dt_ajax_url_gradebook'] = route('reports.courseDetailsGradebookAjax');
+        $this->data['program_list'] = ProgramModel::getClientProgram();
+        $this->data['course_list'] = Course::getClientCourse();
+        $this->data['term_list'] = Terms::getClientTerms();
+        // if(permissionCheck(['todays_classes_export','All Permission'])){
+        //     $this->data['route_export'] = route('reports.todays_classes.export');
+        // } else{
+        //     $this->data['route_export'] = null;
+        // }
+    
+        $type = $request->query('type');
+
+        if ($type === 'gradebook') {
+            $this->data['is_new'] = 'gradebook';
+        } else {
+            $this->data['is_new'] = 'attendance';
+        }
+      
+      return view(view_admin.'.reports.curriculum_course_details', $this->data);
+    }
+
+    public function courseDetailsAttendanceAjax(Request $request)
+    {
+        $costom_condition = '';
+    
+        if($request->ajax()) {
+            if($request->input('program_id'))
+            {
+                $costom_condition .= ' AND c.program_id='.$request->input('program_id');
+            }
+    
+            if($request->input('course_id'))
+            {
+                $costom_condition .= ' AND c.id='.$request->input('course_id');
+            }
+    
+            if($request->input('term_id'))
+            {
+                $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
+            }
+
+            if ($request->input('date')) {
+                $date = \Carbon\Carbon::createFromFormat('d-m-Y', $request->date)->format('Y-m-d');
+                $costom_condition .= " AND r.date = '" . $date . "'";
+            } else {
+                $costom_condition .= " AND r.date = CURDATE()";
+            }
+    
+            $attendance_list = DB::Select("SELECT 
+                c.title as course_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
+                r.routine_id,
+                r.date,
+                r.start_time,
+                r.end_time,
+                r.routine_type,
+                r.user_id,
+                COUNT(DISTINCT sa.student_attendence_id) AS number_student,
+                COUNT(DISTINCT CASE 
+                WHEN sa.attendence_type = '1' THEN sa.student_attendence_id 
+                END) AS num_present_student,
+                u.full_name as teacher_name,
+                u.identification_number,
+                u.email,
+                rh.duration
+                    
+                FROM
+                    `adm_tran_routine` AS r
+                JOIN adm_tran_routine_header AS rh
+                ON
+                    rh.routine_header_id = r.routine_header_id
+                JOIN users AS u
+                ON
+                    u.id = r.user_id
+                JOIN courses AS c 
+                ON 
+                    c.id = r.course_id  
+                LEFT JOIN adm_tran_routine_header_section AS rhs
+                ON
+                    rhs.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_section AS s
+                ON
+                    s.section_id = rhs.section_id
+                LEFT JOIN adm_tran_routine_header_group AS rhg
+                ON
+                    rhg.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_groups AS g
+                ON
+                    g.group_id = rhg.group_id
+                LEFT JOIN adm_trn_student_attendence AS sa
+                ON
+                    sa.routine_id = r.routine_id
+
+                WHERE r.routine_type = 'off'
+                    ".$costom_condition."
+                AND r.client_id = " . Auth::user()->client_id . "
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
+                ");
+    
+            return DataTables::of($attendance_list)
+                ->addIndexColumn()
+                ->addColumn('full_name', function ($row) {
+                    // $shortname = strtoupper(substr($row->full_name, 0, 1));
+                    $shortname = 'KS';
+                    $image_path = default_user_profile_image($shortname, "rounded-circle");
+                    $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+          
+                    return '<div class="d-flex align-items-center gap-2">
+                                <div class="avatar-wrapper">
+                                    <div class="avatar me-2">' . $image_path . '</div>
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
+                                    <small class="text-muted">KHD7S6</small>
+                                </div>
+                            </div>';
+                })
+                ->addColumn('class_attended', function($row){
+                    return '12';
+                })
+                ->addColumn('assessment', function($row){
+                    return '12';
+                })
+                ->addColumn('attendance', function($row) {
+                    return '76';
+                })                
+                ->addColumn('teacher', function($row){
+                    return $row->teacher_name;
+                })
+                ->addColumn('course_completion', function($row){
+                    return '76';
+                })
+                ->rawColumns(['full_name','class_attended','assessment','attendance','teacher','course_completion'])
+                ->make(true);
+        }
+    }
+    
+    public function courseDetailsGradebookAjax(Request $request)
+    {
+        $costom_condition = '';
+    
+        if($request->ajax()) {
+            if($request->input('program_id'))
+            {
+                $costom_condition .= ' AND c.program_id='.$request->input('program_id');
+            }
+    
+            if($request->input('course_id'))
+            {
+                $costom_condition .= ' AND c.id='.$request->input('course_id');
+            }
+    
+            if($request->input('term_id'))
+            {
+                $costom_condition .= ' AND c.term_id = '.$request->input('term_id');
+            }
+
+            if ($request->input('date')) {
+                $date = \Carbon\Carbon::createFromFormat('d-m-Y', $request->date)->format('Y-m-d');
+                $costom_condition .= " AND r.date = '" . $date . "'";
+            } else {
+                $costom_condition .= " AND r.date = CURDATE()";
+            }
+    
+            $attendance_list = DB::Select("SELECT 
+                c.title as course_name,
+                GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
+                GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
+                r.routine_id,
+                r.date,
+                r.start_time,
+                r.end_time,
+                r.routine_type,
+                r.user_id,
+                COUNT(DISTINCT sa.student_attendence_id) AS number_student,
+                COUNT(DISTINCT CASE 
+                WHEN sa.attendence_type = '1' THEN sa.student_attendence_id 
+                END) AS num_present_student,
+                u.full_name as teacher_name,
+                u.identification_number,
+                u.email,
+                rh.duration
+                    
+                FROM
+                    `adm_tran_routine` AS r
+                JOIN adm_tran_routine_header AS rh
+                ON
+                    rh.routine_header_id = r.routine_header_id
+                JOIN users AS u
+                ON
+                    u.id = r.user_id
+                JOIN courses AS c 
+                ON 
+                    c.id = r.course_id  
+                LEFT JOIN adm_tran_routine_header_section AS rhs
+                ON
+                    rhs.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_section AS s
+                ON
+                    s.section_id = rhs.section_id
+                LEFT JOIN adm_tran_routine_header_group AS rhg
+                ON
+                    rhg.routine_header_id = rh.routine_header_id
+                LEFT JOIN adm_mst_groups AS g
+                ON
+                    g.group_id = rhg.group_id
+                LEFT JOIN adm_trn_student_attendence AS sa
+                ON
+                    sa.routine_id = r.routine_id
+
+                WHERE r.routine_type = 'off'
+                    ".$costom_condition."
+                AND r.client_id = " . Auth::user()->client_id . "
+                AND rh.is_deleted = 'n'
+                GROUP BY r.routine_id;
+                ");
+    
+            return DataTables::of($attendance_list)
+                ->addIndexColumn()
+                ->addColumn('full_name', function ($row) {
+                    // $shortname = strtoupper(substr($row->full_name, 0, 1));
+                    $shortname = 'KS';
+                    $image_path = default_user_profile_image($shortname, "rounded-circle");
+                    $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+          
+                    return '<div class="d-flex align-items-center gap-2">
+                                <div class="avatar-wrapper">
+                                    <div class="avatar me-2">' . $image_path . '</div>
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
+                                    <small class="text-muted">KHD7S6</small>
+                                </div>
+                            </div>';
+                })
+                ->addColumn('total_marks', function($row){
+                    return '99';
+                })
+                ->addColumn('grade', function($row){
+                    return 'O';
+                })
+                ->rawColumns(['full_name','total_marks','grade'])
+                ->make(true);
+        }
+    }
 }

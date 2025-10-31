@@ -1084,6 +1084,56 @@
       @endif
     </ul>
 
+    @if(permissionCheck(['reports.curriculum_program','reports.curriculum_course','reports.curriculum_semester','reports.curriculum_course_details','All Permission']))
+      <ul class="menu-sub">
+        <li class="menu-item {{ Nav::isResource('report/curriculum', NULL, 'active open') }}">
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <div data-i18n="Curriculum">Curriculum</div>
+          </a>
+          <ul class="menu-sub">
+
+            @if(permissionCheck(['reports.curriculum_program','All Permission']))
+
+            <li class="menu-item {{ Nav::isRoute(['reports.curriculum_program']) }}">
+              <a href="{{route('reports.curriculum_program')}}" class="menu-link">
+                <div data-i18n="Program">Program</div>
+              </a>
+            </li>
+            @endif
+
+            @if(permissionCheck(['reports.curriculum_semester','All Permission']))
+
+            <li class="menu-item {{ Nav::isRoute(['reports.curriculum_semester']) }}">
+              <a href="{{route('reports.curriculum_semester')}}" class="menu-link">
+                <div data-i18n="Semester">Semester</div>
+              </a>
+            </li>
+            @endif
+
+            @if(permissionCheck(['reports.curriculum_course','All Permission']))
+
+            <li class="menu-item {{ Nav::isRoute('reports.curriculum_course') }}">
+              <a href="{{route('reports.curriculum_course')}}" class="menu-link">
+                <div data-i18n="Course">Course</div>
+              </a>
+            </li>
+            @endif
+
+            @if(permissionCheck(['reports.curriculum_course_details','All Permission']))
+
+
+            <li class="menu-item {{ Nav::isRoute('reports.curriculum_course_details') }}">
+              <a href="{{route('reports.curriculum_course_details')}}" class="menu-link">
+                <div data-i18n="Course Details">Course Details</div>
+              </a>
+            </li>
+            @endif
+
+          </ul>
+        </li>
+      </ul>
+    @endif
+
     @if(permissionCheck(['reports_course_todays','reports_course_student','eports_course_instractor','reports_course_attendance_list','All Permission']))
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">

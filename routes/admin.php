@@ -159,7 +159,7 @@ Route::any('/api-import/APIImportIndividualData/external-link','RestApi\External
 
 Route::middleware(['switch_languages'])->group(function () {
     Route::prefix('dashboard')->group(function (){
-        Route::get('/', 'AdminController@index')->name('admin.index');
+        Route::get('/{city_id?}/{state_id?}/{country_id?}', 'AdminController@index')->name('admin.index');
         Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
     });
 });
@@ -623,6 +623,8 @@ Route::prefix('question')->group(function (){
                     Route::any('security/{id}','MyCTOController@security')->name('cto.security');
                     Route::any('/export-criteria','MyCTOController@export_criteria')->name('cto.export_criteria');
                     Route::any('/export','MyCTOController@export')->name('cto.export');
+                    Route::post('/change-status','MyCTOController@change_status')->name('cto.change_status');
+
                 });
 
                 /*Student*/
@@ -1837,6 +1839,19 @@ Route::prefix('question')->group(function (){
 
                         Route::any('/attendence-routine-course/{routine_id}/{section_id?}','ReportsContoller@attendence_routine_course')->name('reports.course.routine_attendance');
 
+                    });
+
+                    Route::prefix('curriculum')->group(function (){
+                        Route::any('/program','ReportsContoller@curriculum_program')->name('reports.curriculum_program');
+                        Route::any('/semester','ReportsContoller@curriculum_semester')->name('reports.curriculum_semester');
+                        Route::any('/course','ReportsContoller@curriculum_course')->name('reports.curriculum_course');
+                        // Route::any('/course-details','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
+                        Route::prefix('course-details')->group(function () {
+                            Route::any('/','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
+                            Route::any('/attendance','ReportsContoller@courseDetailsAttendanceAjax')->name('reports.courseDetailsAttendanceAjax');
+                            Route::any('/gradebook','ReportsContoller@courseDetailsGradebookAjax')->name('reports.courseDetailsGradebookAjax');
+                            // Route::any('/todays_classes_export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
+                        });
                     });
 
                     Route::any('/user-count-analytics/{city_id?}/{state_id?}/{country_id?}','ReportsContoller@user_count_report')->name('reports.user_count_report');
