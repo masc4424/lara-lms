@@ -135,6 +135,7 @@ use App\Models\ExamScheduleFoilModel;
 use App\Models\BulkQuestionTagging;
 use App\Helpers\ImageHelper;
 use ZipArchive;
+use App\Exports\StudentClassAttendanceExport;
 
 use Log;
 
@@ -152,6 +153,7 @@ class BulkImportContoller extends Controller
 
   public function blukImportForm(Request $request, $slug) 
   {
+    //dd($slug);
     if($slug == 'staff') {
       $this->data['required_role'] = true;
       $this->data['slug'] = 'staff';
@@ -692,6 +694,12 @@ class BulkImportContoller extends Controller
       $this->data['programs'] = UniversityProgramModel::getClientProgram();      
       $formHtml = view(theme_admin.'.bulk_import.bulk-import-student-register-form', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student_register')]);
+    }
+    elseif($slug == 'student_class_attendance'){
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();      
+      $formHtml = view(theme_admin.'.bulk_import.bulk-import-student-class-attendance-form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','student_class_attendance')]);
     }
     elseif($slug == 'student_profile_data')
     {
@@ -4339,7 +4347,7 @@ class BulkImportContoller extends Controller
 
   
     $slug=$_REQUEST['slug'];
-
+    //dd($slug);
     if($slug == 'staff')
     {
       $role=$_REQUEST['role'];
@@ -4589,6 +4597,21 @@ class BulkImportContoller extends Controller
       $department_id=$_REQUEST['department_id'];
       $blukexport=route('blukexport.export',[$slug,$role]);
       $blukexport = $blukexport . '/?academic_group_id='.$academic_group_id.'&academic_struct_id='.$academic_struct_id.'&department_id='.$department_id;
+    }
+
+    else if($slug== 'student_class_attendance')
+    {
+      $term_id=$_REQUEST['term_id'];
+      $program_id=$_REQUEST['program_id'];
+      $university_program_id=$_REQUEST['university_program_id'];
+      $course_id=$_REQUEST['course_id'];
+      $section_id=isset($_REQUEST['section_id']) ? $_REQUEST['section_id'] : null;
+      $group_id=isset($_REQUEST['group_id']) ? $_REQUEST['group_id'] : null;
+      $blukexport=route('blukexport.export',[$slug]);
+      //$blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id, $course_d,$section_d, $group_id]);
+      $blukexport = $blukexport . '?term_id='.$term_id.'&university_program_id='.$university_program_id.'&program_id='.$program_id.'&course_id='.$program_id.'&sec_id='.$section_id.'&group_id='.$group_id;
+      //dd($blukexport);
+
     }
 
     
@@ -5272,6 +5295,41 @@ class BulkImportContoller extends Controller
 
         return Excel::download(new StudentBulkDataModifyExport($slug,$term_id,$university_program_id,$program_id), $file_name);
       }
+
+      else if($slug=='student_class_attendance')
+      {
+        
+        $term_id=$_REQUEST['term_id'];
+        $program_id=$_REQUEST['program_id'];
+        $university_program_id=$_REQUEST['university_program_id'];
+        $course_id=$_REQUEST['course_id'];
+        $section_d=isset($_REQUEST['sec_id']) ? $_REQUEST['sec_id'] : null;
+        $group_id=isset($_REQUEST['group_id']) ? $_REQUEST['group_id'] : null;
+        
+        $file_name="student_class_attendance".rand()."--.xlsx";
+        SystemDowloadGnFile::create(
+          [
+            'name'=>$file_name,
+            'parm_1'=>$slug,
+            'parm_2'=>$term_id,
+            'parm_3'=>$university_program_id,
+            'parm_4'=>$program_id
+
+          ]);
+          //dd($file_name);
+        $dates = [
+              "01-10-2025 8:00AM",
+              "03-10-2025 9:00AM",
+              // up to 40 dates
+          ];
+
+          return Excel::download(
+              new StudentClassAttendanceExport($slug, $term_id, $university_program_id, $program_id, $course_id, $section_d, $group_id, $dates),
+              $file_name
+          );
+      }
+
+
       else if($slug=='programs_bulk_data_modify')
       {
         $file_name="programs_bulk_data_modify_".rand()."--.xlsx";
