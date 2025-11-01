@@ -10,7 +10,7 @@
 
         <tr>
           <td align="left" style="background-color:#000; color:#fff; padding:40px 20px;">
-            <h3 style="margin:0; font-weight:400;">Here is your Class Routine</h3>
+            <h3 style="margin:0; font-weight:400;">Here is the Routine</h3>
             <p style="margin:10px 0; font-size:24px;">Dear {{ $students->first()->student_name ?? 'Student' }},</p>
             <p style="color:#ccc; font-size:14px; margin:0;">
               @php
@@ -18,7 +18,7 @@
                 $endOfWeek = \Carbon\Carbon::now()->endOfWeek(\Carbon\Carbon::SATURDAY);
                 $courseList = $students->pluck('course_name')->unique()->implode(', ');
               @endphp
-              Please find below the class routine for the week 
+              Please find below the class routine for 
               {{ $startOfWeek->format('d M Y') }} - {{ $endOfWeek->format('d M Y') }}
               for {{ $courseList ?: 'your enrolled courses' }}.
             </p>
@@ -79,15 +79,15 @@
             <h4>Login Details:</h4>
             <ul style="margin:0 0 25px 46px; color:#444; padding:0; font-size:14px;">
               <li>Web Login: <a href="{{ route('login') }}" style="text-decoration:none;">{{ route('login') }}</a></li>
-              <li>Mobile App: Search for "Arivoo-LMS" on App Store or Google Play.</li>
+              <li>Mobile App: Search for "Arivoo-LMS" on the App Store or Google Play.</li>
             </ul>
 
-            <p>If you have any questions, feel free to contact your Admin or Instructor.</p>
+            <p>If you have any questions or require assistance, feel free to contact your Admin / Instructor / Teacher.</p>
           </td>
         </tr>
 
         <tr style="background-color:#F3F1EC;">
-          <td align="center" style="padding:40px 20px;">
+          <td align="center">
             <img src="{{ asset('images/default/notification.png') }}" alt="Notification" width="557" style="display:block; margin:0 auto;">
           </td>
         </tr>
