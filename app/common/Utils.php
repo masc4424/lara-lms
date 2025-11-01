@@ -385,6 +385,7 @@ class Utils
 				'madhusudhan.hm@pisquaretech.com', 
 				'Dasharatha.M@iset.academy',
 				'alok1.ranjan@adamastech.in',
+				'prashant.kumar1@adamastechconsulting.com',
 				'himanshu1.pandit@adamastech.in',
 				'mousumi1.dutta@adamastechconsulting.com',
 			]);
