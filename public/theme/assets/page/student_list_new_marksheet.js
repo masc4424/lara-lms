@@ -9,7 +9,7 @@ window.onload = (function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        { data: 'program_student_id', width: '1%' },
+        { data: 'student_id', width: '1%' },
         { data: 'student_name', name: 'student_name', width: '10%' },
         { data: 'semester', name: 'semester', width: '10%' },
         { data: 'marksheet', name: 'marksheet', width: '10%', orderable: false, searchable: false, className: "text-center" }

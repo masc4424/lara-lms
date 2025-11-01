@@ -23,3 +23,18 @@ RENAME TABLE `result_process_20251026`.`adm_tran_active_course_student_grade` TO
 ALTER TABLE `adm_tran_course_student_grade` CHANGE `active_course_student_grade_id` `course_student_grade_id` INT NOT NULL AUTO_INCREMENT;
 
 ALTER TABLE `adm_tran_course_student_grade` ADD `credit_score` DECIMAL(10,2) NULL DEFAULT NULL AFTER `name`;
+
+ALTER TABLE `adm_tran_course_student_grade` 
+ADD `university_program_id` INT NOT NULL AFTER `mst_course_id`, 
+ADD `program_id` INT NOT NULL AFTER `university_program_id`;
+
+ALTER TABLE `adm_tran_course_student_grade` CHANGE `credit_score` `grade_point` DECIMAL(10,2) NULL DEFAULT NULL;
+
+ALTER TABLE `adm_tran_course_student_grade` ADD `course_credits` INT NOT NULL AFTER `grade_point`;
+
+
+-- Discussion query 
+
+ALTER TABLE `adm_mst_ind_student_custom_marking_scheme_val` CHANGE `course_id` `mst_courses_id` INT NOT NULL COMMENT 'active course';
+
+ALTER TABLE `adm_mst_ind_student_custom_marking_scheme_val` ADD `term_id` INT NULL DEFAULT NULL AFTER `student_id`;

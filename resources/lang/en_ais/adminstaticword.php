@@ -1426,4 +1426,8 @@ return [
     'RollBack' => 'Roll Back',
     'Classes' => 'Classes',
     'Todays' => 'Today\'s',
+    'Actual_Score' => 'Actual Score',
+    'credit_score' => 'Credit Score',
+    'Backlog' => 'Backlog',
+    'Regular' => 'Regular',
 ];
