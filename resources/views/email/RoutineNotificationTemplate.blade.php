@@ -47,7 +47,7 @@
                     </div>
                     <div style="font-size:13px; color:#666; margin-top:3px;">
                       {{ $routine->instructor_name }} |
-                      {{ ucfirst($routine->routine_type) }} |
+                      {{ $routine->routine_type == 'on' ? 'Online' : 'Offline' }} |
                       <a href="{{ $routine->class_joining_link ?? '#' }}" style="color:#7367f0; text-decoration:none;">
                         {{ $routine->venue_name ?? 'Join Link' }}
                       </a>
@@ -78,7 +78,7 @@
 
             <h4>Login Details:</h4>
             <ul style="margin:0 0 25px 46px; color:#444; padding:0; font-size:14px;">
-              <li>Web Login: <a href="{{ route('login') }}" style="color:#7367f0; text-decoration:none;"></a></li>
+              <li>Web Login: <a href="{{ route('login') }}" style="text-decoration:none;">{{ route('login') }}</a></li>
               <li>Mobile App: Search for "Arivoo-LMS" on App Store or Google Play.</li>
             </ul>
 
