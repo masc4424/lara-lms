@@ -89,3 +89,11 @@ DROP PROCEDURE file_validation_bulk_upload;
 DROP PROCEDURE sp_process_grade_card_genarate;
 
 DROP PROCEDURE pre_exam_automation;
+
+DROP PROCEDURE course_wise_result_process;
+
+DROP PROCEDURE marksheet_generate;
+
+DROP PROCEDURE test_test;
+
+DROP PROCEDURE user_selection_result_process;

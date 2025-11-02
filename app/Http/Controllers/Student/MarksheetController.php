@@ -35,19 +35,20 @@ class MarksheetController extends Controller
 			->select(
 					'mcs.student_id',
 					'acsg.term_id',
-					'acsg.university_program_id',
-					'acsg.program_id',
+					'mcs.university_program_id',
+					'mcs.program_id',
 					'up.name as university_program_name',
 					't.term_name',
 					'p.name as program_name',
 					DB::raw('COUNT(mcs.marksheet_course_student_id) as marksheet_count')
 			)
 			->where('mcs.student_id', $userId)
+			->where('mcs.marksheet_type', 'f')
 			->groupBy(
 					'mcs.student_id',
 					'acsg.term_id',
-					'acsg.university_program_id',
-					'acsg.program_id',
+					'mcs.university_program_id',
+					'mcs.program_id',
 					'up.name',
 					't.term_name',
 					'p.name'
@@ -158,7 +159,7 @@ class MarksheetController extends Controller
 
 	public function marksheet_print(Request $request, $student_id)
 	{
-		$student = ActiveCourseStudentGrade::where('student_id', $student_id)->first();
+		$student = MarksheetCourseStudent::where('student_id', $student_id)->first();
 
 		$this->data['marksheets'] = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
 			->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')

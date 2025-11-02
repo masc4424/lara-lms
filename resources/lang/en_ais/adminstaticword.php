@@ -1430,4 +1430,5 @@ return [
     'credit_score' => 'Credit Score',
     'Backlog' => 'Backlog',
     'Regular' => 'Regular',
+    'Certificate' => 'Certificate',
 ];

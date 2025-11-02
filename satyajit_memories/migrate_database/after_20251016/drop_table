@@ -1,0 +1,5 @@
+DROP TABLE adm_tran_marksheet_course_student;
+
+DROP TABLE adm_tran_marksheet_header;
+
+DROP TABLE adm_tran_marksheet_ind_student;
