@@ -2611,7 +2611,10 @@ Route::prefix('question')->group(function (){
                     Route::any('/backlog_marksheet', 'MarksheetController@new_marksheet')->name('grading-certificate.marksheet.backlog_new_marksheet');
                     Route::any('/generate_marksheet', 'MarksheetController@generate_marksheet')->name('grading-certificate.marksheet.generate_marksheet');
                     Route::any('/student_marksheet', 'MarksheetController@student_list_new_marksheet')->name('grading-certificate.marksheet.student_list_for_marksheet');
+                    Route::any('/finalize_student_marksheet', 'MarksheetController@finalize_student_list_new_marksheet')->name('grading-certificate.marksheet.finalize_student_list_for_marksheet');
+                    Route::post('/finalize-students/{university_program_id}/{program_id}', 'MarksheetController@finalize_selected_students')->name('grading-certificate.marksheet.finalize_selected_students');
                     Route::any('/student_marksheet_profile/{student_id}', 'MarksheetController@student_marksheet_profile')->name('grading-certificate.marksheet.student_marksheet_profile');
+                    Route::any('/finalize_student_marksheet_profile/{student_id}', 'MarksheetController@finalize_student_marksheet_profile')->name('grading-certificate.marksheet.finalize_student_marksheet_profile');
                     Route::any('/marksheet_print/{student_id}','MarksheetController@marksheet_print')->name('student_marksheet_print.marksheet_print');
                     Route::any('/bulk_marksheet_print/{term_id}/{university_program_id}/{program_id}','MarksheetController@bulk_marksheet_print')->name('student_marksheet_print.bulk_marksheet_print');
                     Route::get('/grade_details', 'MarksheetController@grade_details')->name('grading-certificate.marksheet.grade_details');

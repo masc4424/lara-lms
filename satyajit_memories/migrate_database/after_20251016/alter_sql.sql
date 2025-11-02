@@ -44,6 +44,10 @@ ALTER TABLE `adm_tran_final_data_collection_result_process` CHANGE `term_id` `te
 
 ALTER TABLE `adm_tran_final_data_collection_result_process` ADD `university_program_id` INT NOT NULL AFTER `student_id`, ADD `program_id` INT NOT NULL AFTER `university_program_id`;
 
+ALTER TABLE `adm_tran_examination_schedule_application` ADD `university_program_id` INT NOT NULL AFTER `examination_schedule_id`;
+
+ALTER TABLE `adm_tran_selected_user_result_process` ADD `step_1_randnumber` INT NOT NULL AFTER `mst_course_id`;
+
 
 -- Discussion query 
 
