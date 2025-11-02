@@ -30,13 +30,13 @@
       </h4>
       <div class="d-flex gap-2 justify-content-end">
         <div>
-          <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">
-            <option value="1">Semester I</option>
-            <option value="2">Semester II</option>
-            <option value="3">Semester III</option>
+          <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}">
+            @foreach($semester as $sem)
+              <option value="{{ $sem->program_id }}">{{ $sem->name }}</option>
+            @endforeach
           </select>
         </div>
-        <a href="{{route('student.student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary waves-effect waves-light"> 
+        <a href="{{route('student.student_marksheet_print.marksheet_print', $student_id)}}" class="btn btn-primary waves-effect waves-light"> 
           <i class="ti ti-printer me-1"></i> {{__('adminstaticword.Print')}} 
         </a>
       </div>

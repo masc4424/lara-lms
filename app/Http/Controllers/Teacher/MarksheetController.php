@@ -115,7 +115,13 @@ class MarksheetController extends Controller
 			->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'csg.university_program_id')
 			->join('adm_mst_program as p', 'p.program_id', '=', 'csg.program_id')
 			->join('users as u', 'u.id', '=', 'csg.student_id')
-			->leftJoin('adm_tran_marksheet_course_student as mcs', 'mcs.course_student_grade_id', '=', 'csg.course_student_grade_id')
+			->leftJoin('adm_tran_marksheet_course_student as mcs', function($join) {
+					$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+								->on('mcs.program_id', '=', 'csg.program_id')
+								->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								->where('csg.is_publish', 'y')
+								->where('csg.process_status', 'f');
+			})
 			->where('csg.university_program_id', $university_program_id)
 			->where('csg.program_id', $program_id)
 			->select('csg.*','u.full_name','p.name AS program_name','mcs.marksheet_course_student_id','u.identification_number')
@@ -203,8 +209,15 @@ class MarksheetController extends Controller
 	public function student_marksheet_profile(Request $request, $student_id)
 	{
 		$marksheets = MarksheetCourseStudent::join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_marksheet_course_student.mst_course_id')
-			->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'adm_tran_marksheet_course_student.course_student_grade_id')
-			->where('acsg.student_id', $student_id)
+			->join('adm_tran_course_student_grade as csg', function($join) {
+            $join->on('adm_tran_marksheet_course_student.university_program_id', '=', 'csg.university_program_id')
+                 ->on('adm_tran_marksheet_course_student.program_id', '=', 'csg.program_id')
+                 ->on('adm_tran_marksheet_course_student.mst_course_id', '=', 'csg.mst_course_id')
+								 ->on('adm_tran_marksheet_course_student.student_id', '=', 'csg.student_id')
+								 ->where('csg.is_publish', 'y')
+        					->where('csg.process_status', 'f');
+        })
+      ->where('csg.student_id', $student_id)
 			->select(
 					'mc.name as course_name',
 					'mc.is_elective_course as type',
@@ -298,9 +311,16 @@ class MarksheetController extends Controller
 
 		$this->data['marksheets'] = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
 			->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
-			->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'mcs.course_student_grade_id')
-			->join('users as u', 'u.id', '=', 'acsg.student_id')
-			->join('adm_trn_term as t', 't.term_id', '=', 'acsg.term_id')
+			->join('adm_tran_course_student_grade as csg', function($join) {
+					$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+								->on('mcs.program_id', '=', 'csg.program_id')
+								->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								->on('mcs.student_id', '=', 'csg.student_id')
+								->where('csg.is_publish', 'y')
+								->where('csg.process_status', 'f');
+        })
+			->join('users as u', 'u.id', '=', 'csg.student_id')
+			->join('adm_trn_term as t', 't.term_id', '=', 'csg.term_id')
 			->where('mcs.student_id', $student_id)
 			->select(
 					't.term_name as name',

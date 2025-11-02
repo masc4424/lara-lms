@@ -99,18 +99,30 @@ class MarksheetController extends Controller
 			->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'csg.university_program_id')
 			->join('adm_mst_program as p', 'p.program_id', '=', 'csg.program_id')
 			->join('users as u', 'u.id', '=', 'csg.student_id')
-			->leftJoin('adm_tran_marksheet_course_student as mcs', 'mcs.course_student_grade_id', '=', 'csg.course_student_grade_id')
+			->leftJoin('adm_tran_marksheet_course_student as mcs', function($join) {
+					$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+								->on('mcs.program_id', '=', 'csg.program_id')
+								->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								->where('csg.is_publish', 'y')
+								->where('csg.process_status', 'f');
+			})
 			->where('csg.term_id', $term_id)
 			->where('csg.university_program_id', $university_program_id)
 			->where('csg.program_id', $program_id)
-			->select('csg.*','u.full_name','p.name AS program_name','mcs.marksheet_course_student_id','u.identification_number')
+			// ->where('mcs.marksheet_type', '!=', 'f')
+			->select(
+					'csg.*',
+					'u.full_name',
+					'p.name AS program_name',
+					'mcs.marksheet_course_student_id',
+					'u.identification_number'
+			)
 			->groupBy('csg.student_id');
 
-
 			if ($status === 'not_generated') {
-				$students = $students->whereNull('mcs.marksheet_course_student_id');
+					$students->whereNull('mcs.marksheet_course_student_id');
 			} elseif ($status === 'generated') {
-				$students = $students->whereNotNull('mcs.marksheet_course_student_id');
+					$students->whereNotNull('mcs.marksheet_course_student_id');
 			}
 
 			$this->data['students'] = $students->get();
@@ -202,17 +214,21 @@ class MarksheetController extends Controller
 			$marksheetHeaderId = MarksheetHeader::insertGetId($marksheetHeaderData);
 			
 			foreach ($students as $course_student_grade_id) {
-				$course_student_grade = DB::table('adm_tran_course_student_grade')->where('course_student_grade_id', $course_student_grade_id)->select('student_id', 'university_program_id', 'program_id')->first();
+				$course_student_grade = DB::table('adm_tran_course_student_grade')->where('course_student_grade_id', $course_student_grade_id)->select('student_id', 'term_id', 'university_program_id', 'program_id')->first();
 
+				// dd($course_student_grade);
 				$marksheet_ind_student = [
 					'marksheet_header_id' => $marksheetHeaderId,
 					'student_id' => $course_student_grade->student_id,
+					'term_id' => $course_student_grade->term_id,
 					'university_program_id' => $course_student_grade->university_program_id,
 					'program_id' => $course_student_grade->program_id,
 					'client_id' => Auth::user()->client_id,
 					'created_by' => Auth::user()->id,
 					'is_active' => 'y',
 				];
+
+				
 
 				MarksheetStudent::insertGetId($marksheet_ind_student);
       }
@@ -236,25 +252,34 @@ class MarksheetController extends Controller
 		if ($request->ajax()) {
 			try {
 				$data = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
-					->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'mcs.course_student_grade_id')
-					->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'acsg.university_program_id')
-					->join('adm_trn_term as t', 't.term_id', '=', 'acsg.term_id')
-					->join('adm_mst_program as p', 'p.program_id', '=', 'acsg.program_id')
+					->join('adm_tran_course_student_grade as csg', function($join) {
+            	$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+                 ->on('mcs.program_id', '=', 'csg.program_id')
+                 ->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								 ->on('mcs.student_id', '=', 'csg.student_id')
+								 ->where('csg.is_publish', 'y')
+        					->where('csg.process_status', 'f');
+        	})
+					->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'csg.university_program_id')
+					->join('adm_trn_term as t', 't.term_id', '=', 'csg.term_id')
+					->join('adm_mst_program as p', 'p.program_id', '=', 'csg.program_id')
 					->join('users as u', 'u.id', '=', 'mcs.student_id')
 					->select(
 							'mcs.student_id',
-							'acsg.course_student_grade_id',
+							'csg.course_student_grade_id',
 							'mcs.marksheet_course_student_id',
 							'u.full_name as student_name',
 							'u.user_img',
 							'u.identification_number as roll',
 							'p.name as semester'
 					)
-					->where('acsg.term_id', $request->term_id)
-					->where('acsg.university_program_id', $request->university_program_id)
-					->where('acsg.program_id', $request->program_id)
+					->where('csg.term_id', $request->term_id)
+					->where('csg.university_program_id', $request->university_program_id)
+					->where('csg.program_id', $request->program_id)
 					->groupBy('mcs.student_id', 'u.full_name', 'u.identification_number', 'p.name')
 					->get();
+
+					// dd($data);
 
 					return DataTables::of($data)
 						->addIndexColumn()
@@ -318,18 +343,26 @@ class MarksheetController extends Controller
 
 	public function student_marksheet_profile(Request $request, $student_id)
 	{
-		$marksheets = MarksheetCourseStudent::join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_marksheet_course_student.mst_course_id')
-			->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'adm_tran_marksheet_course_student.course_student_grade_id')
-			->where('acsg.student_id', $student_id)
-			->select(
-					'mc.name as course_name',
-					'mc.is_elective_course as type',
-					'adm_tran_marksheet_course_student.actual_get_score as marks',
-					'adm_tran_marksheet_course_student.course_credits as credit',
-					'adm_tran_marksheet_course_student.name as grade',
-					'adm_tran_marksheet_course_student.grade_point'
-			)
-			->get();
+		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
+        ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
+        ->join('adm_tran_course_student_grade as csg', function($join) {
+            $join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+                 ->on('mcs.program_id', '=', 'csg.program_id')
+                 ->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								 ->on('mcs.student_id', '=', 'csg.student_id')
+								 ->where('csg.is_publish', 'y')
+        					->where('csg.process_status', 'f');
+        })
+        ->where('csg.student_id', $student_id)
+        ->select(
+            'mc.name as course_name',
+            'mc.is_elective_course as type',
+            'mcs.actual_get_score as marks',
+            'mcs.course_credits as credit',
+            'mcs.name as grade',
+            'mcs.grade_point as grade_point'
+        )
+        ->get();
 
 		if ($request->ajax()) {
 			try {									
@@ -420,9 +453,16 @@ class MarksheetController extends Controller
 
 		$this->data['marksheets'] = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
 			->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
-			->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'mcs.course_student_grade_id')
-			->join('users as u', 'u.id', '=', 'acsg.student_id')
-			->join('adm_trn_term as t', 't.term_id', '=', 'acsg.term_id')
+			->join('adm_tran_course_student_grade as csg', function($join) {
+            $join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+                 ->on('mcs.program_id', '=', 'csg.program_id')
+                 ->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								 ->on('mcs.student_id', '=', 'csg.student_id')
+								 ->where('csg.is_publish', 'y')
+        					->where('csg.process_status', 'f');
+        })
+			->join('users as u', 'u.id', '=', 'csg.student_id')
+			->join('adm_trn_term as t', 't.term_id', '=', 'csg.term_id')
 			->where('mcs.student_id', $student_id)
 			->select(
 					't.term_name as name',
@@ -484,9 +524,16 @@ class MarksheetController extends Controller
     foreach ($students as $student) {
 			$marksheets_result = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
 				->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
-				->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'mcs.course_student_grade_id')
-				->join('users as u', 'u.id', '=', 'acsg.student_id')
-				->join('adm_trn_term as t', 't.term_id', '=', 'acsg.term_id')
+				->join('adm_tran_course_student_grade as csg', function($join) {
+            	$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+                 ->on('mcs.program_id', '=', 'csg.program_id')
+                 ->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								 ->on('mcs.student_id', '=', 'csg.student_id')
+								 ->where('csg.is_publish', 'y')
+        					->where('csg.process_status', 'f');
+        	})
+				->join('users as u', 'u.id', '=', 'csg.student_id')
+				->join('adm_trn_term as t', 't.term_id', '=', 'csg.term_id')
 				->where('mcs.student_id', $student->student_id)
 				->select(
 						't.term_name as term_name',
