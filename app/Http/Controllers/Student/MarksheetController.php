@@ -18,104 +18,121 @@ use DB;
 use App\Helpers\ImageHelper;
 use App\Models\MarksheetHeader;
 use App\Models\MarksheetStudent;
+use App\Models\ActiveCourseStudentGrade;
+use App\Models\ResultFormateMarksDivision;
 
 class MarksheetController extends Controller
 {
 	public function index(Request $request)
 	{
-    $userId = auth()->id();
+		$userId = auth()->id();
 
-    $marksheets = ProgramStudentModel::from('adm_tran_program_student as ps')
-        ->leftJoin('adm_tran_marksheet_course_student as mcs', 'ps.program_student_id', '=', 'mcs.program_student_id')
-        ->leftJoin('adm_mst_university_program as up', 'ps.university_program_id', '=', 'up.university_program_id')
-        ->leftJoin('adm_mst_program as p', 'ps.program_id', '=', 'p.program_id')
-        ->select(
-            'ps.program_student_id',
-            'ps.program_id',
-            'ps.university_program_id',
-            'up.name as university_program_name',
-            'p.name as program_name',
-            DB::raw('COUNT(mcs.marksheet_course_student_id) as marksheet_count')
-        )
-        ->where('ps.user_id', $userId)
-        ->groupBy('ps.program_student_id', 'ps.program_id', 'ps.university_program_id', 'up.name', 'p.name')
-        ->get()
-        ->map(function ($item) {
-            $item->status = $item->marksheet_count > 0 ? 'Generated' : 'Not Generated';
-            return $item;
-        });
-
-    $groupedMarksheets = $marksheets->groupBy('university_program_id');
-
-    return view(view_student . '.marksheet.index', ['groupedMarksheets' => $groupedMarksheets]);
-	}
-
-	public function view(Request $request, $program_student_id)
-	{
-		$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
-						
 		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
-			->join('courses as c', 'c.id', '=', 'mcs.course_id')
-			->where('mcs.program_student_id', $program_student_id)
-			->select([
-					'c.title as course_name',
-					'c.is_elective_course as type',
-					'mcs.actual_get_score as marks',
-					'mcs.credit_score as credit',
-					'mcs.name as grade',
-					'mcs.grade_point'
-			])
-			->get();
+			->join('adm_tran_course_student_grade as acsg', 'acsg.student_id', '=', 'mcs.student_id')
+			->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'acsg.university_program_id')
+			->join('adm_trn_term as t', 't.term_id', '=', 'acsg.term_id')
+			->join('adm_mst_program as p', 'p.program_id', '=', 'acsg.program_id')
+			->select(
+					'mcs.student_id',
+					'acsg.term_id',
+					'acsg.university_program_id',
+					'acsg.program_id',
+					'up.name as university_program_name',
+					't.term_name',
+					'p.name as program_name',
+					DB::raw('COUNT(mcs.marksheet_course_student_id) as marksheet_count')
+			)
+			->where('mcs.student_id', $userId)
+			->groupBy(
+					'mcs.student_id',
+					'acsg.term_id',
+					'acsg.university_program_id',
+					'acsg.program_id',
+					'up.name',
+					't.term_name',
+					'p.name'
+			)
+			->get()
+			->map(function ($item) {
+					$item->status = $item->marksheet_count > 0 ? 'Generated' : 'Not Generated';
+					return $item;
+			});
 
 		$this->data['marksheets'] = $marksheets;
 
-		if($request->ajax())
+		$this->data['groupedMarksheets'] = $marksheets->groupBy('university_program_id');
+
+		return view(view_student . '.marksheet.index', $this->data);
+	}
+
+	public function view(Request $request, $student_id)
+	{
+		$marksheets = MarksheetCourseStudent::join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_marksheet_course_student.mst_course_id')
+			->join('adm_tran_course_student_grade as csg', function($join) {
+            $join->on('adm_tran_marksheet_course_student.university_program_id', '=', 'csg.university_program_id')
+                 ->on('adm_tran_marksheet_course_student.program_id', '=', 'csg.program_id')
+                 ->on('adm_tran_marksheet_course_student.mst_course_id', '=', 'csg.mst_course_id')
+								 ->on('adm_tran_marksheet_course_student.student_id', '=', 'csg.student_id')
+								 ->where('csg.is_publish', 'y')
+        					->where('csg.process_status', 'f');
+      })
+			->where('csg.student_id', $student_id)
+			->select(
+					'mc.name as course_name',
+					'mc.is_elective_course as type',
+					'adm_tran_marksheet_course_student.actual_get_score as marks',
+					'adm_tran_marksheet_course_student.course_credits as credit',
+					'adm_tran_marksheet_course_student.name as grade',
+					'adm_tran_marksheet_course_student.grade_point'
+			)
+			->get();
+		$this->data['marksheets'] = $marksheets;
+
+		if($request->ajax()){
+			try{	
+				return DataTables::of($marksheets)
+					->addIndexColumn()
+					->addColumn('course', function ($row) {
+						return '<div class="d-flex justify-content-start align-items-center customer-name">
+												<div class="d-flex flex-column">
+														<span class="fw-medium">' . $row->course_name . '</span>
+												</div>
+										</div>';
+					})
+					->addColumn('type', function($row) {
+						return '<div>' . ($row->type == 'n' ? 'Core' : 'Elective') . '</div>';
+					})
+					->addColumn('credit', function($row) {
+						return '<div>' . $row->credit . '</div>';
+					})
+					->addColumn('marks', function ($row) {
+						return '<div>' . $row->marks . '</div>';
+					})
+					->addColumn('grade', function ($row) {
+							return '<div>' . $row->grade . '</div>';
+					})
+					->rawColumns(['course','type','credit','marks','grade'])
+					->make(true);
+				}
+			catch(Exception $e)
 			{
-				try
-					{	
-						return DataTables::of($marksheets)
-								->addIndexColumn()
-								->addColumn('course', function ($row) {
-									return '<div class="d-flex justify-content-start align-items-center customer-name">
-															<div class="d-flex flex-column">
-																	<span class="fw-medium">' . $row->course_name . '</span>
-															</div>
-													</div>';
-								})
-								->addColumn('type', function($row) {
-									return '<div>' . ($row->type == 'n' ? 'Core' : 'Elective') . '</div>';
-								})
-								->addColumn('credit', function($row) {
-									return '<div>' . $row->credit . '</div>';
-								})
-								->addColumn('marks', function ($row) {
-									return '<div>' . $row->marks . '</div>';
-								})
-								->addColumn('grade', function ($row) {
-										return '<div>' . $row->grade . '</div>';
-								})
-								->rawColumns(['course','type','credit','marks','grade'])
-								->make(true);
-					}
-				catch(Exception $e)
-				{
-					return null;
-				} 
-			}
+				return null;
+			} 
+		}
 		else
 		{
 			$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-			$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+			$course_student_grade = ActiveCourseStudentGrade::where('student_id', $student_id)->first();
 			
-			$this->data['program_student_id'] = $program_student_id;
-			$this->data['student'] = User::where('id', $programStudent->user_id)
-			->select(
+			$this->data['student_id'] = $student_id;
+			$this->data['student'] = User::where('id', $course_student_grade->student_id)
+				->select(
 					'full_name', 
 					'identification_number',
 					'user_img', 
 					DB::raw("CONCAT(fname, ' ', IFNULL(mname, ''), ' ', lname) AS student_name"), 
 					DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
-			)->first();
+				)->first();
 
 			$total_credits = $marksheets->sum('credit');
 			$sgp = $marksheets->sum(function ($mark) {
@@ -130,31 +147,39 @@ class MarksheetController extends Controller
 				'cgpa' => 'N/A'
 			];
 
-			$this->data['term'] = Terms::where('term_id', $programStudent->term_id)->select('term_name')->first();
-			$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)->select('name')->first();
-			$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)->select('name')->first();
+			$this->data['term'] = Terms::where('term_id', $course_student_grade->term_id)->select('term_name')->first();
+			$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name')->first();
+			$this->data['program'] = ProgramModel::where('program_id', $course_student_grade->program_id)->select('name')->first();
+			$this->data['semester'] = ProgramModel::where('client_id', Auth::User()->client_id)->where('is_active', 'y')->get();
 
 			return view(view_student.'.marksheet.view_marksheet', $this->data);
 		}
 	}
 
-	public function marksheet_print(Request $request, $program_student_id)
+	public function marksheet_print(Request $request, $student_id)
 	{
-		$student = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+		$student = ActiveCourseStudentGrade::where('student_id', $student_id)->first();
 
 		$this->data['marksheets'] = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
-			->join('courses as c', 'c.id', '=', 'mcs.course_id')
-			->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
-			->join('users as u', 'u.id', '=', 'ps.user_id')
-			->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
-			->where('mcs.program_student_id', $program_student_id)
+			->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
+			->join('adm_tran_course_student_grade as csg', function($join) {
+					$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+								->on('mcs.program_id', '=', 'csg.program_id')
+								->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								->on('mcs.student_id', '=', 'csg.student_id')
+								->where('csg.is_publish', 'y')
+								->where('csg.process_status', 'f');
+      })
+			->join('users as u', 'u.id', '=', 'csg.student_id')
+			->join('adm_trn_term as t', 't.term_id', '=', 'csg.term_id')
+			->where('mcs.student_id', $student_id)
 			->select(
 					't.term_name as name',
 					'u.identification_number as roll_no',
 					'u.full_name as user_name',
-					'c.course_code as course_code',
-					'c.title as course_name',
-					'mcs.credit_score as credit',
+					'mc.course_code as course_code',
+					'mc.name as course_name',
+					'mcs.course_credits as credit',
 					'mcs.grade_point as grade_point',
 					'mcs.name as grade'
 				)
@@ -182,7 +207,21 @@ class MarksheetController extends Controller
 
 	public function grade_details(Request $request)
 	{
-		$formHtml = view(view_student.'.marksheet.grade_details')->render();
-		return \Response::json(['html'=>$formHtml]);
+		$this->data['grade_divisions'] = ResultFormateMarksDivision::join('adm_mst_result_formate_header as h', 'h.result_formate_header_id', '=', 'adm_mst_result_formate_marks_divition.result_formate_header_id')
+			->where('adm_mst_result_formate_marks_divition.client_id', Auth::User()->client_id)
+			->where('adm_mst_result_formate_marks_divition.is_active', 'y')
+			->select(
+					'adm_mst_result_formate_marks_divition.name',
+					'adm_mst_result_formate_marks_divition.marks_from',
+					'adm_mst_result_formate_marks_divition.marks_to',
+					'adm_mst_result_formate_marks_divition.credit',
+					'adm_mst_result_formate_marks_divition.description',
+					'h.name as header_name'
+			)
+			->orderBy('adm_mst_result_formate_marks_divition.marks_from', 'desc')
+			->get();
+		$formHtml = view(view_student . '.marksheet.grade_details', $this->data)->render();
+		return \Response::json(['html' => $formHtml]);
 	}
+
 }

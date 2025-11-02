@@ -626,6 +626,7 @@ class ExamScheduleController extends Controller
         $this->data['examination_schedule_id'] = $request->input('examination_schedule_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['program_id'] = $request->input('program_id');
+        $this->data['status'] = $request->input('status');
  
         if ($request->ajax()) {
             $term_id = $request->input('term_id');
@@ -670,7 +671,7 @@ class ExamScheduleController extends Controller
                     DB::raw("CASE WHEN app.examination_schedule_application_id IS NULL THEN 'Not Applied' ELSE 'Already Applied' END as status")
 
                 )
-                ->groupBy('u.id', 'ps.program_student_id', 'u.full_name', 'u.identification_number', 'u.email');
+                ->groupBy('u.id', 'ps.program_student_id', 'u.identification_number', 'u.email');
 
                 if ($status == 'Not Applied') {
                     $data->whereNull('app.examination_schedule_application_id');
@@ -907,15 +908,16 @@ class ExamScheduleController extends Controller
                     'u.identification_number as student_id',
                     'u.mobile as phone',
                     'u.user_img',
-                    DB::raw("GROUP_CONCAT(CONCAT(c.title, ':', c.course_code) SEPARATOR ';') as courses")
+                    DB::raw("GROUP_CONCAT(CONCAT(c.title, ':', c.course_code) SEPARATOR ';') as courses"),
+                    DB::raw("CASE WHEN app.examination_schedule_application_id IS NULL THEN 'Not Applied' ELSE 'Already Applied' END as status")
                 )
-                ->groupBy('u.id', 'ps.program_student_id', 'u.full_name', 'u.email')
-                ->get();
+                ->groupBy('u.id', 'ps.program_student_id', 'u.full_name', 'u.identification_number', 'u.email');
 
                 if ($status == 'Not Applied') {
                     $data->whereNull('app.examination_schedule_application_id');
                 } elseif ($status == 'Already Applied') {
-                    $data->whereNotNull('app.examination_schedule_application_id');
+                    $data->whereNotNull('app.examination_schedule_application_id')
+                        ->where('app.application_status', '!=', 'c');
                 }
 
                 if($request->filled('student_id')){
