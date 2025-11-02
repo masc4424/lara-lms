@@ -486,7 +486,9 @@ Route::prefix('question')->group(function (){
 
                         /* Term Result Process*/
                         Route::prefix('result-process')->group(function (){
-                            Route::any('/{term_id}','TermResultProcessController@result_process')->name('terms.result_process');
+                            Route::any('/{term_id}','TermResultProcessController@result_process_new')->name('terms.result_process');
+                            Route::any('/provisitional/{term_id}','TermResultProcessController@provisitional_result_process')->name('terms.result_process.provisitional_result_process');
+                            
                             Route::any('/provisitional-result-process/{term_id}','TermResultProcessController@provisitionalResultListAjax')->name('terms.provisitionalResultListAjax');
                             Route::any('/finalize-result-process/{term_id}','TermResultProcessController@finalizeResultListAjax')->name('terms.finalizeResultListAjax');
                             Route::any('/partially-result-process/{term_id}','TermResultProcessController@partiallyResultListAjax')->name('terms.partiallyResultListAjax');
