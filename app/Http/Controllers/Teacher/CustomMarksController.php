@@ -94,6 +94,12 @@ class CustomMarksController extends Controller
           $courses = $courses->get();
         }
 
+        if(permissionCheck(['teacher_custom_marks_view', 'All Permission'])) {
+            $teacher_custom_marks_view = true;
+           } else {
+            $teacher_custom_marks_view = false;
+        }
+
         return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('code', function ($row) {
@@ -110,17 +116,17 @@ class CustomMarksController extends Controller
         //     }
         // })
         
-        ->addColumn('action', function ($row) {
-          $btn = '';
-          if(permissionCheck(['teacher_custom_marks_view','All Permission'])){ 
-            // $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary btn-sm me-2">View</a>';
-             $btn = '<a href="'.route('teacher.custom-marks.assessment', [
-                        'cid' => $row->course_id, 
-                        'mshid' => $row->gc_marking_scheme_header_id,
-                        'sid' => $row->section_id,
-                        'up_id' => $row->university_program_id
-                    ]).'" class="btn btn-primary btn-sm me-2">View</a>';
-          }
+        ->addColumn('action', function ($row) use($teacher_custom_marks_view) {
+            $btn = '';
+            if($teacher_custom_marks_view){ 
+                // $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary btn-sm me-2">View</a>';
+                $btn = '<a href="'.route('teacher.custom-marks.assessment', [
+                            'cid' => $row->course_id, 
+                            'mshid' => $row->gc_marking_scheme_header_id,
+                            'sid' => $row->section_id,
+                            'up_id' => $row->university_program_id
+                        ]).'" class="btn btn-primary btn-sm me-2">View</a>';
+            }
         //     if ($row->is_marking_scheme_final_submit !== 'y') {
         //         $btn .= '<button type="button" class="btn btn-primary btn-sm marks-submit-btn" data-course-id="' . $row->course_id . '">Marks Submit</button>';
         //     }
@@ -208,7 +214,12 @@ class CustomMarksController extends Controller
             )
             ->get();
 
-        
+            if (permissionCheck(['teacher_custom_marks_course_view','All Permission'])) { 
+                $teacher_custom_marks_course_view = true;
+            }
+            else{
+                $teacher_custom_marks_course_view = false;
+            }
             return DataTables::of($courses)
                 ->addIndexColumn()
                 ->addColumn('assessment_name', function ($row) {
@@ -217,12 +228,12 @@ class CustomMarksController extends Controller
                 ->addColumn('status', function ($row) {
                     return $row->num_give_mark . '/' . $row->num_user;
                 })
-                ->addColumn('action', function ($row) use ($cid, $mshid, $sid, $up_id) {
+                ->addColumn('action', function ($row) use ($cid, $mshid, $sid, $up_id, $teacher_custom_marks_course_view) {
                     $btn = '';
                     $routeName = null;
                     $routeName_view = 'teacher.custom-marks.assesment_student_view';
 
-                    if (permissionCheck(['teacher_custom_marks_course_view','All Permission'])) { 
+                    if ($teacher_custom_marks_course_view) { 
                         $rubricExists = RubricModel::where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
                             ->exists();
 
