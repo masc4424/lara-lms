@@ -55,7 +55,9 @@
           @endforeach
         </select>
       </div>
-      <a href="{{route('student_marksheet_print.marksheet_print', $student_id)}}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
+      @if($marksheets->isNotEmpty() && $marksheets->first()->marksheet_type == 'f')
+        <a href="{{ route('student_marksheet_print.marksheet_print', $student_id) }}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>{{ __('adminstaticword.Print') }}</a>
+      @endif
     </div>
   </div>
 </div>

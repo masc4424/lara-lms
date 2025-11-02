@@ -13,7 +13,8 @@ class IndStudentCustomMarkingSchemeVal extends Model
     protected $fillable = [
         'tran_gc_marking_scheme_id',
         'student_id',
-        'course_id',
+        'mst_courses_id',
+        'term_id',
         'get_score',
         'client_id',
         'erp_id',
