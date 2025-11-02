@@ -924,7 +924,8 @@ class User extends Authenticatable implements MustVerifyEmail
         cr.role_name,
         t1.academic_struct_id,
         t1.user_id,
-        COALESCE(t1.role_count_user, 0) AS number_role_user
+        COALESCE(t1.role_count_user, 0) AS number_role_user,
+        0 AS certificate_issue_count
         FROM
         roles AS r
         JOIN adm_trn_client_role AS cr
@@ -1006,7 +1007,8 @@ class User extends Authenticatable implements MustVerifyEmail
         cr.role_name,
         t1.academic_struct_id,
         t1.user_id,
-        COALESCE(t1.role_count_user, 0) AS number_role_user
+        COALESCE(t1.role_count_user, 0) AS number_role_user,
+        0 AS certificate_issue_count
         FROM
         roles AS r
         JOIN adm_trn_client_role AS cr

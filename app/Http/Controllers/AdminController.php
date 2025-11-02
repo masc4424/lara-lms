@@ -642,6 +642,7 @@ class AdminController extends Controller
                 ')
                 ->whereBetween('r.date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'), DB::raw('CURDATE()')])
                 ->first();
+                // dd($this->data['last_week_attendance']);
 
                 $this->data['last_2week_attendance'] =  DB::table('adm_trn_student_attendence as sa')
                 ->join('adm_tran_routine as r', 'r.routine_id', '=', 'sa.routine_id')

@@ -208,6 +208,7 @@
                 @endforeach
                 
                 <!-- Static Certificates Card -->
+                @if(isset($states_data['count'][0]->certificate_issue_count))
                 <div class="col-md-4 pe-none cursor-default">
                   <div class="d-flex align-items-start card-widget-1 pb-3">
                     <span class="btn btn-group-sm btn-label-warning mt-0 me-3">
@@ -217,10 +218,11 @@
                     </span>
                     <div>
                       <p class="mb-0 fw-medium text-body">Certificates</p>
-                      <h4 class="mb-2">0</h4>
+                      <h4 class="mb-2">{{ $states_data['count'][0]->certificate_issue_count }}</h4>
                     </div>
                   </div>
                 </div>
+                @endif
               </div>
             </div>
           </div>
