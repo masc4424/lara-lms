@@ -17,6 +17,7 @@ use DB;
 use App\Helpers\ImageHelper;
 use App\Models\MarksheetHeader;
 use App\Models\MarksheetStudent;
+use App\Models\ActiveCourseStudentGrade;
 
 class MarksheetController extends Controller
 {
@@ -108,32 +109,23 @@ class MarksheetController extends Controller
 		$program_id = $request->input('program_id');
 		$status = $request->input('status');
 
-		$students = ProgramStudentModel::from('adm_tran_program_student as ats')
-    ->select([
-        'ats.university_program_id',
-        'ats.program_id',
-        'ats.user_id',
-        'ats.client_id',
-        'u.full_name',
-        'ams.marksheet_course_student_id',
-        'u.identification_number',
-        'u.user_img',
-        DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name"),
-        DB::raw("CONCAT(SUBSTRING(u.fname, 1, 1), SUBSTRING(u.lname, 1, 1)) AS student_short_name"),
-        'ap.name AS program_name',
-        DB::raw('IFNULL(ams.program_student_id, ats.program_student_id) AS program_student_id')
-    ])
-    ->leftJoin('adm_tran_marksheet_course_student as ams', 'ats.program_student_id', '=', 'ams.program_student_id')
-    ->leftJoin('users as u', 'ats.user_id', '=', 'u.id')
-    ->leftJoin('adm_mst_program as ap', 'ats.program_id', '=', 'ap.program_id')
-		->groupBy('u.id')
-    ->where('ats.university_program_id', $university_program_id)
-    ->where('ats.program_id', $program_id);
+		$this->data['segment'] = request()->segment(3);
+
+		$students = DB::table('adm_tran_course_student_grade as csg')
+			->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'csg.university_program_id')
+			->join('adm_mst_program as p', 'p.program_id', '=', 'csg.program_id')
+			->join('users as u', 'u.id', '=', 'csg.student_id')
+			->leftJoin('adm_tran_marksheet_course_student as mcs', 'mcs.course_student_grade_id', '=', 'csg.course_student_grade_id')
+			->where('csg.university_program_id', $university_program_id)
+			->where('csg.program_id', $program_id)
+			->select('csg.*','u.full_name','p.name AS program_name','mcs.marksheet_course_student_id','u.identification_number')
+			->groupBy('csg.student_id');
+
 
 		if ($status === 'not_generated') {
-			$students = $students->whereNull('ams.marksheet_course_student_id');
+			$students = $students->whereNull('mcs.marksheet_course_student_id');
 		} elseif ($status === 'generated') {
-			$students = $students->whereNotNull('ams.marksheet_course_student_id');
+			$students = $students->whereNotNull('mcs.marksheet_course_student_id');
 		}
 
 		$this->data['students'] = $students->get();
@@ -142,23 +134,29 @@ class MarksheetController extends Controller
 		return DataTables::of($this->data['students'])
 			->addIndexColumn()
 			->addColumn('full_name', function ($row) {
-					$shortname = strtoupper(substr($row->student_short_name, 0, 2));
-					$image_path = default_user_profile_image($shortname, "rounded-circle");
+					// $shortname = strtoupper(substr($row->student_short_name, 0, 2));
+					// $image_path = default_user_profile_image($shortname, "rounded-circle");
 
-					if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-							$image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img).'" alt="Avatar" class="rounded-circle">';
-					} else {
-							$image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
-					}
+					// if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+					// 		$image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img).'" alt="Avatar" class="rounded-circle">';
+					// } else {
+					// 		$image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+					// }
 
+					// return '<div class="d-flex align-items-center gap-2">
+					// 						<div class="avatar-wrapper">
+					// 								<div class="avatar me-2">' . $image_path . '</div>
+					// 						</div>
+					// 						<div class="d-flex flex-column">
+					// 								<div class="fw-semibold text-decoration-none">' . $row->student_name . '</div>
+					// 								<small class="text-muted">' . $row->identification_number . '</small>
+					// 						</div>
+					// 				</div>';
 					return '<div class="d-flex align-items-center gap-2">
-											<div class="avatar-wrapper">
-													<div class="avatar me-2">' . $image_path . '</div>
-											</div>
-											<div class="d-flex flex-column">
-													<div class="fw-semibold text-decoration-none">' . $row->student_name . '</div>
-													<small class="text-muted">' . $row->identification_number . '</small>
-											</div>
+										<div class="d-flex flex-column">
+											<div class="fw-semibold text-decoration-none">' . $row->full_name . '</div>
+											<small class="text-muted">' . $row->identification_number . '</small>
+										</div>
 									</div>';
 			})
 			->addColumn('semester', function ($row) {
@@ -172,10 +170,10 @@ class MarksheetController extends Controller
 					$btn = '';
 
 					if (!empty($row->marksheet_course_student_id)) {
-							$btn .= '<a href="' . route('teacher.grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $row->program_student_id]) . '" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View">
+							$btn .= '<a href="' . route('teacher.grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $row->student_id]) . '" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View">
 												<i class="ti ti-eye"></i>View
 											</a>';
-							$btn .= '<a href="'.route('teacher.student_marksheet_print.marksheet_print', $row->program_student_id).'" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print">
+							$btn .= '<a href="'.route('teacher.student_marksheet_print.marksheet_print', $row->student_id).'" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print">
 												<i class="ti ti-printer"></i>Print
 											</a>';
 					} else {
@@ -202,19 +200,18 @@ class MarksheetController extends Controller
 		}
 	}
 		
-	public function student_marksheet_profile(Request $request, $program_student_id)
+	public function student_marksheet_profile(Request $request, $student_id)
 	{
-		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
-			->join('courses as c', 'c.id', '=', 'mcs.course_id')
-			->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
-			->where('ps.program_student_id', $program_student_id)
+		$marksheets = MarksheetCourseStudent::join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_marksheet_course_student.mst_course_id')
+			->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'adm_tran_marksheet_course_student.course_student_grade_id')
+			->where('acsg.student_id', $student_id)
 			->select(
-					'c.title as course_name',
-					'c.is_elective_course as type',
-					'mcs.actual_get_score as marks',
-					'mcs.credit_score as credit',
-					'mcs.name as grade',
-					'mcs.grade_point'
+					'mc.name as course_name',
+					'mc.is_elective_course as type',
+					'adm_tran_marksheet_course_student.actual_get_score as marks',
+					'adm_tran_marksheet_course_student.course_credits as credit',
+					'adm_tran_marksheet_course_student.name as grade',
+					'adm_tran_marksheet_course_student.grade_point'
 			)
 			->get();
 
@@ -249,7 +246,7 @@ class MarksheetController extends Controller
 			} 
 		} else {
 				$parentChildAccount = CommonModel::parentChildAccountStructure(Auth::user()->last_login_auth_struct);
-				$programStudent = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+				$course_student_grade = ActiveCourseStudentGrade::where('student_id', $student_id)->first();
 
 				$total_credits = $marksheets->sum('credit');
 				$sgp = $marksheets->sum(function ($mark) {
@@ -264,8 +261,8 @@ class MarksheetController extends Controller
 					'cgpa' => 'N/A'
 				];
 
-				$this->data['program_student_id'] = $program_student_id;
-				$this->data['student'] = User::where('id', $programStudent->user_id)
+				$this->data['student_id'] = $student_id;
+				$this->data['student'] = User::where('id', $course_student_grade->student_id)
 					->select(
 						'full_name', 
 						'identification_number',
@@ -274,31 +271,44 @@ class MarksheetController extends Controller
 						DB::raw("CONCAT(SUBSTRING(fname, 1, 1), SUBSTRING(lname, 1, 1)) AS student_short_name")
 					)->first();
 
-				$this->data['term'] = Terms::where('term_id', $programStudent->term_id)->select('term_name')->first();
-				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $programStudent->university_program_id)->select('name')->first();
-				$this->data['program'] = ProgramModel::where('program_id', $programStudent->program_id)->select('name')->first();	
+				$selectedStudent = ActiveCourseStudentGrade::select('university_program_id', 'term_id', 'program_id')->where('student_id', $student_id)->first();
+
+				$this->data['course_students'] = ActiveCourseStudentGrade::join('users as u', 'u.id', '=', 'adm_tran_course_student_grade.student_id')
+					->where('adm_tran_course_student_grade.university_program_id', $selectedStudent->university_program_id)
+					->where('adm_tran_course_student_grade.term_id', $selectedStudent->term_id)
+					->where('adm_tran_course_student_grade.program_id', $selectedStudent->program_id)
+					->select(
+							'adm_tran_course_student_grade.student_id',
+							DB::raw("CONCAT(u.fname, ' ', IFNULL(u.mname, ''), ' ', u.lname) AS student_name")
+					)
+					->groupby('adm_tran_course_student_grade.student_id')
+					->get();
+				
+				$this->data['term'] = Terms::where('term_id', $course_student_grade->term_id)->select('term_name')->first();
+				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name')->first();
+				$this->data['program'] = ProgramModel::where('program_id', $course_student_grade->program_id)->select('name')->first();	
 
 				return view(view_teacher.'.marksheet.student_marksheet_profile', $this->data);
 			}	    
 	}
 
-	public function marksheet_print(Request $request, $program_student_id)
+	public function marksheet_print(Request $request, $student_id)
 	{
-		$student = ProgramStudentModel::where('program_student_id', $program_student_id)->first();
+		$student = ActiveCourseStudentGrade::where('student_id', $student_id)->first();
 
 		$this->data['marksheets'] = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
-			->join('courses as c', 'c.id', '=', 'mcs.course_id')
-			->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'mcs.program_student_id')
-			->join('users as u', 'u.id', '=', 'ps.user_id')
-			->join('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
-			->where('mcs.program_student_id', $program_student_id)
+			->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
+			->join('adm_tran_course_student_grade as acsg', 'acsg.course_student_grade_id', '=', 'mcs.course_student_grade_id')
+			->join('users as u', 'u.id', '=', 'acsg.student_id')
+			->join('adm_trn_term as t', 't.term_id', '=', 'acsg.term_id')
+			->where('mcs.student_id', $student_id)
 			->select(
 					't.term_name as name',
 					'u.identification_number as roll_no',
 					'u.full_name as user_name',
-					'c.course_code as course_code',
-					'c.title as course_name',
-					'mcs.credit_score as credit',
+					'mc.course_code as course_code',
+					'mc.name as course_name',
+					'mcs.course_credits as credit',
 					'mcs.grade_point as grade_point',
 					'mcs.name as grade'
 				)

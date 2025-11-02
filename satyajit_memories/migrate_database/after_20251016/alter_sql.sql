@@ -32,6 +32,18 @@ ALTER TABLE `adm_tran_course_student_grade` CHANGE `credit_score` `grade_point` 
 
 ALTER TABLE `adm_tran_course_student_grade` ADD `course_credits` INT NOT NULL AFTER `grade_point`;
 
+ALTER TABLE `adm_tran_selected_user_result_process` CHANGE `term_id` `term_id` INT NOT NULL COMMENT 'This is result process term';
+
+ALTER TABLE `adm_tran_selected_user_result_process` ADD `university_program_id` INT NOT NULL AFTER `student_id`, ADD `program_id` INT NOT NULL AFTER `university_program_id`;
+
+ALTER TABLE `adm_tran_raw_data_collection_result_process` CHANGE `term_id` `term_id` INT NOT NULL COMMENT 'this is resultprocess term';
+
+ALTER TABLE `adm_tran_raw_data_collection_result_process` ADD `university_program_id` INT NOT NULL AFTER `student_id`, ADD `program_id` INT NOT NULL AFTER `university_program_id`;
+
+ALTER TABLE `adm_tran_final_data_collection_result_process` CHANGE `term_id` `term_id` INT NOT NULL COMMENT 'this is result process term';
+
+ALTER TABLE `adm_tran_final_data_collection_result_process` ADD `university_program_id` INT NOT NULL AFTER `student_id`, ADD `program_id` INT NOT NULL AFTER `university_program_id`;
+
 
 -- Discussion query 
 
