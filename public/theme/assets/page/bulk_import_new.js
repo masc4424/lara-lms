@@ -412,6 +412,8 @@ window.onload = (function () {
     var course=$('#course').find(":selected").val();
     var section=$('#section').find(":selected").val();
     var group_id=$('#group_id').find(":selected").val();
+    var start_date=$('#start_date').val();
+    var end_date=$('#end_date').val();
     console.log(ajaxurl);
     if (section || group_id) {
 
@@ -425,6 +427,8 @@ window.onload = (function () {
             course_id:course,
             section_id:section,
             group_id:group_id,
+            start_date:start_date,
+            end_date:end_date,
             slug:'student_class_attendance'
           },
           type: 'get',
