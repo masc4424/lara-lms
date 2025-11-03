@@ -28,20 +28,15 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-@if(Session::has('error'))
-<div class="alert alert-danger alert-dismissible d-flex align-items-baseline" role="alert">
-  <span class="alert-icon alert-icon-lg text-danger me-2">
-    <i class="ti ti-check ti-sm"></i>
-  </span>
-  <div class="d-flex flex-column ps-1">
-    <h5 class="alert-heading mb-2">Error</h5>    
-    <p class="mb-0 text-black-50">
-      {{Session::get('error')}}
-    </p>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-  </div>
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems with your input.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
 </div>
-@php Session::forget('error'); @endphp
 @endif
 <div id="wizard-validation" class="bs-stepper mt-2 linear">
   <div class="bs-stepper-header">

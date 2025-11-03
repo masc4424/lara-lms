@@ -162,7 +162,7 @@ class TermResultProcessController extends Controller
         $examination_schedule_id = $request->examination_schedule_id;
         $rand_number = rand();
         DB::select("CALL user_selection_result_process($term_id, 't', 'ac', $examination_schedule_id, 0, 0, $rand_number)");
-        return redirect()->route('terms.result_process.provisitional_result_process',$term_id);
+        return redirect()->route('terms.result_process.provisitional_result_process',$rand_number);
       }
     } else {
       $this->data['selected_term'] = $term_id;
@@ -174,7 +174,7 @@ class TermResultProcessController extends Controller
     }
   }
 
-  public function provisitional_result_process(Request $request, $term_id)
+  public function provisitional_result_process(Request $request, $preprocess_id)
   {
     if($request->isMethod('post')) {
       $data = [
@@ -193,31 +193,29 @@ class TermResultProcessController extends Controller
                                                               ->where('university_program_id',$university_program_id)
                                                               ->where('program_id',$program_id)
                                                               ->update(['rand_number' => $rand_number]);
-        return redirect()->route('terms.result_process.provisitional_result_process',$term_id);
+        return redirect()->route('terms.result_process.finalize_result_process',$rand_number);
       }
     } else {
-      $this->data['selected_term'] = 5; //$term_id;
-      $this->data['provisional_list'] = SelectedUserResultProcess::join('adm_mst_university_program_course as upc', 'adm_tran_selected_user_result_process.mst_course_id', '=', 'upc.mst_courses_id')
-      ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
-      ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
-      ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
+      $this->data['provisional_list'] = SelectedUserResultProcess::join('adm_mst_university_program as up', 'up.university_program_id', '=', 'adm_tran_selected_user_result_process.university_program_id')
+      ->join('adm_mst_program as p', 'p.program_id', '=', 'adm_tran_selected_user_result_process.program_id')
       ->join('adm_tran_course_student_grade as acsg', function ($join) {
           $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
               ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
               ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
               ->where('adm_tran_selected_user_result_process.result_process_type', 'ac');
       })
-      ->where('adm_tran_selected_user_result_process.term_id', 5)
+      ->where('adm_tran_selected_user_result_process.step_1_randnumber', $preprocess_id)
       ->where('adm_tran_selected_user_result_process.result_process_type', 'ac')
       ->where('acsg.process_status', 'p')
       ->select([
+          'adm_tran_selected_user_result_process.term_id',
           'up.university_program_id',
           'up.name as program_name',
           'p.program_id',
           'p.name as semester_name',
-          DB::raw('COUNT(adm_tran_selected_user_result_process.student_id) as total_students')
+          DB::raw('COUNT(DISTINCT adm_tran_selected_user_result_process.student_id) as total_students')
       ])
-      ->groupBy('up.name', 'p.name')
+      ->groupBy('up.university_program_id', 'p.program_id')
       ->orderBy('up.name')
       ->get();
       //dd($this->data['provisional_list']->toArray());
@@ -225,9 +223,76 @@ class TermResultProcessController extends Controller
     }
   }
 
-  public function provisitional_result_process_students(Request $request)
+  public function provisitional_student_list(Request $request, $university_program_id, $program_id)
   {
-    
+    try {
+      $student_list = SelectedUserResultProcess::join('adm_mst_university_program as up', 'up.university_program_id', '=', 'adm_tran_selected_user_result_process.university_program_id')
+        ->join('adm_mst_program as p', 'p.program_id', '=', 'adm_tran_selected_user_result_process.program_id')
+        ->join('users as u', 'u.id', '=', 'adm_tran_selected_user_result_process.student_id')
+        ->join('adm_tran_course_student_grade as acsg', function ($join) {
+            $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
+                  ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
+                  ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
+                  ->where('adm_tran_selected_user_result_process.result_process_type', 'ac');
+        })
+        ->where('up.university_program_id', $university_program_id)
+        ->where('p.program_id', $program_id)
+        ->where('adm_tran_selected_user_result_process.result_process_type', 'ac')
+        ->where('acsg.process_status', 'p')
+        ->select([
+            'u.full_name as student_name',
+            'u.identification_number as registration_no',
+            'acsg.actual_get_score as get_score',
+            'adm_tran_selected_user_result_process.student_id',
+            'up.name as program_name',
+            'p.name as semester_name',
+        ])
+        ->groupBy('adm_tran_selected_user_result_process.student_id')
+        ->orderBy('u.full_name', 'asc')
+        ->get();
+
+        $this->data['student_list'] = $student_list;
+        $returnHTML = view(theme_admin.'.terms.result.provisitional_student_list', $this->data)->render();
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+        
+    } catch (\Throwable $e) {    
+        return response()->json(['errors' => $e->getMessage()], 404);
+    }
+  }
+
+  public function finalize_result_process(Request $request, $process_id)
+  {
+    if($request->isMethod('post')) {
+
+        DB::select("CALL course_wise_result_process($process_id)");
+        return redirect()->route('terms.result_process.finalize_result_process',$process_id);
+    } else {
+      $this->data['process_id'] = $process_id;
+      $this->data['finalize_list'] = SelectedUserResultProcess::join('adm_mst_university_program as up', 'up.university_program_id', '=', 'adm_tran_selected_user_result_process.university_program_id')
+      ->join('adm_mst_program as p', 'p.program_id', '=', 'adm_tran_selected_user_result_process.program_id')
+      ->join('users as u', 'u.id', '=', 'adm_tran_selected_user_result_process.student_id')
+      ->join('adm_tran_course_student_grade as acsg', function ($join) {
+          $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
+              ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
+              ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
+              ->where('adm_tran_selected_user_result_process.result_process_type', 'ac');
+      })
+      ->where('adm_tran_selected_user_result_process.rand_number', $process_id)
+      ->where('adm_tran_selected_user_result_process.result_process_type', 'ac')
+      ->where('acsg.process_status', 'p')
+      ->select([
+          'u.full_name as student_name',
+          'adm_tran_selected_user_result_process.term_id',
+          'up.university_program_id',
+          'up.name as program_name',
+          'p.program_id',
+          'p.name as semester_name'
+      ])
+      ->groupBy('adm_tran_selected_user_result_process.student_id')
+      ->get();
+      //dd($this->data['finalize_list']->toArray());
+      return view(theme_admin.'.terms.result.finalize_result_process_new', $this->data);
+    }
   }
 
   public function provisitionalResultListAjax(Request $request, $term_id)
