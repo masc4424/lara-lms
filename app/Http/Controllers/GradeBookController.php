@@ -19,10 +19,116 @@ use App\Models\MarkingSchemeCourse;
 use App\CourseUser;
 use App\Models\MarkingScheme;
 use App\Models\ResultFormateMarksDivision;
+use App\Models\ActiveCourseStudentGrade;
+use App\CourseStudentModel;
 
 class GradeBookController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, $type = null)
+    {
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
+        $this->data['active'] = 'provisional';
+        $this->data['gd_scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id])->count();
+
+        
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        if($request->ajax()) {
+            if($type == 'provisional')
+            {
+                $studentGrade = CourseStudentModel::from('adm_tran_course_student as cs')
+                        
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('users as u', 'u.id', 'cs.user_id')
+
+                
+                ->Join('adm_tran_program_student as ps', function($join) {
+                $join->on('ps.user_id', 'cs.user_id')
+                ->on('c.term_id', 'ps.term_id');
+                })
+                ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('sg.process_status','p')
+                ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
+                if($request->course_id){
+                    $studentGrade = $studentGrade->where('cs.course_id', $request->course_id);
+                }
+                if($request->university_program_id){
+                    $studentGrade = $studentGrade->where('ps.university_program_id', $request->university_program_id);
+                }
+                if($request->term_id){
+                    $studentGrade = $studentGrade->where('sg.term_id', $request->term_id);
+                }
+
+                /*$studentGrade = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*','u.full_name','u.email')
+                ->join('courses as c', function($join){
+                    $join->on('c.mst_courses_id', 'adm_tran_course_student_grade.mst_course_id')
+                    ->on('c.term_id', 'adm_tran_course_student_grade.term_id');                    
+                });
+                $studentGrade = $studentGrade->join('users as u', 'u.id', 'adm_tran_course_student_grade.student_id');
+                $studentGrade = $studentGrade->where('c.client_id', Auth::user()->client_id);
+                if($request->course_id){
+                    $studentGrade = $studentGrade->where('c.id', $request->course_id);
+                }
+                    */
+
+                //dd($studentGrade);
+                
+                if(isset($request->search['value']) && !empty($request->search['value'])){
+                $studentGrade = $studentGrade->get();
+                }
+                
+                return DataTables::of($studentGrade)
+                    ->make(true);
+            }
+            else
+            {
+    
+                $studentGrade = CourseStudentModel::from('adm_tran_course_student as cs')
+                        
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('users as u', 'u.id', 'cs.user_id')
+
+                
+                ->Join('adm_tran_program_student as ps', function($join) {
+                $join->on('ps.user_id', 'cs.user_id')
+                ->on('c.term_id', 'ps.term_id');
+                })
+                ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('sg.process_status','f')
+                ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
+                if($request->course_id){
+                    $studentGrade = $studentGrade->where('cs.course_id', $request->course_id);
+                }
+                if($request->university_program_id){
+                    $studentGrade = $studentGrade->where('ps.university_program_id', $request->university_program_id);
+                }
+                if($request->term_id){
+                    $studentGrade = $studentGrade->where('sg.term_id', $request->term_id);
+                }
+
+                if(isset($request->search['value']) && !empty($request->search['value'])){
+                $studentGrade = $studentGrade->get();
+                }
+                
+                return DataTables::of($studentGrade)
+                    ->make(true);
+            }        
+  
+            return response()->json($records);
+        }
+
+        $this->data['dt_ajax_url'] = route('grading-certificate.gradebook.index',['provisional']);
+        $this->data['dt_ajax_url_new'] = route('grading-certificate.gradebook.index',['final']);
+        
+        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+        return view(theme_admin . '.gradebook.index_new', $this->data);     
+    }
+    public function indexBack(Request $request)
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;

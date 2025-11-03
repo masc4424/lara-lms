@@ -26,9 +26,9 @@
 @section('body')
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-1 mb-3">
+      <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-2 text-muted"></i></a>
       <h4 class="card-header">
-        <a href="{{ route('grading-certificate.certificates.index') }}"><i class="fas fa-arrow-left mt-2 text-muted"></i></a>
         Generate Course Certificates
       </h4>
     </div>
@@ -48,16 +48,23 @@
             <div class="accordion-body">
               <input type="hidden" id="result_formate_header_id" value="{{ $result_formate_header_id ?? 0 }}">
               <div class="row justify-content-center1">
-                <div class="col-md-6 mb-2">
-                  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}">
+                <div class="col-md-4 mb-2">
+                  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" required>
                     @foreach($terms as $term)
                     <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                     @endforeach
                   </select>
                 </div>
-                <div class="col-md-6 mb-2">
-                  <select id="course_id" name="course_id" class="form-select filter_multi select2" data-template-url="{{ route('grading-certificate.get-course-certificate-template') }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course">
+                <div class="col-md-4 mb-2">
+                  <select id="course_id" name="course_id" class="form-select filter_multi select2" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-template-url="{{ route('grading-certificate.get-course-certificate-template') }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course" required>
                     <option value="">{{ __('adminstaticword.Select') }} an active course</option>
+                  </select>
+                </div>
+
+                <div class="col-md-4 mb-2">
+                  <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Section" required>
+                    <option value="">Select Section</option>
+
                   </select>
                 </div>
               </div>
@@ -83,9 +90,9 @@
                   @endforeach
                 </select>
               </div> 
-              @if(permissionCheck(['under_development','All Permission']))
+              {{-- @if(permissionCheck(['under_development','All Permission']))
                 <button class="btn btn-label-primary h-100" style="margin-top: 21px;"><i class="ti ti-eye"></i></button>
-              @endif
+              @endif --}}
             </div>
             <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="{{route('grading-certificate.certificates.course_certificate.generate_certificate')}}">
               Generate Certificates

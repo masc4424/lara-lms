@@ -1122,7 +1122,7 @@
             @if(permissionCheck(['reports.curriculum_course_details','All Permission']))
 
 
-            <li class="menu-item {{ Nav::isRoute('reports.curriculum_course_details') }}">
+            <li class="menu-item {{ Nav::isRoute(['reports.curriculum_course_details', 'reports.curriculum_student_progress']) }}">
               <a href="{{route('reports.curriculum_course_details')}}" class="menu-link">
                 <div data-i18n="Course Details">Course Details</div>
               </a>

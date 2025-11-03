@@ -47,15 +47,17 @@
     </h4>
     <div class="align-items-md-end d-flex gap-2 justify-content-end">
       <div>
-        <select id="program_student_id" name="program_student_id" class="form-select select2">
-          @foreach ($program_students as $ps)
-            <option value="{{ $ps->program_student_id }}" {{ $ps->program_student_id == $program_student_id ? 'selected' : '' }}>
-                {{ $ps->student_name }}
+        <select id="student_id" name="student_id" class="form-select select2">
+          @foreach ($course_students as $ps)
+            <option value="{{ $ps->student_id }}" {{ $ps->student_id == $student_id ? 'selected' : '' }}>
+              {{ $ps->student_name }}
             </option>
           @endforeach
         </select>
       </div>
-      <a href="{{route('student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
+      @if($marksheets->isNotEmpty() && $marksheets->first()->marksheet_type == 'f')
+        <a href="{{ route('student_marksheet_print.marksheet_print', $student_id) }}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>{{ __('adminstaticword.Print') }}</a>
+      @endif
     </div>
   </div>
 </div>
@@ -144,7 +146,7 @@
   </div>
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $program_student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table">
           <thead>
             <tr>

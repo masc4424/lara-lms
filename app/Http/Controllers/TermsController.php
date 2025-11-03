@@ -27,6 +27,7 @@ use App\CommonModel;
 use App\Models\ActivityLog;
 use App\ClientSettingsValueModel;
 use App\Course;
+use App\Models\ActiveCourseStudentGrade;
 
 class TermsController extends Controller
 {
@@ -110,8 +111,10 @@ class TermsController extends Controller
 																	<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
 																	'.csrf_field().'
 																	<button type="submit" class="dropdown-item text-danger">Delete</button>
-																	</form>';
+																	</form>
+                                  <div class="dropdown-divider"></div>';
 													}
+                          $btn .= '<a href="'.route('terms.result_process',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms.result_process',$row->term_id).'">Result Process (Ending Term)</a>';
 								$btn .= '</div>
 												</div>';
 								if(permissionCheck(['terms_update','All Permission'])){
@@ -1021,5 +1024,4 @@ class TermsController extends Controller
       return view(theme_admin.'.terms.create_active_course', $this->data);
     }
   }
-
 }

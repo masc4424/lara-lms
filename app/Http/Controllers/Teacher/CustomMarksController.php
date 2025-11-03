@@ -94,6 +94,12 @@ class CustomMarksController extends Controller
           $courses = $courses->get();
         }
 
+        if(permissionCheck(['teacher_custom_marks_view', 'All Permission'])) {
+            $teacher_custom_marks_view = true;
+           } else {
+            $teacher_custom_marks_view = false;
+        }
+
         return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('code', function ($row) {
@@ -110,17 +116,17 @@ class CustomMarksController extends Controller
         //     }
         // })
         
-        ->addColumn('action', function ($row) {
-          $btn = '';
-          if(permissionCheck(['teacher_custom_marks_view','All Permission'])){ 
-            // $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary btn-sm me-2">View</a>';
-             $btn = '<a href="'.route('teacher.custom-marks.assessment', [
-                        'cid' => $row->course_id, 
-                        'mshid' => $row->gc_marking_scheme_header_id,
-                        'sid' => $row->section_id,
-                        'up_id' => $row->university_program_id
-                    ]).'" class="btn btn-primary btn-sm me-2">View</a>';
-          }
+        ->addColumn('action', function ($row) use($teacher_custom_marks_view) {
+            $btn = '';
+            if($teacher_custom_marks_view){ 
+                // $btn = '<a href="'.route('teacher.custom-marks.assessment', ['cid' => $row->course_id, 'mshid' => $row->gc_marking_scheme_header_id]).'" class="btn btn-primary btn-sm me-2">View</a>';
+                $btn = '<a href="'.route('teacher.custom-marks.assessment', [
+                            'cid' => $row->course_id, 
+                            'mshid' => $row->gc_marking_scheme_header_id,
+                            'sid' => $row->section_id,
+                            'up_id' => $row->university_program_id
+                        ]).'" class="btn btn-primary btn-sm me-2">View</a>';
+            }
         //     if ($row->is_marking_scheme_final_submit !== 'y') {
         //         $btn .= '<button type="button" class="btn btn-primary btn-sm marks-submit-btn" data-course-id="' . $row->course_id . '">Marks Submit</button>';
         //     }
@@ -145,19 +151,20 @@ class CustomMarksController extends Controller
         if ($request->ajax()) {
             $section_id = $sid; 
             $university_program_id = $up_id; 
+           
 
             $courses = MarkingScheme::join('adm_gc_marking_scheme_mst_course as msc', function ($join) {
                 $join->on('msc.gc_marking_scheme_header_id', '=', 'adm_tran_gc_marking_scheme.gc_marking_scheme_header_id');
             })
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'msc.mst_course_id')
             ->join('courses as cc', 'cc.mst_courses_id', '=', 'mc.mst_courses_id')
-            ->where('cc.id', $cid)
+            
             ->join('adm_tran_course_student as cs', 'cs.course_id', '=', 'cc.id')
             ->join('users as u', 'u.id', '=', 'cs.user_id')
-            ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function ($join) use ($cid) {
+            ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function ($join) {
                 $join->on('scmsv.tran_gc_marking_scheme_id', '=', 'adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
                     ->on('u.id', '=', 'scmsv.student_id')
-                    ->where('scmsv.course_id', $cid);
+                    ->on('scmsv.mst_courses_id', 'cc.mst_courses_id');
             })
             ->leftJoin(DB::raw("(
                 SELECT 
@@ -190,6 +197,7 @@ class CustomMarksController extends Controller
                     AND upc.university_program_id = $up_id
                 GROUP BY adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id
                 ) as t"), 't.tran_gc_marking_scheme_id', '=', 'adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
+            ->where('cc.id', $cid)
             ->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id', $mshid)
             ->where('adm_tran_gc_marking_scheme.nevigate_type', 'c')
             ->where('u.status', 1)
@@ -206,7 +214,12 @@ class CustomMarksController extends Controller
             )
             ->get();
 
-        
+            if (permissionCheck(['teacher_custom_marks_course_view','All Permission'])) { 
+                $teacher_custom_marks_course_view = true;
+            }
+            else{
+                $teacher_custom_marks_course_view = false;
+            }
             return DataTables::of($courses)
                 ->addIndexColumn()
                 ->addColumn('assessment_name', function ($row) {
@@ -215,22 +228,29 @@ class CustomMarksController extends Controller
                 ->addColumn('status', function ($row) {
                     return $row->num_give_mark . '/' . $row->num_user;
                 })
-                ->addColumn('action', function ($row) use ($cid, $mshid, $sid, $up_id) {
+                ->addColumn('action', function ($row) use ($cid, $mshid, $sid, $up_id, $teacher_custom_marks_course_view) {
                     $btn = '';
                     $routeName = null;
                     $routeName_view = 'teacher.custom-marks.assesment_student_view';
 
-                    if (permissionCheck(['teacher_custom_marks_course_view','All Permission'])) { 
+                    if ($teacher_custom_marks_course_view) { 
                         $rubricExists = RubricModel::where('tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
                             ->exists();
 
                         $customMarkExists = IndStudentCustomMarkingSchemeVal::from('adm_mst_ind_student_custom_marking_scheme_val as scmsv')
+                            // ->join('adm_tran_course_student as cs', function ($join) {
+                            //     $join->on('scmsv.student_id', '=', 'cs.user_id')
+                            //         ->on('scmsv.course_id', '=', 'cs.course_id');
+                            // })
                             ->join('adm_tran_course_student as cs', function ($join) {
-                                $join->on('scmsv.student_id', '=', 'cs.user_id')
-                                    ->on('scmsv.course_id', '=', 'cs.course_id');
-                            })
+                                    $join->on('scmsv.student_id', '=', 'cs.user_id');
+                                })
+                                ->join('courses as c', function ($join) {
+                                    $join->on('c.id', '=', 'cs.course_id')
+                                        ->on('c.mst_courses_id', '=', 'scmsv.mst_courses_id');
+                                })
                             ->where('scmsv.tran_gc_marking_scheme_id', $row->tran_gc_marking_scheme_id)
-                            ->where('scmsv.course_id', $cid)
+                            ->where( 'c.id',$cid)
                             ->where('cs.university_program_id', $up_id)
                             ->where('cs.section_id', $sid)
                             ->exists();
@@ -531,22 +551,15 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
                 });
             }
         })
-        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid) {
-        //     $join->on('icsv.student_id', 'cs.user_id')
-        //          ->where('icsv.tran_gc_marking_scheme_id', $msid);
-                
-        // })
+     
         ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
             $join->on('icsv.student_id', '=', 'cs.user_id')
-                ->where('icsv.tran_gc_marking_scheme_id', $msid)
-                ->where('icsv.course_id', $cid);
+                ->on('icsv.mst_courses_id', 'c.mst_courses_id')
+                ->where('icsv.tran_gc_marking_scheme_id', $msid);
+                
         })
 
-        // ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
-        //     $join->on('icsv.student_id', 'cs.user_id')
-        //          ->where('icsv.tran_gc_marking_scheme_id', $msid)
-        //          ->where('icsv.course_id', $cid);
-        // })
+    
         ->leftJoin('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', 'cs.user_id')
                  ->on('c.term_id', 'ps.term_id');
@@ -697,8 +710,9 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         // })
         ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as icsv', function($join) use($msid, $cid) {
             $join->on('icsv.student_id', 'cs.user_id')
-                 ->where('icsv.tran_gc_marking_scheme_id', $msid)
-                 ->where('icsv.course_id', $cid);
+                ->on('icsv.mst_courses_id', 'c.mst_courses_id')
+                 ->where('icsv.tran_gc_marking_scheme_id', $msid);
+                 
         })
         ->leftJoin('adm_tran_program_student as ps', function($join) {
             $join->on('ps.user_id', 'cs.user_id')
@@ -737,6 +751,10 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             $client_id = Auth::user()->client_id; 
             $user_id = Auth::user()->id;
             $hasValidData = false;
+            $mst_courses_id = Course::where('id', $course_id)
+                ->value('mst_courses_id');
+            
+
 
             if(isset($custom_score) && !empty($custom_score)){
                 foreach($custom_score as $key => $value){
@@ -771,7 +789,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                         $gd_data_set['student_id'] = $student_id;
                         $gd_data_set['tran_gc_marking_scheme_id'] = $key1;
                         $gd_data_set['get_score'] = $get_score;
-                        $gd_data_set['course_id'] = $course_id;
+                        $gd_data_set['mst_courses_id'] = $mst_courses_id;
                         // $gd_data_set['data_origin'] = 'm';
                         $gd_data_set['client_id'] = $client_id;   
                         $gd_data_set['created_by'] = $user_id;             
@@ -779,14 +797,14 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                         $checkDuplicate = IndStudentCustomMarkingSchemeVal::where([
                                 'student_id' => $student_id, 
                                 'tran_gc_marking_scheme_id' => $key1, 
-                                'course_id' => $course_id
+                                'mst_courses_id' => $mst_courses_id 
                             ])->exists();
 
                         if($checkDuplicate) {
                             IndStudentCustomMarkingSchemeVal::where([
                                     'student_id' => $student_id, 
                                     'tran_gc_marking_scheme_id' => $key1, 
-                                    'course_id' => $course_id
+                                    'mst_courses_id' => $mst_courses_id 
                                 ])
                                 ->update([
                                     'get_score' => $get_score,
@@ -1100,6 +1118,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
     public function submit_rubric_assessment(Request $request, $cid, $mshid, $msid, $sid = null, $up_id = null)
     {
         $course = Course::where('id', $cid)->first();
+        $mst_courses_id = $course->mst_courses_id;
         if ($request->isMethod('post')) {
             try {
                 $formType = $request->input('form_type', 'submit');
@@ -1190,7 +1209,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                         ->delete();
 
                     IndStudentCustomMarkingSchemeVal::whereIn('student_id', $students->pluck('id'))
-                        ->where('course_id', $cid)
+                        ->where('mst_courses_id', $course->mst_courses_id)
                         ->where('tran_gc_marking_scheme_id', $msid)
                         ->where('is_active', 'y')
                         ->delete();
@@ -1421,7 +1440,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                     ->delete();
 
                 IndStudentCustomMarkingSchemeVal::whereIn('student_id', $student_ids)
-                    ->where('course_id', $cid)
+                    ->where('mst_courses_id', $course->mst_courses_id)
                     ->where('tran_gc_marking_scheme_id', $msid)
                     ->where('is_active', 'y')
                     ->delete();
@@ -1523,7 +1542,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
             })
             ->leftJoin('adm_mst_ind_student_custom_marking_scheme_val as scmsv', function($join) use($msid) {
                 $join->on('scmsv.student_id', 'cs.user_id')
-                    ->on('scmsv.course_id','cs.course_id')
+                    ->on('scmsv.mst_courses_id','c.mst_courses_id')
                     ->where('scmsv.tran_gc_marking_scheme_id', $msid);
             })
             ->where('cs.client_id', Auth::User()->client_id)

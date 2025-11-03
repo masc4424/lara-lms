@@ -178,6 +178,7 @@ window.onload = (function () {
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
+          $('button.attenanceBtn').prop('disabled', false);
           if(response.errors) {
             Swal.fire({
               title: 'Warning',
@@ -205,6 +206,8 @@ window.onload = (function () {
           toastr.error("Something went wrong! Please try again");
         }
       });
+
+      
     }
   });
   $('#validation-form').validate({
