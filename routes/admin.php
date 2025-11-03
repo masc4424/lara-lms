@@ -1880,6 +1880,7 @@ Route::prefix('question')->group(function (){
                             Route::any('/','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
                             Route::any('/attendance','ReportsContoller@courseDetailsAttendanceAjax')->name('reports.courseDetailsAttendanceAjax');
                             Route::any('/gradebook','ReportsContoller@courseDetailsGradebookAjax')->name('reports.courseDetailsGradebookAjax');
+                            Route::any('/student-progress','ReportsContoller@curriculum_student_progress')->name('reports.curriculum_student_progress');
                             // Route::any('/todays_classes_export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
                         });
                     });
