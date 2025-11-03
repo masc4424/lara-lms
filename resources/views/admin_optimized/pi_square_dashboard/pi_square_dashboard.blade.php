@@ -212,8 +212,8 @@
                 <div class="col-md-4 pe-none cursor-default">
                   <div class="d-flex align-items-start card-widget-1 pb-3">
                     <span class="btn btn-group-sm btn-label-warning mt-0 me-3">
-                      <span>
-                        <i class="fa fa-certificate mt-1 mb-1 fa-5 me-lg-n1 ms-lg-n1"></i>
+                      <span class="d-flex align-items-center justify-content-center">
+                        <i class="ti ti-file-certificate mt-1 mb-1 fa-5 me-lg-n1 ms-lg-n1"></i>
                       </span>
                     </span>
                     <div>
