@@ -44,7 +44,7 @@
       <button type="button" class="step-trigger" aria-selected="true">
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
-          <span class="bs-stepper-title">Basic Inputs</span>
+          <span class="bs-stepper-title">Result Process Inputs</span>
           <span class="bs-stepper-subtitle qtype">Choose Term & others Parameters</span>
         </span>
       </button>
@@ -56,7 +56,7 @@
       <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
         <span class="bs-stepper-circle">2</span>
         <span class="bs-stepper-label">
-          <span class="bs-stepper-title">Provisitional Result Process</span>
+          <span class="bs-stepper-title">Provisional Result Process</span>
           <span class="bs-stepper-subtitle">View Student & Finalize the Process</span>
         </span>
       </button>
@@ -115,7 +115,7 @@
       <div class="row mt-3 mb-2">
         <div class="col-md-4">
           <div class="form-group mb-3">
-            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Scheduled') }} {{ __('adminstaticword.Exams') }} <span class="text-danger">*</span></label>
+            <label class="form-label" for="formValidationName">{{ __('adminstaticword.Scheduled') }} {{ __('adminstaticword.Exams') }} </label>
             <select id="examination_schedule_id" name="examination_schedule_id" class="form-select filter_multi select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Scheduled') }} {{ __('adminstaticword.Exams') }}">
               <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Scheduled') }} {{ __('adminstaticword.Exams') }}</option>
               @foreach($scheduled_exams as $value)
@@ -143,13 +143,9 @@
       <!-- Account Details -->
       <div id="account-details-validation" class="content active dstepper-block fv-plugins-bootstrap5 fv-plugins-framework">
         <div class="row g-3">
-          <div class="col-12 d-flex justify-content-between">
-            <a class="btn btn-label-primary btn-prev waves-effect" href="{{route('terms.index')}}">
-              <i class="ti ti-arrow-left me-sm-1 me-0"></i>
-              <span class="align-middle d-sm-inline-block d-none">Back</span>
-            </a>
+          <div class="col-12 text-end">
             <button class="btn btn-primary btn-next waves-effect waves-light" type="submit">
-              <span class="align-middle d-sm-inline-block d-none me-sm-1">Proceed to Next</span>
+              <span class="align-middle d-sm-inline-block d-none me-sm-1">Provisional Result Process</span>
               <i class="ti ti-arrow-right"></i>
             </button>
           </div>

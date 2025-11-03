@@ -53,7 +53,7 @@
       <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
-          <span class="bs-stepper-title">Basic Inputs</span>
+          <span class="bs-stepper-title">Result Process Inputs</span>
           <span class="bs-stepper-subtitle qtype">Choose Term & others Parameters</span>
         </span>
       </button>
@@ -65,7 +65,7 @@
       <button type="button" class="step-trigger" aria-selected="true">
         <span class="bs-stepper-circle">2</span>
         <span class="bs-stepper-label">
-          <span class="bs-stepper-title">Provisitional Result Process</span>
+          <span class="bs-stepper-title">Provisional Result Process</span>
           <span class="bs-stepper-subtitle">View Student & Finalize the Process</span>
         </span>
       </button>
@@ -87,6 +87,7 @@
     <table class="dt-row-grouping table">
       <thead>
         <tr>
+          <th><input type="checkbox" class="form-check-input"></th>
           <th>Semester</th>
           <th>Total Process Students</th>
           <th>{{ __('adminstaticword.Action') }}</th>
@@ -96,6 +97,9 @@
       <tbody>
         @foreach($provisional_list as $key => $provisional_row)
         <tr>
+          <td>
+            {{$provisional_row->university_program_id}}_{{$provisional_row->program_id}}
+          </td>
           <td>{{$provisional_row->semester_name}}</td>
           <td>{{$provisional_row->total_students}}</td>
           <td>

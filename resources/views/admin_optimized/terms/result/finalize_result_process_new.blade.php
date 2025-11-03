@@ -53,7 +53,7 @@
       <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
         <span class="bs-stepper-circle">1</span>
         <span class="bs-stepper-label mt-1">
-          <span class="bs-stepper-title">Basic Inputs</span>
+          <span class="bs-stepper-title">Result Process Inputs</span>
           <span class="bs-stepper-subtitle qtype">Choose Term & others Parameters</span>
         </span>
       </button>

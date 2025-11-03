@@ -147,19 +147,18 @@ class TermResultProcessController extends Controller
     }
   }
 
-  public function result_process_new(Request $request, $term_id)
+  public function result_process_new(Request $request, $term_id=NULL)
   {
     if($request->isMethod('post')) {
       $data = [
-        'term_id'=>'required',
-        'examination_schedule_id' =>'required'
+        'term_id'=>'required'
       ];
       $validator = Validator::make($request->all(),$data, []);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       } else {
         $term_id = $request->term_id;
-        $examination_schedule_id = $request->examination_schedule_id;
+        $examination_schedule_id = $request->examination_schedule_id ?? 0;
         $rand_number = rand();
         DB::select("CALL user_selection_result_process($term_id, 't', 'ac', $examination_schedule_id, 0, 0, $rand_number)");
         return redirect()->route('terms.result_process.provisitional_result_process',$rand_number);
@@ -198,15 +197,15 @@ class TermResultProcessController extends Controller
     } else {
       $this->data['provisional_list'] = SelectedUserResultProcess::join('adm_mst_university_program as up', 'up.university_program_id', '=', 'adm_tran_selected_user_result_process.university_program_id')
       ->join('adm_mst_program as p', 'p.program_id', '=', 'adm_tran_selected_user_result_process.program_id')
-      ->join('adm_tran_course_student_grade as acsg', function ($join) {
-          $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
-              ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
-              ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
-              ->where('adm_tran_selected_user_result_process.result_process_type', 'ac');
-      })
+      // ->join('adm_tran_course_student_grade as acsg', function ($join) {
+      //     $join->on('adm_tran_selected_user_result_process.term_id', '=', 'acsg.term_id')
+      //         ->on('adm_tran_selected_user_result_process.mst_course_id', '=', 'acsg.mst_course_id')
+      //         ->on('adm_tran_selected_user_result_process.student_id', '=', 'acsg.student_id')
+      //         ->where('adm_tran_selected_user_result_process.result_process_type', 'ac');
+      // })
       ->where('adm_tran_selected_user_result_process.step_1_randnumber', $preprocess_id)
       ->where('adm_tran_selected_user_result_process.result_process_type', 'ac')
-      ->where('acsg.process_status', 'p')
+      //->where('acsg.process_status', 'p')
       ->select([
           'adm_tran_selected_user_result_process.term_id',
           'up.university_program_id',
