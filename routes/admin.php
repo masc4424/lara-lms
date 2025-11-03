@@ -2597,6 +2597,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/course_certificate/view_non_published_course_students', 'CertificatesController@view_non_published_course_students')->name('grading-certificate.certificates.course_certificate.view_non_published_course_students');
 
                     Route::any('/course_certificate/view_students/{course_id}', 'CertificatesController@view_course_students')->name('grading-certificate.certificates.course_certificate.view_students');
+                    Route::any('/course_certificate/unpublish_view_students/{course_id}', 'CertificatesController@unpublish_view_course_students')->name('grading-certificate.certificates.course_certificate.unpublish_view_students');
+
                     Route::get('/scheme-details-info/{result_formate_header_id}/{course_id}', 'CertificatesController@schemeDetailsInfo')->name('grading-certificate.certificates.scheme-details-info');
                     Route::get('/certificate-demo', 'CertificatesController@certificate_demo')->name('grading-certificate.certificates.certificate_demo');            
                     Route::any('/getDepartmentbycentre','CertificatesController@getDepartmentbycentre')->name('ajax.getDepartmentbycentre');        
@@ -2606,8 +2608,7 @@ Route::prefix('question')->group(function (){
                     Route::post('/change-status','CertificatesController@template_change_status')->name('certificate.template_change_status');
                     Route::post('/certificate-change-status', 'CertificatesController@certificateChangeStatus')->name('certificate.change_status');
                     Route::post('/course-certificate-change-status', 'CertificatesController@coursecertificateChangeStatus')->name('certificate.course.change_status');
-
-            });
+                });
 
                 Route::prefix('marksheet')->group(function () {
                     Route::any('/', 'MarksheetController@index')->name('grading-certificate.marksheet.index');

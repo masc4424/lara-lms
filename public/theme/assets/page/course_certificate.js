@@ -169,7 +169,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const formFields = {
     term: { id: 'term_id', required: true },
-    course: { id: 'course_id', required: true }
+    course: { id: 'course_id', required: true },
+    section: { id: 'section_id', required: true }
   };
 
   const formElements = Object.fromEntries(
@@ -194,9 +195,11 @@ document.addEventListener('DOMContentLoaded', function() {
       const data = new FormData();
       const termId = formElements.term.val();
       const courseId = formElements.course.val();
+      const sectionId = formElements.section.val();
 
       data.append('term_id', termId);
       data.append('course_id', courseId);
+      data.append('section_id', sectionId);
 
       return data;
     },
@@ -205,6 +208,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const parts = [
         utils.getSelectedText(formElements.term),
         utils.getSelectedText(formElements.course),
+        utils.getSelectedText(formElements.section),
       ];
 
       elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="${schemeDetailsRoute}">10 Point<i class="ti ti-chevron-right"></i></a>`;
