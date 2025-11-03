@@ -215,7 +215,7 @@ class AdminTeacherController extends Controller
                             if($teacher_update) {
                               $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                             }
-                            if($teacher_update && $teacher_delete) {
+                            if($teacher_update) {
                               $btn.= '<div class="dropdown-divider"></div>';
                             }
                             if($send_onboarding_mail) {
