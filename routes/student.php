@@ -285,6 +285,11 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/mentor-request','MentorshipLogsController@mentor_request')->name('student.mentorship.mentor_request');
     });
 
+  /* Certificate */
+  Route::prefix('certificate')->group(function () {
+    Route::any('/','CertificateController@index')->name('student.certificate.index');
+    Route::any('/view/{course_id}','CertificateController@view')->name('student.certificate.view');
+  });
 
 });
 });
