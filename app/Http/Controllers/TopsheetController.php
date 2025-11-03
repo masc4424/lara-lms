@@ -231,7 +231,7 @@ class TopsheetController extends Controller
     $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
     $foil_id = $topSheetDetail->exam_schedule_foil_id;
 
-
+    // Insert only if records don't already exist - using INSERT IGNORE or checking before insert
     DB::statement("
       INSERT INTO `adm_tran_assign_exam_student`(
           `examination_schedule_details_id`,
@@ -243,7 +243,6 @@ class TopsheetController extends Controller
           `client_id`,
           `created_by`
       )
-
       SELECT
           esf.`examination_schedule_details_id`,
           'p' as `attendence_status`,
@@ -258,15 +257,22 @@ class TopsheetController extends Controller
       JOIN adm_tran_examination_schedule_details AS esd
           ON esd.examination_schedule_details_id = esf.examination_schedule_details_id
       JOIN adm_tran_examination_schedule AS es
-      ON es.examination_schedule_id = esd.examination_schedule_id
+          ON es.examination_schedule_id = esd.examination_schedule_id
       JOIN adm_tran_foil_registration_question_papper AS frqp
-      ON
-          frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
-      JOIN users as u on u.identification_number = frqp.registration_no AND u.client_id = es.client_id 
-      LEFT JOIN  adm_tran_assign_exam_student as aes on aes.student_id=u.id and frqp.examination_id=aes.examination_id   
+          ON frqp.exam_schedule_foil_id = esf.exam_schedule_foil_id
+      JOIN users as u 
+          ON u.identification_number = frqp.registration_no 
+          AND u.client_id = es.client_id
       WHERE
-      esf.exam_schedule_foil_id = ".$foil_id." and aes.assign_exam_student_id is null;
+          esf.exam_schedule_foil_id = ".$foil_id."
+          AND NOT EXISTS (
+              SELECT 1 
+              FROM adm_tran_assign_exam_student as aes2
+              WHERE aes2.student_id = u.id 
+                AND aes2.examination_schedule_details_id = esf.examination_schedule_details_id
+          );
     ");
+
     if ($request->ajax()) 
     {
       $result = ExamScheduleFoilModel::select(
