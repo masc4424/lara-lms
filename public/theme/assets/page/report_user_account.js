@@ -119,8 +119,8 @@ window.onload = (function () {
     const Absent = 100 - Number(Present);
     const attendanceChartConfig = {
       chart: {
-        height: 150,
-        width: 150,
+        height: 120,
+        width: 120,
         parentHeightOffset: 0,
         type: 'donut'
       },
@@ -149,17 +149,17 @@ window.onload = (function () {
             labels: {
               show: true,
               value: {
-                fontSize: '1.375rem',
+                fontSize: '1.125rem',
                 fontFamily: 'Public Sans',
                 color: config.colors.headingColor,
                 fontWeight: 500,
-                offsetY: -15,
+                offsetY: -12,
                 formatter: function (val) {
                   return parseInt(val) + '%';
                 }
               },
               name: {
-                offsetY: 20,
+                offsetY: 18,
                 fontFamily: 'Public Sans',
                 formatter: () => 'Present'
               },
@@ -167,7 +167,7 @@ window.onload = (function () {
                 show: true,
                 showAlways: true,
                 color: config.colors.success,
-                fontSize: '.8125rem',
+                fontSize: '.75rem',
                 label: 'Attendance',
                 fontFamily: 'Public Sans',
                 formatter: () => Present + '%'
@@ -179,15 +179,15 @@ window.onload = (function () {
       responsive: [
         {
           breakpoint: 1025,
-          options: { chart: { height: 172, width: 160 } }
+          options: { chart: { height: 140, width: 140 } }
         },
         {
           breakpoint: 769,
-          options: { chart: { height: 178 } }
+          options: { chart: { height: 150 } }
         },
         {
           breakpoint: 426,
-          options: { chart: { height: 147 } }
+          options: { chart: { height: 120 } }
         }
       ]
     };
