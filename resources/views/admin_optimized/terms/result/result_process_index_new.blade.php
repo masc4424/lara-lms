@@ -57,7 +57,7 @@
         <span class="bs-stepper-circle">2</span>
         <span class="bs-stepper-label">
           <span class="bs-stepper-title">Provisional Result Process</span>
-          <span class="bs-stepper-subtitle">View Student & Finalize the Process</span>
+          <span class="bs-stepper-subtitle">Individual and Selective</span>
         </span>
       </button>
     </div>
@@ -68,8 +68,8 @@
       <button type="button" class="step-trigger" aria-selected="false" disabled="disabled">
         <span class="bs-stepper-circle">3</span>
         <span class="bs-stepper-label">
-          <span class="bs-stepper-title">Final Result Process</span>
-          <span class="bs-stepper-subtitle">Run the Process</span>
+          <span class="bs-stepper-title">Finalize Result Process</span>
+          <span class="bs-stepper-subtitle">Final Process</span>
         </span>
       </button>
     </div>

@@ -34,7 +34,7 @@ window.onload = (function () {
           });
           // Add category name to the <tr>. NOTE: Hardcoded colspan
           return $('<tr/>')
-            .append('<td colspan="8" class="bg-label-primary text-center">Program : ' + group +'</td>')
+            .append('<td colspan="8" class="bg-label-primary text-center border-1">Program : ' + group +'</td>')
             .attr('data-name', group);
         }
       },
@@ -45,7 +45,7 @@ window.onload = (function () {
         {
           targets: 0,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+data+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_group[]" value="'+data+'">';
           },
           checkboxes: {
             selectRow: false,
@@ -144,8 +144,12 @@ window.onload = (function () {
   }, 300);
 });
 
+  $(document).on('change', '.form-check-input', function(event) {
+    $('input[name="user_group[]"]:checked').length>0?$("#provisitional_result_process").removeAttr("disabled"):$("#provisitional_result_process").prop("disabled",true);
+  });
 
-// Get Form
+
+  // Get Form
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         ajaxFormUrl = $(this).data('action');
@@ -210,6 +214,14 @@ window.onload = (function () {
           $('.modal[data-id="previewModal"] .modal-footer button[type="submit"]').prop('disabled',false);
           $('.modal[data-id="previewModal"] .modal-body').html(data.html);
           $('.modal[data-id="previewModal"]').modal('show');
+          $(document).on('change', '#all_check', function () {
+            var isChecked = $(this).is(':checked');
+            $('#courseCheck input[type="checkbox"]').prop('checked', isChecked);
+            updateAllCheckState();
+          });
+          $(".form-users:checkbox").on('change', function () {
+            updateAllCheckState();
+          });
         }
 
       },
@@ -310,6 +322,24 @@ window.onload = (function () {
       $(element).removeClass('is-invalid');
     }
   });
+
+  function updateAllCheckState() {
+   var e = document.getElementById('all_check');
+   e.indeterminate = false;
+   var parent = document.getElementById('courseCheck');
+   var checkboxList = parent.querySelectorAll('[type="checkbox"]');
+   var checkboxCheckedList = parent.querySelectorAll('[type="checkbox"]:checked');
+   if (checkboxCheckedList.length == 0) {
+      $("#provisitional_result_ind_process").prop("disabled",true);
+      e.checked = false;
+   } else if (checkboxCheckedList.length < checkboxList.length) {
+      $("#provisitional_result_ind_process").removeAttr("disabled");
+      e.indeterminate = true;
+   } else {
+      $("#provisitional_result_ind_process").removeAttr("disabled");
+      e.checked = true;
+   }
+}
 
 
 

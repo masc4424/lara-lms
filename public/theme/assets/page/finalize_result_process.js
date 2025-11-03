@@ -14,7 +14,7 @@ window.onload = (function () {
 
   // DataTable with buttons
   // --------------------------------------------------------------------
-  var groupColumn = 2;
+  var groupColumn = 4;
   if (dt_row_grouping_table.length) {
     var groupingTable = dt_row_grouping_table.DataTable({
       order: [],
@@ -22,7 +22,7 @@ window.onload = (function () {
       displayLength: 25,
       rowGroup: {
         // Uses the 'row group' plugin
-        dataSrc: 2,
+        dataSrc: 4,
         startRender: function(rows, group) {
           var collapsed = !!collapsedGroups[group];
           rows.nodes().each(function(r) {
@@ -34,7 +34,7 @@ window.onload = (function () {
           });
           // Add category name to the <tr>. NOTE: Hardcoded colspan
           return $('<tr/>')
-            .append('<td colspan="8" class="bg-label-primary text-center">Program : ' + group +'</td>')
+            .append('<td colspan="8" class="bg-label-primary text-center border-1">Program : ' + group +'</td>')
             .attr('data-name', group);
         }
       },
@@ -42,9 +42,23 @@ window.onload = (function () {
       searching:false,
       paging:false,
       columnDefs: [
-        { orderable: false, targets: 2, className: "text-end" },
+        {
+          targets: 0,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_group[]" value="'+data+'">';
+          },
+          checkboxes: {
+            selectRow: false,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
+          }
+        },
+        { orderable: false, targets: 3, className: "text-end" },
         { visible: false, targets: groupColumn },
       ],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
+      },
       drawCallback: function (settings) {
         // var api = this.api();
         // var rows = api.rows({ page: 'current' }).nodes();
