@@ -11,7 +11,7 @@ class ExaminationScheduleApplication extends Model
 
     protected $table = 'adm_tran_examination_schedule_application';
     protected $primaryKey = 'examination_schedule_application_id';
-    protected $fillable = ['examination_schedule_id', 'program_id', 'student_id', 'registration_no', 'rejection_reason' , 'is_mig_student', 'client_id', 'is_active', 'is_approved', 'reviewer_lebel_id', 'reviewer_id', 'application_status', 'ready_for_exam_enrolement','created_by','created_at','updated_by','updated_at']; 
+    protected $fillable = ['examination_schedule_id', 'program_id', 'university_program_id', 'student_id', 'registration_no', 'rejection_reason' , 'is_mig_student', 'client_id', 'is_active', 'is_approved', 'reviewer_lebel_id', 'reviewer_id', 'application_status', 'ready_for_exam_enrolement','created_by','created_at','updated_by','updated_at']; 
 
 
     public static function approveForExamApplication($studentIds=[], $examination_schedule_id)
@@ -47,6 +47,7 @@ class ExaminationScheduleApplication extends Model
             INSERT INTO `adm_tran_examination_schedule_application`(
             `examination_schedule_id`,
             `program_id`,
+            `university_program_id`,
             `student_id`,
             `registration_no`,
             `client_id`,
@@ -55,6 +56,7 @@ class ExaminationScheduleApplication extends Model
             SELECT
             tfd.examination_schedule_id,
             ps.program_id,
+            ps.university_program_id,
             u.id,
             u.identification_number,
             ps.client_id,

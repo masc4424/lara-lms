@@ -102,6 +102,7 @@ class ExamRoutineController extends Controller
 
                           }
                           $exam_event =  $exam_event->where('slot.client_id',Auth::User()->client_id);
+                          $exam_event =  $exam_event->where('slot.is_deleted','n');
 
                           $exam_event =  $exam_event->selectRaw("
                           slot.examination_schedule_slot_id as id,
@@ -342,7 +343,7 @@ class ExamRoutineController extends Controller
 
         DB::beginTransaction();
         try {
-            $examScheduleSlot = ExamScheduleSlotModel::where('examination_schedule_details_id', $request->examination_schedule_details_id)->first();
+            $examScheduleSlot = ExamScheduleSlotModel::where('examination_schedule_details_id', $request->examination_schedule_details_id)->where('is_deleted', 'n')->first();
 
             if ($examScheduleSlot) {
                 $examScheduleSlot->update([
@@ -352,7 +353,6 @@ class ExamRoutineController extends Controller
                     'start_time' => $request->start_time,
                     'duration' => $request->duration,
                     'updated_by' => Auth::id(),
-
                     // dd($examScheduleSlot)
                 ]);
             } else {
@@ -380,9 +380,28 @@ class ExamRoutineController extends Controller
 
         return view(view_admin . '.exam_routine.manual_form', $this->data);
     }
-}
+  }
 
-  
+  public function delete(Request $request)
+  {
+    if($request->id) {
+      DB::beginTransaction();
+      try {
+        $data = ExamScheduleSlotModel::findOrFail($request->id);
+        $data->is_deleted = 'y';
+        $data->save();
+        ActivityLog::create_activity_log('delete', 'Exam Schedule Slot', $request->id);
+        DB::commit();
+        return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Routine')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>'Exam Schedule Slot'])]);
+      }   
+      catch(Exception $e) {   
+          DB::rollback(); 
+          return back();
+      }
+    }
+  }
+
+
   public function CreateRoutineByInsertId($routineInsertId)
   {
 
