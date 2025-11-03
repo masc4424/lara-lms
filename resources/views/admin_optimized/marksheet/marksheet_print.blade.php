@@ -4,6 +4,7 @@
 
 @php
 $client_info = App\ClientModel::getPerInfo();
+$marksheet = $marksheets->first();
 @endphp
 
 <div class="container">
@@ -13,45 +14,46 @@ $client_info = App\ClientModel::getPerInfo();
     <!-- <p>ADAMAS KNOWLEDGE CITY, BARASAT - BARRACKPORE ROAD<br>BARASAT, KOLKATA - 700126</p> -->
     <h4 class="text-decoration-underline">PROVISIONAL GRADE CARD</h4>
   </div>
+  
+  <table class="table table-bordered">
+    <tbody>
+      <tr>
+        <td colspan="2"><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
+        <td><b>{{ __('adminstaticword.Semester') }}:</b> {{ $semester->name ?? 'N/A' }}</td>
+      </tr>
+      <tr>
+        <td colspan="2"><b>Name:</b> {{ $marksheet->user_name ?? 'N/A' }}</td>
+        <td><b>Enrollment ID:</b> {{ $marksheet->enroll_no ?? 'N/A' }}</td>
+      </tr>
+      <tr>
+        <td><b>Exam Held In:</b> {{ $marksheet->exam_held_in ?? 'N/A' }}</td>
+        <td><b>Session:</b> {{ $marksheet->name ?? 'N/A' }}</td>
+        <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td>
+      </tr>
+    </tbody>
+  </table>
 
-  @foreach($marksheets as $marksheet)
-    <table class="table table-bordered">
-      <tbody>
-        <tr>
-          <td colspan="2"><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
-          <td><b>{{ __('adminstaticword.Semester') }}:</b> {{ $semester->name ?? 'N/A' }}</td>
-        </tr>
-        <tr>
-          <td colspan="2"><b>Name:</b> {{ $marksheet->user_name ?? 'N/A' }}</td>
-          <td><b>Enrollment ID:</b> {{ $marksheet->enroll_no ?? 'N/A' }}</td>
-        </tr>
-        <tr>
-          <td><b>Exam Held In:</b> {{ $marksheet->exam_held_in ?? 'N/A' }}</td>
-          <td><b>Session:</b> {{ $marksheet->name ?? 'N/A' }}</td>
-          <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td>
-        </tr>
-      </tbody>
-    </table>
+  <table class="table table-bordered text-center fw-bold">
+    <thead>
+      <tr>
+        <th>Course Code</th>
+        <th>Credits</th>
+        <th>Course Name</th>
+        <th>Grade</th>
+      </tr>
+    </thead>
+    <tbody> 
+      @foreach($marksheets as $marksheet)    
+      <tr>
+        <td>{{ $marksheet->course_code }}</td>
+        <td>{{ $marksheet->credit }}</td>
+        <td>{{ $marksheet->course_name }}</td>
+        <td>{{ $marksheet->grade }}</td>
+      </tr>
+        @endforeach
 
-    <table class="table table-bordered text-center fw-bold">
-      <thead>
-        <tr>
-          <th>Course Code</th>
-          <th>Credits</th>
-          <th>Course Name</th>
-          <th>Grade</th>
-        </tr>
-      </thead>
-      <tbody>     
-        <tr>
-          <td>{{ $marksheet->course_code }}</td>
-          <td>{{ $marksheet->credit }}</td>
-          <td>{{ $marksheet->course_name }}</td>
-          <td>{{ $marksheet->grade }}</td>
-        </tr>
-      </tbody>
-    </table>
-  @endforeach
+    </tbody>
+  </table>
 
   <table class="table table-bordered text-center fw-bold">
     <thead>
@@ -79,6 +81,12 @@ $client_info = App\ClientModel::getPerInfo();
   <div class="mt-2">
     <p class="text-black">Disclaimer: This is an electronically generated information which doesn't have any legal validity.</p>
   </div>
+</div>
+
+<div class="layout-demo-info">
+ <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+    {{__('adminstaticword.Print')}}
+  </button>
 </div>
 
 @endsection

@@ -13,8 +13,11 @@ class MarksheetStudent extends Model
 
   protected $fillable = [
     'marksheet_header_id',
-    'program_student_id',
-    'course_student_id',
+    'student_id',
+    'university_program_id',
+    'program_id',
+    'term_id',
+    'mst_courses_id',
     'client_id',
     'is_active',
     'created_by',

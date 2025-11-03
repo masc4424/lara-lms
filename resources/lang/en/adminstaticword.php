@@ -1766,6 +1766,8 @@ return [
     'GetScore' => 'Get Score',
     'Classes' => 'Classes',
     'Todays' => 'Today\'s',
-    'Actual_Score' => 'Actual_Score',
-    'credit_score' => 'Credit Score'
+    'Actual_Score' => 'Actual Score',
+    'credit_score' => 'Credit Score',
+    'Backlog' => 'Backlog',
+    'Regular' => 'Regular',
 ];

@@ -1488,5 +1488,7 @@ return [
     'Todays' => 'Today\'s',
     'Actual_Score' => 'Actual Score',
     'credit_score' => 'Credit Score',
-    'student_class_attendance' => 'Student Class Attendance'
+    'student_class_attendance' => 'Student Class Attendance',
+    'Backlog' => 'Backlog',
+    'Regular' => 'Regular',
 ];
