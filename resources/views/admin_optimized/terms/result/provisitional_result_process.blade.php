@@ -100,10 +100,10 @@
           <td>{{$provisional_row->total_students}}</td>
           <td>
             <div class="d-flex float-end gap-2">
-              <a href="#" class="btn btn-label-success btn-sm waves-effect waves-light form-open" data-title="Student Lists" data-action=""><i class="ti ti-eye ti-sm"></i> View Students</a>
-              <form class="form-prov" id="form_provisional_list_{{$key}}" action="{{route('terms.result_process.provisitional_result_process',$selected_term)}}" method="post">
+              <a href="#" class="btn btn-label-success btn-sm waves-effect waves-light form-view" data-title="Student Lists" data-action="{{route('terms.result.provisitional_student_list',[$provisional_row->university_program_id,$provisional_row->program_id])}}"><i class="ti ti-eye ti-sm"></i> View Students</a>
+              <form class="form-prov" id="form_provisional_list_{{$key}}" action="{{route('terms.result_process.provisitional_result_process',$provisional_row->term_id)}}" method="post">
               {{csrf_field()}}
-              <input type="hidden" name="term_id" value="{{$selected_term}}"/>
+              <input type="hidden" name="term_id" value="{{$provisional_row->term_id}}"/>
               <input type="hidden" name="university_program_id" value="{{$provisional_row->university_program_id}}"/>
               <input type="hidden" name="program_id" value="{{$provisional_row->program_id}}"/>
               <button type="submit" class="btn btn-label-primary btn-sm waves-effect waves-light"><i class="ti ti-arrow-right  ti-sm"></i> Finalize the Process</button>
