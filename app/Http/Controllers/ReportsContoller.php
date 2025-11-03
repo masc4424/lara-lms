@@ -5909,7 +5909,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                     <div class="avatar me-2">' . $image_path . '</div>
                                 </div>
                                 <div class="d-flex flex-column">
-                                    <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
+                                    <div class="fw-semibold text-decoration-none"><a href="' . route('reports.curriculum_student_progress') . '">Kabir Sahani</a></div>
                                     <small class="text-muted">KHD7S6</small>
                                 </div>
                             </div>';
@@ -6027,7 +6027,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                     <div class="avatar me-2">' . $image_path . '</div>
                                 </div>
                                 <div class="d-flex flex-column">
-                                    <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
+                                    <div class="fw-semibold text-decoration-none"><a href="' . route('reports.curriculum_student_progress') . '">Kabir Sahani</a></div>
                                     <small class="text-muted">KHD7S6</small>
                                 </div>
                             </div>';
@@ -6041,5 +6041,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 ->rawColumns(['full_name','total_marks','grade'])
                 ->make(true);
         }
+    }
+
+    public function curriculum_student_progress(Request $request)
+    {
+        return view(view_admin.'.reports.curriculum_student_progress');
     }
 }
