@@ -657,6 +657,7 @@ class AdminController extends Controller
 
 
                 $this->data['lest_term_details'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first() :[];
+                $this->data['last_week_course_completion'] = '5.81';
 
                 $this->data['course_completion'] = DB::select("WITH conducted_classes AS (
                           SELECT

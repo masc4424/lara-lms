@@ -86,7 +86,7 @@
               </div>
               <div id="courseCompletionChart"></div>
             </div>
-            <small class="text-success mt-auto"><i class="fa-solid fa-angle-up"></i> 5.85%</small>
+            <small class="text-success mt-auto"><i class="fa-solid fa-angle-up"></i> {{$last_week_course_completion}}%</small>
           </div>
         </div>
       </div>
