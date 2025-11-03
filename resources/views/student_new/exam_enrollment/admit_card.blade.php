@@ -1,6 +1,10 @@
 @extends(view_admin.'/layouts.master_admit_card')
-@section('title', 'Admit Card')
+@section('title', __('adminstaticword.Admit') . ' ' . __('adminstaticword.Card'))
 @section('body')
+
+@php
+  $student_info = $student->first();
+@endphp
 
 <div class="container-fluid bg-white p-3 p-md-4">
   <!-- ===== Header Section ===== -->
@@ -16,17 +20,17 @@
               {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} 
             @endif" 
             alt="{{ $project_title }}" 
-            class="img-fluid" style="max-width: 120px;">
+            class="img-fluid">
         </div>
 
         <!-- Center Text -->
         <div class="col-9 col-md-8 text-center">
           <h4 class="mb-1 text-uppercase fw-bold">{{ $client_details->name }}</h4>
-          <h6 class="mb-0">(Autonomous w.e.f Academic Year: 2024 – 2025)</h6>
+          <h6 class="mb-0">(Autonomous w.e.f Academic Year: {{ $student_info->term_name }})</h6>
           <h6 class="fw-light mb-0">Run by a Society of Higher Education Department, Govt. of West Bengal</h6>
           <h6 class="fw-light mb-0">All Courses Approved by AICTE and Affiliated to MAKAUT</h6>
           <h4 class="mt-2 mb-0">ADMIT CARD</h4>
-          <h6 class="mb-0">(REGULAR EVEN Semester Examinations 2024 – 2025)</h6>
+          <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->term_name }}))</h6>
           <h6 class="mb-0">(For Confidential and Individual Use Only)</h6>
         </div>
 
@@ -35,59 +39,76 @@
       </div>
     </div>
 
-    <hr class="text-black">
+    <hr class="mt-0 text-black">
 
     <!-- ===== Candidate Details ===== -->
-    <div class="mb-3">
-      <div class="row">
+    <div>
+      <div class="row align-items-start">
         <!-- Candidate Info -->
-        <div class="col-12 col-md-9 mb-3 mb-md-0">
-          <h5>Candidate Details</h5>
+        <div class="col-12 col-md-8">
+          <h5 class="ms-2 mb-2 fw-bold">Candidate Details</h5>
           <div class="table-responsive">
             <table class="table table-borderless table-sm mb-0">
-              <tr><td class="fw-bold">Srl. No.:</td><td>RCCT/S2/R/1170012079</td></tr>
-              <tr><td class="fw-bold">Name of the Candidate:</td><td>SOHOM ROY</td></tr>
-              <tr><td class="fw-bold">Roll Number:</td><td>1170012079</td></tr>
-              <tr><td class="fw-bold">Registration No.:</td><td>241170112079 OF 2024 – 2025</td></tr>
-              <tr><td class="fw-bold">To be Examination for:</td><td>B.Tech – CSE</td></tr>
-              <tr><td class="fw-bold">Semester:</td><td>SEM – 2</td></tr>
+              <tr><td class="px-2 fw-bold">Srl. No.:</td><td>RCCT/S2/R/1170012079</td></tr>
+              <tr><td class="px-2 fw-bold">Name of the Candidate:</td><td>{{ $student_info->full_name ?? 'N/A' }}</td></tr>
+              <tr><td class="px-2 fw-bold">Roll Number:</td><td class="fw-bold">1170012079</td></tr>
+              <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->term_name }})</td></tr>
+              <tr><td class="px-2 fw-bold">To be Examination for:</td><td>{{ $student_info->program_name ?? 'N/A' }}</td></tr>
+              <tr><td class="px-2 fw-bold">Semester:</td><td>{{ $student_info->semester_name ?? 'N/A' }}</td></tr>
             </table>
           </div>
         </div>
 
-        <!-- Photo + Signature -->
-        <div class="col-12 col-md-3 text-center">
-          <div class="border border-dark mb-3" style="aspect-ratio: 3/4;">
-            <img src="{{ url('images/student_photo_placeholder.png') }}" alt="Candidate Photo" class="img-fluid h-100 w-100">
+        <div class="col-12 col-md-4 d-flex flex-column align-items-end justify-content-start">
+          <!-- Photo -->
+          <div class="border border-dark mb-3 d-flex justify-content-center align-items-center overflow-hidden rounded" style="width: 3.5cm; height: 4.5cm;">
+            @php
+              $profileImg = $student_info->user_img ?? null;
+              $instructorName = $student_info->full_name ?? 'User';
+            @endphp
+
+            @if($profileImg && App\Helpers\ImageHelper::file_exists_check('profile_img/' . $profileImg))
+              @php
+                $imagePath = App\Helpers\ImageHelper::file_get_path('profile_img/' . $profileImg);
+              @endphp
+              <img src="{{ $imagePath }}" alt="Passport Photo" class="w-100 h-100 object-fit-cover">
+            @else
+              @php
+                $shortName = strtoupper(substr($instructorName, 0, 1));
+                $imagePath = default_user_profile_image($shortName, "");
+              @endphp
+              
+              {!! default_user_profile_image($instructorName, 'w-100 h-100', '') !!}
+            @endif
           </div>
-          <div class="border border-dark" style="aspect-ratio: 3/1;">
-            <img src="https://img.freepik.com/premium-vector/abstract-fake-signature-documents-contracts-isolated-white-background_608189-1150.jpg" 
-              alt="Signature" class="img-fluid h-100 w-100">
+
+          <!-- Signature -->
+          <div class="border border-dark overflow-hidden mb-1" style="width: 3.5cm; height: 1.5cm;">
+            <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid w-100 h-100 object-fit-contain">
           </div>
         </div>
       </div>
 
       <!-- ===== Signatures Section ===== -->
-      <div class="row mt-5">
-        <div class="col-6 text-center">
-          <img src="{{ url('images/default/signature.png') }}" 
-            alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
-          <p class="border-top border-dark">Asst. Controller of Examinations</p>
+      <div class="row mt-5 justify-content-center text-center">
+        <div class="col-4 mx-4">
+          <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
+          <p class="border-top border-dark w-100">Asst. Controller of Examinations</p>
         </div>
-        <div class="col-6 text-center">
-          <img src="{{ url('images/default/signature.png') }}" 
-            alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
-          <p class="border-top border-dark">Controller of Examinations</p>
+        <div class="col-4 mx-4">
+          <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
+          <p class="border-top border-dark w-100">Controller of Examinations</p>
         </div>
       </div>
+
     </div>
 
-    <hr class="text-black">
+    <hr class="mt-0 text-black">
 
     <!-- ===== Papers Table ===== -->
     <h5>Papers to be Appeared For:</h5>
     <div class="table-responsive">
-      <table class="table table-bordered border-dark mb-4 mt-3">
+      <table class="table table-bordered border-dark mb-4">
         <thead class="text-center">
           <tr>
             <th>Sl.No</th>
@@ -97,14 +118,14 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td>1</td><td>RCC-BSC-EE-201</td><td>Basic Electrical Engineering</td><td></td></tr>
-          <tr><td>2</td><td>RCC-BSC-PH-201</td><td>Physics</td><td></td></tr>
-          <tr><td>3</td><td>RCC-HSMC-201</td><td>UHV – II Understanding Harmony</td><td></td></tr>
-          <tr><td>4</td><td>RCC-BSM-MA-201</td><td>Mathematics – II A</td><td></td></tr>
-          <tr><td>5</td><td>RCC-BSC-PH-291</td><td>Physics Laboratory</td><td></td></tr>
-          <tr><td>6</td><td>RCC-BSC-EE-291</td><td>Basic Electrical Engineering Laboratory</td><td></td></tr>
-          <tr><td>7</td><td>RCC-ESC-ME-292</td><td>Workshop / Manufacturing Practices</td><td></td></tr>
-          <tr><td>8</td><td>RCC-AU-282</td><td>NSS & Yoga</td><td></td></tr>
+          @foreach($student as $index => $course)
+            <tr>
+              <td class="text-center">{{ $index + 1 }}</td>
+              <td>{{ $course->course_code ?? '-' }}</td>
+              <td>{{ $course->course_name ?? '-' }}</td>
+              <td></td>
+            </tr>
+          @endforeach
         </tbody>
       </table>
     </div>
@@ -118,9 +139,9 @@
   </div>
 </div>
 
-<div class="layout-demo-info text-end mt-3">
-  <button class="btn btn-primary" id="print_button">
-    {{__('adminstaticword.Print') }} {{ __('adminstaticword.Admit') }} {{ __('adminstaticword.Card') }}
+<div class="layout-demo-info">
+ <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+    {{__('adminstaticword.Print')}} {{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}}
   </button>
 </div>
 @endsection

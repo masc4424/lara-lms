@@ -10,3 +10,5 @@ ADD COLUMN `routine_end_time` TIME NULL DEFAULT NULL AFTER `routine_start_time`;
 
 ALTER TABLE `adm_client_settings_value`
 	ADD COLUMN `calendar_display_type` ENUM('m','w','d','l') NOT NULL DEFAULT 'm' COMMENT '\'m\' ->month, \'w\'-> week, \'d\' -> day, \'l\' -> list' AFTER `answersheet_upload_without_attendance`;
+
+ALTER TABLE `adm_tran_examination_schedule_slot` ADD `is_deleted` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `updated_by`;

@@ -198,9 +198,9 @@
               <span class="badge bg-label-info mb-2">Program</span>
               @if ($program->is_publish === 'y')
                 <span class="badge bg-label-success mb-2">Published</span>
-              @else
-                <span class="badge bg-label-danger mb-2">Unpublished</span>
-              @endif
+              {{-- @else
+                <span class="badge bg-label-danger mb-2">Unpublished</span> --}}
+              @endif 
             </div>
             <div class="dropdown">
               <a href="#" class="text-muted" data-bs-toggle="dropdown" aria-expanded="false">
@@ -208,13 +208,13 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                    <a class="dropdown-item change-status" 
-                      href="javascript:void(0)" 
-                      data-id="{{ $program->id }}" 
-                      data-inverse-status="{{ $program->is_publish === 'y' ? 'n' : 'y' }}" 
-                      data-action="{{ route('certificate.change_status') }}">
-                        {{ $program->is_publish === 'y' ? 'Unpublish' : 'Publish' }}
-                    </a>
+                  <a class="dropdown-item change-status" 
+                    href="javascript:void(0)" 
+                    data-id="{{ $program->id }}" 
+                    data-inverse-status="{{ $program->is_publish === 'y' ? 'n' : 'y' }}" 
+                    data-action="{{ route('certificate.change_status') }}">
+                      Publish
+                  </a>
                 </li>
                 <li>
                   <a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate.view_students', ['university_program_id' => $program->id]) }}">
@@ -254,8 +254,8 @@
               <span class="badge bg-label-info mb-2">Course</span>
               @if ($course->is_publish === 'y')
                 <span class="badge bg-label-success mb-2">Published</span>
-              @else
-                <span class="badge bg-label-danger mb-2">Unpublished</span>
+              {{-- @else
+                <span class="badge bg-label-danger mb-2">Unpublished</span> --}}
               @endif
             </div>
             <div class="dropdown">
@@ -263,15 +263,18 @@
                 <i class="ti ti-dots-vertical"></i>
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li>
-                    <a class="dropdown-item change-status" 
+                @if ($course->is_publish === 'n')
+                  <li>
+                    {{-- <a class="dropdown-item change-status" 
                       href="javascript:void(0)" 
                       data-id="{{ $course->id }}" 
                       data-inverse-status="{{ $course->is_publish === 'y' ? 'n' : 'y' }}" 
                       data-action="{{ route('certificate.course.change_status') }}">
-                        {{ $course->is_publish === 'y' ? 'Unpublish' : 'Publish' }}
-                    </a>
-                </li>
+                        Publish
+                    </a> --}}
+                    <a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate.unpublish_view_students', ['course_id' => $course->id])}}">Publish</a>
+                  </li>
+                @endif
                 <li>
                     <a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course->id]) }}">
                         View
@@ -283,10 +286,10 @@
           <h6 class="card-title mb-1">{{ $course->title }}</h6>
           <span><i class="ti ti-file-certificate text-primary"></i> {{ $course->numberofstudents }}</span> 
           &bull;
-          <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" 
+          {{-- <a href="javascript:void(0);" class="side_modal_open" aria-controls="offcanvasEnd1" 
             data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $course->result_formate_header_id, 'course_id' => $course->id]) }}">
             {{ $course->result_formate_name }}<i class="ti ti-chevron-right text-primary"></i>
-          </a>
+          </a> --}}
 
           @if($course->is_publish === 'y')
               <a href="{{ route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course->id]) }}" 

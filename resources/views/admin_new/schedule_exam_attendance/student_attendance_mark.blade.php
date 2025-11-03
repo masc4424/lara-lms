@@ -135,7 +135,7 @@
 										<th>Reg.No</th>
 										
 										<!-- <th>Exam Paper</th> -->
-										<th >{{ __('adminstaticword.Action') }}</th>
+										<th >{{ __('adminstaticword.Status') }}</th>
 									</tr>
 								</thead>
 							</table>
@@ -162,7 +162,7 @@
 									@endif
 									
 									</select>
-								</div>--}}
+								</div>
 
 								<div class="col-md-3">
 									<select id="attendence_status" name="attendence_status" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Present or Absent" style="width:100%" required>
@@ -170,18 +170,17 @@
 										<option value="p">Present</option>
 										<option value="a">Absent</option>
 									</select>
-								</div>
+								</div>--}}
 
-								<div class="col-md-2">
-									
-									<button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect attenanceBtn" disabled>{{__('adminstaticword.Mark')}} {{__('adminstaticword.Attandance')}}</button>
-								</div>
+								
 
 							</div>
 
 
 
-
+						<div class="col-md-2 float-end">									
+							<button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect attenanceBtn">{{__('adminstaticword.Mark')}} {{__('adminstaticword.Attandance')}}</button>
+						</div>
 
 					</form>
 				</div>

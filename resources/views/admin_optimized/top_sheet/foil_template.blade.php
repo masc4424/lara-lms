@@ -134,16 +134,16 @@
     <table class="table table-bordered border-dark text-center text-black align-middle table-sm mb-4">
       <thead>
         <tr>
-          <th>SEMESTER</th>
-          <th>DEGREE</th>
-          <th>COURSE</th>
+          <th>{{__('adminstaticword.semester')}}</th>
+          <th>{{__('adminstaticword.Degree')}}</th>
+          <th>{{__('adminstaticword.Course')}}</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>2ND</td>
-          <td>BCA</td>
-          <td>BCA</td>
+          <td>{{ $student['semester_name'] }}</td>
+          <td>{{ $student['program_name'] }}</td>
+          <td>{{ $student['program_name'] }}</td>
         </tr>
       </tbody>
     </table>
@@ -153,14 +153,14 @@
     <table class="table table-bordered border-dark text-center text-black align-middle table-sm mb-4">
       <thead>
         <tr>
-          <th>PAPER NAME</th>
-          <th>PAPER CODE</th>
+          <th>{{__('adminstaticword.Paper')}} {{__('adminstaticword.Name')}}</th>
+          <th>{{__('adminstaticword.Paper')}} {{__('adminstaticword.Code')}}</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>DATA STRUCTURE THROUGH C</td>
-          <td>RCC-BCA201</td>
+          <td>{{ $student['course_name'] }}</td>
+          <td>{{ $student['course_code'] }}</td>
         </tr>
       </tbody>
     </table>
@@ -198,8 +198,7 @@
 
   <div class="d-flex flex-wrap align-items-center mb-2">
     <h6 class="me-2">TOTAL NUMBER OF USED ANSWER SCRIPTS:</h6>
-    <div class="border border-dark text-center fw-bold d-flex justify-content-center align-items-center ms-2"
-         style="width:100px; height:35px;">45</div>
+    <div class="border border-dark text-center fw-bold d-flex justify-content-center align-items-center ms-2" style="width:100px; height:35px;">45</div>
   </div>
 
   <!-- ===== Certification Section ===== -->
@@ -218,12 +217,5 @@
       </h6>
     </div>
   </div>
-</div>
-
-<!-- ===== Print Button ===== -->
-<div class="layout-demo-info text-end mt-3 print-button-container">
-  <button class="btn btn-primary" id="print_button">
-    {{ __('adminstaticword.Print') }}
-  </button>
 </div>
 @endsection
