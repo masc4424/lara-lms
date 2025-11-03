@@ -1,7 +1,18 @@
 @extends(view_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Report & Analytics</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Curriculum</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('reports.curriculum_course_details') }}">Course Details</a>
+</li>
+@endsection
 @section('title', 'Student Attendance Report')
-@section('parent_url', 'javascript:void(0);')
-@section('parent_title', 'Reports & Analytics')
+{{-- @section('parent_url', 'javascript:void(0);')
+@section('parent_title', 'Reports & Analytics') --}}
 @section('body')
 
 @if(Session::has('success'))
@@ -36,7 +47,7 @@ $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h3 class="card-header d-flex align-items-center">
-        <a href="javascript:history.back()" class="me-2 text-decoration-none">
+        <a href="{{ route('reports.curriculum_course_details') }}" class="me-2 text-decoration-none">
           <i class="ti ti-arrow-left"></i>
         </a>
         Student Progress Report
