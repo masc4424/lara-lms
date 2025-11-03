@@ -121,6 +121,37 @@
     </div>
   </form>
 </div>
+<div class="col-xl-12">
+  <div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs nav-fill" role="tablist">
+      <li class="nav-item">
+        <a href="{{ route('grading-certificate.marksheet.new_marksheet') }}" 
+          class="nav-link {{ $segment == 'new_marksheet' ? 'active' : '' }}" 
+          role="tab">
+          {{ __('adminstaticword.Regular') }}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ route('grading-certificate.marksheet.backlog_new_marksheet') }}" 
+          class="nav-link {{ $segment == 'backlog_marksheet' ? 'active' : '' }}" 
+          role="tab">
+          {{ __('adminstaticword.Backlog') }}
+        </a>
+      </li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>  
+    </ul>
+  </div>
+</div>
+
 <div class="card list mt-0 d-none">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.new_marksheet')}}" data-page="{{__('adminstaticword.Students')}}">
     <table class="datatables-ajax table">

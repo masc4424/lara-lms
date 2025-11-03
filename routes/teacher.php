@@ -207,7 +207,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		});
 
         Route::prefix('gradebook')->group(function () {
-            Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');
+            Route::any('/{id}/{type?}', 'GradeBookController@index')->name('teacher.gradebook.index');
             //Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
             Route::any('/edit/{cid}/{msh_id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
             Route::any('/updatebook/{id}', 'GradeBookController@updatebook')->name('teacher.gradebook.updatebook');
@@ -734,8 +734,8 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	Route::prefix('marksheet')->group(function () {
 		Route::any('/', 'MarksheetController@index')->name('teacher.grading-certificate.marksheet.index');
 		Route::any('/student_list_new_marksheet', 'MarksheetController@student_list_new_marksheet')->name('teacher.grading-certificate.marksheet.student_list_for_marksheet');
-		Route::any('/student_marksheet_profile/{program_student_id}', 'MarksheetController@student_marksheet_profile')->name('teacher.grading-certificate.marksheet.student_marksheet_profile');
-		Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('teacher.student_marksheet_print.marksheet_print');
+		Route::any('/student_marksheet_profile/{student_id}', 'MarksheetController@student_marksheet_profile')->name('teacher.grading-certificate.marksheet.student_marksheet_profile');
+		Route::any('/marksheet_print/{student_id}','MarksheetController@marksheet_print')->name('teacher.student_marksheet_print.marksheet_print');
 		
 		Route::any('/grade_details', 'MarksheetController@grade_details')->name('teacher.grading-certificate.marksheet.grade_details');
 });

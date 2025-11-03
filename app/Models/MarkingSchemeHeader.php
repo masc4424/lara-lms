@@ -11,6 +11,7 @@ class MarkingSchemeHeader extends Model
   protected $primaryKey = 'gc_marking_scheme_header_id';
   protected $fillable = [
       'is_show_in_details',
+      'is_rcc_top_concept',
       'name',
       'client_id',
       'course_category_id',

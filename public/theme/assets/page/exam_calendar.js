@@ -351,7 +351,7 @@ $( document ).ready(function() {
             headers: {
               'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
-            url: APP_URL+'/routine/delete',
+            url: APP_URL+'/exam-routine/delete',
             data: {id:eventId},
             type: 'POST',
             success: function(response) {
@@ -460,11 +460,11 @@ $( document ).ready(function() {
     // });
 
     // Call removeEvent function
-    // btnDeleteEvent.addEventListener('click', e => {
-    //   removeEvent(parseInt(eventToUpdate.id));
-    //   // eventToUpdate.remove();
-    //   bsAddEventSidebar.hide();
-    // });
+    btnDeleteEvent.addEventListener('click', e => {
+      removeEvent(parseInt(eventToUpdate.id));
+      // eventToUpdate.remove();
+      bsAddEventSidebar.hide();
+    });
 
     // Reset event form inputs values
     // ------------------------------------------------

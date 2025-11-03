@@ -1,1 +1,0 @@
-CREATE PROCEDURE `user_selection_result_process`(IN `var_term_id` INT, IN `rand_number` INT) NOT DETERMINISTIC CONTAINS SQL SQL SECURITY DEFINER BEGIN end;

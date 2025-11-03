@@ -47,7 +47,7 @@ window.onload = (function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        { data: 'program_student_id', width: '5%' },
+        { data: 'course_student_grade_id', width: '5%' },
         { data: 'full_name', name: 'full_name', width: '5%' },
         { data: 'semester', name: 'semester', width: '5%' },
         { data: 'status', name: 'status', width: '5%' },

@@ -74,36 +74,25 @@
           <table class="datatables-ajax table">
             <thead>
               <tr>
-                <th>Assessment type</th>
-               {{-- <th>
-                  @if($marking_scheme_value == 'with_percentage_value')
-                    Weightage (%)
-                  @else
-                    Weightage (Marks)
-                  @endif
-                </th> --}}
+                <th>Actual Score</th>
+               
                 <th>
-                  Total Marks
+                  Credit Score
                 </th>
                 <th>
-                  Marks Obtained
+                  Grade
                 </th>
-                {{-- <th>Get Marks</th> --}}
-               {{--  <th>total marks</th>--}}
-                {{-- <th>Weighted marks</th> --}}
+               
               </tr>
             </thead>
             <tbody>
-              @if(isset($grade_summary) && !empty($grade_summary))
-                @foreach ($grade_summary as $val)
+              @if(isset($studentGrade) && !empty($studentGrade))
+                
                   <tr>
-                    <td>{{ $val['assessment_type'] }}</td>
-                    <td>{{ $val['total_marks'] }}</td>
-                    <td>{{ $val['marks_obtained'] }}</td>
-                    {{-- <td style="width:12px">{{ number_format($val['qaat'] ?? 0, 0)}}</td> --}}
-                    {{-- <td>{{ number_format($val['qwdm'] ?? 0, 2) }}</td> --}}
+                    <td>{{ $studentGrade->actual_get_score }}</td>
+                    <td>{{ $studentGrade->credit_score }}</td>
+                    <td>{{ $studentGrade->name }}</td>
                   </tr>
-                @endforeach
               @endif
             </tbody>
 

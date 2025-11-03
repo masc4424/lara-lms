@@ -44,10 +44,10 @@
     <div class="d-flex my-xl-n2 gap-1 mx-4">
       <p class="fs-tiny">{{ $term->term_name }}</p> 
       <span class="mt-xl-n1">&bull;</span>
-      <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $result_formate_header_id, 'course_id' => $course_id]) }}">
+      {{-- <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $result_formate_header_id, 'course_id' => $course_id]) }}">
         {{ $result_formate_header_name }}
         <i class="ti ti-chevron-right"></i>
-      </button>
+      </button> --}}
     </div>
   </div>
 </div>
