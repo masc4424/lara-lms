@@ -49,18 +49,28 @@ class HolidayController extends Controller
           $pages = $pages->get();
         }
 
+        if(permissionCheck(['holiday_update','All Permission'])){
+          $holiday_update = true;
+        } else{
+          $holiday_update = false;
+        }
+        if(permissionCheck(['holiday_delete','All Permission'])){
+          $holiday_delete = true;
+        } else{
+          $holiday_delete = false;
+        }
         return DataTables::of($pages)
             ->addIndexColumn()
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($holiday_update, $holiday_delete){
                 $btn = '';
-                if(permissionCheck(['holiday_update','holiday_delete','All Permission'])) {
+                if($holiday_update || $holiday_delete) {
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
-                          if(permissionCheck(['holiday_update','All Permission'])){
+                          if($holiday_update){
                           $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->holy_day_calendar_id.'" data-action="'.route('holiday.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                           }
-                          if(permissionCheck(['holiday_delete','All Permission'])){
+                          if($holiday_delete){
                           $btn.= '<div class="dropdown-divider"></div>
                           <form class="form-delete" id="form_delete_'.$row->holy_day_calendar_id.'"  action="'.route("holiday.delete",$row->holy_day_calendar_id).'" method="post" data-title="'.$row->name.'">
                           '.csrf_field().'
@@ -70,7 +80,7 @@ class HolidayController extends Controller
                 $btn.= '  </div>
                         </div>';
                 }
-                if(permissionCheck(['holiday_update','All Permission'])){
+                if($holiday_update){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('holiday.update',$row->holy_day_calendar_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Holiday').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;
