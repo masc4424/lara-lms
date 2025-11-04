@@ -116,7 +116,7 @@
               <th>{{__('adminstaticword.Name')}}</th>
               <th>{{__('adminstaticword.Score')}}</th>
               <th>{{__('adminstaticword.Grade')}}</th>
-              <th>{{__('adminstaticword.Actions')}}</th>
+              <th>{{__('adminstaticword.Action')}}</th>
             </tr>
           </thead>
         </table>

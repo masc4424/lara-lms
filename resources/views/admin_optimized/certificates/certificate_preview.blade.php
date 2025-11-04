@@ -62,6 +62,11 @@
           <h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>{{__('adminstaticword.Preview')}}</h4>
         </a>
       </div>
+      <div>
+        <button type="button" id="downloadBtn" class="btn btn-primary">
+          <i class="ti ti-download"></i> Download Certificate
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -86,6 +91,8 @@
 </form>
 @endsection
 @section('scripts')
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src='{{asset(theme."assets/page/certificates_preview.js?v=1.0")}}'></script>
   <script>
     // Initialize the DragDropHandler class

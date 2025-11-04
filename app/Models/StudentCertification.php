@@ -72,7 +72,6 @@ class StudentCertification extends Model
       )
       ->whereNull('isc.program_student_id')
       ->whereNotNull('isc.course_student_id')
-      ->where('isc.is_publish', 'y')
       ->groupBy('c.id', 'c.title', 'isc.is_publish', 'rfh.name', 'rfh.result_formate_header_id')
       ->orderBy('c.title')
       ->get();

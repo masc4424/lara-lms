@@ -51,7 +51,7 @@
 </div>
 @else
   <div class="row">
-    @foreach($certificate as $key=>$value)
+    @foreach($certificates as $key=>$value)
     <div class="col-md-3 mb-4">
       <div class="card">
         @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
@@ -64,8 +64,8 @@
           <p class="mb-1">{{ $value->title }}</p>
           <p class="mb-0">{{ $value->certificate_no }}</p>
           <div class="d-flex justify-content-between py-3">
-            <a href="{{ route('student.certificate.view', $value->course_id) }}" class="btn btn-outline-primary">View</a>
-            <button class="btn btn-label-primary"><i class="ti ti-download"></i></button>
+            <a href="{{ route('student.certificate.view', $value->ind_student_certification_id) }}" class="btn btn-outline-primary">View</a>
+            <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $value->ind_student_certification_id]) }}" class="btn btn-label-primary"><i class="ti ti-download"></i></a>
           </div>
         </div>
       </div> 
