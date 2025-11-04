@@ -955,6 +955,10 @@ function AttendanceBarChartConfig(responseData) {
     }
   }
 
+  // Calculate dynamic padding for single bar
+  const barCount = categories.length;
+  const sidePadding = barCount === 1 ? 250 : -10;
+
   // Generate colors array - highlight max value
   const maxValue = Math.max(...series);
   const colorArr = series.map(v => v === maxValue ? primaryColor : labelPrimaryColor);
@@ -969,7 +973,7 @@ function AttendanceBarChartConfig(responseData) {
     },
     plotOptions: {
       bar: {
-        columnWidth: '10px',
+        columnWidth: barCount === 1 ? '20px' : '20%',
         startingShape: 'rounded',
         endingShape: 'rounded',
         borderRadius: 8,
@@ -979,7 +983,12 @@ function AttendanceBarChartConfig(responseData) {
     },
     grid: {
       show: false,
-      padding: { top: 0, bottom: 0, left: -10, right: -10 }
+      padding: { 
+        top: 0, 
+        bottom: 0, 
+        left: sidePadding, 
+        right: sidePadding 
+      }
     },
     colors: colorArr,
     dataLabels: {
