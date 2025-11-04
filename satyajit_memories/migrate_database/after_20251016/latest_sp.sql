@@ -13427,7 +13427,7 @@ BEGIN
                 AND acsg.mst_course_id = c.mst_courses_id
                 AND acsg.is_active = 'y'
                 AND acsg.is_cencle_result = 'n'
-                AND acsg.name != 'F'
+                AND acsg.name = 'f'
             LEFT JOIN adm_tran_selected_user_result_process AS surp
                 ON surp.student_id = ps.user_id
                 AND surp.term_id = t.term_id

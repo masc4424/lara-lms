@@ -390,6 +390,30 @@
                       </a>
                     <li>
                   @endif
+                  <!--/ Term -->
+                  @if(permissionCheck(['pi_square_client_dashboard','All Permission']))
+                  <li class="nav-item dropdown-calendar dropdown me-2 me-xl-0">
+                    <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
+                      <i class="ti ti-calendar rounded-circle ti-md"></i>
+                    </a>
+                    @php
+                      $terms = termTray();
+                      $currentTermId = request()->get('term_id', session('selected_term_id'));
+                    @endphp
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      @foreach($terms as $term)
+                        <li>
+                          <a class="dropdown-item term-selector {{ $currentTermId == $term->id ? 'active' : '' }}" 
+                            href="javascript:void(0);" 
+                            data-term-id="{{ $term->id }}">
+                            <span class="align-middle">{{ $term->term_name }}</span>
+                          </a>
+                        </li>
+                      @endforeach
+                    </ul>
+                  </li>
+                  @endif
+                  <!--/ Term -->
                   <!--/ User -->
                 </ul>
               </div>
