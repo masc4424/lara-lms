@@ -1342,7 +1342,7 @@
         </tr>
         @endif
 
-        @if(permissionCheck(['bulkimport_student_reg','All Permission']))
+        @if(permissionCheck(['bulkimport_student_class_attendance','All Permission']))
         <tr>
           <td><div class="ms-4">Student Class Attendance</div></td>
           <td class="text-center">
