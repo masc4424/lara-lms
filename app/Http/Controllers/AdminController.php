@@ -28,6 +28,7 @@ use App\AccountWiseDataFetchModel;
 use App\AnnouncementModel;
 use App\Models\ActivityLog;
 use App\Models\RoutineLessonPlanSession;
+use App\Models\StudentCertification;
 use App\AcademicStructModel;
 
 
@@ -58,7 +59,7 @@ class AdminController extends Controller
      */
 
    
-    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null)
+    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null,$term_id=null)
     {
 
 
@@ -633,7 +634,10 @@ class AdminController extends Controller
 
                 $this->data['title'] = "User Count";    
                 $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
-                $this->data['certificate_issued'] = "0";
+                $this->data['certificate_issued'] = StudentCertification::join('adm_tran_course_student as cs','cs.course_student_id','adm_mst_ind_student_certification.course_student_id')
+                ->join('courses as c','c.id','cs.course_id')
+                ->where('c.term_id',$term_id)->where('is_publish','y')->count();
+                //dd($this->data['certificate_issued']);
 
                 $this->data['last_week_attendance'] =  DB::table('adm_trn_student_attendence as sa')
                 ->join('adm_tran_routine as r', 'r.routine_id', '=', 'sa.routine_id')
