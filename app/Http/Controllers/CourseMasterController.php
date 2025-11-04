@@ -111,7 +111,21 @@ class CourseMasterController extends Controller
     //dd($courses->get()->toArray());
         $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
-
+        if(permissionCheck(['course_master_update','All Permission'])) {
+          $course_master_update = true;
+        } else{
+          $course_master_update = false;
+        }
+        if(permissionCheck(array_value: ['co_view','All Permission'])) {
+          $co_view = true;
+        } else{
+          $co_view = false;
+        }
+        if(permissionCheck(['course_master_delete','All Permission'])) {
+          $course_master_delete = true;
+        } else{
+          $course_master_delete = false;
+        }
         return DataTables::of($courses)
         ->addIndexColumn()
         ->addColumn('sl_no', function($row){
@@ -131,24 +145,24 @@ class CourseMasterController extends Controller
         ->addColumn('academic_exampaper', function($row){          
           return $row->non_academic_exam_paper === 'y' ? '<span class="badge  bg-label-success">Yes</span>' : '<span class="badge  bg-label-warning">No</span>';
         })
-        ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
+        ->addColumn('action', function($row) use($ChildAccount,$ParentAccount, $course_master_update, $co_view, $course_master_delete){
           $btn = '';
 
           if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
           {
 
 
-          if(permissionCheck(['course_master_update','course_master_delete','co_view','All Permission'])) {
+          if($course_master_update || $co_view || $course_master_delete) {
           $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
-                      if(permissionCheck(['course_master_update','All Permission'])) {
+                      if($course_master_update) {
 
                       $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>
                       <div class="dropdown-divider"></div>';
                       
                       }
-                      if(permissionCheck(['co_view','All Permission'])) {
+                      if($co_view) {
                       $btn.= '<a href="'.route('course.co',$row->mst_courses_id).'" class="dropdown-item" data-id="'.$row->id.'">Course Outcomes</a><div class="dropdown-divider"></div>';
                       }
 
@@ -160,7 +174,7 @@ class CourseMasterController extends Controller
                       
                     //  }
 
-                      if(permissionCheck(['course_master_delete','All Permission'])) {
+                      if($course_master_delete) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row->mst_courses_id.'" data-title="'.$row->title.'" action="'.route("course-mst.destroy",$row->mst_courses_id).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -168,7 +182,7 @@ class CourseMasterController extends Controller
                       }
             $btn.= '</div>
                   </div>';
-            if(permissionCheck(['course_master_update','All Permission'])) {
+            if($course_master_update) {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("course-mst.edit",$row->mst_courses_id).'" data-title="'. __("adminstaticword.edit") .' '. __('adminstaticword.Course').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
           }
@@ -864,7 +878,11 @@ class CourseMasterController extends Controller
             }
             $co =$co->orderBy('adm_mst_co.co_order','asc');
                                          
-          
+            if(permissionCheck(['co_update','All Permission'])) {
+              $co_update = true;
+            } else{
+              $co_update = false;
+            }
             return DataTables::of($co)
                 ->addIndexColumn()
                 ->addColumn('co_id', function ($row) {
@@ -877,7 +895,7 @@ class CourseMasterController extends Controller
                     return '<div class="truncate_co_details">'.$row->description.'</div>';
                 })
                 
-                ->addColumn('action', function($row) use ($course_id) {
+                ->addColumn('action', function($row) use ($course_id, $co_update) {
                   $btn = '<div class="d-inline-block">';
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>';
                            $btn .='<div class="dropdown-menu dropdown-menu-end m-0">';
@@ -894,7 +912,7 @@ class CourseMasterController extends Controller
 
                         $btn .='</div>';
 
-                if(permissionCheck(['co_update','All Permission'])) {
+                if($co_update) {
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.co.active_course_copo_edit',[$course_id,$row->co_id]).'" ><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
