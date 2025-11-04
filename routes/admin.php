@@ -486,10 +486,15 @@ Route::prefix('question')->group(function (){
 
                         /* Term Result Process*/
                         Route::prefix('result-process')->group(function (){
-                            Route::any('/{term_id}','TermResultProcessController@result_process_new')->name('terms.result_process');
+                            Route::any('/{term_id?}','TermResultProcessController@result_process_new')->name('terms.result_process');
                             Route::any('/provisitional/{preprocess_id}','TermResultProcessController@provisitional_result_process')->name('terms.result_process.provisitional_result_process');
-                            Route::any('/provisitional-student/{university_program_id}/{program_id}','TermResultProcessController@provisitional_student_list')->name('terms.result.provisitional_student_list');
-                            Route::any('/finalize/{process_id}','TermResultProcessController@finalize_result_process')->name('terms.result_process.finalize_result_process');
+                            Route::any('/finalize/{preprocess_id}','TermResultProcessController@finalize_result_process')->name('terms.result_process.finalize_result_process');
+                            Route::any('/students/{preprocess_id}/{university_program_id}/{program_id}/{process_id?}','TermResultProcessController@result_process_student_list')->name('terms.result.result_process_student_list');
+
+
+
+
+
                             
                             Route::any('/provisitional-result-process/{term_id}','TermResultProcessController@provisitionalResultListAjax')->name('terms.provisitionalResultListAjax');
                             Route::any('/finalize-result-process/{term_id}','TermResultProcessController@finalizeResultListAjax')->name('terms.finalizeResultListAjax');
