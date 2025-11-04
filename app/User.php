@@ -182,8 +182,9 @@ class User extends Authenticatable implements MustVerifyEmail
                     })
 
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
-                      
                       ->where('users.is_deleted','n')
+                      ->where('users.status', 1) 
+                      ->where('users.verified', 1) 
                       ->where('users.client_id', Auth::User()->client_id);
 
                         if(!empty($parentChildAccount))
@@ -287,6 +288,8 @@ class User extends Authenticatable implements MustVerifyEmail
             ->where('users.client_id',$client_id)
             ->where('users.user_type','!=','c')
             ->where('users.suppot_user_type','!=','c')
+            ->where('users.status', 1) 
+            ->where('users.verified', 1) 
             ->groupBy('users.id')
             ->select('users.*')
             ->selectRaw("GROUP_CONCAT(if(r.system_create='y',r.name,cr.role_name) SEPARATOR ',') as role_name")

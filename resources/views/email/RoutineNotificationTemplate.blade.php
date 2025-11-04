@@ -11,7 +11,7 @@
         <tr>
           <td align="left" style="background-color:#000; color:#fff; padding:40px 20px;">
             <h3 style="margin:0; font-weight:400;">Here is the Routine</h3>
-            <p style="margin:10px 0; font-size:24px;">Dear {{ $students->first()->student_name ?? 'Student' }},</p>
+            <p style="margin:10px 0; font-size:24px;">Dear Student,</p>
             <p style="color:#ccc; font-size:14px; margin:0;">
               @php
                 $startOfWeek = \Carbon\Carbon::now()->startOfWeek(\Carbon\Carbon::SUNDAY);
@@ -19,8 +19,8 @@
                 $courseList = $students->pluck('course_name')->unique()->implode(', ');
               @endphp
               Please find below the class routine for 
-              {{ $startOfWeek->format('d M Y') }} - {{ $endOfWeek->format('d M Y') }}
-              for {{ $courseList ?: 'your enrolled courses' }}.
+              <strong>{{ $startOfWeek->format('d M Y') }} - {{ $endOfWeek->format('d M Y') }}</strong>
+              for </strong>{{ $courseList ?: 'your enrolled courses' }}.</strong>
             </p>
 
           </td>
@@ -58,7 +58,7 @@
                     <div style="font-size:14px; font-weight:600;">
                       {{ \Carbon\Carbon::parse($routine->start_time)->format('h:i A') }}
                     </div>
-                    <div style="font-size:13px; color:#666;">
+                    <div style="font-size:15px; color:#666;">
                       {{ $routine->duration }} mins
                     </div>
                   </td>
