@@ -107,7 +107,7 @@ class EvaluateResultParameterController extends Controller
       ->addColumn('title', function($row){
           return $row->title;
       })
-      ->addColumn('grading_scheme', function($row) use($evaluate_result_parameter_grading_scheme, $evaluate_result_parameter_marking_scheme){
+      ->addColumn('grading_scheme', function($row) use($evaluate_result_parameter_grading_scheme){
         if($row->result_formate_marks_divition_id){
           return $row->result_format_name ?? '-';
         } else {
@@ -118,7 +118,7 @@ class EvaluateResultParameterController extends Controller
           }
         }
       })
-      ->addColumn('marking_scheme', function($row){
+      ->addColumn('marking_scheme', function($row) use($evaluate_result_parameter_marking_scheme){
         if($row->gc_marking_scheme_header_id){
           return $row->marking_scheme_name ?? '-';
         } else {
