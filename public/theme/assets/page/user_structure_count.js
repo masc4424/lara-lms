@@ -969,7 +969,7 @@ function AttendanceBarChartConfig(responseData) {
     },
     plotOptions: {
       bar: {
-        columnWidth: '30%',
+        columnWidth: '10px',
         startingShape: 'rounded',
         endingShape: 'rounded',
         borderRadius: 8,
