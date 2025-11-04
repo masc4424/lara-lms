@@ -874,7 +874,7 @@ class ReportsContoller extends Controller
                 JOIN adm_tran_routine_header_section rhs ON rh.routine_header_id = rhs.routine_header_id 
                     AND rhs.section_id = cs_att.section_id
                 JOIN adm_tran_routine r ON r.routine_header_id = rh.routine_header_id
-                LEFT JOIN adm_trn_student_attendence sa ON r.routine_id = sa.routine_id 
+                INNER JOIN adm_trn_student_attendence sa ON r.routine_id = sa.routine_id 
                     AND sa.student_id = cs_att.user_id
                 WHERE 
                     r.date <= CURRENT_DATE
@@ -901,6 +901,7 @@ class ReportsContoller extends Controller
                 u.email,
                 c.title as course_name,
                 s.name,
+                r.routine_id,
                 r.date,
                 r.start_time as routine_start_time,
                 CASE 
@@ -930,10 +931,12 @@ class ReportsContoller extends Controller
                 AND rh.is_active = 'y'
                 AND rhs.is_active = 'y'
                 AND s.is_active = 'y'
+                AND sa.student_attendence_id IS NOT NULL
             ORDER BY r.date DESC, r.start_time DESC
         ", [$course_id, $academic_struct_id, $student_id]);
 
         $this->data['attendance_list'] = $attendance_list;
+        // dd($this->data['attendance_list']);
 
         $this->data['profile_leftbar'] = view(theme_admin.'.user.user_profile_leftbar_attendance', $this->data)->render();
         $this->data['course_id'] = $course_id;
