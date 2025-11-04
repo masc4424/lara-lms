@@ -63,9 +63,11 @@
         </a>
       </div>
       <div>
+        @if(permissionCheck(['course_certificate_preview_download','All Permission']))
         <button type="button" id="downloadBtn" class="btn btn-primary">
           <i class="ti ti-download"></i> Download Certificate
         </button>
+        @endif
       </div>
     </div>
   </div>

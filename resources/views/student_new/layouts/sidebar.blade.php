@@ -17,12 +17,14 @@
   </li>
   @endif
   
+  @if(permissionCheck(['student_certificate_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('certificate', 2, 'active open') }}">
     <a href="{{route('student.certificate.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-certificate" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.Certificate') }}">{{ __('adminstaticword.Certificate') }}</div>
     </a>
   </li>
+  @endif
 
   @if(permissionCheck(['apply_course_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment('apply_course', 2, 'active open') }}">
