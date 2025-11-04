@@ -375,5 +375,5 @@ var page = "{{$title}}",
   var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1,2,3,4];
 </script>
-<script src='{{asset(theme."assets/page/report_user_account.js")}}'></script>
+<script src='{{asset(theme."assets/page/pi_square_dashboard.js")}}'></script>
 @endsection

@@ -58,7 +58,7 @@ class AdminController extends Controller
      */
 
    
-    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null)
+    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null,$term_id=null)
     {
 
 
