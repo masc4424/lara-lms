@@ -632,12 +632,16 @@ class AdminController extends Controller
                 $this->data['state_id_param'] = $state_id;
                 $this->data['country_id_param'] = $country_id;
 
-                $this->data['title'] = "User Count";    
+                $this->data['title'] = "Dashboard";    
                 $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
+
                 $this->data['certificate_issued'] = StudentCertification::join('adm_tran_course_student as cs','cs.course_student_id','adm_mst_ind_student_certification.course_student_id')
                 ->join('courses as c','c.id','cs.course_id')
                 ->where('c.term_id',$term_id)->where('is_publish','y')->count();
-                //dd($this->data['certificate_issued']);
+              
+                $this->data['last_week_certificate_issued'] = "3";
+                $this->data['institute_certificate_issued'] = "4";
+
 
                 $this->data['last_week_attendance'] =  DB::table('adm_trn_student_attendence as sa')
                 ->join('adm_tran_routine as r', 'r.routine_id', '=', 'sa.routine_id')

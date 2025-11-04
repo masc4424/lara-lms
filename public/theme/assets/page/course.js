@@ -82,6 +82,10 @@ window.onload = (function () {
     loadDT(dt_ajax_table, config);
   });
 
+  if ($('#term_id').val()) {
+    $('#term_id').change();
+  }
+
   // Change Status
   $(document).on('click', '.change-status', function() {
     var id = $(this).data('id');

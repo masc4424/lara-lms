@@ -187,7 +187,11 @@ class CourseController extends Controller
        $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
-
+        if(permissionCheck(['course_section_view','All Permission'])){
+          $course_section_view = true;
+        } else{
+          $course_section_view = false;
+        }
 
         return DataTables::of($courses)
             ->addIndexColumn()
@@ -197,7 +201,7 @@ class CourseController extends Controller
               ->addColumn('grading_scheme', function($row){
                 return $row->grading_scheme != null ? '<a href="'.route('master_setup.details', [11, $row->result_formate_header_id]).'">'.$row->grading_scheme.'</a>' : '--';
               })
-            ->addColumn('instructors', function($row) {
+            ->addColumn('instructors', function($row) use($course_section_view) {
               if($row->instructors) {
                 $instructors = explode(',',$row->instructors);
                 $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
@@ -205,24 +209,24 @@ class CourseController extends Controller
                 {
                   $instructor = explode('-',$value);
 
-                  if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
-                  {
-                    $image_path = ImageHelper::file_get_path('profile_img/'.$instructor[2]);
-                    $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
-                  }
-                  else
-                  {
+                  // if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
+                  // {
+                  //   $image_path = ImageHelper::file_get_path('profile_img/'.$instructor[2]);
+                  //   $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                  // }
+                  // else
+                  // {
                     $shortname = strtoupper(substr($instructor[1], 0, 1));
                     //$image_path = Avatar::create($shortname)->toBase64();
                     $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
                     $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'">'.$image_path.'</div>';
-                  }
+                  //}
                   
                 }
                 $btn .= '</div>';
               } else {
                 $btn = '';
-                if(permissionCheck(['course_section_view','All Permission'])){
+                if($course_section_view){
                 $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
                 }
               }

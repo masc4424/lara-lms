@@ -159,7 +159,7 @@ Route::any('/api-import/APIImportIndividualData/external-link','RestApi\External
 
 Route::middleware(['switch_languages'])->group(function () {
     Route::prefix('dashboard')->group(function (){
-        Route::get('/{city_id?}/{state_id?}/{country_id?}', 'AdminController@index')->name('admin.index');
+        Route::get('/{city_id?}/{state_id?}/{country_id?}/{term_id?}', 'AdminController@index')->name('admin.index');
         Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
     });
 });
