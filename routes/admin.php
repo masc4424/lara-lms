@@ -2568,51 +2568,61 @@ Route::prefix('question')->group(function (){
                                 ->name('grading-certificate.gradebook.scheme-details-info');
                 });
 
+                Route::prefix('result_publish')->group(function () {
+                    Route::any('/', 'ResultPublishController@index')->name('grading-certificate.result_publish.index');
+                    Route::post('/publish-all', 'ResultPublishController@publishAll')->name('grading-certificate.result_publish.publish_all');
+                });
+
                 Route::prefix('certificates')->group(function () {
                     Route::any('/index', 'CertificatesController@index')->name('grading-certificate.certificates.index');
-                    Route::get('/get-course-certificate-template', 'CertificatesController@getCourseTemplate')->name('grading-certificate.get-course-certificate-template');
-                    Route::get('/get-program-certificate-template', 'CertificatesController@getProgramTemplate')->name('grading-certificate.get-program-certificate-template');
-                    Route::any('/course_certificate_generate/{ind_student_certification_id}', 'CertificatesController@course_certificate_preview')->name('grading-certificate.certificates.course_certificate_preview');
-                    Route::any('/program_certificate_generate/{ind_student_certification_id}', 'CertificatesController@program_certificate_preview')->name('grading-certificate.certificates.program_certificate_preview');
-
-                    Route::any('/template', 'CertificatesController@index')->name('grading-certificate.certificates.template');
-                    Route::any('/template/program-create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.program_create');
-                    Route::any('/template-details-info', 'CertificatesController@templateDetailsInfo')->name('grading-certificate.certificates.template-details-info');
-                    Route::any('/template/{template_id}/settings', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
-                    Route::any('/template/{template_id}/set-paramters', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
-                    Route::any('/template/{template_id}/preview', 'CertificatesController@preview')->name('grading-certificate.certificates.preview');
-
-                    Route::any('/template/course-create', 'CertificatesController@course_template_create')->name('grading-certificate.certificates.template.course_create');
-                    Route::any('/template/{template_id}/course-set-paramters', 'CertificatesController@course_set_parameters')->name('grading-certificate.certificates.course_set_parameters');
-                    Route::any('/template/{template_id}/course-preview', 'CertificatesController@course_preview')->name('grading-certificate.certificates.course_preview');
-
-                    Route::any('/program_certificate', 'CertificatesController@program_certificate')->name('grading-certificate.certificates.program_certificate');
-
-                    Route::any('/program_certificate/generate_certificate', 'CertificatesController@generate_program_certificate')->name('grading-certificate.certificates.program_certificate.generate_program_certificate');
-
-                    Route::any('/program_certificate/view_students/{university_program_id}', 'CertificatesController@view_program_students')->name('grading-certificate.certificates.program_certificate.view_students');
-
-                    Route::any('/program_certificate/view_non_published_program_students', 'CertificatesController@view_non_published_program_students')->name('grading-certificate.certificates.program_certificate.view_non_published_program_students');
-
-                    Route::any('/program_certificate/transcript/{program_student_id}', 'CertificatesController@transcript')->name('grading-certificate.certificates.program_certificate.transcript');
-
-                    Route::any('/course_certificate', 'CertificatesController@course_certificate')->name('grading-certificate.certificates.course_certificate');
-
-                    Route::any('/course_certificate/generate_certificate', 'CertificatesController@generate_certificate')->name('grading-certificate.certificates.course_certificate.generate_certificate');
-                    Route::any('/course_certificate/view_non_published_course_students', 'CertificatesController@view_non_published_course_students')->name('grading-certificate.certificates.course_certificate.view_non_published_course_students');
-
-                    Route::any('/course_certificate/view_students/{course_id}', 'CertificatesController@view_course_students')->name('grading-certificate.certificates.course_certificate.view_students');
-                    Route::any('/course_certificate/unpublish_view_students/{course_id}', 'CertificatesController@unpublish_view_course_students')->name('grading-certificate.certificates.course_certificate.unpublish_view_students');
-
                     Route::get('/scheme-details-info/{result_formate_header_id}/{course_id}', 'CertificatesController@schemeDetailsInfo')->name('grading-certificate.certificates.scheme-details-info');
-                    Route::get('/certificate-demo', 'CertificatesController@certificate_demo')->name('grading-certificate.certificates.certificate_demo');            
+                    Route::get('/scheme-info/{course_id}', 'CertificatesController@schemeInfo')->name('grading-certificate.certificates.scheme-info');
+                    
                     Route::any('/getDepartmentbycentre','CertificatesController@getDepartmentbycentre')->name('ajax.getDepartmentbycentre');        
                     Route::any('/getUniversityprogramBydept','CertificatesController@getUniversityprogramBydept')->name('ajax.getUniversityprogramBydept');        
                     Route::any('/getProgramByTermAndUniversityProgram','CertificatesController@getProgramByTermAndUniversityProgram')->name('ajax.getProgramByTermAndUniversityProgram');        
-                    Route::any('/template-delete/{id}', 'CertificatesController@template_delete')->name('certificate.template_delete');
-                    Route::post('/change-status','CertificatesController@template_change_status')->name('certificate.template_change_status');
                     Route::post('/certificate-change-status', 'CertificatesController@certificateChangeStatus')->name('certificate.change_status');
-                    Route::post('/course-certificate-change-status', 'CertificatesController@coursecertificateChangeStatus')->name('certificate.course.change_status');
+                
+                    Route::prefix('template')->group(function () {
+                        Route::any('/', 'CertificatesController@index')->name('grading-certificate.certificates.template');
+                        Route::any('/program-create', 'CertificatesController@template_create')->name('grading-certificate.certificates.template.program_create');
+                        Route::any('/details-info', 'CertificatesController@templateDetailsInfo')->name('grading-certificate.certificates.template-details-info');
+                        Route::any('/settings/{template_id}', 'CertificatesController@settings')->name('grading-certificate.certificates.settings');
+                        Route::any('/set-paramters/{template_id}', 'CertificatesController@set_parameters')->name('grading-certificate.certificates.set_parameters');
+                        Route::any('/preview/{template_id}', 'CertificatesController@preview')->name('grading-certificate.certificates.preview');
+
+                        Route::any('/course-create', 'CertificatesController@course_template_create')->name('grading-certificate.certificates.template.course_create');
+                        Route::any('/course-set-paramters/{template_id}', 'CertificatesController@course_set_parameters')->name('grading-certificate.certificates.course_set_parameters');
+                        Route::any('/course-preview/{template_id}', 'CertificatesController@course_preview')->name('grading-certificate.certificates.course_preview');
+
+                        Route::get('/certificate-demo', 'CertificatesController@certificate_demo')->name('grading-certificate.certificates.certificate_demo');
+
+                        Route::any('/delete/{id}', 'CertificatesController@template_delete')->name('certificate.template_delete');
+                        Route::post('/change-status','CertificatesController@template_change_status')->name('certificate.template_change_status');
+
+                    });
+
+                    Route::prefix('program_certificate')->group(function () {
+                        Route::any('/', 'CertificatesController@program_certificate')->name('grading-certificate.certificates.program_certificate');
+                        Route::any('/generate_certificate', 'CertificatesController@generate_program_certificate')->name('grading-certificate.certificates.program_certificate.generate_program_certificate');
+                        Route::any('/view_students/{university_program_id}', 'CertificatesController@view_program_students')->name('grading-certificate.certificates.program_certificate.view_students');
+                        Route::any('/view_non_published_program_students', 'CertificatesController@view_non_published_program_students')->name('grading-certificate.certificates.program_certificate.view_non_published_program_students');
+                        Route::any('/transcript/{program_student_id}', 'CertificatesController@transcript')->name('grading-certificate.certificates.program_certificate.transcript');
+                        Route::any('/generate/{ind_student_certification_id}', 'CertificatesController@program_certificate_preview')->name('grading-certificate.certificates.program_certificate_preview');
+                        Route::get('/get_certificate_template', 'CertificatesController@getProgramTemplate')->name('grading-certificate.get-program-certificate-template');
+                    });
+
+                    Route::prefix('course_certificate')->group(function () {
+                        Route::any('/', 'CertificatesController@course_certificate')->name('grading-certificate.certificates.course_certificate');
+                        Route::any('/generate_certificate', 'CertificatesController@generate_certificate')->name('grading-certificate.certificates.course_certificate.generate_certificate');
+                        Route::any('/view_published_course_students', 'CertificatesController@view_non_published_course_students')->name('grading-certificate.certificates.course_certificate.view_published_course_students');
+                        Route::get('/unpublish_view_students/{course_id}', 'CertificatesController@view_unpublish_course_students')->name('grading-certificate.certificates.course_certificate.unpublish_view_students');
+                        Route::get('/publish_view_students/{course_id}', 'CertificatesController@view_publish_course_students')->name('grading-certificate.certificates.course_certificate.publish_view_students');
+                        Route::any('/generate/{ind_student_certification_id}', 'CertificatesController@course_certificate_preview')->name('grading-certificate.certificates.course_certificate_preview');
+                        Route::get('/get_certificate_template', 'CertificatesController@getCourseTemplate')->name('grading-certificate.get-course-certificate-template');
+                        Route::post('/change_status', 'CertificatesController@coursecertificateChangeStatus')->name('certificate.course.change_status');
+                    });
+
                 });
 
                 Route::prefix('marksheet')->group(function () {

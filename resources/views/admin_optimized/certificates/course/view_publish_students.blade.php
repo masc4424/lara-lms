@@ -1,10 +1,10 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</a>
+  <span href="javascript:void(0);" class="text-black">{{__('adminstaticword.Results')}}</span>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{route('grading-certificate.certificates.index')}}" class="text-primary">Certificates</a>
+  <a href="{{route('grading-certificate.certificates.index')}}">{{__('adminstaticword.certificates')}}</a>
 </li>
 @endsection
 @section('title', $course->title)
@@ -22,15 +22,15 @@
 @section('body')
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-between flex-md-row flex-column gap-4 mb-3">
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-start flex-md-row flex-column gap-2">
         <a href="{{ route('grading-certificate.certificates.index') }}">
           <i class="fas fa-arrow-left mt-2 text-muted"></i>
-        </a>  
-        View Certificates
-      </h4>
+        </a>
+        <h4 class="card-header">{{__('adminstaticword.View')}} {{__('adminstaticword.certificates')}}</h4>
+      </div>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        <div class="dropdown">
+        {{-- <div class="dropdown">
           <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="ti ti-plus me-1"></i>Generate
           </button>
@@ -38,40 +38,86 @@
             <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.program_certificate') }}" data-action="program">Program</a></li>
             <li><a class="dropdown-item" href="{{ route('grading-certificate.certificates.course_certificate') }}" data-action="course">Course</a></li>
           </ul>
-        </div> 
+        </div> --}}
       </div>
     </div>
     <div class="d-flex my-xl-n2 gap-1 mx-4">
-      <p class="fs-tiny">{{ $term->term_name }}</p> 
-      <span class="mt-xl-n1">&bull;</span>
-      {{-- <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $result_formate_header_id, 'course_id' => $course_id]) }}">
-        {{ $result_formate_header_name }}
+      <h6>{{ $term->term_name }}</h6> 
+      &bull;
+      <button class="btn btn-label-success btn-xs h-100 mt-xl-n1 waves-effect side_modal_open" aria-controls="offcanvasEnd" data-action="{{ route('grading-certificate.certificates.scheme-details-info', ['result_formate_header_id' => $result_formate_header_id, 'course_id' => $course_id]) }}">
+        {{ $result_formate_name }}
         <i class="ti ti-chevron-right"></i>
-      </button> --}}
+      </button>
     </div>
   </div>
 </div>
 <div class="row g-2 mt-1">
   <div class="col">
-    <div class="row">
+    <div class="row mb-2">
       <div class="col-12">    
-        <h5 class="mb-1">Students</h5> 
+        <h5 class="mb-1">{{__('adminstaticword.Published')}} {{__('adminstaticword.Students')}}</h5> 
         <div class="d-flex text-danger mb-xxl-n3">
           <i class="ti ti-info-circle fs-6"> </i>
           <p class="px-1" style="font-size: 12px;">Certificates are not generated for students whose grades were not available or were marked as F & Ab (Failed & absent).</p>
         </div>
       </div>
     </div>
+    <div class="nav-align-top nav-tabs-shadow">
+      <ul class="nav nav-tabs nav-fill" role="tablist">
+        <li class="nav-item">
+          <a href="{{ route('grading-certificate.certificates.course_certificate.publish_view_students', ['course_id' => $course_id, 'type' => 'qualified']) }}" 
+            class="nav-link {{ request()->get('type', 'qualified') === 'qualified' ? 'active' : '' }}" 
+            role="tab">
+              {{__('adminstaticword.Qualified')}} {{__('adminstaticword.Students')}}
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ route('grading-certificate.certificates.course_certificate.publish_view_students', ['course_id' => $course_id, 'type' => 'non-qualified']) }}" 
+            class="nav-link {{ request()->get('type') === 'non-qualified' ? 'active' : '' }}" 
+            role="tab">
+              {{__('adminstaticword.NonQualified')}} {{__('adminstaticword.Students')}}
+          </a>
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">       
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">       
+        </li> 
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">       
+        </li> 
+        <li class="nav-item">        
+        </li>
+        <li class="nav-item">       
+        </li>  
+      </ul>
+    </div>
     <div class="card mt-3">
-      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate.view_students', ['course_id' => $course_id])}}" data-page="{{__('adminstaticword.program')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.certificates.course_certificate.publish_view_students', ['course_id' => $course_id])}}" data-page="{{__('adminstaticword.course')}}">
         <table class="datatables-ajax table">
           <thead>
-              <tr>
-                <th>Name</th>
-                <th>Score</th>
-                <th>Grade</th>
-                <th>Actions</th>
-              </tr>
+            <tr>
+              <th>{{__('adminstaticword.Name')}}</th>
+              <th>{{__('adminstaticword.Score')}}</th>
+              <th>{{__('adminstaticword.Grade')}}</th>
+              <th>{{__('adminstaticword.Actions')}}</th>
+            </tr>
           </thead>
         </table>
       </div>
