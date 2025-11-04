@@ -4667,6 +4667,8 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['country_id_param'] = $country_id;
 
         $this->data['title'] = "User Count";    
+        $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
+        $this->data['certificate_issued'] = "1.2k" ;
         return view(view_admin.'.reports.user_count', $this->data);
         
 
@@ -4675,6 +4677,8 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
     public function user_structure_count_report(Request $request, $academic_struct_id = null)
     {
+
+   
         if ($academic_struct_id) {
             // Get the specific institute/college data
             $struct = AcademicStructModel::find($academic_struct_id);
@@ -5909,7 +5913,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                     <div class="avatar me-2">' . $image_path . '</div>
                                 </div>
                                 <div class="d-flex flex-column">
-                                    <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
+                                    <div class="fw-semibold text-decoration-none"><a href="' . route('reports.curriculum_student_progress') . '">Kabir Sahani</a></div>
                                     <small class="text-muted">KHD7S6</small>
                                 </div>
                             </div>';
@@ -6027,7 +6031,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                     <div class="avatar me-2">' . $image_path . '</div>
                                 </div>
                                 <div class="d-flex flex-column">
-                                    <div class="fw-semibold text-decoration-none">Kabir Sahani</div>
+                                    <div class="fw-semibold text-decoration-none"><a href="' . route('reports.curriculum_student_progress') . '">Kabir Sahani</a></div>
                                     <small class="text-muted">KHD7S6</small>
                                 </div>
                             </div>';
@@ -6041,5 +6045,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 ->rawColumns(['full_name','total_marks','grade'])
                 ->make(true);
         }
+    }
+
+    public function curriculum_student_progress(Request $request)
+    {
+        return view(view_admin.'.reports.curriculum_student_progress');
     }
 }

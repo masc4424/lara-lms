@@ -159,7 +159,7 @@ Route::any('/api-import/APIImportIndividualData/external-link','RestApi\External
 
 Route::middleware(['switch_languages'])->group(function () {
     Route::prefix('dashboard')->group(function (){
-        Route::get('/', 'AdminController@index')->name('admin.index');
+        Route::get('/{city_id?}/{state_id?}/{country_id?}', 'AdminController@index')->name('admin.index');
         Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
     });
 });
@@ -1885,6 +1885,7 @@ Route::prefix('question')->group(function (){
                             Route::any('/','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
                             Route::any('/attendance','ReportsContoller@courseDetailsAttendanceAjax')->name('reports.courseDetailsAttendanceAjax');
                             Route::any('/gradebook','ReportsContoller@courseDetailsGradebookAjax')->name('reports.courseDetailsGradebookAjax');
+                            Route::any('/student-progress','ReportsContoller@curriculum_student_progress')->name('reports.curriculum_student_progress');
                             // Route::any('/todays_classes_export','ReportsContoller@todaysAttendanceReportExport')->name('reports.todays_classes.export');
                         });
                     });

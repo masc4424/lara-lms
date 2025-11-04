@@ -10,17 +10,17 @@
 
         <tr>
           <td align="left" style="background-color:#000; color:#fff; padding:40px 20px;">
-            <h3 style="margin:0; font-weight:400;">Here is your Class Routine</h3>
-            <p style="margin:10px 0; font-size:24px;">Dear {{ $students->first()->student_name ?? 'Student' }},</p>
+            <h3 style="margin:0; font-weight:400;">Here is the Routine</h3>
+            <p style="margin:10px 0; font-size:24px;">Dear Student,</p>
             <p style="color:#ccc; font-size:14px; margin:0;">
               @php
                 $startOfWeek = \Carbon\Carbon::now()->startOfWeek(\Carbon\Carbon::SUNDAY);
                 $endOfWeek = \Carbon\Carbon::now()->endOfWeek(\Carbon\Carbon::SATURDAY);
                 $courseList = $students->pluck('course_name')->unique()->implode(', ');
               @endphp
-              Please find below the class routine for the week 
-              {{ $startOfWeek->format('d M Y') }} - {{ $endOfWeek->format('d M Y') }}
-              for {{ $courseList ?: 'your enrolled courses' }}.
+              Please find below the class routine for 
+              <strong>{{ $startOfWeek->format('d M Y') }} - {{ $endOfWeek->format('d M Y') }}</strong>
+              for </strong>{{ $courseList ?: 'your enrolled courses' }}.</strong>
             </p>
 
           </td>
@@ -47,7 +47,7 @@
                     </div>
                     <div style="font-size:13px; color:#666; margin-top:3px;">
                       {{ $routine->instructor_name }} |
-                      {{ ucfirst($routine->routine_type) }} |
+                      {{ $routine->routine_type == 'on' ? 'Online' : 'Offline' }} |
                       <a href="{{ $routine->class_joining_link ?? '#' }}" style="color:#7367f0; text-decoration:none;">
                         {{ $routine->venue_name ?? 'Join Link' }}
                       </a>
@@ -58,7 +58,7 @@
                     <div style="font-size:14px; font-weight:600;">
                       {{ \Carbon\Carbon::parse($routine->start_time)->format('h:i A') }}
                     </div>
-                    <div style="font-size:13px; color:#666;">
+                    <div style="font-size:15px; color:#666;">
                       {{ $routine->duration }} mins
                     </div>
                   </td>
@@ -78,16 +78,16 @@
 
             <h4>Login Details:</h4>
             <ul style="margin:0 0 25px 46px; color:#444; padding:0; font-size:14px;">
-              <li>Web Login: <a href="{{ route('login') }}" style="color:#7367f0; text-decoration:none;"></a></li>
-              <li>Mobile App: Search for "Arivoo-LMS" on App Store or Google Play.</li>
+              <li>Web Login: <a href="{{ route('login') }}" style="text-decoration:none;">{{ route('login') }}</a></li>
+              <li>Mobile App: Search for "Arivoo-LMS" on the App Store or Google Play.</li>
             </ul>
 
-            <p>If you have any questions, feel free to contact your Admin or Instructor.</p>
+            <p>If you have any questions or require assistance, feel free to contact your Admin / Instructor / Teacher.</p>
           </td>
         </tr>
 
         <tr style="background-color:#F3F1EC;">
-          <td align="center" style="padding:40px 20px;">
+          <td align="center">
             <img src="{{ asset('images/default/notification.png') }}" alt="Notification" width="557" style="display:block; margin:0 auto;">
           </td>
         </tr>

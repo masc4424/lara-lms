@@ -181,7 +181,11 @@
                 @foreach($exams as $exam)
                   <td>
                     @if(isset($student['exams'][$exam]))
-                      {{ $student['exams'][$exam]['percentage'] }}%
+                      @php
+                        $percentage = $student['exams'][$exam]['percentage'];
+                        $formatted = ($percentage == 0 || $percentage == 100) ? intval($percentage) : number_format($percentage, 1);
+                      @endphp
+                      {{ $formatted }}%
                     @else
                       <span class="text-muted">N/A</span>
                     @endif
