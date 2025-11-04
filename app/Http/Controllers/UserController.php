@@ -100,15 +100,16 @@ class UserController extends Controller
             });
                     
         //As instructed by Amit
-        if(Auth::User()->last_login_auth_struct) {
-          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
-        }
+        
         // if(!empty($parentChildAccount)){
         //   $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
         // }
         if($request->account)
         {
           $users = $users->where('asur.academic_struct_id',$request->account);
+        }
+        else if(Auth::User()->last_login_auth_struct) {
+          $users = $users->where('asur.academic_struct_id',Auth::User()->last_login_auth_struct);
         }
                  
         if($request->mobile_no)

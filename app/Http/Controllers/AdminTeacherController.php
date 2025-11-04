@@ -86,7 +86,9 @@ class AdminTeacherController extends Controller
                     })
                     ->join('adm_trn_academic_structure_user_role as asur',function($join){
                     $join->on('asur.user_id','users.id')
-                    ->on('r.id','asur.role_id');
+                    ->on('r.id','asur.role_id')
+
+                    ->where('asur.status','y');
                     })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')

@@ -4,7 +4,8 @@
     use App\RoleModel;
     use App\ExaminationModel;
     use App\Models\NotificationUser;
-
+    use App\Terms;
+    use App\CommonModel;
 
     use App\ClientSettingsValueModel;
     use Illuminate\Support\Facades\Auth;
@@ -421,6 +422,23 @@
         $data['new_notification'] = $notification->take(5)->get();
         
         return $data;
+    }
+
+    function termTray(){
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $clientId = $client_id ?? Auth::User()->client_id;
+        
+        $terms = Terms::select('adm_trn_term.term_id', 'adm_trn_term.term_name')
+            ->join('courses', 'courses.term_id', '=', 'adm_trn_term.term_id')
+            ->where('adm_trn_term.client_id', $clientId)
+            ->where('adm_trn_term.is_active', 'y')
+            ->where('courses.is_active', 'y');
+        
+        if (!empty($parentChildAccount)) {
+            $terms->whereIn('adm_trn_term.academic_struct_id', $parentChildAccount);
+        }
+        
+        return $terms->distinct()->get();
     }
 
     function formatMinutes($totalMinutes) {

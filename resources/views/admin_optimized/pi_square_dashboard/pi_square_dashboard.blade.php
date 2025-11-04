@@ -7,7 +7,7 @@
 <div class="row">
   <div class="col-md-12">
     <!-- Term Dropdown Section -->
-    <div class="row align-items-center mb-3">
+    {{-- <div class="row align-items-center mb-3">
       <div class="col-md-4 ms-auto">
         <label for="term_id" class="form-label">{{ __('adminstaticword.Session') }}</label>
         <select id="term_id" name="term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Session') }}" required>
@@ -17,7 +17,7 @@
           @endforeach
         </select>
       </div>
-    </div>
+    </div> --}}
     <div class="card">
       <div class="card-body">
         @if(isset($report_count['country']['info']) && $report_count['country']['info'])

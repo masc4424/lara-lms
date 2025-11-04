@@ -804,19 +804,13 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
 
-    public static function getReportUserCount($city_id=null,$state_id=null,$country_id=null)
+    public static function getReportUserCount($city_id=null,$state_id=null,$country_id=null,$term_id=null)
     {
 
 
         
         if($city_id==null && $state_id==null && $country_id==null)
         {
-            // $country_id =AcademicStructModel::where('client_id', Auth::user()->client_id)
-
-            // ->where('academic_type_id', 9)
-            // ->orderBy('name','asc')
-            // ->first()->academic_struct_id;
-
             $countryStruct = AcademicStructModel::where('client_id', Auth::user()->client_id)
                 ->where('academic_type_id', 9)
                 ->orderBy('name','asc')
@@ -920,6 +914,7 @@ class User extends Authenticatable implements MustVerifyEmail
     //dd($child_accademic_structure_id);
         $country_user_count = DB::select("
         SELECT
+
         r.id AS role_id,
         cr.role_name,
         t1.academic_struct_id,
@@ -932,30 +927,67 @@ class User extends Authenticatable implements MustVerifyEmail
         ON
         cr.spatie_unique_name = r.name
         LEFT JOIN(
-        SELECT
+
+
+    SELECT
         asur.academic_struct_id,
         asur.user_id,
         asur.role_id,
         r.id,
         COUNT(DISTINCT asur.user_id) AS role_count_user
         /*COUNT(asur.academic_struct_id) AS role_count_user*/
-        FROM
+    FROM
         roles AS r
-        JOIN `adm_trn_academic_structure_user_role` AS asur
-        ON
+    JOIN `adm_trn_academic_structure_user_role` AS asur
+    ON
         r.id = asur.role_id
-        JOIN adm_tran_academic_struct AS acs
-        ON
+    JOIN adm_tran_academic_struct AS acs
+    ON
         acs.academic_struct_id = asur.academic_struct_id
-        JOIN users AS u
-        ON
+    JOIN users AS u
+    ON
         u.id = asur.user_id AND u.suppot_user_type IS NULL
-        WHERE
-        asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
+    JOIN adm_tran_program_student as ps on ps.user_id=u.id and ps.is_delete='n' and ps.is_active='y' and ps.term_id=".$term_id."     
+    WHERE
+        u.is_deleted = 'n' AND r.student_specific = 'y' AND asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
 
-        )
+            )
         GROUP BY
         r.id
+
+        UNION
+
+
+
+        SELECT
+            asur.academic_struct_id,
+            asur.user_id,
+            asur.role_id,
+            r.id,
+            COUNT(DISTINCT asur.user_id) AS role_count_user
+            /*COUNT(asur.academic_struct_id) AS role_count_user*/
+        FROM
+            roles AS r
+        JOIN `adm_trn_academic_structure_user_role` AS asur
+        ON
+            r.id = asur.role_id
+        JOIN adm_tran_academic_struct AS acs
+        ON
+            acs.academic_struct_id = asur.academic_struct_id
+        JOIN users AS u
+        ON
+            u.id = asur.user_id AND u.suppot_user_type IS NULL
+        WHERE
+            u.is_deleted = 'n' AND r.student_specific = 'n' AND u.status = 1 AND asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
+
+            )
+        GROUP BY
+        r.id
+
+
+
+
+
         ) AS t1
         ON
         t1.id = r.id

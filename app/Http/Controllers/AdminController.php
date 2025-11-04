@@ -65,6 +65,7 @@ class AdminController extends Controller
         //permissionCheck(['user_management']);
 
         $user = Auth::user();
+        $term_id = Terms::getActiveTerms()->term_id;
 
 
         if(Auth::user()->is_default_password_update == 'n')
@@ -620,7 +621,9 @@ class AdminController extends Controller
                     }
                 }
 
-                $this->data['report_count'] = User::getReportUserCount($city_id,$state_id,$country_id);
+                $this->data['report_count'] = User::getReportUserCount($city_id,$state_id,$country_id,$term_id);
+
+                //dd($this->data['report_count']);
 
                 $this->data['city_id_param'] = $city_id;
 
@@ -628,7 +631,7 @@ class AdminController extends Controller
                 $this->data['state_id_param'] = $state_id;
                 $this->data['country_id_param'] = $country_id;
 
-                $this->data['title'] = "User Count";    
+                $this->data['title'] = "Dashboard";    
                 $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
                 $this->data['certificate_issued'] = "0";
 
