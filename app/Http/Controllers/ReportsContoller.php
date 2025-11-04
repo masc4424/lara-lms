@@ -724,6 +724,33 @@ class ReportsContoller extends Controller
 
         // Query 6: Single student data performance and attendance
         $student_performance_data = DB::select("
+            WITH conducted_classes AS (
+                SELECT
+                    rhs.section_id,
+                    asur.academic_struct_id,
+                    sa.student_id,
+                    COUNT(DISTINCT r.routine_id) * 100.0 / (40 * t1.num_school) AS indi_conducted_class_percentage
+                FROM adm_trn_student_attendence AS sa
+                INNER JOIN adm_tran_routine AS r
+                    ON r.routine_id = sa.routine_id
+                INNER JOIN adm_tran_routine_header_section AS rhs
+                    ON rhs.routine_header_id = r.routine_header_id
+                INNER JOIN adm_trn_academic_structure_user_role AS asur
+                    ON asur.user_id = sa.student_id
+                INNER JOIN courses AS c
+                    ON c.id = r.course_id
+                JOIN (
+                    SELECT
+                        COUNT(*) AS num_school
+                    FROM adm_tran_academic_struct AS ast
+                    WHERE ast.parent_academic_struct_id = 4
+                        AND ast.is_active = 'y'
+                ) AS t1 ON 1 = 1
+                WHERE c.term_id = 1
+                    AND c.id = ?
+                    AND sa.student_id = ?
+                GROUP BY asur.academic_struct_id, rhs.section_id, sa.student_id
+            )
             SELECT 
                 cs.user_id,
                 u.full_name,
@@ -752,11 +779,15 @@ class ReportsContoller extends Controller
                 ROUND(
                     (attendance_data.classes_attended / attendance_data.total_classes) * 100,
                     2
-                ) AS attendance_percentage
+                ) AS attendance_percentage,
+                ROUND(COALESCE(cc.indi_conducted_class_percentage, 0), 2) AS conducted_class_percentage
             FROM adm_tran_course_student as cs
             JOIN adm_mst_section as s ON cs.section_id = s.section_id
             JOIN courses as c ON c.id = cs.course_id
             JOIN users as u ON u.id = cs.user_id
+            LEFT JOIN conducted_classes cc 
+                ON cc.student_id = cs.user_id 
+                AND cc.section_id = cs.section_id
             LEFT JOIN (
                 SELECT 
                     cr.course_id,
@@ -860,7 +891,7 @@ class ReportsContoller extends Controller
             WHERE cs.course_id = ? 
                 AND s.academic_struct_id = ? 
                 AND cs.user_id = ?
-        ", [$course_id, $academic_struct_id, $student_id]);
+        ", [$course_id, $student_id, $course_id, $academic_struct_id, $student_id]);
 
         $this->data['student_performance_data'] = $student_performance_data;
 

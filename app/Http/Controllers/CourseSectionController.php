@@ -81,15 +81,27 @@ class CourseSectionController extends Controller
                               ->groupBy('cu.university_program_id','cu.section_id')
                               ->orderBy('university_program_names')
                               ->get();
+        if(permissionCheck(['course_section_delete','All Permission'])){
+          $course_section_delete = true;
+        } else{
+          $course_section_delete = false;
+        }
+
+        if(permissionCheck(['course_section_edit','All Permission'])){
+          $course_section_edit = true;
+        } else{
+          $course_section_edit = false;
+        }
+
         return DataTables::of($course_sections)
           ->addIndexColumn()
-          ->addColumn('action', function($row) use ($id) {
+          ->addColumn('action', function($row) use ($id, $course_section_delete, $course_section_edit) {
 							$btn = '';
-							if(permissionCheck(['course_section_edit','course_section_delete','All Permission'])) {
+							if($course_section_delete || $course_section_edit) {
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 													<div class="dropdown-menu dropdown-menu-end m-0">';
-													if(permissionCheck(['course_section_delete','All Permission'])){
+													if($course_section_delete){
 														$btn .= '
 																	<form class="form-delete" id="form_delete_'.$row->course_user_id.'" data-title="'.$row->section_name.'" action="'.route("course.delete_section",$id).'" method="post">
 																	'.csrf_field().'
@@ -99,7 +111,7 @@ class CourseSectionController extends Controller
 													}
 								$btn .= '</div>
 												</div>';
-								if(permissionCheck(['course_section_edit','All Permission'])){
+								if($course_section_edit){
 									$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_section',[$id,$row->course_user_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Course').' '.__('adminstaticword.Section').'"><i class="text-primary ti ti-pencil"></i></a>';
 								}
 							}

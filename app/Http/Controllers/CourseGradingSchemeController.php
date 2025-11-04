@@ -34,10 +34,15 @@ class CourseGradingSchemeController extends Controller
       ];
       $staticRowObject = (object) $staticRow;
       $results = $results->push($staticRowObject);
+      if(permissionCheck(['grading_scheme_grade_edit','All Permission'])){ 
+        $grading_scheme_grade_edit = true;
+      } else{
+        $grading_scheme_grade_edit = false;
+      }
 			return DataTables::of($results)
 				->addIndexColumn()
-				->addColumn('action', function($row) use($id){
-          if(permissionCheck(['grading_scheme_grade_edit','All Permission'])){ 
+				->addColumn('action', function($row) use($id, $grading_scheme_grade_edit){
+          if($grading_scheme_grade_edit){ 
             return '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("course.grading_scheme.update",[$id,$row->result_formate_marks_divition_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Grading_Scheme').'"><i class="text-primary ti ti-pencil"></i></a>';
           }else{
             return '';
