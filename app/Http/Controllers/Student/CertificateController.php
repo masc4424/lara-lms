@@ -130,6 +130,7 @@ class CertificateController extends Controller
 
   public function course_certificate_preview(Request $request, $ind_student_certification_id)
   {
+    $this->data['back_url'] = url()->previous();
     $client_id = Auth::user()->client_id;
     $per_record_info = StudentCertification::where('ind_student_certification_id', $ind_student_certification_id)->first();
     $template_id = $per_record_info->certificate_header_id;

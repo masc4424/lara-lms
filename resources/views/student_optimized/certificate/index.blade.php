@@ -65,7 +65,7 @@
           <p class="mb-0">{{ $value->certificate_no }}</p>
           <div class="d-flex justify-content-between py-3">
             <a href="{{ route('student.certificate.view', $value->ind_student_certification_id) }}" class="btn btn-outline-primary">View</a>
-            <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $value->ind_student_certification_id]) }}" class="btn btn-label-primary"><i class="ti ti-download"></i></a>
+            {{-- <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $value->ind_student_certification_id]) }}" class="btn btn-label-primary"><i class="ti ti-download"></i></a> --}}
           </div>
         </div>
       </div> 

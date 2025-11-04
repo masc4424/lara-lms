@@ -28,7 +28,7 @@ use App\AccountWiseDataFetchModel;
 use App\AnnouncementModel;
 use App\Models\ActivityLog;
 use App\Models\RoutineLessonPlanSession;
-
+use App\Models\StudentCertification;
 
 
 use Carbon\Carbon;
@@ -547,7 +547,21 @@ class AdminController extends Controller
                     $this->data['attendance'] = 0;
                 }
                
+                $this->data['certificates'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
+                    ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+                    ->join('courses as c', 'c.id', '=', 'cs.course_id')
+                    ->where('isc.is_publish', 'y')
+                    ->where('isc.client_id', Auth::user()->client_id)
+                    ->where('cs.user_id', Auth::user()->id)
+                    ->select(
+                        'isc.ind_student_certification_id',
+                        'cs.course_id'
+                    )
+                    ->get();
 
+                $this->data['published_certificates_map'] = $this->data['certificates']
+                    ->pluck('ind_student_certification_id', 'course_id')
+                    ->toArray();
 
             $this->data['title'] = __('adminstaticword.Dashboard');
             return view(view_student.'.index',$this->data);
