@@ -137,7 +137,21 @@ class EmployeeController extends Controller
             ->selectRaw("GROUP_CONCAT(DISTINCT cr.role_name SEPARATOR ', ') as role_name");
             //->get();
             //dd($users);
-            
+            if(permissionCheck(['employee_update','All Permission'])) {
+                $employee_update = true;
+            } else{
+                $employee_update = false;
+            }
+            if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                $send_onboarding_mail = true;
+            } else{
+                $send_onboarding_mail = false;
+            }
+            if(permissionCheck(['employee_delete','All Permission'])) {
+                $employee_delete = true;
+            } else{
+                $employee_delete = false;
+            }
             return DataTables::of($users)
                 ->addIndexColumn()
                 ->addColumn('full_name', function($row){
@@ -157,19 +171,19 @@ class EmployeeController extends Controller
                 ->addColumn('role_name', function($row){
                 return $row->role_name;
                 })
-                ->addColumn('action', function($row){
+                ->addColumn('action', function($row) use($employee_update, $send_onboarding_mail, $employee_delete){
                 $btn = '';
-                if(permissionCheck(['employee_update','employee_delete','send_onboarding_mail','All Permission'])) {
+                if($employee_update || $send_onboarding_mail || $employee_delete) {
                     $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-                            if(permissionCheck(['employee_update','All Permission'])) {
+                            if($employee_update) {
                                 $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                             }
-                            if(permissionCheck(['employee_update','All Permission']) && permissionCheck(['employee_delete','All Permission'])) {
+                            if($employee_update) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                            if($send_onboarding_mail) {
                             $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                                 '.csrf_field().'
                                 <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -179,7 +193,7 @@ class EmployeeController extends Controller
                                 </form>
                                 <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['employee_delete','All Permission'])) {
+                            if($employee_delete) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("employee.delete",$row->id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -188,7 +202,7 @@ class EmployeeController extends Controller
                     $btn.=    '</div>
                             </div>';
                     }
-                    if(permissionCheck(['employee_update','All Permission'])) {
+                    if($employee_update) {
                     $btn.= '<a href="'.route('employee.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                     return $btn;

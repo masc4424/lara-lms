@@ -87,20 +87,30 @@ class MarksEntryController extends Controller
 
     
     //dd($result);
+    if(permissionCheck(['admin_result_entry_present_attendance_button', 'All Permission'])){
+        $admin_result_entry_present_attendance_button = true;
+    } else{
+        $admin_result_entry_present_attendance_button = false;
+    }
+    if(permissionCheck(['admin_result_entry_total_foil_student_button', 'All Permission'])){
+        $admin_result_entry_total_foil_student_button = true;
+    } else{
+        $admin_result_entry_total_foil_student_button = false;
+    }
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){
+      ->addColumn('action', function($row) use($admin_result_entry_present_attendance_button){
             $btn = '';
-            if(permissionCheck(['admin_result_entry_present_attendance_button', 'All Permission'])){
+            if($admin_result_entry_present_attendance_button){
               $btn = '<a href="'.route('schedule_exam_marks.presentStudentForMarksEntry',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Present Attendance"><i class="text-primary ti ti-eye"></i></a>';
             }
           return $btn;
         })
 
-        ->addColumn('student', function($row){
+        ->addColumn('student', function($row) use($admin_result_entry_total_foil_student_button){
             $btn = '';
-            if(permissionCheck(['admin_result_entry_total_foil_student_button', 'All Permission'])){
+            if($admin_result_entry_total_foil_student_button){
               $btn = $row->num_ans_paper.'/'.$row->present_student.'/'.$row->total_foil_student;
             }
           return $btn;
