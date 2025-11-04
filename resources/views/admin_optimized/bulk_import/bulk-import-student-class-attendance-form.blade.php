@@ -103,7 +103,7 @@
               </div>
           </div>
           <div class="col-md-6 mb-2">
-             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Group') }} <span class="text-danger">*</span></label>
+             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Group') }} </label>
               <div class="form-group">
                 <select id="group_id" name="group_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Group') }}">
                   <option value="">{{ __('adminstaticword.Group') }}</option>
