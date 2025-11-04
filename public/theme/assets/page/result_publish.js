@@ -11,7 +11,7 @@ window.onload = (function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'course_student_grade_id', name: 'course_student_grade_id', width: '5%'},  
+        {data: 'student_id', name: 'student_id', width: '5%'},  
         {data: 'term_name', name: 'term_name', width: '30%'},
         {data: 'program_name', name: 'program_name', width: '30%'},
         {data: 'semester_name', name: 'semester_name', width: '15%'},
@@ -24,7 +24,7 @@ window.onload = (function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_grade_id[]" value="'+full.course_student_grade_id+'" data-tab="#navs-justified-home1">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="student_id[]" value="'+full.student_id+'" data-tab="#navs-justified-home1">';
           },
           checkboxes: {
             selectRow: false,
@@ -65,20 +65,20 @@ window.onload = (function () {
   }, 500);
 
   $(document).on('change', '.form-check-input', function(event) {
-    $('input[name="course_student_grade_id[]"]:checked').length>0?$(".form-publish-all").removeClass("d-none"):$(".form-publish-all").addClass("d-none");
+    $('input[name="student_id[]"]:checked').length>0?$(".form-publish-all").removeClass("d-none"):$(".form-publish-all").addClass("d-none");
   });
 
   $(document).on('submit', '.form-publish-all', function(event) {
     event.preventDefault();
     var title = $(this).data('title'),
         action = $(this).attr('action');
-    if($('input[name="course_student_grade_id[]"]:checked').length==0) {
+    if($('input[name="student_id[]"]:checked').length==0) {
       toastr.error("Please select atleast one "+title);
       $('button.publish-user[type="submit"]').prop('disabled',false);
       return false;
     }
     Swal.fire({
-      title: 'Are you sure you want to publish result selected checkbox ?',
+      title: 'Are you sure you want to publish result selected checkbox?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',
@@ -95,7 +95,7 @@ window.onload = (function () {
             'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
           },
           url: action,
-          data: $('input[name="course_student_grade_id[]"]:checked').serialize()+'&user_type='+title,
+          data: $('input[name="student_id[]"]:checked').serialize()+'&user_type='+title,
           type: 'POST',
           success: function(response) {
             if(response.error) {
