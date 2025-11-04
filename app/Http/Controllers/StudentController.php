@@ -89,7 +89,6 @@ class StudentController extends Controller
     if ($request->ajax()) {
       try
       {
-        sleep(1);
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                      //->join('roles as r','r.id','mhr.role_id')
                      ->join('roles as r',function($join){
