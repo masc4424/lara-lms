@@ -82,7 +82,7 @@ class CertificatesController extends Controller
         ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_student_id')
         ->where('ats.course_id', $course_id)
         ->where('ats.section_id', $section_id)
-        ->where('ats.university_program_id', $university_program_id)
+        // ->where('ats.university_program_id', $university_program_id)
         ->whereNull('ams.course_student_id')
         ->whereIn('acsg.course_student_grade_id', function ($query) {
             $query->select(DB::raw('MIN(course_student_grade_id)'))
