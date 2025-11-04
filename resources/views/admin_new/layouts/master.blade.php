@@ -398,11 +398,14 @@
                     </a>
                     @php
                       $terms = termTray();
+                      $currentTermId = request()->get('term_id', session('selected_term_id'));
                     @endphp
                     <ul class="dropdown-menu dropdown-menu-end">
                       @foreach($terms as $term)
                         <li>
-                          <a class="dropdown-item" href="javascript:void(0);">
+                          <a class="dropdown-item term-selector {{ $currentTermId == $term->id ? 'active' : '' }}" 
+                            href="javascript:void(0);" 
+                            data-term-id="{{ $term->id }}">
                             <span class="align-middle">{{ $term->term_name }}</span>
                           </a>
                         </li>

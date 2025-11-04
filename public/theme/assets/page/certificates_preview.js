@@ -27,3 +27,27 @@ class DragDropHandler {
     };
   }
 }
+
+document.getElementById('downloadBtn').addEventListener('click', async function () {
+  const previewElement = document.getElementById('dropArea');
+
+  // Use html2canvas to capture the div
+  html2canvas(previewElement, {
+    scale: 3, // improves quality
+    useCORS: true,
+    allowTaint: true
+  }).then(canvas => {
+    const imageData = canvas.toDataURL('image/png');
+    
+    // Use jsPDF to create a PDF
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: 'landscape', // or 'portrait' based on template
+      unit: 'px',
+      format: [canvas.width, canvas.height]
+    });
+
+    pdf.addImage(imageData, 'PNG', 0, 0, canvas.width, canvas.height);
+    pdf.save('certificate-preview.pdf');
+  });
+});

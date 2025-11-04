@@ -86,7 +86,7 @@
               </div>
               <div id="courseCompletionChart"></div>
             </div>
-            <small class="text-success mt-auto"><i class="fa-solid fa-angle-up"></i> {{$last_week_course_completion}}%</small>
+            <small class="text-success mt-auto"><i class="fa-solid fa-angle-up"></i> {{ number_format($last_week_course_completion[0]->total_conducted_percentage ?? 0, 2) }}%</small>
           </div>
         </div>
       </div>
@@ -103,7 +103,7 @@
               </div>
               <div id="certificateIssuedChart"></div>
             </div>
-            <small class="text-success mt-auto">+{{$certificate_issued}}</small>
+            <small class="text-success mt-auto">+{{$last_week_certificate_issued}}</small>
           </div>
         </div>
       </div>
@@ -346,7 +346,7 @@
               <td>{{$institute_value->Teacher}}</td>
               <td>{{$institute_value->pm}}</td>
               <td>{{$institute_value->Admin}}</td>
-              <td>{{$certificate_issued}}</td>
+              <td>{{$institute_certificate_issued}}</td>
               <td>
                 <a href="{{ route('reports.user_structure_count_report', $institute_value->academic_struct_id) }}" class="btn btn-label-primary">
                   <i class="ti ti-arrow-right"></i>
@@ -375,5 +375,5 @@ var page = "{{$title}}",
   var chartData = JSON.parse('{!!$chartData!!}');
   var columns = [0,1,2,3,4];
 </script>
-<script src='{{asset(theme."assets/page/report_user_account.js")}}'></script>
+<script src='{{asset(theme."assets/page/pi_square_dashboard.js")}}'></script>
 @endsection

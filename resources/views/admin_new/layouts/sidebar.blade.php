@@ -844,6 +844,15 @@
           </li>
         @endif
 
+        @if(permissionCheck(['under_development','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['result_publish'], 2) }}">
+            <a href="{{route('grading-certificate.result_publish.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-stack-2"></i>
+              <div data-i18n="{{ __('adminstaticword.Result') }} {{ __('adminstaticword.Publish') }}">{{ __('adminstaticword.Result') }} {{ __('adminstaticword.Publish') }}</div>
+            </a>
+          </li>
+        @endif
+
         @if(permissionCheck(['marksheet_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
             <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
