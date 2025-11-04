@@ -170,6 +170,23 @@ class AdminTeacherController extends Controller
                     //->get();
 
 
+      if(permissionCheck(['teacher_update','All Permission'])) {
+        $teacher_update = true;
+      } else{
+        $teacher_update = false;
+      }
+
+      if(permissionCheck(['teacher_delete','All Permission'])) {
+        $teacher_delete = true;
+      } else{
+        $teacher_delete = false;
+      }
+
+      if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+        $send_onboarding_mail = true;
+      } else{
+        $send_onboarding_mail = false;
+      }
 
       return DataTables::of($users)
               ->addIndexColumn()
@@ -191,19 +208,19 @@ class AdminTeacherController extends Controller
               
               })
 
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($teacher_update, $teacher_delete, $send_onboarding_mail){
                 $btn = '';
-                if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])) {
+                if ($teacher_update || $teacher_delete || $send_onboarding_mail) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-                            if(permissionCheck(['teacher_update','All Permission'])) {
+                            if($teacher_update) {
                               $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                             }
-                            if(permissionCheck(['teacher_update','All Permission']) && permissionCheck(['teacher_delete','All Permission'])) {
+                            if($teacher_update) {
                               $btn.= '<div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                            if($send_onboarding_mail) {
                             $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                               '.csrf_field().'
                               <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -213,7 +230,7 @@ class AdminTeacherController extends Controller
                             </form>
                             <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['teacher_delete','All Permission'])) {
+                            if($teacher_delete) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("adminteacher.delete",$row->id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -222,7 +239,7 @@ class AdminTeacherController extends Controller
                   $btn.=    '</div>
                           </div>';
                   }
-                  if(permissionCheck(['teacher_update','All Permission'])) {
+                  if($teacher_update) {
                     $btn.= '<a href="'.route('adminteacher.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                   return $btn;
@@ -1000,18 +1017,28 @@ class AdminTeacherController extends Controller
           $account_role = $account_role->select('cr.role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $id);
 
           //dd($account_role);
+          if(permissionCheck(['delete_user_role','All Permission'])) {
+            $delete_user_role = true;
+          } else{
+            $delete_user_role = false;
+          }
+          if(permissionCheck(['update_user_role','All Permission'])) {
+            $update_user_role = true;
+          } else{
+            $update_user_role = false;
+          }
           return DataTables::of($account_role)
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($delete_user_role, $update_user_role){
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">';
-                          if(permissionCheck(['delete_user_role','All Permission'])) {
+                          if($delete_user_role) {
                           $btn .= '<form class="form-delete-role" id="form_delete_'.$row->id.'" data-title="Role" action="'.route("adminteacher.deleteRole",$row->id).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item text-danger">Delete</button>
                           </form>';
                           }
                           $btn .= '</div>
                         </div>';
-                if(permissionCheck(['update_user_role','All Permission'])) {
+                if($update_user_role) {
 
                 $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("adminteacher.assignedRoleUpdate",[$row->id, $row->user_id]).'" data-title="'.__('adminstaticword.Edit').' "><i class="text-primary ti ti-pencil"></i></a>';
                 }
