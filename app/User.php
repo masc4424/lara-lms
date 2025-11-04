@@ -1177,7 +1177,7 @@ WHERE
         WHERE ast.academic_struct_id  IN(".implode(",",$child_accademic_structure_id).")
         and ast.is_active ='y'
         ) AS t1 ON 1 = 1
-        WHERE c.term_id = ".$term_id." and asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id).")
+        WHERE ".(!empty($term_id) ? "c.term_id = ".(int)$term_id." AND " : "")." asur.academic_struct_id IN (".implode(",", $child_accademic_structure_id).")
         GROUP BY asur.academic_struct_id, c.id,rhs.section_id
         )
         SELECT
