@@ -631,7 +631,7 @@ class AdminController extends Controller
                 $this->data['state_id_param'] = $state_id;
                 $this->data['country_id_param'] = $country_id;
 
-                $this->data['title'] = "User Count";    
+                $this->data['title'] = "Dashboard";    
                 $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
                 $this->data['certificate_issued'] = "0";
 
