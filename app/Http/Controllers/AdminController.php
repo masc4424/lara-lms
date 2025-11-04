@@ -633,7 +633,9 @@ class AdminController extends Controller
 
                 $this->data['title'] = "Dashboard";    
                 $this->data['terms'] = Terms::getActiveTermsWithActiveCourses();
-                $this->data['certificate_issued'] = "0";
+                $this->data['certificate_issued'] = "10";
+                $this->data['last_week_certificate_issued'] = "3";
+                $this->data['institute_certificate_issued'] = "4";
 
                 $this->data['last_week_attendance'] =  DB::table('adm_trn_student_attendence as sa')
                 ->join('adm_tran_routine as r', 'r.routine_id', '=', 'sa.routine_id')

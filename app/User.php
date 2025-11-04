@@ -947,7 +947,7 @@ class User extends Authenticatable implements MustVerifyEmail
     JOIN users AS u
     ON
         u.id = asur.user_id AND u.suppot_user_type IS NULL
-    JOIN adm_tran_program_student as ps on ps.user_id=u.id and ps.is_delete='n' and ps.is_active='y' and ps.term_id=".$term_id."     
+    JOIN adm_tran_program_student as ps on ps.user_id=u.id and ps.is_delete='n' and ps.is_active='y' ".($term_id ? "AND ps.term_id = ".$term_id : "")."    
     WHERE
         u.is_deleted = 'n' AND r.student_specific = 'y' AND asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id)."
 

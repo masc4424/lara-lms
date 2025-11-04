@@ -103,7 +103,7 @@
               </div>
               <div id="certificateIssuedChart"></div>
             </div>
-            <small class="text-success mt-auto">+{{$certificate_issued}}</small>
+            <small class="text-success mt-auto">+{{$last_week_certificate_issued}}</small>
           </div>
         </div>
       </div>
@@ -346,7 +346,7 @@
               <td>{{$institute_value->Teacher}}</td>
               <td>{{$institute_value->pm}}</td>
               <td>{{$institute_value->Admin}}</td>
-              <td>{{$certificate_issued}}</td>
+              <td>{{$institute_certificate_issued}}</td>
               <td>
                 <a href="{{ route('reports.user_structure_count_report', $institute_value->academic_struct_id) }}" class="btn btn-label-primary">
                   <i class="ti ti-arrow-right"></i>
