@@ -15,7 +15,7 @@ window.onload = (function () {
         {data: 'full_name', name: 'full_name', width: '15%'},
         {data: 'score', name: 'score', width: '10%'},
         {data: 'grade', name: 'grade', width: '10%'},
-        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        // {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs  : [
         {
@@ -24,7 +24,7 @@ window.onload = (function () {
           searchable: false,
           orderable: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="'+full.id+'" data-tab="#navs-justified-home1">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="course_student_id[]" value="'+full.course_student_id+'" data-tab="#navs-justified-home1">';
           },
           checkboxes: {
             selectRow: false,
@@ -71,42 +71,38 @@ $(document).on('click', '.side_modal_open', function() {
 })
 
 $(document).on('click', '.change-status', function(e) {
-    e.preventDefault();
+  e.preventDefault();
 
-    const button = $(this);
-    const courseStudentId = button.data('course-student-id');
-    const url = button.data('action');
+  const button = $(this);
+  const url = button.data('action');
 
-    console.log('Debug:', { courseStudentId, url }); 
+  const selectedIds = [];
+  $('input[name="course_student_id[]"]:checked').each(function() {
+      selectedIds.push($(this).val());
+  });
 
-    if (!courseStudentId || !url) {
-        console.error('Missing data attributes');
-        return;
+  if (selectedIds.length === 0) {
+    toastr.warning('Please select at least one student.');
+    return;
+  }
+
+  $.ajax({
+    url: url,
+    type: 'POST',
+    data: {
+      course_student_ids: selectedIds,
+      _token: $('meta[name="csrf-token"]').attr('content')
+    },
+    success: function(response) {
+      if (response.status === 'success') {
+        toastr.success(response.message);
+        setTimeout(() => location.reload(), 1000);
+      } else {
+          toastr.error(response.message);
+      }
+    },
+    error: function(xhr) {
+      toastr.error(xhr.responseJSON?.message || 'An error occurred.');
     }
-
-    $.ajax({
-        url: url,
-        type: 'POST',
-        data: {
-            course_student_id: courseStudentId,
-            _token: $('meta[name="csrf-token"]').attr('content')
-        },
-        
-        success: function(response) {
-            if (response.status === 'success') {
-                toastr.success(response.message);
-                setTimeout(() => location.reload(), 1000);
-            } else {
-                toastr.error(response.message);
-            }
-        },
-        error: function(xhr) {
-            toastr.error(xhr.responseJSON?.message || 'An error occurred.');
-        },
-        complete: function() {
-            button.prop('disabled', false).text('Publish');
-        }
-    });
+  });
 });
-
-

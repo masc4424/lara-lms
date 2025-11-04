@@ -26,6 +26,7 @@ use App\Models\CertificateDetails;
 Use App\Models\StudentCertification;
 use App\Models\ResultFormateMarksDivision;
 Use App\ResultFormateHeaderModel;
+use App\MstCourse;
 
 use App\Helpers\ImageHelper;
 
@@ -36,38 +37,8 @@ class CertificatesController extends Controller
   public function index(Request $request)
   {
     $this->data['segment'] = $segment = request()->segment(3); 
-    $client_id = Auth::user()->client_id;
-
-    $this->data['programs'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
-      ->join('adm_tran_program_student as ps', 'ps.program_student_id', '=', 'isc.program_student_id')
-      ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
-      ->select('up.university_program_id as id', 'up.name', DB::raw('count(ps.program_student_id) as numberofstudents'), 'isc.is_publish')
-      ->whereNotNull('isc.program_student_id')
-      ->whereNull('isc.course_student_id')
-      ->groupBy('up.university_program_id')
-      ->get();
-
-    $this->data['courses'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
-      ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
-      ->join('courses as c', 'c.id', '=', 'cs.course_id')
-      // ->join(DB::raw('(SELECT rfh.name AS result_formate_name, rfh.result_formate_header_id, rfmd.course_id 
-      //                 FROM adm_mst_result_formate_marks_divition AS rfmd 
-      //                 INNER JOIN adm_mst_result_formate_header AS rfh 
-      //                 ON rfh.result_formate_header_id = rfmd.result_formate_header_id 
-      //                 GROUP BY rfmd.course_id) as rfh'), 'rfh.course_id', '=', 'c.id')
-      ->select(
-          'c.id as id',
-          'c.title',
-          DB::raw('COUNT(cs.course_student_id) as numberofstudents'),
-          'isc.is_publish',
-          // 'rfh.result_formate_name',
-          // 'rfh.result_formate_header_id'
-      )
-      ->whereNull('isc.program_student_id')
-      ->whereNotNull('isc.course_student_id')
-      ->groupBy('c.id')
-      ->get();
-
+    $this->data['programs'] = StudentCertification::getProgramsData();
+    $this->data['courses'] = StudentCertification::getCoursesData();
     $this->data['certificate'] = StudentCertification::where(['client_id' => Auth::User()->client_id])->count();
     $this->data['templates'] = CertificateHeader::where(['client_id' => Auth::User()->client_id])->get();
     $this->data['scheme'] = 0;
@@ -95,8 +66,8 @@ class CertificatesController extends Controller
     $course_id = $request->input('course_id');
     $section_id = $request->input('section_id');
 
-    if ($request->ajax()) {
-
+    if ($request->ajax()) 
+    {
       $sectionParts = explode(',', $request->input('section_id'));
       $section_id = $sectionParts[0] ?? null;
       $university_program_id = $sectionParts[1] ?? null;
@@ -131,46 +102,89 @@ class CertificatesController extends Controller
       return DataTables::of($this->data['students'])
         ->addIndexColumn()
         ->addColumn('full_name', function ($row) {
-            $students = explode(',', $row->full_name);
-            $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1));
-            $image_path = default_user_profile_image($shortname, "rounded-circle");
+            // $students = explode(',', $row->full_name);
+            // $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1));
+            // $image_path = default_user_profile_image($shortname, "rounded-circle");
 
-            if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-                $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
-            } else {
-                $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
-            }
+            // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+            //     $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
+            // } else {
+            //     $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
+            // }
 
+            // return '<div class="d-flex align-items-center gap-2">
+            //             <div class="avatar me-2">' . $image_path . '</div>
+            //             <div class="d-flex flex-column">
+            //                 <a href="' . route('student.course_details', $row->user_id) . '" class="fw-semibold text-decoration-none">' . $row->full_name . '</a>
+            //                 <small class="text-muted">' . $row->identification_number . '</small>
+            //             </div>
+            //         </div>';
             return '<div class="d-flex align-items-center gap-2">
-                        <div class="avatar me-2">' . $image_path . '</div>
-                        <div class="d-flex flex-column">
-                            <a href="' . route('student.course_details', $row->user_id) . '" class="fw-semibold text-decoration-none">' . $row->full_name . '</a>
-                            <small class="text-muted">' . $row->identification_number . '</small>
-                        </div>
-                    </div>';
+                      <div class="d-flex flex-column">
+                        <a href="' . route('student.course_details', $row->user_id) . '" class="fw-semibold text-decoration-none">' . $row->full_name . '</a>
+                        <small class="text-muted">' . $row->identification_number . '</small>
+                      </div>
+                  </div>';
         })
         ->addColumn('score', fn($row) => $row->actual_get_score ? $row->actual_get_score . '%' : 'N/A')
         ->addColumn('grade', fn($row) => $row->name ?: 'N/A')
         ->rawColumns(['full_name'])
         ->make(true);
-      }
+    }
+
+    $this->data['course_id'] = $course_id;
+    $this->data['scheme_name'] = ResultFormateHeaderModel::where('client_id', Auth::user()->client_id)->value('name');
 
     return view(theme_admin . '.certificates.course.generate_certificate', $this->data);
   }
 
   public function schemeDetailsInfo(Request $request, $result_formate_header_id, $course_id)
   {
-    $gradingData = ResultFormateMarksDivision::from('adm_mst_result_formate_marks_divition as rfmd')
-        ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
-        ->join('courses as c', 'c.id', '=', 'rfmd.course_id')
-        ->select('rfmd.name', 'rfmd.marks_from', 'rfmd.marks_to', 'rfmd.credit', 'rfmd.description', 'rfh.name as result_formate_name', 'c.title as course_name')
-        ->where('rfmd.result_formate_header_id', $result_formate_header_id)
-        ->where('rfmd.course_id', $course_id)
-        ->get();
+    $mst_course_id = Course::where('id', $course_id)->value('mst_courses_id');
 
-    $returnHTML = view(theme_admin . '.certificates.side_modal', compact('gradingData', 'course_id'))->render();
+    $this->data['gradingData'] = ResultFormateMarksDivision::from('adm_mst_result_formate_marks_divition as rfmd')
+      ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
+      ->join('adm_mst_courses as mc', 'rfh.result_formate_header_id', 'mc.result_formate_header_id')
+      ->select(
+          'rfmd.name',
+          'rfmd.marks_from',
+          'rfmd.marks_to',
+          'rfmd.credit',
+          'rfmd.description',
+          'rfh.name as result_formate_name',
+          'mc.course_name'
+      )
+      ->where('rfmd.result_formate_header_id', $result_formate_header_id)
+      ->where('mc.mst_courses_id', $mst_course_id)
+      ->get();
 
-    return response()->json(['success' => true, 'html' => $returnHTML]);
+    $returnHTML = view(theme_admin . '.certificates.side_modal', $this->data)->render();
+
+    return response()->json(['success' => true,'html' => $returnHTML]);
+  }
+
+  public function schemeInfo(Request $request, $course_id)
+  {
+    $mst_course_id = Course::where('id', $course_id)->value('mst_courses_id');
+
+    $this->data['gradingData'] = ResultFormateMarksDivision::from('adm_mst_result_formate_marks_divition as rfmd')
+      ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
+      ->join('adm_mst_courses as mc', 'rfh.result_formate_header_id', 'mc.result_formate_header_id')
+      ->select(
+          'rfmd.name',
+          'rfmd.marks_from',
+          'rfmd.marks_to',
+          'rfmd.credit',
+          'rfmd.description',
+          'rfh.name as result_formate_name',
+          'mc.course_name'
+      )
+      ->where('mc.mst_courses_id', $mst_course_id)
+      ->get();
+
+    $returnHTML = view(theme_admin . '.certificates.side_modal', $this->data)->render();
+
+    return response()->json(['success' => true,'html' => $returnHTML]);
   }
 
   public function certificate_demo(Request $request) 
@@ -199,113 +213,116 @@ class CertificatesController extends Controller
 
   public function generate_certificate(Request $request)
   {
-      try {
-          if ($request->isMethod('post')) {
-              $validated = $request->validate([
-                  'students' => 'required|array',
-                  'certificate_header_id' => 'required'
-              ]);
+    try {
+        if ($request->isMethod('post')) {
+            $validated = $request->validate([
+                'students' => 'required|array',
+                'certificate_header_id' => 'required'
+            ]);
 
-              $students = $request->input('students');
-              $certificateHeaderId = $request->input('certificate_header_id');
+            $students = $request->input('students');
+            $certificateHeaderId = $request->input('certificate_header_id');
 
-              $existingTemplate = StudentCertification::from('adm_mst_ind_student_certification as isc')
-                  ->join('adm_tran_course_student as cs', 'isc.course_student_id', '=', 'cs.course_student_id')
-                  ->where('cs.course_id', $request->input('course_id'))
-                  ->where('cs.term_id', $request->input('term_id'))
-                  ->select('isc.certificate_header_id')
-                  ->first();
+            $existingTemplate = StudentCertification::from('adm_mst_ind_student_certification as isc')
+                ->join('adm_tran_course_student as cs', 'isc.course_student_id', '=', 'cs.course_student_id')
+                ->where('cs.course_id', $request->input('course_id'))
+                ->where('cs.term_id', $request->input('term_id'))
+                ->select('isc.certificate_header_id')
+                ->first();
 
-              if ($existingTemplate) {
-                  $certificateHeaderId = $existingTemplate->certificate_header_id;
-              }
+            if ($existingTemplate) {
+                $certificateHeaderId = $existingTemplate->certificate_header_id;
+            }
 
-              foreach ($students as $course_student_id) {
-                  StudentCertification::from('adm_mst_ind_student_certification')->insert([
-                      'course_student_id' => $course_student_id,
-                      'client_id' => Auth::user()->client_id,
-                      'created_by' => Auth::user()->id,
-                      'certificate_header_id' => $certificateHeaderId
-                  ]);
-              }
+            foreach ($students as $course_student_id) {
+                StudentCertification::from('adm_mst_ind_student_certification')->insert([
+                    'course_student_id' => $course_student_id,
+                    'client_id' => Auth::user()->client_id,
+                    'created_by' => Auth::user()->id,
+                    'certificate_header_id' => $certificateHeaderId
+                ]);
+            }
 
-              return response()->json([
-                  'success' => 'Certificate Generated Successfully!',
-                  'redirect_url' => route('grading-certificate.certificates.index')
-              ]);
-          } else {
-              $formHtml = view(theme_admin.'.certificates.course.form')->render();
-              return response()->json([
-                  'html' => $formHtml,
-                  'action' => route('grading-certificate.certificates.course_certificate.generate_certificate')
-              ]);
-          }
-      } catch (\Exception $e) {
-        
-        if ($e instanceof \Illuminate\Validation\ValidationException && 
-            isset($e->errors()['certificate_header_id'])) {
-          return response()->json([
-            'error' => 'Need to choose course template to generate certificate'
-          ], 422);
+            return response()->json([
+                'success' => 'Certificate Generated Successfully!',
+                'redirect_url' => route('grading-certificate.certificates.index')
+            ]);
+        } else {
+            $formHtml = view(theme_admin.'.certificates.course.form')->render();
+            return response()->json([
+                'html' => $formHtml,
+                'action' => route('grading-certificate.certificates.course_certificate.generate_certificate')
+            ]);
         }
-        
+    } catch (\Exception $e) {
         return response()->json([
           'error' => 'Need to choose course template to generate certificate'
         ], 422);
-      }
+    }
   }
 
-  public function view_course_students(Request $request, $course_id)
-  { 
-    $this->data['data'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
+  public function view_publish_course_students(Request $request, $course_id)
+  {
+    $tab = $request->get('type', 'qualified');
+
+    $query = StudentCertification::from('adm_mst_ind_student_certification as isc')
       ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
       ->join('users as u', 'cs.user_id', '=', 'u.id')
       ->join('courses as c', 'cs.course_id', '=', 'c.id')
+      ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+      ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
-      ->Join('adm_tran_course_student_grade as acsg', function($join){
-          // $join->on('acsg.course_id', 'cs.course_id')
+      ->join('adm_tran_course_student_grade as acsg', function($join){
           $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-          ->on('cs.user_id' ,'acsg.student_id');
-        }
-      )
+              ->on('cs.user_id', '=', 'acsg.student_id');
+      })
       ->where('cs.course_id', $course_id)
-      ->where('isc.is_publish', 'y')
-      ->select(
-          'isc.*', 
-          'u.full_name', 
-          'u.user_img',
-          'u.identification_number', 
-          'cs.user_id',
-          'isc.certificate_header_id',
-          'c.title as course_title',
-          't.term_name',
-          'acsg.actual_get_score',
-          'acsg.name'
-      )
-      ->get();
+      ->where('isc.is_publish', 'y');
 
-    $this->data['course'] = Course::where('id', $course_id)->select('title')->first();
-    $this->data['term'] = CourseStudentModel::from('adm_tran_course_student as cs')->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')->where('cs.course_id', $course_id)->select('t.term_name')->first();
-    $this->data['result_formate_header_id'] = ResultFormateMarksDivision::where('course_id', $course_id)->value('result_formate_header_id');
-    $this->data['result_formate_header_name'] = ResultFormateHeaderModel::where('result_formate_header_id', $this->data['result_formate_header_id'])->value('name');
-    $this->data['course_id'] = $course_id;
+    if ($tab === 'non-qualified') {
+      $query->where('acsg.actual_get_score', '<', 75);
+    } else {
+        $query->where('acsg.actual_get_score', '>=', 75);
+    }
+
+    $this->data['data'] = $query->select(
+      'isc.*',
+      'u.full_name',
+      'u.user_img',
+      'u.identification_number',
+      'cs.user_id',
+      'isc.certificate_header_id',
+      'c.title as course_title',
+      't.term_name',
+      'acsg.actual_get_score',
+      'acsg.name',
+      'rfh.name as result_formate_name',
+      'rfh.result_formate_header_id'
+    )->get();
 
     if ($request->ajax()) {
       return Datatables::of($this->data['data'])
         ->addIndexColumn()
         ->addColumn('full_name', function($row) {
-            $students = explode(',', $row->full_name);
-            $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
-            $image_path = default_user_profile_image($shortname, "rounded-circle");
+            // $students = explode(',', $row->full_name);
+            // $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
+            // $image_path = default_user_profile_image($shortname, "rounded-circle");
 
-            if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
-                $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
-            } else {
-                $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
-            }
+            // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+            //     $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
+            // } else {
+            //     $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+            // }
+
+            // return '<div class="d-flex align-items-center gap-2">
+            //           <div class="avatar me-2">'.$image_path.'</div>
+            //           <div class="d-flex flex-column">
+            //             <a href="'.route('student.course_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
+            //             <small class="text-muted">'.$row->identification_number.'</small>
+            //           </div>
+            //         </div>';
 
             return '<div class="d-flex align-items-center gap-2">
-                      <div class="avatar me-2">'.$image_path.'</div>
                       <div class="d-flex flex-column">
                         <a href="'.route('student.course_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
                         <small class="text-muted">'.$row->identification_number.'</small>
@@ -319,133 +336,125 @@ class CertificatesController extends Controller
             return $row->name ? $row->name : 'N/A';
         })
         ->addColumn('action', function($row) {
-            $viewUrl = route('grading-certificate.certificates.course_certificate_preview', [
-                'ind_student_certification_id' => $row->ind_student_certification_id
-            ]);
-
-            $viewButton = '<a href="' . $viewUrl . '" class="btn btn-primary btn-sm me-2">View</a>';
-
-            $dropdown = '';
-            if (permissionCheck(['under_development', 'All Permission'])) {
-              $dropdown = '
-                <div class="d-inline-block">
-                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="text-primary ti ti-dots-vertical"></i>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="#" class="dropdown-item terminate-certificate" data-id="' . $row->ind_student_certification_id . '" data-action="">
-                      Terminate
-                    </a>
-                  </div>
-                </div>';
-            }
-            return '
-                <div class="d-flex justify-content-center align-items-center gap-2">
-                  ' . $viewButton . '
-                  ' . $dropdown . '
-                </div>';
+            return '<a href="'.route('grading-certificate.certificates.course_certificate_preview', ['ind_student_certification_id' => $row->ind_student_certification_id]).'" class="btn btn-sm btn-primary">View</a>';
         })
-
-        ->rawColumns(['full_name', 'action'])
+        ->rawColumns(['full_name','action'])
         ->make(true);
+      } else {
+        $this->data['course'] = Course::where('id', $course_id)->select('title')->first();
+        $this->data['term'] = CourseStudentModel::from('adm_tran_course_student as cs')
+          ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
+          ->where('cs.course_id', $course_id)
+          ->select('t.term_name')
+          ->first();
+
+        $resultFormateHeader = MstCourse::join('courses as c', 'c.mst_courses_id', '=', 'adm_mst_courses.mst_courses_id')
+            ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'adm_mst_courses.result_formate_header_id')
+            ->where('c.id', $course_id)
+            ->select('rfh.result_formate_header_id', 'rfh.name')
+            ->first();
+
+        $this->data['result_formate_header_id'] = $resultFormateHeader->result_formate_header_id ?? null;
+        $this->data['result_formate_name'] = $resultFormateHeader->name ?? 'N/A';
+        $this->data['course_id'] = $course_id;
+        $this->data['tab'] = $tab;
     }
-    return view(theme_admin . '.certificates.course.view_students', $this->data);
+
+    return view(theme_admin . '.certificates.course.view_publish_students', $this->data);
   }
 
-  public function unpublish_view_course_students(Request $request, $course_id)
-  { 
-    $this->data['data'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
+  public function view_unpublish_course_students(Request $request, $course_id)
+  {
+    $tab = $request->get('type', 'qualified');
+
+    $query = StudentCertification::from('adm_mst_ind_student_certification as isc')
       ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
       ->join('users as u', 'cs.user_id', '=', 'u.id')
       ->join('courses as c', 'cs.course_id', '=', 'c.id')
+      ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
+      ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
-      ->Join('adm_tran_course_student_grade as acsg', function($join){
-          // $join->on('acsg.course_id', 'cs.course_id')
+      ->join('adm_tran_course_student_grade as acsg', function($join){
           $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-          ->on('cs.user_id' ,'acsg.student_id');
-        }
-      )
+              ->on('cs.user_id', '=', 'acsg.student_id');
+      })
       ->where('cs.course_id', $course_id)
-      ->where('isc.is_publish', 'n')
-      ->select(
-          'isc.*', 
-          'u.full_name', 
-          'u.user_img',
-          'u.identification_number', 
-          'cs.user_id',
-          'isc.certificate_header_id',
-          'c.title as course_title',
-          't.term_name',
-          'acsg.actual_get_score',
-          'acsg.name'
-      )
-      ->get();
+      ->where('isc.is_publish', 'n');
 
-    $this->data['course'] = Course::where('id', $course_id)->select('title')->first();
-    $this->data['term'] = CourseStudentModel::from('adm_tran_course_student as cs')->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')->where('cs.course_id', $course_id)->select('t.term_name')->first();
-    $this->data['result_formate_header_id'] = ResultFormateMarksDivision::where('course_id', $course_id)->value('result_formate_header_id');
-    $this->data['result_formate_header_name'] = ResultFormateHeaderModel::where('result_formate_header_id', $this->data['result_formate_header_id'])->value('name');
-    $this->data['course_id'] = $course_id;
+    if ($tab === 'non-qualified') {
+      $query->where('acsg.actual_get_score', '<', 75);
+    } else {
+        $query->where('acsg.actual_get_score', '>=', 75);
+    }
+
+    $this->data['data'] = $query->select(
+      'isc.*',
+      'u.full_name',
+      'u.user_img',
+      'u.identification_number',
+      'cs.user_id',
+      'isc.certificate_header_id',
+      'c.title as course_title',
+      't.term_name',
+      'acsg.actual_get_score',
+      'acsg.name',
+      'rfh.name as result_formate_name',
+      'rfh.result_formate_header_id'
+    )->get();
 
     if ($request->ajax()) {
       return Datatables::of($this->data['data'])
         ->addIndexColumn()
         ->addColumn('full_name', function($row) {
-            $students = explode(',', $row->full_name);
-            $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
-            $image_path = default_user_profile_image($shortname, "rounded-circle");
+            // $students = explode(',', $row->full_name);
+            // $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
+            // $image_path = default_user_profile_image($shortname, "rounded-circle");
 
-            if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
-                $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
-            } else {
-                $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
-            }
+            // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+            //     $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
+            // } else {
+            //     $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+            // }
+
+            // return '<div class="d-flex align-items-center gap-2">
+            //           <div class="avatar me-2">'.$image_path.'</div>
+            //           <div class="d-flex flex-column">
+            //             <a href="'.route('student.course_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
+            //             <small class="text-muted">'.$row->identification_number.'</small>
+            //           </div>
+            //         </div>';
 
             return '<div class="d-flex align-items-center gap-2">
-                      <div class="avatar me-2">'.$image_path.'</div>
                       <div class="d-flex flex-column">
                         <a href="'.route('student.course_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
                         <small class="text-muted">'.$row->identification_number.'</small>
                       </div>
                     </div>';
         })
-        ->addColumn('score', function ($row) {
-          return $row->actual_get_score ? $row->actual_get_score . '%' : 'N/A';
-        })
-        ->addColumn('grade', function ($row) {
-            return $row->name ? $row->name : 'N/A';
-        })
-        ->addColumn('action', function($row) {
-            $viewUrl = route('grading-certificate.certificates.course_certificate_preview', [
-                'ind_student_certification_id' => $row->ind_student_certification_id
-            ]);
-
-            $viewButton = '<a href="' . $viewUrl . '" class="btn btn-primary btn-sm me-2">View</a>';
-
-            $dropdown = '';
-            if (permissionCheck(['under_development', 'All Permission'])) {
-              $dropdown = '
-                <div class="d-inline-block">
-                  <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="text-primary ti ti-dots-vertical"></i>
-                  </a>
-                  <div class="dropdown-menu dropdown-menu-end m-0">
-                    <a href="#" class="dropdown-item terminate-certificate" data-id="' . $row->ind_student_certification_id . '" data-action="">
-                      Terminate
-                    </a>
-                  </div>
-                </div>';
-            }
-            return '
-                <div class="d-flex justify-content-center align-items-center gap-2">
-                  ' . $viewButton . '
-                  ' . $dropdown . '
-                </div>';
-        })
-
-        ->rawColumns(['full_name', 'action'])
+        ->addColumn('score', fn($row) => $row->actual_get_score ? $row->actual_get_score . '%' : 'N/A')
+        ->addColumn('grade', fn($row) => $row->name ?? 'N/A')
+        ->rawColumns(['full_name'])
         ->make(true);
+      } else {
+        $this->data['course'] = Course::where('id', $course_id)->select('title')->first();
+        $this->data['term'] = CourseStudentModel::from('adm_tran_course_student as cs')
+          ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
+          ->where('cs.course_id', $course_id)
+          ->select('t.term_name')
+          ->first();
+
+        $resultFormateHeader = MstCourse::join('courses as c', 'c.mst_courses_id', '=', 'adm_mst_courses.mst_courses_id')
+            ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'adm_mst_courses.result_formate_header_id')
+            ->where('c.id', $course_id)
+            ->select('rfh.result_formate_header_id', 'rfh.name')
+            ->first();
+
+        $this->data['result_formate_header_id'] = $resultFormateHeader->result_formate_header_id ?? null;
+        $this->data['result_formate_name'] = $resultFormateHeader->name ?? 'N/A';
+        $this->data['course_id'] = $course_id;
+        $this->data['tab'] = $tab;
     }
+
     return view(theme_admin . '.certificates.course.view_unpublish_students', $this->data);
   }
 
@@ -945,8 +954,9 @@ class CertificatesController extends Controller
       } 
       else 
       {
+        $certificate_header = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
         $preview = $request->preview;
-        $certificate_parameters = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
+        $certificate_parameters = CertificateParameters::where('type',$certificate_header->type)->get();
         foreach($certificate_parameters as $certificate_parameter)
         {
           $preview = str_replace($certificate_parameter->name,$certificate_parameter->default_value,$preview);
@@ -954,8 +964,12 @@ class CertificatesController extends Controller
         return \Response::json(['status' => 'true', 'html' => $preview]);
       }
     } else {
-      $certificate_parameters = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
-      $certificate_detail = CertificateDetails::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+      $certificate_detail = CertificateDetails::from('adm_mst_certificate_details as cd')
+                                              ->join('adm_mst_certificate_header as ch','ch.certificate_header_id','cd.certificate_header_id')
+                                              ->where('cd.client_id',Auth::User()->client_id)
+                                              ->where('cd.certificate_header_id',$template_id)->first(['cd.*','ch.type']);
+      $certificate_parameters = CertificateParameters::where('type',$certificate_detail->type)->get();
+      
       $original = '';
       $preview = '';
       if($certificate_detail)
@@ -1288,7 +1302,6 @@ class CertificatesController extends Controller
     return response()->json($programs);
   }
 
-  // SQL ERROR
   public function transcript(Request $request, $program_student_id)
   {
     $client_id = Auth::user()->client_id;
@@ -1472,76 +1485,32 @@ class CertificatesController extends Controller
 
   public function coursecertificateChangeStatus(Request $request)
   {
-    $validated = $request->validate([
-      'id' => 'required',
-      'status' => 'required',
-    ]);
+    $courseStudentIds = $request->input('course_student_ids', []);
 
-    try {
-      $course_id = $validated['id'];
-      $status = $validated['status'];
+    $lastCert = StudentCertification::whereNotNull('certificate_no')
+        ->orderBy('certificate_no', 'desc')
+        ->first();
 
-      $courseStudentIds = CourseStudentModel::where('course_id', $course_id)->pluck('course_student_id');
-
-      if ($courseStudentIds->isEmpty()) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'No certification records found for this course.'
-        ], 400);
-      }
-
-      if ($status === 'y') {
-
-        DB::table('adm_mst_ind_student_certification as isc')
-            ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
-            ->whereIn('cs.course_student_id', $courseStudentIds)
-            ->update(['isc.is_publish' => 'y']);
-
-        $certifications = DB::table('adm_mst_ind_student_certification')
-            ->whereIn('course_student_id', $courseStudentIds)
-            ->whereNull('certificate_no')
-            ->get();
-
-        foreach ($certifications as $cert) {
-          $lastNo = DB::table('adm_mst_ind_student_certification')
-              ->whereNotNull('certificate_no')
-              ->orderByDesc('ind_student_certification_id')
-              ->value('certificate_no');
-
-          $nextNumber = 1;
-          if ($lastNo && preg_match('/(\d+)$/', $lastNo, $matches)) {
-            $nextNumber = intval($matches[1]) + 1;
-          }
-
-          $newNo = 'CER-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-
-          DB::table('adm_mst_ind_student_certification')
-              ->where('ind_student_certification_id', $cert->ind_student_certification_id)
-              ->update(['certificate_no' => $newNo]);
-        }
-
-        $message = 'Course certification published successfully';
-
-        } else {
-            DB::table('adm_mst_ind_student_certification as isc')
-                ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
-                ->whereIn('cs.course_student_id', $courseStudentIds)
-                ->update(['isc.is_publish' => 'n']);
-
-            $message = 'Course certification unpublished successfully.';
-        }
-
-        return response()->json([
-            'status' => 'success',
-            'message' => $message
-        ]);
-
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => $e->getMessage()
-        ], 500);
+    $nextNumber = 1;
+    if ($lastCert && preg_match('/(\d+)$/', $lastCert->certificate_no, $matches)) {
+        $nextNumber = (int)$matches[1] + 1;
     }
-  }
 
+    foreach ($courseStudentIds as $courseStudentId) {
+      $certificate_no = 'cer-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+      StudentCertification::where('course_student_id', $courseStudentId)
+        ->update([
+            'is_publish' => 'y',
+            'publish_date' => now(),
+            'certificate_no' => $certificate_no,
+        ]);
+      $nextNumber++;
+    }
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Course Certificates published successfully.'
+    ]);
+  }
 }

@@ -13,8 +13,8 @@ window.onload = (function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        {data: 'course_student_id', width: '5%'},
-        {data: 'full_name', name: 'full_name', width: '25%'},
+        {data: 'course_student_id', name: 'course_student_id', width: '1%'},
+        {data: 'full_name', name: 'full_name', width: '35%'},
         {data: 'score', name: 'score', width: '10%'},
         {data: 'grade', name: 'grade', width: '10%'},
       ],
@@ -32,6 +32,10 @@ window.onload = (function () {
             selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile">'
           }
         },
+        { 
+          targets: 2, 
+          orderable:  false,
+        }
       ],
       order: [],
       
@@ -211,7 +215,21 @@ document.addEventListener('DOMContentLoaded', function() {
         utils.getSelectedText(formElements.section),
       ];
 
-      elements.accordionHeaderText.innerHTML = `${parts.join(' &bull; ')} &bull; <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" aria-controls="offcanvasEnd" data-action="${schemeDetailsRoute}">10 Point<i class="ti ti-chevron-right"></i></a>`;
+      const resultFormatHeaderId = $('#result_formate_header_id').val(); // or however you're storing this ID
+      const courseId = formElements.course.val();
+
+      const schemeDetailsUrl = schemeDetailsRoute
+        .replace(':result_formate_header_id', resultFormatHeaderId)
+        .replace(':course_id', courseId);
+
+      elements.accordionHeaderText.innerHTML = `
+        ${parts.join(' &bull; ')} &bull; 
+        <a class="btn btn-label-success btn-sm h-100 mt-xxl-n1 waves-effect text-success side_modal_open" 
+          aria-controls="offcanvasEnd" 
+          data-action="${schemeDetailsUrl}">
+          ${schemeName} <i class="ti ti-chevron-right"></i>
+        </a>`;
+
     },
 
     updateTable: (formData) => {
