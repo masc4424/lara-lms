@@ -61,7 +61,7 @@ class StudentClassAttendanceExport implements FromArray, WithHeadings, WithEvent
         ->on('ps.term_id','courses.term_id');
         })
         ->groupBy('adm_tran_course_student.user_id')
-        ->selectRaw('u.email,u.full_name')->get();
+        ->selectRaw('u.email,u.full_name,sa.attendence_type')->get(); // 0 => Absent, 1=> Present
 
         //dd($student_list);
 

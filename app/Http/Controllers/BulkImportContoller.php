@@ -3574,6 +3574,13 @@ class BulkImportContoller extends Controller
           'c3' => 'Erp Id'
         );
       }
+      elseif(($slug == 'student_class_attendance'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Email',
+        );
+      }
 
       $this->data['field_name'] = $field_name;
       /*End Filed defifination for users*/
@@ -4260,6 +4267,13 @@ class BulkImportContoller extends Controller
           'c1' => 'Name',
           'c2' => 'Term Category Nature',
           'c3' => 'Erp Id',
+        );
+      }
+      elseif(($slug == 'student_class_attendance'))
+      {
+        $field_name = array(
+          'c1' => 'Name',
+          'c2' => 'Email',
         );
       }
 
