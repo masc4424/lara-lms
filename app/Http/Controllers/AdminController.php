@@ -696,7 +696,7 @@ class AdminController extends Controller
                           and ast.is_active ='y'
 
                               ) AS t1 ON 1 = 1
-                          WHERE c.term_id = 1
+                          WHERE c.term_id = $term_id
                             AND r.date BETWEEN DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND CURDATE()
                           GROUP BY asur.academic_struct_id, rhs.section_id
                           )
