@@ -1031,6 +1031,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         $child_accademic_structure_id = !empty($child_accademic_structure_id) ? $child_accademic_structure_id : [0=>-1];
 
+
         //dd($child_accademic_structure_id);
         $state_user_count_array[$value->name]['count'] = DB::select("
         SELECT
@@ -1142,6 +1143,61 @@ WHERE
         ");
 
 
+
+        /*state waise contain performance*/
+
+        $qur_states_summary_1 = DB::select("WITH conducted_classes AS (
+        SELECT
+        c.id,
+        c.title,
+        rhs.section_id,
+        asur.academic_struct_id,
+        if(count(DISTINCT sa.routine_id)>39,100,count(DISTINCT sa.routine_id)*100/40) AS indi_conducted_class_percentage,
+        COUNT(if(sa.attendence_type='1',1,null)) as present_student,
+        COUNT(if(sa.attendence_type='0',1,null)) as absent_student,
+        t1.num_school
+
+        FROM adm_trn_student_attendence AS sa
+        INNER JOIN adm_tran_routine AS r
+        ON r.routine_id = sa.routine_id
+        INNER JOIN adm_tran_routine_header_section AS rhs
+        ON rhs.routine_header_id = r.routine_header_id
+        INNER JOIN adm_trn_academic_structure_user_role AS asur
+        ON asur.user_id = sa.student_id
+
+        INNER JOIN courses AS c
+        ON c.id = r.course_id
+        JOIN (
+        SELECT
+        COUNT(*) AS num_school
+        FROM `adm_tran_academic_struct` AS ast
+        WHERE ast.academic_struct_id  IN(".implode(",",$child_accademic_structure_id).")
+        and ast.is_active ='y'
+        ) AS t1 ON 1 = 1
+        WHERE c.term_id = ".$term_id." and asur.academic_struct_id IN(".implode(",",$child_accademic_structure_id).")
+        GROUP BY asur.academic_struct_id, c.id,rhs.section_id
+        )
+        SELECT
+        id,
+        title,
+        (sum(present_student) * 100) /if(sum(present_student)+SUM(absent_student)=0,100000,sum(present_student)+SUM(absent_student)) as number_present_persentage,
+        SUM(indi_conducted_class_percentage)/num_school AS total_conducted_percentage,
+        0 as issue_certificate
+        FROM conducted_classes
+        GROUP BY id");
+
+
+        //dd($qur_states_summary_1[0]);
+
+        $state_user_count_array[$value->name]['corse_performance'] = !empty($qur_states_summary_1) ? $qur_states_summary_1[0] : $defaultCoursePerformance = (object)[
+    "id" => 1,
+    "title" => "QNX RTOS",
+    "number_present_persentage" => "0",
+    "total_conducted_percentage" => "0",
+    "issue_certificate" => 0,
+];
+
+
             $city_list_sql =DB::table('adm_tran_academic_struct as acs')->join('adm_tran_academic_struct as acs_1','acs.parent_academic_struct_id','acs_1.academic_struct_id')
         ->join('adm_tran_academic_struct as acs_2','acs_1.parent_academic_struct_id','acs_2.academic_struct_id')
 
@@ -1178,7 +1234,8 @@ WHERE
             SUM(CASE WHEN t2.role_name = 'Program Manager' THEN t2.number_role_user ELSE 0 END) AS `pm`,
             SUM(CASE WHEN t2.role_name = 'Admin' THEN t2.number_role_user ELSE 0 END) AS `Admin`,
             SUM(CASE WHEN t2.role_name = 'Teacher' THEN t2.number_role_user ELSE 0 END) AS `Teacher`,
-            SUM(CASE WHEN t2.role_name = 'Student' THEN t2.number_role_user ELSE 0 END) AS `Student`
+            SUM(CASE WHEN t2.role_name = 'Student' THEN t2.number_role_user ELSE 0 END) AS `Student`,
+            SUM(institute_certificate_issued) as institute_certificate_issued
             FROM
             (
 
@@ -1188,35 +1245,78 @@ WHERE
             cr.role_name,
             t1.academic_struct_id,
             t1.user_id,
-            COALESCE(t1.role_count_user, 0) AS number_role_user
+            COALESCE(t1.role_count_user, 0) AS number_role_user,
+            COALESCE(t1.institute_certificate_issued, 0) AS institute_certificate_issued
             FROM
             roles AS r
             JOIN adm_trn_client_role AS cr
             ON
             cr.spatie_unique_name = r.name
 
-            LEFT JOIN ( SELECT
-            acs.name as center_name,
-            asur.academic_struct_id,
-            asur.user_id,
-            asur.role_id,
+            LEFT JOIN ( 
 
-            r.id,
-            count(asur.academic_structure_user_role_id) as role_count_user
-            FROM
-            roles AS r
-            JOIN `adm_trn_academic_structure_user_role` AS asur
-            ON
-            r.id = asur.role_id
-            JOIN adm_tran_academic_struct AS acs
-            ON
-            acs.academic_struct_id = asur.academic_struct_id
+                SELECT
+                acs.name as center_name,
+                asur.academic_struct_id,
+                asur.user_id,
+                asur.role_id,
+                r.id,
+                COUNT(DISTINCT asur.user_id) AS role_count_user,
+                COUNT(DISTINCT isc.course_student_id) AS institute_certificate_issued 
 
-            JOIN users AS u
-            ON
-            u.id = asur.user_id AND u.suppot_user_type IS NULL
-            WHERE acs.parent_academic_struct_id =".$city_id." 
-            GROUP BY acs.academic_struct_id,asur.role_id ORDER BY acs.academic_struct_id
+                /*COUNT(asur.academic_struct_id) AS role_count_user*/
+                FROM
+                roles AS r
+                JOIN `adm_trn_academic_structure_user_role` AS asur
+                ON
+                r.id = asur.role_id
+                JOIN adm_tran_academic_struct AS acs
+                ON
+                acs.academic_struct_id = asur.academic_struct_id
+                JOIN users AS u
+                ON
+                u.id = asur.user_id AND u.suppot_user_type IS NULL
+                JOIN adm_tran_program_student as ps on ps.user_id=u.id and ps.is_delete='n' and ps.is_active='y' ".($term_id ? "AND ps.term_id = ".$term_id : "")."
+                left JOIN adm_tran_course_student as cs on cs.user_id = asur.user_id 
+                left JOIN adm_mst_ind_student_certification as isc on isc.course_student_id=cs.course_student_id and isc.is_publish='y'
+
+                WHERE
+                u.is_deleted = 'n' AND r.student_specific = 'y' AND acs.parent_academic_struct_id = ".$city_id." 
+                GROUP BY acs.academic_struct_id,asur.role_id
+
+
+
+                UNION
+
+
+
+                SELECT
+                acs.name as center_name,
+                asur.academic_struct_id,
+                asur.user_id,
+                asur.role_id,
+                r.id,
+                COUNT(DISTINCT asur.user_id) AS role_count_user,
+                0 AS institute_certificate_issued 
+                /*COUNT(asur.academic_struct_id) AS role_count_user*/
+                FROM
+                roles AS r
+                JOIN `adm_trn_academic_structure_user_role` AS asur
+                ON
+                r.id = asur.role_id
+                JOIN adm_tran_academic_struct AS acs
+                ON
+                acs.academic_struct_id = asur.academic_struct_id
+                JOIN users AS u
+                ON
+                u.id = asur.user_id AND u.suppot_user_type IS NULL
+                WHERE
+                u.is_deleted = 'n' AND r.student_specific = 'n' AND u.status = 1 AND acs.parent_academic_struct_id = ".$city_id."
+                GROUP BY acs.academic_struct_id,asur.role_id
+
+
+
+
             ) AS t1
             ON
             t1.id = r.id
