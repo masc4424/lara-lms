@@ -1702,4 +1702,6 @@ return [
     'Backlog' => 'Backlog',
     'Regular' => 'Regular',
     'Certificate' => 'Certificate',
+    'Qualified' => 'Qualified',
+    'NonQualified' => 'Non-Qualified',
 ];
