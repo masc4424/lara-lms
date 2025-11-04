@@ -20,7 +20,7 @@
               @endphp
               Please find below the class routine for 
               <strong>{{ $startOfWeek->format('d M Y') }} - {{ $endOfWeek->format('d M Y') }}</strong>
-              for <strong>{{ $courseList ?: 'your enrolled courses' }}.</strong>
+              for <strong>{{ $courseList ?: 'your enrolled courses' }}</strong>.
             </p>
 
           </td>

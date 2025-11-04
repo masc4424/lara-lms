@@ -77,13 +77,18 @@ class CertificatesController extends Controller
         ->join('courses as c', 'c.id', '=', 'ats.course_id')
         ->join('adm_tran_course_student_grade as acsg', function ($join) {
             $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-                 ->on('acsg.student_id', '=', 'ats.user_id');
+                ->on('acsg.student_id', '=', 'ats.user_id');
         })
         ->leftJoin('adm_mst_ind_student_certification as ams', 'ats.course_student_id', '=', 'ams.course_student_id')
         ->where('ats.course_id', $course_id)
         ->where('ats.section_id', $section_id)
         ->where('ats.university_program_id', $university_program_id)
         ->whereNull('ams.course_student_id')
+        ->whereIn('acsg.course_student_grade_id', function ($query) {
+            $query->select(DB::raw('MIN(course_student_grade_id)'))
+                  ->from('adm_tran_course_student_grade')
+                  ->groupBy('student_id', 'mst_course_id');
+        })
         ->select(
             'ats.course_student_id',
             'ats.course_id',
