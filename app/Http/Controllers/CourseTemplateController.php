@@ -28,21 +28,30 @@ class CourseTemplateController extends Controller
         if($request->name) {
           $course_template =$course_template->where('name','like','%'.$request->name.'%');
         }
-
+        if(permissionCheck(['course_template_update','All Permission'])) {
+          $course_template_update = true;
+        } else {
+          $course_template_update = false;
+        }
+        if(permissionCheck(['course_template_delete','All Permission'])) {
+          $course_template_delete = true;
+        } else{
+          $course_template_delete = false;
+        }
         //$course_template = $course_template->get();
         return DataTables::of($course_template)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($course_template_update, $course_template_delete){
           $btn = '';
-          if(permissionCheck(['course_template_update','course_template_delete','All Permission'])) {
+          if($course_template_update || $course_template_delete) {
             $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
-                        if(permissionCheck(['course_template_update','All Permission'])) {
+                        if($course_template_update) {
                         $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->course_template_header_id.'" data-action="'.route('coursetemplate.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                                 <div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck(['course_template_delete','All Permission'])) {
+                        if($course_template_delete) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->course_template_header_id.'" data-title="'.$row->name.'" action="'.route("coursetemplate.delete",$row->course_template_header_id).'" method="post">
                         '.csrf_field().'
                         <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -50,7 +59,7 @@ class CourseTemplateController extends Controller
                         }
               $btn.= '</div>
                     </div>';
-            if(permissionCheck(['course_template_update','All Permission'])) {
+            if($course_template_update) {
             $btn.= '<a href="'.route('coursetemplate.edit',$row->course_template_header_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
             }
           }
