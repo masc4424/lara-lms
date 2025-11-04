@@ -69,6 +69,11 @@ class DepartmentController extends Controller
         if($request->input('search.value')){
           $department = $department->get();
         }
+        if(permissionCheck(['program_list','All Permission'])){
+          $program_list = true;
+        } else{
+          $program_list = false;
+        }
         //dd($department->get()->toArray());
         return DataTables::of($department)
               ->addIndexColumn()
@@ -80,9 +85,9 @@ class DepartmentController extends Controller
                 $name = $row->erp_id ?? '<span class="badge bg-label-danger">N/A</span>';                
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($program_list){
                 $btn = '';
-                if(permissionCheck(['program_list','All Permission'])){
+                if($program_list){
                   $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Programs').'</a>';
                 }
                 return $btn;
