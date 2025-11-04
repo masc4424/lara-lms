@@ -734,6 +734,8 @@ class AdminController extends Controller
                                                       FROM conducted_classes
                                                       GROUP BY id");
 
+                //dd($qur_states_summary_1);
+
                 $qur_states_summary_2 = DB::select("WITH conducted_classes AS (
                                                       SELECT
                                                               c.id,
