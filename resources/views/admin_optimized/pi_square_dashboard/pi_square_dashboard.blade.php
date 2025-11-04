@@ -220,8 +220,11 @@
           </div>
 
           <!-- Right Card: Additional Metrics -->
+
           <div class="col-md-6">
             <div class="card h-100" style="background-color: #f8f9fa;">
+              @if($states_data['corse_performance'])
+
               <!-- Navigation Header -->
               <div class="card-header" style="background-color: #f8f9fa;">
                 <div class="d-flex justify-content-between align-items-center">
@@ -237,7 +240,7 @@
                         <i class="fa-solid fa-building"></i>
                       </span>
                     </div>
-                    <h6 class="mb-0 text-dark">{{$state_summary[$report_count_key]->title}}</h6>
+                    <h6 class="mb-0 text-dark">{{$states_data['corse_performance']->title}}</h6>
                   </div>
                   
                   <!-- Right Arrow -->
@@ -259,9 +262,9 @@
                     <div class="col-7">
                       <div class="d-flex align-items-center">
                         <div class="progress flex-grow-1 me-3" style="height: 6px;">
-                          <div class="progress-bar bg-danger" role="progressbar" style="width: {{round($state_summary[$report_count_key]->number_present_persentage)}}%" aria-valuenow="{{round($state_summary[$report_count_key]->number_present_persentage)}}" aria-valuemin="0" aria-valuemax="100"></div>
+                          <div class="progress-bar bg-danger" role="progressbar" style="width: {{round($states_data['corse_performance']->total_conducted_percentage)}}%" aria-valuenow="{{round($states_data['corse_performance']->total_conducted_percentage)}}" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
-                        <h5 class="mb-0">{{round($state_summary[$report_count_key]->number_present_persentage)}}%</h5>
+                        <h5 class="mb-0">{{round($states_data['corse_performance']->total_conducted_percentage)}}%</h5>
                       </div>
                     </div>
                   </div>
@@ -277,9 +280,9 @@
                     <div class="col-7">
                       <div class="d-flex align-items-center">
                         <div class="progress flex-grow-1 me-3" style="height: 6px;">
-                          <div class="progress-bar bg-primary" role="progressbar" style="width: {{round($state_summary[$report_count_key]->total_conducted_percentage)}}%" aria-valuenow="{{round($state_summary[$report_count_key]->total_conducted_percentage)}}" aria-valuemin="0" aria-valuemax="100"></div>
+                          <div class="progress-bar bg-primary" role="progressbar" style="width: {{round($states_data['corse_performance']->number_present_persentage)}}%" aria-valuenow="{{round($states_data['corse_performance']->number_present_persentage)}}" aria-valuemin="0" aria-valuemax="100"></div>
                         </div>
-                        <h5 class="mb-0">{{round($state_summary[$report_count_key]->total_conducted_percentage)}}%</h5>
+                        <h5 class="mb-0">{{round($states_data['corse_performance']->number_present_persentage)}}%</h5>
                       </div>
                     </div>
                   </div>
@@ -293,17 +296,30 @@
                       <p class="mb-0 text-muted small">Count</p>
                     </div>
                     <div class="col-7">
-                      <h5 class="mb-0">{{round($state_summary[$report_count_key]->issue_certificate)}}</h5>
+                      <h5 class="mb-0">{{round($states_data['corse_performance']->issue_certificate)}}</h5>
                     </div>
                   </div>
                 </div>
               </div>
+              @endif
             </div>
           </div>
+
+
+
+
         </div>
       </div>
       @endforeach
     </div>
+
+
+
+
+
+
+
+
     
     <!-- City Filter Buttons and Institute Table in Same Card -->
     <div class="card mb-2">
@@ -346,7 +362,7 @@
               <td>{{$institute_value->Teacher}}</td>
               <td>{{$institute_value->pm}}</td>
               <td>{{$institute_value->Admin}}</td>
-              <td>{{$institute_certificate_issued}}</td>
+              <td>{{$institute_value->institute_certificate_issued}}</td>
               <td>
                 <a href="{{ route('reports.user_structure_count_report', $institute_value->academic_struct_id) }}" class="btn btn-label-primary">
                   <i class="ti ti-arrow-right"></i>
