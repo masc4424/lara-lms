@@ -639,7 +639,12 @@ class AdminController extends Controller
                 ->join('courses as c','c.id','cs.course_id')
                 ->where('c.term_id',$term_id)->where('is_publish','y')->count();
               
-                $this->data['last_week_certificate_issued'] = "3";
+                $this->data['last_week_certificate_issued'] = StudentCertification::join('adm_tran_course_student as cs','cs.course_student_id','adm_mst_ind_student_certification.course_student_id')
+                ->join('courses as c','c.id','cs.course_id')
+                ->where('c.term_id',$term_id)->where('is_publish','y')
+                ->whereBetween('adm_mst_ind_student_certification.publish_date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'), DB::raw('CURDATE()')])
+                ->count();
+
                 $this->data['institute_certificate_issued'] = "4";
 
 
@@ -653,6 +658,7 @@ class AdminController extends Controller
                 ')
                 ->whereBetween('r.date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'), DB::raw('CURDATE()')])
                 ->first();
+
                 // dd($this->data['last_week_attendance']);
 
                 $this->data['last_2week_attendance'] =  DB::table('adm_trn_student_attendence as sa')
@@ -663,7 +669,7 @@ class AdminController extends Controller
                 COUNT(IF(sa.attendence_type = "0", 1, NULL)) AS num_absent_student,
                 (COUNT(IF(sa.attendence_type = "1", 1, NULL)) * 100 / COUNT(sa.student_attendence_id)) AS percentage_of_present
                 ')
-                ->whereBetween('r.date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 15 DAY)'), DB::raw('DATE_SUB(CURDATE(), INTERVAL 15 DAY)')])
+                ->whereBetween('r.date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 15 DAY)'), DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)')])
                 ->first();
 
 
