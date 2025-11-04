@@ -453,12 +453,14 @@ use Carbon\Carbon;
                 @endphp
 
                 @if($certId)
-                  <div class="bottom-0 end-0 me-2 my-2 position-absolute">
-                    <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $certId]) }}"
-                      class="btn btn-sm btn-success">
-                      Certificate Available
-                    </a>  
-                  </div>
+                  @if(permissionCheck(['student_course_certificate_preview','All Permission']))
+                    <div class="bottom-0 end-0 me-2 my-2 position-absolute">
+                      <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $certId]) }}"
+                        class="btn btn-sm btn-success">
+                        Certificate Available
+                      </a>  
+                    </div>
+                  @endif
                 @endif
 
             </div>

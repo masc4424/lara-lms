@@ -844,7 +844,7 @@
           </li>
         @endif
 
-        @if(permissionCheck(['under_development','All Permission']))
+        @if(permissionCheck(['result_publish','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['result_publish'], 2) }}">
             <a href="{{route('grading-certificate.result_publish.index')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-stack-2"></i>
