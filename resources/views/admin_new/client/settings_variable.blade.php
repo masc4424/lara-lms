@@ -674,6 +674,15 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                             </div>
                                           </div>
                                         </div>
+
+                                        <div class="row">
+                                          <div class="col-md-6">
+                                            <label for="max_no_of_routine_notification">Maximum No of Routine Notifications at a Time</label>
+                                            <div class="list-group">
+                                              <input name="max_no_of_routine_notification" type="number" class="form-control" value="{{ old('max_no_of_routine_notification', $settings->max_no_of_routine_notification ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Maximum No of Routine Notifications to be sent at a Time"/>
+                                            </div>
+                                          </div>
+                                        </div>
                                        
                                       </div>
                                     </div>
