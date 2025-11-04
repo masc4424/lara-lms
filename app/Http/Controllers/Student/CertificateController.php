@@ -21,6 +21,29 @@ class CertificateController extends Controller
   {
     $user = Auth::user();
 
+    // $this->data['certificates'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
+    //   ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+    //   ->join('courses as c', 'c.id', '=', 'cs.course_id')
+    //   ->join('adm_tran_marksheet_course_student as mcs', function($join) {
+    //       $join->on('mcs.mst_course_id', '=', 'c.mst_courses_id')
+    //           ->on('mcs.student_id', '=', 'cs.user_id');
+    //   })
+    //   ->where('mcs.marksheet_type', 'f')
+    //   ->where('isc.is_publish', 'y')
+    //   ->where('mcs.client_id', Auth::user()->client_id)
+    //   ->where('mcs.student_id', Auth::user()->id)
+    //   ->select(
+    //       'isc.ind_student_certification_id',
+    //       'isc.course_student_id',
+    //       'c.mst_courses_id as course_id',
+    //       'c.title',
+    //       'cs.section_id',
+    //       'mcs.marksheet_type',
+    //       'mcs.student_id',
+    //       'isc.certificate_no'
+    //   )
+    //   ->get();
+
     $this->data['certificates'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
       ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
       ->join('courses as c', 'c.id', '=', 'cs.course_id')
@@ -42,7 +65,18 @@ class CertificateController extends Controller
           'mcs.student_id',
           'isc.certificate_no'
       )
+      ->groupBy(
+          'isc.course_student_id',
+          'isc.ind_student_certification_id',
+          'c.mst_courses_id',
+          'c.title',
+          'cs.section_id',
+          'mcs.marksheet_type',
+          'mcs.student_id',
+          'isc.certificate_no'
+      )
       ->get();
+
 
 
     // dd($this->data['certificate']);
