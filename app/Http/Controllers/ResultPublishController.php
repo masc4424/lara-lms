@@ -101,22 +101,15 @@ class ResultPublishController extends Controller
   public function publishAll(Request $request)
   {
     try {
-        $ids = $request->input('course_student_grade_id');
+      $ids = $request->input('student_id');
 
-        if (empty($ids)) {
-            return response()->json(['error' => 'No records selected.']);
-        }
+      ActiveCourseStudentGrade::whereIn('student_id', $ids)->where('client_id', Auth::user()->client_id)->update(['is_publish' => 'y']);
 
-        ActiveCourseStudentGrade::whereIn('course_student_grade_id', $ids)
-            ->update(['is_publish' => 'y']);
-
-        return response()->json([
-            'success' => 'Results Published Successfully!'
-        ]);
-
+      return response()->json([
+        'success' => 'Results Published Successfully!'
+      ]);
     } catch (\Exception $e) {
         return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()]);
     }
   }
-
 }
