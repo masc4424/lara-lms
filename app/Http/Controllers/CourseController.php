@@ -70,6 +70,7 @@ use App\ProgramModel;
 use App\Terms;
 use App\CourseCategoryModel;
 use App\CourseTypeModel;
+use App\ProgramStudentModel;
 use App\AwardModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
@@ -192,6 +193,31 @@ class CourseController extends Controller
         } else{
           $course_section_view = false;
         }
+        if(permissionCheck(['active_course_update','All Permission'])) {
+          $active_course_update = true;
+        } else{
+          $active_course_update = false;
+        }
+        if(permissionCheck(['course_student_view','All Permission'])) {
+          $course_student_view = true;
+        } else{
+          $course_student_view = false;
+        }
+        if(permissionCheck(['course_student_assign','All Permission'])) {
+          $course_student_assign = true;
+        } else{
+          $course_student_assign = false;
+        }
+        if(permissionCheck(['active_course_delete','All Permission'])) {
+          $active_course_delete = true;
+        } else{
+          $active_course_delete = false;
+        }
+        if(permissionCheck(['active_course_view','All Permission'])) {
+          $active_course_view = true;
+        } else{
+          $active_course_view = false;
+        }
 
         return DataTables::of($courses)
             ->addIndexColumn()
@@ -232,13 +258,13 @@ class CourseController extends Controller
               }
               return $btn;
             })
-            ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
+            ->addColumn('action', function($row) use($ChildAccount,$ParentAccount, $active_course_update, $course_student_view, $course_student_assign, $active_course_delete){
               $btn = '';
-              if(permissionCheck(['active_course_update','active_course_delete','All Permission'])) {
+              if($active_course_update || $course_student_view || $course_student_assign || $active_course_delete) {
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
-                          if(permissionCheck(['active_course_update','All Permission'])) {
+                          if($active_course_update) {
                             
                             if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
                             {
@@ -246,11 +272,11 @@ class CourseController extends Controller
                             }
                           }
 
-                          if(permissionCheck(['course_student_view','All Permission'])) {
+                          if($course_student_view) {
                             $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
                           }
                           // Assign Students//
-                          if(permissionCheck(['course_student_assign','All Permission'])) {
+                          if($course_student_assign) {
                             $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
                           }
 
@@ -258,7 +284,7 @@ class CourseController extends Controller
                           $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                        //   }
 
-                          if(permissionCheck(['active_course_delete','All Permission'])) {
+                          if($active_course_delete) {
 
                             if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
                             {
@@ -271,16 +297,16 @@ class CourseController extends Controller
                           }
                         $btn.= '</div>
                         </div>';
-                if(permissionCheck(['active_course_update','All Permission'])) {
+                if($active_course_update) {
                   $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                 }
               }
               return $btn;
             })
 
-            ->addColumn('title_link', function($row){
+            ->addColumn('title_link', function($row) use($active_course_view){
               $btn = '';
-              if(permissionCheck(['active_course_view','All Permission'])) {
+              if($active_course_view) {
                 $btn= '<a href="'.route("course.content",$row->id).'"> '.$row->title.' </a>';
               }
                 return $btn;
@@ -1450,10 +1476,24 @@ class CourseController extends Controller
               ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number','g.name as group_name','g.group_id'])
               ->selectRaw("u.full_name AS student_name");
 
-
+              if(permissionCheck(['course_student_remove','All Permission'])) {
+                $course_student_remove = true;
+              } else{
+                $course_student_remove = false;
+              }
+              if(permissionCheck(['course_student_change_group','All Permission'])) {
+                $course_student_change_group = true;
+              } else{
+                $course_student_change_group = false;
+              }
+              if(permissionCheck(['course_student_assign_group','All Permission'])) {
+                $course_student_assign_group = true;
+              } else{
+                $course_student_assign_group = false;
+              }
         return DataTables::of($students)
         ->addIndexColumn()
-        ->addColumn('action', function($row) {          
+        ->addColumn('action', function($row) use($course_student_remove, $course_student_change_group, $course_student_assign_group) {          
 
             $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
@@ -1461,7 +1501,7 @@ class CourseController extends Controller
                         </a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                        if(permissionCheck(['course_student_remove','All Permission'])) {
+                        if($course_student_remove) {
 
                           $btn .= '<form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
                               ' . csrf_field() . '
@@ -1471,13 +1511,17 @@ class CourseController extends Controller
                         }
 
                         if($row->group_id){
-                          $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
-                            Change Group
-                          </a> '; 
+                          if($course_student_change_group){
+                            $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
+                              Change Group
+                            </a> '; 
+                          }
                         } else {
-                          $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
-                            Assign Group
-                          </a> '; 
+                          if($course_student_assign_group){
+                            $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
+                              Assign Group
+                            </a> '; 
+                          }
                         }
 
                 $btn .='</div>
@@ -1915,15 +1959,19 @@ class CourseController extends Controller
         if($request->input('search.value')){
           $students = $students->get();
         }
-       
+        if(permissionCheck(['student_registration','All Permission'])) {
+          $student_registration = true;
+        } else{
+          $student_registration = false;
+        }
 
         return DataTables::of($students)
             ->addIndexColumn()
             
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($student_registration){
               $btn = '';
                 
-                if(permissionCheck(['student_registration','All Permission'])) {
+                if($student_registration) {
                   $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                 }
               return $btn;
