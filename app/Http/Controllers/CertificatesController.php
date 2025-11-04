@@ -277,10 +277,15 @@ class CertificatesController extends Controller
       ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
       ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
-      ->join('adm_tran_course_student_grade as acsg', function($join){
+      ->join('adm_tran_course_student_grade as acsg', function($join) {
           $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-              ->on('cs.user_id', '=', 'acsg.student_id');
-      })
+         ->on('cs.user_id', '=', 'acsg.student_id');
+        })
+        ->whereIn('acsg.course_student_grade_id', function ($query) {
+            $query->select(DB::raw('MIN(course_student_grade_id)'))
+                  ->from('adm_tran_course_student_grade')
+                  ->groupBy('student_id', 'mst_course_id');
+        })
       ->where('cs.course_id', $course_id)
       ->where('isc.is_publish', 'y');
 
@@ -379,10 +384,15 @@ class CertificatesController extends Controller
       ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')
       ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
       ->join('adm_trn_term as t', 'cs.term_id', '=', 't.term_id')
-      ->join('adm_tran_course_student_grade as acsg', function($join){
+      ->join('adm_tran_course_student_grade as acsg', function($join) {
           $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
-              ->on('cs.user_id', '=', 'acsg.student_id');
-      })
+         ->on('cs.user_id', '=', 'acsg.student_id');
+        })
+        ->whereIn('acsg.course_student_grade_id', function ($query) {
+            $query->select(DB::raw('MIN(course_student_grade_id)'))
+                  ->from('adm_tran_course_student_grade')
+                  ->groupBy('student_id', 'mst_course_id');
+        })
       ->where('cs.course_id', $course_id)
       ->where('isc.is_publish', 'n');
 
