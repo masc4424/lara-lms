@@ -86,7 +86,7 @@
               </div>
               <div id="courseCompletionChart"></div>
             </div>
-            <small class="text-success mt-auto"><i class="fa-solid fa-angle-up"></i> {{$last_week_course_completion}}%</small>
+            <small class="text-success mt-auto"><i class="fa-solid fa-angle-up"></i> {{ number_format($last_week_course_completion[0]->total_conducted_percentage ?? 0, 2) }}%</small>
           </div>
         </div>
       </div>

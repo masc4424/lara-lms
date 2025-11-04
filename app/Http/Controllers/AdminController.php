@@ -674,7 +674,37 @@ class AdminController extends Controller
 
 
                 $this->data['lest_term_details'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first() :[];
-                $this->data['last_week_course_completion'] = '5.81';
+                $this->data['last_week_course_completion'] = DB::select("WITH conducted_classes AS (
+                          SELECT
+                            rhs.section_id,
+                            asur.academic_struct_id,
+                            COUNT(DISTINCT r.routine_id) * 100 / (40 * t1.num_school) AS indi_conducted_class_percentage
+                          FROM adm_trn_student_attendence AS sa
+                          INNER JOIN adm_tran_routine AS r
+                          ON r.routine_id = sa.routine_id
+                          INNER JOIN adm_tran_routine_header_section AS rhs
+                          ON rhs.routine_header_id = r.routine_header_id
+                          INNER JOIN adm_trn_academic_structure_user_role AS asur
+                          ON asur.user_id = sa.student_id
+                          INNER JOIN courses AS c
+                          ON c.id = r.course_id
+                          JOIN (
+                          SELECT
+                          COUNT(*) AS num_school
+                          FROM `adm_tran_academic_struct` AS ast
+                          WHERE ast.parent_academic_struct_id = 4
+                          and ast.is_active ='y'
+
+                              ) AS t1 ON 1 = 1
+                          WHERE c.term_id = 1
+                            AND r.date BETWEEN DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND CURDATE()
+                          GROUP BY asur.academic_struct_id, rhs.section_id
+                          )
+                          SELECT
+                          SUM(indi_conducted_class_percentage) AS total_conducted_percentage
+                          FROM conducted_classes;
+                        ");
+                        // dd($this->data['last_week_course_completion']);
 
                 $this->data['course_completion'] = DB::select("WITH conducted_classes AS (
                           SELECT
