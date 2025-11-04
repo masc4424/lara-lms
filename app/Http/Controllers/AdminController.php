@@ -66,7 +66,9 @@ class AdminController extends Controller
         //permissionCheck(['user_management']);
 
         $user = Auth::user();
-        $term_id = Terms::getActiveTerms()->term_id;
+        // $term_id = Terms::getActiveTerms()->term_id;
+        $activeTerm = Terms::getActiveTerms();
+        $term_id = $activeTerm ? $activeTerm->term_id : null;
 
 
         if(Auth::user()->is_default_password_update == 'n')
