@@ -945,8 +945,9 @@ class CertificatesController extends Controller
       } 
       else 
       {
+        $certificate_header = CertificateHeader::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
         $preview = $request->preview;
-        $certificate_parameters = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
+        $certificate_parameters = CertificateParameters::where('type',$certificate_header->type)->get();
         foreach($certificate_parameters as $certificate_parameter)
         {
           $preview = str_replace($certificate_parameter->name,$certificate_parameter->default_value,$preview);
@@ -954,8 +955,12 @@ class CertificatesController extends Controller
         return \Response::json(['status' => 'true', 'html' => $preview]);
       }
     } else {
-      $certificate_parameters = CertificateParameters::where('client_id',Auth::User()->client_id)->get();
-      $certificate_detail = CertificateDetails::where('client_id',Auth::User()->client_id)->where('certificate_header_id',$template_id)->first();
+      $certificate_detail = CertificateDetails::from('adm_mst_certificate_details as cd')
+                                              ->join('adm_mst_certificate_header as ch','ch.certificate_header_id','cd.certificate_header_id')
+                                              ->where('cd.client_id',Auth::User()->client_id)
+                                              ->where('cd.certificate_header_id',$template_id)->first(['cd.*','ch.type']);
+      $certificate_parameters = CertificateParameters::where('type',$certificate_detail->type)->get();
+      
       $original = '';
       $preview = '';
       if($certificate_detail)
