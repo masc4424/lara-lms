@@ -288,7 +288,8 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   /* Certificate */
   Route::prefix('certificate')->group(function () {
     Route::any('/','CertificateController@index')->name('student.certificate.index');
-    Route::any('/view/{course_id}','CertificateController@view')->name('student.certificate.view');
+    Route::any('/view/{ind_student_certification_id}','CertificateController@view')->name('student.certificate.view');
+    Route::any('/generate/{ind_student_certification_id}', 'CertificateController@course_certificate_preview')->name('student.certificate.course_certificate_preview');
   });
 
 });

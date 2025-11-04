@@ -26,6 +26,7 @@ class ClientSettingsValueModel extends Model
         'max_sync_users_onetime',
         'examination_max_time',
         'remainder_notification_max_user',
+        'max_no_of_routine_notification',
         'at_a_time_no_of_whatsapp_msg',
         'activity_log_enable_with_third_party_api_enable',
         'lesson_plan_assesment_quiz_assign_student_manually',

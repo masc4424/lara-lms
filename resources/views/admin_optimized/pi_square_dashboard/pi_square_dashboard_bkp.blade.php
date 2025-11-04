@@ -106,8 +106,8 @@
               <div>
                 <h6 class="mb-0">Certificate Issued</h6>
                 <p class="text-muted mb-0" style="font-size: 0.75rem;">Total Count</p>
-                <h5 class="mb-0 mt-1">20.1K</h5>
-                <small class="text-success">+3000</small>
+                <h5 class="mb-0 mt-1"></h5>
+                <small class="text-success"></small>
               </div>
               <div>
                 <div id="certificateIssuedChart"></div>

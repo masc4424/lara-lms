@@ -437,18 +437,33 @@ use Carbon\Carbon;
         @foreach($upcoming_course as $key=>$value)
         <div class="col-sm-6 col-lg-3">
           <div class="card h-100 shadow">
-            <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
+            <div class="course-img-height h-px-180 mb-3 position-relative rounded-2 text-center">
                 <a href="{{route('student.course.content',$value->id)}}">
                   @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
-                  <img class="img-fluid h-100 rounded-top " src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" alt="{{$value->title}}"/>
+                  <img class="img-fluid w-100 h-100 rounded-top " src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" alt="{{$value->title}}"/>
                   @else
                 
 
-                  {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
+                  {!! default_course_image('img-fluid w-100 h-100 rounded-top rounded-0') !!}
 
                   @endif
                 </a>
+                @php
+                  $certId = $published_certificates_map[$value->id] ?? null;
+                @endphp
+
+                @if($certId)
+                  <div class="bottom-0 end-0 me-2 my-2 position-absolute">
+                    <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $certId]) }}"
+                      class="btn btn-sm btn-success">
+                      Certificate Available
+                    </a>  
+                  </div>
+                @endif
+
             </div>
+            
+            
             <div class="card-body p-3 pb-0 pt-2">
               <a href="{{route('student.course.content',$value->id)}}" class="h6 mb-1" style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
 
