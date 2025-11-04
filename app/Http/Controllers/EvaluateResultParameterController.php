@@ -92,17 +92,26 @@ class EvaluateResultParameterController extends Controller
           'msh.name as marking_scheme_name',
       ])
       ->groupBy('courses.id');
-
+    if(permissionCheck(['evaluate_result_parameter_grading_scheme', 'All Permission'])){
+      $evaluate_result_parameter_grading_scheme = true;
+    } else{
+      $evaluate_result_parameter_grading_scheme = false;
+    }
+    if(permissionCheck(['evaluate_result_parameter_marking_scheme', 'All Permission'])){
+      $evaluate_result_parameter_marking_scheme = true;
+    } else{
+      $evaluate_result_parameter_marking_scheme = false;
+    }
     return DataTables::of($courses)
       ->addIndexColumn()
       ->addColumn('title', function($row){
           return $row->title;
       })
-      ->addColumn('grading_scheme', function($row){
+      ->addColumn('grading_scheme', function($row) use($evaluate_result_parameter_grading_scheme, $evaluate_result_parameter_marking_scheme){
         if($row->result_formate_marks_divition_id){
           return $row->result_format_name ?? '-';
         } else {
-          if(permissionCheck(['evaluate_result_parameter_grading_scheme', 'All Permission'])){
+          if($evaluate_result_parameter_grading_scheme){
             return '<a href="javascript:void(0);" class="btn btn-sm btn-primary form-open" data-action="'.route("evaluate_result_parameter.add_grading_scheme",$row->id).'" data-title="'.__('adminstaticword.Add').' '.__('adminstaticword.Grading_Scheme').'">'.__('adminstaticword.Add').'</a>';
           }else{
             return '-';
@@ -113,7 +122,7 @@ class EvaluateResultParameterController extends Controller
         if($row->gc_marking_scheme_header_id){
           return $row->marking_scheme_name ?? '-';
         } else {
-          if(permissionCheck(['evaluate_result_parameter_marking_scheme', 'All Permission'])){
+          if($evaluate_result_parameter_marking_scheme){
             return '<a href="javascript:void(0);" class="btn btn-sm btn-primary form-open" data-action="'.route("evaluate_result_parameter.add_marking_scheme",$row->id).'" data-title="'.__('adminstaticword.Add').' '.__('adminstaticword.MarkingScheme').'">'.__('adminstaticword.Add').'</a>';
           } else{
             return '-';
