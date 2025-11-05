@@ -398,15 +398,18 @@
                     </a>
                     @php
                       $terms = termTray();
-                      $currentTermId = request()->get('term_id', session('selected_term_id'));
+                      $selectedTermId = $selected_term_id ?? request()->get('term_id') ?? ($terms->first()->term_id ?? null);
                     @endphp
                     <ul class="dropdown-menu dropdown-menu-end">
                       @foreach($terms as $term)
                         <li>
-                          <a class="dropdown-item term-selector {{ $currentTermId == $term->id ? 'active' : '' }}" 
+                          <a class="dropdown-item term-selector {{ $selectedTermId == $term->term_id ? 'active' : '' }}" 
                             href="javascript:void(0);" 
-                            data-term-id="{{ $term->id }}">
+                            data-term-id="{{ $term->term_id }}">
                             <span class="align-middle">{{ $term->term_name }}</span>
+                            @if($selectedTermId == $term->term_id)
+                              <i class="ti ti-check ms-2"></i>
+                            @endif
                           </a>
                         </li>
                       @endforeach

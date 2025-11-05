@@ -24,6 +24,7 @@ window.onload = (function () {
     if (courseCompletionEl) {
         // Get the percentage from data attribute
         const completionPercentage = parseFloat(courseCompletionEl.getAttribute('data-percentage')) || 0;
+        console.log('completionPercentage',completionPercentage);
         
         const courseCompletionOptions = {
             series: [completionPercentage],
@@ -55,8 +56,8 @@ window.onload = (function () {
                             fontSize: '18px', // Smaller font for compact size
                             fontWeight: '500',
                             fontFamily: 'inherit',
-                            formatter: function (val) {
-                                return parseInt(val) + '%';
+                            formatter: function () {
+                                return completionPercentage + '%';
                             }
                         }
                     }

@@ -430,9 +430,7 @@
         
         $terms = Terms::select('adm_trn_term.term_id', 'adm_trn_term.term_name')
             ->join('courses', 'courses.term_id', '=', 'adm_trn_term.term_id')
-            ->where('adm_trn_term.client_id', $clientId)
-            ->where('adm_trn_term.is_active', 'y')
-            ->where('courses.is_active', 'y');
+            ->where('adm_trn_term.client_id', $clientId);
         
         if (!empty($parentChildAccount)) {
             $terms->whereIn('adm_trn_term.academic_struct_id', $parentChildAccount);

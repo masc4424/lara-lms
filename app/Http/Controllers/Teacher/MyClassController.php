@@ -95,6 +95,12 @@ class MyClassController extends Controller
         return $dateTimeA <=> $dateTimeB;
       })->values();
   
+      if(permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+        $teacher_myclass_lesson_plan = true;
+      } else{
+        $teacher_myclass_lesson_plan = false;
+      }
+
       return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
           
@@ -133,7 +139,7 @@ class MyClassController extends Controller
 
           
 
-          ->addColumn('action', function($row) {
+          ->addColumn('action', function($row) use($teacher_myclass_lesson_plan) {
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
@@ -144,7 +150,7 @@ class MyClassController extends Controller
             if ($row->routine_type == 'on') {
                 if (($current_time > $start_time) && ($current_time < $end_time) && $row->date == date('Y-m-d')) {
                     $btn .= '<button href="" class="btn btn-danger p-2 me-2" id="joinMeetingzoom" data-routine_id="' . $row->routine_id . '">Join</button>';
-                    if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                    if($teacher_myclass_lesson_plan) {
                       // if ($hasLessonPlan) {
                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
@@ -164,7 +170,7 @@ class MyClassController extends Controller
                     // }
                 } else {
                     $btn .= '<a href="javascript:void(0);" class="btn btn-secondary me-2">Join</a>';
-                    if(permissionCheck(['teacher_myclass_lesson_plan','All Permission'])) {
+                    if($teacher_myclass_lesson_plan) {
                       $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex w-20" href="'.route('teacher.lesson_plan.add_lesson', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
@@ -253,7 +259,7 @@ class MyClassController extends Controller
                           //       </a>';
                           //   }
                           // }
-                          if(permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {                        
+                          if($teacher_myclass_lesson_plan) {                        
                             if (($current_time > $start_time) && ($current_time < $end_time) && Carbon::parse($row->date)->isToday()) {
                               if ($hasLessonPlan) {
                                   $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" href="' . route('teacher.myclass.lessonplan_live', $row->routine_id) . '">
@@ -582,7 +588,16 @@ class MyClassController extends Controller
       $search_param['type'] = $request->input('type');
 
       $schedule_class = RoutineModel::getMyClass($is_scheduled = false, $search_param);
-  
+      if(permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+        $teacher_myclass_lesson_plan = true;
+      } else{
+        $teacher_myclass_lesson_plan = false;
+      }
+      if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+        $teacher_backlog_attendance = true;
+      } else{
+        $teacher_backlog_attendance = false;
+      }
         return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
           
@@ -612,7 +627,7 @@ class MyClassController extends Controller
         })
 
 
-          ->addColumn('action', function($row) use ($max_grace_period) {
+          ->addColumn('action', function($row) use ($max_grace_period, $teacher_myclass_lesson_plan, $teacher_backlog_attendance) {
             $current_time = str_replace(':','',date("H:i:s"));
             $start_time = str_replace(':','',$row->start_time);
             $end_time = str_replace(':','',$row->end_time);
@@ -637,7 +652,7 @@ class MyClassController extends Controller
                 $btn .= '<a href="' . route("teacher.myclass.completed.play_recording", $row->routine_id) . '" class="btn btn-sm btn-icon text-primary" title="Play Recording">
                             <i class="fas fa-play-circle fa-2x"></i>
                           </a>';
-                if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                if ($teacher_myclass_lesson_plan) {
                   if ($hasLessonPlan) {
                     $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
                                 href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
@@ -652,7 +667,7 @@ class MyClassController extends Controller
               }
               } elseif ($row->is_conducted == 'y' && $row->recording == null) {
                 $btn .= '<a href="javascript:void(0)" class="btn btn-sm btn-icon text-primary form-open" data-action="'.route('teacher.myclass.completed.upload_recording', $row->routine_id).'" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a>';
-                if(permissionCheck(['teacher_myclass_lesson_plan','All Permission'])) {
+                if($teacher_myclass_lesson_plan) {
                   $btn .= '<a class="dropdown-item" href="'.route('teacher.myclass.lessonplan_live', $row->routine_id).'">
                                   <i class="ti ti-subtask me-1"></i>
                               </a>';
@@ -666,7 +681,7 @@ class MyClassController extends Controller
                           <i class="text-primary ti ti-dots-vertical"></i>
                        </a>';
 
-                  if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                  if ($teacher_myclass_lesson_plan) {
                     if ($hasLessonPlan) {
                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
                                     href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
@@ -685,7 +700,7 @@ class MyClassController extends Controller
                       $btn .= '<a href="javascript:void(0)" class="dropdown-item form-open" data-action="' . route('teacher.myclass.completed.upload_recording', $row->routine_id) . '" data-title="' . $row->title . '">Re-Upload Recording</a>';
                   }
 
-                  if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+                  if ($teacher_backlog_attendance) {
                   $btn .= '<a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
                   }
                   $btn .= '<a href="' . route("teacher.myclass.completed.attendance_log", $row->routine_id) . '" class="dropdown-item">Attendance Log</a>';
@@ -696,7 +711,7 @@ class MyClassController extends Controller
                 
                  $btn .= '<span title="Class Not Conducted"><a href="javascript:void(0)" class="border-0 btn btn-sm btn-icon text-secondary disabled" data-title="'.$row->title.'"><i class="fa-solid fa-circle-arrow-up fa-2x"></i></a></span>';
                  
-                  if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+                  if ($teacher_myclass_lesson_plan) {
                     if ($hasLessonPlan) {
                         $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
                                     href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
@@ -715,7 +730,7 @@ class MyClassController extends Controller
                           </a>';
                   $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">';
 
-                  if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+                  if ($teacher_backlog_attendance) {
                     if($markattendance_graceday_over == 'y')
                     {
                       $btn .= '<a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>';
@@ -739,7 +754,7 @@ class MyClassController extends Controller
                 <i class="fa-solid fa-location-dot fa-2x"></i>
               </a>';
 
-              if (permissionCheck(['teacher_myclass_lesson_plan', 'All Permission'])) {
+              if ($teacher_myclass_lesson_plan) {
                 if ($hasLessonPlan) {
                     $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-success d-flex w-20" 
                                 href="' . route('teacher.routine.completed_lesson_plan', $row->routine_id) . '" 
@@ -760,14 +775,14 @@ class MyClassController extends Controller
             
 
             if($row->is_conducted == 'y'){
-              if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+              if ($teacher_backlog_attendance) {
                 $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">
                     <a href="' . route("teacher.routine.attandance", $row->routine_id) . '?route=myclass-completed" class="dropdown-item">Edit Attendance</a>
                 </div>';
               }
             }
             if($row->is_conducted == 'n'){
-              if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+              if ($teacher_backlog_attendance) {
 
                 if($markattendance_graceday_over == 'y')
                 {
@@ -783,7 +798,7 @@ class MyClassController extends Controller
                 }                
               }
             } else {
-              if (permissionCheck(['teacher_backlog_attendance', 'All Permission'])) {
+              if ($teacher_backlog_attendance) {
                 if($markattendance_graceday_over == 'y')
                 {
                   $btn .= '<div class="dropdown-menu dropdown-menu-end m-0">

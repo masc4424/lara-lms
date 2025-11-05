@@ -62,17 +62,37 @@ class ResultTemplateController extends Controller
             $result = $result->get();
           }
 
+          if(permissionCheck(['admin_result_template_status_button', 'All Permission'])){
+            $admin_result_template_status_button = true;
+          } else{
+            $admin_result_template_status_button = false;
+          }
+          if(permissionCheck(['admin_result_template_delete_button', 'All Permission'])){
+            $admin_result_template_delete_button = true;
+          } else{
+            $admin_result_template_delete_button = false;
+          }
+          if(permissionCheck(['admin_result_template_sample_print_button', 'All Permission'])){
+            $admin_result_template_sample_print_button = true;
+          } else{
+            $admin_result_template_sample_print_button = false;
+          }
+          if(permissionCheck(['admin_result_template_update_button', 'All Permission'])){
+            $admin_result_template_update_button = true;
+          } else{
+            $admin_result_template_update_button = false;
+          }
           return DataTables::of($result)
             ->addIndexColumn()
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($admin_result_template_status_button, $admin_result_template_delete_button, $admin_result_template_sample_print_button, $admin_result_template_update_button){
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
-                          if(permissionCheck(['admin_result_template_status_button', 'All Permission'])){
+                          if($admin_result_template_status_button){
                             $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='y' ? "n" : "y").'">'.($row->status=='y' ? "Inactivate" : "Activate").'</a>
                             <div class="dropdown-divider"></div>';
                           }
-                          if(permissionCheck(['admin_result_template_delete_button', 'All Permission'])){
+                          if($admin_result_template_delete_button){
                             $btn .='<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.delete",$row->id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -80,13 +100,13 @@ class ResultTemplateController extends Controller
                             <div class="dropdown-divider"></div>
                             ';
                           }
-                          if(permissionCheck(['admin_result_template_sample_print_button', 'All Permission'])){
+                          if($admin_result_template_sample_print_button){
                             $btn .= '<a href="'.route("student_marksheet_print.sample_print",1).'" class="dropdown-item" target="_blank">View Sample</a>';
                           }
                           $btn .= '</div>
                         </div>';
 
-                        if(permissionCheck(['admin_result_template_update_button', 'All Permission'])){
+                        if($admin_result_template_update_button){
                           $btn.= '<a href="'.route('result_template.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                         }
                 return $btn;
