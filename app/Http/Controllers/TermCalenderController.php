@@ -87,6 +87,12 @@ class TermCalenderController extends Controller
                 });
             }
 
+            if(permissionCheck(['term_calendar_delete','All Permission'])){
+                $term_calendar_delete = true;
+            } else{
+                $term_calendar_delete = false;
+            }
+
             return DataTables::of($termCalendar)
                 ->addIndexColumn()
                 ->addColumn('activity', function($row){
@@ -102,14 +108,14 @@ class TermCalenderController extends Controller
                 ->addColumn('end_date', function($row){
                     return $row->end_time ? date('d-m-Y H:i', strtotime($row->end_time)) : '-';
                 })
-                ->addColumn('action', function($row){
+                ->addColumn('action', function($row) use($term_calendar_delete){
                     $btn = '';
                         $btn = '<div class="d-inline-block">
                                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                                             <div class="dropdown-menu dropdown-menu-end m-0">';
                                             
                
-                        if(permissionCheck(['term_calendar_delete','All Permission'])){
+                        if($term_calendar_delete){
 
                         $btn .= '
                                     <form class="form-delete" id="form_delete_'.$row->term_calender_id.'" 
