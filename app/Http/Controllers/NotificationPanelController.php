@@ -684,7 +684,7 @@ class NotificationPanelController extends Controller
                     return '<span title="'.e($msg_body).'">'.$truncated.'</span>';
 
                 })
-                ->addColumn('action', function($row) use($admin_notification_delete_button){
+                ->addColumn('action', function($row) use($admin_notification_delete_button, $admin_notification_attachment_button){
                 $btn = '';               
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -702,7 +702,7 @@ class NotificationPanelController extends Controller
                     if($row->attachment != null){
                         $file_path = ImageHelper::file_get_path('notification_file/'.$row->attachment);
                     }
-                    if (permissionCheck(['admin_notification_attachment_button','All Permission'])) {
+                    if ($admin_notification_attachment_button) {
                         if ($row->attachment != null) {
                             $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'">
                             <i class="text-primary fa-solid fa-paperclip"></i></a>';
