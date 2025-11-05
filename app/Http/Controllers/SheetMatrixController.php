@@ -80,15 +80,25 @@ class SheetMatrixController extends Controller
 
     
     //dd($result);
+    if(permissionCheck(['view_sheet_matrix','All Permission'])) {
+      $view_sheet_matrix = true;
+    } else{
+      $view_sheet_matrix = false;
+    }
+    if(permissionCheck(['create_sheet_matrix','All Permission'])) {
+      $create_sheet_matrix = true;
+    } else{
+      $create_sheet_matrix = false;
+    }
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){
+      ->addColumn('action', function($row) use($view_sheet_matrix, $create_sheet_matrix){
         $btn = '';
-        if(permissionCheck(['view_sheet_matrix','All Permission'])) {
+        if($view_sheet_matrix) {
             $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
         }
-        if(permissionCheck(['create_sheet_matrix','All Permission'])) {
+        if($create_sheet_matrix) {
             $btn .= '<a href="'.route('sheet_matrix.create',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-plus"></i></a>';
           }
           return $btn;
