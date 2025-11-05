@@ -108,6 +108,18 @@ class QuestionPaperPrintController extends Controller
           if ($request->input('search.value')) {
             $examinations = $examinations->get();
           }
+
+        if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission'])){
+          $off_line_paper_reviewer = true;
+        } else{
+          $off_line_paper_reviewer = false;
+        }
+
+        if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission'])){
+          $off_line_paper_delete = true;
+        } else{
+          $off_line_paper_delete = false;
+        }
   
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -133,7 +145,7 @@ class QuestionPaperPrintController extends Controller
                 
                 return $btn;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($off_line_paper_reviewer, $off_line_paper_delete){
 
                 if($row->exam_method == 'off')
                 {
@@ -143,7 +155,7 @@ class QuestionPaperPrintController extends Controller
                   <div class="dropdown-menu dropdown-menu-end m-0">
                   ';
 
-                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                  if($off_line_paper_reviewer)
                   {
 
                     if($row->off_line_examination_paper_status == 'c')
@@ -222,7 +234,7 @@ class QuestionPaperPrintController extends Controller
                       
                   }
 
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  if($off_line_paper_delete)
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
                     <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
@@ -240,7 +252,7 @@ class QuestionPaperPrintController extends Controller
                   }
                   else
                   {
-                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                    if($off_line_paper_reviewer)
                     {
                       // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
