@@ -1,6 +1,6 @@
 <div class="d-flex align-items-sm-start align-items-center justify-content-between flex-md-row flex-column mt-2 mb-3">
   <div class="d-flex gap-2 justify-content-start">
-    <a href="" class="show-listView"><i class="fas fa-arrow-left text-muted mt-1"></i></a>
+    <a href="{{route('teacher.course.index')}}" class="show-listView"><i class="fas fa-arrow-left text-muted mt-1"></i></a>
     <h5>Student Progress</h5>
   </div>
   <div class="d-flex gap-2">

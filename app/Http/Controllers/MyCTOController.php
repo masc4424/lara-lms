@@ -135,10 +135,28 @@ class MyCTOController extends Controller
                           ->select('users.*')
                           ->selectRaw("ast.name as account_name")
                           ->selectRaw("GROUP_CONCAT(cr.role_name SEPARATOR ', ') as role_name");
+
+              if(permissionCheck(['cto_update','All Permission'])) {
+                $cto_update = true;
+              } else{
+                $cto_update = false;
+              }
+
+              if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                $send_onboarding_mail = true;
+              } else{
+                $send_onboarding_mail = false;
+              }
+
+              if(permissionCheck(['cto_delete','All Permission'])) {
+                $cto_delete = true;
+              } else{
+                $cto_delete = false;
+              }
               
               return DataTables::of($ctos)
                   ->addIndexColumn()
-                  ->addColumn('full_name', function($row){
+                  ->addColumn('full_name', function($row) {
                       return '<div class="d-flex justify-content-start align-items-center user-name">
                                   <div class="d-flex flex-column">
                                       <a href="'.route('cto.profile',$row->id).'">
@@ -162,9 +180,9 @@ class MyCTOController extends Controller
                   ->addColumn('availability', function($row){
                       return $row->availability ?? 'N/A';
                   })
-                  ->addColumn('action', function($row){
+                  ->addColumn('action', function($row) use($cto_update, $send_onboarding_mail, $cto_delete){
                       $btn = '';
-                      if(permissionCheck(['cto_update','cto_delete','send_onboarding_mail','All Permission'])) {
+                      if($cto_update || $send_onboarding_mail || $cto_delete) {
                           $btn = '<div class="d-inline-block">
                                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" 
                                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -172,7 +190,7 @@ class MyCTOController extends Controller
                                   </a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">';
                           
-                          if(permissionCheck(['cto_update','All Permission'])) {
+                          if($cto_update) {
                               $btn.= '<a href="javascript:;" class="dropdown-item change-status" 
                                         data-id="'.$row->id.'" 
                                         data-inverse-status="'.($row->status=='1' ? "0" : "1").'">
@@ -180,11 +198,11 @@ class MyCTOController extends Controller
                                     </a>';
                           }
                           
-                          if(permissionCheck(['cto_update','All Permission']) && permissionCheck(['cto_delete','All Permission'])) {
+                          if($cto_update) {
                               $btn.= '<div class="dropdown-divider"></div>';
                           }
                           
-                          if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                          if($send_onboarding_mail) {
                               $btn.= '<form class="form-send-onboarding-mail" 
                                             id="form_send_onboarding_mail_'.$row->id.'" 
                                             data-title="'.$row->name.'" 
@@ -199,7 +217,7 @@ class MyCTOController extends Controller
                                       <div class="dropdown-divider"></div>';
                           }
                           
-                          if(permissionCheck(['cto_delete','All Permission'])) {
+                          if($cto_delete) {
                               $btn.= '<form class="form-delete" 
                                             id="form_delete_'.$row->id.'" 
                                             data-title="'.$row->name.'" 
@@ -213,7 +231,7 @@ class MyCTOController extends Controller
                           $btn.= '</div></div>';
                       }
                       
-                      if(permissionCheck(['cto_update','All Permission'])) {
+                      if($cto_update) {
                           $btn.= '<a href="'.route('cto.edit',$row->id).'" 
                                     class="btn btn-sm btn-icon item-edit">
                                     <i class="text-primary ti ti-pencil"></i>

@@ -14,7 +14,7 @@
             </div>
           </div>
           <div class="col mb-0">
-            <label for="end_date" class="form-label">{{ __('adminstaticword.From') }} {{ __('adminstaticword.Date') }}  <span class="text-danger">*</span></label>
+            <label for="end_date" class="form-label">{{ __('adminstaticword.To') }} {{ __('adminstaticword.Date') }}  <span class="text-danger">*</span></label>
             <div class="form-group">
               <div class="input-group datepicker end-datepicker" id="datepickerEnd">
                 <input required type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY"  autocomplete="off" data-input>

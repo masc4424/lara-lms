@@ -18,6 +18,7 @@ use Session;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
+use App\SectionModel;
 
 use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
@@ -33,7 +34,18 @@ class ResultPublishController extends Controller
     if ($request->ajax()) {
       try
       {
-        $data = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*')
+        if (!$request->term_id || !$request->university_program_id || !$request->program_id) {
+          return DataTables::of(collect([]))
+            ->addIndexColumn()
+            ->rawColumns([])
+            ->make(true);
+        }
+
+        $data = ActiveCourseStudentGrade::join('adm_tran_course_student as cs', function($join) {
+                    $join->on('cs.course_id', '=', 'adm_tran_course_student_grade.mst_course_id')
+                        ->on('cs.term_id', '=', 'adm_tran_course_student_grade.term_id')
+                        ->on('cs.user_id', '=', 'adm_tran_course_student_grade.student_id');
+                })
                 ->join('adm_trn_term as t', 't.term_id', '=', 'adm_tran_course_student_grade.term_id')
                 ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'adm_tran_course_student_grade.university_program_id')
                 ->join('adm_mst_program as p', 'p.program_id', '=', 'adm_tran_course_student_grade.program_id')
@@ -53,8 +65,7 @@ class ResultPublishController extends Controller
                 ->groupBy(
                     'adm_tran_course_student_grade.term_id',
                     'adm_tran_course_student_grade.university_program_id',
-                    'adm_tran_course_student_grade.program_id',
-                    'adm_tran_course_student_grade.student_id'
+                    'adm_tran_course_student_grade.program_id'
                 );
 
         if(!empty($parentChildAccount))
@@ -76,6 +87,11 @@ class ResultPublishController extends Controller
           $data =$data->where('adm_tran_course_student_grade.program_id',$request->program_id);
         }
 
+        if($request->section_id)
+        {
+          $data =$data->where('cs.section_id',$request->section_id);
+        }
+
         if($request->input('search.value')){
           $data = $data->get();
         }
@@ -89,11 +105,12 @@ class ResultPublishController extends Controller
     catch(Exception $e)
     {
       return null;
-    }        
+    }
     } else {
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['sections'] = SectionModel::courseSection();
       return view(theme_admin.'.result_process.index',$this->data);
     }
   }
@@ -101,15 +118,44 @@ class ResultPublishController extends Controller
   public function publishAll(Request $request)
   {
     try {
-      $ids = $request->input('student_id');
+      $term_id = $request->input('term_id');
+      $university_program_id = $request->input('university_program_id');
+      $program_id = $request->input('program_id');
+      $section_id = $request->input('section_id');
 
-      ActiveCourseStudentGrade::whereIn('student_id', $ids)->where('client_id', Auth::user()->client_id)->update(['is_publish' => 'y']);
+      if (!$term_id || !$university_program_id || !$program_id) {
+          return response()->json(['error' => 'Please select Term, University Program, and Program.']);
+      }
+
+      $query = ActiveCourseStudentGrade::from('adm_tran_course_student_grade as csg')
+            ->join('adm_tran_course_student as cs', function($join) {
+                $join->on('cs.course_id', '=', 'csg.mst_course_id')
+                     ->on('cs.term_id', '=', 'csg.term_id')
+                     ->on('cs.user_id', '=', 'csg.student_id');
+            })
+            ->where('csg.client_id', Auth::user()->client_id)
+            ->where('csg.term_id', $term_id)
+            ->where('csg.university_program_id', $university_program_id)
+            ->where('csg.program_id', $program_id)
+            ->where('csg.is_publish', 'n');
+
+      if (!empty($section_id)) {
+        $query->where('cs.section_id', $section_id);
+      }
+
+      $ids = $query->pluck('csg.course_student_grade_id');
+
+      $updated = ActiveCourseStudentGrade::whereIn('course_student_grade_id', $ids)->update(['is_publish' => 'y']);
 
       return response()->json([
         'success' => 'Results Published Successfully!'
       ]);
+
     } catch (\Exception $e) {
-        return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()]);
+        return response()->json([
+          'error' => 'Something went wrong: ' . $e->getMessage()
+        ]);
     }
   }
+
 }
