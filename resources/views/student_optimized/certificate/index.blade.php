@@ -40,28 +40,37 @@
 </div>
 @endif
 
-<div class="row">
-  @foreach($upcoming_course as $key=>$value)
-  <div class="col-md-3 mb-4">
-    <div class="card">
-      @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
-      <img class="img-fluid h-100" src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" alt="{{$value->title}}"/>
-      @else
-      {!! default_course_image('img-fluid h-100') !!}
-      @endif
-
-      <div class="card-body p-3 pb-0 pt-2">
-        <p class="mb-1">{{ $value->title }}</p>
-        <p class="mb-0">Certificate No.</p>
-        <div class="d-flex justify-content-between py-3">
-          <a href="{{ route('student.certificate.view', $value->course_id) }}" class="btn btn-outline-primary">View</a>
-          <button class="btn btn-label-primary"><i class="ti ti-download"></i></button>
-        </div>
-      </div>
-    </div>
-    
+@if($certificate == 0)
+<div class="card d-flex align-items-center justify-content-center mb-5">
+  <h5 class="text-center mb-2 mt-4">
+    No Certificates Generated Yet.
+  </h5>
+  <div class="text-center mb-1 mt-2 mb-5">      
+    <img class="w-75" src="{{ asset('images/default/certification_template.png') }}" alt="">
   </div>
-  @endforeach
 </div>
+@else
+  <div class="row">
+    @foreach($certificates as $key=>$value)
+    <div class="col-md-3 mb-4">
+      <div class="card">
+        @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
+        <img class="img-fluid h-100" src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" alt="{{$value->title}}"/>
+        @else
+        {!! default_course_image('img-fluid h-100') !!}
+        @endif
 
+        <div class="card-body p-3 pb-0 pt-2">
+          <p class="mb-1">{{ $value->title }}</p>
+          <p class="mb-0">{{ $value->certificate_no }}</p>
+          <div class="d-flex justify-content-between py-3">
+            <a href="{{ route('student.certificate.view', $value->ind_student_certification_id) }}" class="btn btn-outline-primary">View</a>
+            {{-- <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $value->ind_student_certification_id]) }}" class="btn btn-label-primary"><i class="ti ti-download"></i></a> --}}
+          </div>
+        </div>
+      </div> 
+    </div>
+    @endforeach
+  </div>
+@endif
 @endsection

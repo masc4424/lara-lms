@@ -130,8 +130,9 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
-  <script>
-    var schemeDetailsRoute = "";
-  </script>
-  <script src='{{asset(theme."assets/page/course_certificate.js?v=".RELEASE_VERSION)}}'></script>
+<script>
+  var schemeDetailsRoute = "{{ route('grading-certificate.certificates.scheme-info', [':course_id']) }}";
+  var schemeName = "{{ $scheme_name }}";
+</script>
+<script src='{{asset(theme."assets/page/course_certificate.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

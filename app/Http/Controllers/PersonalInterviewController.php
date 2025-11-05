@@ -4279,6 +4279,17 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
                                       ->get();
 
   
+        if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission'])){
+          $off_line_paper_reviewer = true;
+        } else{
+          $off_line_paper_reviewer = false;
+        }
+
+        if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission'])){
+          $off_line_paper_delete = true;
+        } else{
+          $off_line_paper_delete = false;
+        }
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -4318,7 +4329,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           
                 return $btn;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($off_line_paper_reviewer, $off_line_paper_delete){
 
                 if($row->exam_method == 'off')
                 {
@@ -4328,7 +4339,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
                   <div class="dropdown-menu dropdown-menu-end m-0">
                   ';
 
-                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                  if($off_line_paper_reviewer)
                   {
 
                     if($row->off_line_examination_paper_status == 'c')
@@ -4399,7 +4410,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
                       <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
                   }
 
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  if($off_line_paper_delete)
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
                     <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
@@ -4417,7 +4428,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
                   }
                   else
                   {
-                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                    if($off_line_paper_reviewer)
                     {
                       $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
@@ -4776,6 +4787,16 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
           sleep(1);
           $proctoring_response_value = ProctoringResponseValueModel::where('proc_mst_respone_value.client_id', '=' , Auth::User()->client_id);
           $proctoring_response_value =$proctoring_response_value->get();
+          if(permissionCheck(['terms_delete','All Permission'])){
+            $terms_delete = true;
+          } else{
+            $terms_delete = false;
+          }
+          if(permissionCheck(['terms_update','All Permission'])){
+            $terms_update = true;
+          } else{
+            $terms_update = false;
+          }
           return DataTables::of($proctoring_response_value)
             ->addIndexColumn()
             ->addColumn('is_need_to_process', function($row){
@@ -4793,9 +4814,9 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
 
               return $is_need_to_process;
             })
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($terms_delete, $terms_update){
               $btn = '';
-              if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
+              if($terms_delete || $terms_update) {
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -4816,7 +4837,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
                           //$btn .= '<div class="dropdown-divider"></div>';
 
 
-                          if(permissionCheck(['terms_delete','All Permission'])){
+                          if($terms_delete){
                             $btn .= '<div class="dropdown-divider"></div>
                                   <form class="form-delete" id="form_delete_'.$row->respone_value_id.'" data-title="'.$row->value.'" action="'.route("proctoring.response_value_delete",$row->respone_value_id).'" method="post">
                                   '.csrf_field().'
@@ -4825,7 +4846,7 @@ public function deletePanel(Request $request, $rapa_schedule_details_id = null, 
                           }
                 $btn .= '</div>
                         </div>';
-                if(permissionCheck(['terms_update','All Permission'])){
+                if($terms_update){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit response-form-open" data-action="'.route("proctoring.proctoring_response_update",$row->respone_value_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Value').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
               }
