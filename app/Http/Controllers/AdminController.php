@@ -59,7 +59,7 @@ class AdminController extends Controller
      */
 
    
-    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null,$term_id=null)
+    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null)
     {
 
 
@@ -67,8 +67,7 @@ class AdminController extends Controller
 
         $user = Auth::user();
         // $term_id = Terms::getActiveTerms()->term_id;
-        $activeTerm = Terms::getActiveTerms();
-        $term_id = $activeTerm ? $activeTerm->term_id : null;
+        $term_id = $request->get('term_id') ? (int)$request->get('term_id') : null;
         // dd($term_id);
 
         if(Auth::user()->is_default_password_update == 'n')
@@ -747,8 +746,8 @@ class AdminController extends Controller
                            ast.is_active ='y'
 
                               ) AS t1 ON 1 = 1
-                          WHERE c.term_id = $term_id
-                            AND r.date BETWEEN DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND CURDATE()
+                          WHERE " . ($term_id ? "c.term_id = $term_id AND " : "") . "
+                            r.date BETWEEN DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND CURDATE()
                           GROUP BY asur.academic_struct_id, rhs.section_id
                           )
                           SELECT

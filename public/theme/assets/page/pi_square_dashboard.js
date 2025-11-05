@@ -467,35 +467,31 @@ window.onload = (function () {
   // Term Selector Handler
   // --------------------------------------------------------------------
   $('.term-selector').on('click', function(e) {
-    e.preventDefault();
-    
-    const termId = $(this).data('term-id');
-    
-    if (!termId) {
-      console.error('Term ID not found');
-      return;
-    }
-    
-    // Show loading indicator
-    if (typeof Swal !== 'undefined') {
-      Swal.fire({
-        title: 'Loading...',
-        text: 'Switching term, please wait',
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-        showConfirmButton: false,
-        didOpen: () => {
-          Swal.showLoading();
-        }
-      });
-    }
-    
-    // Get current URL and update term_id parameter
-    const currentUrl = new URL(window.location.href);
-    currentUrl.searchParams.set('term_id', termId);
-    
-    // Redirect to updated URL
-    window.location.href = currentUrl.toString();
+      e.preventDefault();
+      
+      const termId = $(this).data('term-id');
+      
+      // Get current URL and update term_id parameter
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set('term_id', termId);
+      
+      // Redirect to updated URL
+      window.location.href = currentUrl.toString();
   });
 
+  $(document).ready(function() {
+      const currentUrl = new URL(window.location.href);
+      const urlTermId = currentUrl.searchParams.get('term_id');
+      
+      // If URL doesn't have term_id but we have an active term, add it and reload
+      if (!urlTermId) {
+          const activeTermId = $('.term-selector.active').data('term-id');
+          
+          if (activeTermId) {
+              currentUrl.searchParams.set('term_id', activeTermId);
+              // Reload the page with the new URL
+              window.location.href = currentUrl.toString();
+          }
+      }
+  });
 });
