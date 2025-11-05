@@ -201,24 +201,39 @@ class QuestionController extends Controller
             $programs = $programs->get();
           }
 
+          if(permissionCheck(['question.view'])){
+            $question_view = true;
+          } else{
+            $question_view = false;
+          }
+          if(permissionCheck(['question.edit'])){
+            $question_edit = true;
+          } else{
+            $question_edit = false;
+          }
+          if(permissionCheck(['question.delete'])){
+            $question_delete = true;
+          } else{
+            $question_delete = false;
+          }
           return DataTables::of($programs)
                 ->addIndexColumn()
-                ->addColumn('action', function($row){
+                ->addColumn('action', function($row) use($question_view, $question_edit, $question_delete){
                   $btn = '<div class="d-inline-block">
                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                   <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                  if(permissionCheck(['question.view'])){
+                  if($question_view){
                     $btn .= '<a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> view</a>
                     <div class="dropdown-divider"></div>';
                   }
               
-                if(permissionCheck(['question.edit'])){
+                if($question_edit){
                   $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-action="'.route('question.change_status').'" data-id="'.$row->question_id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                   <div class="dropdown-divider"></div>';
 
                 }
-                if(permissionCheck(['question.delete'])){
+                if($question_delete){
                   $btn .= '<form class="form-delete" id="form_delete_'.$row->question_id.'" data-title="'.strip_tags($row->question_db).'" action="'.route("question.delete",$row->question_id).'" method="post">
                   '.csrf_field().'
                   <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -228,7 +243,7 @@ class QuestionController extends Controller
                   $btn .= '</div>
                   </div>';
 
-                  if(permissionCheck(['question.edit'])){
+                  if($question_edit){
                   $btn.= '<a href="'.route('question.edit',$row->question_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                   return $btn;
@@ -370,6 +385,11 @@ class QuestionController extends Controller
             $programs =$programs->where('name','like','%'.$request->name.'%');
           }
           $programs = $programs->selectRaw("paragraph_contain_id, contain as contain_db, is_active");
+          if(permissionCheck(['course.program.update','All Permission'])){
+            $course_program_update = true;
+          } else{
+            $course_program_update = false;
+          }
           return DataTables::of($programs)
                 ->addIndexColumn()
 
@@ -383,7 +403,7 @@ class QuestionController extends Controller
                   $view = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('question.contain_update',$row->paragraph_contain_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.PASSAGE').'"><i class="text-primary ti ti-pencil"></i></a>';
                   return $view;
                 })
-                ->addColumn('action', function($row){
+                ->addColumn('action', function($row) use($course_program_update){
                     $btn = '<div class="d-inline-block">
                               <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                               <div class="dropdown-menu dropdown-menu-end m-0">
@@ -398,7 +418,7 @@ class QuestionController extends Controller
                                 </form>
                               </div>
                             </div>';
-                  if(permissionCheck(['course.program.update','All Permission'])){
+                  if($course_program_update){
                     $btn.= '<a href="'.route("question.create",["paragraph_contain_id"=>$row->paragraph_contain_id]).'" class="btn btn-sm btn-icon" data-action="'.route("question.create",["paragraph_contain_id"=>$row->paragraph_contain_id]).'" data-title="select Passage"><i class="text-primary ti ti-plus"></i></a>';
                   }
 
