@@ -175,17 +175,21 @@ class ExaminationEvaluationController extends Controller
       if ($request->input('search.value')) {
         $results = $results->get();
       }
-      
+      if(permissionCheck(['evaluate', 'All Permission'])){
+        $evaluate = true;
+      } else{
+        $evaluate = false;
+      }
       return DataTables::of($results)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($evaluate){
             $buttons = '<div class="dropdown">
                             <button class="btn btn-icon rounded-pill dropdown-toggle hide-arrow" type="button" id="actionMenu'.$row->examination_id.'" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-ellipsis-v"></i>
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="actionMenu'.$row->examination_id.'">';
 
-            if(permissionCheck(['evaluate', 'All Permission'])){
+            if($evaluate){
                 $buttons .= '<li>
                                 <a class="dropdown-item" href="'.route("examination.evaluation_details", $row->exam_schedule_foil_id).'">
                                     Evaluate

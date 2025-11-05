@@ -88,26 +88,46 @@ class CourseAnnouncementController extends Controller
       }
 
       //$pages = $pages->get();
+      if(permissionCheck(['admin_announcement_view'])){ 
+        $admin_announcement_view = true;
+      } else{
+        $admin_announcement_view = false;
+      }
+      if(permissionCheck(['admin_announcement_inactivate','All Permission'])) {
+        $admin_announcement_inactivate = true;
+      } else{
+        $admin_announcement_inactivate = false;
+      }
+      if(permissionCheck(['announcement_delete','All Permission'])) {
+        $announcement_delete = true;
+      } else{
+        $announcement_delete = false;
+      }
+      if(permissionCheck(['announcement_update','All Permission'])) {
+        $announcement_update = true;
+      } else{
+        $announcement_update = false;
+      }
       return DataTables::of($pages)
             ->addIndexColumn()
             ->addColumn('publish_date', function($row){
               return date('d-M-Y',strtotime($row->publish_date));
             })
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($admin_announcement_view, $admin_announcement_inactivate, $announcement_delete, $announcement_update){
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
-                        if(permissionCheck(['admin_announcement_view'])){ 
+                        if($admin_announcement_view){ 
 
                           $btn.= '<a href="'.route('announcement.view', $row->announcements_id).'" class="dropdown-item">'.__('adminstaticword.View').' </a>';
                         }
-                        if(permissionCheck(['admin_announcement_inactivate','All Permission'])) {
+                        if($admin_announcement_inactivate) {
                              $btn.= '<div class="dropdown-divider"></div>
 
                           <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->announcements_id.'" data-action="'.route('course.announcement_change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                         }
 
-                        if(permissionCheck(['announcement_delete','All Permission'])) {
+                        if($announcement_delete) {
                           $btn.= '<div class="dropdown-divider"></div>
                                 <form class="form-delete" id="form_delete_'.$row->announcements_id.'" data-title="'.$row->title.'" action="'.route("course.delete_announcement",[$row->course_id,$row->announcements_id]).'" method="post">
                                 '.csrf_field().'
@@ -117,7 +137,7 @@ class CourseAnnouncementController extends Controller
                             </div>';
                         }
 
-                if(permissionCheck(['announcement_update','All Permission'])) {
+                if($announcement_update) {
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_announcement', [$row->course_id,$row->announcements_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Announcement').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
                 return $btn;

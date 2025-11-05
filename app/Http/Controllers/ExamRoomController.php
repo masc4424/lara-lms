@@ -68,6 +68,16 @@ class ExamRoomController extends Controller
                           ) as total_nonallocated_examiner
                     ")
                     ->groupBy('esd.examination_schedule_details_id');
+                    if(permissionCheck(['venue_update','All Permission'])) {
+                      $venue_update = true;
+                    } else{
+                      $venue_update = false;
+                    }
+                    if(permissionCheck(['venue_delete','All Permission'])) {
+                      $venue_delete = true;
+                    } else{
+                      $venue_delete = false;
+                    }
         return DataTables::of($results)
                       ->addColumn('course_name', function($row){
                         return '<div class="d-flex justify-content-start align-items-center user-name">
@@ -77,9 +87,9 @@ class ExamRoomController extends Controller
                                   </div>
                                 </div>';
                       })
-                      ->addColumn('action', function($row){
+                      ->addColumn('action', function($row) use($venue_update, $venue_delete){
                         $btn = '';
-                        if(permissionCheck(['venue_update','venue_delete','All Permission'])) {
+                        if($venue_update || $venue_delete) {
                         $btn = '<div class="d-inline-block dropstart position-static">
                                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">';

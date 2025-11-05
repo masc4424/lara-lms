@@ -15,3 +15,14 @@ ALTER TABLE `adm_mst_ind_student_custom_marking_scheme_val` CHANGE `course_id` `
 ALTER TABLE `adm_mst_ind_student_custom_marking_scheme_val` ADD `term_id` INT NULL DEFAULT NULL AFTER `student_id`;
 
 ALTER TABLE adm_tran_rubric CHANGE COLUMN course_id mst_course_id INT(11) NULL;
+
+ALTER TABLE `adm_tran_marksheet_course_student`
+CHANGE `is_deleted` `is_deleted` enum('y','n') COLLATE 'utf8mb4_general_ci' NOT NULL DEFAULT 'n' AFTER `marksheet_type`;
+
+ALTER TABLE `adm_client_settings_value` ADD `over_all_result_process_method` ENUM('d','rcc') NOT NULL DEFAULT 'd' AFTER `routine_end_time`;
+
+ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `is_rcc_top_concept` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `gc_marking_scheme_header_id`;
+
+ALTER TABLE `adm_mst_ind_student_certification` ADD `certificate_no` varchar(255) NULL AFTER `publish_date`;
+
+ALTER TABLE `adm_mst_courses` ADD `full_marks` INT NULL DEFAULT NULL AFTER `t`;

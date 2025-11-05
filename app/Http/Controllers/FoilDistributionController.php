@@ -111,6 +111,11 @@ class FoilDistributionController extends Controller
         });
       }
 
+      if(permissionCheck(['top_sheet_view','All Permission'])){
+        $top_sheet_view = true;
+      } else{
+        $top_sheet_view = false;
+      }
       return DataTables::of($foil_distribution)
         ->addIndexColumn()
         ->addColumn('evaluator', function($row) {
@@ -134,9 +139,9 @@ class FoilDistributionController extends Controller
                 return '-';
             }
         })
-        ->addColumn('action', function($row) {
+        ->addColumn('action', function($row) use($top_sheet_view) {
           $btn = '';
-          if(permissionCheck(['top_sheet_view','All Permission'])){
+          if($top_sheet_view){
           $btn = '<a href="' . route('top_sheet.view', [$row->top_sheet_details_id]) . '" class="btn btn-sm btn-icon"><i class="text-primary ti ti-eye"></i></a>';
           }
           return $btn;
