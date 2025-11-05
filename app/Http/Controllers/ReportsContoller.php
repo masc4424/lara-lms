@@ -771,14 +771,24 @@ class ReportsContoller extends Controller
                     2
                 ) AS attendance_percentage,
                 ROUND(COALESCE(cc.indi_conducted_class_percentage, 0), 2) AS conducted_class_percentage,
-                ROUND(
-                    (
-                        (COALESCE(student_performance.total_red_performance_percentage, 0) * 0.4) +
-                        (COALESCE(exam_performance.exam_percentage, 0) * 0.3) +
-                        (COALESCE(attendance_data.attendance_percentage, 0) * 0.3)
-                    ),
-                    2
-                ) AS overall_completion_percentage
+                CASE
+                    WHEN COALESCE(student_performance.total_red_performance_percentage, 0) = 0
+                    AND COALESCE(exam_performance.exam_percentage, 0) = 0
+                    AND COALESCE(attendance_data.attendance_percentage, 0) > 0
+                    THEN attendance_data.attendance_percentage
+                    ELSE (
+                        (
+                            (COALESCE(student_performance.total_red_performance_percentage, 0) * 0.4) +
+                            (COALESCE(exam_performance.exam_percentage, 0) * 0.3) +
+                            (COALESCE(attendance_data.attendance_percentage, 0) * 0.3)
+                        ) /
+                        (
+                            (CASE WHEN COALESCE(student_performance.total_red_performance_percentage, 0) > 0 THEN 0.4 ELSE 0 END) +
+                            (CASE WHEN COALESCE(exam_performance.exam_percentage, 0) > 0 THEN 0.3 ELSE 0 END) +
+                            (CASE WHEN COALESCE(attendance_data.attendance_percentage, 0) > 0 THEN 0.3 ELSE 0 END)
+                        )
+                    )
+                END AS overall_completion_percentage
             FROM adm_tran_course_student AS cs
             JOIN adm_mst_section AS s ON cs.section_id = s.section_id
             JOIN courses AS c ON c.id = cs.course_id
@@ -862,13 +872,11 @@ class ReportsContoller extends Controller
                     cs_att.user_id AS student_id,
                     cs_att.section_id,
                     COUNT(DISTINCT r.routine_id) AS total_classes,
-                    COUNT(CASE WHEN sa.attendence_type = '1' THEN sa.student_attendence_id END) AS classes_attended,
-                    CASE 
-                        WHEN COUNT(CASE WHEN sa.attendence_type IN ('0','1') THEN sa.student_attendence_id END) > 0
-                        THEN (COUNT(CASE WHEN sa.attendence_type = '1' THEN sa.student_attendence_id END) * 100.0) / 
-                            COUNT(CASE WHEN sa.attendence_type IN ('0','1') THEN sa.student_attendence_id END)
-                        ELSE 0 
-                    END AS attendance_percentage
+                    COUNT(DISTINCT CASE WHEN sa.attendence_type = '1' THEN r.routine_id END) AS classes_attended,
+                    ROUND(
+                        (COUNT(DISTINCT r.routine_id) * 100.0 / 40),
+                        2
+                    ) AS attendance_percentage
                 FROM adm_tran_course_student cs_att
                 JOIN adm_tran_routine_header rh ON rh.course_id = cs_att.course_id
                 JOIN adm_tran_routine_header_section rhs ON rh.routine_header_id = rhs.routine_header_id 
@@ -890,6 +898,9 @@ class ReportsContoller extends Controller
                 AND s.academic_struct_id = ? 
                 AND cs.user_id = ?
         ", [$course_id, $student_id, $course_id, $academic_struct_id, $student_id]);
+        // dd($student_performance_data);
+        $this->data['overall_completion_percentage'] = $student_performance_data[0]->overall_completion_percentage ?? 0;
+        // dd($this->data['overall_completion_percentage']);
 
         $this->data['student_performance_data'] = $student_performance_data;
 
