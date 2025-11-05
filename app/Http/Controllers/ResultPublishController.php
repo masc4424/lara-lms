@@ -33,6 +33,13 @@ class ResultPublishController extends Controller
     if ($request->ajax()) {
       try
       {
+        if (!$request->term_id || !$request->university_program_id || !$request->program_id) {
+          return DataTables::of(collect([]))
+            ->addIndexColumn()
+            ->rawColumns([])
+            ->make(true);
+        }
+
         $data = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*')
                 ->join('adm_trn_term as t', 't.term_id', '=', 'adm_tran_course_student_grade.term_id')
                 ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'adm_tran_course_student_grade.university_program_id')
@@ -53,8 +60,7 @@ class ResultPublishController extends Controller
                 ->groupBy(
                     'adm_tran_course_student_grade.term_id',
                     'adm_tran_course_student_grade.university_program_id',
-                    'adm_tran_course_student_grade.program_id',
-                    'adm_tran_course_student_grade.student_id'
+                    'adm_tran_course_student_grade.program_id'
                 );
 
         if(!empty($parentChildAccount))
@@ -98,18 +104,49 @@ class ResultPublishController extends Controller
     }
   }
 
+  // public function publishAll(Request $request)
+  // {
+  //   try {
+  //     $ids = $request->input('student_id');
+
+  //     ActiveCourseStudentGrade::whereIn('student_id', $ids)->where('client_id', Auth::user()->client_id)->update(['is_publish' => 'y']);
+
+  //     return response()->json([
+  //       'success' => 'Results Published Successfully!'
+  //     ]);
+  //   } catch (\Exception $e) {
+  //       return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()]);
+  //   }
+  // }
+
   public function publishAll(Request $request)
   {
     try {
-      $ids = $request->input('student_id');
+      $term_id = $request->input('term_id');
+      $university_program_id = $request->input('university_program_id');
+      $program_id = $request->input('program_id');
 
-      ActiveCourseStudentGrade::whereIn('student_id', $ids)->where('client_id', Auth::user()->client_id)->update(['is_publish' => 'y']);
+      if (!$term_id || !$university_program_id || !$program_id) {
+          return response()->json(['error' => 'Please select Term, University Program, and Program.']);
+      }
+
+      $updated = ActiveCourseStudentGrade::where('client_id', Auth::user()->client_id)
+          ->where('term_id', $term_id)
+          ->where('university_program_id', $university_program_id)
+          ->where('program_id', $program_id)
+          ->where('is_publish', 'n')
+          ->update(['is_publish' => 'y']);
 
       return response()->json([
-        'success' => 'Results Published Successfully!'
+          'success' => 'Results Published Successfully!',
+          'updated_count' => $updated
       ]);
+
     } catch (\Exception $e) {
-        return response()->json(['error' => 'Something went wrong: ' . $e->getMessage()]);
+        return response()->json([
+          'error' => 'Something went wrong: ' . $e->getMessage()
+        ]);
     }
   }
+
 }
