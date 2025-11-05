@@ -37,11 +37,18 @@
 @endif
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-sm-start align-items-center align-items-sm-center flex-md-row flex-column gap-1 mb-3">
+    <div class="d-flex align-items-sm-start align-items-center flex-md-row flex-column gap-1 mb-3">
       <a href="{{route('top_sheet')}}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
-      <h4 class="card-header">{{ __("adminstaticword.TopSheet") }} {{ __("adminstaticword.Details") }} {{ __("adminstaticword.Of") }} {{ $top_sheet->course_name }} ({{ $top_sheet->course_code }})</h4>
+
+      <div class="d-flex flex-column">
+        <h4 class="card-header mb-0">
+          {{ __("adminstaticword.TopSheet") }} {{ __("adminstaticword.Details") }} {{ __("adminstaticword.Of") }}
+          {{ $top_sheet->course_name }} ({{ $top_sheet->course_code }})
+        </h4>
+        <small class="text-muted fs-6 mt-1">{{ $top_sheet->schedule_title }}</small>
+      </div>
     </div>
   </div>
 </div>
