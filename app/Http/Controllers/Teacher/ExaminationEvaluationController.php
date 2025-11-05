@@ -531,6 +531,19 @@ class ExaminationEvaluationController extends Controller
 
     }
 
+    $evaluator_max_weightage = [];
+    foreach($evaluator_result as $studentId => $studentQuestions) {
+        $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
+            // Find the examination_configuration_details_id for this question
+            $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
+            return $question ? $question->examination_configuration_details_id : null;
+        });
+        
+        $evaluator_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
+            return $sectionResults->max('weightage') ?? 0;
+        })->sum();
+    }
+
 
    /*End evelutor*/
 
@@ -606,6 +619,18 @@ class ExaminationEvaluationController extends Controller
     {
       $scutinizer_result[$value->assign_exam_teacher_student_id][$value->examination_question_id]=$value;
 
+    }
+
+    $scutinizer_max_weightage = [];
+    foreach($scutinizer_result as $studentId => $studentQuestions) {
+        $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
+            $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
+            return $question ? $question->examination_configuration_details_id : null;
+        });
+        
+        $scutinizer_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
+            return $sectionResults->max('weightage') ?? 0;
+        })->sum();
     }
 
 
@@ -684,6 +709,17 @@ class ExaminationEvaluationController extends Controller
 
     }
 
+    $head_examiner_max_weightage = [];
+    foreach($scutinizer_head_examiner as $studentId => $studentQuestions) {
+        $grouped = collect($studentQuestions)->groupBy(function($item) use ($questions) {
+            $question = $questions->firstWhere('examination_question_id', $item->examination_question_id);
+            return $question ? $question->examination_configuration_details_id : null;
+        });
+        
+        $head_examiner_max_weightage[$studentId] = $grouped->map(function($sectionResults) {
+            return $sectionResults->max('weightage') ?? 0;
+        })->sum();
+    }
 
 
    /*End Head Examiner*/
@@ -731,6 +767,10 @@ class ExaminationEvaluationController extends Controller
     $this->data['teacher_student_head_examiner']  = $teacher_student_head_examiner;
 
     $this->data['results_head_examiner']          = $scutinizer_head_examiner;
+
+    $this->data['evaluator_max_weightage'] = $evaluator_max_weightage;
+    $this->data['scutinizer_max_weightage'] = $scutinizer_max_weightage;
+    $this->data['head_examiner_max_weightage'] = $head_examiner_max_weightage;
 
 
     return view(view_teacher.'.evaluation.check_segrigation', $this->data);
