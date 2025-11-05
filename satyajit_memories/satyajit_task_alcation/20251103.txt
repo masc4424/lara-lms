@@ -1,0 +1,39 @@
+This week we will focus on this following task
+================================
+Avik Basak
+1.result process(p) + result process(F)
+2.Email template
+3.certificate
+ 
+-------------------
+Amit Shee
+1.Grade book 
+2.marks bulk upload
+3.exam routine bulk upload
+4.lesonlan bulk upload
+5.exam attentance bulk upoad
+6.backlog student marks bulk upload etc.
+ 
+-------------------------
+Mousumi Dutta
+1.Certificate
+2.Working with avik
+3.Kits setup
+4.Notification Email for upcoming
+ 
+---------------------------
+ 
+Moupriya Das
+1.Report new development
+2.Bugfixing
+ 
+---------------------
+Sampurna Ghosh
+1.Backlog enrollment + end to end backlog flow
+2.Incomplete report
+ 
+------------------------
+Arkya Santra
+1.QMS new development
+2.Dashboard final
+3.RCCIIT finalize
