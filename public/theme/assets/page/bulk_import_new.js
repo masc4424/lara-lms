@@ -403,6 +403,54 @@ window.onload = (function () {
   });
 
 
+   $(document).on('change','#section, #group_id',function(){
+   
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var term_id=$('#term_id_1').find(":selected").val();
+    var university_program=$('#university_program').find(":selected").val();
+    var program=$('#program').find(":selected").val();
+    var course=$('#course').find(":selected").val();
+    var section=$('#section').find(":selected").val();
+    var group_id=$('#group_id').find(":selected").val();
+    var start_date=$('#start_date').val();
+    var end_date=$('#end_date').val();
+    console.log(ajaxurl);
+    if (section || group_id) {
+
+      setTimeout(function(e){
+          $.ajax({
+          url: ajaxurl,
+          data: {
+            program_id: program,
+            term_id:term_id,
+            university_program_id:university_program,
+            course_id:course,
+            section_id:section,
+            group_id:group_id,
+            start_date:start_date,
+            end_date:end_date,
+            slug:'student_class_attendance'
+          },
+          type: 'get',
+          success: function(response) {
+            $("#exporttemplate").removeClass('disablehref');
+            $("#exporttemplate").attr('href', response);
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }, 1500);
+      
+
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
+
   /*get hierarch_tagging*/
   $('.modal-body').on('change','.hierarch_tagging',function() {
     var hierarch_tagging = $(this);
