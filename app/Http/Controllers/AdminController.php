@@ -69,7 +69,7 @@ class AdminController extends Controller
         // $term_id = Terms::getActiveTerms()->term_id;
         $activeTerm = Terms::getActiveTerms();
         $term_id = $activeTerm ? $activeTerm->term_id : null;
-
+        // dd($term_id);
 
         if(Auth::user()->is_default_password_update == 'n')
         {
