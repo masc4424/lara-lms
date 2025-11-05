@@ -29,6 +29,7 @@ class GroupModel extends Model
 
       $groups = $groups->groupBy('adm_mst_groups.group_id')
       ->pluck('adm_mst_groups.name as group_name','adm_mst_groups.group_id')->all();
+      //dd($groups);
       return $groups;
   }
 
