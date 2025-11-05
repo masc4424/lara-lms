@@ -1,4 +1,4 @@
--- Adminer 4.8.1 MySQL 5.5.5-10.6.22-MariaDB-0ubuntu0.22.04.1 dump
+-- Adminer 4.8.1 MySQL 8.0.43-0ubuntu0.22.04.1 dump
 
 SET NAMES utf8;
 SET time_zone = '+00:00';
@@ -3046,6 +3046,69 @@ GROUP by bid.bulk_import_header_id LIMIT 1;
  
 
 CASE(@module_name)
+
+
+
+WHEN 'student_class_attendance' THEN
+    
+DELETE
+sa.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id=bid.bulk_import_header_id
+    JOIN adm_tran_routine as r on r.date = DATE(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.start_time =TIME(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.client_id=bih.client_id
+    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id and rh.is_deleted='n'
+    JOIN adm_tran_routine_header_section AS rhs
+ON
+    rhs.routine_header_id = r.routine_header_id
+JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and rhs.section_id=cs.section_id AND (if( cs.university_program_id, cs.university_program_id=rhs.university_program_id,1=1)) 
+JOIN users as u on u.id = cs.user_id and u.email = bid.c2
+JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine_id=r.routine_id
+left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
+    
+WHERE
+    bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_trn_student_attendence`(
+    `student_id`,
+    `routine_id`,
+    `attendence_type`,
+    `teacher_id`,
+    `client_id`,
+    `created_by`
+)
+SELECT
+    cs.user_id as student_id,
+    r.routine_id as routine_id,
+    if(bid.c4='Present','1','0') as attendence_type,
+    r.user_id as teacher_id,
+    bih.client_id as client_id,
+    bih.created_by as created_by
+FROM
+    `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id=bid.bulk_import_header_id
+    JOIN adm_tran_routine as r on r.date = DATE(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.start_time =TIME(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.client_id=bih.client_id
+    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id and rh.is_deleted='n'
+    JOIN adm_tran_routine_header_section AS rhs
+ON
+    rhs.routine_header_id = r.routine_header_id
+JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and rhs.section_id=cs.section_id AND (if( cs.university_program_id, cs.university_program_id=rhs.university_program_id,1=1)) 
+JOIN users as u on u.id = cs.user_id and u.email = bid.c2
+LEFT JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine_id=r.routine_id
+left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
+    
+WHERE
+    bid.rand_upload_lock = var_rand_upload_lock 
+    and sa.student_attendence_id is null 
+    and bid.c4 is not null;
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;            
+
+
+
+
 WHEN 'staff' THEN
     
   INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`
@@ -3335,7 +3398,7 @@ update adm_user_generate_id  as t1
     and adm_student.student_id is null;
 
 
-    
+    /*having single section*/
     INSERT INTO `adm_tran_program_student`( `university_program_id`
         , `user_id`, `term_id`,`academic_struct_id`, `client_id`
         , `is_active`, `created_by`,`program_id`,`section_id`,section_id_2,section_id_3)
@@ -3387,7 +3450,7 @@ update adm_user_generate_id  as t1
     where ps.program_student_id is null; 
 
 
-
+/*Having same account structure section*/
 INSERT INTO `adm_tran_program_student`( `university_program_id`
     , `user_id`, `term_id`,`academic_struct_id`, `client_id`
     , `is_active`, `created_by`,`program_id`,`section_id`,section_id_2,section_id_3)
@@ -3454,7 +3517,7 @@ where ps.program_student_id is null;
 
 
 
-
+/*Having single account*/
 
 select t1.academic_struct_id into @unique_account_struct_id from
 (
@@ -4327,7 +4390,7 @@ WHERE
     set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;       
 
 
-
+/*student_profile_data*/
 
 WHEN 'student_profile_data' THEN
 
@@ -4413,10 +4476,10 @@ WHERE bid.rand_upload_lock = var_rand_upload_lock;
 update adm_tran_bulk_import_details as bid
         set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
- 
+/*end student_profile_data*/ 
 
 
- 
+/*start adm_mst_gender*/ 
 WHEN 'gender' THEN
 
 INSERT INTO `adm_mst_gender`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4454,10 +4517,10 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_gender*/
 
 
-
- 
+/*start adm_mst_examination_name*/ 
 WHEN 'examination' THEN
 
 INSERT INTO `adm_mst_examination_name`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4495,9 +4558,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_examination_name*/
 
-
- 
+/*start adm_mst_question_difficulty*/ 
 WHEN 'question_difficulty' THEN
 
 INSERT INTO `adm_mst_question_difficulty`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4535,9 +4598,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_question_difficulty*/
 
-
- 
+/*start adm_mst_question_categories*/ 
 WHEN 'question_categories' THEN
 
 INSERT INTO `adm_mst_question_categories`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4575,9 +4638,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_question_categories*/
 
-
- 
+/*start adm_mst_result_formate_header*/ 
 WHEN 'grading_scheme' THEN
 
 INSERT INTO `adm_mst_result_formate_header`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4615,10 +4678,10 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_result_formate_header*/
 
 
-
- 
+/*start adm_mst_course_type*/ 
 WHEN 'course_type' THEN
 
 INSERT INTO `adm_mst_course_type`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4656,9 +4719,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_course_type*/
 
-
- 
+/*start adm_mst_degree_type*/ 
 WHEN 'degree_type' THEN
 
 INSERT INTO `adm_mst_degree_type`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4696,9 +4759,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_degree_type*/
 
-
- 
+/*start adm_mst_course_categories*/ 
 WHEN 'course_category' THEN
 
 INSERT INTO `adm_mst_course_categories`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4736,9 +4799,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_course_categories*/
 
-
- 
+/*start adm_mst_award*/ 
 WHEN 'award' THEN
 
 INSERT INTO `adm_mst_award`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4776,9 +4839,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_award*/
 
-
- 
+/*start adm_mst_semester_nature*/ 
 WHEN 'semester_nature' THEN
 
 INSERT INTO `adm_mst_semester_nature`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4816,10 +4879,10 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_semester_nature*/
 
 
-
- 
+/*start adm_mst_holy_day_type*/ 
 WHEN 'holiday_type' THEN
 
 INSERT INTO `adm_mst_holy_day_type`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4857,9 +4920,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_holy_day_type*/
 
-
- 
+/*start adm_mst_routine_categories*/ 
 WHEN 'routine_categories' THEN
 
 INSERT INTO `adm_mst_routine_categories`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4897,10 +4960,10 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_routine_categories*/
 
 
-
-
+/*start adm_mst_camera*/
 WHEN 'camera' THEN
 
 INSERT INTO `adm_mst_camera`(`client_id`, `name`, `erp_id`, `created_by`)
@@ -4938,9 +5001,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_camera*/
 
-
-
+/*start adm_mst_rfid*/
 
 WHEN 'rfid' THEN
 
@@ -4979,9 +5042,9 @@ FROM
     update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
  
+/*end adm_mst_rfid*/
 
-
-
+/*start gender_bulk_data_modify*/
 WHEN 'gender_bulk_data_modify' THEN
 
 UPDATE
@@ -5036,9 +5099,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end gender_bulk_data_modify */
 
-
-
+/*start examination_bulk_data_modify*/
 WHEN 'examination_bulk_data_modify' THEN
 
 UPDATE
@@ -5093,9 +5156,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end examination_bulk_data_modify */
 
-
-
+/*start question_difficulty_bulk_data_modify*/
 WHEN 'question_difficulty_bulk_data_modify' THEN
 
 UPDATE
@@ -5150,9 +5213,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end question_difficulty_bulk_data_modify */
 
-
-
+/*start question_categories_bulk_data_modify*/
 WHEN 'question_categories_bulk_data_modify' THEN
 
 UPDATE
@@ -5207,9 +5270,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end question_categories_bulk_data_modify */
 
-
-
+/*start grading_scheme_bulk_data_modify*/
 WHEN 'grading_scheme_bulk_data_modify' THEN
 
 UPDATE
@@ -5264,9 +5327,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end grading_scheme_bulk_data_modify */
 
-
-
+/*start course_type_bulk_data_modify*/
 WHEN 'course_type_bulk_data_modify' THEN
 
 UPDATE
@@ -5321,9 +5384,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end course_type_bulk_data_modify */
 
-
-
+/*start degree_type_bulk_data_modify*/
 WHEN 'degree_type_bulk_data_modify' THEN
 
 UPDATE
@@ -5378,9 +5441,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end degree_type_bulk_data_modify */
 
-
-
+/*start course_category_bulk_data_modify*/
 WHEN 'course_category_bulk_data_modify' THEN
 
 UPDATE
@@ -5435,9 +5498,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end course_category_bulk_data_modify */
 
-
-
+/*start award_bulk_data_modify*/
 WHEN 'award_bulk_data_modify' THEN
 
 UPDATE
@@ -5492,9 +5555,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end award_bulk_data_modify */
 
-
-
+/*start semester_nature_bulk_data_modify*/
 WHEN 'semester_nature_bulk_data_modify' THEN
 
 UPDATE
@@ -5549,9 +5612,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end semester_nature_bulk_data_modify */
 
-
-
+/*start holiday_type_bulk_data_modify*/
 WHEN 'holiday_type_bulk_data_modify' THEN
 
 UPDATE
@@ -5606,9 +5669,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end holiday_type_bulk_data_modify */
 
-
-
+/*start routine_categories_bulk_data_modify*/
 WHEN 'routine_categories_bulk_data_modify' THEN
 
 UPDATE
@@ -5663,9 +5726,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end routine_categories_bulk_data_modify */
 
-
-
+/*start camera_bulk_data_modify*/
 WHEN 'camera_bulk_data_modify' THEN
 
 UPDATE
@@ -5720,9 +5783,9 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end camera_bulk_data_modify */
 
-
-
+/*start rfid_bulk_data_modify*/
 WHEN 'rfid_bulk_data_modify' THEN
 
 UPDATE
@@ -5777,10 +5840,10 @@ FROM
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end rfid_bulk_data_modify */
 
 
-
-
+/*start programs_bulk_data_modify*/
 WHEN 'programs_bulk_data_modify' THEN
 
 UPDATE
@@ -5872,9 +5935,9 @@ FROM
     update adm_tran_bulk_import_details as bid
         set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end programs_bulk_data_modify */
 
-
-
+/*start course_master_bulk_data_modify*/
 WHEN 'course_master_bulk_data_modify' THEN
 
 UPDATE
@@ -5990,9 +6053,9 @@ FROM
     update adm_tran_bulk_import_details as bid
         set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;
 
+/*end course_master_bulk_data_modify */
 
-
- 
+ /*student_profile_image*/
 
 WHEN 'student_profile_image' THEN
 
@@ -13369,7 +13432,7 @@ END CASE;
 END;;
 
 DROP PROCEDURE IF EXISTS `user_selection_result_process`;;
-CREATE PROCEDURE `user_selection_result_process`(IN `var_term_id` INT, IN `var_process_type` VARCHAR(10), IN `var_result_process_type` VARCHAR(10), IN `var_examination_schedule_id` INT)
+CREATE PROCEDURE `user_selection_result_process`(IN `var_term_id` INT, IN `var_process_type` VARCHAR(10), IN `var_result_process_type` VARCHAR(10), IN `var_examination_schedule_id` INT, IN `var_university_program_id` INT, IN `var_program_id` INT, IN `var_step1_rand_number` INT)
 BEGIN
 
     /* chooses the student where term-wise process and result process is academic */
@@ -13390,7 +13453,8 @@ BEGIN
                 `result_process_type`,
                 `client_id`,
                 `is_active`,
-                `created_by`
+                `created_by`,
+                `step_1_randnumber`
             )
             SELECT
                 var_process_type AS process_type,
@@ -13402,7 +13466,8 @@ BEGIN
                 var_result_process_type AS result_process_type,
                 t.client_id,
                 'y' AS is_active,
-                t.client_id AS created_by
+                t.client_id AS created_by,
+                var_step1_rand_number as step_1_randnumber
             FROM `adm_trn_term` AS t
             JOIN adm_mst_program AS p
                 ON p.semester_type_id = t.semester_type_id
@@ -13465,4 +13530,4 @@ END;;
 
 DELIMITER ;
 
--- 2025-11-02 15:49:11
+-- 2025-11-05 03:48:11
