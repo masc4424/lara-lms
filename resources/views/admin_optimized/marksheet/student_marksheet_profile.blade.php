@@ -33,7 +33,7 @@
 <div class="row">
   <div class="d-flex justify-content-between">
     <h4 class="card-header">
-      <a href="javascript:history.back();">
+      <a href="{{ $back_url }}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       {{ __('adminstaticword.View') }} {{ __('adminstaticword.SemesterGradeCard') }}
