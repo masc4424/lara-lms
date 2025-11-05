@@ -419,5 +419,130 @@ class RoutineModel extends Model
     }
 
 
+    public static function fetchClassRoutine($term_id, $program_id, $university_program_id,$course_id,$section_id,$group_id = null, $start_date = null, $end_date = null){
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $class_event = RoutineModel::from('adm_tran_routine as routine')
+            ->join('adm_tran_routine_header as routine_head','routine.routine_header_id','routine_head.routine_header_id')
+
+            ->join('adm_tran_routine_header_section as rhs','rhs.routine_header_id','routine_head.routine_header_id')
+
+            ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
+            ->join('adm_mst_section as section',function($join) use($ChildAccount){
+                $join->on('section.section_id','rhs.section_id');
+                if(!empty($ChildAccount))
+                {
+                $join->where(function($con) use($ChildAccount){
+                $con->whereIn('section.academic_struct_id',$ChildAccount)
+                ->orWhereNull('section.academic_struct_id');
+                });
+                }  
+            })
+            ->join('users as u', 'u.id', 'routine_head.user_id')
+            
+            ->Join('courses',function($join) use($parentChildAccount){
+            $join->on('routine.course_id','courses.id');
+                if(!empty($parentChildAccount))
+                {
+                $join->where(function($con) use($parentChildAccount){
+                $con->whereIn('courses.academic_struct_id',$parentChildAccount)
+                    ->orWhereNull('courses.academic_struct_id');
+                });
+                }
+            })
+            ->leftJoin('adm_mst_program as program','routine.program_id','program.program_id')
+            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+
+            ->leftjoin('adm_tran_routine_header_group as rhg','rhg.routine_header_id','routine_head.routine_header_id')
+            ->leftjoin('adm_mst_groups as g','rhg.group_id','g.group_id')
+
+
+            ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'rhs.university_program_id')
+            ->where(function($q) use ($parentChildAccount) { 
+                if (!empty($parentChildAccount)) {
+                    $q->whereNull('rhs.university_program_id');
+                    $q->orWhere(function($sub) use ($parentChildAccount) {
+                        $sub->whereNotNull('rhs.university_program_id')
+                            ->whereIn('up.academic_struct_id', $parentChildAccount);
+                    });
+                }
+            })
+
+
+
+            ->where('routine_head.is_deleted','n')
+            ->where('routine.is_active','y')
+            ->where('term.is_active', 'y');
+            if($term_id)
+            {
+            $class_event = $class_event->where('routine_head.term_id', $term_id);
+            }
+
+            
+
+            /*if ($request->department) {
+                $class_event = $class_event->where('u.academic_struct_id', $request->department);
+            }*/
+
+            if($program_id)
+            {
+            
+            $class_event =  $class_event->where('routine.program_id',$program_id);
+
+            }
+            
+            if($course_id)
+            {
+
+            $class_event =  $class_event->where('routine.course_id',$course_id);
+
+            }
+            if($section_id)
+            {
+            $sec_up = explode(',',$section_id);
+
+            if(isset($sec_up) && !empty($sec_up['0'])){ //  Section 
+                $class_event =  $class_event->where('rhs.section_id',$sec_up['0']);
+            }
+            if(isset($sec_up) && !empty($sec_up['1'])){ // University program
+                $class_event =  $class_event->where('rhs.university_program_id',$sec_up['1']);
+            }            
+
+            }
+
+            if($group_id)
+            {
+                $class_event =  $class_event->where('rhg.group_id',$group_id);
+            }
+            if($start_date && $end_date) {
+                $class_event = $class_event->whereDate('routine.date', '>=', date('Y-m-d', strtotime($start_date)))
+                                        ->whereDate('routine.date', '<=', date('Y-m-d', strtotime($end_date)));
+            }
+
+            
+            // if(Auth::User()->user_type == 'c')
+            // {
+            //   $class_event =  $class_event->where('routine.user_id',Auth::User()->id);
+            // }
+
+
+            $class_event =  $class_event->where('routine.client_id',Auth::User()->client_id);
+
+            $class_event =  $class_event->selectRaw("
+            routine_head.routine_header_id,
+            routine.routine_id,
+            routine_head.description as title,
+            CONCAT(routine.date, 'T', routine_head.start_time)  as startDate,
+            CONCAT(routine.date, 'T', routine_head.end_time)  as endDate
+        ")
+        ->groupBy('routine.routine_id')
+        ->limit(40)
+        ->get();
+
+        //dd($class_event);
+
+        return $class_event;
+    }
+
 
 }

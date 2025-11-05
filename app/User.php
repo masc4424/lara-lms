@@ -45,7 +45,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var array
      */
     protected $fillable = [
-        'identification_number','fname', 'mname', 'email', 'personal_email','password', 'lname','full_name', 'dob', 'doa', 'mobile', 'address', 'city_id',
+        'identification_number','fname', 'mname', 'email','full_name', 'personal_email','password', 'lname','full_name', 'dob', 'doa', 'mobile', 'address', 'city_id',
         'state_id', 'country_id', 'gender_id', 'pin_code', 'status', 'verified', 'role', 'married_status','user_img', 
         'detail', 'braintree_id', 'fb_url', 'twitter_url', 'youtube_url', 'linkedin_url', 'email_verified_at', 'code', 
         'google_id', 'facebook_id', 'amazon_id', 'gitlab_id', 'linkedin_id', 'twitter_id', 'jwt_token', 'zoom_email', 
