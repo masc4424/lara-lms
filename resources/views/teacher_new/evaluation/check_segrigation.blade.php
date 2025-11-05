@@ -118,7 +118,7 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks)}}
+                    {{ formatNumber($evaluator_max_weightage[$student->assign_exam_teacher_student_id] ?? 0) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
                 </td>
                 
                 @foreach($questions as $key => $question)
@@ -233,21 +233,18 @@
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
                     @php
-                        // Get scrutinizer marks for this student
-                        $scrutinizerTotal = isset($results_scutinizer[$student->assign_exam_teacher_student_id]) 
-                            ? collect($results_scutinizer[$student->assign_exam_teacher_student_id])->sum('weightage') 
-                            : 0;
+                        // Get scrutinizer max weightage for this student
+                        $scrutinizerMax = $scutinizer_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
                         
-                        // Find evaluator's assign_exam_teacher_student_id for same student
-                        $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
-                        $evaluatorTotal = 0;
-                        if ($evaluatorStudent && isset($results[$evaluatorStudent->assign_exam_teacher_student_id])) {
-                            $evaluatorTotal = collect($results[$evaluatorStudent->assign_exam_teacher_student_id])->sum('weightage');
+                        // If scrutinizer hasn't marked yet, fall back to evaluator's max
+                        if ($scrutinizerMax == 0) {
+                            $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                            if ($evaluatorStudent) {
+                                $scrutinizerMax = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
+                            }
                         }
-                        
-                        $displayTotal = $scrutinizerTotal > 0 ? $scrutinizerTotal : $evaluatorTotal;
                     @endphp
-                    {{formatNumber($displayTotal)}}/{{formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks)}}
+                    {{ formatNumber($scrutinizerMax) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
                 </td>
                 
                 @foreach($questions as $key => $question)
@@ -393,21 +390,26 @@
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="3" style="min-width: 80px;">
                     @php
-                        // Get head examiner marks
-                        $headExaminerTotal = isset($results_head_examiner[$student->assign_exam_teacher_student_id]) 
-                            ? collect($results_head_examiner[$student->assign_exam_teacher_student_id])->sum('weightage') 
-                            : 0;
+                        // Get head examiner max weightage for this student
+                        $headExaminerMax = $head_examiner_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
                         
-                        // Find scrutinizer's assign_exam_teacher_student_id for same student
-                        $scrutinizerStudent = $teacher_student_scutinizer->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
-                        $scrutinizerTotal = 0;
-                        if ($scrutinizerStudent && isset($results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id])) {
-                            $scrutinizerTotal = collect($results_scutinizer[$scrutinizerStudent->assign_exam_teacher_student_id])->sum('weightage');
+                        // If head examiner hasn't marked, fall back to scrutinizer
+                        if ($headExaminerMax == 0) {
+                            $scrutinizerStudent = $teacher_student_scutinizer->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                            if ($scrutinizerStudent) {
+                                $headExaminerMax = $scutinizer_max_weightage[$scrutinizerStudent->assign_exam_teacher_student_id] ?? 0;
+                            }
+                            
+                            // If still 0, fall back to evaluator
+                            if ($headExaminerMax == 0) {
+                                $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                                if ($evaluatorStudent) {
+                                    $headExaminerMax = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
+                                }
+                            }
                         }
-                        
-                        $displayTotal = $headExaminerTotal > 0 ? $headExaminerTotal : $scrutinizerTotal;
                     @endphp
-                    {{formatNumber($displayTotal)}}/{{formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks)}}
+                    {{ formatNumber($headExaminerMax) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
                 </td>
                 
                 @foreach($questions as $key => $question)

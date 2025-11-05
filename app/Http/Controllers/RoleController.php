@@ -66,24 +66,36 @@ class RoleController extends Controller
                             $programs = $programs->get();
                           }
       
+              if(permissionCheck(['role_update','All Permission'])){  
+                $role_update = true;  
+              } else{
+                $role_update = false;
+              }  
+              
+              if(permissionCheck(['role_delete','All Permission'])){   
+                $role_delete = true;       
+              } else{
+                $role_delete = false;
+              }
+
               return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('dependency', function ($row) {
                 return !empty($row->dependency) ? $row->dependency : '-';
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($role_update, $role_delete){
                 $btn = '';
-                if($row->system_create=='n' && permissionCheck(['role_update','role_delete','All Permission']))
+                if($row->system_create=='n' && ($role_update || $role_delete))
                 {
                   $btn.= '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                        if(permissionCheck(['role_update','All Permission'])){         
+                        if($role_update){         
                         $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-action="'.route('role.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                               $btn.= '<div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck(['role_delete','All Permission'])){          
+                        if($role_delete){          
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->role_name.'" action="'.route("role.delete",$row->id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -91,7 +103,7 @@ class RoleController extends Controller
                         }
                         $btn.=  '</div>
                       </div>';
-                  if(permissionCheck(['role_update','All Permission'])){    
+                  if($role_update){    
                     $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';          
                   }
                 }       
