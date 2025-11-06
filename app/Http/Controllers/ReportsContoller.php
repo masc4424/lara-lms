@@ -352,6 +352,7 @@ class ReportsContoller extends Controller
             }
 
             $class_taken = DB::select($class_taken_query);
+            // dd($class_taken);
             
             if(isset($class_taken[0])) {
                 $total_class_taken = $class_taken[0]->total_class_taken;
@@ -397,6 +398,7 @@ class ReportsContoller extends Controller
                 } 
             }
             
+
             $report_query = "SELECT 
                                 cst.user_id as student_id,
                                 CONCAT(u.fname, ' ', u.lname) AS student_name,
@@ -409,7 +411,7 @@ class ReportsContoller extends Controller
                                 u.identification_number,
                                 s.name as section_name,
                                 ps.roll_no,
-                                COALESCE(SUM(IF(sa.attendence_type = '1', 1, 0)), 0) AS attendance
+                                COALESCE(COUNT(DISTINCT CASE WHEN sa.attendence_type = '1' THEN r.routine_id END), 0) AS attendance
                             FROM
                                 adm_tran_course_student AS cst
                             INNER JOIN adm_mst_section s ON
@@ -421,15 +423,20 @@ class ReportsContoller extends Controller
                             LEFT JOIN adm_trn_student_attendence sa ON
                                 sa.student_id = cst.user_id
                             LEFT JOIN adm_tran_routine r ON
-                                r.routine_id = sa.routine_id AND r.course_id = ".$request->course_id."
-                            WHERE cst.course_id = ".$request->course_id;
+                                r.routine_id = sa.routine_id 
+                            LEFT JOIN adm_tran_routine_header trh ON 
+                                trh.routine_header_id = r.routine_header_id
+                            LEFT JOIN adm_tran_routine_header_section trhs ON 
+                                trhs.routine_header_id = trh.routine_header_id
+                            WHERE cst.course_id = ".$request->course_id."
+                            AND trh.course_id = ".$request->course_id;
 
             if($sectionId) {
-                $report_query .= " AND cst.section_id = ".$sectionId;
+                $report_query .= " AND trhs.section_id = ".$sectionId;
             }
 
             if($request->academic_struct_id) {
-                $report_query .= " AND s.academic_struct_id = ".$request->academic_struct_id;
+                $report_query .= " AND u.academic_struct_id = ".$request->academic_struct_id;
             }
 
             $report_query .= " GROUP BY cst.user_id, u.fname, u.lname, u.user_img, u.academic_struct_id, 
@@ -437,6 +444,7 @@ class ReportsContoller extends Controller
                             ORDER BY ps.roll_no, u.fname";
 
             $this->data['report_data'] = DB::select($report_query);
+            // dd($this->data['report_data']);
         }
         
         $this->data['programs'] = ProgramModel::getClientProgram();
@@ -5105,10 +5113,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             ->where('r.is_active', 'y')
                             ->where('rh.is_active', 'y')
                             ->where('sa.is_active', 'y')
-                            ->whereDate('r.created_at', '<=', now())
-                            ->select(DB::raw('DATE(r.created_at) as routine_date'))
-                            ->groupBy(DB::raw('DATE(r.created_at)'))
-                            ->orderBy(DB::raw('DATE(r.created_at)'), 'desc')
+                            ->whereDate('r.date', '<=', now())
+                            ->select(DB::raw('DATE(r.date) as routine_date'))
+                            ->groupBy(DB::raw('DATE(r.date)'))
+                            ->orderBy(DB::raw('DATE(r.date)'), 'desc')
                             ->limit($limit)
                             ->get()
                             ->pluck('routine_date');
@@ -5124,12 +5132,12 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             ->where('r.is_active', 'y')
                             ->where('rh.is_active', 'y')
                             ->where('sa.is_active', 'y')
-                            ->whereIn(DB::raw('DATE(r.created_at)'), $distinctDates)
+                            ->whereIn(DB::raw('DATE(r.date)'), $distinctDates)
                             ->select(
-                                DB::raw('DATE(r.created_at) as routine_date'),
+                                DB::raw('DATE(r.date) as routine_date'),
                                 DB::raw('COUNT(DISTINCT r.routine_id) as total_routines')
                             )
-                            ->groupBy(DB::raw('DATE(r.created_at)'))
+                            ->groupBy(DB::raw('DATE(r.date)'))
                             ->orderBy('routine_date', 'desc')
                             ->get()
                             ->keyBy('routine_date');
@@ -5147,10 +5155,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                 ->where('r.is_active', 'y')
                                 ->where('rh.is_active', 'y')
                                 ->where('sa.is_active', 'y')
-                                ->whereIn(DB::raw('DATE(r.created_at)'), $distinctDates)
-                                ->select('r.routine_id', 'r.created_at as routine_date')
-                                ->groupBy('r.routine_id', 'r.created_at')
-                                ->orderBy('r.created_at', 'desc')
+                                ->whereIn(DB::raw('DATE(r.date)'), $distinctDates)
+                                ->select('r.routine_id', 'r.date as routine_date')
+                                ->groupBy('r.routine_id', 'r.date')
+                                ->orderBy('r.date', 'desc')
                                 ->get();
                         }
 
@@ -5209,15 +5217,15 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                 ->whereIn('sa.routine_id', $routineIds)
                                 ->where('sa.is_active', 'y')
                                 ->select(
-                                    DB::raw('DATE(r.created_at) as date'),
+                                    DB::raw('DATE(r.date) as date'),
                                     DB::raw('COUNT(DISTINCT r.routine_id) as total_routines'),
                                     DB::raw('COUNT(*) as total_records'),
                                     DB::raw('SUM(CASE WHEN sa.attendence_type = "1" THEN 1 ELSE 0 END) as present'),
                                     DB::raw('SUM(CASE WHEN sa.attendence_type = "0" THEN 1 ELSE 0 END) as absent'),
                                     DB::raw('ROUND((SUM(CASE WHEN sa.attendence_type = "1" THEN 1 ELSE 0 END) / COUNT(*)) * 100, 2) as percentage')
                                 )
-                                ->groupBy(DB::raw('DATE(r.created_at)'))
-                                ->orderBy(DB::raw('DATE(r.created_at)'), 'desc')
+                                ->groupBy(DB::raw('DATE(r.date)'))
+                                ->orderBy(DB::raw('DATE(r.date)'), 'desc')
                                 ->get();
 
                             $courseAttendanceStats['daily_attendance'] = $dailyAttendance->map(function($item) {
