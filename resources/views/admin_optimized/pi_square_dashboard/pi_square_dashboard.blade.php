@@ -70,7 +70,10 @@
               </div>
               <div id="attendanceChart"></div>
             </div>
-            <small class="text-success mt-auto"><i class="ti ti-chevron-up"></i> {{(int)$last_week_attendance->percentage_of_present - (int)$last_2week_attendance->percentage_of_present}}%</small>
+            <small class="mt-auto {{ (int)$last_week_attendance->percentage_of_present - (int)$last_2week_attendance->percentage_of_present >= 0 ? 'text-success' : 'text-danger' }}">
+              <i class="ti {{ (int)$last_week_attendance->percentage_of_present - (int)$last_2week_attendance->percentage_of_present >= 0 ? 'ti-chevron-up' : 'ti-chevron-down' }}"></i> 
+              {{ abs((int)$last_week_attendance->percentage_of_present - (int)$last_2week_attendance->percentage_of_present) }}%
+            </small>
           </div>
         </div>
       </div>
@@ -86,7 +89,10 @@
               </div>
               <div id="courseCompletionChart"></div>
             </div>
-            <small class="text-success mt-auto"><i class="fa-solid fa-angle-up"></i> {{ number_format($last_week_course_completion[0]->total_conducted_percentage ?? 0, 2) }}%</small>
+            <small class="text-success mt-auto">
+              <i class="fa-solid fa-angle-up"></i>
+              {{ number_format($last_week_course_completion[0]->total_conducted_percentage ?? 0, 0) }}%
+            </small>
           </div>
         </div>
       </div>

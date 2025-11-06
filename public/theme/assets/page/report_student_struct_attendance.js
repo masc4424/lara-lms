@@ -20,7 +20,7 @@ window.onload = (function () {
 
     // Course Completion Radial Chart
     const courseCompletionEl = document.querySelector('#courseCompletionChart');
-    
+
     if (courseCompletionEl) {
         // Get the percentage from data attribute
         const completionPercentage = parseFloat(courseCompletionEl.getAttribute('data-percentage')) || 0;
@@ -57,7 +57,7 @@ window.onload = (function () {
                             fontWeight: '500',
                             fontFamily: 'inherit',
                             formatter: function () {
-                                return completionPercentage + '%';
+                                return Math.round(completionPercentage) + '%'; // CHANGED: Convert to integer
                             }
                         }
                     }
