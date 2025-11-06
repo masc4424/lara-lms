@@ -60,7 +60,7 @@ $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
           <div class="card-body">
             <div class="d-flex align-items-center">
               <div class="flex-grow-1">
-                <h6 class="mb-2">Course Content</h6>
+                <h6 class="mb-2">Content Completion</h6>
                 <p class="text-muted small mb-0">This represents how much of the courses content have you completed.</p>
               </div>
               <div class="flex-shrink-0 ms-3">
