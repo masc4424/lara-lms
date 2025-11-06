@@ -6190,4 +6190,111 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
     {
         return view(view_admin.'.reports.curriculum_student_progress');
     }
+
+    public function professionalResultCheck(Request $request)
+    {
+        if ($request->ajax()) {
+            try {
+                $client_id = Auth::User()->client_id;
+
+                $result = DB::select("
+                    SELECT 
+                        u.full_name,
+                        u.id,
+                        u.identification_number,
+                        u.user_img,
+                        csg.credit_score,
+                        csg.name AS grade,
+                        csg.term_id
+                    FROM adm_tran_course_student_grade AS csg
+                    JOIN users AS u ON u.id = csg.student_id
+                    WHERE csg.client_id = $client_id
+                    AND csg.is_active = 'y'
+                    AND csg.is_cencle_result = 'n'
+                    GROUP BY u.id, csg.term_id, csg.credit_score, csg.name
+                ");
+
+                return DataTables::of($result)
+                    ->addIndexColumn()
+                    ->addColumn('full_name', function ($row) {
+                        $shortname = strtoupper(substr($row->full_name, 0, 1));
+                       
+            
+                        return '<div class="d-flex align-items-center gap-2">
+                                    <div class="avatar-wrapper">
+                                        <div class="avatar me-2">
+                                            <span class="avatar-initial rounded-circle">'
+                                                . $shortname .
+                                            '</span>
+                                    </div>
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <div class="fw-semibold text-decoration-none">'.$row->full_name.'</div>
+                                        <small class="text-muted">'.$row->identification_number.'</small>
+                                    </div>
+                                </div>';
+                    })
+                    ->addColumn('credit_score', function ($row) {
+                        return $row->credit_score ?? '-';
+                    })
+                    ->addColumn('grade', function ($row) {
+                        return $row->grade ?? '-';
+                    })
+                    ->addColumn('action', function ($row) {
+                        $btn = '';
+                            $btn = '<a href="' . route('reports.professional_result_check_course_details') . '" 
+                                    class="btn btn-sm btn-icon btn-label-primary">
+                                    <i class="text-primary ti ti-arrow-right"></i>
+                                </a>';
+                        
+                        return $btn;
+                    })
+                    ->rawColumns(['full_name', 'action'])
+                    ->make(true);
+
+            } catch (Exception $e) {
+                return null;
+            }
+        } else {
+            $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
+            $this->data['title'] = "Professional Result Check"; 
+
+            return view(view_admin.'.reports.professional_result_check', $this->data);
+        }
+    }
+
+     public function studentCourseData(Request $request)
+    {
+        if ($request->ajax()) {
+            try {
+                $result = [];
+
+                return DataTables::of($result)
+                    ->addIndexColumn()
+                    ->addColumn('course', function ($row) {
+                        return '-';
+                    })
+                    ->addColumn('custom_marks', function ($row) {
+                        return '-';
+                    })
+                    ->addColumn('grade', function ($row) {
+                        return '-';
+                    })
+                    ->addColumn('action', function ($row) {
+                        return '<a href="#" class="btn btn-sm btn-icon btn-label-primary">
+                                    <i class="text-primary ti ti-arrow-right"></i>
+                                </a>';
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+
+            } catch (Exception $e) {
+                return null;
+            }
+        } else {
+            return view(view_admin.'.reports.personal_result_check_course_details');
+        }
+    }
+
+
 }
