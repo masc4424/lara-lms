@@ -289,6 +289,7 @@
                 </div>
 
                 <!-- Certificate Issued -->
+                {{-- 
                 <div>
                   <div class="row align-items-center mb-2">
                     <div class="col-5">
@@ -300,6 +301,7 @@
                     </div>
                   </div>
                 </div>
+                --}}
               </div>
               @endif
             </div>
