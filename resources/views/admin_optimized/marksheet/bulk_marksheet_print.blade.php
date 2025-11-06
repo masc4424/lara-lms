@@ -48,7 +48,7 @@ $client_info = App\ClientModel::getPerInfo();
         </tr>
         <tr>
           <td colspan="2"><b>Name:</b> {{ $student_info->user_name ?? 'N/A' }}</td>
-          <td><b>Enrollment ID:</b> {{ $student_info->roll_no ?? 'N/A' }}</td>
+          <td><b>Enrollment ID:</b> {{ $student_info->enroll_no ?? 'N/A' }}</td>
         </tr>
         <tr>
           <td><b>Exam Held In:</b> {{ $student_info->term_name ?? 'N/A' }}</td>

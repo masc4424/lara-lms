@@ -1210,8 +1210,7 @@ WHERE
                     JOIN `adm_tran_academic_struct` AS ast on s.academic_struct_id = ast.academic_struct_id
                     
 
-                    WHERE
-                    c.term_id = ".$term_id."
+                    ".($term_id ? "WHERE c.term_id = ".$term_id : "")."
                     and ast.academic_struct_id  IN(".implode(",",$child_accademic_structure_id).")
                     and ast.is_active ='y'
                     GROUP BY
