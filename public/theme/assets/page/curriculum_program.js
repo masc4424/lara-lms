@@ -114,26 +114,26 @@ window.onload = (function () {
         { data: 'level_of_study', name: 'level_of_study' },
         { data: 'semester_count', name: 'semester_count' },
         { data: 'no_of_courses', name: 'no_of_courses' },
-        { 
-          data: 'completion', 
-          name: 'completion',
-          render: function (data, type, row, meta) {
-            if (type === 'display') {
-              // Extract numeric value (remove % if present)
-              var completionValue = parseFloat(data);
-              if (isNaN(completionValue)) {
-                return data;
-              }
+        // { 
+        //   data: 'completion', 
+        //   name: 'completion',
+        //   render: function (data, type, row, meta) {
+        //     if (type === 'display') {
+        //       // Extract numeric value (remove % if present)
+        //       var completionValue = parseFloat(data);
+        //       if (isNaN(completionValue)) {
+        //         return data;
+        //       }
               
-              // Create unique ID for this chart using row index
-              var chartId = 'completion-chart-' + meta.row;
+        //       // Create unique ID for this chart using row index
+        //       var chartId = 'completion-chart-' + meta.row;
               
-              // Return container div with center alignment
-              return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="completion-chart-container" data-value="' + completionValue + '"></div></div>';
-            }
-            return data;
-          }
-        },
+        //       // Return container div with center alignment
+        //       return '<div class="d-flex justify-content-center"><div id="' + chartId + '" class="completion-chart-container" data-value="' + completionValue + '"></div></div>';
+        //     }
+        //     return data;
+        //   }
+        // },
         { data: 'actions', name: 'actions', orderable: false, searchable: false },
       ],
       order: [],

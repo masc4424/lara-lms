@@ -25,6 +25,8 @@
   <input type="hidden" name="examination_schedule_details_id" value="{{$student_data->examination_schedule_details_id ?? 0}}">
   <input type="hidden" name="registration_no" value="{{$student_data->registration_no ?? ''}}">
   <input type="hidden" name="action_type" value="c">
+  <input type="hidden" name="assign_exam_teacher_student_id" value="{{$assign_exam_teacher_student_id}}">
+  <input type="hidden" name="current_role_id" value="{{$current_role_id}}">
   
   <div class="d-flex justify-content-between align-items-center mb-3">
     <p>registration_no: {{$student_data->registration_no ?? ''}}</p>
@@ -83,6 +85,7 @@
           <input type="hidden" name="questions[{{$question_index}}][weightage]" value="{{ $question['question_weightage'] }}">
           <input type="hidden" name="questions[{{$question_index}}][examination_configuration_details_id]" value="{{ $question['examination_configuration_details_id'] }}">
           <input type="hidden" name="questions[{{$question_index}}][question_type]" value="{{ $question['question_type_id'] }}">
+          <input type="hidden" name="questions[{{$question_index}}][examination_question_id]" value="{{ $question['examination_question_id'] ?? '' }}">
         </div>
         @php $global_question_counter++; @endphp
         @endforeach
