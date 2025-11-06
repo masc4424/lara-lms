@@ -101,7 +101,7 @@ class ExamEnrollmentController extends Controller
                 
                     if (strtolower($row['status']) == 'p') {
                         
-                        if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', parameters: ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                         Apply
                                     </a>';
@@ -146,7 +146,7 @@ class ExamEnrollmentController extends Controller
                     }
                     elseif (strtolower($row['status']) == 'r') {
                         
-                        if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                         Apply
                                     </a>';
@@ -158,7 +158,7 @@ class ExamEnrollmentController extends Controller
                         }
                     } 
                     else{                        
-                        if (strtolower($row['final']) == 'n' && Carbon::parse($row['application_end_date'])->isFuture()) {
+                        if (strtolower($row['final']) == 'n' && (Carbon::parse($row['application_end_date'])->isToday() || Carbon::parse($row['application_end_date'])->isFuture())) {
                             $btn .= '<a href="' . route('student.exam-enrollment.create', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-primary">
                                         Apply
                                     </a>';
