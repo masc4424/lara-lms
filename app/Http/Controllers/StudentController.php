@@ -207,7 +207,26 @@ class StudentController extends Controller
                       // ->selectRaw("GROUP_CONCAT(DISTINCT sec.name SEPARATOR ',') as section_name")
                       ->groupBy('users.id');
                       
-       
+        if(permissionCheck(['student_update','All Permission'])) {
+          $student_update = true;
+        } else{
+          $student_update = false;
+        }
+        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+          $send_onboarding_mail = true;
+        } else{
+          $send_onboarding_mail = false;
+        }
+        if(permissionCheck(['student_enroll','All Permission'])) {
+          $student_enroll = true;
+        } else{
+          $student_enroll = false;
+        }
+        if(permissionCheck(['student_delete','All Permission'])) {
+          $student_delete = true;
+        } else{
+          $student_delete = false;
+        }
         return DataTables::of($users)
           ->addIndexColumn()
           ->addColumn('full_name', function($row){
@@ -224,20 +243,20 @@ class StudentController extends Controller
           ->addColumn('dob', function($row){
             return Carbon::createFromFormat('Y-m-d',$row->dob)->format('d-m-Y');
           })
-          ->addColumn('action', function($row){
+          ->addColumn('action', function($row) use($student_update, $send_onboarding_mail, $student_enroll, $student_delete){
             $btn = '';
-            if(permissionCheck(['student_update','student_delete','send_onboarding_mail','All Permission'])) {
+            if($student_update || $send_onboarding_mail || $student_enroll || $student_delete) {
               $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                        if(permissionCheck(['student_update','All Permission'])) {
+                        if($student_update) {
                           $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                         }
-                        if(permissionCheck(['student_update','All Permission']) && permissionCheck(['student_delete','All Permission'])) {
+                        if($student_update) {
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                        if($send_onboarding_mail) {
                           $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                                 '.csrf_field().'
                                 <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -247,11 +266,11 @@ class StudentController extends Controller
                               </form>
                               <div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck(['student_enroll','All Permission'])) {
+                        if($student_enroll) {
                           $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['student',$row->id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                           $btn.= '<div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck(['student_delete','All Permission'])) {
+                        if($student_delete) {
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("student.delete",$row->id).'" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -260,7 +279,7 @@ class StudentController extends Controller
               $btn.=    '</div>
                       </div>';
               }
-              if(permissionCheck(['student_update','All Permission'])) {
+              if($student_update) {
                 $btn.= '<a href="'.route('student.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
               }
               return $btn;

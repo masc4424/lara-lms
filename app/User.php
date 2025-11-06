@@ -1023,7 +1023,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     $state_user_count_array=array();
 
-  
 
     foreach($state_list as $key=>$value)
     {

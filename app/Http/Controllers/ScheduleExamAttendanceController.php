@@ -196,11 +196,16 @@ class ScheduleExamAttendanceController extends Controller
 
     
     //dd($result);
+    if(permissionCheck(['studentAttendance', 'All Permission'])){
+      $studentAttendance = true;
+    } else{
+      $studentAttendance = false;
+    }
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){
-          if(permissionCheck(['studentAttendance', 'All Permission'])){
+      ->addColumn('action', function($row) use($studentAttendance){
+          if($studentAttendance){
               $btn = '<a href="'.route('schedule_exam_setup.studentAttendance',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
           return $btn;
           }

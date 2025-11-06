@@ -68,6 +68,31 @@ class ProgramController extends Controller
                                 if ($request->input('search.value')) {
                                 $programs = $programs->get();
                                 }
+        if(permissionCheck(['admin_semester_inactivate','All Permission'])){
+          $admin_semester_inactivate = true;
+        } else{
+          $admin_semester_inactivate = false;
+        }
+        if(permissionCheck(['semester_assign_students','All Permission'])){
+          $semester_assign_students = true;
+        } else{
+          $semester_assign_students = false;
+        }
+        if(permissionCheck(['semester_promote_students','All Permission'])){
+          $semester_promote_students = true;
+        } else{
+          $semester_promote_students = false;
+        }
+        if(permissionCheck(['semester_delete','All Permission'])){
+          $semester_delete = true;
+        } else{
+          $semester_delete = false;
+        }
+        if(permissionCheck(['semester_update','All Permission'])){
+          $semester_update = true;
+        } else{
+          $semester_update = false;
+        }
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -77,29 +102,29 @@ class ProgramController extends Controller
               ->addColumn('promote_from', function ($row) {
                 return !empty($row->promote_from) ? $row->promote_from : '-';
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($admin_semester_inactivate, $semester_assign_students, $semester_promote_students, $semester_delete, $semester_update){
                 $btn = '';
-                if(permissionCheck(['semester_update','semester_delete','semester_assign_students','admin_semester_inactivate','All Permission'])) {
+                if($semester_update || $semester_delete || $semester_assign_students || $admin_semester_inactivate || $semester_promote_students) {
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">';
                             
-                            if(permissionCheck(['admin_semester_inactivate','All Permission'])){
+                            if($admin_semester_inactivate){
                             $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->program_id.'" data-action="'.route('courseprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                             <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['semester_assign_students','All Permission'])){
+                            if($semester_assign_students){
                             $btn.= '<a href="'.route('courseprogram.assignStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.assignStudent',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'">Assign Student</a>
                             <div class="dropdown-divider"></div>';
                             }
 
-                            if(permissionCheck(['semester_promote_students','All Permission'])){
+                            if($semester_promote_students){
                             $btn.= '<a href="'.route('courseprogram.promoteStudent',$row->program_id).'" class="dropdown-item change-status"  data-action="'.route('courseprogram.promoteStudent',$row->program_id).'" data-title="Promote Student">Promote Student</a>
                             <div class="dropdown-divider"></div>';
                             }
                           
                             
-                            if(permissionCheck(['semester_delete','All Permission'])){
+                            if($semester_delete){
                               $btn.= '<form class="form-delete" id="form_delete_'.$row->program_id.'" data-title="'.$row->name.'" action="'.route("courseprogram.delete",$row->program_id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -109,7 +134,7 @@ class ProgramController extends Controller
 
                           $btn.= '</div>
                         </div>';
-                        if(permissionCheck(['semester_update','All Permission'])){
+                        if($semester_update){
                           $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('courseprogram.update',$row->program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-pencil"></i></a>';
                         }
                 }

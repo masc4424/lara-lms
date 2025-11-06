@@ -59,17 +59,16 @@ class AdminController extends Controller
      */
 
    
-    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null,$term_id=null)
+    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null)
     {
 
 
         //permissionCheck(['user_management']);
 
         $user = Auth::user();
-        // $term_id = Terms::getActiveTerms()->term_id;
-        $activeTerm = Terms::getActiveTerms();
-        $term_id = $activeTerm ? $activeTerm->term_id : null;
-
+        $term_id = !empty(Terms::getActiveTerms()) ? Terms::getActiveTerms()->term_id : 0;
+        //$term_id = $request->get('term_id') ? (int)$request->get('term_id') : null;
+        //dd($term_id);
 
         if(Auth::user()->is_default_password_update == 'n')
         {
@@ -847,7 +846,6 @@ class AdminController extends Controller
                     ) AS t3;
 
                         ");
-                
                 
                 $attendancePercent = (int)$this->data['last_week_attendance']->percentage_of_present;
                 $courseCompletionPercent = round($this->data['course_completion'][0]->total_conducted_percentage);
