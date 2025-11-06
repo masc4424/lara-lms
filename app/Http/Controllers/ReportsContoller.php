@@ -287,17 +287,25 @@ class ReportsContoller extends Controller
         $this->data['qparam'] = '';
         
         // AUTO-SELECT FIRST SECTION IF COURSE IS SELECTED BUT NO SECTION
+        $autoSelectedSection = false;
         if ($request->course_id && !$request->section_id) {
-            $firstSection = DB::table('adm_tran_course_student')
+            $query = DB::table('adm_tran_course_student')
                 ->join('adm_mst_section', 'adm_tran_course_student.section_id', '=', 'adm_mst_section.section_id')
-                ->where('adm_tran_course_student.course_id', $request->course_id)
-                ->select('adm_mst_section.section_id', 'adm_mst_section.name')
-                ->orderBy('adm_mst_section.section_id', 'asc') // ADDED: Order by section_id to get first section
+                ->where('adm_tran_course_student.course_id', $request->course_id);
+            
+            // ADDED: Filter by academic_struct_id if provided
+            if ($request->academic_struct_id) {
+                $query->where('adm_mst_section.academic_struct_id', $request->academic_struct_id);
+            }
+            
+            $firstSection = $query->select('adm_mst_section.section_id', 'adm_mst_section.name')
+                ->orderBy('adm_mst_section.section_id', 'asc')
                 ->groupBy('adm_mst_section.section_id', 'adm_mst_section.name')
                 ->first();
                 
             if ($firstSection) {
                 $this->data['section_id'] = $firstSection->section_id;
+                $autoSelectedSection = true;
                 $request->merge(['section_id' => $firstSection->section_id]);
             }
         }
@@ -315,15 +323,22 @@ class ReportsContoller extends Controller
         $this->data['class_taken'] = 0;
         $this->data['low_attendance'] = 'N/A';
         $this->data['report_data'] = array();
+        $this->data['auto_selected_section'] = $autoSelectedSection;
         
         // Get sections for the selected course to populate dropdown
         $this->data['sections'] = [];
         if($request->course_id) {
-            $this->data['sections'] = DB::table('adm_tran_course_student')
+            $query = DB::table('adm_tran_course_student')
                 ->join('adm_mst_section', 'adm_tran_course_student.section_id', '=', 'adm_mst_section.section_id')
-                ->where('adm_tran_course_student.course_id', $request->course_id)
-                ->select('adm_mst_section.section_id', 'adm_mst_section.name')
-                ->orderBy('adm_mst_section.section_id', 'asc') // ADDED: Order sections by ID
+                ->where('adm_tran_course_student.course_id', $request->course_id);
+            
+            // ADDED: Filter sections dropdown by academic_struct_id if provided
+            if ($request->academic_struct_id) {
+                $query->where('adm_mst_section.academic_struct_id', $request->academic_struct_id);
+            }
+            
+            $this->data['sections'] = $query->select('adm_mst_section.section_id', 'adm_mst_section.name')
+                ->orderBy('adm_mst_section.section_id', 'asc')
                 ->distinct()
                 ->get();
         }
@@ -352,7 +367,6 @@ class ReportsContoller extends Controller
             }
 
             $class_taken = DB::select($class_taken_query);
-            // dd($class_taken);
             
             if(isset($class_taken[0])) {
                 $total_class_taken = $class_taken[0]->total_class_taken;
@@ -444,7 +458,6 @@ class ReportsContoller extends Controller
                             ORDER BY ps.roll_no, u.fname";
 
             $this->data['report_data'] = DB::select($report_query);
-            // dd($this->data['report_data']);
         }
         
         $this->data['programs'] = ProgramModel::getClientProgram();
