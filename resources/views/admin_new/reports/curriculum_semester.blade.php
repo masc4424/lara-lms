@@ -24,14 +24,14 @@
   <div class = "col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{ $title }}</h5>
-      {{-- @if($route_export != null)
+      @if($route_export != null)
         <button type="button" 
             class="btn btn-label-primary waves-effect form-export" 
             data-action="{{ $route_export }}"
             data-title="Export {{ $title }} as XLS file">
           <i class="ti ti-file-export me-1"></i> Export {{ $title }}
         </button>    
-      @endif --}}
+      @endif
     </div>
   </div>
 </div>
@@ -61,7 +61,7 @@
               <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-next-value="{{$program_id}}" style="width:100%">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
                 @foreach($terms as $key=>$value)
-                  <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
+                  <option value="{{$value->term_id}}" {{$term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
                 @endforeach
               </select>
             </div>
@@ -70,7 +70,7 @@
               <select id="department_id" name="department_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Department')}}" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTermOrDepartment')}}" data-next-value="{{$university_program_id}}" style="width:100%">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Department')}}</option>
                 @foreach($departments as $key=>$value)
-                  <option value="{{$value->academic_struct_id}}">{{$value->name}}</option>
+                  <option value="{{$value->academic_struct_id}}" {{$department_id == $value->academic_struct_id ? 'selected' : ''}}>{{$value->name}}</option>
                 @endforeach
               </select>
             </div>

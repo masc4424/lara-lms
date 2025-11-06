@@ -288,7 +288,7 @@ class CronController extends Controller
       )
       ->groupBy('nu.user_id')
       ->orderByDesc('nu.updated_at')
-      ->limit((int) $max_no_of_remainder)
+      // ->limit((int) $max_no_of_remainder)
       ->get();
 
     $studentUserIds = $students->pluck('user_id')->toArray();
@@ -318,26 +318,32 @@ class CronController extends Controller
         if (!empty($email_list)) 
         {
           $msg_data = NotificationMessages::where('notification_header_id', $header_id)->first();
+          $batch_size = (int) ($max_no_of_remainder);
 
-          $email_data = [
-            'msg_title'         => $msg_data->msg_title,
-            'msg_body'          => $msg_data->msg_body,
-            'email_list'        => $email_list,
-            'logo_url'          => $logo_url,
-            'institution_name' 	=> $institution_name,
-            'help_email'   			=> $help_email,
-            'course_names'      => $course_names,
-    
-          ];
+          $chunks = array_chunk($email_list, $batch_size);
+          $total_chunks = count($chunks);
 
-          Utils::sendRemainderNotificationEmail($email_data);
+          foreach ($chunks as $index => $chunked_emails) {
+            $email_data = [
+              'msg_title'         => $msg_data->msg_title,
+              'msg_body'          => $msg_data->msg_body,
+              'email_list'        => $email_list,
+              'logo_url'          => $logo_url,
+              'institution_name' 	=> $institution_name,
+              'help_email'   			=> $help_email,
+              'course_names'      => $course_names,
+      
+            ];
 
-          NotificationUser::where('notification_header_id', $header_id)
-            ->whereIn('user_id', function($query) use ($email_list) {
-              $query->select('id')
-                    ->from('users')
-                    ->whereIn('email', $email_list);
-            })->update(['is_sent' => 'y']);
+            Utils::sendRemainderNotificationEmail($email_data);
+
+            NotificationUser::where('notification_header_id', $header_id)
+              ->whereIn('user_id', function($query) use ($email_list) {
+                $query->select('id')
+                      ->from('users')
+                      ->whereIn('email', $email_list);
+              })->update(['is_sent' => 'y']);
+          }
         }
       }
 
@@ -681,6 +687,14 @@ class CronController extends Controller
           $join->on('r.routine_header_id', '=', 'rh.routine_header_id')
             ->whereBetween('r.date', [$startOfWeek, $endOfWeek]);
       })
+      ->join('adm_tran_routine_header_section as rhs', function ($join) {
+        $join->on('rhs.routine_header_id', '=', 'rh.routine_header_id')
+            ->where('rhs.is_active', '=', 'y');
+      })
+      ->leftJoin('adm_tran_routine_header_group as rhg', function ($join) {
+        $join->on('rhg.routine_header_id', '=', 'rh.routine_header_id')
+            ->where('rhg.is_active', '=', 'y');
+      })
       ->join('users as faculty', 'faculty.id', '=', 'rh.user_id')
       ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'rh.location')
       ->where('nh.is_sent', '=', 'n')
@@ -688,6 +702,11 @@ class CronController extends Controller
       ->where('nh.platform', '=', 'e')
       ->where('nh.notification_type', '=', 'rn')
       ->where('nh.client_id', '=', $client_id)
+      ->whereColumn('rhs.section_id', 'cs.section_id')
+      ->where(function ($q) {
+          $q->whereColumn('rhg.group_id', 'cs.group_id')
+            ->orWhereNull('rhg.group_id');
+      })
       ->select(
           'nu.notification_user_id',
           'u.id as user_id',
@@ -702,7 +721,13 @@ class CronController extends Controller
           'v.name as venue_name',
           'nh.notification_header_id',
           'nu.updated_at',
-          'rh.routine_type'
+          'rh.routine_type',
+          'r.routine_header_id',
+          'r.routine_id',
+          'rh.routine_type',
+          'cs.course_id',
+          'cs.section_id',
+          'cs.group_id'
       )
       ->orderBy('r.date', 'asc')
       ->orderBy('rh.start_time', 'asc')
