@@ -530,8 +530,13 @@ function displayCourse(index) {
   $("#courseCompletion").text(parseFloat(courseData.course_completion_percentage).toFixed(1) + "%");
   $("#quizAssigned").text(courseData.quiz_assigned);
 
+  // FIX: Ensure attendance_percentage is a proper number for the chart
+  const attendanceValue = parseFloat(courseData.attendance_percentage) || 0;
+  
   // Update progress circle with new data
-  $(".chart-progress").attr("data-series", courseData.attendance_percentage);
+  $(".chart-progress").attr("data-series", attendanceValue);
+  
+  console.log('Setting chart data-series to:', attendanceValue);
   
   // Reinitialize progress charts to reflect new data
   reinitializeProgressChart();
@@ -544,18 +549,29 @@ function reinitializeProgressChart() {
   // Clear existing chart and destroy any ApexCharts instance
   const chartElement = document.querySelector('.chart-progress');
   if (chartElement) {
-    // Destroy existing chart if it exists
+    // Destroy existing chart if it exists (check both ways ApexCharts might store instance)
     if (chartElement._apexChart) {
       chartElement._apexChart.destroy();
+    }
+    
+    // Alternative check for ApexCharts instance
+    const charts = window.Apex?._chartInstances;
+    if (charts) {
+      charts.forEach((chart, index) => {
+        if (chart.el === chartElement) {
+          chart.chart.destroy();
+          charts.splice(index, 1);
+        }
+      });
     }
     
     // Clear the container
     chartElement.innerHTML = '';
     
-    // Reinitialize with new data
+    // Reinitialize with new data after a short delay to ensure cleanup
     setTimeout(() => {
       initializeProgressCharts();
-    }, 100);
+    }, 150);
   }
 }
 
