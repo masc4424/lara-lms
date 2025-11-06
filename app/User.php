@@ -1023,9 +1023,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     $state_user_count_array=array();
 
+
     foreach($state_list as $key=>$value)
     {
-    
+        //dd(CommonModel::childAccountStructure(6));
 
         /*Indivitual state user count*/
 
@@ -1149,45 +1150,101 @@ WHERE
 
         /*state waise contain performance*/
 
-        $qur_states_summary_1 = DB::select("WITH conducted_classes AS (
-        SELECT
-        c.id,
-        c.title,
-        rhs.section_id,
-        asur.academic_struct_id,
-        if(count(DISTINCT sa.routine_id)>39,100,count(DISTINCT sa.routine_id)*100/40) AS indi_conducted_class_percentage,
-        COUNT(if(sa.attendence_type='1',1,null)) as present_student,
-        COUNT(if(sa.attendence_type='0',1,null)) as absent_student,
-        t1.num_school
+        $qur_states_summary_1 = DB::select("
+            SELECT
+                    t3.course_id,
+                    t3.title,
+                    SUM(t3.num_taken_class) AS total_taken_class,
+                    SUM(
+                    t3.section_wise_coursecomputaion
+                    ) AS total_section_wise_coursecomputaion,
+                    SUM(
+                    t3.section_wise_coursecomputaion
+                    ) / if(COUNT(t3.section_id)>0,COUNT(t3.section_id),100000) AS total_conducted_percentage,
+                    SUM(t3.num_absent_student) AS total_num_absent_student,
+                    SUM(t3.num_pransent_student) AS number_present_student,
+                    SUM(t3.num_student) AS total_num_student,
+                    SUM(t3.num_pransent_student) * 100 / IF(
+                    SUM(t3.num_student) > 0,
+                    SUM(t3.num_student),
+                    1000000000
+                    ) AS number_present_persentage,
+                    0 as issue_certificate
 
-        FROM adm_trn_student_attendence AS sa
-        INNER JOIN adm_tran_routine AS r
-        ON r.routine_id = sa.routine_id
-        INNER JOIN adm_tran_routine_header_section AS rhs
-        ON rhs.routine_header_id = r.routine_header_id
-        INNER JOIN adm_trn_academic_structure_user_role AS asur
-        ON asur.user_id = sa.student_id
+                    FROM
+                    (
+                    SELECT
+                    t1.course_id,
+                    t1.title,
+                    t1.section_id,
+                    t2.routine_id,
+                    t2.routine_header_id,
+                    t2.section_id AS routine_section,
+                    COUNT(DISTINCT sa.routine_id) AS num_taken_class,
+                    IF(
+                    COUNT(DISTINCT sa.routine_id) * 2.5 > 99,
+                    100,
+                    COUNT(DISTINCT sa.routine_id) * 2.5
+                    ) AS section_wise_coursecomputaion,
+                    COUNT(
+                    IF(sa.attendence_type = '0', 1, NULL)
+                    ) AS num_absent_student,
+                    COUNT(
+                    IF(sa.attendence_type = '1', 1, NULL)
+                    ) AS num_pransent_student,
+                    COUNT(sa.student_attendence_id) AS num_student
+                    FROM
+                    (
+                    SELECT
+                    c.id AS course_id,
+                    c.title,
+                    cu.section_id
+                    FROM
+                    `courses` AS c
+                    JOIN adm_trn_course_user AS cu
+                    ON
+                    c.id = cu.course_id
+                    JOIN adm_mst_section AS s
+                    ON
+                    s.section_id = cu.section_id
+                    JOIN `adm_tran_academic_struct` AS ast on s.academic_struct_id = ast.academic_struct_id
+                    
 
-        INNER JOIN courses AS c
-        ON c.id = r.course_id
-        JOIN (
-        SELECT
-        COUNT(*) AS num_school
-        FROM `adm_tran_academic_struct` AS ast
-        WHERE ast.academic_struct_id  IN(".implode(",",$child_accademic_structure_id).")
-        and ast.is_active ='y'
-        ) AS t1 ON 1 = 1
-        WHERE ".(!empty($term_id) ? "c.term_id = ".(int)$term_id." AND " : "")." asur.academic_struct_id IN (".implode(",", $child_accademic_structure_id).")
-        GROUP BY asur.academic_struct_id, c.id,rhs.section_id
-        )
-        SELECT
-        id,
-        title,
-        (sum(present_student) * 100) /if(sum(present_student)+SUM(absent_student)=0,100000,sum(present_student)+SUM(absent_student)) as number_present_persentage,
-        SUM(indi_conducted_class_percentage)/num_school AS total_conducted_percentage,
-        0 as issue_certificate
-        FROM conducted_classes
-        GROUP BY id");
+                    WHERE
+                    c.term_id = ".$term_id."
+                    and ast.academic_struct_id  IN(".implode(",",$child_accademic_structure_id).")
+                    and ast.is_active ='y'
+                    GROUP BY
+                    c.id,
+                    cu.section_id
+                    ) AS t1
+                    LEFT JOIN(
+                    SELECT
+                    r.routine_id,
+                    r.course_id,
+                    rhs.routine_header_id,
+                    rhs.section_id
+                    FROM
+                    adm_tran_routine AS r
+                    LEFT JOIN adm_tran_routine_header_section AS rhs
+                    ON
+                    rhs.routine_header_id = r.routine_header_id
+                    ) AS t2
+                    ON
+                    t2.course_id = t1.course_id AND t2.section_id = t1.section_id
+                    LEFT JOIN adm_tran_course_student AS cs
+                    ON
+                    cs.course_id = t2.course_id AND cs.section_id = t2.section_id
+                    LEFT JOIN adm_trn_student_attendence AS sa
+                    ON
+                    sa.student_id = cs.user_id AND t2.routine_id = sa.routine_id
+                    GROUP BY
+                    t1.course_id,
+                    t1.section_id
+                    ) AS t3;
+                    
+
+            ");
 
 
         //dd($qur_states_summary_1[0]);
