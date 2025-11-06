@@ -66,7 +66,7 @@ class AdminController extends Controller
         //permissionCheck(['user_management']);
 
         $user = Auth::user();
-        $term_id = !empty(Terms::getActiveTerms()) ? Terms::getActiveTerms()->term_id : 0;
+        $term_id = $request->get('term_id') ? $request->get('term_id') : (!empty(Terms::getActiveTerms()) ? Terms::getActiveTerms()->term_id : 0);
         //$term_id = $request->get('term_id') ? (int)$request->get('term_id') : null;
         //dd($term_id);
 
