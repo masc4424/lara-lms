@@ -288,7 +288,7 @@ class CronController extends Controller
       )
       ->groupBy('nu.user_id')
       ->orderByDesc('nu.updated_at')
-      ->limit((int) $max_no_of_remainder)
+      // ->limit((int) $max_no_of_remainder)
       ->get();
 
     $studentUserIds = $students->pluck('user_id')->toArray();
@@ -318,26 +318,32 @@ class CronController extends Controller
         if (!empty($email_list)) 
         {
           $msg_data = NotificationMessages::where('notification_header_id', $header_id)->first();
+          $batch_size = (int) ($max_no_of_remainder);
 
-          $email_data = [
-            'msg_title'         => $msg_data->msg_title,
-            'msg_body'          => $msg_data->msg_body,
-            'email_list'        => $email_list,
-            'logo_url'          => $logo_url,
-            'institution_name' 	=> $institution_name,
-            'help_email'   			=> $help_email,
-            'course_names'      => $course_names,
-    
-          ];
+          $chunks = array_chunk($email_list, $batch_size);
+          $total_chunks = count($chunks);
 
-          Utils::sendRemainderNotificationEmail($email_data);
+          foreach ($chunks as $index => $chunked_emails) {
+            $email_data = [
+              'msg_title'         => $msg_data->msg_title,
+              'msg_body'          => $msg_data->msg_body,
+              'email_list'        => $email_list,
+              'logo_url'          => $logo_url,
+              'institution_name' 	=> $institution_name,
+              'help_email'   			=> $help_email,
+              'course_names'      => $course_names,
+      
+            ];
 
-          NotificationUser::where('notification_header_id', $header_id)
-            ->whereIn('user_id', function($query) use ($email_list) {
-              $query->select('id')
-                    ->from('users')
-                    ->whereIn('email', $email_list);
-            })->update(['is_sent' => 'y']);
+            Utils::sendRemainderNotificationEmail($email_data);
+
+            NotificationUser::where('notification_header_id', $header_id)
+              ->whereIn('user_id', function($query) use ($email_list) {
+                $query->select('id')
+                      ->from('users')
+                      ->whereIn('email', $email_list);
+              })->update(['is_sent' => 'y']);
+          }
         }
       }
 
