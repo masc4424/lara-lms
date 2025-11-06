@@ -165,13 +165,18 @@ class StudentRegistrationController extends Controller
         if($request->input('search.value')){
           $student_result = $student_result->get();
         }
+        if(permissionCheck(['student_registration','All Permission'])) {
+          $student_registration = true;
+        } else{
+          $student_registration = false;
+        }
         return DataTables::of($student_result)
             ->addIndexColumn()
             
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($student_registration){
               $btn = '';
                 
-                if(permissionCheck(['student_registration','All Permission'])) {
+                if($student_registration) {
                   if($row->lest_term_id != $row->term_id) {
                     $btn.= '<button data-id="'.$row->ps_program_student_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                   } else {

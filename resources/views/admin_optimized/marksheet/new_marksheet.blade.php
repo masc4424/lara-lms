@@ -100,12 +100,13 @@
               <div class="col-md-3 mb-3">
                 <label for="program_id">{{ __('adminstaticword.Semesters') }} <span class="text-danger">*</span></label>
                 <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
-                  <option value="">Select {{ __('adminstaticword.Semester') }}</option>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
                 </select>
               </div>
               <div class="col-md-3 mb-3">
                 <label for="status">Status <span class="text-danger">*</span></label>
-                <select id="status" name="status" class="form-select select2 filter_multi" data-allow-clear="true">
+                <select id="status" name="status" class="form-select select2 filter_multi" data-allow-clear="true"  data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Status') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Status') }}</option>
                   <option value="not_generated">Not Generated</option>
                   <option value="generated">Generated</option>
                 </select>

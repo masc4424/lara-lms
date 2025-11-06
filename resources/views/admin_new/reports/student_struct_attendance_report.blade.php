@@ -64,7 +64,7 @@ $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
                 <p class="text-muted small mb-0">This represents how much of the courses content have you completed.</p>
               </div>
               <div class="flex-shrink-0 ms-3">
-                <div id="courseCompletionChart" style="width: 120px; height: 120px;" data-percentage="{{ $overall_completion }}"></div>
+                <div id="courseCompletionChart" style="width: 120px; height: 120px;" data-percentage="{{ $overall_completion_percentage }}"></div>
               </div>
             </div>
           </div>

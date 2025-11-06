@@ -159,7 +159,7 @@ Route::any('/api-import/APIImportIndividualData/external-link','RestApi\External
 
 Route::middleware(['switch_languages'])->group(function () {
     Route::prefix('dashboard')->group(function (){
-        Route::get('/{city_id?}/{state_id?}/{country_id?}/{term_id?}', 'AdminController@index')->name('admin.index');
+        Route::get('/{city_id?}/{state_id?}/{country_id?}', 'AdminController@index')->name('admin.index');
         Route::get('/student-engagement', 'AdminController@student_engagement')->name('admin.student_engagement');
     });
 });
@@ -2089,6 +2089,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/bulkEdit_student_profile_image/{id}', 'BulkImportContoller@bulkEdit_student_profile_image')->name('bulkimport.bulkEdit_student_profile_image');
                     Route::post('/student_profile_image_delete/{bulk_import_details_id}', 'BulkImportContoller@student_profile_image_delete')->name('bulkimport.student_profile_image_delete');
 
+                    Route::any('/bulkEditstudent_class_attendance/{id}', 'BulkImportContoller@bulkEditstudent_class_attendance')->name('bulkimport.bulkEditstudent_class_attendance');
 
                 });
 

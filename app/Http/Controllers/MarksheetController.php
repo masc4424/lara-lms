@@ -188,21 +188,34 @@ class MarksheetController extends Controller
 					$btn = '';
 
 				if (!empty($row->marksheet_course_student_id)) {
-					$btn .= '<a href="' . route('grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $row->student_id]) . '" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View">
-										<i class="ti ti-eye"></i>View
-									</a>';
-					$btn .= '<a href="'.route('student_marksheet_print.marksheet_print', $row->student_id).'" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print">
-										<i class="ti ti-printer"></i>Print
-									</a>';
-					} else {
-					$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="View">
-										<i class="ti ti-eye"></i>View
-									</a>';
-					$btn .= '<a href="javascript:void(0);" class="btn ' . $btn_class . ' btn-sm me-2 waves-effect" data-action="" data-title="Print">
-										<i class="ti ti-printer"></i>Print
-									</a>';
+					$btn .= '
+					<div class="d-flex justify-content-start gap-2">
+							<a href="' . route('grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $row->student_id]) . '" 
+								class="btn ' . $btn_class . ' btn-sm waves-effect" 
+								data-action="" data-title="View">
+									<i class="ti ti-eye me-1"></i>View
+							</a>
+							<a href="' . route('student_marksheet_print.marksheet_print', $row->student_id) . '" 
+								class="btn ' . $btn_class . ' btn-sm waves-effect" 
+								data-action="" data-title="Print">
+									<i class="ti ti-printer me-1"></i>Print
+							</a>
+					</div>';
+				} else {
+						$btn .= '
+						<div class="d-flex justify-content-start gap-2">
+								<a href="javascript:void(0);" 
+									class="btn ' . $btn_class . ' btn-sm disabled waves-effect" 
+									data-action="" data-title="View">
+										<i class="ti ti-eye me-1"></i>View
+								</a>
+								<a href="javascript:void(0);" 
+									class="btn ' . $btn_class . ' btn-sm disabled waves-effect" 
+									data-action="" data-title="Print">
+										<i class="ti ti-printer me-1"></i>Print
+								</a>
+						</div>';
 				}
-
 				return $btn;
 			})
 			->rawColumns(['action', 'full_name', 'semester', 'status'])
@@ -469,6 +482,7 @@ class MarksheetController extends Controller
 
 	public function student_marksheet_profile(Request $request, $student_id)
 	{
+		$this->data['back_url'] = url()->previous();
 		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
         ->join('adm_tran_course_student_grade as csg', function($join) {
@@ -573,6 +587,7 @@ class MarksheetController extends Controller
 
 	public function finalize_student_marksheet_profile(Request $request, $student_id)
 	{
+		$this->data['back_url'] = url()->previous();
 		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
         ->join('adm_tran_course_student_grade as csg', function($join) {
@@ -706,7 +721,8 @@ class MarksheetController extends Controller
 					'mc.name as course_name',
 					'mcs.course_credits as credit',
 					'mcs.grade_point as grade_point',
-					'mcs.name as grade'
+					'mcs.name as grade',
+					't.term_name as exam_held_in'
 				)
 			->get();
 

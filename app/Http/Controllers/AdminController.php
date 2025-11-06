@@ -59,17 +59,16 @@ class AdminController extends Controller
      */
 
    
-    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null,$term_id=null)
+    public function index(Request $request,$city_id=null,$state_id=null,$country_id=null)
     {
 
 
         //permissionCheck(['user_management']);
 
         $user = Auth::user();
-        // $term_id = Terms::getActiveTerms()->term_id;
-        $activeTerm = Terms::getActiveTerms();
-        $term_id = $activeTerm ? $activeTerm->term_id : null;
-
+        $term_id = $request->get('term_id') ? $request->get('term_id') : (!empty(Terms::getActiveTerms()) ? Terms::getActiveTerms()->term_id : 0);
+        //$term_id = $request->get('term_id') ? (int)$request->get('term_id') : null;
+        //dd($term_id);
 
         if(Auth::user()->is_default_password_update == 'n')
         {
@@ -691,83 +690,162 @@ class AdminController extends Controller
 
                 $this->data['lest_term_details'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first() :[];
 
-                $this->data['course_completion'] = DB::select("WITH conducted_classes AS (
-                          SELECT
-                            rhs.section_id,
-                            asur.academic_struct_id,
-                            if(count(DISTINCT sa.routine_id)>39,100,count(DISTINCT sa.routine_id)*100/40) AS indi_conducted_class_percentage,
-                                t1.num_school
-                          FROM adm_trn_student_attendence AS sa
-                          INNER JOIN adm_tran_routine AS r
-                          ON r.routine_id = sa.routine_id
-                          INNER JOIN adm_tran_routine_header_section AS rhs
-                          ON rhs.routine_header_id = r.routine_header_id
-                          INNER JOIN adm_trn_academic_structure_user_role AS asur
-                          ON asur.user_id = sa.student_id
-                          INNER JOIN courses AS c
-                          ON c.id = r.course_id
-                          JOIN (
-                          SELECT
-                          COUNT(*) AS num_school
-                          FROM `adm_tran_academic_struct` AS ast
-                           WHERE 
-                           -- ast.parent_academic_struct_id = 4 and
-                           ast.is_active ='y'
 
-                              ) AS t1 ON 1 = 1
-                          WHERE c.term_id = 1
-                          GROUP BY asur.academic_struct_id
-                          )
-                          SELECT
-                          SUM(indi_conducted_class_percentage)/num_school AS total_conducted_percentage
-                          FROM conducted_classes;
+
+                $this->data['course_completion'] = DB::select("
+                    SELECT
+                    t3.course_id,
+                    SUM(t3.num_taken_class) AS total_taken_class,
+                    SUM(
+                    t3.section_wise_coursecomputaion
+                    ) AS total_section_wise_coursecomputaion,
+                    SUM(
+                    t3.section_wise_coursecomputaion
+                    ) / if(COUNT(t3.section_id)>0,COUNT(t3.section_id),100000) AS total_conducted_percentage
+                    FROM
+                    (
+                    SELECT
+                    t1.course_id,
+                    t1.section_id,
+                    t2.routine_id,
+                    t2.routine_header_id,
+                    t2.section_id AS routine_section,
+                    COUNT(DISTINCT sa.routine_id) AS num_taken_class,
+                    IF(
+                    COUNT(DISTINCT sa.routine_id) * 2.5 > 99,
+                    100,
+                    COUNT(DISTINCT sa.routine_id) * 2.5
+                    ) AS section_wise_coursecomputaion,
+                    COUNT(
+                    IF(sa.attendence_type = '0', 1, NULL)
+                    ) AS num_absent_student,
+                    COUNT(
+                    IF(sa.attendence_type = '1', 1, NULL)
+                    ) AS num_pransent_student,
+                    COUNT(sa.student_attendence_id) AS num_student
+                    FROM
+                    (
+                    SELECT
+                    c.id AS course_id,
+                    cu.section_id
+                    FROM
+                    `courses` AS c
+                    JOIN adm_trn_course_user AS cu
+                    ON
+                    c.id = cu.course_id
+                    JOIN adm_mst_section AS s
+                    ON
+                    s.section_id = cu.section_id
+                    WHERE
+                    c.term_id = ".$term_id."
+                    GROUP BY
+                    c.id,
+                    cu.section_id
+                    ) AS t1
+                    LEFT JOIN(
+                    SELECT
+                    r.routine_id,
+                    r.course_id,
+                    rhs.routine_header_id,
+                    rhs.section_id
+                    FROM
+                    adm_tran_routine AS r
+                    LEFT JOIN adm_tran_routine_header_section AS rhs
+                    ON
+                    rhs.routine_header_id = r.routine_header_id
+                    ) AS t2
+                    ON
+                    t2.course_id = t1.course_id AND t2.section_id = t1.section_id
+                    LEFT JOIN adm_tran_course_student AS cs
+                    ON
+                    cs.course_id = t2.course_id AND cs.section_id = t2.section_id
+                    LEFT JOIN adm_trn_student_attendence AS sa
+                    ON
+                    sa.student_id = cs.user_id AND t2.routine_id = sa.routine_id
+                    GROUP BY
+                    t1.course_id,
+                    t1.section_id
+                    ) AS t3;
+                    ");
+
+                $this->data['last_week_course_completion'] = DB::select("
+
+                        SELECT
+                    t3.course_id,
+                    SUM(t3.num_taken_class) AS total_taken_class,
+                    SUM(
+                    t3.section_wise_coursecomputaion
+                    ) AS total_section_wise_coursecomputaion,
+                    SUM(
+                    t3.section_wise_coursecomputaion
+                    ) / if(COUNT(t3.section_id)>0,COUNT(t3.section_id),100000) AS total_conducted_percentage
+                    FROM
+                    (
+                    SELECT
+                    t1.course_id,
+                    t1.section_id,
+                    t2.routine_id,
+                    t2.routine_header_id,
+                    t2.section_id AS routine_section,
+                    COUNT(DISTINCT sa.routine_id) AS num_taken_class,
+                    IF(
+                    COUNT(DISTINCT sa.routine_id) * 2.5 > 99,
+                    100,
+                    COUNT(DISTINCT sa.routine_id) * 2.5
+                    ) AS section_wise_coursecomputaion,
+                    COUNT(
+                    IF(sa.attendence_type = '0', 1, NULL)
+                    ) AS num_absent_student,
+                    COUNT(
+                    IF(sa.attendence_type = '1', 1, NULL)
+                    ) AS num_pransent_student,
+                    COUNT(sa.student_attendence_id) AS num_student
+                    FROM
+                    (
+                    SELECT
+                    c.id AS course_id,
+                    cu.section_id
+                    FROM
+                    `courses` AS c
+                    JOIN adm_trn_course_user AS cu
+                    ON
+                    c.id = cu.course_id
+                    JOIN adm_mst_section AS s
+                    ON
+                    s.section_id = cu.section_id
+                    WHERE
+                    c.term_id = ".$term_id."
+                    GROUP BY
+                    c.id,
+                    cu.section_id
+                    ) AS t1
+                    LEFT JOIN(
+                    SELECT
+                    r.routine_id,
+                    r.course_id,
+                    rhs.routine_header_id,
+                    rhs.section_id
+                    FROM
+                    adm_tran_routine AS r
+                    LEFT JOIN adm_tran_routine_header_section AS rhs
+                    ON
+                    rhs.routine_header_id = r.routine_header_id
+                    where r.date BETWEEN DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND CURDATE()
+                    ) AS t2
+                    ON
+                    t2.course_id = t1.course_id AND t2.section_id = t1.section_id
+                    LEFT JOIN adm_tran_course_student AS cs
+                    ON
+                    cs.course_id = t2.course_id AND cs.section_id = t2.section_id
+                    LEFT JOIN adm_trn_student_attendence AS sa
+                    ON
+                    sa.student_id = cs.user_id AND t2.routine_id = sa.routine_id
+                    GROUP BY
+                    t1.course_id,
+                    t1.section_id
+                    ) AS t3;
+
                         ");
-
-                $this->data['last_week_course_completion'] = DB::select("WITH conducted_classes AS (
-                          SELECT
-                            rhs.section_id,
-                            asur.academic_struct_id,
-                            if(count(DISTINCT sa.routine_id)>39,100,count(DISTINCT sa.routine_id)*100/40) AS indi_conducted_class_percentage,
-                            t1.num_school    
-                          FROM adm_trn_student_attendence AS sa
-                          INNER JOIN adm_tran_routine AS r
-                          ON r.routine_id = sa.routine_id
-                          INNER JOIN adm_tran_routine_header_section AS rhs
-                          ON rhs.routine_header_id = r.routine_header_id
-                          INNER JOIN adm_trn_academic_structure_user_role AS asur
-                          ON asur.user_id = sa.student_id
-                          INNER JOIN courses AS c
-                          ON c.id = r.course_id
-                          JOIN (
-                          SELECT
-                          COUNT(*) AS num_school
-                          FROM `adm_tran_academic_struct` AS ast
-                          WHERE 
-                          -- ast.parent_academic_struct_id = 4 and
-                           ast.is_active ='y'
-
-                              ) AS t1 ON 1 = 1
-                          WHERE c.term_id = $term_id
-                            AND r.date BETWEEN DATE_SUB(CURDATE(), INTERVAL 7 DAY) AND CURDATE()
-                          GROUP BY asur.academic_struct_id, rhs.section_id
-                          )
-                          SELECT
-                          SUM(indi_conducted_class_percentage)/num_school AS total_conducted_percentage
-                          FROM conducted_classes;
-                        ");
-                        // dd($this->data['last_week_course_completion']);
-
-
-
-
-
-
-               
-                //dd($qur_states_summary_1);
-
-                
-
-                
                 
                 $attendancePercent = (int)$this->data['last_week_attendance']->percentage_of_present;
                 $courseCompletionPercent = round($this->data['course_completion'][0]->total_conducted_percentage);

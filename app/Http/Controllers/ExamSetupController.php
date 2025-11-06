@@ -7099,7 +7099,7 @@ class ExamSetupController extends Controller
           }
           return DataTables::of($proctoring_response_value)
             ->addIndexColumn()
-            ->addColumn('is_need_to_process', function($row) use($terms_delete, $terms_update){
+            ->addColumn('is_need_to_process', function($row) {
 
               if($row->is_need_to_process == 'y')
               {
@@ -7114,7 +7114,7 @@ class ExamSetupController extends Controller
 
               return $is_need_to_process;
             })
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($terms_delete, $terms_update){
               $btn = '';
               if($terms_update || $terms_delete) {
                 $btn = '<div class="d-inline-block">

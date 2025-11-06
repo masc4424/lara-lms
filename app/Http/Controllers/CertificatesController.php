@@ -72,7 +72,7 @@ class CertificatesController extends Controller
       $section_id = $sectionParts[0] ?? null;
       $university_program_id = $sectionParts[1] ?? null;
 
-      $this->data['students'] = CourseStudentModel::from('adm_tran_course_student as ats')
+      $students = CourseStudentModel::from('adm_tran_course_student as ats')
         ->join('users as u', 'ats.user_id', '=', 'u.id')
         ->join('courses as c', 'c.id', '=', 'ats.course_id')
         ->join('adm_tran_course_student_grade as acsg', function ($join) {
@@ -88,8 +88,12 @@ class CertificatesController extends Controller
             $query->select(DB::raw('MIN(course_student_grade_id)'))
                   ->from('adm_tran_course_student_grade')
                   ->groupBy('student_id', 'mst_course_id');
-        })
-        ->select(
+        });
+
+        if (!empty($university_program_id)) {
+          $students->where('ats.university_program_id', $university_program_id);
+        }
+        $this->data['students'] = $students->select(
             'ats.course_student_id',
             'ats.course_id',
             'ats.section_id',

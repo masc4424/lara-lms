@@ -46,15 +46,19 @@ class ScheduleResultTemplateController extends Controller
 										if ($request->input('search.value')) {              
 											$results = $results->get();
 										}
-
+				if(permissionCheck(['admin_schedule_result_template_button', 'All Permission'])){
+					$admin_schedule_result_template_button = true;
+				} else{
+					$admin_schedule_result_template_button = false;
+				}
 				return DataTables::of($results)
 					->addIndexColumn()
 					->addColumn('result_template_name', function($row){
 						return '<a href="'.route("student_marksheet_print.sample_print",1).'" class="">'.$row->result_template_name.'</a>';
 					})
-					->addColumn('action', function($row){
+					->addColumn('action', function($row) use($admin_schedule_result_template_button){
 						$btn ='';
-						if(permissionCheck(['admin_schedule_result_template_button', 'All Permission'])){
+						if($admin_schedule_result_template_button){
 							$btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("schedule_result_template.update",[$row->examination_schedule_id,$row->university_program_id,$row->program_id]).'" data-title="'.__('adminstaticword.Result').' '.__('adminstaticword.Template').'"><i class="text-primary ti ti-link"></i></a>';
 						}
 						return $btn;

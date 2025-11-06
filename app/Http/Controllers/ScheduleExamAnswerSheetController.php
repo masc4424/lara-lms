@@ -200,20 +200,30 @@ class ScheduleExamAnswerSheetController extends Controller
 
     
     //dd($result);
+    if(permissionCheck(['admin_upload_answer_sheet_presentStudent_button', 'All Permission'])){
+      $admin_upload_answer_sheet_presentStudent_button = true;
+    } else{
+      $admin_upload_answer_sheet_presentStudent_button = false;
+    }
+    if(permissionCheck(['admin_upload_answer_sheet_total_foil_student_button', 'All Permission'])){
+      $admin_upload_answer_sheet_total_foil_student_button = true;
+    } else{
+      $admin_upload_answer_sheet_total_foil_student_button = false;
+    }
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){
+      ->addColumn('action', function($row) use($admin_upload_answer_sheet_presentStudent_button){
           $btn = '';
-          if(permissionCheck(['admin_upload_answer_sheet_presentStudent_button', 'All Permission'])){
+          if($admin_upload_answer_sheet_presentStudent_button){
             $btn = '<a href="'.route('schedule_exam_setup.presentStudent',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Present Attendance"><i class="text-primary ti ti-eye"></i></a>';
           }
           return $btn;
         })
 
-        ->addColumn('student', function($row){
+        ->addColumn('student', function($row) use($admin_upload_answer_sheet_total_foil_student_button){
             $btn = '';
-            if(permissionCheck(['admin_upload_answer_sheet_total_foil_student_button', 'All Permission'])){
+            if($admin_upload_answer_sheet_total_foil_student_button){
 
 
               $btn = $row->unm_ans_paper.'/'.$row->present_student.'/'.$row->total_foil_student;
@@ -306,6 +316,11 @@ class ScheduleExamAnswerSheetController extends Controller
     $result =  DB::select($sql);
       
     //dd($result);
+    if(permissionCheck(['admin_upload_answer_sheet_exam_paper_button', 'All Permission'])){  
+      $admin_upload_answer_sheet_exam_paper_button = true;       
+    } else{
+      $admin_upload_answer_sheet_exam_paper_button = false;
+    }
     return DataTables::of($result)
       ->addIndexColumn()
 
@@ -330,8 +345,8 @@ class ScheduleExamAnswerSheetController extends Controller
           return $btn;
         })
 
-        ->addColumn('exam_paper', function($row){
-            if(permissionCheck(['admin_upload_answer_sheet_exam_paper_button', 'All Permission'])){         
+        ->addColumn('exam_paper', function($row) use($admin_upload_answer_sheet_exam_paper_button){
+            if($admin_upload_answer_sheet_exam_paper_button){         
               $btn = $row->exam_paper. ' | '.$row->paper_set;
             }
             return $btn;

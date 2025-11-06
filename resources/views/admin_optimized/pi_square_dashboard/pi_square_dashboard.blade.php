@@ -289,6 +289,7 @@
                 </div>
 
                 <!-- Certificate Issued -->
+                {{-- 
                 <div>
                   <div class="row align-items-center mb-2">
                     <div class="col-5">
@@ -300,6 +301,7 @@
                     </div>
                   </div>
                 </div>
+                --}}
               </div>
               @endif
             </div>
@@ -328,12 +330,15 @@
         <div class="d-flex flex-wrap align-items-center gap-2">
           @foreach($report_count['state'] as $report_count_key => $states_data)
             @foreach($states_data['city_list'] as $city_data_key => $city_data)
-              <a href="{{route('admin.index',['city_id'=>$city_data->academic_struct_id])}}" 
+              <a href="{{route('admin.index', [
+                  'city_id' => $city_data->academic_struct_id
+                ]) . '?' . http_build_query(['term_id' => $term_id ?? request()->get('term_id')])
+              }}" 
               class="btn btn-sm rounded-pill waves-effect waves-light city_button {{ 
-              $city_id_param==$city_data->academic_struct_id ? 'btn-primary first-active-button' 
-              : 'btn-outline-primary' 
+                $city_id_param == $city_data->academic_struct_id ? 'btn-primary first-active-button' 
+                : 'btn-outline-primary' 
               }}" data-city-name="{{$city_data->name}}">
-              <small>{{$city_data->name}}</small>
+                <small>{{$city_data->name}}</small>
               </a>
             @endforeach
           @endforeach

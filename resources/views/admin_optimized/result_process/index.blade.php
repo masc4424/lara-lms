@@ -37,7 +37,7 @@
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         <form method="post" class="form-publish-all d-none" action="{{route('grading-certificate.result_publish.publish_all')}}">
           {{ csrf_field() }}
-          <button type="submit" class="btn btn-primary waves-effect waves-light publish-user">
+          <button type="submit" class="btn btn-primary waves-effect waves-light publish-user btn-publish">
             {{__('adminstaticword.Publish')}}
           </button>
         </form>
@@ -67,25 +67,38 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <div class="col-md-4 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select a Term">
+              <label for="term_id" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.select_a_term')}}" required>
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-4 mb-3">
-              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Programs')}}</option>
+              <label for="term_id" class="form-label">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{__('adminstaticword.select_a_program')}}" required>
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
                 @foreach($university_programs as $program)
                 <option value="{{$program->university_program_id}}">{{$program->name}}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-4 mb-3">
-              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}">
-                <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Semesters')}}</option>
+              <label for="course_code" class="form-label">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} a {{__('adminstaticword.Semesters')}}" required>
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}</option>
                 @foreach($programs as $program)
                 <option value="{{$program->program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label for="course_code" class="form-label">{{ __('adminstaticword.Semester') }}</label>
+              <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} a {{__('adminstaticword.Section')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Section')}}</option>
+                @foreach($sections as $section)
+                  <option value="{{$section->section_id}}">{{$section->name}}</option>
                 @endforeach
               </select>
             </div>
@@ -106,7 +119,7 @@
     <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th></th>
+          {{-- <th></th> --}}
           <th>{{ __('adminstaticword.Term') }}</th>
           <th>{{ __('adminstaticword.Program') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
