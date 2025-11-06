@@ -24,3 +24,5 @@ ALTER TABLE `adm_client_settings_value` ADD `over_all_result_process_method` ENU
 ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `is_rcc_top_concept` ENUM('y','n') NOT NULL DEFAULT 'n' AFTER `gc_marking_scheme_header_id`;
 
 ALTER TABLE `adm_mst_ind_student_certification` ADD `certificate_no` varchar(255) NULL AFTER `publish_date`;
+
+ALTER TABLE `adm_mst_courses` ADD `full_marks` INT NULL DEFAULT NULL AFTER `t`; 
