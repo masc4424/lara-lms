@@ -1897,7 +1897,7 @@ Route::prefix('question')->group(function (){
                     Route::get('/user_structure_count_report/{academic_struct_id}', 'ReportsContoller@user_structure_count_report')->name('reports.user_structure_count_report');
                     Route::get('/student-engagement-structure/{academic_struct_id}', 'ReportsContoller@student_engagement_by_structure')->name('reports.student.engagement.by.structure');
                     Route::get('/course-by-structure/{academic_struct_id}/{term_id?}', 'ReportsContoller@course_by_structure')->name('reports.course.by.structure');
-                    Route::get('/course-structure-attendance/{academic_struct_id}', 'ReportsContoller@attendence_by_course_structure')->name('reports.course.structure.attendance');
+                    Route::get('/course-structure-attendance/{academic_struct_id}/{term_id?}', 'ReportsContoller@attendence_by_course_structure')->name('reports.course.structure.attendance');
                     Route::get('/teacher-activity-structure/{academic_struct_id}', 'ReportsContoller@teacher_activity_by_structure')->name('reports.teacherActivity.structure');
 
                     Route::any('/cityDetailsView','ReportsContoller@cityDetailsView')->name('reports.cityDetailsView');

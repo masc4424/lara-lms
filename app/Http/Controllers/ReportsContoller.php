@@ -279,14 +279,29 @@ class ReportsContoller extends Controller
 
     public function student_activity_attandance(Request $request)
     {
-        
-
         $this->data['term_id'] = isset($request->term_id) ? $request->term_id : NULL;
         $this->data['program_id'] = isset($request->program_id) ? $request->program_id : NULL;
         $this->data['course_id'] = isset($request->course_id) ? $request->course_id : NULL;
         $this->data['section_id'] = isset($request->section_id) ? $request->section_id : NULL;
         $this->data['academic_struct_id'] = isset($request->academic_struct_id) ? $request->academic_struct_id : NULL;
         $this->data['qparam'] = '';
+        
+        // AUTO-SELECT FIRST SECTION IF COURSE IS SELECTED BUT NO SECTION
+        if ($request->course_id && !$request->section_id) {
+            $firstSection = DB::table('adm_tran_course_student')
+                ->join('adm_mst_section', 'adm_tran_course_student.section_id', '=', 'adm_mst_section.section_id')
+                ->where('adm_tran_course_student.course_id', $request->course_id)
+                ->select('adm_mst_section.section_id', 'adm_mst_section.name')
+                ->orderBy('adm_mst_section.section_id', 'asc') // ADDED: Order by section_id to get first section
+                ->groupBy('adm_mst_section.section_id', 'adm_mst_section.name')
+                ->first();
+                
+            if ($firstSection) {
+                $this->data['section_id'] = $firstSection->section_id;
+                $request->merge(['section_id' => $firstSection->section_id]);
+            }
+        }
+        
         if(isset($request->term_id) && isset($request->program_id) && isset($request->course_id)) {
             $this->data['qparam'] = '?term_id='.$request->term_id.'&program_id='.$request->program_id.'&course_id='.$request->course_id;
             if(isset($request->section_id)) {
@@ -300,8 +315,24 @@ class ReportsContoller extends Controller
         $this->data['class_taken'] = 0;
         $this->data['low_attendance'] = 'N/A';
         $this->data['report_data'] = array();
+        
+        // Get sections for the selected course to populate dropdown
+        $this->data['sections'] = [];
+        if($request->course_id) {
+            $this->data['sections'] = DB::table('adm_tran_course_student')
+                ->join('adm_mst_section', 'adm_tran_course_student.section_id', '=', 'adm_mst_section.section_id')
+                ->where('adm_tran_course_student.course_id', $request->course_id)
+                ->select('adm_mst_section.section_id', 'adm_mst_section.name')
+                ->orderBy('adm_mst_section.section_id', 'asc') // ADDED: Order sections by ID
+                ->distinct()
+                ->get();
+        }
+        
         if($request->course_id && $request->term_id)
         {
+            // Use the section_id (which may be auto-selected)
+            $sectionId = $this->data['section_id'];
+            
             $class_taken_query = "SELECT COUNT(DISTINCT(sa.routine_id)) as total_class_taken 
                                     FROM `adm_trn_student_attendence` sa
                                     INNER JOIN `adm_tran_routine` r ON r.routine_id = sa.routine_id
@@ -309,13 +340,15 @@ class ReportsContoller extends Controller
                                     LEFT JOIN `adm_tran_routine_header_section` AS trhs ON trhs.routine_header_id = trh.routine_header_id
                                     INNER JOIN users u ON u.id = sa.student_id and u.user_type = 's'
                                     WHERE r.course_id = ".$request->course_id;
-            if($request->section_id)
+            
+            if($sectionId)
             {
-            $class_taken_query .= " AND trhs.section_id = ".$request->section_id;
+                $class_taken_query .= " AND trhs.section_id = ".$sectionId;
             }
+            
             if($request->academic_struct_id)
             {
-            $class_taken_query .= " AND u.academic_struct_id = ".$request->academic_struct_id;
+                $class_taken_query .= " AND u.academic_struct_id = ".$request->academic_struct_id;
             }
 
             $class_taken = DB::select($class_taken_query);
@@ -323,38 +356,31 @@ class ReportsContoller extends Controller
             if(isset($class_taken[0])) {
                 $total_class_taken = $class_taken[0]->total_class_taken;
                 $this->data['class_taken'] = $class_taken[0]->total_class_taken;
+                
                 if($total_class_taken>0) {
                     $low_attendance_query = "SELECT count(*) as low_attendance FROM (
                         SELECT
                             sa.student_id,
                             u.academic_struct_id,
                             ROUND((SUM(IF(sa.attendence_type = '1', 1, 0))*100)/$total_class_taken) AS total
-                            -- ROUND((SUM(IF(sa.attendence_type IN ('1', '0'), 1, 0))*100)/$total_class_taken) AS total
                         FROM
                             adm_trn_student_attendence sa
                         INNER JOIN adm_tran_routine r ON
                             r.routine_id = sa.routine_id
-
-
-
                         LEFT JOIN `adm_tran_routine_header` AS trh
                         ON
                             trh.routine_header_id = r.routine_header_id
                         LEFT JOIN `adm_tran_routine_header_section` AS trhs
                         ON
                             trhs.routine_header_id = trh.routine_header_id
-
-
-
-
                         INNER JOIN users u ON
                             u.id = sa.student_id and u.user_type = 's'
                         WHERE
                             r.course_id = ".$request->course_id;
 
-                    if($request->section_id)
+                    if($sectionId)
                     {
-                        $low_attendance_query .= " AND trhs.section_id = ".$request->section_id;
+                        $low_attendance_query .= " AND trhs.section_id = ".$sectionId;
                     }
 
                     if($request->academic_struct_id)
@@ -363,9 +389,6 @@ class ReportsContoller extends Controller
                     }
 
                     $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1";
-                    // $low_attendance_query .= " GROUP BY sa.student_id HAVING total < 75) as t1 INNER JOIN adm_tran_program_student ps ON
-                    //                 ps.user_id = t1.student_id" ;
-
 
                     $low_attendance = DB::select($low_attendance_query);
                     if(isset($low_attendance[0])) {
@@ -401,8 +424,8 @@ class ReportsContoller extends Controller
                                 r.routine_id = sa.routine_id AND r.course_id = ".$request->course_id."
                             WHERE cst.course_id = ".$request->course_id;
 
-            if($request->section_id) {
-                $report_query .= " AND cst.section_id = ".$request->section_id;
+            if($sectionId) {
+                $report_query .= " AND cst.section_id = ".$sectionId;
             }
 
             if($request->academic_struct_id) {
@@ -414,12 +437,11 @@ class ReportsContoller extends Controller
                             ORDER BY ps.roll_no, u.fname";
 
             $this->data['report_data'] = DB::select($report_query);
-            
-            //dd($this->data['report_data']);
         }
+        
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getClientTerms(Auth::User()->user_type);
-        //dd($this->data);
+        
         return view(view_admin.'.reports.student_activity_attandance', $this->data);
     }
 
@@ -5035,9 +5057,14 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         }
     }
 
-    public function attendence_by_course_structure(Request $request, $academic_struct_id = null)
+    public function attendence_by_course_structure(Request $request, $academic_struct_id = null, $term_id = null)
     {
         try {
+            
+            if (!$term_id) {
+                $activeTerm = Terms::getActiveTerms();
+                $term_id = $activeTerm ? $activeTerm->term_id : null;
+            }
             // Get limit from request, default to 7 (last 7 marked attendance records)
             $limit = $request->query('limit', 7);
 
@@ -5046,7 +5073,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
             if (!empty($structureIds)) {
                 foreach ($structureIds as $key => $structId) {
-                    // Courses for attendance stats
+                    // Courses for attendance stats - FIXED: Filter by term_id from courses table
                     $coursesData = MstCourse::select(
                         'adm_mst_courses.mst_courses_id as mst_course_id',
                         'courses.id as courses_id',
@@ -5055,6 +5082,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                     ->join('courses', 'adm_mst_courses.mst_courses_id', '=', 'courses.mst_courses_id')
                     ->where('adm_mst_courses.academic_struct_id', $structId)
                     ->where('adm_mst_courses.is_active', 'y')
+                    ->where('courses.term_id', $term_id)    
                     ->get();
 
                     $courseAttendanceData = [];
@@ -5066,8 +5094,8 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                         ->get(['term_id', 'term_name', 'start_date', 'end_date', 'term_type']);
 
                     foreach ($coursesData as $course) {
-                        // Get last N routines with marked attendance
-                        $routines = DB::table('adm_tran_routine as r')
+                        // FIXED: Get last N DATES with marked attendance (same as your SQL query)
+                        $distinctDates = DB::table('adm_tran_routine as r')
                             ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
                             ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
                             ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
@@ -5078,11 +5106,53 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             ->where('rh.is_active', 'y')
                             ->where('sa.is_active', 'y')
                             ->whereDate('r.created_at', '<=', now())
-                            ->select('r.routine_id', 'r.created_at as routine_date')
-                            ->groupBy('r.routine_id', 'r.created_at')
-                            ->orderBy('r.created_at', 'desc')
+                            ->select(DB::raw('DATE(r.created_at) as routine_date'))
+                            ->groupBy(DB::raw('DATE(r.created_at)'))
+                            ->orderBy(DB::raw('DATE(r.created_at)'), 'desc')
                             ->limit($limit)
-                            ->get();
+                            ->get()
+                            ->pluck('routine_date');
+
+                        // FIXED: Get routine counts per date (matching your SQL query)
+                        $routinesByDate = DB::table('adm_tran_routine as r')
+                            ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                            ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
+                            ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
+                            ->join('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                            ->where('s.academic_struct_id', $academic_struct_id)
+                            ->where('rh.course_id', $course->courses_id)
+                            ->where('r.is_active', 'y')
+                            ->where('rh.is_active', 'y')
+                            ->where('sa.is_active', 'y')
+                            ->whereIn(DB::raw('DATE(r.created_at)'), $distinctDates)
+                            ->select(
+                                DB::raw('DATE(r.created_at) as routine_date'),
+                                DB::raw('COUNT(DISTINCT r.routine_id) as total_routines')
+                            )
+                            ->groupBy(DB::raw('DATE(r.created_at)'))
+                            ->orderBy('routine_date', 'desc')
+                            ->get()
+                            ->keyBy('routine_date');
+
+                        // FIXED: Get ALL routines for those dates with their IDs
+                        $routines = collect();
+                        if ($distinctDates->count() > 0) {
+                            $routines = DB::table('adm_tran_routine as r')
+                                ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
+                                ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
+                                ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
+                                ->join('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                                ->where('s.academic_struct_id', $academic_struct_id)
+                                ->where('rh.course_id', $course->courses_id)
+                                ->where('r.is_active', 'y')
+                                ->where('rh.is_active', 'y')
+                                ->where('sa.is_active', 'y')
+                                ->whereIn(DB::raw('DATE(r.created_at)'), $distinctDates)
+                                ->select('r.routine_id', 'r.created_at as routine_date')
+                                ->groupBy('r.routine_id', 'r.created_at')
+                                ->orderBy('r.created_at', 'desc')
+                                ->get();
+                        }
 
                         $courseAttendanceStats = [
                             'course_id' => $course->courses_id,
@@ -5100,7 +5170,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
                         if ($routines->count() > 0) {
                             $routineIds = $routines->pluck('routine_id')->toArray();
-                            $courseAttendanceStats['total_classes'] = $routines->count();
+                            
+                            // FIXED: Use the actual routine counts from the query
+                            $totalClasses = $routinesByDate->sum('total_routines');
+                            $courseAttendanceStats['total_classes'] = $totalClasses;
 
                             $students = DB::table('users')
                                 ->where('academic_struct_id', $structId)
@@ -5125,73 +5198,39 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                 $courseAttendanceStats['attendance_percentage'] = round(($presentCount / $totalRecords) * 100, 2);
                             }
 
-                            if ($routines->count() > 0) {
-                                $courseAttendanceStats['average_attendance_per_class'] = round($totalRecords / $routines->count(), 2);
+                            if ($totalClasses > 0) {
+                                $courseAttendanceStats['average_attendance_per_class'] = round($totalRecords / $totalClasses, 2);
                             }
 
-                            // Get detailed attendance per routine date
+                            // FIXED: Get detailed attendance per date with correct routine counts
                             $dailyAttendance = DB::table('adm_trn_student_attendence as sa')
                                 ->join('adm_tran_routine as r', 'sa.routine_id', '=', 'r.routine_id')
                                 ->join('adm_tran_routine_header as rh', 'r.routine_header_id', '=', 'rh.routine_header_id')
                                 ->whereIn('sa.routine_id', $routineIds)
                                 ->where('sa.is_active', 'y')
                                 ->select(
-                                    'r.routine_id',
                                     DB::raw('DATE(r.created_at) as date'),
+                                    DB::raw('COUNT(DISTINCT r.routine_id) as total_routines'),
                                     DB::raw('COUNT(*) as total_records'),
                                     DB::raw('SUM(CASE WHEN sa.attendence_type = "1" THEN 1 ELSE 0 END) as present'),
                                     DB::raw('SUM(CASE WHEN sa.attendence_type = "0" THEN 1 ELSE 0 END) as absent'),
                                     DB::raw('ROUND((SUM(CASE WHEN sa.attendence_type = "1" THEN 1 ELSE 0 END) / COUNT(*)) * 100, 2) as percentage')
                                 )
-                                ->groupBy('r.routine_id', DB::raw('DATE(r.created_at)'))
+                                ->groupBy(DB::raw('DATE(r.created_at)'))
                                 ->orderBy(DB::raw('DATE(r.created_at)'), 'desc')
                                 ->get();
 
-                            // Group by date and average the attendance for multiple routines on same date
-                            $dailyAttendanceGrouped = [];
-                            foreach ($dailyAttendance as $item) {
-                                $date = $item->date;
-                                
-                                if (!isset($dailyAttendanceGrouped[$date])) {
-                                    $dailyAttendanceGrouped[$date] = [
-                                        'date' => $date,
-                                        'day' => date('D', strtotime($date)),
-                                        'routine_ids' => [],
-                                        'total_records' => 0,
-                                        'present' => 0,
-                                        'absent' => 0,
-                                        'percentages' => []
-                                    ];
-                                }
-                                
-                                $dailyAttendanceGrouped[$date]['routine_ids'][] = $item->routine_id;
-                                $dailyAttendanceGrouped[$date]['total_records'] += $item->total_records;
-                                $dailyAttendanceGrouped[$date]['present'] += $item->present;
-                                $dailyAttendanceGrouped[$date]['absent'] += $item->absent;
-                                $dailyAttendanceGrouped[$date]['percentages'][] = $item->percentage;
-                            }
-
-                            // Calculate averaged percentage for each date
-                            $courseAttendanceStats['daily_attendance'] = array_map(function($item) {
-                                $avgPercentage = count($item['percentages']) > 0 
-                                    ? round(array_sum($item['percentages']) / count($item['percentages']), 2) 
-                                    : 0;
-                                
+                            $courseAttendanceStats['daily_attendance'] = $dailyAttendance->map(function($item) {
                                 return [
-                                    'routine_ids' => implode(',', $item['routine_ids']), // Show all routine IDs
-                                    'date' => $item['date'],
-                                    'day' => $item['day'],
-                                    'total_records' => $item['total_records'],
-                                    'present' => $item['present'],
-                                    'absent' => $item['absent'],
-                                    'percentage' => $avgPercentage
+                                    'date' => $item->date,
+                                    'day' => date('D', strtotime($item->date)),
+                                    'total_routines' => $item->total_routines,
+                                    'total_records' => $item->total_records,
+                                    'present' => $item->present,
+                                    'absent' => $item->absent,
+                                    'percentage' => $item->percentage
                                 ];
-                            }, $dailyAttendanceGrouped);
-
-                            // Sort by date descending
-                            usort($courseAttendanceStats['daily_attendance'], function($a, $b) {
-                                return strtotime($b['date']) - strtotime($a['date']);
-                            });
+                            })->toArray();
                         }
 
                         $courseAttendanceData[] = $courseAttendanceStats;
@@ -5279,9 +5318,9 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 }
             }
 
-            // Chart preparation - aggregate daily attendance from all courses with AVERAGING for duplicate dates
+            // FIXED: Chart preparation - use routine counts instead of attendance record counts
             $chartDataMap = [];
-            
+
             foreach ($attendanceDataCheck as $structData) {
                 foreach ($structData['courses_attendance'] as $courseData) {
                     foreach ($courseData['daily_attendance'] as $dailyData) {
@@ -5291,38 +5330,34 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             $chartDataMap[$date] = [
                                 'date' => $date,
                                 'day' => $dailyData['day'],
-                                'entries' => []
+                                'total_routines' => 0,
+                                'total_present' => 0,
+                                'total_absent' => 0,
+                                'total_records' => 0
                             ];
                         }
                         
-                        // Store each entry to calculate average later
-                        $chartDataMap[$date]['entries'][] = [
-                            'total' => $dailyData['total_records'],
-                            'present' => $dailyData['present']
-                        ];
+                        // Accumulate direct counts
+                        $chartDataMap[$date]['total_routines'] += $dailyData['total_routines'];
+                        $chartDataMap[$date]['total_present'] += $dailyData['present'];
+                        $chartDataMap[$date]['total_absent'] += $dailyData['absent'];
+                        $chartDataMap[$date]['total_records'] += $dailyData['total_records'];
                     }
                 }
             }
 
-            // Convert to array and calculate AVERAGE percentages for duplicate dates
+            // Convert to array with direct counts
             $chartData = [];
             foreach ($chartDataMap as $date => $data) {
-                $totalPercentage = 0;
-                $entryCount = count($data['entries']);
-                
-                // Calculate percentage for each entry and average them
-                foreach ($data['entries'] as $entry) {
-                    if ($entry['total'] > 0) {
-                        $totalPercentage += ($entry['present'] / $entry['total']) * 100;
-                    }
-                }
-                
-                $averagePercentage = $entryCount > 0 ? round($totalPercentage / $entryCount, 0) : 0;
-                
                 $chartData[] = [
                     'date' => $date,
                     'day' => strtoupper($data['day']),
-                    'percentage' => $averagePercentage
+                    'total_routines' => $data['total_routines'],
+                    'total_present' => $data['total_present'],
+                    'total_absent' => $data['total_absent'],
+                    'total_records' => $data['total_records'],
+                    'percentage' => $data['total_records'] > 0 ? 
+                        round(($data['total_present'] / $data['total_records']) * 100, 2) : 0
                 ];
             }
 
@@ -5341,6 +5376,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 'message' => 'Attendance data retrieved successfully',
                 'data' => [
                     'academic_structure_id' => $academic_struct_id,
+                    'term_id' => $term_id, // ADDED: Include term_id in response
                     'structure_ids' => $structureIds,
                     'attendance_data' => $attendanceDataCheck,
                     'chart_data' => $chartData,

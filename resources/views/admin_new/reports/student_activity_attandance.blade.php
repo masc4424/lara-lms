@@ -83,11 +83,17 @@
 
 
   <div class="col-md-2 mb-2">
-    <div class="form-group">
-      <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Section">
-        <option value="">Select Section</option>
-      </select>
-    </div>
+      <div class="form-group">
+          <select id="section_id" name="section_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Section">
+              <option value="">Select Section</option>
+              @foreach($sections as $section)
+                  <option value="{{ $section->section_id }}" 
+                      {{ $section_id == $section->section_id ? 'selected' : '' }}>
+                      {{ $section->name }}
+                  </option>
+              @endforeach
+          </select>
+      </div>
   </div>
   <div class="col-md-2 mb-2">
     <button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
