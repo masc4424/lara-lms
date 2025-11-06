@@ -1268,15 +1268,16 @@ class CourseController extends Controller
       } else {
         DB::beginTransaction();
         try {
-          $term_id = 1;
+          //$term_id = 1;
           foreach($request->course_student_id as $user_id)
           {
+            $term_id = ProgramStudentModel::where(['user_id' => $user_id, 'client_id' => Auth::user()->client_id])->select('term_id')->first();
             $input = array(
               'course_id' => $id,
               'section_id' => $sid,
               'university_program_id' => $up_id ? $up_id : null,
               'user_id' => $user_id,
-              'term_id' => $term_id,
+              'term_id' => $term_id->term_id,
               'client_id' => Auth::User()->client_id,
               'created_by' => Auth::User()->id
             );

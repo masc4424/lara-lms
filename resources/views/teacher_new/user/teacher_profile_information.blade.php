@@ -290,7 +290,7 @@
 
               @if($phd_detials_data_exist == 'y')
    
-                 <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}" data-title="Edit PHD Detials" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
+                 <a data-reason="edit" class="text-black btn-icon item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}" data-title="Edit PHD Details" href="javascript:void(0);"><i class="ti ti-edit"></i></a>
 
               @endif
 
@@ -321,8 +321,8 @@
                 <p class="text-center text-muted">No PDH are added yet</p>
 
                 <a data-reason="add" class="btn btn-primary waves-effect waves-light item-edit form-open-professional-experience mx-xxl-n5" data-action="{{route('user.edit_teacher_phd_detials')}}"
-                           data-title="{{ $phd_detials_data_exist == 'y' ? 'Edit' : 'Add' }} PHD Detials" 
-                           href="javascript:void(0);"><i class="ti ti-plus me-1"></i> PHD Detials</a>
+                           data-title="{{ $phd_detials_data_exist == 'y' ? 'Edit' : 'Add' }} PHD Details" 
+                           href="javascript:void(0);"><i class="ti ti-plus me-1"></i> PHD Details</a>
                 </a>
               </div>
               @endif
