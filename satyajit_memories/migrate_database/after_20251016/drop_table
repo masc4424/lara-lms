@@ -3,3 +3,5 @@ DROP TABLE adm_tran_marksheet_course_student;
 DROP TABLE adm_tran_marksheet_header;
 
 DROP TABLE adm_tran_marksheet_ind_student;
+
+DROP TABLE adm_tran_active_course_student_grade;
