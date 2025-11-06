@@ -41,8 +41,6 @@ window.onload = (function () {
       datatable: true
     };
     loadDT(dt_ajax_table, config);
-
-    $('.form-export').removeClass('disabled');
   });
   
   $(document).ready(function () {
@@ -63,8 +61,6 @@ window.onload = (function () {
   
     $('#term_id, #department_id, #university_program_id').on('change', function () {
       toggleSearchButton();
-
-      $('.form-export').addClass('disabled');
     });
     
     // Get URL parameters

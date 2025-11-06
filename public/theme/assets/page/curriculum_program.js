@@ -159,6 +159,8 @@ window.onload = (function () {
 
     // Initialize or reload datatable
     dataTable = $(dt_ajax_table).DataTable(config);
+
+    $('.form-export').removeClass('disabled');
   });
 
   $(document).ready(function () {
@@ -177,6 +179,9 @@ window.onload = (function () {
 
     $('#term_id, #department_id').on('change', function () {
       toggleSearchButton();
+
+      $('.form-export').addClass('disabled');
+
     });
   });
 
