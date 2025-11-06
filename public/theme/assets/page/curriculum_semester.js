@@ -27,7 +27,7 @@ window.onload = (function () {
           },
           pageLength: 100
         };
-        loadDT(dt_ajax_table, config);
+        //loadDT(dt_ajax_table, config);
       }
     
       $(document).on('click', '#search', function() {

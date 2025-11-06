@@ -5644,39 +5644,50 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
                 $data = DB::Select("
                     SELECT
-                        up.name as program_name,
-                        c.*
+                        COUNT(DISTINCT upcs.program_id) AS number_semester,
+                        COUNT(DISTINCT upc.mst_courses_id) AS number_course,
+                        up.name as university_program,
+                        aw.name as level_of_study
                     FROM
                         `courses` AS c
-                        JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
-                        JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id
-                        JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
-                        JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
-                        JOIN adm_mst_program as p on p.program_id = upcs.program_id
+                    JOIN adm_mst_university_program_course AS upc
+                    ON
+                        upc.mst_courses_id = c.mst_courses_id
+                    JOIN adm_mst_university_program AS up
+                    ON
+                        up.university_program_id = upc.university_program_id
+                    JOIN adm_mst_award as aw on aw.award_id =up.award_id    
+                    JOIN adm_mst_university_program_course_semester AS upcs
+                    ON
+                        upcs.university_program_course_id = upc.university_program_course_id
+                    JOIN adm_mst_program AS p
+                    ON
+                        p.program_id = up.duration
                     WHERE c.client_id = $client_id AND c.term_id = $term_id AND up.academic_struct_id = $department_id  " . $custom_condition ."
-                    GROUP BY up.university_program_id;
+                    GROUP BY
+                        up.university_program_id;    
                 ");
 
                 
                 return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('name', function($row){
-                    $name = $row->program_name;
+                    $name = $row->university_program;
                     return $name;
                   })
 
                 ->addColumn('level_of_study', function($row){
-                    return 'UG';
+                    return $row->level_of_study;
                   })
                 ->addColumn('semester_count', function ($row)  {
-                    return '4';
+                    return $row->number_semester;
                 })
                 ->addColumn('no_of_courses', function ($row)  {
-                    return '9';
+                    return $row->number_course;
                 })
-                ->addColumn('completion', function ($row)  {
-                    return '76%';
-                })
+                // ->addColumn('completion', function ($row)  {
+                //     return '76%';
+                // })
                                     
                 ->addColumn('actions', function ($row) {
                     $btn = '<a href="' . route('reports.curriculum_semester') . '" 
@@ -5685,17 +5696,15 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             </a>';
                     return $btn;
                 })                        
-                ->rawColumns(['name', 'level_of_study', 'semester_count', 'no_of_courses', 'completion', 'actions'])
+                ->rawColumns(['name', 'level_of_study', 'semester_count', 'no_of_courses', 'actions'])
                 ->make(true);
-            } else {
-                return response()->json(['error' => 'Term and Department are required.'], 400);
-            }
+            } 
         }
 
         $this->data['title'] = 'Program';
         $this->data['terms'] = Terms::getClientTerms();
         $this->data['departments'] = AcademicStructModel::where([
-            'academic_type_id' => 2,
+            //'academic_type_id' => 2,
             'client_id' => $client_id,
             'is_active' => 'y'
         ])->get();
@@ -5724,28 +5733,66 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $university_program_id = $request->input('university_program_id');
         $program_id = $request->input('program_id');
         
-        if($request->ajax()) {                
-            $data = ProgramModel::where('client_id', $client_id);
+        if($request->ajax()) {   
+            if (!empty($term_id) && !empty($department_id) && !empty($university_program_id)) {
+                $custom_condition = '';
+                if (!empty($parentChildAccount)) {
+                    $parentChildAccount = implode(',', $parentChildAccount);
+                    $custom_condition .= ' AND up.academic_struct_id IN (' . $parentChildAccount . ')';
+                }
+                if ($request->input('program_id')) {
+                    $custom_condition .= ' AND up.university_program_id = ' . $request->input('university_program_id');
+                }             
+                $data = DB::Select("
+                    SELECT
+                        c.id,
+                        p.name as semester_name,
+                        c.title,
+                        c.course_code,
+                        up.name as university_program,
+                        COUNT(DISTINCT cu.`section_id`,if(cu.`university_program_id`,cu.`university_program_id`,1)) as num_section
+                        ,COUNT(DISTINCT cs.user_id) as num_user
+                    FROM
+                        `courses` AS c
+                    JOIN adm_mst_university_program_course AS upc
+                    ON
+                        upc.mst_courses_id = c.mst_courses_id
+                    JOIN adm_mst_university_program_course_semester AS upcs
+                    ON
+                        upcs.university_program_course_id = upc.university_program_course_id
+                    JOIN adm_mst_program as p ON p.program_id=upcs.program_id    
+                    JOIN adm_mst_university_program AS up
+                    ON
+                        up.university_program_id = upc.university_program_id
+                    LEFT JOIN adm_trn_course_user as cu on cu.course_id = c.id    
+                    left JOIN adm_tran_program_student as ps on ps.university_program_id= up.university_program_id
+                    AND ps.term_id = c.term_id and upcs.program_id=ps.program_id and ps.is_active='y' AND ps.is_delete='n'
+                    left JOIN adm_tran_course_student as cs on cs.course_id=c.id and cs.user_id = ps.user_id 
+                    left JOIN users as u on u.id=cs.user_id and u.status=1 and u.is_deleted='n'
+                    WHERE c.client_id = $client_id AND c.term_id = $term_id AND up.academic_struct_id = $department_id AND up.university_program_id = $university_program_id  " . $custom_condition ."
+                    GROUP BY
+                        up.university_program_id,upcs.program_id,c.id;
+                ");
                      
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('name', function($row){
-                    $name = $row->name;
+                    $name = $row->semester_name;
                     return $name;
                   })
 
                 ->addColumn('course', function($row){
                     return '<div class="d-flex justify-content-start align-items-center">
                     <div class="d-flex flex-column">
-                      <span>Computer Aided Engineering Drawing</span>
-                      <small class="emp_post text-truncate text-muted">BCEDK203/203</small>
+                      <span>'.$row->title.'</span>
+                      <small class="emp_post text-truncate text-muted">'.$row->course_code.'</small>
                     </div>
                   </div>';                  })
                 ->addColumn('section_count', function ($row)  {
-                    return '4';
+                    return $row->num_section;
                 })
                 ->addColumn('no_of_students', function ($row)  {
-                    return '45';
+                    return $row->num_user;
                 })
                                     
                 ->addColumn('actions', function ($row) {
@@ -5758,12 +5805,17 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 
                 ->rawColumns(['name', 'course', 'section_count', 'no_of_students', 'actions'])
                 ->make(true);
+            }
         }
             
 
         $this->data['title'] = 'Semester';
         $this->data['terms'] = Terms::getClientTerms();
-        $this->data['departments'] = AcademicStructModel::where(['academic_type_id' => 2, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->get();
+        $this->data['departments'] = AcademicStructModel::where([
+            // 'academic_type_id' => 2,
+            'client_id' => Auth::user()->client_id, 
+            'is_active' => 'y'])
+            ->get();
 
         return view(view_admin . '.reports.curriculum_semester', $this->data);     
     }

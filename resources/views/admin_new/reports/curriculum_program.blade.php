@@ -103,7 +103,7 @@
                   <th>Level Of Study</th>
                   <th>Semester Count</th>
                   <th>Number Of Courses</th>
-                  <th>Completion %</th>
+                  {{-- <th>Completion %</th> --}}
                   <th>Action</th>
               </tr>
           </thead>
