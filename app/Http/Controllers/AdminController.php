@@ -66,9 +66,9 @@ class AdminController extends Controller
         //permissionCheck(['user_management']);
 
         $user = Auth::user();
-        $term_id = $request->get('term_id') ? $request->get('term_id') : (!empty(Terms::getActiveTerms()) ? Terms::getActiveTerms()->term_id : 0);
+        $term_id = (int)($request->get('term_id') ? $request->get('term_id') : (!empty(Terms::getActiveTerms()) ? Terms::getActiveTerms()->term_id : 0));
         //$term_id = $request->get('term_id') ? (int)$request->get('term_id') : null;
-        //dd($term_id);
+        // dd($term_id);
 
         if(Auth::user()->is_default_password_update == 'n')
         {
@@ -665,12 +665,14 @@ class AdminController extends Controller
 
                 $this->data['last_week_attendance'] =  DB::table('adm_trn_student_attendence as sa')
                 ->join('adm_tran_routine as r', 'r.routine_id', '=', 'sa.routine_id')
+                ->join('courses as c', 'c.id', '=', 'r.course_id')
                 ->selectRaw('
                 COUNT(sa.student_attendence_id) AS num_student,
                 COUNT(IF(sa.attendence_type = "1", 1, NULL)) AS num_prasent_student,
                 COUNT(IF(sa.attendence_type = "0", 1, NULL)) AS num_absent_student,
                 (COUNT(IF(sa.attendence_type = "1", 1, NULL)) * 100 / COUNT(sa.student_attendence_id)) AS percentage_of_present
                 ')
+                ->where('c.term_id', $term_id)
                 ->whereBetween('r.date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'), DB::raw('CURDATE()')])
                 ->first();
 
@@ -678,17 +680,20 @@ class AdminController extends Controller
 
                 $this->data['last_2week_attendance'] =  DB::table('adm_trn_student_attendence as sa')
                 ->join('adm_tran_routine as r', 'r.routine_id', '=', 'sa.routine_id')
+                ->join('courses as c', 'c.id', '=', 'r.course_id')
                 ->selectRaw('
                 COUNT(sa.student_attendence_id) AS num_student,
                 COUNT(IF(sa.attendence_type = "1", 1, NULL)) AS num_prasent_student,
                 COUNT(IF(sa.attendence_type = "0", 1, NULL)) AS num_absent_student,
                 (COUNT(IF(sa.attendence_type = "1", 1, NULL)) * 100 / COUNT(sa.student_attendence_id)) AS percentage_of_present
                 ')
+                ->where('c.term_id', $term_id)
                 ->whereBetween('r.date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 15 DAY)'), DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)')])
                 ->first();
 
-
-                $this->data['lest_term_details'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first() :[];
+                // dd($term_id);
+                $this->data['lest_term_details'] = Terms::where('client_id', Auth::user()->client_id)->where('term_id', $term_id)->orderBy('ordering_key', 'DESC')->first() ?? Terms::getActiveTerms();
+                // dd($this->data['lest_term_details']);
 
 
 
@@ -855,6 +860,8 @@ class AdminController extends Controller
                   'courseCompletionPercent' => $courseCompletionPercent,
                 );
                 $this->data['chartData'] = json_encode($chartData);
+                $this->data['term_id'] = $term_id;
+                // dd($this->data['term_id'] = $term_id);
                 return view(theme_admin.'.pi_square_dashboard.pi_square_dashboard', $this->data);
 
                 
