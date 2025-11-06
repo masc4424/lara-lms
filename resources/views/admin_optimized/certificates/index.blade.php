@@ -196,11 +196,11 @@
 
           <div class="d-flex justify-content-between gap-1 mt-2">
             <a href="{{ route('grading-certificate.certificates.course_certificate.unpublish_view_students', ['course_id' => $details['course_id']]) }}" 
-              class="btn btn-primary btn-sm mt-1">
+              class="btn btn-primary">
               View Students
             </a>
 
-            <a class="btn btn-primary btn-sm mt-1" 
+            <a class="btn btn-primary" 
               href="{{ route('grading-certificate.certificates.course_certificate.publish_view_students', ['course_id' => $details['course_id']]) }}">
               Publish Students
             </a>
