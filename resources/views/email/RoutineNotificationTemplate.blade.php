@@ -48,9 +48,13 @@
                     <div style="font-size:13px; color:#666; margin-top:3px;">
                       {{ $routine->instructor_name }} |
                       {{ $routine->routine_type == 'on' ? 'Online' : 'Offline' }} |
-                      <a href="{{ $routine->class_joining_link ?? '#' }}" style="color:#7367f0; text-decoration:none;">
+                      @if(!empty($routine->class_joining_link))
+                        <a href="{{ $routine->class_joining_link }}" style="color:#7367f0; text-decoration:none;">
+                          {{ $routine->venue_name ?? 'Join Link' }}
+                        </a>
+                      @else
                         {{ $routine->venue_name ?? 'Join Link' }}
-                      </a>
+                      @endif
                     </div>
                   </td>
 

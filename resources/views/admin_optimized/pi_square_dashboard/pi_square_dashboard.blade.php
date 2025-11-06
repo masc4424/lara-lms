@@ -289,6 +289,7 @@
                 </div>
 
                 <!-- Certificate Issued -->
+                {{-- 
                 <div>
                   <div class="row align-items-center mb-2">
                     <div class="col-5">
@@ -300,6 +301,7 @@
                     </div>
                   </div>
                 </div>
+                --}}
               </div>
               @endif
             </div>
@@ -367,7 +369,7 @@
               <td>{{$institute_value->Admin}}</td>
               <td>{{$institute_value->institute_certificate_issued}}</td>
               <td>
-                <a href="{{ route('reports.user_structure_count_report', $institute_value->academic_struct_id) }}" class="btn btn-label-primary">
+                <a href="{{ route('reports.user_structure_count_report', ['academic_struct_id' => $institute_value->academic_struct_id, 'term_id' => $term_id ?? null]) }}" class="btn btn-label-primary">
                   <i class="ti ti-arrow-right"></i>
                 </a>
               </td>

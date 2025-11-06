@@ -587,6 +587,7 @@ class MarksheetController extends Controller
 
 	public function finalize_student_marksheet_profile(Request $request, $student_id)
 	{
+		$this->data['back_url'] = url()->previous();
 		$marksheets = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
         ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
         ->join('adm_tran_course_student_grade as csg', function($join) {
@@ -720,7 +721,8 @@ class MarksheetController extends Controller
 					'mc.name as course_name',
 					'mcs.course_credits as credit',
 					'mcs.grade_point as grade_point',
-					'mcs.name as grade'
+					'mcs.name as grade',
+					't.term_name as exam_held_in'
 				)
 			->get();
 

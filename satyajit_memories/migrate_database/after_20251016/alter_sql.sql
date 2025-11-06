@@ -26,3 +26,7 @@ ALTER TABLE `adm_mst_gc_marking_scheme_header` ADD `is_rcc_top_concept` ENUM('y'
 ALTER TABLE `adm_mst_ind_student_certification` ADD `certificate_no` varchar(255) NULL AFTER `publish_date`;
 
 ALTER TABLE `adm_mst_courses` ADD `full_marks` INT NULL DEFAULT NULL AFTER `t`;
+
+ALTER TABLE `adm_mst_venue_type` ADD `is_room` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `venue_type_id`;
+
+ALTER TABLE `adm_tran_venue` ADD `parent_venue_id` INT NULL DEFAULT NULL AFTER `venue_id`;

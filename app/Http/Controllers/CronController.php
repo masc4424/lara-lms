@@ -681,6 +681,14 @@ class CronController extends Controller
           $join->on('r.routine_header_id', '=', 'rh.routine_header_id')
             ->whereBetween('r.date', [$startOfWeek, $endOfWeek]);
       })
+      ->join('adm_tran_routine_header_section as rhs', function ($join) {
+        $join->on('rhs.routine_header_id', '=', 'rh.routine_header_id')
+            ->where('rhs.is_active', '=', 'y');
+      })
+      ->leftJoin('adm_tran_routine_header_group as rhg', function ($join) {
+        $join->on('rhg.routine_header_id', '=', 'rh.routine_header_id')
+            ->where('rhg.is_active', '=', 'y');
+      })
       ->join('users as faculty', 'faculty.id', '=', 'rh.user_id')
       ->leftJoin('adm_tran_venue as v', 'v.venue_id', '=', 'rh.location')
       ->where('nh.is_sent', '=', 'n')
@@ -688,6 +696,11 @@ class CronController extends Controller
       ->where('nh.platform', '=', 'e')
       ->where('nh.notification_type', '=', 'rn')
       ->where('nh.client_id', '=', $client_id)
+      ->whereColumn('rhs.section_id', 'cs.section_id')
+      ->where(function ($q) {
+          $q->whereColumn('rhg.group_id', 'cs.group_id')
+            ->orWhereNull('rhg.group_id');
+      })
       ->select(
           'nu.notification_user_id',
           'u.id as user_id',
@@ -702,7 +715,13 @@ class CronController extends Controller
           'v.name as venue_name',
           'nh.notification_header_id',
           'nu.updated_at',
-          'rh.routine_type'
+          'rh.routine_type',
+          'r.routine_header_id',
+          'r.routine_id',
+          'rh.routine_type',
+          'cs.course_id',
+          'cs.section_id',
+          'cs.group_id'
       )
       ->orderBy('r.date', 'asc')
       ->orderBy('rh.start_time', 'asc')
