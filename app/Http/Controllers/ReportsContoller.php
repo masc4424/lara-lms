@@ -5627,6 +5627,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['term_id'] = $request->input('term_id');
         $this->data['department_id'] = $request->input('department_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
+        if(permissionCheck(['semester_attendance_export','All Permission'])){
+            $this->data['route_export'] = route('reports.semester_attendance.export');
+            } else{
+            $this->data['route_export'] = null;
+        }
 
         $term_id = $request->input('term_id');
         $department_id = $request->input('department_id');
@@ -5647,6 +5652,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                         COUNT(DISTINCT upcs.program_id) AS number_semester,
                         COUNT(DISTINCT upc.mst_courses_id) AS number_course,
                         up.name as university_program,
+                        up.university_program_id,
                         aw.name as level_of_study
                     FROM
                         `courses` AS c
@@ -5689,8 +5695,12 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 //     return '76%';
                 // })
                                     
-                ->addColumn('actions', function ($row) {
-                    $btn = '<a href="' . route('reports.curriculum_semester') . '" 
+                ->addColumn('actions', function ($row) use ($term_id, $department_id) {
+                    $btn = '<a href="' . route('reports.curriculum_semester', [
+                                'term_id' => $term_id,
+                                'department_id' => $department_id,
+                                'university_program_id' => $row->university_program_id
+                            ]) . '" 
                                 class="btn btn-sm btn-icon btn-label-primary">
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
@@ -5727,6 +5737,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['department_id'] = $request->input('department_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['program_id'] = $request->input('program_id');
+        if(permissionCheck(['semester_attendance_export','All Permission'])){
+            $this->data['route_export'] = route('reports.semester_attendance.export');
+            } else{
+            $this->data['route_export'] = null;
+        }
                        
         $term_id = $request->input('term_id');
         $department_id = $request->input('department_id');
@@ -5836,6 +5851,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['program_id'] = $request->input('program_id');
         $this->data['course_id'] = $request->input('course_id');
+        if(permissionCheck(['semester_attendance_export','All Permission'])){
+            $this->data['route_export'] = route('reports.semester_attendance.export');
+            } else{
+            $this->data['route_export'] = null;
+        }
                        
         $term_id = $request->input('term_id');
         $department_id = $request->input('department_id');
