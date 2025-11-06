@@ -38,7 +38,7 @@
   <div class="col-12">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
       <div class="d-flex align-items-center gap-2">
-        <a href="{{ route('teacher.routine.index') }}" class="text-dark">
+        <a href="{{ route('teacher.myclass.completed.index') }}" class="text-dark">
           <i class="ti ti-arrow-left"></i>
         </a>
         <h5 class="mb-0">
