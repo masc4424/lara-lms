@@ -955,7 +955,8 @@ function AttendanceBarChartConfig(responseData) {
     dailyData.sort((a, b) => new Date(a.date) - new Date(b.date));
     dailyData.forEach(item => {
       categories.push(moment(item.date).format('DD/M'));
-      series.push((parseFloat(item.percentage) || 0) / 100 * 50);
+      // FIX: Use total_routines instead of percentage
+      series.push(parseInt(item.total_routines) || 0);
     });
   } else {
     console.warn('No daily_attendance data found, generating empty chart');
@@ -978,6 +979,10 @@ function AttendanceBarChartConfig(responseData) {
   // Generate colors array - highlight max value
   const maxValue = Math.max(...series);
   const colorArr = series.map(v => v === maxValue ? primaryColor : labelPrimaryColor);
+
+  // Calculate dynamic max Y-axis value (round up to nearest 10)
+  const maxSeriesValue = Math.max(...series);
+  const yAxisMax = maxSeriesValue > 0 ? Math.ceil(maxSeriesValue / 10) * 10 : 10;
 
   // Chart options
   const attendanceBarChartOpt = {
@@ -1018,11 +1023,12 @@ function AttendanceBarChartConfig(responseData) {
         fontFamily: fontFamily
       }
     },
-    series: [{ name: 'Attendance', data: series }],
+    series: [{ name: 'Total Routines', data: series }],
     legend: { show: false },
     tooltip: {
       enabled: true,
-      y: { formatter: val => Math.round(val) + '% Attendance' },
+      // FIX: Update tooltip to show total routines
+      y: { formatter: val => Math.round(val) + ' Routines' },
       x: {
         formatter: (value, { dataPointIndex }) =>
           dailyData[dataPointIndex]?.date || categories[dataPointIndex]
@@ -1052,7 +1058,7 @@ function AttendanceBarChartConfig(responseData) {
     },
     yaxis: {
       min: 0,
-      max: 50,
+      max: yAxisMax, // Dynamic max based on data
       tickAmount: 5,
       labels: {
         offsetX: -15,
@@ -1060,6 +1066,14 @@ function AttendanceBarChartConfig(responseData) {
         style: {
           fontSize: '13px',
           colors: labelColor,
+          fontFamily: fontFamily
+        }
+      },
+      title: {
+        text: 'Number of Routines',
+        style: {
+          color: labelColor,
+          fontSize: '12px',
           fontFamily: fontFamily
         }
       }

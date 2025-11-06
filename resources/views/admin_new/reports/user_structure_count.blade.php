@@ -150,7 +150,7 @@
             <li class="d-flex align-items-center mb-4">
               <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
                 <div>
-                  <h6 class="mb-0">Course Completion</h6>
+                  <h6 class="mb-0">Course Content</h6>
                   <small class="text-muted">Percentage</small>
                 </div>
                 <div><small class="text-dark fw-bold" id="courseCompletion">--</small></div>
