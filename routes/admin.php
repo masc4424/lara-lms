@@ -1782,7 +1782,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
 
                     Route::any('/student-activity/attandance','ReportsContoller@student_activity_attandance')->name('reports.student_activity_attandance');
-                    Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id?}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
+                    Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id?}/{term_id?}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
                     Route::any('/student-activity/course-performance','ReportsContoller@student_activity_course_performance')->name('reports.student_activity_course_performance');
                     Route::any('/student-activity/student-course-performance-report/{student_id}/{program_id}/{term_id}/{course_id}','ReportsContoller@student_course_performance_report')->name('reports.student_course_performance_report');
                     
@@ -1881,7 +1881,9 @@ Route::prefix('question')->group(function (){
 
                     Route::prefix('curriculum')->group(function (){
                         Route::any('/program','ReportsContoller@curriculum_program')->name('reports.curriculum_program');
+                        Route::any('/program_export','ReportsContoller@curriculumProgramReportExport')->name('reports.curriculum_program.export');
                         Route::any('/semester','ReportsContoller@curriculum_semester')->name('reports.curriculum_semester');
+                        Route::any('/semester_export','ReportsContoller@curriculumSemesterReportExport')->name('reports.curriculum_semester.export');
                         Route::any('/course','ReportsContoller@curriculum_course')->name('reports.curriculum_course');
                         // Route::any('/course-details','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
                         Route::prefix('course-details')->group(function () {

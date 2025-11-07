@@ -80,9 +80,6 @@ window.onload = (function () {
       venue_id: {
         required: true,
       },
-      from_roll_number: {
-        required: true,
-      },
       total_students: {
         required: true,
       },
@@ -94,9 +91,6 @@ window.onload = (function () {
     messages: {
       venue_id: {
         required: "Please choose one room",
-      },
-      from_roll_number: {
-        required: "Enter From Roll Number",
       },
       total_students: {
         required: "Enter Total Students",

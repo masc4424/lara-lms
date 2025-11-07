@@ -366,7 +366,7 @@ class ExamScheduleController extends Controller
                   'created_by' => Auth::id()
               ];
 
-              $ExamScheduleSlotId = ExamScheduleSlotModel::insertGetId($exam_schedule_slot_data);
+              //$ExamScheduleSlotId = ExamScheduleSlotModel::insertGetId($exam_schedule_slot_data);
           }
           ActivityLog::create_activity_log('create', 'Exam Schedule Details', $ExamScheduleId);
 
