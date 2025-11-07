@@ -873,7 +873,8 @@ class ReportsContoller extends Controller
                     COUNT(DISTINCT r.routine_id) AS total_classes,
                     COUNT(DISTINCT CASE WHEN sa.attendence_type = '1' THEN r.routine_id END) AS classes_attended,
                     ROUND(
-                        (COUNT(DISTINCT r.routine_id) * 100.0 / 40),
+                        (COUNT(DISTINCT CASE WHEN sa.attendence_type = '1' THEN r.routine_id END) * 100.0 / 
+                        NULLIF(COUNT(DISTINCT r.routine_id), 0)),
                         2
                     ) AS attendance_percentage
                 FROM adm_tran_course_student cs_att
