@@ -4770,10 +4770,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 $activeTerm = Terms::getActiveTerms();
                 $term_id = $activeTerm ? $activeTerm->term_id : null;
             }
+            $client_id = Auth::User()->client_id;
             
             // Get parent and child structure IDs from CommonModel
             $structureIds = CommonModel::parentChildAccountStructure($academic_struct_id);
-            // dd($structureIds);
             
             // Check course data for each structure ID (bottom to top)
             $courseDataCheck = [];
@@ -4840,7 +4840,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
                     
                     // Add additional stats to each course
-                    $coursesWithStats = $coursesData->map(function ($course) use ($academic_struct_id, $term_id, $studentCount) {
+                    $coursesWithStats = $coursesData->map(function ($course) use ($academic_struct_id, $term_id, $client_id, $structId, $studentCount) {
                         
                         // ========================================
                         // 3. GET CLASSES TAKEN
@@ -4898,53 +4898,74 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
                         
                         // ========================================
-                        // 5. GET COURSE COMPLETION PERCENTAGE
+                        // 5. GET COURSE COMPLETION PERCENTAGE - FIXED
                         // ========================================
-                        $coursePerformance = DB::table('adm_tran_course_student as cs')
-                            ->join('adm_mst_section as s', 'cs.section_id', '=', 's.section_id')
-                            ->join('courses as c', 'c.id', '=', 'cs.course_id')
-                            ->leftJoin(DB::raw('(
-                                SELECT 
-                                    cr.course_id,
-                                    cs_inner.user_id as student_id,
-                                    COUNT(scs.course_structure_content_session_id) AS total_content,
-                                    COUNT(sp.course_student_performance_id) AS content_read_count,
-                                    SUM(COALESCE(sp.performance_percentage, 0)) AS total_read_performance,
-                                    CASE 
-                                        WHEN COUNT(scs.course_structure_content_session_id) > 0 
-                                        THEN SUM(COALESCE(sp.performance_percentage, 0)) / COUNT(scs.course_structure_content_session_id)
-                                        ELSE 0 
-                                    END AS total_red_performance_percentage
-                                FROM adm_tran_course_student as cs_inner
-                                JOIN adm_tran_course_structure as cr ON cr.course_id = cs_inner.course_id
-                                JOIN courses as c2 on c2.id = cr.course_id
-                                JOIN adm_tran_course_structure_content_session as scs 
-                                    ON scs.course_structure_id = cr.course_structure_id 
-                                    AND scs.is_active = \'y\'
-                                JOIN adm_tran_course_content as cc 
-                                    ON cc.course_content_id = scs.course_content_id
-                                LEFT JOIN adm_tran_course_student_performance as sp 
-                                    ON sp.course_structure_content_session_id = scs.course_structure_content_session_id
-                                    AND c2.id = sp.course_id 
-                                    AND sp.student_id = cs_inner.user_id
-                                WHERE cc.media_type_id NOT IN(6,7,8)
-                                    AND (c2.contain_seperation = \'n\' OR cs_inner.section_id = cr.section_id OR c2.contain_seperation != \'n\')
-                                    '.($term_id ? 'AND c2.term_id = '.$term_id : '').'
-                                GROUP BY cr.course_id, cs_inner.user_id
-                            ) as student_performance'), function($join) {
-                                $join->on('student_performance.course_id', '=', 'cs.course_id')
-                                    ->on('student_performance.student_id', '=', 'cs.user_id');
+                        $currentStructId = $structId; // Store in local variable for use in subquery
+                        
+                        $coursePerformance = DB::table('courses as c')
+                            ->select([
+                                't1.id',
+                                't1.num_contain',
+                                't2.num_student',
+                                't2.asperformance_percentage as total_asperformance_percentage',
+                                DB::raw('t2.asperformance_percentage * 100 / (t1.num_contain * t2.num_student * 100) as course_performance')
+                            ])
+                            ->fromSub(function ($query) use ($client_id, $term_id, $currentStructId) {
+                                $query->from('courses as c')
+                                    ->select([
+                                        'c.id',
+                                        'c.mst_courses_id',
+                                        'cscs.section_id',
+                                        DB::raw('COUNT(DISTINCT cscs.course_structure_content_session_id) as num_contain')
+                                    ])
+                                    ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+                                    ->join('adm_mst_university_program as up', function ($join) use ($currentStructId) {
+                                        $join->on('up.university_program_id', '=', 'upc.university_program_id')
+                                            ->whereIn('up.academic_struct_id', [$currentStructId]);
+                                    })
+                                    ->leftJoin('adm_tran_course_structure as cs', 'cs.course_id', '=', 'c.id')
+                                    ->leftJoin('adm_tran_course_structure_content_session as cscs', 'cscs.course_structure_id', '=', 'cs.course_structure_id')
+                                    ->where('c.client_id', $client_id)
+                                    ->where('c.term_id', $term_id)
+                                    ->groupBy('c.id', 'cscs.section_id');
+                            }, 't1')
+                            ->leftJoinSub(function ($query) use ($client_id, $term_id, $academic_struct_id) {
+                                $query->from('courses as c')
+                                    ->select([
+                                        'c.id',
+                                        'c.mst_courses_id',
+                                        'cs.section_id',
+                                        'cs.group_id',
+                                        DB::raw('COUNT(DISTINCT(cs.course_student_id)) as num_student'),
+                                        'cs.term_id',
+                                        'cs.university_program_id',
+                                        DB::raw('SUM(cscs.performance_percentage) as asperformance_percentage')
+                                    ])
+                                    ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+                                    ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id')
+                                    ->join('adm_tran_course_student as cs', 'cs.course_id', '=', 'c.id')
+                                    ->join('adm_trn_academic_structure_user_role as asur', function ($join) use ($academic_struct_id) {
+                                        $join->on('asur.user_id', '=', 'cs.user_id')
+                                            ->whereIn('asur.academic_struct_id', [$academic_struct_id]);
+                                    })
+                                    ->join('roles as r', function ($join) {
+                                        $join->on('r.id', '=', 'asur.role_id')
+                                            ->where('r.student_specific', 'y');
+                                    })
+                                    ->leftJoin('adm_tran_course_student_performance as cscs', function ($join) {
+                                        $join->on('cscs.course_id', '=', 'cs.course_id')
+                                            ->on('cscs.student_id', '=', 'cs.user_id')
+                                            ->whereRaw('IF(cscs.section_id, cscs.section_id = cs.section_id, 1 = 1)');
+                                    })
+                                    ->where('c.client_id', $client_id)
+                                    ->where('c.term_id', $term_id)
+                                    ->groupBy('c.id');
+                            }, 't2', function ($join) {
+                                $join->on('t2.id', '=', 't1.id')
+                                    ->whereRaw('IF(t1.section_id, t1.section_id = t2.section_id, 1 = 1)');
                             })
-                            ->where('cs.course_id', $course->courses_id)
-                            ->where('s.academic_struct_id', $academic_struct_id)
-                            ->when($term_id, function($query) use ($term_id) {
-                                return $query->where('c.term_id', $term_id);
-                            })
-                            ->selectRaw('
-                                COUNT(DISTINCT cs.user_id) as total_students,
-                                ROUND(AVG(COALESCE(student_performance.total_red_performance_percentage, 0)), 2) as avg_course_performance_percentage
-                            ')
-                            ->first();
+                            ->groupBy('t1.id')
+                            ->get();
 
                         
                         // ========================================
@@ -4971,7 +4992,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             'student_count' => $studentCount,
                             'classes_taken' => $classesData->total_classes_conducted ?? 0,
                             'attendance_percentage' => $attendanceData->average_attendance_percentage ?? 0,
-                            'course_completion_percentage' => $coursePerformance->avg_course_performance_percentage ?? 0,
+                            'course_completion_percentage' => $coursePerformance->first()->course_performance ?? 0,
                             'quiz_assigned' => $quizCount,
                         ]);
                     });
