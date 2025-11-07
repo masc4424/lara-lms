@@ -72,40 +72,44 @@ use Carbon\Carbon;
 
 
     <div class="row g-3">
-      <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
-        <div class="card">
-          <div class="card-body">
-            <a href="{{route('student.reports.attendance')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$attendance}}%</h4>
-                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Attendance') }}</p>
+      @if(permissionCheck(['student_attendance_report_list','All Permission']))
+        <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
+          <div class="card">
+            <div class="card-body">
+              <a href="{{route('student.reports.attendance')}}">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$attendance}}%</h4>
+                    <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Attendance') }}</p>
+                  </div>
+                  <span class="badge bg-label-success rounded-circle p-2">
+                    <i class="ti ti-school ti-sm"></i>
+                  </span>
                 </div>
-                <span class="badge bg-label-success rounded-circle p-2">
-                  <i class="ti ti-school ti-sm"></i>
-                </span>
-              </div>
-            </a>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
-        <div class="card">
-          <div class="card-body">
-            <a href="{{route('student.course.index')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$acive_course_count}}</h4>
-                  <p class="mb-0 fw-medium text-body">Courses </p>
+      @endif
+      @if(permissionCheck(['student_course_list','All Permission']))
+        <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
+          <div class="card">
+            <div class="card-body">
+              <a href="{{route('student.course.index')}}">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$acive_course_count}}</h4>
+                    <p class="mb-0 fw-medium text-body">Courses </p>
+                  </div>
+                  <span class="badge bg-label-primary rounded-circle p-2">
+                    <i class="ti ti-sm ti-calendar-plus"></i>
+                  </span>
                 </div>
-                <span class="badge bg-label-primary rounded-circle p-2">
-                  <i class="ti ti-sm ti-calendar-plus"></i>
-                </span>
-              </div>
-            </a>
+              </a>
+            </div>
           </div>
-        </div>
-      </div> 
+        </div> 
+      @endif
     </div>
     <div class="row mt-2">
       <div class="col-12 col-xl-12 mb-3">
