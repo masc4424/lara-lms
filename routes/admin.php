@@ -1881,7 +1881,9 @@ Route::prefix('question')->group(function (){
 
                     Route::prefix('curriculum')->group(function (){
                         Route::any('/program','ReportsContoller@curriculum_program')->name('reports.curriculum_program');
+                        Route::any('/program_export','ReportsContoller@curriculumProgramReportExport')->name('reports.curriculum_program.export');
                         Route::any('/semester','ReportsContoller@curriculum_semester')->name('reports.curriculum_semester');
+                        Route::any('/semester_export','ReportsContoller@curriculumSemesterReportExport')->name('reports.curriculum_semester.export');
                         Route::any('/course','ReportsContoller@curriculum_course')->name('reports.curriculum_course');
                         // Route::any('/course-details','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
                         Route::prefix('course-details')->group(function () {
