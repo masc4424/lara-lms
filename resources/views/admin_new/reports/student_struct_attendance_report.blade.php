@@ -26,10 +26,11 @@
 @php
 // Get performance data
 $performance_data = isset($student_performance_data[0]) ? $student_performance_data[0] : null;
-$overall_completion = $performance_data ? $performance_data->overall_completion_percentage : 0;
-$attendance_percentage = $performance_data ? $performance_data->attendance_percentage : 0;
-$total_classes = $performance_data ? $performance_data->total_classes : 0;
-$classes_attended = $performance_data ? $performance_data->classes_attended : 0;
+$course_performance = $performance_data ? $performance_data->course_performance : 0;
+// Note: attendance data is not available in the new query structure
+$total_classes = 0;
+$classes_attended = 0;
+$attendance_percentage = 0;
 @endphp
 
 <div class="row">
@@ -60,11 +61,11 @@ $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
           <div class="card-body">
             <div class="d-flex align-items-center">
               <div class="flex-grow-1">
-                <h6 class="mb-2">Content Completion</h6>
-                <p class="text-muted small mb-0">This represents how much of the courses content have you completed.</p>
+                <h6 class="mb-2">Course Performance</h6>
+                <p class="text-muted small mb-0">This represents your overall performance in this course based on completed content.</p>
               </div>
               <div class="flex-shrink-0 ms-3">
-                <div id="courseCompletionChart" style="width: 120px; height: 120px;" data-percentage="{{ $overall_completion_percentage }}"></div>
+                <div id="courseCompletionChart" style="width: 120px; height: 120px;" data-percentage="{{ $course_performance }}"></div>
               </div>
             </div>
           </div>
@@ -82,7 +83,7 @@ $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
                 <small class="text-muted">In {{ $total_classes }} classes</small>
               </div>
               <div class="flex-shrink-0 ms-3">
-                <div id="attendanceChart" style="width: 120px; height: 120px;" data-percentage="{{ $attendance_percentage }}"></div>
+                <div id="attendanceChart" style="width: 120px; height: 120px;" data-percentage="{{ $student_performance_data[0]->attendance_percentage ?? 0 }}"></div>
               </div>
             </div>
           </div>
@@ -94,7 +95,7 @@ $classes_attended = $performance_data ? $performance_data->classes_attended : 0;
     <div class="card mt-3">
       <div class="card-header d-flex justify-content-between">
         <span>Attendance</span>
-        <small class="text-muted">{{ $classes_attended }}/{{ $total_classes }}</small>
+        <small class="text-muted">{{ $student_performance_data[0]->classes_attended ?? 0 }}/{{ $student_performance_data[0]->total_classes ?? 0 }}</small>
       </div>
       <div class="card-body">
         <div class="table-responsive">
