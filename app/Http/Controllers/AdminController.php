@@ -653,12 +653,19 @@ class AdminController extends Controller
                 $this->data['certificate_issued'] = StudentCertification::join('adm_tran_course_student as cs','cs.course_student_id','adm_mst_ind_student_certification.course_student_id')
                 ->join('courses as c','c.id','cs.course_id')
                 ->where('c.term_id',$term_id)->where('is_publish','y')->count();
-              
+
+                // dd($this->data['certificate_issued']);
+
                 $this->data['last_week_certificate_issued'] = StudentCertification::join('adm_tran_course_student as cs','cs.course_student_id','adm_mst_ind_student_certification.course_student_id')
-                ->join('courses as c','c.id','cs.course_id')
-                ->where('c.term_id',$term_id)->where('is_publish','y')
-                ->whereBetween('adm_mst_ind_student_certification.publish_date', [DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'), DB::raw('CURDATE()')])
-                ->count();
+                    ->join('courses as c','c.id','cs.course_id')
+                    ->where('c.term_id',$term_id)
+                    ->where('is_publish','y')
+                    ->whereBetween(DB::raw('DATE(adm_mst_ind_student_certification.publish_date)'), [
+                        DB::raw('DATE_SUB(CURDATE(), INTERVAL 7 DAY)'), 
+                        DB::raw('CURDATE()')
+                    ])
+                    ->count();
+                // dd($this->data['last_week_certificate_issued']);
 
                 
 
