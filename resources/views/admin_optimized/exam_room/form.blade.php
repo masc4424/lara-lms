@@ -1,5 +1,5 @@
 <div class="row">
-  <div class="col-md-4">
+  <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Room') }}  <span class="text-danger">*</span></label>
       <select id="venue_id" name="venue_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Room') }}">
@@ -10,13 +10,7 @@
       </select>
     </div>
   </div>
-  <div class="col-md-4">
-    <div class="form-group mb-3">
-      <label class="form-label" for="formValidationName">From Roll No. <span class="text-danger">*</span></label>
-      <input type="number" id="from_roll_number" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} From Roll No." name="from_roll_number"/>
-    </div>
-  </div>
-  <div class="col-md-4">
+  <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">Total Students <span class="text-danger">*</span></label>
       <input type="number" id="total_students" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Total Students" name="total_students"/>

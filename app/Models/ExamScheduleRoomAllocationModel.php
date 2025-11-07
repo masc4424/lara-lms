@@ -13,7 +13,6 @@ class ExamScheduleRoomAllocationModel extends Model
   protected $fillable = [
     'examination_schedule_details_id',
     'venue_id',
-    'from_roll_number',
     'total_students',
     'examiner_1',
     'examiner_2',
