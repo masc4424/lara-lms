@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\CurriculumProgramReportExport;
+use App\Exports\CurriculumSemesterReportExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -5696,7 +5698,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['department_id'] = $request->input('department_id');
         $this->data['university_program_id'] = $request->input('university_program_id');
         if(permissionCheck(['curriculum_program_export','All Permission'])){
-            $this->data['route_export'] = route('reports.semester_attendance.export');
+            $this->data['route_export'] = route('reports.curriculum_program.export');
             } else{
             $this->data['route_export'] = null;
         }
@@ -5790,6 +5792,17 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         return view(view_admin . '.reports.curriculum_program', $this->data);
     }
 
+    public function curriculumProgramReportExport(Request $request)
+    {
+        $request->merge([
+            'columns' => ['program', 'level_of_study', 'semester_count', 'no_of_courses']
+        ]);   
+        ob_end_clean();
+        ob_start();
+        $file_name="curriculum_program_report_".time().".xls";
+        return Excel::download(new CurriculumProgramReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
+    }
+
     public function curriculum_semester(Request $request)
     {
         $client_id = Auth::user()->client_id;
@@ -5806,7 +5819,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['program_id'] = $request->input('program_id');
         if(permissionCheck(['curriculum_semester_export','All Permission'])){
-            $this->data['route_export'] = route('reports.semester_attendance.export');
+            $this->data['route_export'] = route('reports.curriculum_semester.export');
             } else{
             $this->data['route_export'] = null;
         }
@@ -5901,6 +5914,17 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             ->get();
 
         return view(view_admin . '.reports.curriculum_semester', $this->data);     
+    }
+
+    public function curriculumSemesterReportExport(Request $request)
+    {
+        $request->merge([
+            'columns' => ['semester', 'course', 'section_count', 'no_of_students']
+        ]);   
+        ob_end_clean();
+        ob_start();
+        $file_name="curriculum_semester_report_".time().".xls";
+        return Excel::download(new CurriculumSemesterReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 
     public function curriculum_course(Request $request)

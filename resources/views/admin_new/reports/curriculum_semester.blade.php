@@ -66,7 +66,7 @@
               </select>
             </div>
             <div class="col-md-3 mb-2">
-              <label for="department_id">{{__('adminstaticword.Department')}} <span class="text-danger">*</span></label>
+              <label for="department_id">{{__('adminstaticword.Department')}} / Academic Structure <span class="text-danger">*</span></label>
               <select id="department_id" name="department_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Department')}}" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTermOrDepartment')}}" data-next-value="{{$university_program_id}}" style="width:100%">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Department')}}</option>
                 @foreach($departments as $key=>$value)
