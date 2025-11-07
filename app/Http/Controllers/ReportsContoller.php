@@ -657,11 +657,19 @@ class ReportsContoller extends Controller
         return response()->json(['success' => true, 'html' => $returnHTML]);
     }
 
-    public function student_struct_attendance_report(Request $request, $course_id = null, $student_id= null, $academic_struct_id=null)
+    public function student_struct_attendance_report(Request $request, $course_id = null, $student_id= null, $academic_struct_id=null, $term_id = null)
     {
         $course_id = $course_id;
         $student_id = $student_id;
-        $id = $student_id;
+        $id = (int)$student_id;
+        // dd($id);
+        $structureIds = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+        // dd($structureIds);
+        $client_id = Auth::User()->client_id;
+        $term_id = (int) $term_id;
+        // dd($term_id);
+
+
 
         // Query 1: Student program courses with term and program information
         $result = User::from('users AS u')
@@ -767,59 +775,96 @@ class ReportsContoller extends Controller
         ->first();
         $this->data['profileData'] = $profileData;
 
-        // Query 6: Single student data performance and attendance
+        // Query 6: Single student data performance
+        $structureIdsStr = implode(',', $structureIds);
         $student_performance_data = DB::select("
-            WITH conducted_classes AS (
-                SELECT
-                    rhs.section_id,
-                    asur.academic_struct_id,
-                    sa.student_id,
-                    COUNT(DISTINCT r.routine_id) * 100.0 / (40 * t1.num_school) AS indi_conducted_class_percentage
-                FROM adm_trn_student_attendence AS sa
-                INNER JOIN adm_tran_routine AS r
-                    ON r.routine_id = sa.routine_id
-                INNER JOIN adm_tran_routine_header_section AS rhs
-                    ON rhs.routine_header_id = r.routine_header_id
-                INNER JOIN adm_trn_academic_structure_user_role AS asur
-                    ON asur.user_id = sa.student_id
-                INNER JOIN courses AS c
-                    ON c.id = r.course_id
-                JOIN (
-                    SELECT
-                        COUNT(*) AS num_school
-                    FROM adm_tran_academic_struct AS ast
-                    WHERE ast.parent_academic_struct_id = 4
-                        AND ast.is_active = 'y'
-                ) AS t1 ON 1 = 1
-                WHERE c.term_id = 1
-                    AND c.id = ?
-                    AND sa.student_id = ?
-                GROUP BY asur.academic_struct_id, rhs.section_id, sa.student_id
-            )
-            SELECT 
-                cs.user_id,
-                u.full_name,
-                u.email,
-                c.title AS course_name,
+            SELECT
+                t1.id,
+                t1.num_contain,
+                t2.num_student,
+                t2.asperformance_percentage AS total_asperformance_percentage,
+                t2.asperformance_percentage * 100 /(
+                    t1.num_contain * t2.num_student * 100
+                ) AS course_performance,
                 attendance_data.total_classes,
                 attendance_data.classes_attended,
-                ROUND(
-                    (attendance_data.classes_attended / attendance_data.total_classes) * 100,
-                    2
-                ) AS attendance_percentage,
-                ROUND(COALESCE(cc.indi_conducted_class_percentage, 0), 2) AS conducted_class_percentage,
-                CASE
-                    WHEN COALESCE(attendance_data.attendance_percentage, 0) > 0
-                    THEN attendance_data.attendance_percentage
-                    ELSE 0
-                END AS overall_completion_percentage
-            FROM adm_tran_course_student AS cs
-            JOIN adm_mst_section AS s ON cs.section_id = s.section_id
-            JOIN courses AS c ON c.id = cs.course_id
-            JOIN users AS u ON u.id = cs.user_id
-            LEFT JOIN conducted_classes cc 
-                ON cc.student_id = cs.user_id 
-                AND cc.section_id = cs.section_id
+                attendance_data.attendance_percentage
+            FROM
+                (
+                SELECT
+                    c.id,
+                    c.mst_courses_id,
+                    cscs.section_id,
+                    COUNT(
+                        DISTINCT cscs.course_structure_content_session_id
+                    ) AS num_contain
+                FROM
+                    `courses` AS c
+                JOIN adm_mst_university_program_course AS upc
+                ON
+                    upc.mst_courses_id = c.mst_courses_id
+                JOIN adm_mst_university_program AS up
+                ON
+                    up.university_program_id = upc.university_program_id AND up.academic_struct_id IN({$structureIdsStr})
+                LEFT JOIN `adm_tran_course_structure` AS cs
+                ON
+                    cs.course_id = c.id
+                LEFT JOIN adm_tran_course_structure_content_session AS cscs
+                ON
+                    cscs.course_structure_id = cs.course_structure_id
+                WHERE
+                    c.client_id = {$client_id} AND c.term_id = {$term_id}
+                GROUP BY
+                    c.id,
+                    cscs.section_id
+            ) AS t1
+            LEFT JOIN(
+                SELECT c.id,
+                    c.mst_courses_id,
+                    cs.section_id,
+                    cs.group_id,
+                    COUNT(DISTINCT(cs.course_student_id)) AS num_student,
+                    cs.term_id,
+                    cs.university_program_id,
+                    SUM(cscs.performance_percentage) asperformance_percentage
+                FROM
+                    `courses` AS c
+                JOIN adm_mst_university_program_course AS upc
+                ON
+                    upc.mst_courses_id = c.mst_courses_id
+                JOIN adm_mst_university_program AS up
+                ON
+                    up.university_program_id = upc.university_program_id
+                JOIN adm_tran_course_student AS cs
+                ON
+                    cs.course_id = c.id
+                JOIN adm_trn_academic_structure_user_role AS asur
+                ON
+                    asur.user_id = cs.user_id
+                AND
+                    asur.academic_struct_id IN ({$academic_struct_id})
+                JOIN roles AS r
+                ON
+                    r.id = asur.role_id AND r.student_specific = 'y'
+                LEFT JOIN adm_tran_course_student_performance AS cscs
+                ON
+                    cscs.course_id = cs.course_id AND cscs.student_id = cs.user_id AND IF(
+                        cscs.section_id,
+                        cscs.section_id = cs.section_id,
+                        1 = 1
+                    )
+                WHERE
+                    c.client_id = {$client_id} AND c.term_id = {$term_id}
+                    AND cs.user_id = {$id}
+                GROUP BY
+                    c.id
+            ) AS t2
+            ON
+                t2.id = t1.id AND IF(
+                    t1.section_id,
+                    t1.section_id = t2.section_id,
+                    1 = 1
+                )
             LEFT JOIN (
                 SELECT 
                     rh.course_id,
@@ -843,17 +888,16 @@ class ReportsContoller extends Controller
                     AND r.is_active = 'y'
                     AND rh.is_active = 'y'
                     AND rhs.is_active = 'y'
+                    AND cs_att.user_id = {$id}
                 GROUP BY rh.course_id, cs_att.user_id, cs_att.section_id
-            ) AS attendance_data
-                ON attendance_data.course_id = cs.course_id 
-                AND attendance_data.student_id = cs.user_id
-                AND attendance_data.section_id = cs.section_id
-            WHERE cs.course_id = ? 
-                AND s.academic_struct_id = ? 
-                AND cs.user_id = ?
-        ", [$course_id, $student_id, $course_id, $academic_struct_id, $student_id]);
+            ) AS attendance_data ON attendance_data.course_id = t1.id AND attendance_data.student_id = {$id}
+            WHERE t1.id = {$course_id}
+            GROUP BY
+                t1.id
+        ");
+        // dd($student_performance_data);
 
-        $this->data['overall_completion_percentage'] = $student_performance_data[0]->overall_completion_percentage ?? 0;
+        $this->data['overall_completion_percentage'] = $student_performance_data[0]->course_performance ?? 0;
         $this->data['student_performance_data'] = $student_performance_data;
 
         // Query 7: Get attendance list with detailed information
