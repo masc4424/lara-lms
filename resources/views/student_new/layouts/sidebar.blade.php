@@ -99,6 +99,15 @@
     </li>
   @endif
 
+  @if(permissionCheck(['student_examination_routine','All Permission']))
+  <li class="menu-item {{ Nav::isRoute('student.exam_routine.index') }}">
+      <a href="{{route('student.exam_routine.index')}}" class="menu-link">
+      <i class="menu-icon tf-icons ti ti ti-clock" aria-hidden="true"></i>
+      <div data-i18n="{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}</div>
+    </a>
+  </li>
+  @endif
+
   @if(permissionCheck(['student_review_exam_enrollment','All Permission']))
   <li class="menu-item {{ Nav::isRoute('student.review-exam-enrollment.index') }}">
     {{-- <a href="{{route('examenrolment.show')}}" class="menu-link"> --}}
