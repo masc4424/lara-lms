@@ -48,6 +48,7 @@ class ExamRoomController extends Controller
                           esd.examination_schedule_details_id,
                           es.schedule_title,
                           mc.course_name,
+                          mc.course_code,
                           IF(ess.date IS NOT NULL, DATE_FORMAT(ess.date, '%d-%m-%Y'), '') as exam_date,
                           IF(ess.start_time IS NOT NULL, DATE_FORMAT(ess.start_time, '%h:%i %p'), '') as exam_time,
                           COUNT(DISTINCT esa.examination_schedule_application_id) as total_students,
@@ -93,7 +94,7 @@ class ExamRoomController extends Controller
                         $btn = '<div class="d-inline-block dropstart position-static">
                                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                                   <div class="dropdown-menu dropdown-menu-end m-0">';
-                                  $btn .= '<a href="javascript:;" class="dropdown-item form-open" data-title="Allot Exam Room" data-action="'.route('exam_room.add',$row->examination_schedule_details_id).'">Allot Room</a>';
+                                  $btn .= '<a href="javascript:;" class="dropdown-item form-open" data-title="Allot Exam Room for '.$row->course_name.' ('.$row->course_code.')" data-action="'.route('exam_room.add',$row->examination_schedule_details_id).'">Allot Room</a>';
                                   $btn .= '<div class="dropdown-divider"></div>';
                                   $btn .= '<a href="'.route('exam_room.view',$row->examination_schedule_details_id).'" class="dropdown-item">View Allotment</a>';
                                   $btn.= '</div>
@@ -120,7 +121,6 @@ class ExamRoomController extends Controller
 		if($request->isMethod('post')) {
 			$rule  =  array(
 				'venue_id' => 'required',
-				'from_roll_number' => 'required',
 				'total_students' => 'required'
 			);
 			$validator = Validator::make($request->all(),$rule);
@@ -139,22 +139,10 @@ class ExamRoomController extends Controller
           return \Response::json(['errors'=>['venue_id'=>['This venue is already allocated for the selected exam schedule.']]]);
         }
 
-        $preAllocatedStudents = ExamScheduleRoomAllotedStudentModel::getPreAllocateStudents($id, $request->from_roll_number,$request->total_students);
-
-        if($preAllocatedStudents->isEmpty()) {
-          return \Response::json(['errors'=>['total_students'=>['No students available for allocation from the given roll number.']]]);
-        } else {
-          $first = $preAllocatedStudents->first();
-          if($first->registration_no != 'S'.str_pad($request->from_roll_number, 4, '0', STR_PAD_LEFT)) {
-            return \Response::json(['errors'=>['from_roll_number'=>['From roll number does not match with available students. First available student is '.$first->registration_no.'.']]]);
-          }
-        }
-
         //insert data
         $examRoomAllocation = new ExamScheduleRoomAllocationModel();
         $examRoomAllocation->examination_schedule_details_id = $id;
         $examRoomAllocation->venue_id = $request->venue_id;
-        $examRoomAllocation->from_roll_number = $request->from_roll_number;
         $examRoomAllocation->total_students = $request->total_students;
         $examRoomAllocation->examiner_1 = (isset($request->examiner_id[0]) && $request->examiner_id[0]) ? $request->examiner_id[0] : NULL;
         $examRoomAllocation->examiner_2 = (isset($request->examiner_id[1]) && $request->examiner_id[1]) ? $request->examiner_id[1] : NULL;
@@ -166,7 +154,7 @@ class ExamRoomController extends Controller
         $examRoomAllocation->save();
 
         //allocate students
-        ExamScheduleRoomAllotedStudentModel::allocateStudents($id, $examRoomAllocation->exam_schedule_room_allocation_id, $examRoomAllocation->from_roll_number, $examRoomAllocation->total_students, Auth::user()->client_id, Auth::user()->id);
+        //ExamScheduleRoomAllotedStudentModel::allocateStudents($id, $examRoomAllocation->exam_schedule_room_allocation_id, $examRoomAllocation->from_roll_number, $examRoomAllocation->total_students, Auth::user()->client_id, Auth::user()->id);
 
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Venue')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$venue->name])]);
 			}
