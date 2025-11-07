@@ -51,7 +51,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('student.discussion_forum.delete');
       Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('student.discussion_forum.likeComment');
       Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('student.discussion_forum.deleteComment');
-  });
+    });
 
     /* Admmision for Program */
         Route::get('/admission_for_program','AdmissionFormController@index')->name('student.programadmission.index');
@@ -197,7 +197,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
     });
 
-	Route::prefix('myclass')->group(function () {
+	  Route::prefix('myclass')->group(function () {
 
 		// schedule class
 		Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
@@ -276,20 +276,25 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/apply-course','SemesterSubjectApplicationController@apply_course')->name('student.semester_subject_application.apply_course');
   });
 
-    // Mentorship Logs
-    Route::prefix('mentorship-logs')->group(function () {
-      Route::any('/','MentorshipLogsController@index')->name('student.mentorship.index');
-      Route::any('/ratings','MentorshipLogsController@rating')->name('student.mentorship.rating');
-      Route::any('/student/mentorship/rating', 'MentorshipLogsController@storeRating')->name('student.mentorship.rating.store');
-      Route::any('/reason','MentorshipLogsController@reason')->name('student.mentorship.reason');
-      Route::any('/mentor-request','MentorshipLogsController@mentor_request')->name('student.mentorship.mentor_request');
-    });
+  // Mentorship Logs
+  Route::prefix('mentorship-logs')->group(function () {
+    Route::any('/','MentorshipLogsController@index')->name('student.mentorship.index');
+    Route::any('/ratings','MentorshipLogsController@rating')->name('student.mentorship.rating');
+    Route::any('/student/mentorship/rating', 'MentorshipLogsController@storeRating')->name('student.mentorship.rating.store');
+    Route::any('/reason','MentorshipLogsController@reason')->name('student.mentorship.reason');
+    Route::any('/mentor-request','MentorshipLogsController@mentor_request')->name('student.mentorship.mentor_request');
+  });
 
   /* Certificate */
   Route::prefix('certificate')->group(function () {
     Route::any('/','CertificateController@index')->name('student.certificate.index');
     Route::any('/view/{ind_student_certification_id}','CertificateController@view')->name('student.certificate.view');
     Route::any('/generate/{ind_student_certification_id}', 'CertificateController@course_certificate_preview')->name('student.certificate.course_certificate_preview');
+  });
+
+  Route::prefix('exam-routine')->group(function (){
+    Route::any('/', 'ExamRoutineController@index')->name('student.exam_routine.index');
+    Route::any('/fetch-events', 'ExamRoutineController@fetch_events')->name('student.exam_routine.fetch_events');
   });
 
 });
