@@ -403,7 +403,7 @@ window.onload = (function () {
   });
 
 
-   $(document).on('change','#section, #group_id',function(){
+  $(document).on('change','#section, #group_id',function(){
    
     var ajaxurl=$("#exporttemplate").data('ajax-url');
     var term_id=$('#term_id_1').find(":selected").val();
@@ -430,6 +430,40 @@ window.onload = (function () {
             start_date:start_date,
             end_date:end_date,
             slug:'student_class_attendance'
+          },
+          type: 'get',
+          success: function(response) {
+            $("#exporttemplate").removeClass('disablehref');
+            $("#exporttemplate").attr('href', response);
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }, 1500);
+      
+
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
+
+  $(document).on('change','#examinationschedule_id',function(){
+   
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var examinationschedule_id = $(this).val();
+    console.log(ajaxurl);
+    if (examinationschedule_id) {
+
+      setTimeout(function(e){
+          $.ajax({
+          url: ajaxurl,
+          data: {
+            examinationschedule_id: examinationschedule_id,
+            slug:'exam_routine'
           },
           type: 'get',
           success: function(response) {

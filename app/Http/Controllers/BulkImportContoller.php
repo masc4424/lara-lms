@@ -88,6 +88,7 @@ use App\Exports\CameraBulkDataModifyExport;
 use App\Exports\RFIDExport;
 use App\Exports\RFIDBulkDataModifyExport;
 use App\Exports\SectionExport;
+use App\Exports\ExamRoutineExport;
 use App\Exports\SectionBulkDataModifyExport;
 use App\Exports\QuestionTypeExport;
 use App\Exports\QuestionTypeBulkDataModifyExport;
@@ -760,6 +761,19 @@ class BulkImportContoller extends Controller
 
       $formHtml = view(theme_admin.'.bulk_import.import-backlog_student_data_result_entry', $this->data)->render();
       return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','backlog_student_data_result_entry')]);
+    }
+    elseif($slug == 'exam_routine')
+    {
+      $this->data['schedules'] = ExamScheduleModel::where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
+                                  ->select(
+                                    'adm_tran_examination_schedule.examination_schedule_id',
+                                    'adm_tran_examination_schedule.schedule_title as schedule_title' 
+                                  )
+                                  ->get();
+                        //dd($this->data['schedules']);
+      $this->data['slug'] = 'exam_routine';
+      $formHtml = view(theme_admin.'.bulk_import.import-exam-routine-form', $this->data)->render();
+      return \Response::json(['html'=>$formHtml,'action' => route('bulkimport.blukImporStaff','exam_routine')]);
     }
   }
 
@@ -2042,6 +2056,22 @@ class BulkImportContoller extends Controller
       "updated_by"=>$updated_by,
       'client_id'=>$client_id);
     }
+
+     else if($slug == 'exam_routine'){
+
+      $program_id = $request->input('university_program');
+      $program_data = UniversityProgramModel::where('university_program_id',$program_id)->first();
+
+      $header_data=array("module_name"=>$module_name,
+      "file_name"=>$uploaded_file_name,
+      "status"=>$status,
+      "academic_group_id"=> $program_data->academic_group_id,
+      "academic_struct_id"=> $program_data->academic_struct_id,
+      "created_by"=>$created_by,
+      "updated_by"=>$updated_by,
+      'client_id'=>$client_id);
+    }
+
     else
     {
       
@@ -4665,6 +4695,15 @@ class BulkImportContoller extends Controller
 
     }
 
+    else if($slug== 'exam_routine')
+    {
+      $examinationschedule_id=$_REQUEST['examinationschedule_id'];
+      $blukexport=route('blukexport.export',[$slug]);
+      //$blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id, $course_d,$section_d, $group_id]);
+      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id;
+
+    }
+
     
     echo $blukexport;
     die;
@@ -5440,6 +5479,15 @@ class BulkImportContoller extends Controller
 
 
         return Excel::download(new BacklogStudentDataResultExport($role, $course_id), $file_name);
+      }
+      else if($slug =='exam_routine'){
+        $examinationschedule_id = $_REQUEST['examinationschedule_id'];
+        $file_name="exam_routine".rand()."--.xlsx";
+        SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
+        return Excel::download(new ExamRoutineExport($role, $examinationschedule_id), $file_name);
+
+
+
       }
   }
 
