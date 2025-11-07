@@ -799,14 +799,6 @@ class ReportsContoller extends Controller
                 u.full_name,
                 u.email,
                 c.title AS course_name,
-                student_performance.total_content,
-                student_performance.content_read_count,
-                student_performance.total_read_performance,
-                ROUND(student_performance.total_red_performance_percentage, 2) AS course_performance_percentage,
-                exam_performance.total_exams,
-                exam_performance.total_exam_marks,
-                exam_performance.obtained_exam_marks,
-                ROUND(exam_performance.exam_percentage, 2) AS exam_performance_percentage,
                 attendance_data.total_classes,
                 attendance_data.classes_attended,
                 ROUND(
@@ -815,22 +807,9 @@ class ReportsContoller extends Controller
                 ) AS attendance_percentage,
                 ROUND(COALESCE(cc.indi_conducted_class_percentage, 0), 2) AS conducted_class_percentage,
                 CASE
-                    WHEN COALESCE(student_performance.total_red_performance_percentage, 0) = 0
-                    AND COALESCE(exam_performance.exam_percentage, 0) = 0
-                    AND COALESCE(attendance_data.attendance_percentage, 0) > 0
+                    WHEN COALESCE(attendance_data.attendance_percentage, 0) > 0
                     THEN attendance_data.attendance_percentage
-                    ELSE (
-                        (
-                            (COALESCE(student_performance.total_red_performance_percentage, 0) * 0.4) +
-                            (COALESCE(exam_performance.exam_percentage, 0) * 0.3) +
-                            (COALESCE(attendance_data.attendance_percentage, 0) * 0.3)
-                        ) /
-                        (
-                            (CASE WHEN COALESCE(student_performance.total_red_performance_percentage, 0) > 0 THEN 0.4 ELSE 0 END) +
-                            (CASE WHEN COALESCE(exam_performance.exam_percentage, 0) > 0 THEN 0.3 ELSE 0 END) +
-                            (CASE WHEN COALESCE(attendance_data.attendance_percentage, 0) > 0 THEN 0.3 ELSE 0 END)
-                        )
-                    )
+                    ELSE 0
                 END AS overall_completion_percentage
             FROM adm_tran_course_student AS cs
             JOIN adm_mst_section AS s ON cs.section_id = s.section_id
@@ -839,76 +818,6 @@ class ReportsContoller extends Controller
             LEFT JOIN conducted_classes cc 
                 ON cc.student_id = cs.user_id 
                 AND cc.section_id = cs.section_id
-            LEFT JOIN (
-                SELECT 
-                    cr.course_id,
-                    cs_inner.user_id AS student_id,
-                    COUNT(scs.course_structure_content_session_id) AS total_content,
-                    COUNT(sp.course_student_performance_id) AS content_read_count,
-                    SUM(COALESCE(sp.performance_percentage, 0)) AS total_read_performance,
-                    CASE 
-                        WHEN COUNT(scs.course_structure_content_session_id) > 0 
-                        THEN SUM(COALESCE(sp.performance_percentage, 0)) / COUNT(scs.course_structure_content_session_id)
-                        ELSE 0 
-                    END AS total_red_performance_percentage
-                FROM adm_tran_course_student AS cs_inner
-                JOIN adm_tran_course_structure AS cr ON cr.course_id = cs_inner.course_id
-                JOIN courses AS c2 ON c2.id = cr.course_id
-                JOIN adm_tran_course_structure_content_session AS scs 
-                    ON scs.course_structure_id = cr.course_structure_id 
-                    AND scs.is_active = 'y'
-                JOIN adm_tran_course_content AS cc 
-                    ON cc.course_content_id = scs.course_content_id
-                LEFT JOIN adm_tran_course_student_performance AS sp 
-                    ON sp.course_structure_content_session_id = scs.course_structure_content_session_id
-                    AND c2.id = sp.course_id 
-                    AND sp.student_id = cs_inner.user_id
-                    AND sp.is_active = 'y'
-                WHERE cc.media_type_id NOT IN(6,7,8)
-                    AND (c2.contain_seperation = 'n' OR cs_inner.section_id = cr.section_id OR c2.contain_seperation != 'n')
-                GROUP BY cr.course_id, cs_inner.user_id
-            ) AS student_performance 
-                ON student_performance.course_id = cs.course_id 
-                AND student_performance.student_id = cs.user_id
-            LEFT JOIN (
-                SELECT 
-                    cr.course_id,
-                    cs_inner.user_id AS student_id,
-                    COUNT(DISTINCT e.examination_id) AS total_exams,
-                    SUM(COALESCE(ecd.total_marks, ec.total_marks, 0)) AS total_exam_marks,
-                    SUM(COALESCE(rd.weightage, 0)) AS obtained_exam_marks,
-                    CASE 
-                        WHEN SUM(COALESCE(ecd.total_marks, ec.total_marks, 0)) > 0 
-                        THEN (SUM(COALESCE(rd.weightage, 0)) / SUM(COALESCE(ecd.total_marks, ec.total_marks, 0))) * 100
-                        ELSE 0 
-                    END AS exam_percentage
-                FROM adm_tran_course_student AS cs_inner
-                JOIN adm_tran_course_structure AS cr ON cr.course_id = cs_inner.course_id
-                JOIN courses AS c2 ON c2.id = cr.course_id
-                JOIN adm_tran_course_structure_content_session AS scs 
-                    ON scs.course_structure_id = cr.course_structure_id 
-                    AND scs.is_active = 'y'
-                JOIN adm_tran_course_content AS cc 
-                    ON cc.course_content_id = scs.course_content_id 
-                    AND cc.media_type_id IN(6,7)
-                JOIN adm_tran_examination AS e 
-                    ON e.examination_id = cc.media_content
-                JOIN adm_mst_examination_configuration AS ec 
-                    ON ec.examination_configuration_id = e.exam_configuration_id
-                LEFT JOIN adm_mst_examination_configuration_details AS ecd
-                    ON ecd.examination_configuration_id = ec.examination_configuration_id
-                    AND ecd.course_id = c2.id
-                LEFT JOIN adm_tran_assign_exam_student AS aes 
-                    ON aes.examination_id = e.examination_id 
-                    AND aes.student_id = cs_inner.user_id
-                LEFT JOIN adm_tran_result_details AS rd 
-                    ON rd.assign_exam_student_id = aes.assign_exam_student_id 
-                    AND e.examination_id = rd.examination_id
-                WHERE (c2.contain_seperation = 'n' OR cs_inner.section_id = cr.section_id OR c2.contain_seperation != 'n')
-                GROUP BY cr.course_id, cs_inner.user_id
-            ) AS exam_performance
-                ON exam_performance.course_id = cs.course_id 
-                AND exam_performance.student_id = cs.user_id
             LEFT JOIN (
                 SELECT 
                     rh.course_id,
@@ -941,10 +850,8 @@ class ReportsContoller extends Controller
                 AND s.academic_struct_id = ? 
                 AND cs.user_id = ?
         ", [$course_id, $student_id, $course_id, $academic_struct_id, $student_id]);
-        // dd($student_performance_data);
-        $this->data['overall_completion_percentage'] = $student_performance_data[0]->overall_completion_percentage ?? 0;
-        // dd($this->data['overall_completion_percentage']);
 
+        $this->data['overall_completion_percentage'] = $student_performance_data[0]->overall_completion_percentage ?? 0;
         $this->data['student_performance_data'] = $student_performance_data;
 
         // Query 7: Get attendance list with detailed information
@@ -4864,6 +4771,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             
             // Get parent and child structure IDs from CommonModel
             $structureIds = CommonModel::parentChildAccountStructure($academic_struct_id);
+            // dd($structureIds);
             
             // Check course data for each structure ID (bottom to top)
             $courseDataCheck = [];
@@ -4940,7 +4848,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             ->join('adm_tran_routine_header_section as rhs', 'rh.routine_header_id', '=', 'rhs.routine_header_id')
                             ->join('adm_mst_section as s', 'rhs.section_id', '=', 's.section_id')
                             ->join('courses as c', 'rh.course_id', '=', 'c.id')
-                            ->leftJoin('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
+                            ->join('adm_trn_student_attendence as sa', 'r.routine_id', '=', 'sa.routine_id')
                             ->where('s.academic_struct_id', $academic_struct_id)
                             ->where('rh.course_id', $course->courses_id)
                             ->when($term_id, function($query) use ($term_id) {
