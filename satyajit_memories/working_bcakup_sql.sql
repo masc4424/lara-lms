@@ -9,6 +9,69 @@ GROUP by bid.bulk_import_header_id LIMIT 1;
  
 
 CASE(@module_name)
+
+
+
+WHEN 'student_class_attendance' THEN
+    
+DELETE
+sa.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id=bid.bulk_import_header_id
+    JOIN adm_tran_routine as r on r.date = DATE(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.start_time =TIME(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.client_id=bih.client_id
+    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id and rh.is_deleted='n'
+    JOIN adm_tran_routine_header_section AS rhs
+ON
+    rhs.routine_header_id = r.routine_header_id
+JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and rhs.section_id=cs.section_id AND (if( cs.university_program_id, cs.university_program_id=rhs.university_program_id,1=1)) 
+JOIN users as u on u.id = cs.user_id and u.email = bid.c2
+JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine_id=r.routine_id
+left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
+    
+WHERE
+    bid.rand_upload_lock = var_rand_upload_lock;
+
+
+INSERT INTO `adm_trn_student_attendence`(
+    `student_id`,
+    `routine_id`,
+    `attendence_type`,
+    `teacher_id`,
+    `client_id`,
+    `created_by`
+)
+SELECT
+    cs.user_id as student_id,
+    r.routine_id as routine_id,
+    if(bid.c4='Present','1','0') as attendence_type,
+    r.user_id as teacher_id,
+    bih.client_id as client_id,
+    bih.created_by as created_by
+FROM
+    `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id=bid.bulk_import_header_id
+    JOIN adm_tran_routine as r on r.date = DATE(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.start_time =TIME(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.client_id=bih.client_id
+    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id and rh.is_deleted='n'
+    JOIN adm_tran_routine_header_section AS rhs
+ON
+    rhs.routine_header_id = r.routine_header_id
+JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and rhs.section_id=cs.section_id AND (if( cs.university_program_id, cs.university_program_id=rhs.university_program_id,1=1)) 
+JOIN users as u on u.id = cs.user_id and u.email = bid.c2
+LEFT JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine_id=r.routine_id
+left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
+    
+WHERE
+    bid.rand_upload_lock = var_rand_upload_lock 
+    and sa.student_attendence_id is null 
+    and bid.c4 is not null;
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;            
+
+
+
+
 WHEN 'staff' THEN
     
   INSERT INTO `users`(`fname`, `mname`, `lname`, `full_name`,username, `dob`, `mobile`

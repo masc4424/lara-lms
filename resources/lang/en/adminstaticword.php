@@ -1774,4 +1774,7 @@ return [
     'Qualified' => 'Qualified',
     'NonQualified' => 'Non-Qualified',
     'Credit' => 'Credit',
+     'exam_routine' => 'Examination Routine',
+     'seat_matrix' => 'Seat Matrix',
+     'ShowFilesseat_matrix'=> 'Seat Matrix',
 ];
