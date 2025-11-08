@@ -2090,6 +2090,8 @@ Route::prefix('question')->group(function (){
                     Route::post('/student_profile_image_delete/{bulk_import_details_id}', 'BulkImportContoller@student_profile_image_delete')->name('bulkimport.student_profile_image_delete');
 
                     Route::any('/bulkEditstudent_class_attendance/{id}', 'BulkImportContoller@bulkEditstudent_class_attendance')->name('bulkimport.bulkEditstudent_class_attendance');
+                    Route::any('/bulkEdit_exam_routine/{id}', 'BulkImportContoller@bulkEdit_exam_routine')->name('bulkimport.bulkEdit_exam_routine');
+                    Route::any('/bulkEdit_seat_matrix/{id}', 'BulkImportContoller@bulkEdit_seat_matrix')->name('bulkimport.bulkEdit_seat_matrix');
 
                 });
 

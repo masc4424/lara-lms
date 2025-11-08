@@ -484,6 +484,39 @@ window.onload = (function () {
 
   });
 
+  $(document).on('change','#examinationschedule_seatmat_id',function(){
+   
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var examinationschedule_id = $(this).val();
+    console.log(ajaxurl);
+    if (examinationschedule_id) {
+
+      setTimeout(function(e){
+          $.ajax({
+          url: ajaxurl,
+          data: {
+            examinationschedule_id: examinationschedule_id,
+            slug:'seat_matrix'
+          },
+          type: 'get',
+          success: function(response) {
+            $("#exporttemplate").removeClass('disablehref');
+            $("#exporttemplate").attr('href', response);
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }, 1500);
+      
+
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
 
   /*get hierarch_tagging*/
   $('.modal-body').on('change','.hierarch_tagging',function() {

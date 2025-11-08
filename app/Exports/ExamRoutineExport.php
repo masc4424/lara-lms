@@ -67,7 +67,7 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
             'Schedule',
             'Program',
             'Semester',
-            'Paper (Course Name)',
+            'Paper',
             'Start Date',
             'Start Time',
             'Duration (Minutes)',
