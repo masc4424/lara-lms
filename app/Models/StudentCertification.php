@@ -66,13 +66,13 @@ class StudentCertification extends Model
           'c.id as course_id',
           'c.title as course_title',
           DB::raw('COUNT(isc.course_student_id) as number_of_students'),
-          'isc.is_publish',
+          DB::raw("MIN(isc.is_publish) as is_publish"),
           'rfh.name as result_formate_name',
           'rfh.result_formate_header_id'
       )
       ->whereNull('isc.program_student_id')
       ->whereNotNull('isc.course_student_id')
-      ->groupBy('c.id', 'c.title', 'isc.is_publish', 'rfh.name', 'rfh.result_formate_header_id')
+      ->groupBy('c.id', 'c.title', 'rfh.name', 'rfh.result_formate_header_id')
       ->orderBy('c.title')
       ->get();
 
