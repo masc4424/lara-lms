@@ -1449,6 +1449,28 @@ WHERE
             JOIN adm_trn_client_role AS cr
                 ON cr.spatie_unique_name = r.name
             LEFT JOIN (
+                -- Student users
+                SELECT
+                    asur.role_id,
+                    r.id,
+                    COUNT(DISTINCT asur.user_id) AS role_count_user
+                FROM
+                    roles AS r
+                JOIN `adm_trn_academic_structure_user_role` AS asur
+                    ON r.id = asur.role_id
+                JOIN users AS u
+                    ON u.id = asur.user_id AND u.suppot_user_type IS NULL
+                JOIN adm_tran_program_student as ps 
+                    ON ps.user_id = u.id AND ps.is_delete = 'n' AND ps.is_active = 'y'
+                WHERE
+                    asur.academic_struct_id = ?
+                    AND u.is_deleted = 'n' 
+                    AND r.student_specific = 'y'
+                GROUP BY r.id
+
+                UNION ALL
+
+                -- Non-student users (teachers, admins, etc.)
                 SELECT
                     asur.role_id,
                     r.id,
@@ -1461,14 +1483,16 @@ WHERE
                     ON u.id = asur.user_id AND u.suppot_user_type IS NULL
                 WHERE
                     asur.academic_struct_id = ?
-                GROUP BY
-                    r.id
+                    AND u.is_deleted = 'n' 
+                    AND r.student_specific = 'n' 
+                    AND u.status = 1
+                GROUP BY r.id
             ) AS t1
                 ON t1.id = r.id
             WHERE
                 r.client_id = ?
-            ORDER BY number_role_user desc
-        ", [$academic_struct_id, Auth::user()->client_id]);
+            ORDER BY number_role_user DESC
+        ", [$academic_struct_id, $academic_struct_id, Auth::user()->client_id]);
     }
 
 }
