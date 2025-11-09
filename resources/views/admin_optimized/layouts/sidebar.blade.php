@@ -1019,9 +1019,9 @@
       @endif
       @if(permissionCheck(['under_development','All Permission']))
 
-      <li class="menu-item {{ Nav::isResource('report/professional_result_check') }}">
-          <a href="{{route('reports.professional_result_check')}}" class="menu-link">
-            <div data-i18n="Professional Result Check">Professional Result Check</div>
+      <li class="menu-item {{ Nav::isResource('report/provisional_result_check') }}">
+          <a href="{{route('reports.provisional_result_check')}}" class="menu-link">
+            <div data-i18n="Provisional Result Check">Provisional Result Check</div>
           </a>
       </li>
       @endif
