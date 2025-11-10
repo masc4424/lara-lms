@@ -117,22 +117,38 @@ class CourseController extends Controller
                       $courses = $courses->get();
                     }
              
-                    
+        if(permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
+          $teacher_course_list_studentview_button = true;
+        } else{
+          $teacher_course_list_studentview_button = false;
+        }
+
+        if(permissionCheck(['teacher_create_exit_survey','All Permission'])) {
+          $teacher_create_exit_survey = true;
+        } else{
+          $teacher_create_exit_survey = false;
+        }
+
+        if(permissionCheck(['teacher_course_list_view_button','All Permission'])) {
+          $teacher_course_list_view_button = true;
+        } else{
+          $teacher_course_list_view_button = false;
+        }
         
         return DataTables::of($courses)
               ->addIndexColumn()
               ->addColumn('title', function($row){
               return '<a href="'.route('teacher.course.content',$row->id).'">'.$row->title.'</a>';
             })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($teacher_course_list_studentview_button, $teacher_create_exit_survey, $teacher_course_list_view_button){
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                            if (permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
+                            if($teacher_course_list_studentview_button) {
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
                             }
-                            if (permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
+                            if($teacher_course_list_studentview_button) {
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
                             }
 
@@ -140,7 +156,7 @@ class CourseController extends Controller
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                             //   }
                            
-                            if (permissionCheck(['teacher_create_exit_survey','All Permission'])) {
+                            if($teacher_create_exit_survey) {
                                 $surveyHeader = CourseSurveyHeaderModel::where('course_id', $row->id)
                                     ->where('client_id', Auth::User()->client_id)
                                     ->where('is_active', 'y')
@@ -161,7 +177,7 @@ class CourseController extends Controller
                      
                           $btn.= '</div>
                           </div>';
-                if (permissionCheck(['teacher_course_list_view_button','All Permission'])) {
+                if($teacher_course_list_view_button) {
                   $btn.= '<a href="'.route("teacher.course.content",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-eye"></i></a>';
                 }
                   return $btn;
@@ -1033,11 +1049,16 @@ class CourseController extends Controller
                       ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id', 'cs.section_id','g.name as group_name','g.group_id'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
                       //dd($students);
+          if(permissionCheck(['teacher_view_student_progress','All Permission'])){ 
+            $teacher_view_student_progress = true;
+          } else{
+            $teacher_view_student_progress = false;
+          }
           return DataTables::of($students)
           ->addIndexColumn()
-          ->addColumn('action', function($row){
+          ->addColumn('action', function($row) use($teacher_view_student_progress){
             $btn = '';
-            if(permissionCheck(['teacher_view_student_progress','All Permission'])){ 
+            if($teacher_view_student_progress){ 
               $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
