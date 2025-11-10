@@ -3320,6 +3320,7 @@ class AjaxController extends Controller
                 $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
                     ->on('c.term_id', '=', 'es.term_id');
                 })
+            ->selectRaw("CONCAT(c.title, ' (', c.course_code, ')') as title, c.mst_courses_id")
             ->pluck('c.title','c.mst_courses_id');
 
         return response()->json($courses);
