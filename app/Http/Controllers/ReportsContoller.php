@@ -37,6 +37,11 @@ use App\Models\LessonPlan;
 use App\Models\ActivityLog;
 use App\AcademicStructureUserRoleModel;
 use App\Models\StudentProfileModel;
+use App\Models\MarksheetCourseStudent;
+use App\Models\MarksheetHeader;
+use App\Models\MarksheetStudent;
+use App\ClientModel;
+use App\Models\ActiveCourseStudentGrade;
 
 use App\Exports\StateDashboardReportExport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -6375,95 +6380,155 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             return view(view_admin.'.reports.provisional_result_check', $this->data);
         }
     }
-public function studentCourseData(Request $request, $schedule_id, $upcs_id)
-{
-    $client_id = Auth::User()->client_id;
+    public function studentCourseData(Request $request, $schedule_id, $upcs_id)
+    {
+        $client_id = Auth::User()->client_id;
 
-    if ($request->ajax()) {
-        try {
-            $subjects = DB::table('adm_mst_university_program_course_semester AS upcs')
-                ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
-                ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
-                ->where('upcs.university_program_course_semester_id', $upcs_id)
-                ->where('c.is_active', 'y')
-                ->select('c.mst_courses_id', 'c.name AS course_name', 'c.course_code')
-                ->orderBy('c.name')
-                ->get();
+        if ($request->ajax()) {
+            try {
+                $university_program_id = DB::table('adm_mst_university_program_course_semester AS upcs')
+                    ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+                    ->where('upcs.university_program_course_semester_id', $upcs_id)
+                    ->value('upc.university_program_id');
 
-            $students = DB::table('adm_tran_course_student_grade AS csg')
-                ->join('users AS u', 'u.id', '=', 'csg.student_id')
-                ->leftJoin('adm_tran_schedule_admit_card AS ac', function ($join) use ($schedule_id, $client_id) {
-                    $join->on('ac.registration_no', '=', 'u.identification_number')
-                         ->where('ac.examination_schedule_id', '=', $schedule_id)
-                         ->where('ac.client_id', '=', $client_id);
-                })
-                ->where('csg.client_id', $client_id)
-                ->where('csg.is_active', 'y')
-                ->groupBy('u.id', 'u.full_name', 'u.identification_number', 'ac.admit_card_no')
-                ->select('u.id AS student_id', 'u.full_name', 'u.identification_number', 'ac.admit_card_no')
-                ->orderBy('u.full_name')
-                ->get();
+                $subjects = DB::table('adm_mst_university_program_course AS upc')
+                    ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+                    ->where('upc.university_program_id', $university_program_id)
+                    ->where('c.is_active', 'y')
+                    ->select('c.mst_courses_id', 'c.name AS course_name', 'c.course_code')
+                    ->orderBy('c.name')
+                    ->get();
 
-            $data = [];
-            foreach ($students as $student) {
-                $row = [
-                    'student' => '<div class="fw-semibold">' . e($student->full_name) . '</div>
-                                  <small class="text-muted">' . e($student->admit_card_no ?? '-') . '</small>'
-                ];
+                $students = DB::table('adm_tran_course_student_grade AS csg')
+                    ->join('users AS u', 'u.id', '=', 'csg.student_id')
+                    ->leftJoin('adm_tran_schedule_admit_card AS ac', function ($join) use ($schedule_id, $client_id) {
+                        $join->on('ac.registration_no', '=', 'u.identification_number')
+                            ->where('ac.examination_schedule_id', '=', $schedule_id)
+                            ->where('ac.client_id', '=', $client_id);
+                    })
+                    ->where('csg.client_id', $client_id)
+                    ->where('csg.is_active', 'y')
+                    ->groupBy('u.id', 'u.full_name', 'u.identification_number', 'ac.admit_card_no')
+                    ->select('u.id AS student_id', 'u.full_name', 'u.identification_number', 'ac.admit_card_no')
+                    ->orderBy('u.full_name')
+                    ->get();
 
-                $i = 1;
-                foreach ($subjects as $subj) {
-                    $row['subject_' . $i] =
-                        '<div class="fw-semibold">' . e($subj->course_name) . '</div>
-                         <small class="text-muted">' . e($subj->course_code) . '</small>';
-                    $i++;
+                $data = [];
+                foreach ($students as $student) {
+                    $row = [
+                        'student' => '<div class="fw-semibold">' . e($student->full_name) . '</div>
+                                    <small class="text-muted">' . e($student->admit_card_no ?? '-') . '</small>'
+                    ];
+
+                    $i = 1;
+                    foreach ($subjects as $subj) {
+                        $row['subject_' . $i] =
+                            '<div class="fw-semibold">' . e($subj->course_name) . '</div>
+                            <small class="text-muted">' . e($subj->course_code) . '</small>';
+                        $i++;
+                    }
+
+                    $row['action'] = '<a href="javascript:void(0);" class="btn waves-effect waves-light form-open" 
+                                        data-action="' . route('reports.marksheet-view', ['student_id' => $student->student_id]) . '" 
+                                        data-title="' . __('adminstaticword.Provisional') . ' ' . __('adminstaticword.Grade') . ' ' . __('adminstaticword.Card') . '">
+                                            <i class="ti ti-eye me-1 text-primary"></i>
+                                        </a>';
+
+                    $data[] = $row;
                 }
 
-                $row['action'] = '<a href="#" class="btn btn-sm btn-icon btn-label-primary">
-                                    <i class="text-primary ti ti-arrow-right"></i>
-                                  </a>';
-                $data[] = $row;
+                return DataTables::of($data)
+                    ->rawColumns(array_merge(['student', 'action'], collect($subjects)->keys()->map(fn($i) => 'subject_'.($i+1))->toArray()))
+                    ->make(true);
+
+            } catch (Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
+        } else {
+            $programInfo = DB::table('adm_mst_university_program_course_semester AS upcs')
+                ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+                ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'upc.university_program_id')
+                ->join('adm_mst_program AS p', 'p.program_id', '=', 'upcs.program_id')
+                ->where('upcs.university_program_course_semester_id', $upcs_id)
+                ->select('up.name AS university_program_name', 'p.name AS program_name', 'upc.university_program_id')
+                ->first();
+
+            $subjects = collect();
+            if ($programInfo) {
+                $subjects = DB::table('adm_mst_university_program_course AS upc')
+                    ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+                    ->where('upc.university_program_id', $programInfo->university_program_id)
+                    ->where('c.is_active', 'y')
+                    ->select('c.mst_courses_id', 'c.name AS course_name')
+                    ->orderBy('c.name')
+                    ->get();
             }
 
-            return DataTables::of($data)
-                ->rawColumns(array_merge(['student', 'action'], collect($subjects)->keys()->map(fn($i) => 'subject_'.($i+1))->toArray()))
-                ->make(true);
+            $this->data = [
+                'exam_schedule_id' => $schedule_id,
+                'upcs_id' => $upcs_id,
+                'university_program_name' => $programInfo->university_program_name ?? '-',
+                'program_name' => $programInfo->program_name ?? '-',
+                'subjects' => $subjects
+            ];
 
-        } catch (Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            return view(view_admin.'.reports.provisional_result_check_course_details', $this->data);
         }
-    } else {
-        $programInfo = DB::table('adm_mst_university_program_course_semester AS upcs')
-            ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
-            ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'upc.university_program_id')
-            ->join('adm_mst_program AS p', 'p.program_id', '=', 'upcs.program_id')
-            ->where('upcs.university_program_course_semester_id', $upcs_id)
-            ->select('up.name AS university_program_name', 'p.name AS program_name')
-            ->first();
-
-        $subjects = DB::table('adm_mst_university_program_course_semester AS upcs')
-            ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
-            ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
-            ->where('upcs.university_program_course_semester_id', $upcs_id)
-            ->where('c.is_active', 'y')
-            ->select('c.mst_courses_id', 'c.name AS course_name')
-            ->orderBy('c.name')
-            ->get();
-
-        $this->data = [
-            'exam_schedule_id' => $schedule_id,
-            'upcs_id' => $upcs_id,
-            'university_program_name' => $programInfo->university_program_name ?? '-',
-            'program_name' => $programInfo->program_name ?? '-',
-            'subjects' => $subjects
-        ];
-
-        return view(view_admin.'.reports.provisional_result_check_course_details', $this->data);
     }
-}
 
 
+	    public function studentMarkssheet(Request $request, $student_id)
+	    {
+            $student = MarksheetCourseStudent::where('student_id', $student_id)->first();
 
+            $this->data['marksheets'] = MarksheetCourseStudent::from('adm_tran_marksheet_course_student as mcs')
+                ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'mcs.mst_course_id')
+                ->join('adm_tran_course_student_grade as csg', function($join) {
+                $join->on('mcs.university_program_id', '=', 'csg.university_program_id')
+                    ->on('mcs.program_id', '=', 'csg.program_id')
+                    ->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+                                    ->on('mcs.student_id', '=', 'csg.student_id')
+                                    ->where('csg.is_publish', 'y')
+                                ->where('csg.process_status', 'f');
+            })
+                ->join('users as u', 'u.id', '=', 'csg.student_id')
+                ->join('adm_trn_term as t', 't.term_id', '=', 'csg.term_id')
+                ->where('mcs.student_id', $student_id)
+                ->select(
+                        't.term_name as name',
+                        'u.identification_number as roll_no',
+                        'u.full_name as user_name',
+                        'mc.course_code as course_code',
+                        'mc.name as course_name',
+                        'mcs.course_credits as credit',
+                        'mcs.grade_point as grade_point',
+                        'mcs.name as grade',
+                        't.term_name as exam_held_in'
+                    )
+                ->get();
+            $this->data['marksheet'] = $this->data['marksheets']->first();
+            $total_credits = $this->data['marksheets']->sum('credit');
+            $sgp = $this->data['marksheets']->sum(function ($mark) {
+                    return $mark->credit * $mark->grade_point;
+            });
+            $sgpa = ($total_credits > 0) ? ($sgp / $total_credits) : 0;
+
+            $this->data['gradecardprint'] = [
+                'total_credits' => $total_credits,
+                'sgp' => number_format($sgp, 2),
+                'sgpa' => number_format($sgpa, 2),
+                'cgpa' => 'N/A'
+            ];
+
+            $this->data['semester'] = ProgramModel::where('program_id', $student->program_id)->first();
+            $this->data['program'] = UniversityProgramModel::where('university_program_id', $student->university_program_id)->first();
+
+
+            
+			$formHtml = view(view_admin.'.reports.markssheet_view', $this->data)->render();
+			return \Response::json(['html'=>$formHtml, 'action'=>route('reports.marksheet-view', ['student_id' => $student_id])]);
+		}
+	
 
 
 
