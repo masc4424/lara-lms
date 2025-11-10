@@ -1823,7 +1823,7 @@
         </tr>
         @endif
 
-        @if(permissionCheck(['bulkimport_Question','All Permission']))
+        @if(permissionCheck(['bulkimport_examination_routine','All Permission']))
         <tr>
           <td><div class="ms-4">Examination Routine</div></td>
           <td class="text-center">
@@ -1841,7 +1841,7 @@
         </tr>
         @endif
 
-        @if(permissionCheck(['bulkimport_Question','All Permission']))
+        @if(permissionCheck(['bulkimport_seat_matrix','All Permission']))
         <tr>
          
           <td><div class="ms-4">Seat Matrix</div></td>
