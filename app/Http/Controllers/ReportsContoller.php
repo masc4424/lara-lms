@@ -4845,13 +4845,14 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 foreach ($structureIds as $key => $structId) {
                     
                     // ========================================
-                    // 1. GET COURSE DETAILS WITH IMAGES
+                    // 1. GET COURSE DETAILS WITH IMAGES - UPDATED WITH course_code
                     // ========================================
                     $coursesData = MstCourse::select(
                         'adm_mst_courses.mst_courses_id as mst_course_id',
                         'courses.id as courses_id',
                         'courses.title as course_title',
-                        'courses.preview_image'
+                        'courses.preview_image',
+                        'courses.course_code' // ADDED THIS LINE
                     )
                     ->join('courses', 'adm_mst_courses.mst_courses_id', '=', 'courses.mst_courses_id')
                     ->where('adm_mst_courses.academic_struct_id', $structId)
@@ -5050,7 +5051,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             ->count();
 
                         
-                        // Return combined data
+                        // Return combined data - course_code will now be included
                         return array_merge($course->toArray(), [
                             'student_count' => $studentCount,
                             'classes_taken' => $classesData->total_classes_conducted ?? 0,
@@ -5074,7 +5075,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                         'courses' => $coursesWithStats
                     ];
                     
-                    // Log each check with course details
+                    // Log each check with course details including course_code
                     \Log::info("Structure ID {$structId} ({$structureName}) has {$coursesData->count()} courses");
                 }
             }
