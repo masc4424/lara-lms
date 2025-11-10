@@ -6381,7 +6381,6 @@ public function studentCourseData(Request $request, $schedule_id, $upcs_id)
 
     if ($request->ajax()) {
         try {
-            // Get all subjects
             $subjects = DB::table('adm_mst_university_program_course_semester AS upcs')
                 ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
                 ->join('adm_mst_courses AS c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
@@ -6391,7 +6390,6 @@ public function studentCourseData(Request $request, $schedule_id, $upcs_id)
                 ->orderBy('c.name')
                 ->get();
 
-            // Get students
             $students = DB::table('adm_tran_course_student_grade AS csg')
                 ->join('users AS u', 'u.id', '=', 'csg.student_id')
                 ->leftJoin('adm_tran_schedule_admit_card AS ac', function ($join) use ($schedule_id, $client_id) {
@@ -6413,7 +6411,6 @@ public function studentCourseData(Request $request, $schedule_id, $upcs_id)
                                   <small class="text-muted">' . e($student->admit_card_no ?? '-') . '</small>'
                 ];
 
-                // Add each subject under generic keys subject_1, subject_2, ...
                 $i = 1;
                 foreach ($subjects as $subj) {
                     $row['subject_' . $i] =
@@ -6436,7 +6433,6 @@ public function studentCourseData(Request $request, $schedule_id, $upcs_id)
             return response()->json(['error' => $e->getMessage()], 500);
         }
     } else {
-        // Non-AJAX view part
         $programInfo = DB::table('adm_mst_university_program_course_semester AS upcs')
             ->join('adm_mst_university_program_course AS upc', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
             ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'upc.university_program_id')
