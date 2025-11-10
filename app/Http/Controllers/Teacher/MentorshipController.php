@@ -106,6 +106,12 @@ class MentorshipController extends Controller
           })->values();
           //dd($pending_list);
 
+        if(permissionCheck(['teacher_mentorship_enter_session','All Permission'])){
+            $teacher_mentorship_enter_session = true;
+        } else{
+            $teacher_mentorship_enter_session = false;
+        }                
+
           return DataTables::of($pending_list)
               ->addIndexColumn()
               ->addColumn('session_name', fn($row) => 'Mentorship Session ' . $row->session_number)
@@ -121,8 +127,8 @@ class MentorshipController extends Controller
                   '<br><small class="text-muted">on ' . $row->end_datetime->format('d-M-Y') . '</small>'
               )
               ->addColumn('status', fn($row) => $row->status)
-              ->addColumn('action', function ($row) {
-                if(permissionCheck(['teacher_mentorship_enter_session','All Permission'])){
+              ->addColumn('action', function ($row) use($teacher_mentorship_enter_session) {
+                if($teacher_mentorship_enter_session){
                   if ($row->status === 'r') {
                       return '<a href="' . route("teacher.mentors.session_index",$row->routine_id) . '" class="btn btn-sm btn-primary">Enter Session</a>';
                   } else {
@@ -163,6 +169,11 @@ class MentorshipController extends Controller
               $row->status = 'c';
               return $row;
           });
+        if(permissionCheck(['teacher_mentorship_view_session_details','All Permission'])) {
+            $teacher_mentorship_view_session_details = true;
+        } else{
+            $teacher_mentorship_view_session_details = false;
+        }
 
           return DataTables::of($pending_list)
               ->addIndexColumn()
@@ -179,8 +190,8 @@ class MentorshipController extends Controller
                   '<br><small class="text-muted">on ' . $row->end_datetime->format('d-M-Y') . '</small>'
               )
               ->addColumn('status', fn($row) => $row->status)
-              ->addColumn('action', function($row) {
-                if (permissionCheck(['teacher_mentorship_view_session_details','All Permission'])) {
+              ->addColumn('action', function($row) use($teacher_mentorship_view_session_details) {
+                if($teacher_mentorship_view_session_details) {
                     return '<a href="' . route("teacher.mentors.completed_session", $row->routine_id) . '" class="btn btn-sm btn-outline-primary">View Details</a>';
                 }
                 return '';
@@ -265,6 +276,12 @@ class MentorshipController extends Controller
         'md.mentor_diractory_id as mentor_diractory_id',
       ])
       ->get();
+    
+    if(permissionCheck(['teacher_mentorship_edit_or_start_session','All Permission'])) {
+        $teacher_mentorship_edit_or_start_session = true;
+    } else{
+        $teacher_mentorship_edit_or_start_session = false;
+    }
 
       return DataTables::of($student_list)
         ->addIndexColumn()
@@ -282,9 +299,9 @@ class MentorshipController extends Controller
         ->addColumn('semester', function($row) {
           return $row->semester_name;
         })
-        ->addColumn('action', function($row) use ($routine_id) {
+        ->addColumn('action', function($row) use ($routine_id, $teacher_mentorship_edit_or_start_session) {
             if (!empty($row->mentor_diractory_id)) {
-              if (permissionCheck(['teacher_mentorship_edit_or_start_session','All Permission'])) {
+              if($teacher_mentorship_edit_or_start_session) {
                 return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id]).'"
                             class="btn btn-sm btn-outline-primary">
                             Edit Session
@@ -293,7 +310,7 @@ class MentorshipController extends Controller
                 return '';
           } else {
             $timestamp = now()->timestamp; 
-            if (permissionCheck(['teacher_mentorship_edit_or_start_session','All Permission'])) {
+            if($teacher_mentorship_edit_or_start_session) {
 
             return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id, 'ts' => $timestamp]).'"
                         class="btn btn-sm btn-primary">
@@ -339,6 +356,13 @@ class MentorshipController extends Controller
         'md.mentor_diractory_id as mentor_diractory_id',
       ])
       ->get();
+    
+      if (permissionCheck(['teacher_mentorship_edit_or_start_session','All Permission'])) {
+        $teacher_mentorship_edit_or_start_session = true;
+      } else{
+        $teacher_mentorship_edit_or_start_session = false;
+      }
+    
 
       return DataTables::of($student_list)
         ->addIndexColumn()
@@ -356,9 +380,9 @@ class MentorshipController extends Controller
         ->addColumn('semester', function($row) {
           return $row->semester_name;
         })
-        ->addColumn('action', function($row) use($routine_id) {
+        ->addColumn('action', function($row) use($routine_id, $teacher_mentorship_edit_or_start_session) {
             $timestamp = now()->timestamp; 
-            if (permissionCheck(['teacher_mentorship_edit_or_start_session','All Permission'])) {
+            if ($teacher_mentorship_edit_or_start_session) {
             return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id, 'ts' => $timestamp]).'"
                         class="btn btn-sm btn-primary">
                         Start Session
@@ -404,6 +428,13 @@ class MentorshipController extends Controller
       ])
       ->get();
 
+        if (permissionCheck(['teacher_mentorship_edit_or_start_session','All Permission'])) {
+            $teacher_mentorship_edit_or_start_session = true;
+        } else{
+            $teacher_mentorship_edit_or_start_session = false;
+        }
+
+
       return DataTables::of($student_list)
         ->addIndexColumn()
         ->addColumn('student_name', function($row) {
@@ -420,8 +451,8 @@ class MentorshipController extends Controller
         ->addColumn('semester', function($row) {
           return $row->semester_name;
         })
-        ->addColumn('action', function($row) use($routine_id) {
-          if (permissionCheck(['teacher_mentorship_edit_or_start_session','All Permission'])) {
+        ->addColumn('action', function($row) use($routine_id, $teacher_mentorship_edit_or_start_session) {
+          if($teacher_mentorship_edit_or_start_session) {
 
               return '<a href="'.route("teacher.mentors.student_details", [$row->id, $routine_id]).'"
             class="btn btn-sm btn-outline-primary">

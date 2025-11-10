@@ -531,11 +531,11 @@ class ReportsContoller extends Controller
                         $shortname = strtoupper(substr($row->full_name, 0, 1));
                         $image_path = default_user_profile_image($shortname, "rounded-circle");
               
-                        if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
-                          $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
-                        } else {
+                        // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/' . $row->user_img)) {
+                        //   $image_path = '<img src="' . ImageHelper::file_get_path('profile_img/' . $row->user_img) . '" alt="Avatar" class="rounded-circle">';
+                        // } else {
                             $image_path = '<span class="avatar-initial rounded-circle">' . $shortname . '</span>';
-                        }
+                        //}
               
                         return '<div class="d-flex align-items-center gap-2">
                                     <div class="avatar-wrapper">
@@ -3494,6 +3494,13 @@ ON
                 AND rh.is_deleted = 'n'
                 GROUP BY r.routine_id;
                 ");
+            
+            if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                $admin_course_routine_attendance = true;
+            } else{
+                $admin_course_routine_attendance = false;
+            }
+
     
             return DataTables::of($running_exam_list)
                 ->addIndexColumn()
@@ -3534,14 +3541,14 @@ ON
                     }
                     return '-';
                 })
-                ->addColumn('action', function($row){
+                ->addColumn('action', function($row) use($admin_course_routine_attendance){
                     $btn = '';
                     if ($row->number_student == 0) {
                         $btn = '<button class="btn btn-sm btn-icon btn-label-secondary" disabled>
                                     <i class="text-primary ti ti-arrow-right"></i>
                                 </button>';
                     } else {
-                        if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                        if ($admin_course_routine_attendance) {
                             $btn = '<a href="' . route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]) . '" 
                                         class="btn btn-sm btn-icon btn-label-primary">
                                         <i class="text-primary ti ti-arrow-right"></i>
@@ -3638,6 +3645,12 @@ ON
                 AND rh.is_deleted = 'n'
                 GROUP BY r.routine_id;
                 ");
+            if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                $admin_course_routine_attendance = true;
+            } else{
+                $admin_course_routine_attendance = false;
+            }
+
             return DataTables::of($running_exam_list)
                 ->addIndexColumn()
                 ->addColumn('course_name', function($row){
@@ -3680,14 +3693,14 @@ ON
                     }
                     return '-';
                 })
-                ->addColumn('action', function($row){
+                ->addColumn('action', function($row) use($admin_course_routine_attendance){
                     $btn = '';
                     if ($row->number_student == 0) {
                         $btn = '<button class="btn btn-sm btn-icon btn-label-secondary" disabled>
                                     <i class="text-primary ti ti-arrow-right"></i>
                                 </button>';
                     } else {
-                        if (permissionCheck(['admin_course_routine_attendance', 'All Permission'])) {
+                        if ($admin_course_routine_attendance) {
                             $btn = '<a href="' . route("reports.course.routine_attendance", ['routine_id' => $row->routine_id]) . '" 
                                         class="btn btn-sm btn-icon btn-label-primary">
                                         <i class="text-primary ti ti-arrow-right"></i>
