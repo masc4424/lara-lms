@@ -1766,6 +1766,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
                     Route::any('/provisional_result_check','ReportsContoller@provisionalResultCheck')->name('reports.provisional_result_check');
                     Route::any('/student_details/{schedule_id}/{upcs_id}','ReportsContoller@studentCourseData')->name('reports.provisional_result_check_course_details');
+                    Route::any('/marksheet-view/{student_id}', 'ReportsContoller@studentMarkssheet')->name('reports.marksheet-view');
 
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
                     Route::any('/semester_attendance','ReportsContoller@semester_attendance')->name('reports.semester_attendance');
