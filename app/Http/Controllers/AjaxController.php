@@ -1613,9 +1613,8 @@ class AjaxController extends Controller
             $course = $course->where('courses.client_id', Auth::User()->client_id)
                                             ->where('courses.is_active', 'y')
                                             ->where('cs.user_id', Auth::User()->id)
-                                            ->pluck(DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')')"),
-                                            'courses.id'
-                                            )->all();
+                                            ->select('courses.id', DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') as title"))
+                                            ->pluck('title','id')->all();
         }
         return response()->json($course);
     }
@@ -1631,7 +1630,8 @@ class AjaxController extends Controller
                 ->where('upc.university_program_id', $university_program_id)
                 ->where('courses.client_id', Auth::User()->client_id)
                 ->where('courses.is_active', 'y')
-                ->pluck('courses.title', 'courses.id')
+                ->select('courses.id', DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') as title"))
+                ->pluck('title', 'id')
                 ->all();
         }
 
@@ -1705,7 +1705,9 @@ class AjaxController extends Controller
 
 
             // $course = $course->pluck('courses.title','courses.mst_courses_id')->all();
-            $course = $course->pluck('courses.title','courses.id')->all();
+            $course = $course->select('courses.id', DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') as title"));
+
+            $course = $course->pluck('title','id')->all();
         }
         return response()->json($course);
     }
@@ -1779,7 +1781,9 @@ class AjaxController extends Controller
 
             $course = $course->groupBy('courses.id');
 
-            $course = $course->pluck('courses.title','courses.mst_courses_id')->all();
+            $course = $course->select('courses.mst_courses_id', DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') as title"));
+
+            $course = $course->pluck('title','mst_courses_id')->all();
         }
         return response()->json($course);
     }
