@@ -2387,7 +2387,7 @@ Route::prefix('question')->group(function (){
 
                     Route::any('/individual_admin_card_print/{id}', 'VenueAdmitCardPrintController@individual_admin_card_print')->name('admit_card_print.individual_admin_card_print');
 
-                    Route::any('/all_card_print/{id}', 'VenueAdmitCardPrintController@all_card_print')->name('admit_card_print.all_card_print');
+                    Route::any('/all_card_print/{id}/{university_program_id?}/{program_id?}', 'VenueAdmitCardPrintController@all_card_print')->name('admit_card_print.all_card_print');
                     Route::any('/individual_card_print/{id}', 'VenueAdmitCardPrintController@individual_card_print')->name('admit_card_print.individual_card_print');
 
                 });
