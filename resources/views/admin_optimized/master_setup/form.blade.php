@@ -273,3 +273,15 @@
 
 
 @endif
+
+@if($header_code == "master_setup_authority")
+<div class="col-md-12 mb-3">
+  <label for="signature" class="form-label">Signature <span class="text-danger">*</span></label>
+  <input type="file" id="signature" name="signature" class="form-control" accept="image/png, image/jpeg, image/jpg">
+  @if(!empty($settings->signature) && file_exists(public_path('images/signature/' . $settings->signature)) && is_readable(public_path('images/signature/' . $settings->signature)))
+    <div class="mt-2">
+      <img src="{{ asset('images/signature/' . $settings->signature) }}" alt="signature" height="50">
+    </div>
+  @endif
+</div>
+@endif

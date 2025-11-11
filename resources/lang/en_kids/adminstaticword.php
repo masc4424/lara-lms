@@ -1254,4 +1254,6 @@ return [
     'Certificate' => 'Certificate',
     'Qualified' => 'Qualified',
     'NonQualified' => 'Non-Qualified',
+    'Signature' => 'Signature',
+    'Sr' => 'Sr.',
 ];

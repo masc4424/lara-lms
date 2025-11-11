@@ -1494,6 +1494,8 @@ return [
     'Certificate' => 'Certificate',
     'Qualified' => 'Qualified',
     'NonQualified' => 'Non-Qualified',
-     'exam_routine' => 'Examination Routine',
-     'seat_matrix' => 'Seat Matrix',
+    'exam_routine' => 'Examination Routine',
+    'seat_matrix' => 'Seat Matrix',
+    'Signature' => 'Signature',
+    'Sr' => 'Sr.',
 ];

@@ -30,7 +30,7 @@
           <h6 class="fw-light mb-0">Run by a Society of Higher Education Department, Govt. of West Bengal</h6>
           <h6 class="fw-light mb-0">All Courses Approved by AICTE and Affiliated to MAKAUT</h6>
           <h4 class="mt-2 mb-0">ADMIT CARD</h4>
-          <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->term_name }}))</h6>
+          <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->term_name }})</h6>
           <h6 class="mb-0">(For Confidential and Individual Use Only)</h6>
         </div>
 
@@ -52,7 +52,7 @@
               <tr><td class="px-2 fw-bold">Srl. No.:</td><td>RCCT/S2/R/1170012079</td></tr>
               <tr><td class="px-2 fw-bold">Name of the Candidate:</td><td>{{ $student_info->full_name ?? 'N/A' }}</td></tr>
               <tr><td class="px-2 fw-bold">Roll Number:</td><td class="fw-bold">1170012079</td></tr>
-              <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->term_name }})</td></tr>
+              <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->term_name }}</td></tr>
               <tr><td class="px-2 fw-bold">To be Examination for:</td><td>{{ $student_info->program_name ?? 'N/A' }}</td></tr>
               <tr><td class="px-2 fw-bold">Semester:</td><td>{{ $student_info->semester_name ?? 'N/A' }}</td></tr>
             </table>
@@ -90,7 +90,7 @@
       </div>
 
       <!-- ===== Signatures Section ===== -->
-      <div class="row mt-5 justify-content-center text-center">
+      {{-- <div class="row mt-5 justify-content-center text-center">
         <div class="col-4 mx-4">
           <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
           <p class="border-top border-dark w-100">Asst. Controller of Examinations</p>
@@ -99,8 +99,29 @@
           <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
           <p class="border-top border-dark w-100">Controller of Examinations</p>
         </div>
-      </div>
+      </div> --}}
 
+      <div class="row mt-5 justify-content-center text-center">
+        @foreach($authorities as $authority)
+          <div class="col-md-4 mx-4 mb-3">
+            @php
+              $signaturePath = null;
+              if($authority->signature) {
+                $signaturePath = App\Helpers\ImageHelper::file_get_path('signature/' . $authority->signature);
+              }
+            @endphp
+
+            @if($signaturePath && App\Helpers\ImageHelper::file_exists_check('signature/' . $authority->signature))
+              <img src="{{ $signaturePath }}" alt="{{ $authority->name }}" class="img-fluid mb-1" style="max-height: 50px;">
+            @else
+              <!-- Placeholder if no signature available -->
+              <div class="mb-1" style="height: 50px;"></div>
+            @endif
+            
+            <p class="border-top border-dark w-100 pt-2">{{ $authority->name }}</p>
+          </div>
+        @endforeach
+      </div>
     </div>
 
     <hr class="mt-0 text-black">

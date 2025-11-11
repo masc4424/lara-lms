@@ -43,6 +43,8 @@ use App\Models\ResultFormateMarksDivision;
 use App\Models\CoursetypeDegreetypeMapping;
 use App\MstCourse;
 use App\ResultFormateModel;
+use App\AuthorityModel;
+use App\Helpers\ImageHelper;
 
 class MasterSetupController extends Controller
 {
@@ -50,7 +52,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession','master_setup_groups','master_setup_category_calender_activity', 'master_setup_venue_type', 'bulk_assign_grading_scheme', 'All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession','master_setup_groups','master_setup_category_calender_activity', 'master_setup_venue_type', 'bulk_assign_grading_scheme', 'master_setup_authority', 'All Permission'];
   }
   
   /**
@@ -565,6 +567,9 @@ class MasterSetupController extends Controller
                     </form>
                   </div>';
             }
+            else if($header_code=='master_setup_authority') {                
+              $btn .='';
+            }
             else
             {
 
@@ -688,6 +693,12 @@ class MasterSetupController extends Controller
               {
                 
                  // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
+
+              }
+              else if($header_code=='master_setup_authority')
+              {
+                
+                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.upload_signature",$row->$primary_key).'" data-title="'.__('adminstaticword.Upload').' '.$master_setup->name.'"><i class="text-primary ti ti-upload"></i></a>';
 
               }
               else
@@ -930,6 +941,9 @@ class MasterSetupController extends Controller
         $rule['mst_courses_id'] = 'required';
         $rule['result_formate_header_id'] = 'required';
       }
+      elseif ($request->header_code == 'master_setup_authority') {
+        $rule['signature'] = 'required';
+      }
       else {
           $rule['name'] = 'required';
       }
@@ -1028,6 +1042,22 @@ class MasterSetupController extends Controller
             $mst_courses_id = $request->mst_courses_id;
             $gdAssign = MstCourse::where(['client_id' => Auth::user()->client_id, 'mst_courses_id' => $mst_courses_id])->update(['result_formate_header_id' => $result_formate_header_id]);
             $data_title = $master_setup->empty_title;
+          }
+
+          if($request->header_code == 'master_setup_authority')
+          {
+            $data = app("App\\".$model_name)::findOrFail($id);
+
+            if ($request->hasFile('signature')) {
+              $file = $request->file('signature');
+              $filename = ImageHelper::file_upload($file, 'signature', $data->signature);
+              $data->signature = $filename;
+            }
+
+            $data->updated_by = Auth::user()->id;
+            $data->save();
+
+            $data_title = $data->name;
           }
 
           else

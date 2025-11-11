@@ -282,6 +282,42 @@ window.onload = (function () {
       ]
     } 
 
+    else if(header_code=='master_setup_authority'){
+      config.columns = [
+        {data: 'authority_id', name: 'authority_id', width: '20%'},
+        {data: 'code', name: 'code', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'signature', name: 'signature', width: '20%'},
+        {data: 'start_date', name: 'start_date', width: '20%'},
+        {data: 'end_date', name: 'end_date', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 3,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 4,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 5,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        { 
+          targets: 6, 
+          orderable:  false
+        }
+      ]
+    } 
+
     else {
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -561,6 +597,42 @@ window.onload = (function () {
         }
       ]
     } 
+
+    else if(header_code=='master_setup_authority'){
+      config.columns = [
+        {data: 'authority_id', name: 'authority_id', width: '20%'},
+        {data: 'code', name: 'code', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'signature', name: 'signature', width: '20%'},
+        {data: 'start_date', name: 'start_date', width: '20%'},
+        {data: 'end_date', name: 'end_date', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 3,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 4,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 5,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        { 
+          targets: 6, 
+          orderable:  false
+        }
+      ]
+    }
     
     else{
       config.columns = [

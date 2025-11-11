@@ -177,6 +177,22 @@
                     </thead>
                   </table>
                 </div>
+              @elseif($header->code == 'master_setup_authority')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
+                  <table class="datatables-{{$header->code}} table">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.Sr') }}</th>
+                        <th>{{ __('adminstaticword.Code') }}</th>
+                        <th>{{ __('adminstaticword.designation') }}</th>
+                        <th>{{ __('adminstaticword.Signature') }}</th>
+                        <th>{{ __('adminstaticword.start_date') }}</th>
+                        <th>{{ __('adminstaticword.end_date') }}</th>
+                        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
               @else
                 <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">

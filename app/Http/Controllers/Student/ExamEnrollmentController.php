@@ -29,6 +29,7 @@ use App\DegreeTypeModel;
 use App\Models\UniversityProgramCourseModel;
 use App\Models\ExamScheduleStudent;
 use App\ClientModel;
+use App\AuthorityModel;
 
 class ExamEnrollmentController extends Controller
 {
@@ -777,7 +778,13 @@ class ExamEnrollmentController extends Controller
             )
             ->get();
 
-            // dd($student_schedule);
+        $this->data['authorities'] = AuthorityModel::where('is_active', 'y')
+            ->where('client_id', Auth::user()->client_id)
+            ->whereIn('code', ['ACE', 'CE'])
+            ->select('authority_id', 'name', 'signature')
+            ->orderBy('authority_id', 'asc')
+            ->get();
+
 
         $this->data['student'] = $student_schedule;
         $this->data['client_details'] = ClientModel::getPerInfo();
