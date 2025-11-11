@@ -131,7 +131,11 @@ class ExamScheduleController extends Controller
                                 }
                             }
                             if($exam_schedule_allow_for_enrollment){
-                                $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
+                                if($row->is_enrollment_finalise === 'y') {
+                                    $btn.= '<span class="dropdown-item disabled" data-title="Allow Student for Enrollment">Allow Student for Enrollment</span>';
+                                } else {
+                                    $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
+                                }
                                 $btn .= '<div class="dropdown-divider"></div>';
                             }
                             if($exam_schedule_finalise){
