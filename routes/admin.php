@@ -2320,8 +2320,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/create_schedule', 'ExamScheduleController@createScheduleCourse')->name('exam_schedule.create_schedule_course');
                     Route::any('/schedule/course', 'ExamScheduleController@storeScheduleCourse')->name('exam_schedule.store_schedule_course');
                     Route::post('/process-automation', 'ExamScheduleController@processAutomation')->name('exam_schedule.process_automation');
-                    Route::any('/student-enrollment-regular', 'ExamScheduleController@student_enrollment_regular')->name('exam_schedule.student_enrollment_regular');
-                    Route::any('/student-enrollment-backlog', 'ExamScheduleController@student_enrollment_backlog')->name('exam_schedule.student_enrollment_backlog');
+                    Route::any('/student-enrollment-regular/{examination_schedule_id}', 'ExamScheduleController@student_enrollment_regular')->name('exam_schedule.student_enrollment_regular');
+                    Route::any('/student-enrollment-backlog/{examination_schedule_id}', 'ExamScheduleController@student_enrollment_backlog')->name('exam_schedule.student_enrollment_backlog');
                     Route::any('/enrollment_submit', 'ExamScheduleController@enrollment_submit')->name('exam_schedule.enrollment_submit');
                 });
 

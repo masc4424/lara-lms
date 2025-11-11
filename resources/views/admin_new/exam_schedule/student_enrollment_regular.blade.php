@@ -46,13 +46,13 @@
     <ul class="nav nav-tabs nav-fill" role="tablist">
       
       <li class="nav-item">
-        <a href="{{route('exam_schedule.student_enrollment_regular')}}" class="nav-link active" role="tab">
+        <a href="{{route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $examination_schedule_id])}}" class="nav-link active" role="tab">
           Regular
         </a>
       </li>
       </li>
       <li class="nav-item">
-        <a href="{{route('exam_schedule.student_enrollment_backlog')}}" class="nav-link" role="tab">
+        <a href="{{route('exam_schedule.student_enrollment_backlog', ['examination_schedule_id' => $examination_schedule_id])}}" class="nav-link" role="tab">
           Backlog
         </a>
       </li>
@@ -97,18 +97,18 @@
         <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
           <div class="accordion-body">
             <div class="row justify-content-center1">
-              <div class="col-md-4 mb-2">
+              {{-- <div class="col-md-4 mb-2">
                 <label for="term_id">Term <span class="text-danger">*</span></label>
                 <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="examination_schedule_id" data-next-url="{{route('ajax.getScheduleByTerm')}}" data-next-value="{{$examination_schedule_id}}" required>
                   @foreach($terms as $term)
                   <option value="{{$term->term_id}}" @if($term->term_id == $term_id) selected  @endif >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                   @endforeach
                 </select>
-              </div>
+              </div> --}}
               <div class="col-md-4 mb-2">
                 <label for="examination_schedule_id">Schedule <span class="text-danger">*</span></label>
-                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Schedule" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySchedule')}}" data-next-value="{{$university_program_id}}" required>
-                    
+                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Schedule" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySchedule')}}" data-next-value="{{$university_program_id}}" required disabled>
+                  <option value="{{$examination_schedule_id}}" selected>{{ $schedule->schedule_title }}</option>
                 </select>
               </div>
               <div class="col-md-4 mb-2">
@@ -151,7 +151,7 @@
      
       @csrf  
       <div class="card mt-3">
-        <div class="card-datatable table-responsive" data-ajax-url="{{route('exam_schedule.student_enrollment_regular')}}" data-page="{{__('adminstaticword.Schedule')}}">
+        <div class="card-datatable table-responsive" data-ajax-url="{{route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $examination_schedule_id])}}" data-page="{{__('adminstaticword.Schedule')}}">
           <table class="datatables-ajax table">
             <thead>
               <tr>
@@ -171,14 +171,14 @@
         <button type="submit" id="submit-btn"
           class="btn btn-primary waves-effect waves-light text-white m-1 submit-form"
           style="display: none;"
-          data-action="submit">
+          data-action="submit" disabled>
           Submit
         </button>
       
         <button type="submit" id="remove-btn"
           class="btn btn-danger waves-effect waves-light text-white m-1 submit-form"
           style="display: none;"
-          data-action="remove">
+          data-action="remove" disabled>
           Remove from Applications
         </button>
       </div>

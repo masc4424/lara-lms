@@ -95,6 +95,12 @@ class TermsController extends Controller
             $terms_delete = false;
           }
 
+          if(permissionCheck(['terms_result_process','All Permission'])){
+            $terms_result_process = true;
+          } else{
+            $terms_result_process = false;
+          }
+
 
           return DataTables::of($terms)
 						->addIndexColumn()
@@ -106,9 +112,9 @@ class TermsController extends Controller
               }
 							return $title;
 						})
-						->addColumn('action', function($row) use($term_view_program, $active_course_create, $terms_update, $student_enroll, $ecom, $terms_delete){
+						->addColumn('action', function($row) use($term_view_program, $active_course_create, $terms_update, $student_enroll, $ecom, $terms_delete, $terms_result_process){
 							$btn = '';
-							if($term_view_program || $active_course_create || $terms_update || $student_enroll || $ecom || $terms_delete) {
+							if($term_view_program || $active_course_create || $terms_update || $student_enroll || $ecom || $terms_delete || $terms_result_process) {
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 													<div class="dropdown-menu dropdown-menu-end m-0">';
@@ -154,7 +160,9 @@ class TermsController extends Controller
 																	</form>
                                   <div class="dropdown-divider"></div>';
 													}
-                          $btn .= '<a href="'.route('terms.result_process',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms.result_process',$row->term_id).'">Result Process (Ending Term)</a>';
+                          if($terms_result_process){
+                            $btn .= '<a href="'.route('terms.result_process',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms.result_process',$row->term_id).'">Result Process (Ending Term)</a>';
+                          }
 								$btn .= '</div>
 												</div>';
 								if($terms_update){
