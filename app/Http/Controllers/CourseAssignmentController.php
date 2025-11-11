@@ -122,6 +122,8 @@ class CourseAssignmentController extends Controller
         ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
+       $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
       $this->data['title'] = __('adminstaticword.Assignment');
       $this->data['custom_js'] = 'course_assignment.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.assignment', $this->data)->render();

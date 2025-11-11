@@ -147,6 +147,8 @@ class CourseAnnouncementController extends Controller
     } else {
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.Announcements');
+      $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
 
       // $course_sections = DB::table('adm_trn_course_user as cu')
       //                   ->join('adm_mst_section as sec','sec.section_id','cu.section_id')

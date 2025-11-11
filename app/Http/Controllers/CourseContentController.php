@@ -68,6 +68,8 @@ class CourseContentController extends Controller
       return \Response::json(['html'=>$structure_hierarchy]);
     } else {
       $course = Course::find($id);
+      $course->title = $course->title . ' (' . $course->course_code . ')';
+
 
       $parentChildAccountwithnull = CommonModel::parentChildAccountStructureWithNull(Auth::User()->last_login_auth_struct);
 
