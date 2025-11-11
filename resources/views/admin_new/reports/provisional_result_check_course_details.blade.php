@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
-@section('title', 'Professional Result Check')
+@section('title', 'Provisional Result Check')
 @section('parent_url', 'javascript:void(0);')
-@section('parent_title', 'Reports & Analytics')
+
 @section('body')
 
 @if(Session::has('success'))
@@ -22,20 +22,31 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
+<div class="">
+    
+  <h6 class="">
+    {{ $university_program_name }} {{ $program_name }}
+  </h6>
+</div>
 
 <div class="card mt-3">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('reports.professional_result_check_course_details')}}" data-page="Student Grade Report">
-    <table class="datatables-ajax table">
+  <div class="card-datatable table-responsive"
+       data-ajax-url="{{ route('reports.provisional_result_check_course_details', ['schedule_id' => $exam_schedule_id, 'upcs_id' => $upcs_id]) }}"
+       data-page="Student Grade Report">
+
+   <table class="datatables-ajax table">
       <thead>
         <tr>
-          <th>COURSE</th>
-          <th>CUSTOM MARKS</th>
-          <th>GRADE</th>
+          <th>STUDENT</th>
+          @foreach($subjects as $index => $subject)
+            <th>SUBJECT {{ $loop->iteration }}</th>
+          @endforeach
           <th>ACTION</th>
         </tr>
       </thead>
     </table>
+
+ 
   </div>
 </div>
 
@@ -44,5 +55,5 @@
 <script>
 
 </script>
-<script src='{{asset(theme."assets/page/personal_result_check_course_details.js?v=".time())}}'></script>
+<script src='{{asset(theme."assets/page/provisional_result_check_course_details.js?v=".time())}}'></script>
 @endsection

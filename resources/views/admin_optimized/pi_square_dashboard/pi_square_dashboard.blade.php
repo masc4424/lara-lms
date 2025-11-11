@@ -246,7 +246,9 @@
                         <i class="fa-solid fa-building"></i>
                       </span>
                     </div>
-                    <h6 class="mb-0 text-dark">{{$states_data['corse_performance']->title}}</h6>
+                    <h6 class="mb-0 text-dark">
+                      {{$states_data['corse_performance']->title}}@if(!empty($states_data['corse_performance']->course_code))({{$states_data['corse_performance']->course_code}})@endif
+                    </h6>
                   </div>
                   
                   <!-- Right Arrow -->

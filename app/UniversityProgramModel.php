@@ -92,7 +92,7 @@ class UniversityProgramModel extends Model
         $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
         $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
         $sql = $sql->where('upc.university_program_id', $university_program_id);
-        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id', 'c.course_code as course_code');
         $result = $sql->get();
 
         return $result;

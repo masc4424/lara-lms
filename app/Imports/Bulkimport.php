@@ -10,6 +10,7 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\BeforeSheet;
 use Maatwebsite\Excel\Events\AfterSheet;
 use Carbon\Carbon;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEvents
 {
@@ -1102,6 +1103,46 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c3' => trim($row['roll']),
                 'c4' => trim($row['course']),
                 'c5' => trim($row['marks'])
+            ]);
+        }
+
+        else if($per_info->module_name == 'exam_routine')
+        {
+            //dd($row);
+            
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['schedule']),
+                'c2' => trim($row['program']),
+                'c3' => trim($row['semester']),
+                'c4' => trim($row['paper']),
+                'c5' => Carbon::instance(Date::excelToDateTimeObject($row['start_date']))
+                     ->format('Y-m-d'),
+                'c6' => Carbon::instance(Date::excelToDateTimeObject($row['start_time']))
+                     ->format('H:i:s'),
+                'c7' => trim($row['duration_minutes'])
+            ]);
+        }
+        else if($per_info->module_name == 'seat_matrix')
+        {
+           // dd($row);
+            
+            return new Bulkimportdetail([
+                'bulk_import_header_id'=>$bulk_import_header_id,
+                'c1' => trim($row['schedule']),
+                'c2' => trim($row['program']),
+                'c3' => trim($row['semester']),
+                'c4' => trim($row['paper']),
+                'c5' => trim($row['room_allocation_1']),
+                'c6' => trim($row['number_of_student_room_1']),
+                'c7' => trim($row['room_allocation_2']),
+                'c8' => trim($row['number_of_student_room_2']),
+                'c9' => trim($row['room_allocation_3']),
+                'c10' => trim($row['number_of_student_room_3']),
+                'c11' => trim($row['room_allocation_4']),
+                'c12' => trim($row['number_of_student_room_4']),
+                'c13' => trim($row['room_allocation_5']),
+                'c14' => trim($row['number_of_student_room_5']),
             ]);
         }
     }

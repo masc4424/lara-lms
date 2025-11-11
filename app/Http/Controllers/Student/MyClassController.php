@@ -84,6 +84,12 @@ class MyClassController extends Controller
             return $dateTimeA <=> $dateTimeB;
           })->values();
 
+          if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+            $student_view_lesson_plan = true;
+          } else{
+            $student_view_lesson_plan = false;
+          }
+
           return DataTables::of(collect($schedule_class))
               ->addIndexColumn()
               ->addColumn('class_name', function ($row) {
@@ -156,7 +162,7 @@ class MyClassController extends Controller
                   return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
                           <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) . ' - ' . date("h:i A", strtotime($row->end_time)) . '</small>';
               })
-              ->addColumn('action', function ($row) {
+              ->addColumn('action', function ($row) use($student_view_lesson_plan) {
                   $current_time = str_replace(':', '', date("H:i:s"));
                   $start_time = str_replace(':', '', $row->start_time);
                   $end_time = str_replace(':', '', $row->end_time);
@@ -181,7 +187,7 @@ class MyClassController extends Controller
                                                 Join
                                             </button>';
                               
-                              if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+                              if ($student_view_lesson_plan) {
                                   if ($hasLessonPlan) {
                                       $output .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex align-items-center justify-content-center" 
                                                       href="' . $lesson_plan_route . '" 
@@ -204,7 +210,7 @@ class MyClassController extends Controller
                               $btn = '<div class="d-flex justify-content-between align-items-center gap-2">
                                           <span class="btn btn-secondary disabled" title="Class is Not started by teacher yet">Join</span>';
                           
-                              if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+                              if ($student_view_lesson_plan) {
                                   $btn .= $hasLessonPlan
                                       ? '<a class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle bg-label-primary waves-effect" 
                                               href="' . $lesson_plan_route . '" 
@@ -226,7 +232,7 @@ class MyClassController extends Controller
                           $html = '<div class="d-flex justify-content-between align-items-center gap-2">
                                       <span class="btn btn-secondary disabled" title="Class is Not started by teacher yet">Join</span>';
                       
-                          if (permissionCheck(['student_view_lesson_plan', 'All Permission'])) {
+                          if ($student_view_lesson_plan) {
                               $html .= $hasLessonPlan
                                   ? '<a class="btn btn-sm d-flex align-items-center justify-content-center rounded-circle bg-label-primary waves-effect" 
                                           href="' . $lesson_plan_route . '" 
@@ -249,7 +255,7 @@ class MyClassController extends Controller
                       $btn = '<div class="d-flex justify-content-between align-items-center gap-2">
                                 <a href="javascript:void(0);" class="btn btn-primary form-open" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=upcoming">Location</a>';
                                 
-                      if (permissionCheck(['student_view_lesson_plan','All Permission'])) {
+                      if ($student_view_lesson_plan) {
                           if ($hasLessonPlan) {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex align-items-center justify-content-center" 
                                           href="' . $lesson_plan_route . '" 
@@ -343,6 +349,12 @@ class MyClassController extends Controller
       //dd(count($schedule_class->toArray()));
       // $schedule_class = RoutineModel::getStudentClass($is_scheduled = false);
 
+      if(permissionCheck(['student_view_lesson_plan','All Permission'])) {
+        $student_view_lesson_plan = true;
+      } else{
+        $student_view_lesson_plan = false;
+      }
+
       return DataTables::of(collect($schedule_class))
           ->addIndexColumn()
           ->addColumn('class_name', function ($row) {
@@ -401,13 +413,13 @@ class MyClassController extends Controller
             return '<div>' . date('d-m-Y', strtotime($row->date)) . '</div>
                     <small class="text-muted">' . date("h:i A", strtotime($row->start_time)) .' - '. date("h:i A", strtotime($row->end_time)) . '</small>';
           })
-          ->addColumn('action', function ($row) {
+          ->addColumn('action', function ($row) use($student_view_lesson_plan) {
               $hasLessonPlan = RoutineLessonPlanSession::where('routine_id', $row->routine_id)->exists();
 
               if ($row['routine_type'] === 'off') {
                 $btn = '<div class="d-flex gap-2">
                           <a href="javascript:void(0);" class="btn btn-primary form-open rounded-circle" data-action="'.route("student.myclass.completed.view_location", array($row->routine_header_id, $row->routine_id)).'?type=completed" style="width: 40px; height: 40px;"><i class="fa-solid fa-location-dot"></i></a>';
-                          if(permissionCheck(['student_view_lesson_plan','All Permission'])) {
+                          if($student_view_lesson_plan) {
 
                             if ($hasLessonPlan) {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
@@ -431,7 +443,7 @@ class MyClassController extends Controller
                               <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
                             </svg>
                           </a>';
-                          if(permissionCheck(['student_view_lesson_plan','All Permission'])) {
+                          if($student_view_lesson_plan) {
                             if ($hasLessonPlan) {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                                          href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
@@ -449,7 +461,7 @@ class MyClassController extends Controller
                           <button type="button" class="btn rounded-pill btn-icon btn-secondary waves-effect waves-light" title="No Recording available for this class">
                             <span class="ti ti-player-play-filled"></span>
                           </button>';
-                          if(permissionCheck(['student_view_lesson_plan','All Permission'])) {
+                          if($student_view_lesson_plan) {
                             if ($hasLessonPlan) {
                               $btn .= '<a class="btn btn-sm waves-effect rounded-circle bg-label-primary d-flex" 
                                          href="' . route('student.routine.completed_lesson_plan', $row->routine_id) . '" 
