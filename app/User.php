@@ -1154,6 +1154,7 @@ WHERE
             SELECT
                     t3.course_id,
                     t3.title,
+                    t3.course_code,
                     SUM(t3.num_taken_class) AS total_taken_class,
                     SUM(
                     t3.section_wise_coursecomputaion
@@ -1176,6 +1177,7 @@ WHERE
                     SELECT
                     t1.course_id,
                     t1.title,
+                    t1.course_code,
                     t1.section_id,
                     t2.routine_id,
                     t2.routine_header_id,
@@ -1198,6 +1200,7 @@ WHERE
                     SELECT
                     c.id AS course_id,
                     c.title,
+                    c.course_code,
                     cu.section_id
                     FROM
                     `courses` AS c
