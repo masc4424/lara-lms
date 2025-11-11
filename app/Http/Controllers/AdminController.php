@@ -941,7 +941,15 @@ class AdminController extends Controller
                     });
                 }
 
-                $announcement_list = $announcement_list->select('adm_tran_announcements.*','s.name as section_name','c.title as c_title','up.name as p_name','adm_tran_announcements.is_active')
+                $announcement_list = $announcement_list
+                ->select(
+                        'adm_tran_announcements.*',
+                        's.name as section_name',
+                        DB::raw("CONCAT(c.title, ' (', c.course_code, ')') AS c_title"),
+                        'up.name as p_name',
+                        'adm_tran_announcements.is_active'
+                    )
+
                 ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
                 ->orderBy('adm_tran_announcements.publish_on', 'desc')
                 ->limit(10)
