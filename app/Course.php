@@ -622,8 +622,12 @@ class Course extends Model
             {
             $result = $result->whereIn('up.academic_struct_id',$parentChildAccount);
             }
-            $result = $result->groupBy('courses.id')->pluck('courses.title','courses.id')->all();
+            // $result = $result->groupBy('courses.id')->pluck('courses.title','courses.id')->all();
 
+            $result = $result->selectRaw("courses.id, CONCAT(courses.title, ' (', courses.course_code, ')') as title")
+                    ->groupBy('courses.id')
+                    ->pluck('title', 'id')
+                    ->all();
         return $result;
 
     }

@@ -123,6 +123,7 @@ class MarksheetController extends Controller
 					$join->on('mcs.university_program_id', '=', 'csg.university_program_id')
 								->on('mcs.program_id', '=', 'csg.program_id')
 								->on('mcs.mst_course_id', '=', 'csg.mst_course_id')
+								->on('mcs.student_id', '=', 'csg.student_id')
 								->where('csg.is_publish', 'y')
 								->where('csg.process_status', 'f');
 			})

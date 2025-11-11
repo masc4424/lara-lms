@@ -667,7 +667,7 @@ class NotificationPanelController extends Controller
                     $admin_notification_delete_button = false;
                 }
 
-                if (permissionCheck(['admin_notification_attachment_button','All Permission'])) {
+                if(permissionCheck(['admin_notification_attachment_button','All Permission'])) {
                     $admin_notification_attachment_button = true;
                 } else{
                     $admin_notification_attachment_button = false;

@@ -874,6 +874,17 @@
     </li>
     @endif
 
+    @if(permissionCheck(['under_development','All Permission']))
+
+      <li class="menu-item {{ Nav::isResource('report/provisional_result_check') }}">
+          <a href="{{route('reports.provisional_result_check')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+            <div data-i18n="Provisional Result Check">Provisional Result Check</div>
+          </a>
+      </li>
+    @endif
+
+
   <!-- Announcement -->
   @if(permissionCheck(['announcement_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('announcement') }}">
@@ -1017,15 +1028,7 @@
       </li>
       
       @endif
-      @if(permissionCheck(['under_development','All Permission']))
-
-      <li class="menu-item {{ Nav::isResource('report/professional_result_check') }}">
-          <a href="{{route('reports.professional_result_check')}}" class="menu-link">
-            <div data-i18n="Professional Result Check">Professional Result Check</div>
-          </a>
-      </li>
-      @endif
-
+     
 
       @if(permissionCheck(['reports_exam_upcoming','exam_running','exam_todays','reports_exam_upcoming','reports_exam_completed','reports_exam_list','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
