@@ -2229,7 +2229,8 @@ class AjaxController extends Controller
     {
         $term_id = $request['program_term_id'];
         $course = Course::where('term_id', $term_id);
-        $course = $course->pluck('courses.title','courses.id')->all();
+        $course = $course->select('courses.id', DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') as title"));
+        $course = $course->pluck('title','id')->all();
         return response()->json($course);
     }
 
@@ -2480,7 +2481,7 @@ class AjaxController extends Controller
         $html = '<option value="">Select Course</option>';
         if($course){
             foreach($course as $key => $value){
-                $html .= '<option value="'.$value->course_id.'">'.$value->course_name.'</option>';  
+                $html .= '<option value="'.$value->course_id.'">'.$value->course_name . ' ('.$value->course_code.')</option>';            
             }
         }
         
