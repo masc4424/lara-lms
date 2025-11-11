@@ -30,7 +30,11 @@ JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine
 left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
     
 WHERE
+<<<<<<< HEAD
+    bid.rand_upload_lock = var_rand_upload_lock;
+=======
     bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' and bid.record_status='y';
+>>>>>>> 9914e0ca86710b3513b8300341309eaf19a13e87
 
 
 INSERT INTO `adm_trn_student_attendence`(
@@ -63,6 +67,13 @@ left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.rout
     
 WHERE
     bid.rand_upload_lock = var_rand_upload_lock 
+<<<<<<< HEAD
+    and sa.student_attendence_id is null 
+    and bid.c4 is not null;
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;            
+=======
     and bid.is_active='y' 
     and bid.record_status='y'
     and sa.student_attendence_id is null 
@@ -94,6 +105,7 @@ WHERE
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' 
     and bid.record_status='y';            
+>>>>>>> 9914e0ca86710b3513b8300341309eaf19a13e87
 
 
 

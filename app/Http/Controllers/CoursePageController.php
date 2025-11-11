@@ -98,6 +98,8 @@ class CoursePageController extends Controller
             ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
+      $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
       $this->data['title'] = __('adminstaticword.Pages');
       $this->data['custom_js'] = 'course_pages.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.pages', $this->data)->render();

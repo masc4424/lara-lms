@@ -19,7 +19,12 @@ class CourseGradingSchemeController extends Controller
     $course = Course::from('courses as c')
                     ->join('adm_mst_courses as cm','c.mst_courses_id','cm.mst_courses_id')
                     ->where('c.id',$id)
-                    ->first(['c.id','c.mst_courses_id','c.title','cm.result_formate_header_id']);
+                    ->first([
+                        'c.id',
+                        'c.mst_courses_id',
+                        DB::raw("CONCAT(c.title, ' (', c.course_code, ')') AS title"),
+                        'cm.result_formate_header_id'
+                    ]);
     $result_formate_header_id = $course->result_formate_header_id ?? 0;
     if ($request->ajax()) {
 			$results = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$result_formate_header_id)->orderBy('marks_to','desc')->get();

@@ -554,7 +554,7 @@ class UniversityProgramController extends Controller
                 ,up.name as university_program_name
                 ,mc.mst_courses_id
                 ,mc.title
-                ,mc.course_name
+               ,CONCAT(mc.course_name, " (", mc.course_code, ")") as course_name
                 ,upc.university_program_course_id
                 ,upc.alternative_course_id
                 ,p.name as p_name
