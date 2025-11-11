@@ -1830,6 +1830,11 @@ Route::prefix('question')->group(function (){
                         Route::any('/meaning_of_permission_view_more/{id}','PermissionController@meaning_of_permission_view_more')->name('permission.meaning_of_permission.meaning_of_permission_view_more');
                     });
 
+                    Route::prefix('certificate_logs')->group(function(){
+                        Route::any('/index','ReportsContoller@certificate_logs_index')->name('reports.certificate_logs_index');
+                        Route::any('/view/{ind_student_certification_id}','ReportsContoller@certificate_logs_view')->name('reports.certificate_logs_view');
+                    });
+
                     Route::prefix('exam')->group(function (){
 
                         

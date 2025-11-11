@@ -1026,7 +1026,13 @@
       
       @endif
      
-
+      @if(permissionCheck(['under_development','All Permission']))
+        <li class="menu-item {{ Nav::isResource('certificate_logs') }}">
+          <a href="{{route('reports.certificate_logs_index')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}">{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}</div>
+          </a>
+        </li>
+      @endif
 
       @if(permissionCheck(['reports_exam_upcoming','exam_running','exam_todays','reports_exam_upcoming','reports_exam_completed','reports_exam_list','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
