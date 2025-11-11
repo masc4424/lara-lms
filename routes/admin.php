@@ -1764,8 +1764,9 @@ Route::prefix('question')->group(function (){
                     });
 
                     Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
-                    Route::any('/professional_result_check','ReportsContoller@professionalResultCheck')->name('reports.professional_result_check');
-                    Route::any('/course_details','ReportsContoller@studentCourseData')->name('reports.professional_result_check_course_details');
+                    Route::any('/provisional_result_check','ReportsContoller@provisionalResultCheck')->name('reports.provisional_result_check');
+                    Route::any('/student_details/{schedule_id}/{upcs_id}','ReportsContoller@studentCourseData')->name('reports.provisional_result_check_course_details');
+                    Route::any('/marksheet-view/{student_id}', 'ReportsContoller@studentMarkssheet')->name('reports.marksheet-view');
 
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
                     Route::any('/semester_attendance','ReportsContoller@semester_attendance')->name('reports.semester_attendance');
@@ -1782,7 +1783,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/examinations/score/{id}','ReportsContoller@examination_score')->name('reports.examination_score');
 
                     Route::any('/student-activity/attandance','ReportsContoller@student_activity_attandance')->name('reports.student_activity_attandance');
-                    Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id?}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
+                    Route::any('/student-activity/student-attandance-report/{course_id}/{student_id}/{academic_struct_id?}/{term_id?}','ReportsContoller@student_struct_attendance_report')->name('reports.student_struct_attendance_report');
                     Route::any('/student-activity/course-performance','ReportsContoller@student_activity_course_performance')->name('reports.student_activity_course_performance');
                     Route::any('/student-activity/student-course-performance-report/{student_id}/{program_id}/{term_id}/{course_id}','ReportsContoller@student_course_performance_report')->name('reports.student_course_performance_report');
                     
@@ -1881,7 +1882,9 @@ Route::prefix('question')->group(function (){
 
                     Route::prefix('curriculum')->group(function (){
                         Route::any('/program','ReportsContoller@curriculum_program')->name('reports.curriculum_program');
+                        Route::any('/program_export','ReportsContoller@curriculumProgramReportExport')->name('reports.curriculum_program.export');
                         Route::any('/semester','ReportsContoller@curriculum_semester')->name('reports.curriculum_semester');
+                        Route::any('/semester_export','ReportsContoller@curriculumSemesterReportExport')->name('reports.curriculum_semester.export');
                         Route::any('/course','ReportsContoller@curriculum_course')->name('reports.curriculum_course');
                         // Route::any('/course-details','ReportsContoller@curriculum_course_details')->name('reports.curriculum_course_details');
                         Route::prefix('course-details')->group(function () {
@@ -2093,6 +2096,8 @@ Route::prefix('question')->group(function (){
                     Route::post('/student_profile_image_delete/{bulk_import_details_id}', 'BulkImportContoller@student_profile_image_delete')->name('bulkimport.student_profile_image_delete');
 
                     Route::any('/bulkEditstudent_class_attendance/{id}', 'BulkImportContoller@bulkEditstudent_class_attendance')->name('bulkimport.bulkEditstudent_class_attendance');
+                    Route::any('/bulkEdit_exam_routine/{id}', 'BulkImportContoller@bulkEdit_exam_routine')->name('bulkimport.bulkEdit_exam_routine');
+                    Route::any('/bulkEdit_seat_matrix/{id}', 'BulkImportContoller@bulkEdit_seat_matrix')->name('bulkimport.bulkEdit_seat_matrix');
 
                 });
 

@@ -8,7 +8,7 @@ GROUP by bid.bulk_import_header_id LIMIT 1;
 
  
 
-CASE(@module_name)
+/*CASE(@module_name)
 
 
 
@@ -92,7 +92,8 @@ WHERE
 
 
 update adm_tran_bulk_import_details as bid
-set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;            
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' 
+    and bid.record_status='y';            
 
 
 
@@ -386,6 +387,9 @@ update adm_user_generate_id  as t1
     and adm_student.student_id is null;
 
 
+    */
+
+
     /*having single section*/
     INSERT INTO `adm_tran_program_student`( `university_program_id`
         , `user_id`, `term_id`,`academic_struct_id`, `client_id`
@@ -439,6 +443,7 @@ update adm_user_generate_id  as t1
 
 
 /*Having same account structure section*/
+/*
 INSERT INTO `adm_tran_program_student`( `university_program_id`
     , `user_id`, `term_id`,`academic_struct_id`, `client_id`
     , `is_active`, `created_by`,`program_id`,`section_id`,section_id_2,section_id_3)
@@ -3059,5 +3064,5 @@ ELSE
 
  
 
-end CASE; 
+end CASE; */
 END

@@ -159,6 +159,8 @@ window.onload = (function () {
 
     // Initialize or reload datatable
     dataTable = $(dt_ajax_table).DataTable(config);
+
+    $('.form-export').removeClass('disabled');
   });
 
   $(document).ready(function () {
@@ -177,6 +179,9 @@ window.onload = (function () {
 
     $('#term_id, #department_id').on('change', function () {
       toggleSearchButton();
+
+      $('.form-export').addClass('disabled');
+
     });
   });
 
@@ -194,6 +199,28 @@ window.onload = (function () {
   if ($('#term_id').val()) {
     $('#term_id').change();
   }
+
+  $(document).on('click', '.form-export', function(e) {
+    e.preventDefault(); 
+
+    var formUrl = $(this).data('action');
+
+    var $form = $('<form>', {
+        action: formUrl,
+        method: 'GET',
+        style: 'display:none'
+    });
+
+    $('#accordionTwo').find('.form-select, .form-control').each(function() {
+      var name = $(this).attr('id');
+      var value = $(this).val();
+      $form.append($('<input>', { type: 'hidden', name: name, value: value }));
+    });
+
+    $('body').append($form);
+    $form.submit();
+    $form.remove();
+  });
 
   $.ajaxSetup({
     headers: {

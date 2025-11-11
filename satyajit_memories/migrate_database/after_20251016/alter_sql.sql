@@ -30,3 +30,5 @@ ALTER TABLE `adm_mst_courses` ADD `full_marks` INT NULL DEFAULT NULL AFTER `t`;
 ALTER TABLE `adm_mst_venue_type` ADD `is_room` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `venue_type_id`;
 
 ALTER TABLE `adm_tran_venue` ADD `parent_venue_id` INT NULL DEFAULT NULL AFTER `venue_id`;
+
+ALTER TABLE `adm_tran_api_import_header` ADD `action` ENUM('c','u','d') NOT NULL DEFAULT 'c' AFTER `client_id`;

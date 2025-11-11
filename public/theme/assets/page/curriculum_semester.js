@@ -67,74 +67,42 @@ window.onload = (function () {
       $('.form-export').addClass('disabled');
     });
     
-    // Get URL parameters
     var urlTermId = getUrlParameter('term_id');
     var urlDepartmentId = getUrlParameter('department_id');
     var urlUniversityProgramId = getUrlParameter('university_program_id');
     var urlProgramId = getUrlParameter('program_id');
-    
-    // If URL parameters exist, trigger the cascade and auto-search
+
     if (urlTermId && urlDepartmentId && urlUniversityProgramId) {
       var autoSearchTriggered = false;
-      
-      // Listen for when university_program dropdown gets populated
-      var universityProgramObserver = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-          if (mutation.addedNodes.length > 0) {
-            // Check if options were added
-            var options = $('#university_program_id option');
-            if (options.length > 1 && !autoSearchTriggered) { // More than just the placeholder
-              // Set the value
-              $('#university_program_id').val(urlUniversityProgramId).trigger('change');
-              
-              // Disconnect observer
-              universityProgramObserver.disconnect();
-              
-              // Handle program_id if exists
-              if (urlProgramId) {
-                var programObserver = new MutationObserver(function(mutations) {
-                  mutations.forEach(function(mutation) {
-                    if (mutation.addedNodes.length > 0) {
-                      var programOptions = $('#program_id option');
-                      if (programOptions.length > 1) {
-                        $('#program_id').val(urlProgramId).trigger('change');
-                        programObserver.disconnect();
-                      }
-                    }
-                  });
-                });
-                
-                programObserver.observe(document.getElementById('program_id'), {
-                  childList: true,
-                  subtree: true
-                });
-              }
-              
-              // Trigger search after values are set
-              setTimeout(function() {
-                if (!autoSearchTriggered) {
-                  autoSearchTriggered = true;
-                  $('#search').trigger('click');
-                }
-              }, 500);
-            }
-          }
-        });
-      });
-      
-      // Start observing the university_program dropdown
-      universityProgramObserver.observe(document.getElementById('university_program_id'), {
-        childList: true,
-        subtree: true
-      });
-      
-      // Trigger the cascade
-      setTimeout(function() {
-        $('#term_id').trigger('change');
+    
+    var isAutoPopulating = true;
+    
+    $(document).on('change', '#department_id', function() {
+      if (isAutoPopulating && $(this).find('option').length > 1) {
+        $('#university_program_id').val(urlUniversityProgramId).trigger('change');
+      }
+    });
+    
+    $(document).on('change', '#university_program_id', function() {
+      if (isAutoPopulating && $(this).find('option').length > 1) {
+        if (urlProgramId) {
+          $('#program_id').val(urlProgramId).trigger('change');
+        }
+        
         setTimeout(function() {
-          $('#department_id').trigger('change');
-        }, 200);
-      }, 300);
+          if (!autoSearchTriggered) {
+            autoSearchTriggered = true;
+            isAutoPopulating = false;
+            $('#search').trigger('click');
+          }
+        }, 500);
+      }
+    });
+    
+    $('#term_id').val(urlTermId).trigger('change');
+    setTimeout(function() {
+      $('#department_id').val(urlDepartmentId).trigger('change');
+    }, 200);
     }
   });
   
@@ -176,6 +144,28 @@ window.onload = (function () {
   if ($('#term_id').val()) {
     $('#term_id').change();
   }
+
+  $(document).on('click', '.form-export', function(e) {
+    e.preventDefault(); 
+
+    var formUrl = $(this).data('action');
+
+    var $form = $('<form>', {
+        action: formUrl,
+        method: 'GET',
+        style: 'display:none'
+    });
+
+    $('#accordionTwo').find('.form-select, .form-control').each(function() {
+      var name = $(this).attr('id');
+      var value = $(this).val();
+      $form.append($('<input>', { type: 'hidden', name: name, value: value }));
+    });
+
+    $('body').append($form);
+    $form.submit();
+    $form.remove();
+  });
   
   $.ajaxSetup({
     headers: {

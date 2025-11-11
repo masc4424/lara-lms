@@ -52,6 +52,18 @@ class AdmissionFormController extends Controller
                     ])
                     ->get();
 
+                if(permissionCheck(['teacher_program_admission_delete'])){ 
+                    $teacher_program_admission_delete = true;
+                } else{
+                    $teacher_program_admission_delete = false;
+                }
+
+                if(permissionCheck(['teacher_program_admission_edit'])){ 
+                    $teacher_program_admission_edit = true;
+                } else{
+                    $teacher_program_admission_edit = false;
+                }
+
                 // Return DataTables response
                 return DataTables::of($data)
                     ->addIndexColumn()
@@ -67,14 +79,14 @@ class AdmissionFormController extends Controller
                     ->addColumn('application_status', function ($row) {
                         return $row->application_status ;
                     })
-                    ->addColumn('action', function ($row) {
+                    ->addColumn('action', function ($row) use($teacher_program_admission_delete, $teacher_program_admission_edit) {
                         $btn = '<div class="d-inline-block">
                                   <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                                       <i class="text-primary ti ti-dots-vertical"></i>
                                   </a>
                                   <div class="dropdown-menu dropdown-menu-end m-0 position-fixed">';
     
-                        if(permissionCheck(['teacher_program_admission_delete'])){ 
+                        if($teacher_program_admission_delete){ 
                           $btn .= '<form class="form-delete" id="form_delete_' . $row->program_existing_student_id . '"  action="' . route("teacher.programadmission.delete", $row->program_existing_student_id) . '" method="post">
                                   ' . csrf_field() . '
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -82,7 +94,7 @@ class AdmissionFormController extends Controller
     
                           $btn .= '</div></div>';
                         }
-                        if(permissionCheck(['teacher_program_admission_edit'])){ 
+                        if($teacher_program_admission_edit){ 
                           $btn .= '<a href="' . route('teacher.programadmission.edit', $row->program_existing_student_id) . '" class="btn btn-sm btn-icon item-edit">
                                     <i class="text-primary ti ti-pencil"></i>
                                 </a>';
