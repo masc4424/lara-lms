@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('title', 'Provisional Result Check')
 @section('parent_url', 'javascript:void(0);')
-@section('parent_title', 'Reports & Analytics')
+
 @section('body')
 
 @if(Session::has('success'))

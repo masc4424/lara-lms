@@ -165,7 +165,7 @@ class AdminController extends Controller
             })
             ->where('adm_tran_routine.date',$todayDate)
             ->where('adm_tran_routine.user_id',Auth::User()->id) // Updated (AVIK)
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name',DB::raw('GROUP_CONCAT( DISTINCT se.name) as se_name'),'sa.student_attendence_id','atv.name as location')
+            ->select('adm_tran_routine.*','c.title','c.course_code','p.name as p_name','t.term_name as t_name',DB::raw('GROUP_CONCAT( DISTINCT se.name) as se_name'),'sa.student_attendence_id','atv.name as location')
 
             ->where('rh.is_deleted','n')
 
@@ -341,7 +341,7 @@ class AdminController extends Controller
             })
 
 
-            ->select('adm_tran_routine.*','c.title','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','atv.name as location')
+            ->select('adm_tran_routine.*','c.title','c.course_code','p.name as p_name','t.term_name as t_name','se.name as se_name','sa.attendence_type','atv.name as location')
             ->selectRaw("full_name as instructor_full_name")
 
             ->where('t.is_active','y')
@@ -536,10 +536,14 @@ class AdminController extends Controller
                 ,r.date
                 FROM
                 `adm_tran_routine` as r
-                JOIN courses as c on c.id=r.course_id
+                JOIN adm_tran_routine_header AS rh
+                    ON rh.routine_header_id = r.routine_header_id
+                JOIN adm_tran_routine_header_section AS rhs
+                    ON rh.routine_header_id = rhs.routine_header_id
+                JOIN courses as c on c.id=rh.course_id
                 JOIN adm_trn_term as t on t.term_id = c.term_id
-                JOIN adm_tran_course_student as cs on cs.course_id = c.id and cs.user_id = ".$userId." 
-                LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
+                JOIN adm_tran_course_student as cs on cs.course_id = c.id and cs.section_id = rhs.section_id and cs.user_id = ".$userId." 
+                JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id
                 and sa.student_id = ".$userId."
                 WHERE
                 NOW() >= r.`date` and t.is_active = 'y') as t1");
@@ -937,7 +941,15 @@ class AdminController extends Controller
                     });
                 }
 
-                $announcement_list = $announcement_list->select('adm_tran_announcements.*','s.name as section_name','c.title as c_title','up.name as p_name','adm_tran_announcements.is_active')
+                $announcement_list = $announcement_list
+                ->select(
+                        'adm_tran_announcements.*',
+                        's.name as section_name',
+                        DB::raw("CONCAT(c.title, ' (', c.course_code, ')') AS c_title"),
+                        'up.name as p_name',
+                        'adm_tran_announcements.is_active'
+                    )
+
                 ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by")
                 ->orderBy('adm_tran_announcements.publish_on', 'desc')
                 ->limit(10)

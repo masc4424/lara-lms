@@ -6325,7 +6325,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                         ON p.program_id = upcs.program_id
                     WHERE csg.client_id = $client_id
                     AND csg.is_active = 'y'
-                   
+                    AND csg.process_status = 'p'
                 ";
 
                 // if (!empty($exam_schedule_id)) {
