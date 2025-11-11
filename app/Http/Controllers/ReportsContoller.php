@@ -4763,7 +4763,6 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
     public function user_structure_count_report(Request $request, $academic_struct_id = null)
     {
-
    
         if ($academic_struct_id) {
             // Get the specific institute/college data
