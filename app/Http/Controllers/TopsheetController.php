@@ -96,6 +96,12 @@ class TopsheetController extends Controller
       {
         $top_sheet = $top_sheet->where('adm_tran_top_sheet_details.head_examiner_status',$request->head_examiner_status);
       }
+
+      if(permissionCheck(['top_sheet_view','All Permission'])){
+        $top_sheet_view = true;
+      } else{
+        $top_sheet_view = false;
+      }
       
       return DataTables::of($top_sheet)
         ->addIndexColumn()
@@ -208,9 +214,9 @@ class TopsheetController extends Controller
             $btn = '<a href="'.route("top_sheet.foil_download", ['top_sheet_details_id' => $row->top_sheet_details_id]).'" class="btn btn-sm btn-success" title="'.__('adminstaticword.Print').'"><i class="ti ti-printer"></i></a>';
             return $btn;
         })
-        ->addColumn('action', function($row) {
+        ->addColumn('action', function($row) use($top_sheet_view) {
           $btn = '';
-          if(permissionCheck(['top_sheet_view','All Permission'])){
+          if($top_sheet_view){
           $btn = '<a href="' . route('top_sheet.view', [$row->top_sheet_details_id]) . '" class="btn btn-sm btn-icon"><i class="text-primary ti ti-eye"></i></a>';
           }
           return $btn;
