@@ -36,7 +36,8 @@ class CourseCoPoController extends Controller
 
         $this->data['row'] = Course::find($id);
         $this->data['id'] = $id;
-         
+        $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
 
         $sql_result = Course::from('courses as c')
         ->join('adm_mst_courses as mc', 'c.mst_courses_id', '=', 'mc.mst_courses_id')

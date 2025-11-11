@@ -127,6 +127,8 @@ class CourseSectionController extends Controller
     else 
     {
       $this->data['row'] = Course::find($id);
+      $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
       $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();      
       $this->data['syncSetting'] = $syncSetting;
       $this->data['title'] = __('adminstaticword.Sections');
