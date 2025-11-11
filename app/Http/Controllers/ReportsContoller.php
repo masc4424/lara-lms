@@ -41,6 +41,9 @@ use App\Models\MarksheetCourseStudent;
 use App\Models\MarksheetHeader;
 use App\Models\MarksheetStudent;
 use App\ClientModel;
+use App\Allstate;
+use App\Allcity;
+use App\Allcountry;
 use App\Models\ActiveCourseStudentGrade;
 
 use App\Exports\StateDashboardReportExport;
@@ -48,6 +51,10 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Helpers\ImageHelper;
 use App\Exports\TodaysAttendanceReportExport;
 use App\Exports\SemesterAttendanceReportExport;
+use App\Models\StudentCertification;
+use App\Models\CertificateParameters;
+use App\Models\CertificateDetails;
+use App\Models\CertificateHeader;
 
 class ReportsContoller extends Controller
 {
@@ -4735,7 +4742,6 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
     public function user_structure_count_report(Request $request, $academic_struct_id = null)
     {
-
    
         if ($academic_struct_id) {
             // Get the specific institute/college data
@@ -6530,8 +6536,191 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 			return \Response::json(['html'=>$formHtml, 'action'=>route('reports.marksheet-view', ['student_id' => $student_id])]);
 		}
 	
+    public function certificate_logs_index(Request $request)
+    {
+        $term_id = $request->input('term_id');
+        $course_id = $request->input('course_id');
+        $section_id = $request->input('section_id');
 
+        if ($request->ajax()) 
+        {
+            $sectionParts = explode(',', $request->input('section_id'));
+            $section_id = $sectionParts[0] ?? null;
+            $university_program_id = $sectionParts[1] ?? null;
 
+            $certificate = StudentCertification::join('adm_tran_course_student as cs', 'cs.course_student_id', 'adm_mst_ind_student_certification.course_student_id')
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('adm_trn_term as t', 't.term_id', 'cs.term_id')
+                ->join('users as u', 'cs.user_id', 'u.id')
+                ->where('adm_mst_ind_student_certification.is_publish', 'y')
+                ->where('adm_mst_ind_student_certification.client_id', Auth::User()->client_id);
+    
 
+            if (!empty($university_program_id)) {
+                $students->where('cs.university_program_id', $university_program_id);
+            }
 
+            $this->data['certificates'] = $certificate->select(
+                'adm_mst_ind_student_certification.*',
+                'cs.course_student_id',
+                'u.full_name',
+                'u.identification_number',
+                't.term_name',
+                'c.title as course_name'
+            )
+            ->get();
+
+            return DataTables::of($this->data['certificates'])
+                ->addIndexColumn()
+                ->addColumn('full_name', function ($row) {
+                    return '<div class="d-flex align-items-center gap-2">
+                            <div class="d-flex flex-column">
+                                <span class="fw-semibold text-decoration-none">' . $row->full_name . '</span>
+                                <small class="text-muted">' . $row->identification_number . '</small>
+                            </div>
+                            </div>';
+                })
+                ->addColumn('action', function($row) {
+                    $btn = '<a href="' . route("reports.certificate_logs_view", ['ind_student_certification_id' => $row->ind_student_certification_id]) . '" 
+                                class="btn btn-sm btn-icon btn-label-primary">
+                                <i class="text-primary ti ti-arrow-right"></i>
+                            </a>';
+                        
+                    
+                    return $btn;
+                })
+                ->rawColumns(['full_name','action'])
+                ->make(true);
+        } else {
+        
+            $this->data['terms'] = Terms::getClientTerms();
+            return view(view_admin.'.reports.certificate_log_index', $this->data);
+        }
+    }
+
+    public function certificate_logs_view(Request $request, $ind_student_certification_id)
+    {
+        $per_record_info = StudentCertification::where('ind_student_certification_id', $ind_student_certification_id)->first();
+        $template_id = $per_record_info->certificate_header_id;
+        $course_id = CourseStudentModel::where('course_student_id', $per_record_info->course_student_id)->value('course_id');
+
+        $this->data['certificate'] = StudentCertification::from('adm_mst_ind_student_certification as isc')
+        ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+        ->join('courses as c', 'c.id', '=', 'cs.course_id')
+        ->join('adm_tran_marksheet_course_student as mcs', function($join) {
+            $join->on('mcs.mst_course_id', '=', 'c.mst_courses_id')
+                ->on('mcs.student_id', '=', 'cs.user_id');
+        })
+        ->join(
+            DB::raw('(
+                SELECT course_id, client_id, MIN(user_id) AS user_id
+                FROM adm_trn_course_user
+                WHERE is_active = "y"
+                GROUP BY course_id, client_id
+            ) as cu'),
+            function($join) {
+                $join->on('cu.course_id', '=', 'c.id')
+                    ->on('cu.client_id', '=', 'mcs.client_id');
+            }
+        )
+        ->join('users as u', 'u.id', '=', 'cu.user_id')
+        ->join('users as student', 'student.id', '=', 'cs.user_id')
+        ->where('mcs.marksheet_type', 'f')
+        ->where('isc.is_publish', 'y')
+        ->where('mcs.client_id', Auth::user()->client_id)
+        ->select(
+            'isc.ind_student_certification_id',
+            'isc.course_student_id',
+            'c.mst_courses_id as course_id',
+            'c.title as course_name',
+            'cs.section_id',
+            'isc.publish_date',
+            'mcs.marksheet_type',
+            'mcs.student_id',
+            'isc.certificate_no',
+            'u.full_name as instructor_name',
+            'student.full_name as student_name',
+            'student.identification_number'
+        )
+        ->first();
+
+        $certificate_parameters = CertificateParameters::from('adm_mst_certificate_parameter as cp')
+            ->join('adm_mst_ind_student_certification as isc', DB::raw('1'), DB::raw('1'))
+            ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+            ->join('users as u', 'u.id', '=', 'cs.user_id')
+            ->select(
+                'cp.certificate_parameter_id',
+                'cp.name',
+                'cp.type',
+                DB::raw("CASE 
+                            WHEN cp.name = 'STUDENT-NAME' THEN u.full_name
+                            WHEN cp.name = 'ISSUE-DATE' THEN DATE_FORMAT(isc.publish_date, '%d-%m-%Y')
+                            ELSE cp.default_value
+                        END as default_value")
+            )
+            ->where('isc.ind_student_certification_id', $ind_student_certification_id)
+            // ->where('cp.client_id', $client_id)
+            ->where('cp.is_active', 'y')
+            ->get();
+
+            $certificate_detail = CertificateDetails::where('client_id', Auth::user()->client_id)->where('certificate_header_id', $template_id)->first();
+            $original = $preview = $certificate_detail ? $certificate_detail->sty_1 : '';
+            foreach ($certificate_parameters as $certificate_parameter) {
+            $preview = str_replace($certificate_parameter->name, $certificate_parameter->default_value, $preview);
+            }
+
+            $this->data['template'] = CertificateHeader::where('client_id', Auth::user()->client_id)->where('certificate_header_id', $template_id)->first();
+            $this->data['original'] = $original;
+            $this->data['preview'] = $preview;
+            $this->data['certificate_parameters'] = $certificate_parameters;
+
+        return view(view_admin . '.reports.certificate_log_view', $this->data);
+    }
+    
+     public function courseCompletion(Request $request)
+    {    $client_id = Auth::user()->client_id;
+         $user_id = Auth::user()->id;
+
+        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering_key', 'DESC')
+            ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+        if($request->ajax()) {                
+            $data = ProgramModel::where('client_id', $client_id)->get();
+            
+                     
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('institute', function($row){
+                    return 'BNM Institute of Technology';
+                })
+                ->addColumn('section', function ($row)  {
+                    return 'A';
+                })
+                ->addColumn('students', function ($row)  {
+                    return '400';
+                })
+                
+              
+                ->addColumn('completion', function ($row)  {
+                    return '70';
+                })   
+                  ->addColumn('attendance', function ($row)  {
+                    return '90';
+                }) 
+                ->addColumn('certificate_issued', function ($row)  {
+                    return '400';
+                })              
+             
+                ->rawColumns(['institute', 'section', 'students', 'completion', 'attendance', 'attendance','certificate_issued'])
+                ->make(true);
+        }
+        $this->data['title'] = "Course Completion"; 
+        $this->data['cities'] = AllCity::getAll();
+        $this->data['states'] = AllState::getAll();
+        $this->data['countries'] = AllCountry::getAll();
+        $this->data['terms'] = Terms::getClientTerms();
+        return view(view_admin.'.reports.course_completion', $this->data);
+        
+    }
 }

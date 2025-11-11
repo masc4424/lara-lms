@@ -1764,9 +1764,7 @@ Route::prefix('question')->group(function (){
                     });
 
                     Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
-                    Route::any('/provisional_result_check','ReportsContoller@provisionalResultCheck')->name('reports.provisional_result_check');
-                    Route::any('/student_details/{schedule_id}/{upcs_id}','ReportsContoller@studentCourseData')->name('reports.provisional_result_check_course_details');
-                    Route::any('/marksheet-view/{student_id}', 'ReportsContoller@studentMarkssheet')->name('reports.marksheet-view');
+                    Route::any('/course-completion','ReportsContoller@courseCompletion')->name('reports.course_completion');
 
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
                     Route::any('/semester_attendance','ReportsContoller@semester_attendance')->name('reports.semester_attendance');
@@ -1828,6 +1826,11 @@ Route::prefix('question')->group(function (){
                         Route::any('/update_meaning_of_permission/{id}','PermissionController@update_meaning_of_permission')->name('permission.meaning_of_permission.update');
 
                         Route::any('/meaning_of_permission_view_more/{id}','PermissionController@meaning_of_permission_view_more')->name('permission.meaning_of_permission.meaning_of_permission_view_more');
+                    });
+
+                    Route::prefix('certificate_logs')->group(function(){
+                        Route::any('/index','ReportsContoller@certificate_logs_index')->name('reports.certificate_logs_index');
+                        Route::any('/view/{ind_student_certification_id}','ReportsContoller@certificate_logs_view')->name('reports.certificate_logs_view');
                     });
 
                     Route::prefix('exam')->group(function (){
@@ -1919,6 +1922,11 @@ Route::prefix('question')->group(function (){
                     });
                     */
                 });
+
+                Route::any('/provisional_result_check','ReportsContoller@provisionalResultCheck')->name('reports.provisional_result_check');
+                Route::any('/student_details/{schedule_id}/{upcs_id}','ReportsContoller@studentCourseData')->name('reports.provisional_result_check_course_details');
+                Route::any('/marksheet-view/{student_id}', 'ReportsContoller@studentMarkssheet')->name('reports.marksheet-view');
+
 
                 /* Bulk import */
                 Route::prefix('bulk-import')->group(function (){
