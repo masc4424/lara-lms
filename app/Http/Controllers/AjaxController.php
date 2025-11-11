@@ -2772,7 +2772,7 @@ class AjaxController extends Controller
     }
 
 
-    public function getCourseByTermOrUniversityProgram(Request $request){
+    public function getCourseByTermOrUniversityProgram(Request $request){ 
        
         $university_program_id = $request['university_program_id'];
         $term_id = $request['term_id'];
@@ -2832,7 +2832,8 @@ class AjaxController extends Controller
              $join->on('adm_tran_examination_schedule_details.mst_courses_id', 'courses.mst_courses_id')
              ->on('es.term_id','courses.term_id');
             })
-            ->select('courses.id', 'courses.title')
+           
+            ->selectRaw("courses.id, CONCAT(courses.title, ' (', courses.course_code, ')') as title")
             ->get();
 
         return response()->json($courses);
@@ -3326,7 +3327,7 @@ class AjaxController extends Controller
                     ->on('c.term_id', '=', 'es.term_id');
                 })
             ->selectRaw("CONCAT(c.title, ' (', c.course_code, ')') as title, c.mst_courses_id")
-            ->pluck('c.title','c.mst_courses_id');
+            ->pluck('title','mst_courses_id');
 
         return response()->json($courses);
     } 
