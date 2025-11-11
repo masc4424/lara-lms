@@ -2607,7 +2607,11 @@ class AjaxController extends Controller
         {
         $courses = $courses->whereIn('up.academic_struct_id',$parentChildAccount);
         }   
-        $courses = $courses->pluck('courses.title','courses.id');
+        // $courses = $courses->pluck('courses.title','courses.id');
+        $courses = $courses
+            ->selectRaw("CONCAT(courses.title, ' (', courses.course_code, ')') as title, courses.id")
+            ->pluck('title', 'courses.id');
+
 
         return response()->json($courses);
     }
