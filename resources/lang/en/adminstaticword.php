@@ -1778,5 +1778,11 @@ return [
     'seat_matrix' => 'Seat Matrix',
     'ShowFilesseat_matrix' => 'Seat Matrix',
     'Log' => 'Log',
-    'Instructed' => 'Instructed'
+    'Instructed' => 'Instructed',
+     'exam_routine' => 'Examination Routine',
+     'seat_matrix' => 'Seat Matrix',
+     'ShowFilesseat_matrix'=> 'Seat Matrix',
+     'Completion'=> 'Completion',
+    'Institute' => 'Institute',
+    'Issued' => 'Issued',
 ];

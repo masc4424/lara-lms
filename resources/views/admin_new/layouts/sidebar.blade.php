@@ -875,7 +875,7 @@
     @endif
 
    @if(permissionCheck(['under_development','All Permission']))
-      <li class="menu-item {{ Nav::isResource('report/provisional_result_check') }}">
+      <li class="menu-item {{ Nav::isResource('/provisional_result_check') }}">
           <a href="{{route('reports.provisional_result_check')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
             <div data-i18n="Provisional Result Check">Provisional Result Check</div>
@@ -1031,6 +1031,14 @@
           <a href="{{route('reports.certificate_logs_index')}}" class="menu-link">
             <div data-i18n="{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}">{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}</div>
           </a>
+        </li>
+      @endif
+       @if(permissionCheck(['under_development','All Permission']))
+        <li class="menu-item {{ Nav::isResource('report/course-completion') }}">
+            <a href="{{route('reports.course_completion')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+              <div data-i18n="Course Completion">{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</div>
+            </a>
         </li>
       @endif
 

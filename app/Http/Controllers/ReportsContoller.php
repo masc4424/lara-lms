@@ -41,6 +41,9 @@ use App\Models\MarksheetCourseStudent;
 use App\Models\MarksheetHeader;
 use App\Models\MarksheetStudent;
 use App\ClientModel;
+use App\Allstate;
+use App\Allcity;
+use App\Allcountry;
 use App\Models\ActiveCourseStudentGrade;
 
 use App\Exports\StateDashboardReportExport;
@@ -6551,6 +6554,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 ->join('users as u', 'cs.user_id', 'u.id')
                 ->where('adm_mst_ind_student_certification.is_publish', 'y')
                 ->where('adm_mst_ind_student_certification.client_id', Auth::User()->client_id);
+    
 
             if (!empty($university_program_id)) {
                 $students->where('cs.university_program_id', $university_program_id);
@@ -6671,5 +6675,52 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             $this->data['certificate_parameters'] = $certificate_parameters;
 
         return view(view_admin . '.reports.certificate_log_view', $this->data);
+    }
+    
+     public function courseCompletion(Request $request)
+    {    $client_id = Auth::user()->client_id;
+         $user_id = Auth::user()->id;
+
+        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->orderBy('ordering_key', 'DESC')
+            ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+        if($request->ajax()) {                
+            $data = ProgramModel::where('client_id', $client_id)->get();
+            
+                     
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('institute', function($row){
+                    return 'BNM Institute of Technology';
+                })
+                ->addColumn('section', function ($row)  {
+                    return 'A';
+                })
+                ->addColumn('students', function ($row)  {
+                    return '400';
+                })
+                
+              
+                ->addColumn('completion', function ($row)  {
+                    return '70';
+                })   
+                  ->addColumn('attendance', function ($row)  {
+                    return '90';
+                }) 
+                ->addColumn('certificate_issued', function ($row)  {
+                    return '400';
+                })              
+             
+                ->rawColumns(['institute', 'section', 'students', 'completion', 'attendance', 'attendance','certificate_issued'])
+                ->make(true);
+        }
+        $this->data['title'] = "Course Completion"; 
+        $this->data['cities'] = AllCity::getAll();
+        $this->data['states'] = AllState::getAll();
+        $this->data['countries'] = AllCountry::getAll();
+        $this->data['terms'] = Terms::getClientTerms();
+        return view(view_admin.'.reports.course_completion', $this->data);
+        
     }
 }

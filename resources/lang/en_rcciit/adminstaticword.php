@@ -1731,4 +1731,7 @@ return [
     'Certificate' => 'Certificate',
     'Qualified' => 'Qualified',
     'NonQualified' => 'Non-Qualified',
+    'Completion'=> 'Completion',
+     'Institute' => 'Institute',
+   'Issued' => 'Issued',
 ];
