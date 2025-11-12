@@ -24,3 +24,9 @@ ALTER TABLE `adm_tran_exam_schedule_student` ADD `client_id` INT NULL AFTER `is_
 ALTER TABLE `adm_mst_program` ADD `naick_name` VARCHAR(60) NULL DEFAULT NULL AFTER `name`;
 
 ALTER TABLE `adm_tran_schedule_admit_card` CHANGE `admit_card_number` `admit_card_number` BIGINT NOT NULL;
+
+ALTER TABLE `users` ADD `signature_img` VARCHAR(255) NULL DEFAULT NULL AFTER `user_img`;
+
+ALTER TABLE `adm_mst_courses` CHANGE `course_code` `course_code` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
+ 
+ALTER TABLE `adm_trn_term` ADD `academic_year` VARCHAR(16) NOT NULL AFTER `end_date`;

@@ -765,6 +765,7 @@ class ExamEnrollmentController extends Controller
                 'es.examination_schedule_id',
                 'u.user_img',
                 'u.full_name',
+                'u.signature_img',
                 'ps.user_id',
                 'ps.university_program_id',
                 'ps.program_id',
@@ -772,12 +773,15 @@ class ExamEnrollmentController extends Controller
                 'up.name as program_name',
                 'prog.name as current_semester_name',
                 't.term_name',
+                't.academic_year',
                 'c.mst_courses_id',
                 'c.course_code',
                 'c.course_name',
                 'sem.name as semester_name',
+                'atsac.*',
+                'u.identification_number_of',
                 'ace.signature as asst_controller_signature',
-                'ce.signature as controller_signature'
+                'ce.signature as controller_examination_signature'
             )
             ->get();
 

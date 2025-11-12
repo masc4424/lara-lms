@@ -152,14 +152,17 @@ class VenueAdmitCardPrintController extends Controller
       ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
       ->leftJoin('adm_mst_gender as g', 'g.gender_id', '=', 'u.gender_id')
       ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', '=', 'u.identification_number')
+      ->leftjoin('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'ess.registration_no')
+      ->leftjoin('adm_mst_authority as ace', 'ace.authority_id', 'atsac.asst_controller_examinations')
+      ->leftjoin('adm_mst_authority as ce', 'ce.authority_id', 'atsac.controller_examination')
       ->where('ess.examination_schedule_id', $id)
       ->where('t.is_active', 'y')
       ->select(
           'ess.*',
           'u.id as user_id',
           'u.full_name',
-          'u.identification_number as registration_no',
           'u.user_img',
+          'u.signature_img',
           'u.dob as student_dob',
           'g.name as gender_name',
           'spd.fathers_name',
@@ -169,12 +172,15 @@ class VenueAdmitCardPrintController extends Controller
           'up.name as program_name',
           'prog.name as current_semester_name',
           't.term_name',
+          't.academic_year',
           'c.mst_courses_id',
           'c.course_code',
           'c.course_name',
           'sem.name as semester_name',
-          'upc.is_mandatory',
-          'upc.alternative_course_id'
+          'atsac.*',
+          'u.identification_number_of',
+          'ace.signature as asst_controller_signature',
+          'ce.signature as controller_examination_signature'
       )
       ->orderBy('u.full_name')
       ->orderBy('c.course_code')
@@ -337,41 +343,48 @@ class VenueAdmitCardPrintController extends Controller
   public function individual_card_print(Request $request, $id)
   {
     $student_schedule = ExamScheduleStudent::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_exam_schedule_student.examination_schedule_id')
-        ->leftJoin('users as u', 'u.identification_number', '=', 'adm_tran_exam_schedule_student.registration_no')
-        ->leftJoin('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
-        ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
-        ->leftJoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
-        ->leftJoin('adm_mst_program as prog', 'prog.program_id', '=', 'ps.program_id')
-        ->leftJoin('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
-        ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
-        ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
-        ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
-        ->where('adm_tran_exam_schedule_student.exam_schedule_student_id', $id)
-        ->where('t.is_active', 'y')
-        ->where('upc.is_active', 'y')
-        ->whereColumn('upcs.program_id', 'ps.program_id')
-        ->select(
-            'adm_tran_exam_schedule_student.*',
-            'es.examination_schedule_id',
-            'u.user_img',
-            'u.full_name',
-            'ps.user_id',
-            'ps.university_program_id',
-            'ps.program_id',
-            'ps.term_id',
-            'up.name as program_name',
-            'prog.name as current_semester_name',
-            't.term_name',
-            'c.mst_courses_id',
-            'c.course_code',
-            'c.course_name',
-            'sem.name as semester_name',
-            'upc.is_mandatory',
-            'upc.alternative_course_id'
-        )
-        ->get();
+      ->leftJoin('users as u', 'u.identification_number', '=', 'adm_tran_exam_schedule_student.registration_no')
+      ->leftJoin('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
+      ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+      ->leftJoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+      ->leftJoin('adm_mst_program as prog', 'prog.program_id', '=', 'ps.program_id')
+      ->leftJoin('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
+      ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+      ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+      ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
+      ->leftjoin('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'adm_tran_exam_schedule_student.registration_no')
+      ->leftjoin('adm_mst_authority as ace', 'ace.authority_id', 'atsac.asst_controller_examinations')
+      ->leftjoin('adm_mst_authority as ce', 'ce.authority_id', 'atsac.controller_examination')
+      ->where('adm_tran_exam_schedule_student.exam_schedule_student_id', $id)
+      ->where('t.is_active', 'y')
+      ->where('upc.is_active', 'y')
+      ->whereColumn('upcs.program_id', 'ps.program_id')
+      ->select(
+          'adm_tran_exam_schedule_student.*',
+          'es.examination_schedule_id',
+          'u.user_img',
+          'u.full_name',
+          'u.signature_img',
+          'ps.user_id',
+          'ps.university_program_id',
+          'ps.program_id',
+          'ps.term_id',
+          'up.name as program_name',
+          'prog.name as current_semester_name',
+          't.term_name',
+          't.academic_year',
+          'c.mst_courses_id',
+          'c.course_code',
+          'c.course_name',
+          'sem.name as semester_name',
+          'atsac.*',
+          'u.identification_number_of',
+          'ace.signature as asst_controller_signature',
+          'ce.signature as controller_examination_signature'
+      )
+      ->get();
 
-        // dd($student_schedule);
+    // dd($student_schedule);
 
     $this->data['student'] = $student_schedule;
     $this->data['client_details'] = ClientModel::getPerInfo();
