@@ -67,6 +67,12 @@ class ExamReviewEnrollmentController extends Controller
                     'esra.application_status as status',
                     'es.is_enrollment_finalise as final' 
                 ]);
+
+            if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+                $student_view_schedule_info = true;
+            } else{
+                $student_view_schedule_info = false;
+            }
         
               return DataTables::of($courses)
                   ->addIndexColumn()
@@ -99,7 +105,7 @@ class ExamReviewEnrollmentController extends Controller
                   
                       return '<span class="badge bg-label-' . $badgeClass . '">' . $statusName . '</span>';
                   })                   
-                  ->addColumn('actions', function ($row) {
+                  ->addColumn('actions', function ($row) use($student_view_schedule_info) {
                     $btn = '<div class="btn-group" role="group">';
                 
                     if (strtolower($row['status']) == 'p') {
@@ -109,7 +115,7 @@ class ExamReviewEnrollmentController extends Controller
                                         Incomplete Form
                                      </a>';
                         }
-                        if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+                        if($student_view_schedule_info) {
                         $btn .= '<a href="' . route('student.review-exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                     <i class="ti ti-info-circle"></i>
                                  </a>';
@@ -119,7 +125,7 @@ class ExamReviewEnrollmentController extends Controller
                         $btn .= '<a href="' . route('student.review-exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                     <i class="ti ti-eye"></i>
                                  </a>';   
-                        if(permissionCheck(['student_view_schedule_info','All Permission'])) {  
+                        if($student_view_schedule_info) {  
                         $btn .= '<a href="' . route('student.review-exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                  <i class="ti ti-info-circle"></i>
                               </a>'; 
@@ -135,7 +141,7 @@ class ExamReviewEnrollmentController extends Controller
                         $btn .= '<a href="' . route('student.review-exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                     <i class="ti ti-eye"></i>
                                  </a>';
-                        if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+                        if($student_view_schedule_info) {
                         $btn .= '<a href="' . route('student.review-exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                  <i class="ti ti-info-circle"></i>
                               </a>';
@@ -146,7 +152,7 @@ class ExamReviewEnrollmentController extends Controller
                         $btn .= '<a href="' . route('student.review-exam-enrollment.review', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" class="btn btn-sm btn-icon" title="Review">
                                     <i class="ti ti-eye"></i>
                                  </a>';
-                        if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+                        if($student_view_schedule_info) {
                         $btn .= '<a href="' . route('student.review-exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                  <i class="ti ti-info-circle"></i>
                               </a>';
@@ -168,7 +174,7 @@ class ExamReviewEnrollmentController extends Controller
                         $btn .= '<a href="javascript:void(0);" class="btn btn-sm btn-icon form-open" data-action="' . route('student.review-exam-enrollment.rejection_reason', ['examination_schedule_id' => $row['examination_schedule_id']]) . '" data-title="Rejection Reason" title="View Rejection Reason">
                                     <i class="ti ti-eye"></i>
                                  </a>';
-                        if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+                        if($student_view_schedule_info) {
                         $btn .= '<a href="' . route('student.review-exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Schedule Info">
                                     <i class="ti ti-info-circle"></i>
                                  </a>';
@@ -180,7 +186,7 @@ class ExamReviewEnrollmentController extends Controller
                                         Enrollment Form
                                      </a>';
                         }
-                        if(permissionCheck(['student_view_schedule_info','All Permission'])) {
+                        if($student_view_schedule_info) {
                         $btn .= '<a href="' . route('student.review-exam-enrollment.schedule_info', ['examination_schedule_id' => $row['examination_schedule_id']]). '" class="text-warning" title="Info">
                                     <i class="ti ti-info-circle"></i>
                                  </a>';  

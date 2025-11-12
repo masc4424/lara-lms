@@ -160,7 +160,9 @@ use Carbon\Carbon;
                   @foreach($today_class as $key=>$value)
                   <tr>
                     <td>
-                    <div>{{$value->title}}</div>
+                      <div>
+                        {{$value->title}}@if(!empty($value->course_code))({{$value->course_code}})@endif
+                      </div>
                       <!-- <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small> -->
                       <small class="text-muted">
                         @if($value->routine_type == 'on')

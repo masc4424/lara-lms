@@ -51,6 +51,19 @@ class VenueController extends Controller
           ->where('adm_tran_venue.client_id','=',Auth::User()->client_id)
           ->select(['adm_tran_venue.*','as.name as academic_struct','vt.name as venue_type_name'])
           ->orderBy('adm_tran_venue.venue_id', 'desc');
+          
+          if(permissionCheck(['venue_update','All Permission'])) {
+            $venue_update = true;
+          } else{
+            $venue_update = false;
+          }
+
+          if(permissionCheck(['venue_delete','All Permission'])) {
+            $venue_delete = true;
+          } else{
+            $venue_delete = false;
+          }
+
           return DataTables::of($venue)
           ->addIndexColumn()
           ->addColumn('center', function($row){
@@ -65,13 +78,13 @@ class VenueController extends Controller
               }
           })
           ->rawColumns(['default_status'])
-          ->addColumn('action', function($row){
+          ->addColumn('action', function($row) use($venue_update, $venue_delete){
             $btn = '';
-            if(permissionCheck(['venue_update','venue_delete','All Permission'])) {
+            if($venue_update || $venue_update) {
             $btn = '<div class="d-inline-block dropstart position-static">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
-                      if(permissionCheck(['venue_update','All Permission'])) {
+                      if($venue_update) {
                         $btn .= '<a href="'.route('venue.edit_venue',$row['venue_id']).'" class="dropdown-item change-status" data-action=>'."Edit Venue".'</a>
                         <div class="dropdown-divider"></div>';
                         
@@ -90,7 +103,7 @@ class VenueController extends Controller
                         $btn .= '<a href="javascript:;" class="dropdown-item change-exam-venue" data-id="'.$row->venue_id.'" data-action="'.route('venue.change_exam_venue').'" data-inverse-status="'.($row->is_exam_venue=='n' ? "y" : "n").'">'.($row->is_exam_venue=='n' ? "Set as Exam Venue" : "Remove Exam Venue").'</a>';
                         $btn .= '<div class="dropdown-divider"></div>';
                       }
-                      if(permissionCheck(['venue_delete','All Permission'])) {
+                      if($venue_delete) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row['venue_id'].'" data-title="'.$row->name.'" action="'.route("venue.delete",$row['venue_id']).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>

@@ -511,8 +511,16 @@ function displayCourse(index) {
   const courseData = allCourses[index];
   console.log('Displaying course:', courseData);
 
-  // Update course title
-  $("#courseTitle").text(courseData.course_title);
+  // Update course title with course code
+  if (courseData.course_code && courseData.course_title) {
+    $("#courseTitle").text(`${courseData.course_title} (${courseData.course_code})`);
+  } else if (courseData.course_code) {
+    $("#courseTitle").text(courseData.course_code);
+  } else if (courseData.course_title) {
+    $("#courseTitle").text(courseData.course_title);
+  } else {
+    $("#courseTitle").text("No Course Available");
+  }
 
   // Handle course image
   if (courseData.image_html) {
