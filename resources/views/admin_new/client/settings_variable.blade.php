@@ -177,6 +177,12 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                               </select>
                                             </div>
                                           </div>
+                                          <div class="col-md-6">
+                                            <label for="organization_code">Organization Code</label>
+                                            <div class="list-group">
+                                              <input name="organization_code" type="text" class="form-control" value="{{ old('organization_code', $settings->organization_code ?? '') }}" placeholder="{{ __('adminstaticword.Enter') }} Organization Code"/>
+                                            </div>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
