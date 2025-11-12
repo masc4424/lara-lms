@@ -6544,59 +6544,78 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         if ($request->ajax()) 
         {
-            $sectionParts = explode(',', $request->input('section_id'));
+            if (empty($term_id) && empty($course_id) && empty($section_id)) {
+                return DataTables::of(collect([]))->make(true);
+            }
+
+            // Split section_id if it has program info
+            $sectionParts = explode(',', $section_id);
             $section_id = $sectionParts[0] ?? null;
             $university_program_id = $sectionParts[1] ?? null;
 
             $certificate = StudentCertification::join('adm_tran_course_student as cs', 'cs.course_student_id', 'adm_mst_ind_student_certification.course_student_id')
-                ->join('courses as c', 'c.id', 'cs.course_id')
-                ->join('adm_trn_term as t', 't.term_id', 'cs.term_id')
-                ->join('users as u', 'cs.user_id', 'u.id')
+                ->join('courses as c', 'c.id', '=', 'cs.course_id')
+                ->join('adm_trn_term as t', 't.term_id', '=', 'cs.term_id')
+                ->join('users as u', 'cs.user_id', '=', 'u.id')
                 ->where('adm_mst_ind_student_certification.is_publish', 'y')
-                ->where('adm_mst_ind_student_certification.client_id', Auth::User()->client_id);
-    
+                ->where('adm_mst_ind_student_certification.client_id', Auth::user()->client_id);
 
-            if (!empty($university_program_id)) {
-                $students->where('cs.university_program_id', $university_program_id);
+            if ($term_id) {
+                $certificate->where('cs.term_id', $term_id);
             }
 
-            $this->data['certificates'] = $certificate->select(
+            if ($course_id) {
+                $certificate->where('cs.course_id', $course_id);
+            }
+
+            if ($section_id) {
+                $certificate->where('cs.section_id', $section_id);
+            }
+
+            if (!empty($university_program_id)) {
+                $certificate->where('cs.university_program_id', $university_program_id);
+            }
+
+            // Fetch results
+            $certificates = $certificate->select(
                 'adm_mst_ind_student_certification.*',
                 'cs.course_student_id',
                 'u.full_name',
                 'u.identification_number',
                 't.term_name',
                 'c.title as course_name'
-            )
-            ->get();
+            )->get();
 
-            return DataTables::of($this->data['certificates'])
+            // Return to DataTables
+            return DataTables::of($certificates)
                 ->addIndexColumn()
                 ->addColumn('full_name', function ($row) {
-                    return '<div class="d-flex align-items-center gap-2">
+                    return '
+                        <div class="d-flex align-items-center gap-2">
                             <div class="d-flex flex-column">
-                                <span class="fw-semibold text-decoration-none">' . $row->full_name . '</span>
-                                <small class="text-muted">' . $row->identification_number . '</small>
+                                <span class="fw-semibold text-decoration-none">' . e($row->full_name) . '</span>
+                                <small class="text-muted">' . e($row->identification_number) . '</small>
                             </div>
-                            </div>';
+                        </div>';
                 })
                 ->addColumn('action', function($row) {
-                    $btn = '<a href="' . route("reports.certificate_logs_view", ['ind_student_certification_id' => $row->ind_student_certification_id]) . '" 
-                                class="btn btn-sm btn-icon btn-label-primary">
+                    $url = route('reports.certificate_logs_view', [
+                        'ind_student_certification_id' => $row->ind_student_certification_id
+                    ]);
+                    return '<a href="' . $url . '" class="btn btn-sm btn-icon btn-label-primary">
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
-                        
-                    
-                    return $btn;
                 })
-                ->rawColumns(['full_name','action'])
+                ->rawColumns(['full_name', 'action'])
                 ->make(true);
-        } else {
-        
+        } 
+        else 
+        {
             $this->data['terms'] = Terms::getClientTerms();
-            return view(view_admin.'.reports.certificate_log_index', $this->data);
+            return view(view_admin . '.reports.certificate_log_index', $this->data);
         }
     }
+
 
     public function certificate_logs_view(Request $request, $ind_student_certification_id)
     {
