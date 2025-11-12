@@ -40,6 +40,7 @@
       <div class="accordion-body">
         <div class="row justify-content-center1">
           <div class="col-md-4 mb-2">
+            <label for="term_id">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
             <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" required>
               @foreach($terms as $term)
               <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
@@ -47,14 +48,16 @@
             </select>
           </div>
           <div class="col-md-4 mb-2">
-            <select id="course_id" name="course_id" class="form-select filter_multi select2" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-template-url="{{ route('grading-certificate.get-course-certificate-template') }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} an active course" required>
-              <option value="">{{ __('adminstaticword.Select') }} an active course</option>
+            <label for="course_id">{{ __('adminstaticword.Course') }} <span class="text-danger">*</span></label>
+            <select id="course_id" name="course_id" class="form-select filter_multi select2" data-next-id="section_id" data-next-url="{{route('ajax.getSectionListByCourse')}}" data-template-url="{{ route('grading-certificate.get-course-certificate-template') }}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}" required>
+              <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }}</option>
             </select>
           </div>
 
           <div class="col-md-4 mb-2">
-            <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select Section" required>
-              <option value="">Select Section</option>
+            <label for="course_id">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
+            <select id="section_id" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}" required>
+              <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}</option>
 
             </select>
           </div>
@@ -87,8 +90,5 @@
 
 @endsection
 @section('scripts')
-<script>
-
-</script>
 <script src='{{asset(theme."assets/page/certificate_log.js?v=".time())}}'></script>
 @endsection
