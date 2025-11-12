@@ -1736,4 +1736,7 @@ return [
     'NonQualified' => 'Non-Qualified',
     'Signature' => 'Signature',
     'Sr' => 'Sr.',
+    'Completion'=> 'Completion',
+    'Institute' => 'Institute',
+    'Issued' => 'Issued',
 ];

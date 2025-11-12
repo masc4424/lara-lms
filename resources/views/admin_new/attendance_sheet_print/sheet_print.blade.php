@@ -1,98 +1,135 @@
-@extends(view_admin.'/layouts.master_admit_card')
-@section('title', __('adminstaticword.Individual').' '.__('adminstaticword.Print'))
+@extends(view_admin.'/layouts.master')
+
+@section('breadcrumbs')
+@endsection
+@section('title',$title)
 @section('body')
 
-@section('stylesheets')
-<style>
-.layout-demo-placeholder-new {
-    width: 100% !important;
-}
-.table > :not(caption) > * > * {
-    padding: 0.55rem 0.25rem !important;
-    }
-</style>
-@endsection
-@php
-$client_info = App\ClientModel::getPerInfo();
+@if(Session::has('success'))
+<div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
+  <span class="alert-icon alert-icon-lg text-success me-2">
+    <i class="ti ti-check ti-sm"></i>
+  </span>
+  <div class="d-flex flex-column ps-1">
+    <h5 class="alert-heading mb-2">{{ Session::get('success') }}</h5>
+    @if(Session::has('success_details'))
+      <p class="mb-0 text-black-50">{{ Session::get('success_details') }}</p>
+      @php Session::forget('success_details'); @endphp
+    @endif
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+</div>
+@php Session::forget('success'); @endphp
+@endif
 
-
-//dd($client_info);
-
-@endphp
-
-<div class="layout-demo-placeholder-new" id="print_div">
-
-    <div class="pe-4">
-      <div class=" row light-style">
-        <div class="col-md-2 text-center">          
-        </div>
-        <div class="col-md-8">
-          <div class="app-academy-md-1 d-flex  flex-column ">
-           <div class="flex-grow-1">
-              <div class="">
-                <div class="user-profile-info text-center">
-
-                  <div class="flex-shrink-0 mb-2 mx-sm-0 mx-auto ">
-                    <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-150" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" >
-                  </div>
-
-                  <!-- @if($client_info->details) {!! $client_info->details !!} @endif -->
-
-                  
-                </div>
-                
-              </div>
-            </div>
-            
+<div class="card">
+  <div class="card-body">
+    <!-- Attendance Sheet -->
+    <div class="attendance-sheet container bg-white p-4 pt-0">
+      
+      <!-- Header Section -->
+      <div class="row mb-4 align-items-center">
+        <div class="col-2 text-center">
+          <div class="d-inline-block p-1">
+            <img title="{{ $project_title }}" src="@if($client_info->logomark && file_exists(AWS_PATH.'/client_logo/'.$client_info->logomark)) {{url('lms_media/client_logo/'.$client_info->logomark)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}"/>
           </div>
         </div>
-        <div class="col-md-2"></div>
-      </div>
-      
-      <div class="row mt-3">
-        <div class="col-md-6">
-          Foil No : {{ $schedule_array ? $schedule_array[0]->foil_no : "No Student" }} 
-        </div>
-        <div class="col-md-6 text-end">
-          Date:  {{ $schedule_array ? $schedule_array[0]->date : "No Student" }}           
+        <div class="col-10 text-center">
+          <h4 class="fw-bold mb-1">RCC INSTITUTE OF INFORMATION TECHNOLOGY</h4>
+          <h5 class="m-0">(An Autonomous Engineering Collage)</h5>
+          <h5 class="mb-0 fw-bold">Course Affiliated to MAKAUT, WB, Approved By AICTE</h5>
+          <h5 class="mb-0">Theory Exam Attendance Sheet of Even Semester Examination 2024-25</h5>
         </div>
       </div>
-      <div class="row">
-        <div class="col-md-12 mt-4">
-          <table class="table table-bordered" border="0">
-            <tbody>                  
-              <tr>
-                <td><b>Sl. No.</b></td>
-                <td><b>Admin No.</b></td>
-                <td class="text-center"><b>REG. No.</b></td>
-                <td class="text-center"><b>Student's Name</b></td>
-                <td class="text-center"><b>Paper Set</b></td>
-                <td class="text-center"><b>Signature of the Student</b></td>
-              </tr>
-              @foreach($schedule_array as $key=>$schedule)
-              <tr>
-                <td>{{$key+1}}</td>
-                <td>{{ $schedule->admit_card_no }}</td>
-                <td>{{ $schedule->registration_no }}</td>
-                <td>{{ $schedule->full_name }}</td>
-                <td></td>
-                <td></td>
-              </tr>
-              @endforeach
-              <tr>
-                <td colspan="6">Signature of the faculty with date .....</td>
-              </tr>                             
-            </tbody>
-          </table>
+
+      <!-- Info Grid -->
+      <table class="table table-borderless mb-3">
+        <tbody>
+          <tr>
+            <td class="col-3 px-2 py-0"><strong>Serial No.</strong></td>
+            <td class="col-3 px-2 py-0">: 1 &nbsp;&nbsp;&nbsp;&nbsp;To&nbsp;&nbsp;&nbsp;&nbsp; {{ $total_students }}</td>
+            <td class="col-1 px-2 py-0"><strong>Room No.</strong></td>
+            <td class="col-2 px-2 py-0"><strong>: {{$venue_name}}</strong></td>
+          </tr>
+          <tr>
+            <td class="col-3 px-2 py-0"><strong>Course Name</strong></td>
+            <td class="col-9 px-2 py-0" colspan="5">: B.TECH (CSE)</td>
+          </tr>
+          <tr>
+            <td class="col-3 px-2 py-0"><strong>Semester</strong></td>
+            <td class="col-9 px-2 py-0" colspan="5">: {{$semester_name}}</td>
+          </tr>
+          <tr>
+            <td class="col-3 px-2 py-0"><strong>Paper Name</strong></td>
+            <td class="col-3 px-2 py-0">: {{$course_name}}</td>
+            <td class="col-3 px-2 py-0"><strong>Paper Code</strong></td>
+            <td class="col-3 px-2 py-0" colspan="3"><strong>: {{$course_code}}</strong></td>
+          </tr>
+          <tr>
+            <td class="col-3 px-2 py-0"><strong>Date of Exam</strong></td>
+            <td class="col-3 px-2 py-0"><strong>: {{$formatted_exam_date}}</strong></td>
+            <td class="col-3 px-2 py-0"><strong>Half</strong></td>
+            <td class="col-3 px-2 py-0" colspan="3"><strong>: 1ST</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Attendance Table -->
+      <div class="table-responsive">
+        <table class="table table-bordered border-dark mb-4 table-sm text-center">
+          <thead>
+            <tr>
+              <th>Sl. No.</th>
+              <th>Roll No.</th>
+              <th>Candidate Name</th>
+              <th>Answer Script No.</th>
+              <th>Signature with Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach($schedule_array as $key=>$schedule)
+            <tr>
+              <td>{{$key+1}}</td>
+              <td>{{ $schedule->registration_no }}</td>
+              <td>{{ $schedule->full_name }}</td>
+              <td></td>
+              <td></td>
+            </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer Section -->
+      <div class="row mt-5" style="margin-bottom: 100px;">
+        <div class="col-3">
+          <div class="d-flex align-items-center">
+            <span class="me-3"><strong>Present:</strong></span>
+            <div class="border border-dark border-2" style="width: 80px; height: 40px;"></div>
+          </div>
+        </div>
+        <div class="col-3">
+          <div class="d-flex align-items-center">
+            <span class="me-3"><strong>Absent:</strong></span>
+            <div class="border border-dark border-2" style="width: 80px; height: 40px;"></div>
+          </div>
         </div>
       </div>
+
+      <div class="row mt-5 position-relative">
+        <div class="col-6">
+          <p class="mb-0"><strong>Full Signature of Invigilators</strong></p>
+        </div>
+        <div class="col-6">
+          <p class="mb-0" style="position: absolute; left: 47%;"><strong>Full Signature of OIC</strong></p>
+        </div>
+      </div>
+
     </div>
-               
+  </div>
 </div>
 
-<div class="layout-demo-info">
-  <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
-    Print
-  </button>
-</div>
+@endsection
+
+@section('scripts')
 @endsection
