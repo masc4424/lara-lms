@@ -30,3 +30,5 @@ ALTER TABLE `users` ADD `signature_img` VARCHAR(255) NULL DEFAULT NULL AFTER `us
 ALTER TABLE `adm_mst_courses` CHANGE `course_code` `course_code` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
  
 ALTER TABLE `adm_trn_term` ADD `academic_year` VARCHAR(16) NOT NULL AFTER `end_date`;
+
+ALTER TABLE `adm_tran_exam_schedule_room_allocation` DROP `from_roll_number`;
