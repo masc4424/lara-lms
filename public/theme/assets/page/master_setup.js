@@ -1041,4 +1041,13 @@ function changeColor(color) {
   let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
   $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
 }
+function validateFileSize(input) {
+  const file = input.files[0];
+  const maxFileUploadSize = 50; // in KB
+  const maxSize = Number(maxFileUploadSize) * 1024;
 
+  if (file.size > maxSize) {
+    alert("File size exceeds "+maxFileUploadSize+" KB. Please upload a smaller file.");
+    input.value = ''; // Clear the input
+  }
+}

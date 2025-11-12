@@ -781,10 +781,9 @@ class ExamEnrollmentController extends Controller
         $this->data['authorities'] = AuthorityModel::where('is_active', 'y')
             ->where('client_id', Auth::user()->client_id)
             ->whereIn('code', ['ACE', 'CE'])
-            ->select('authority_id', 'name', 'signature')
+            ->select('authority_id', 'name', 'code', 'signature')
             ->orderBy('authority_id', 'asc')
             ->get();
-
 
         $this->data['student'] = $student_schedule;
         $this->data['client_details'] = ClientModel::getPerInfo();

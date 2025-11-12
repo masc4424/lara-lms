@@ -1,4 +1,6 @@
 <input type="hidden" name="header_code" value="{{$header_code}}">
+@if($header_code == "master_setup_authority")
+@else
 <div class="row">
   <div class="col-md-12 mb-3">
     <div class="form-group">
@@ -9,6 +11,7 @@
     </div>
   </div>
 </div>
+@endif
 @if($header_code == "master_setup_question_type")
   @php $is_numeric_or_single_word = (isset($row) && $row->is_numeric_or_single_word == 'y') ? 'y' : 'n'; @endphp
   <div class="row">
@@ -275,13 +278,28 @@
 @endif
 
 @if($header_code == "master_setup_authority")
-<div class="col-md-12 mb-3">
-  <label for="signature" class="form-label">Signature <span class="text-danger">*</span></label>
-  <input type="file" id="signature" name="signature" class="form-control" accept="image/png, image/jpeg, image/jpg">
-  @if(!empty($settings->signature) && file_exists(public_path('images/signature/' . $settings->signature)) && is_readable(public_path('images/signature/' . $settings->signature)))
-    <div class="mt-2">
-      <img src="{{ asset('images/signature/' . $settings->signature) }}" alt="signature" height="50">
-    </div>
-  @endif
+<div class="row">
+  <div class="col-md-6 mb-3">
+    <label for="signature" class="form-label">{{ __('adminstaticword.Signature') }} <span class="text-danger">*</span> (File type allowed: JPG, JPEG, PNG)</label>
+    <input type="file" id="signature" name="signature" class="form-control" accept="image/png, image/jpeg, image/jpg" required onchange="validateFileSize(this)">
+  </div>
+
+  <div class="col-md-6 mb-3">
+    <label class="form-label">{{ __('adminstaticword.Uploaded') }} {{ __('adminstaticword.Signature') }}</label>
+    @php
+      $signaturePath = null;
+      if (!empty($row->signature)) {
+        $signaturePath = App\Helpers\ImageHelper::file_get_path('signature/' . $row->signature);
+      }
+    @endphp
+
+    @if($signaturePath && App\Helpers\ImageHelper::file_exists_check('signature/' . $row->signature))
+      <div class="mt-2 text-center">
+        <img src="{{ $signaturePath }}" alt="Uploaded Signature" class="w-100">
+      </div>
+    @else
+      <p class="text-muted mt-2">No signature uploaded yet.</p>
+    @endif
+  </div>
 </div>
 @endif

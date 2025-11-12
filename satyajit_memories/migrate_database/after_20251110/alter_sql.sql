@@ -8,3 +8,23 @@ INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_s
 ALTER TABLE `adm_client_settings_value` ADD `organization_code` VARCHAR(60) NULL DEFAULT NULL AFTER `over_all_result_process_method`;
 
 ALTER TABLE `users` ADD `identification_number_of` VARCHAR(255) NULL DEFAULT NULL AFTER `identification_number`;
+
+ALTER TABLE `adm_tran_schedule_admit_card` CHANGE `examination_schedule_application_id` `exam_schedule_student_id` INT NOT NULL;
+
+ALTER TABLE `adm_tran_schedule_admit_card` ADD `sl_no` VARCHAR(60) NULL DEFAULT NULL AFTER `admit_card_no`;
+
+ALTER TABLE `adm_tran_schedule_admit_card` ADD `asst_controller_examinations` INT NULL DEFAULT NULL AFTER `sl_no`, ADD `controller_examination` INT NULL DEFAULT NULL AFTER `asst_controller_examinations`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` ADD `identification_number_of` VARCHAR(60) NULL DEFAULT NULL AFTER `registration_no`;
+
+ALTER TABLE `adm_client_settings_value` ADD `admit_card_number_generate_methode` ENUM('d','rcc') NOT NULL DEFAULT 'd' AFTER `over_all_result_process_method`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` ADD `is_reguler` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `program_id`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` ADD `client_id` INT NULL AFTER `is_active`;
+
+ALTER TABLE `adm_mst_program` ADD `naick_name` VARCHAR(60) NULL DEFAULT NULL AFTER `name`;
+
+ALTER TABLE `adm_tran_schedule_admit_card` DROP `sl_no`;
+
+ALTER TABLE `adm_tran_schedule_admit_card` CHANGE `admit_card_number` `admit_card_number` BIGINT NOT NULL;

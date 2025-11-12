@@ -1,0 +1,140 @@
+DROP PROCEDURE IF EXISTS `AdmitNoGererate`;;
+CREATE PROCEDURE `AdmitNoGererate`(IN `var_examination_schedule_id` INT)
+BEGIN
+
+    /*For RCCIIT*/
+
+    IF EXISTS (
+        SELECT 1
+        FROM adm_tran_examination_schedule AS es
+        JOIN adm_client_settings_value AS sv ON sv.client_id = es.client_id
+        WHERE es.examination_schedule_id = var_examination_schedule_id
+          AND sv.admit_card_number_generate_methode = 'rcc'
+    ) THEN
+
+    INSERT INTO `adm_tran_schedule_admit_card`(
+    `exam_schedule_student_id`,
+    `examination_schedule_id`,
+    `registration_no`,
+    `admit_card_number`,
+    `admit_card_no`,
+    `asst_controller_examinations`,
+    `controller_examination`,
+    `client_id`,
+    `created_by`
+    )
+
+    SELECT
+        ess.exam_schedule_student_id
+        ,ess.`examination_schedule_id`
+        ,ess.`registration_no`
+        -- ,ess.identification_number_of
+        -- ,ess.university_program_id
+        -- ,ess.program_id
+        -- ,sv.organization_code
+       -- , up.code
+       -- ,es.start_date
+       -- ,if(ess.is_reguler='y','R','B') as is_reguler
+       -- ,if(p.naick_name is not null,p.naick_name,CONCAT('S',p.program_id)) as semester_name
+       ,CONCAT(
+           sv.organization_code,
+           RIGHT(CONCAT('000', up.code), 3),
+           RIGHT(YEAR(es.start_date), 2),
+           RIGHT(CONCAT('000', ess.registration_no), 3)
+           
+       ) AS generated_identification_number
+      
+       ,CONCAT('RCCIIT/',
+               if(p.naick_name is not null,p.naick_name,CONCAT('S',p.program_id)),'/',
+               if(ess.is_reguler='y','R','B'),'/',CONCAT(
+           sv.organization_code,
+           RIGHT(CONCAT('000', up.code), 3),
+           RIGHT(YEAR(es.start_date), 2),
+           RIGHT(CONCAT('000', ess.registration_no), 3)
+           
+       )) as admit_card_no
+       ,au_ace.authority_id as asst_controller_examinations
+       ,au_ce.authority_id as controller_examination
+       ,sv.client_id as client_id
+       ,sv.client_id as created_by
+               
+               
+       
+       
+       
+       
+        
+    FROM
+        `adm_tran_exam_schedule_student` as ess
+        JOIN adm_client_settings_value as sv on sv.client_id=ess.client_id
+        JOIN adm_mst_university_program as up on up.university_program_id=ess.university_program_id
+        JOIN adm_tran_examination_schedule as es on es.examination_schedule_id=ess.examination_schedule_id
+        JOIN adm_mst_program as p on ess.program_id=p.program_id
+        left JOIN adm_mst_authority as au_ace on au_ace.client_id = sv.client_id and au_ace.code='ACE'
+        left JOIN adm_mst_authority as au_ce on au_ce.client_id = sv.client_id and au_ce.code='CE'
+        LEFT JOIN adm_tran_schedule_admit_card as sac on sac.exam_schedule_student_id = ess.exam_schedule_student_id and sac.is_active='y'
+    WHERE
+        ess.examination_schedule_id=var_examination_schedule_id and sac.schedule_admit_card_id is null;
+
+
+    /*For City college*/
+    ELSEIF EXISTS (
+        SELECT 1
+        FROM adm_tran_examination_schedule AS es
+        JOIN adm_client_settings_value AS sv ON sv.client_id = es.client_id
+        WHERE es.examination_schedule_id = var_examination_schedule_id
+          AND sv.admit_card_number_generate_methode = 'city'
+    ) THEN
+
+    select "city college not given logic" as t1;
+
+
+
+    /*Default condition*/
+    ELSE
+
+        INSERT INTO `adm_tran_schedule_admit_card`(`examination_schedule_application_id`,`examination_schedule_id`, `registration_no`, `admit_card_number`, `admit_card_no`, `client_id`, `created_by`)
+
+        SELECT 
+        t2.examination_schedule_application_id,
+        t2.examination_schedule_id,
+        t2.registration_no,
+        t2.admit_card_number,
+        t2.admit_card_number,
+        t2.client_id as client_id,
+        t2.client_id as created_by 
+        FROM(
+
+
+        SELECT
+            esa.examination_schedule_application_id,
+            esa.examination_schedule_id,
+            esa.registration_no,
+            es.client_id,
+            @sl+@previous_admit_no as admit_card_number,
+            @sl:=@sl+1
+            
+        FROM
+            `adm_tran_exam_schedule_student` AS esa
+            join adm_tran_examination_schedule as es on es.examination_schedule_id=esa.examination_schedule_id
+            LEFT JOIN adm_tran_schedule_admit_card as sac 
+            on esa.examination_schedule_id = sac.examination_schedule_id 
+            and sac.registration_no = esa.registration_no
+            JOIN (
+                SELECT
+            @previous_admit_no := coalesce(max(`admit_card_number`),0) as previous_admit_no,
+            @sl:=1    
+        FROM
+            `adm_tran_schedule_admit_card` as sac
+
+            where sac.examination_schedule_id = var_examination_schedule_id
+                
+                ) as t1
+        WHERE
+            esa.is_active = 'y' 
+            AND esa.examination_schedule_id = var_examination_schedule_id 
+            and sac.schedule_admit_card_id is null) as t2;
+
+    END IF;
+
+END;;
