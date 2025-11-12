@@ -36,6 +36,7 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
         // ✅ Main data
         $this->data = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id)
             ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id')
+            ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_examination_schedule_details.mst_courses_id')
             ->join('adm_mst_university_program_course as uc', 'uc.mst_courses_id', '=', 'mc.mst_courses_id')
             ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'uc.university_program_id')
@@ -45,7 +46,9 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
                 'es.schedule_title as schedule',
                 DB::raw("GROUP_CONCAT(up.name SEPARATOR ', ') AS program"),
                 'p.name as semester',
-                'mc.course_name as course_name'
+                'mc.course_name as course_name',
+                'mc.course_code',
+                't.term_name'
             )
             ->groupBy('mc.mst_courses_id', 'es.schedule_title', 'p.name')
             ->get()
@@ -55,6 +58,8 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
                     'program' => $item->program,
                     'semester' => $item->semester,
                     'course_name' => $item->course_name,
+                    'course_code' => $item->course_code,
+                    'term_name' => $item->term_name,
                     'room_1' => '',
                     'student_1' => '',
                     'room_2' => '',
@@ -84,6 +89,8 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
             'Program',
             'Semester',
             'Paper',
+            'Paper Code',
+            'Term',
             'Room Allocation 1',
             'Number Of Student (Room 1)',
             'Room Allocation 2',
@@ -140,15 +147,23 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
             $spreadsheet->setActiveSheetIndex(0);
 
             //  Apply validations ---
-            $roomColumns = ['E', 'G', 'I', 'K', 'M']; // Room Allocation columns
-            $studentColumns = ['F', 'H', 'J', 'L', 'N'];
+            //$roomColumns = ['E', 'G', 'I', 'K', 'M']; // Room Allocation columns
+            //$studentColumns = ['F', 'H', 'J', 'L', 'N'];
+
+            //$roomColumns = ['F', 'H', 'J', 'L', 'N']; // Room Allocation columns
+            //$studentColumns = ['G', 'I', 'K', 'M', 'O'];
+
+            $roomColumns = ['G', 'I', 'K', 'M', 'O']; // Room Allocation columns
+            $studentColumns = ['H', 'J', 'L', 'N', 'P'];
 
             // Set column widths (optional)
             $sheet->getColumnDimension('A')->setWidth(20);
             $sheet->getColumnDimension('B')->setWidth(25);
             $sheet->getColumnDimension('C')->setWidth(15);
             $sheet->getColumnDimension('D')->setWidth(40);
-            foreach (['E','F','G','H','I','J','K','L','M','N'] as $c) {
+            $sheet->getColumnDimension('E')->setWidth(15);
+            $sheet->getColumnDimension('F')->setWidth(15);
+            foreach (['G','H','I','J','K','L','M','N','O','P'] as $c) {
                 $sheet->getColumnDimension($c)->setWidth(18);
             }
 
@@ -189,7 +204,7 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
             }
 
             // Header style and freeze ---
-            $sheet->getStyle('A1:N1')->getFont()->setBold(true);
+            $sheet->getStyle('A1:P1')->getFont()->setBold(true);
             $sheet->freezePane('A2');
 
             // ensure main sheet is still active when saving

@@ -217,6 +217,7 @@ $client_info = App\ClientModel::getPerInfo();
     <!-- Main JS -->
     <script>var APP_URL = {!! json_encode(url('/')) !!};</script>
     <script src='{{asset(theme."assets/js/main.js?v=".time())}}'></script>
+    <script src='{{asset(theme."assets/js/custom.js?v=".RELEASE_VERSION)}}'></script>
     @yield('scripts')
 
     <script type="text/javascript">

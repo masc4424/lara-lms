@@ -2855,7 +2855,9 @@ class AjaxController extends Controller
              $join->on('courses.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id')
              ->on('es.term_id','courses.term_id');
             })
-            ->pluck('courses.title', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+            ->select('adm_tran_examination_schedule_details.examination_schedule_details_id', DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') as title"))
+            ->pluck('title','examination_schedule_details_id');
+            // ->pluck('courses.title', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
 
         return response()->json($courses);
     }
@@ -2873,7 +2875,9 @@ class AjaxController extends Controller
             ->leftJoin('adm_tran_examination_schedule_slot as exs','exs.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id')
             ->whereNull('exs.examination_schedule_slot_id')
             ->orWhere('exs.is_deleted','y')
-            ->pluck('mc.course_name', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+            ->select('adm_tran_examination_schedule_details.examination_schedule_details_id', DB::raw("CONCAT(mc.course_name, ' (', mc.course_code, ')') as title"))
+            ->pluck('title','examination_schedule_details_id');
+           // ->pluck('mc.course_name', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
 
         return response()->json($courses);
     }
