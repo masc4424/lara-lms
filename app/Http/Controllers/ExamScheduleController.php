@@ -131,7 +131,11 @@ class ExamScheduleController extends Controller
                                 }
                             }
                             if($exam_schedule_allow_for_enrollment){
-                                $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular').'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
+                                if($row->is_enrollment_finalise === 'y') {
+                                    $btn.= '<span class="dropdown-item disabled" data-title="Allow Student for Enrollment">Allow Student for Enrollment</span>';
+                                } else {
+                                    $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="dropdown-item" data-title="Allow Student for Enrollment">Allow Student for Enrollment</a>';
+                                }
                                 $btn .= '<div class="dropdown-divider"></div>';
                             }
                             if($exam_schedule_finalise){
@@ -635,26 +639,28 @@ class ExamScheduleController extends Controller
        
 //   }
 
-    public function student_enrollment_regular(Request $request)
+    public function student_enrollment_regular(Request $request, $examination_schedule_id)
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
-            ->where('is_active', 'y')
-            ->orderBy('ordering_key', 'DESC')
-            ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
-
-        $this->data['term_id'] = $request->input('term_id');
-        $this->data['examination_schedule_id'] = $request->input('examination_schedule_id');
+        // $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)
+        //     ->where('is_active', 'y')
+        //     ->orderBy('ordering_key', 'DESC')
+        //     ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+        $schedule = ExamScheduleModel::find($examination_schedule_id);
+        $term_id = $schedule->term_id;
+        $this->data['schedule'] = $schedule;
+        $this->data['term_id'] = $term_id;
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['program_id'] = $request->input('program_id');
         $this->data['status'] = $request->input('status');
  
         if ($request->ajax()) {
-            $term_id = $request->input('term_id');
-            $examination_schedule_id = $request->input('examination_schedule_id');
+            //$term_id = $request->input('term_id');
+            // $examination_schedule_id = $request->input('examination_schedule_id');
             $university_program_id = $request->input('university_program_id');
             $program_id = $request->input('program_id');
             $status = $request->input('status');
@@ -742,18 +748,19 @@ class ExamScheduleController extends Controller
             if(!empty($studentIds) && $examination_schedule_id)
             {
                 ExaminationScheduleApplication::approveForExamApplication($studentIds, $examination_schedule_id);
+                $message = 'Allowed Selected Students for Exam Enrollment Successfully';
             }
 
         } elseif ($action === 'remove') {
             ExaminationScheduleApplication::removeFromExamApplication($studentIds, $examination_schedule_id);
-
+            $message = 'Exam application removed for the selected students';
         }
 
         //dd( $examination_schedule_id, $studentIds);
 
         return response()->json([
             'success' => true,
-            'message' => 'Action performed successfully.'
+            'message' => $message
         ]);
     }
 
@@ -869,7 +876,7 @@ class ExamScheduleController extends Controller
 //     }    
 //   }
 
-    public function student_enrollment_backlog(Request $request)
+    public function student_enrollment_backlog(Request $request, $examination_schedule_id)
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
@@ -880,15 +887,18 @@ class ExamScheduleController extends Controller
             ->orderBy('ordering_key', 'DESC')
             ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
 
-        $this->data['term_id'] = $request->input('term_id');
-        $this->data['examination_schedule_id'] = $request->input('examination_schedule_id');
+        $schedule = ExamScheduleModel::find($examination_schedule_id);
+        $term_id = $schedule->term_id;
+        $this->data['schedule'] = $schedule;
+        $this->data['term_id'] = $term_id;        
+        $this->data['examination_schedule_id'] = $examination_schedule_id;
         $this->data['university_program_id'] = $request->input('university_program_id');
         $this->data['program_id'] = $request->input('program_id');
         $this->data['status'] = $request->input('status');
 
         if ($request->ajax()) {
-            $term_id = $request->input('term_id');
-            $examination_schedule_id = $request->input('examination_schedule_id');
+            // $term_id = $request->input('term_id');
+            // $examination_schedule_id = $request->input('examination_schedule_id');
             $university_program_id = $request->input('university_program_id');
             $program_id = $request->input('program_id');
             $status = $request->input('status');

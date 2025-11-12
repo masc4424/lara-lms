@@ -224,12 +224,12 @@ class CourseProgressController extends Controller
     ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
 
     ->where('cs.client_id', Auth::User()->client_id)
-    ->where('sg.process_status','p')
+    ->where('sg.process_status','f')
     ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
     if($request->course_id){
       $studentGrade = $studentGrade->where('cs.course_id', $request->course_id);
     };
-    if($request->course_id){
+    if($request->student_id){
       $studentGrade = $studentGrade->where('sg.student_id', $request->student_id);
     };
     $studentGrade = $studentGrade->first();
