@@ -36,7 +36,8 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                 'es.schedule_title as schedule',
                 DB::raw("GROUP_CONCAT(up.name SEPARATOR ', ') AS program"),
                 'p.name as semester',
-                'mc.course_name as course_name'
+                'mc.course_name as course_name',
+                'mc.course_code'
             )
             ->groupBy('mc.mst_courses_id', 'es.schedule_title', 'p.name')
             ->get()
@@ -46,6 +47,7 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                     'program' => $item->program,
                     'semester' => $item->semester,
                     'course_name' => $item->course_name,
+                    'course_code' => $item->course_code,
                     'start_date' => '',
                     'start_time' => '',
                     'duration' => '',
@@ -68,6 +70,7 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
             'Program',
             'Semester',
             'Paper',
+            'Paper Code',
             'Start Date',
             'Start Time',
             'Duration (Minutes)',
@@ -86,29 +89,30 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                 $sheet->getColumnDimension('B')->setWidth(25); // Program (reduced width)
                 $sheet->getColumnDimension('C')->setAutoSize(true); // Semester
                 $sheet->getColumnDimension('D')->setAutoSize(true); // Paper
-                $sheet->getColumnDimension('E')->setWidth(15); // Start Date
-                $sheet->getColumnDimension('F')->setWidth(15); // Start Time
-                $sheet->getColumnDimension('G')->setWidth(15); // Duration
+                $sheet->getColumnDimension('E')->setAutoSize(true); // Paper
+                $sheet->getColumnDimension('F')->setWidth(15); // Start Date
+                $sheet->getColumnDimension('G')->setWidth(15); // Start Time
+                $sheet->getColumnDimension('H')->setWidth(15); // Duration
 
                 //  Apply formats
                 // Date format (E column)
-                $sheet->getStyle("E2:E{$rowCount}")
+                $sheet->getStyle("E2:F{$rowCount}")
                     ->getNumberFormat()
                     ->setFormatCode('dd-mm-yyyy');
 
                 // Time format (F column)
-                $sheet->getStyle("F2:F{$rowCount}")
+                $sheet->getStyle("G2:G{$rowCount}")
                     ->getNumberFormat()
                     ->setFormatCode('hh:mm AM/PM');
 
                 // Numeric format (G column)
-                $sheet->getStyle("G2:G{$rowCount}")
+                $sheet->getStyle("H2:H{$rowCount}")
                     ->getNumberFormat()
                     ->setFormatCode(NumberFormat::FORMAT_NUMBER);
 
                 // Add numeric validation for Duration
                 for ($i = 2; $i <= $rowCount; $i++) {
-                    $cell = "G{$i}";
+                    $cell = "H{$i}";
                     $validation = $sheet->getCell($cell)->getDataValidation();
                     $validation->setType(DataValidation::TYPE_DECIMAL);
                     $validation->setErrorStyle(DataValidation::STYLE_STOP);
