@@ -22,6 +22,7 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
 
         $this->data = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id)
             ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id')
+            ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_examination_schedule_details.mst_courses_id')
             ->join('adm_mst_university_program_course as uc', 'uc.mst_courses_id', '=', 'mc.mst_courses_id')
             ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'uc.university_program_id')
@@ -36,9 +37,11 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                 'es.schedule_title as schedule',
                 DB::raw("GROUP_CONCAT(up.name SEPARATOR ', ') AS program"),
                 'p.name as semester',
-                'mc.course_name as course_name'
+                'mc.course_name as course_name',
+                'mc.course_code',
+                't.term_name'
             )
-            ->groupBy('mc.mst_courses_id', 'es.schedule_title', 'p.name')
+            ->groupBy('mc.mst_courses_id', 'es.schedule_title')
             ->get()
             ->map(function ($item) {
                 return [
@@ -46,6 +49,8 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                     'program' => $item->program,
                     'semester' => $item->semester,
                     'course_name' => $item->course_name,
+                    'course_code' => $item->course_code,
+                    'term_name' => $item->term_name,
                     'start_date' => '',
                     'start_time' => '',
                     'duration' => '',
@@ -68,6 +73,8 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
             'Program',
             'Semester',
             'Paper',
+            'Paper Code',
+            'Term',
             'Start Date',
             'Start Time',
             'Duration (Minutes)',
@@ -86,29 +93,31 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                 $sheet->getColumnDimension('B')->setWidth(25); // Program (reduced width)
                 $sheet->getColumnDimension('C')->setAutoSize(true); // Semester
                 $sheet->getColumnDimension('D')->setAutoSize(true); // Paper
-                $sheet->getColumnDimension('E')->setWidth(15); // Start Date
-                $sheet->getColumnDimension('F')->setWidth(15); // Start Time
-                $sheet->getColumnDimension('G')->setWidth(15); // Duration
+                $sheet->getColumnDimension('E')->setAutoSize(true); // Paper code
+                $sheet->getColumnDimension('F')->setAutoSize(true); // Term
+                $sheet->getColumnDimension('G')->setWidth(15); // Start Date
+                $sheet->getColumnDimension('H')->setWidth(15); // Start Time
+                $sheet->getColumnDimension('I')->setWidth(15); // Duration
 
                 //  Apply formats
                 // Date format (E column)
-                $sheet->getStyle("E2:E{$rowCount}")
+                $sheet->getStyle("G2:G{$rowCount}")
                     ->getNumberFormat()
                     ->setFormatCode('dd-mm-yyyy');
 
                 // Time format (F column)
-                $sheet->getStyle("F2:F{$rowCount}")
+                $sheet->getStyle("H2:H{$rowCount}")
                     ->getNumberFormat()
                     ->setFormatCode('hh:mm AM/PM');
 
                 // Numeric format (G column)
-                $sheet->getStyle("G2:G{$rowCount}")
+                $sheet->getStyle("I2:I{$rowCount}")
                     ->getNumberFormat()
                     ->setFormatCode(NumberFormat::FORMAT_NUMBER);
 
                 // Add numeric validation for Duration
                 for ($i = 2; $i <= $rowCount; $i++) {
-                    $cell = "G{$i}";
+                    $cell = "I{$i}";
                     $validation = $sheet->getCell($cell)->getDataValidation();
                     $validation->setType(DataValidation::TYPE_DECIMAL);
                     $validation->setErrorStyle(DataValidation::STYLE_STOP);

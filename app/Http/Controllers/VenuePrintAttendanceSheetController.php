@@ -52,7 +52,7 @@ class VenuePrintAttendanceSheetController extends Controller
       $course_id = $request->input('mst_courses_id');
 
       $current_datetime = date('Y-m-d H:i:s');
-      $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,count(aes.assign_exam_student_id) as present_student,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title 
+      $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,count(aes.assign_exam_student_id) as present_student,v.name as venue_name,CONCAT(c.title, " (", c.course_code, ")") as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title 
       FROM
       `adm_tran_exam_schedule_foil`
       JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -148,7 +148,7 @@ class VenuePrintAttendanceSheetController extends Controller
       adm_tran_exam_schedule_foil.exam_schedule_foil_id
       
       ,v.name as venue_name
-      ,c.title as course_name
+      ,CONCAT(c.title, " (", c.course_code, ")") as course_name
       ,adm_tran_exam_schedule_foil.foil_no
       ,es.schedule_title
       ,ess.full_name
@@ -214,7 +214,7 @@ class VenuePrintAttendanceSheetController extends Controller
   {
 
 
-    $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title,sac.admit_card_no,ess.registration_no,ess.full_name, slot.date as date
+    $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,v.name as venue_name,CONCAT(c.title, " (", c.course_code, ")") as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title,sac.admit_card_no,ess.registration_no,ess.full_name, slot.date as date
       FROM
       `adm_tran_exam_schedule_foil`
       JOIN `adm_tran_examination_schedule_details` AS `esd`

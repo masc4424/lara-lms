@@ -98,7 +98,7 @@ $( document ).ready(function() {
       bsAddEventSidebar.show();
       // For update event set offcanvas title text: Update Event
       if (offcanvasTitle) {
-        offcanvasTitle.innerHTML = 'My Calendar';
+        offcanvasTitle.innerHTML = 'My Exam Routine';
       }
 
       eventTitleHtml.innerHTML = eventToUpdate.title;

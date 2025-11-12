@@ -106,7 +106,7 @@ class ExamRoutineController extends Controller
 
                           $exam_event =  $exam_event->selectRaw("
                           slot.examination_schedule_slot_id as id,
-                          courses.title as title,
+                          CONCAT(courses.title, ' (', courses.course_code, ')') as title,                          
                           CONCAT(slot.date, 'T', slot.start_time)  as start,
                           schedule.schedule_title as course_name,
                           'on_exam' as calendar
