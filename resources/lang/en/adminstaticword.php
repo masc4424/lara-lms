@@ -1788,4 +1788,5 @@ return [
     'Completion'=> 'Completion',
     'Institute' => 'Institute',
     'Issued' => 'Issued',
+    'Nick' => 'Nick',
 ];
