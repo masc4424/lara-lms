@@ -162,7 +162,7 @@ class ScheduleExamAnswerSheetController extends Controller
     ,count(aes.assign_exam_student_id) as present_student
     ,count(aes.all_question_one_file_upload) as unm_ans_paper
     ,v.name as venue_name
-    ,c.title as course_name
+    ,CONCAT(c.title, " (", c.course_code, ")") as course_name
     ,adm_tran_exam_schedule_foil.foil_no
     ,es.schedule_title
     
