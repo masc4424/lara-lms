@@ -378,8 +378,8 @@ class TopsheetController extends Controller
         $this->data['absent_count'] = $absentCount;
         $this->data['present_count'] = $presentCount;
         $this->data['top_sheet'] = $top_sheet;
-        $this->data['evaluation_details_completed'] = $top_sheet->evaluator && $top_sheet->evaluator_recept_date && $top_sheet->evaluator_submition_date && $top_sheet->evaluator_reback_date;
-        $this->data['scrutiny_details_completed']   = $top_sheet->scrutinizer && $top_sheet->scrutinizer_recept_date && $top_sheet->scrutinizer_submition_date && $top_sheet->scrutinizer_reback_date;
+        $this->data['evaluation_details_completed'] = $top_sheet->evaluator && $top_sheet->evaluator_recept_date && $top_sheet->evaluator_submition_date;
+        $this->data['scrutiny_details_completed']   = $top_sheet->scrutinizer && $top_sheet->scrutinizer_recept_date && $top_sheet->scrutinizer_submition_date;
 
         $this->data['order'] = 0;
         $exam_paper = ExamScheduleFoilModel::getExamPaperByFoil($foil_id);
