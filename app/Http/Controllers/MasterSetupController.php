@@ -523,7 +523,7 @@ class MasterSetupController extends Controller
               $imageHtml = '<img src="' . $signaturePath . '" alt="Signature" style="width:80px; height:auto;">';
             } else {
               $shortname = strtoupper(substr($row->name ?? 'NA', 0, 2));
-              $imageHtml = '<span class="avatar-initial rounded-circle bg-light border text-muted d-inline-flex align-items-center justify-content-center" style="width:80px; height:80px;">' . $shortname . '</span>';
+              $imageHtml = '-';
             }
 
            return '<div class="text-center">' . $imageHtml . '</div>';
