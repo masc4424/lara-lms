@@ -1364,7 +1364,7 @@ class StudentController extends Controller
                         'up.name AS program_name',
                         'p.name AS semester_name',
                         'c.id',
-                        'c.title as course_title'
+                        DB::raw("CONCAT(c.title, ' (', c.course_code, ')') AS course_title")
                     )
                     ->where('u.id', '=', $id)
                     ->where('ps.is_active', '=', 'y')
@@ -2128,7 +2128,11 @@ class StudentController extends Controller
         })
         ->where('ps.program_student_id', $program_student_id)
         ->whereNull('cs.course_student_id')
-        ->select('c.id as course_id','c.title as course_name','c.term_id')
+        ->select(
+            'c.id as course_id',
+            DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as course_name"),
+            'c.term_id'
+        )
         ->get();
                   $section_set = array();
                     $section_list_new = ProgramStudentModel::from('adm_tran_program_student as ps')

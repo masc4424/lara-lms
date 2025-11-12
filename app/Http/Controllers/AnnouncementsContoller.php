@@ -318,7 +318,10 @@ class AnnouncementsContoller extends Controller
       $university_program_course = $university_program_course->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
       $university_program_course = $university_program_course->where('upc.university_program_id', $this->data['row']->university_program_id);
       $university_program_course = $university_program_course->where('upc.client_id', Auth::User()->client_id);
-      $university_program_course = $university_program_course->select('mc.course_name','c.id as course_id');
+      $university_program_course = $university_program_course->select(
+          DB::raw("CONCAT(mc.course_name, ' (', c.course_code, ')') as course_name"),
+          'c.id as course_id'
+      );
       $this->data['university_program_course'] = $university_program_course->get();
 
 
