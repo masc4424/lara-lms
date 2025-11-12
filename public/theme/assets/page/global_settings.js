@@ -41,16 +41,20 @@ $(document).ready(function() {
                 title: 'Crop Footer Logo Inside Login',
                 info: 'Crop footer logo inside login to recommended size'
             },
+            signature: {
+                title: 'Crop Signature',
+                info: 'Crop signature to recommended size (100x100px)'
+            }
         };
 
         Object.keys(defaultConfigs).forEach(fieldName => {
-            const dimensions = parseDimensions(window.imageDimensions[fieldName]);
-            
+            const dimensions = parseDimensions(window.imageDimensions?.[fieldName] || '100x100');
+
             configs[fieldName] = {
                 width: dimensions.width,
                 height: dimensions.height,
                 title: defaultConfigs[fieldName].title,
-                info: `Recommended size: ${dimensions.width}x${dimensions.height}px${fieldName === 'favicon' ? ' (Square)' : ''}`
+                info: `Recommended size: ${dimensions.width}x${dimensions.height}px${fieldName === 'favicon' || fieldName === 'signature' ? ' (Square)' : ''}`
             };
         });
 
@@ -70,6 +74,11 @@ $(document).ready(function() {
         }
 
         $('input[type="file"][name="logo"], input[type="file"][name="bg_banner"], input[type="file"][name="footer_logo"], input[type="file"][name="favicon"], input[type="file"][name="footer_logo_inside_login"]').on('change', function(e) {
+            handleImageSelection(e);
+        });
+
+        $(document).on('change', 'input[type="file"][name="signature"]', function(e) {
+            console.log('Signature file input changed');
             handleImageSelection(e);
         });
     }
@@ -179,6 +188,7 @@ $(document).ready(function() {
         };
         reader.readAsDataURL(file);
     }
+
     function getFileExtension(filename) {
         return filename.slice((filename.lastIndexOf(".") - 1 >>> 0) + 2);
     }
@@ -383,7 +393,7 @@ $(document).ready(function() {
             
             const formData = new FormData(this);
             
-            ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login'].forEach(fieldName => {
+            ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login', 'signature'].forEach(fieldName => {
                 const input = $('input[name="' + fieldName + '"]')[0];
                 if (input && input.croppedBlob) {
                     formData.delete(fieldName);

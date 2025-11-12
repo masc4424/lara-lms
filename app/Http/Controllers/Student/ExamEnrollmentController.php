@@ -753,6 +753,9 @@ class ExamEnrollmentController extends Controller
             ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
             ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
             ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
+            ->leftjoin('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'adm_tran_exam_schedule_student.registration_no')
+            ->leftjoin('adm_mst_authority as ace', 'ace.authority_id', 'atsac.asst_controller_examinations')
+            ->leftjoin('adm_mst_authority as ce', 'ce.authority_id', 'atsac.controller_examination')
             ->where('adm_tran_exam_schedule_student.exam_schedule_student_id', $id)
             ->where('t.is_active', 'y')
             ->where('upc.is_active', 'y')
@@ -773,17 +776,12 @@ class ExamEnrollmentController extends Controller
                 'c.course_code',
                 'c.course_name',
                 'sem.name as semester_name',
-                'upc.is_mandatory',
-                'upc.alternative_course_id'
+                'ace.signature as asst_controller_signature',
+                'ce.signature as controller_signature'
             )
             ->get();
 
-        $this->data['authorities'] = AuthorityModel::where('is_active', 'y')
-            ->where('client_id', Auth::user()->client_id)
-            ->whereIn('code', ['ACE', 'CE'])
-            ->select('authority_id', 'name', 'code', 'signature')
-            ->orderBy('authority_id', 'asc')
-            ->get();
+        // dd($student_schedule);
 
         $this->data['student'] = $student_schedule;
         $this->data['client_details'] = ClientModel::getPerInfo();

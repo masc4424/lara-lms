@@ -14,6 +14,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset("admin/css/media/cropper.css")}}' />
 @endsection
 @section('body')
 @if(Session::has('success'))
@@ -220,9 +221,11 @@
 <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+<script src='{{asset("admin/js/media/cropper.js")}}'></script>
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/global_settings.js?v=".time())}}'></script>
 <script>
   var client_setting = "{{ $client_setting }}";
 </script>

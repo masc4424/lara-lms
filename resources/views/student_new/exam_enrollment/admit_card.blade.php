@@ -101,40 +101,37 @@
         </div>
       </div> --}}
 
-      <div class="row mt-5 justify-content-center text-center">
-        @php
-          $asstController = $authorities->firstWhere('code', 'ACE');
-          $controller = $authorities->firstWhere('code', 'CE');
-        @endphp
+      <div class="row mt-4 justify-content-center text-center">
+        {{-- Assistant Controller --}}
+        <div class="col-4 mx-4 mb-3">
+          @php
+            $asstSignaturePath = null;
+            if (!empty($student_schedule[0]->asst_controller_signature)) {
+              $asstSignaturePath = App\Helpers\ImageHelper::file_get_path('signature/' . $student_schedule[0]->asst_controller_signature);
+            }
+          @endphp
 
-        {{-- Asst. Controller of Examinations --}}
-        <div class="col-md-4 mx-4 mb-3">
-          @if($asstController && $asstController->signature)
-            @php
-              $asstSignaturePath = App\Helpers\ImageHelper::file_get_path('signature/' . $asstController->signature);
-            @endphp
-
-            @if(App\Helpers\ImageHelper::file_exists_check('signature/' . $asstController->signature))
-              <img src="{{ $asstSignaturePath }}" alt="Asst. Controller of Examinations" class="img-fluid mb-1" style="max-height: 50px;">
-            @endif
+          @if($asstSignaturePath && App\Helpers\ImageHelper::file_exists_check('signature/' . $student_schedule[0]->asst_controller_signature))
+            <img src="{{ $asstSignaturePath }}" alt="Asst. Controller of Examinations" class="img-fluid mb-1" style="max-height: 50px;">
           @else
-            <div class="mb-1" style="height: 50px;"></div>
+            <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
           @endif
           <p class="border-top border-dark w-100">Asst. Controller of Examinations</p>
         </div>
 
-          {{-- Controller of Examinations --}}
-        <div class="col-md-4 mx-4 mb-3">
-          @if($controller && $controller->signature)
-            @php
-              $controllerSignaturePath = App\Helpers\ImageHelper::file_get_path('signature/' . $controller->signature);
-            @endphp
+        {{-- Controller --}}
+        <div class="col-4 mx-4 mb-3">
+          @php
+            $controllerSignaturePath = null;
+            if (!empty($student_schedule[0]->controller_signature)) {
+                $controllerSignaturePath = App\Helpers\ImageHelper::file_get_path('signature/' . $student_schedule[0]->controller_signature);
+            }
+          @endphp
 
-            @if(App\Helpers\ImageHelper::file_exists_check('signature/' . $controller->signature))
-              <img src="{{ $controllerSignaturePath }}" alt="Controller of Examinations" class="img-fluid mb-1" style="max-height: 50px;">
-            @endif
+          @if($controllerSignaturePath && App\Helpers\ImageHelper::file_exists_check('signature/' . $student_schedule[0]->controller_signature))
+            <img src="{{ $controllerSignaturePath }}" alt="Controller of Examinations" class="img-fluid mb-1" style="max-height: 50px;">
           @else
-            <div class="mb-1" style="height: 50px;"></div>
+            <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
           @endif
           <p class="border-top border-dark w-100">Controller of Examinations</p>
         </div>

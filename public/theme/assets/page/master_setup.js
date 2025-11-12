@@ -600,7 +600,7 @@ window.onload = (function () {
 
     else if(header_code=='master_setup_authority'){
       config.columns = [
-        {data: 'authority_id', name: 'authority_id', width: '20%'},
+        {data: 'sr_no', name: 'sr_no', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
         {data: 'name', name: 'name', width: '20%'},
         {data: 'signature', name: 'signature', width: '20%'},

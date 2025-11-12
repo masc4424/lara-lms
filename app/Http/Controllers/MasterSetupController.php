@@ -380,6 +380,8 @@ class MasterSetupController extends Controller
       $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
       $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
       //dd($results);
+
+      $index = 0;
       return DataTables::of($results)
         ->addIndexColumn()
         ->filter(function ($query) use ($request, $header_code) {
@@ -506,6 +508,30 @@ class MasterSetupController extends Controller
             return $row->gd_name;
           }
         })
+        ->addColumn('sr_no', function($row) use($index, $master_setup, $header_code) {
+           if($header_code=='master_setup_authority') {
+            return ++$index;
+          }
+        })
+        ->addColumn('signature', function($row) use($primary_key, $master_setup, $header_code) {
+          if ($header_code == 'master_setup_authority') {
+            $signaturePath = null;
+            $imageHtml = '';
+
+            if (!empty($row->signature) && ImageHelper::file_exists_check('signature/' . $row->signature)) {
+              $signaturePath = ImageHelper::file_get_path('signature/' . $row->signature);
+              $imageHtml = '<img src="' . $signaturePath . '" alt="Signature" style="width:80px; height:auto;">';
+            } else {
+              $shortname = strtoupper(substr($row->name ?? 'NA', 0, 2));
+              $imageHtml = '<span class="avatar-initial rounded-circle bg-light border text-muted d-inline-flex align-items-center justify-content-center" style="width:80px; height:80px;">' . $shortname . '</span>';
+            }
+
+           return '<div class="text-center">' . $imageHtml . '</div>';
+          }
+
+          return ''; // return empty if not authority
+        })
+
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
           if($header_code == "master_setup_authority") {
             $btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" 
@@ -713,7 +739,7 @@ class MasterSetupController extends Controller
             return $btn;
           }
         })
-        ->rawColumns(['name','gd_name','action','po_count','po_status_count'])
+        ->rawColumns(['name','gd_name','action','po_count','po_status_count','signature'])
         ->make(true);
     //}
   }

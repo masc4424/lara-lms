@@ -280,7 +280,9 @@
 @if($header_code == "master_setup_authority")
 <div class="row">
   <div class="col-md-6 mb-3">
-    <label for="signature" class="form-label">{{ __('adminstaticword.Signature') }} <span class="text-danger">*</span> (File type allowed: JPG, JPEG, PNG)</label>
+    <label for="signature" class="form-label">{{ __('adminstaticword.Signature') }} (100 X 100) <span class="text-danger">*</span> 
+      <p>(File type allowed: JPG, JPEG, PNG | File Size: 50 KB )</p>
+    </label>
     <input type="file" id="signature" name="signature" class="form-control" accept="image/png, image/jpeg, image/jpg" required onchange="validateFileSize(this)">
   </div>
 
@@ -294,11 +296,11 @@
     @endphp
 
     @if($signaturePath && App\Helpers\ImageHelper::file_exists_check('signature/' . $row->signature))
-      <div class="mt-2 text-center">
-        <img src="{{ $signaturePath }}" alt="Uploaded Signature" class="w-100">
+      <div class="text-center">
+        <img src="{{ $signaturePath }}" alt="Uploaded Signature" class="w-50 h-50">
       </div>
     @else
-      <p class="text-muted mt-2">No signature uploaded yet.</p>
+      <p class="text-muted">No signature uploaded yet.</p>
     @endif
   </div>
 </div>
