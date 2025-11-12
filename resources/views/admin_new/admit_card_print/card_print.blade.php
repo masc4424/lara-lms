@@ -8,7 +8,12 @@
     <div class="col-12">
       <div class="accordion" id="accordionExample">
         <div class="accordion-item"> <!-- removed .card -->
-          <h6 class="accordion-header" id="headingTwo">
+          <h6 class="accordion-header d-flex align-items-center" id="headingTwo">
+            <a href="{{ route('admit_card_print.index') }}" 
+               class="btn p-0" 
+               title="Back">
+              <i class="ti ti-arrow-left"></i>
+            </a>
             <button type="button" class="accordion-button" data-bs-toggle="collapse"
               data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
               Advance Search
@@ -21,7 +26,7 @@
               <div id="filterContainer">
                 <div class="row align-items-end">
                   <div class="col-md-4 mb-2">
-                    <label for="university_program_id">Program <span class="text-danger">*</span></label>
+                    <label for="university_program_id">Program</label>
                     <select id="university_program_id" name="university_program_id"
                       class="form-select select2 filter_multi" data-allow-clear="true"
                       data-placeholder="Select a Program" data-next-id="program_id"
@@ -37,7 +42,7 @@
                   </div>
 
                   <div class="col-md-4 mb-2">
-                    <label for="program_id">Term Category <span class="text-danger">*</span></label>
+                    <label for="program_id">Term Category </label>
                     <select id="program_id" name="program_id" class="form-select select2 filter_multi"
                       data-allow-clear="true" data-placeholder="Select" required>
                       <option value="">Select Term Category</option>
