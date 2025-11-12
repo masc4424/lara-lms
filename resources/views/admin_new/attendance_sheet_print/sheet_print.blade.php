@@ -36,7 +36,7 @@
         </div>
         <div class="col-10 text-center">
           <h4 class="fw-bold mb-1">RCC INSTITUTE OF INFORMATION TECHNOLOGY</h4>
-          <h5 class="m-0">(An Autonomous Engineering Collage)</h5>
+          <h5 class="m-0">(An Autonomous Engineering College)</h5>
           <h5 class="mb-0 fw-bold">Course Affiliated to MAKAUT, WB, Approved By AICTE</h5>
           <h5 class="mb-0">Theory Exam Attendance Sheet of Even Semester Examination 2024-25</h5>
         </div>
