@@ -8,7 +8,7 @@ GROUP by bid.bulk_import_header_id LIMIT 1;
 
  
 
-CASE(@module_name)
+/*CASE(@module_name)
 
 
 
@@ -30,7 +30,7 @@ JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine
 left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
     
 WHERE
-    bid.rand_upload_lock = var_rand_upload_lock;
+    bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' and bid.record_status='y';
 
 
 INSERT INTO `adm_trn_student_attendence`(
@@ -63,11 +63,37 @@ left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.rout
     
 WHERE
     bid.rand_upload_lock = var_rand_upload_lock 
+    and bid.is_active='y' 
+    and bid.record_status='y'
     and sa.student_attendence_id is null 
     and bid.c4 is not null;
 
+
+
+update
+
+    `adm_tran_bulk_import_details` AS bid
+    JOIN adm_tran_bulk_import_header as bih on bih.bulk_import_header_id=bid.bulk_import_header_id
+    JOIN adm_tran_routine as r on r.date = DATE(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.start_time =TIME(STR_TO_DATE(bid.`c3`, '%Y-%m-%dT%H:%i:%s')) and r.client_id=bih.client_id
+    JOIN adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id and rh.is_deleted='n'
+    JOIN adm_tran_routine_header_section AS rhs
+ON
+    rhs.routine_header_id = r.routine_header_id
+JOIN adm_tran_course_student as cs on cs.course_id = r.course_id and rhs.section_id=cs.section_id AND (if( cs.university_program_id, cs.university_program_id=rhs.university_program_id,1=1)) 
+JOIN users as u on u.id = cs.user_id and u.email = bid.c2
+JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine_id=r.routine_id
+left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
+ set r.is_conducted = 'y'   
+WHERE
+    bid.rand_upload_lock = var_rand_upload_lock   and bid.is_active='y' 
+    and bid.record_status='y';    
+
+
+
+
 update adm_tran_bulk_import_details as bid
-set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;            
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' 
+    and bid.record_status='y';            
 
 
 
@@ -361,6 +387,9 @@ update adm_user_generate_id  as t1
     and adm_student.student_id is null;
 
 
+    */
+
+
     /*having single section*/
     INSERT INTO `adm_tran_program_student`( `university_program_id`
         , `user_id`, `term_id`,`academic_struct_id`, `client_id`
@@ -414,6 +443,7 @@ update adm_user_generate_id  as t1
 
 
 /*Having same account structure section*/
+/*
 INSERT INTO `adm_tran_program_student`( `university_program_id`
     , `user_id`, `term_id`,`academic_struct_id`, `client_id`
     , `is_active`, `created_by`,`program_id`,`section_id`,section_id_2,section_id_3)
@@ -3034,5 +3064,5 @@ ELSE
 
  
 
-end CASE; 
+end CASE; */
 END

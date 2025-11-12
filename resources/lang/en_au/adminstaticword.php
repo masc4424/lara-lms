@@ -1496,4 +1496,7 @@ return [
     'NonQualified' => 'Non-Qualified',
      'exam_routine' => 'Examination Routine',
      'seat_matrix' => 'Seat Matrix',
+     'Completion'=> 'Completion',
+      'Institute' => 'Institute',
+     'Issued' => 'Issued',
 ];

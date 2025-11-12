@@ -33,6 +33,8 @@ class CourseMarkingSchemeController extends Controller
   {
     $this->data['scheme'] = MarkingSchemeHeader::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
     $this->data['row'] = Course::where('id', $id)->first();
+    $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
 
 
 

@@ -97,44 +97,81 @@ class UniversityProgramController extends Controller
             $programs = $programs->get();
           }
 
+        if(permissionCheck(['po_view','All Permission'])) {
+          $po_view = true;
+        } else{
+          $po_view = false;
+        }
+
+        if(permissionCheck(['program_update','All Permission'])){
+          $program_update = true;
+        } else{
+          $program_update = false;
+        }
+
+        if(permissionCheck(['delete_from_system','All Permission'])) {
+          $delete_from_system = true;
+        } else{
+          $delete_from_system = false;
+        }
+
+        if(permissionCheck(['student_enroll_program','All Permission'])) {
+          $student_enroll_program = true;
+        } else{
+          $student_enroll_program = false;
+        }
+
+        if(permissionCheck(['courseList_view','All Permission'])){
+          $courseList_view = true;
+        } else{
+          $courseList_view = false;
+        }
+
+        if(permissionCheck(['program_delete','All Permission'])){
+          $program_delete = true;
+        } else{
+          $program_delete = false;
+        }
+
+  
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
                 $name = $row->name;
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($po_view, $program_update, $delete_from_system, $student_enroll_program, $courseList_view, $program_delete){
                 $btn = '';
-                if(permissionCheck(['program_update','student_enroll','courseList_view','program_delete','All Permission'])) {
+                if($po_view || $program_update || $delete_from_system || $student_enroll_program || $courseList_view || $program_delete) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
-                              if(permissionCheck(['po_view','All Permission'])) {
+                              if($po_view) {
                               $btn.= '<a href="'.route('program.po',$row->university_program_id).'" class="dropdown-item" data-id="'.$row->id.'">Program Outcomes</a>
                               <div class="dropdown-divider"></div>';
                               }
-                              if(permissionCheck(['program_update','All Permission'])){
+                              if($program_update){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                               }
 
-                              if(permissionCheck(['delete_from_system','All Permission'])) {
-                                if(permissionCheck(['student_enroll_program','All Permission'])) {
+                              if($delete_from_system) {
+                                if($student_enroll_program) {
                                   $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                                 }
 
-                                if(permissionCheck(['student_enroll_program','All Permission'])) {
+                                if($student_enroll_program) {
                                   $btn.= '<div class="dropdown-divider"></div>';
                                 }
                               }
 
-                              if(permissionCheck(['courseList_view','All Permission'])){
+                              if($courseList_view){
                               $btn.= '<a href="'.route('department.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('department.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
                               }
 
-                              if(permissionCheck(['program_delete','All Permission'])){
+                              if($program_delete){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->university_program_id.'" data-title="'.$row->name.'" action="'.route("universityprogram.delete",$row->university_program_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -144,7 +181,7 @@ class UniversityProgramController extends Controller
 
                             $btn.= '</div>
                           </div>';
-                if(permissionCheck(['program_update','All Permission'])){
+                if($program_update){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.university_program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
@@ -193,8 +230,12 @@ class UniversityProgramController extends Controller
         {
           $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
         }
-        $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration', DB::raw('SUM(c.course_credits) as total_credits')])
-        ->groupBy('adm_mst_university_program.university_program_id', 'adm_mst_university_program.name', 'as.name', 'adm_mst_university_program.is_active', 'a.name', 'amp.name');
+        if(permissionCheck(['courseList_view','All Permission'])){
+          $courseList_view = true;
+        } else{
+          $courseList_view = false;
+        }
+
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -204,12 +245,12 @@ class UniversityProgramController extends Controller
               ->addColumn('duration', function ($row) { // Added line
                 return $row->duration . ' ( ' . intval($row->total_credits) . ' credits)'; // Added line
               })
-              ->addColumn('action', function($row){  
+              ->addColumn('action', function($row) use($courseList_view){  
                 // if(permissionCheck(['program_update','All Permission'])){
                 //   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
                 // }
                 $btn = '';
-                if(permissionCheck(['courseList_view','All Permission'])){
+                if($courseList_view){
                   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-primary btn-sm" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Courses').'">'. __("View courses") .'</a>';
                 }
                 return $btn;
@@ -513,7 +554,7 @@ class UniversityProgramController extends Controller
                 ,up.name as university_program_name
                 ,mc.mst_courses_id
                 ,mc.title
-                ,mc.course_name
+               ,CONCAT(mc.course_name, " (", mc.course_code, ")") as course_name
                 ,upc.university_program_course_id
                 ,upc.alternative_course_id
                 ,p.name as p_name
