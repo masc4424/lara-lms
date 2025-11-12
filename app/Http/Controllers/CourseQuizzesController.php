@@ -124,6 +124,8 @@ class CourseQuizzesController extends Controller
         ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
+     $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
       $this->data['id'] = $id;
       $this->data['title'] = __('adminstaticword.Quizzes');
       $this->data['custom_js'] = 'course_quizzes.js';

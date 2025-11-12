@@ -956,6 +956,8 @@ class CourseController extends Controller
             //dd($input);
             
             $data = Course::findOrFail($id);
+            $data->title = $data->title . ' ('.$data->course_code . ')';
+
             // Start Preview limages//
             if($request->hasFile('preview_image')) {
             $file = $request->file('preview_image');
@@ -990,6 +992,7 @@ class CourseController extends Controller
 
      
         $this->data['row'] = $cor;
+        $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
 
         //dd($this->data['row']);
 
@@ -1159,7 +1162,8 @@ class CourseController extends Controller
   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['row'] = Course::find($id);
-    
+    $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
 
     $course_sections = CourseUser::from('adm_trn_course_user as cu')
         ->select([

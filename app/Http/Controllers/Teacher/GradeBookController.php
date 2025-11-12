@@ -109,7 +109,7 @@ class GradeBookController extends Controller
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
         $this->data['row'] = Course::find($id);
-
+        
         if($request->ajax()) {
             if($type == 'provisional')
             {
@@ -156,7 +156,7 @@ class GradeBookController extends Controller
             }
             else
             {
-    
+                
                 $students = CourseStudentModel::from('adm_tran_course_student as cs')
                         
                 ->join('courses as c', 'c.id', 'cs.course_id')
