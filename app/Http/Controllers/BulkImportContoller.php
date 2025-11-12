@@ -141,6 +141,7 @@ use App\Exports\SeatMatrixExport;
 
 use App\Imports\StudentAttendanceImport;
 use App\RoutineModel;
+use App\Models\VenueModel;
 
 use Log;
 
@@ -9212,7 +9213,15 @@ class BulkImportContoller extends Controller
         $data = [
           'c5' => 'required',
           'c6' => 'required',
-          'c7' => 'required'
+          'c7' => 'required',
+          'c8' => 'required',
+          'c9' => 'required',
+          'c10' => 'required',
+          'c11' => 'required',
+          'c12' => 'required',
+          'c13' => 'required',
+          'c14' => 'required'
+         
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -9224,6 +9233,13 @@ class BulkImportContoller extends Controller
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
           $insertData['c7'] = $request->c7;
+          $insertData['c8'] = $request->c8;
+          $insertData['c9'] = $request->c9;
+          $insertData['c10'] = $request->c10;
+          $insertData['c11'] = $request->c11;
+          $insertData['c12'] = $request->c12;
+          $insertData['c13'] = $request->c13;
+          $insertData['c14'] = $request->c14;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
@@ -9254,7 +9270,16 @@ class BulkImportContoller extends Controller
       {       
         $this->data['row'] = BulkImportDetailsModel::where('bulk_import_details_id',$id)
         ->first();
+        $client_id = Auth::user()->client_id;
 
+        $this->data['venues'] = VenueModel::from('adm_tran_venue as v')
+            ->join('adm_mst_venue_type as vt', function ($join) {
+                $join->on('vt.venue_type_id', '=', 'v.venue_type_id')
+                    ->where('vt.is_room', '=', 'y');
+            })
+            ->where('v.client_id', $client_id)
+            ->pluck('v.name')
+            ->toArray();
 
        
 
