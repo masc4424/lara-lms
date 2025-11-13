@@ -54,13 +54,15 @@ use Illuminate\Support\Str;
   @if($lesson_plans->isEmpty())
     <div class="card text-center mb-2">
       <div class="card-body d-flex flex-column align-items-center justify-content-center">
-        <h5>No lesson plan found. Please create a lesson plan first.</h5>
-        <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
         @if(!empty($lesson_plan_course))
+          <h5>No plans yet. Please create a plan first.</h5>
+          <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
           <a href="{{ route('teacher.lesson_plan.lesson_plan_index', ['tlpc_id' => $lesson_plan_course->teacher_lesson_plan_course_id]) }}" class="btn btn-primary">
             <i class="fas fa-plus"></i> Lesson Plan
           </a>
         @else
+          <h5>No lesson plan found. Please create a lesson plan first.</h5>
+          <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
           <a href="{{ route('teacher.lesson_plan.index') }}" class="btn btn-primary">
             <i class="fas fa-plus"></i> Lesson Plan
           </a>

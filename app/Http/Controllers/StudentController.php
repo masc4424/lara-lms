@@ -860,6 +860,17 @@ class StudentController extends Controller
               $file_upload['msg'] = $response['msg'];
             }
           }
+
+          if ($request->hasFile('signature_img')) {
+            $file = $request->file('signature_img');
+            $filename = ImageHelper::file_upload($file, 'signature_img', $user->signature ?? null);
+
+            $user->update([
+              'signature_img' => $filename,
+              'updated_by' => Auth::user()->id
+            ]);
+          }
+
           if($isUpdate)
           {
             

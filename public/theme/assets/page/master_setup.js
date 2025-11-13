@@ -282,6 +282,42 @@ window.onload = (function () {
       ]
     } 
 
+    else if(header_code=='master_setup_authority'){
+      config.columns = [
+        {data: 'authority_id', name: 'authority_id', width: '20%'},
+        {data: 'code', name: 'code', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'signature', name: 'signature', width: '20%'},
+        {data: 'start_date', name: 'start_date', width: '20%'},
+        {data: 'end_date', name: 'end_date', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 3,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 4,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 5,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        { 
+          targets: 6, 
+          orderable:  false
+        }
+      ]
+    } 
+
     else {
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -561,6 +597,42 @@ window.onload = (function () {
         }
       ]
     } 
+
+    else if(header_code=='master_setup_authority'){
+      config.columns = [
+        {data: 'sr_no', name: 'sr_no', width: '20%'},
+        {data: 'code', name: 'code', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'signature', name: 'signature', width: '20%'},
+        {data: 'start_date', name: 'start_date', width: '20%'},
+        {data: 'end_date', name: 'end_date', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 3,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 4,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 5,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        { 
+          targets: 6, 
+          orderable:  false
+        }
+      ]
+    }
     
     else{
       config.columns = [
@@ -969,4 +1041,13 @@ function changeColor(color) {
   let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
   $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
 }
+function validateFileSize(input) {
+  const file = input.files[0];
+  const maxFileUploadSize = 50; // in KB
+  const maxSize = Number(maxFileUploadSize) * 1024;
 
+  if (file.size > maxSize) {
+    alert("File size exceeds "+maxFileUploadSize+" KB. Please upload a smaller file.");
+    input.value = ''; // Clear the input
+  }
+}

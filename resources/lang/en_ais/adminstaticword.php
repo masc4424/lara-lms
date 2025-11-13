@@ -1433,7 +1433,10 @@ return [
     'Certificate' => 'Certificate',
     'Qualified' => 'Qualified',
     'NonQualified' => 'Non-Qualified',
+    'Signature' => 'Signature',
+    'Sr' => 'Sr.',
     'Completion'=> 'Completion',
-     'Institute' => 'Institute',
-     'Issued' => 'Issued',
+    'Institute' => 'Institute',
+    'Issued' => 'Issued',
+    'Nick' => 'Nick',
 ];

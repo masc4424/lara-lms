@@ -41,6 +41,9 @@ class ImageHelper
       Storage::disk('s3')->put($aws_sub_bucket.'/'.$folder.'/'.$filename, file_get_contents($file));
     } else {
       $location = public_path('lms_media').'/'.$folder.'/';
+      if (!File::exists($location)) {
+        File::makeDirectory($location, 0777, true, true);
+      }
       $file->move($location,$filename);
     }
 
