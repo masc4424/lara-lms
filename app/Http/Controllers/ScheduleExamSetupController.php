@@ -109,7 +109,20 @@ class ScheduleExamSetupController extends Controller
 
       ////////////////  Allot HOD Table  ////////////////////
 
-      $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
+      // $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
+      $exam_schedule = $exam_schedule->select(
+          'adm_tran_examination_schedule_details.examination_schedule_details_id',
+          't.term_name',
+          DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as course_title"),
+          'es.schedule_title',
+          'es.start_date',
+          'es.end_date',
+          'es.publish_date',
+          'es.is_active',
+          'es.examination_schedule_id',
+          'ec.examination_configuration_id as exam_id'
+      );
+
 
       $exam_schedule = $exam_schedule->selectRaw('"Yearly" as program_name,"test" as degree_type');
       $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]);

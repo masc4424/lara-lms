@@ -3677,6 +3677,17 @@ class BulkImportContoller extends Controller
           
         );
       }
+      elseif(($slug == 'seat_matrix'))
+      {
+        $field_name = array(
+          'c1' => 'Schedule',
+          'c2' => 'Program',
+          'c3' => 'Semestre',
+          'c4' => 'Paper',
+          'c5' => 'Paper Code'
+          
+        );
+      }
       $this->data['field_name'] = $field_name;
       /*End Filed defifination for users*/
 

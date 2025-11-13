@@ -34,6 +34,7 @@
   <div class="card accordion-item">
     <h6 class="accordion-header" id="headingTwo">
       <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+        {{ __('adminstaticword.Search') }}
       </button>
     </h6>
     <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
@@ -60,6 +61,34 @@
               <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Section') }}</option>
 
             </select>
+          </div>
+
+          <div class="col-md-4 mb-2">
+            <label for="certificate_no">{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Number') }} </label>
+            <input type="text" name="certificate_no" id="certificate_no" value="" placeholder="" class="form-control">
+          </div>
+
+          <div class="col-md-4 mb-2">
+            <label for="identification_number">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.ID') }} </label>
+            <input type="text" name="identification_number" id="identification_number" value="" placeholder="" class="form-control">
+          </div>
+
+          <div class="col-md-4 mb-2">
+            <label for="student_name">{{ __('adminstaticword.Name') }} </label>
+            <input type="text" name="student_name" id="student_name" value="" placeholder="" class="form-control">
+          </div>
+
+          <div class="col-md-4 mb-2 form-group">
+            <label for="publish_date">{{ __('adminstaticword.Date') }} </label>
+            <div class="input-group datepicker" id="datepickerEnd">
+              <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+              <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
+            </div>
+          </div>
+          
+          <div class="col-md-4 mb-4">
+            <label for="email">{{ __('adminstaticword.Email') }} </label>
+            <input type="email" name="email" id="email" value="" placeholder="" class="form-control">
           </div>
         </div>
         <div class="justify-content-center mt-3 text-center">
