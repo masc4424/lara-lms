@@ -28,7 +28,7 @@
   <div class="d-flex justify-content-start align-items-center">
     <h4>
       @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
-        <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
+        <a href="{{ $back_url }}" class="text-dark">
           <i class="ti ti-arrow-left mt-xxl-n1"></i>
         </a>
       @endif
@@ -73,7 +73,7 @@
       <div class="d-flex align-items-center">
         <h4>
           @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
-            <a href="{{route('teacher.lesson_plan.course_selection')}}" class="text-dark">
+            <a href="{{ $back_url }}" class="text-dark">
               <i class="ti ti-arrow-left mt-xxl-n1"></i>
             </a>
           @endif
@@ -110,13 +110,10 @@
               </button>
             </form> -->
             @if(permissionCheck(['lesson_plan_delete','All Permission'])) 
-
-                <form class="lesson-form-delete mt-md-n1" id="form_delete_{{$lesson->teacher_lesson_plan_course_session_id}}" data-title="{{ $lesson->module_title }}" action="{{ route('teacher.lesson_plan.delete_lesson_plan',$lesson->teacher_lesson_plan_course_session_id) }}" method="post">
-                 @csrf
-                  <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
-                </form>
-
-
+              <form class="lesson-form-delete mt-md-n1" id="form_delete_{{$lesson->teacher_lesson_plan_course_session_id}}" data-title="{{ $lesson->module_title }}" action="{{ route('teacher.lesson_plan.delete_lesson_plan',$lesson->teacher_lesson_plan_course_session_id) }}" method="post">
+                @csrf
+                <button type="submit" class="dropdown-item"><i class="ti ti-trash"></i></button>
+              </form>
             @endif
           </div>
         </div>
