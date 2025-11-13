@@ -3375,5 +3375,39 @@ class AjaxController extends Controller
         //dd($semester);
 
         return response()->json($semester);
+    } 
+
+    public function getCourseByUnivProgramAndProgram(Request $request)
+    {
+        $universityProgramId = $request->input('university_program_id');
+        $programId = $request->input('program_id');
+
+        // Validate input
+        $request->validate([
+            'university_program_id' => 'required|integer',
+            'program_id' => 'required|integer'
+        ]);
+
+        $courses = Course::select(
+                'courses.id as course_id',
+                'courses.title',
+                'courses.course_code'
+            )
+            ->join('adm_mst_courses as mc', 'courses.mst_courses_id', '=', 'mc.mst_courses_id')
+            ->join('adm_mst_university_program_course as upc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+            ->where('upc.university_program_id', $universityProgramId)
+            ->where('courses.program_id', $programId)
+            ->where('upc.is_active', 'y')
+            ->where('mc.is_active', 'y')
+            ->where('courses.is_active', 'y')
+            ->get();
+
+        // Transform the data to the required format
+        $formattedCourses = [];
+        foreach ($courses as $course) {
+            $formattedCourses[$course->course_id] = $course->title;
+        }
+
+        return response()->json($formattedCourses);
     }
 } 
