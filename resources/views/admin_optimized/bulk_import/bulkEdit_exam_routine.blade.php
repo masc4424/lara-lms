@@ -91,7 +91,9 @@
                 <label for="start_date" class="form-label">Start Date </label>
                 <div class="form-group">
                   <div class="input-group datepicker has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-                    <input type="text" id="c5" name="c5" class="form-control" placeholder="DD-MM-YYYY"  value="{{ !empty($row->c5) ? \Carbon\Carbon::parse($row->c5)->format('Y-m-d') : old('c5') }}" autocomplete="off" data-input>
+                    <input type="date" id="c5" name="c5" class="form-control"
+                      value="{{ !empty($row->c5) ? \Carbon\Carbon::parse($row->c5)->format('Y-m-d') : old('c5') }}" autocomplete="off" data-input>
+
                     <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                   </div>
                 </div>
