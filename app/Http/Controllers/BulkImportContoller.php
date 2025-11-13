@@ -3675,7 +3675,8 @@ class BulkImportContoller extends Controller
           'c8' => 'Paper Code',
           'c5' => 'Start Date',
           'c6' => 'Start Time',
-          'c7' => 'Duration'
+          'c7' => 'Duration',
+          'c9' => 'Term'
           
           
         );
@@ -3688,7 +3689,7 @@ class BulkImportContoller extends Controller
           'c3' => 'Semester',
           'c4' => 'Paper',
           'c15' => 'Paper Code',
-          
+          'c16' => 'Term'
           
         );
       }
@@ -4398,6 +4399,19 @@ class BulkImportContoller extends Controller
           'c5' => 'Start Date',
           'c6' => 'Start Time',
           'c7' => 'Duration',
+          'c9' => 'Term'
+          
+        );
+      }
+       elseif(($slug == 'seat_matrix'))
+      {
+        $field_name = array(
+          'c1' => 'Schedule',
+          'c2' => 'Program',
+          'c3' => 'Semester',
+          'c4' => 'Paper',
+          'c15' => 'Paper Code',
+          'c16' => 'Term'
           
         );
       }
