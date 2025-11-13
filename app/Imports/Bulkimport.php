@@ -1121,7 +1121,8 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c6' => Carbon::instance(Date::excelToDateTimeObject($row['start_time']))
                      ->format('H:i:s'),
                 'c7' => trim($row['duration_minutes']),
-                'c8' => trim($row['paper_code'])
+                'c8' => trim($row['paper_code']),
+                'c9' => trim($row['term'])
             ]);
         }
         else if($per_info->module_name == 'seat_matrix')
@@ -1145,6 +1146,7 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
                 'c13' => trim($row['room_allocation_5']),
                 'c14' => trim($row['number_of_student_room_5']),
                 'c15' => trim($row['paper_code']),
+                'c16' => trim($row['term'])
             ]);
         }
     }

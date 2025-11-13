@@ -6542,9 +6542,15 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $course_id = $request->input('course_id');
         $section_id = $request->input('section_id');
 
+        $certificate_no = $request->input('certificate_no');
+        $identification_number = $request->input('identification_number');
+        $publish_date = $request->input('publish_date');
+        $student_name = $request->input('student_name');
+        $email = $request->input('email');
+
         if ($request->ajax()) 
         {
-            if (empty($term_id) && empty($course_id) && empty($section_id)) {
+            if (empty($term_id) || empty($course_id) || empty($section_id)) {
                 return DataTables::of(collect([]))->make(true);
             }
 
@@ -6572,6 +6578,27 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 $certificate->where('cs.section_id', $section_id);
             }
 
+            if ($certificate_no) {
+                $certificate->where('adm_mst_ind_student_certification.certificate_no', $certificate_no);
+            }
+
+            if ($identification_number) {
+                $certificate->where('u.identification_number', $identification_number);
+            }
+
+            if ($publish_date) {
+                $formattedDate = \Carbon\Carbon::createFromFormat('d-m-Y', $publish_date)->format('Y-m-d');
+                $certificate->whereDate('adm_mst_ind_student_certification.publish_date', '=', $formattedDate);
+            }
+
+            if ($student_name) {
+                $certificate->where('u.full_name', $student_name);
+            }
+
+            if ($email) {
+                $certificate->where('u.email', $email);
+            }
+
             if (!empty($university_program_id)) {
                 $certificate->where('cs.university_program_id', $university_program_id);
             }
@@ -6582,6 +6609,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 'cs.course_student_id',
                 'u.full_name',
                 'u.identification_number',
+                'u.email',
                 't.term_name',
                 'c.title as course_name'
             )->get();
@@ -6598,6 +6626,9 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                             </div>
                         </div>';
                 })
+                ->addColumn('publish_date', function ($row) {
+                   return \Carbon\Carbon::parse($row->publish_date)->format('jS M Y');
+                })
                 ->addColumn('action', function($row) {
                     $url = route('reports.certificate_logs_view', [
                         'ind_student_certification_id' => $row->ind_student_certification_id
@@ -6606,7 +6637,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
                 })
-                ->rawColumns(['full_name', 'action'])
+                ->rawColumns(['full_name', 'publish_date', 'action'])
                 ->make(true);
         } 
         else 
@@ -6615,7 +6646,6 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             return view(view_admin . '.reports.certificate_log_index', $this->data);
         }
     }
-
 
     public function certificate_logs_view(Request $request, $ind_student_certification_id)
     {
