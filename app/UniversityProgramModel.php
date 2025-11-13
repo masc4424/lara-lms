@@ -92,11 +92,21 @@ class UniversityProgramModel extends Model
         $sql = $sql->Join('adm_mst_courses as mc', 'mc.mst_courses_id', 'upc.mst_courses_id');
         $sql = $sql->Join('courses as c', 'c.mst_courses_id', 'upc.mst_courses_id');
         $sql = $sql->where('upc.university_program_id', $university_program_id);
-        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id');
+        $sql = $sql->select('mc.mst_courses_id', 'mc.course_name','c.id as course_id', 'c.course_code as course_code');
         $result = $sql->get();
 
         return $result;
 
+    }
+
+    public static function getProgramIdByErpId($erp_id,$client_id)
+    {
+      if(!empty($erp_id)) {
+        if(UniversityProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+          return UniversityProgramModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('university_program_id')->university_program_id;
+        }
+      }
+      return NULL;
     }
 
     public static function insertProgramByErpId($insert_data) 
@@ -117,6 +127,7 @@ class UniversityProgramModel extends Model
           'degree_type_id' => $update_data['degree_type_id'],
           'award_id' => $update_data['award_id'],
           'duration' => $update_data['duration'],
+          'is_active'   => $update_data['is_active'],
           'updated_by'  => $update_data['updated_by']
         ]
       );

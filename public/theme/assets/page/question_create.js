@@ -37,6 +37,28 @@ $(function () {
         if($("#editor0").length>0) initCkeditor('editor0');
         if($("#editor1").length>0) initCkeditor('editor1');
 
+        setTimeout(function() {
+          for (var instance in CKEDITOR.instances) {
+            CKEDITOR.instances[instance].on('change', function() {
+              var editorName = this.name;
+              var editorElement = $('#cke_' + editorName);
+              if (editorElement.hasClass('is-invalid')) {
+                editorElement.removeClass('form-control is-invalid');
+                $('#' + editorName + '-error').remove();
+              }
+            });
+            
+            CKEDITOR.instances[instance].on('key', function() {
+              var editorName = this.name;
+              var editorElement = $('#cke_' + editorName);
+              if (editorElement.hasClass('is-invalid')) {
+                editorElement.removeClass('form-control is-invalid');
+                $('#' + editorName + '-error').remove();
+              }
+            });
+          }
+        }, 1000);
+
         $('.qtype').html(data.q_type);
 
         // ====== //
@@ -167,8 +189,15 @@ $(function () {
     if($('#i_difficulty').val()>1)
     {
       console.log(11)
+      var currentIndex = parseInt($('#i_difficulty').val());
       var i = parseInt($('#i_difficulty').val()) - 1;
       $('#i_difficulty').val(i);
+
+      const fieldName = `courses_id[${currentIndex}]`;
+      if (FormValidation2 && $(`[name="${fieldName}"]`).length) {
+        FormValidation2.removeField(fieldName);
+      }
+      
       $('#dynamic_course_mapping .box-custom:last-child').remove();
       //$('#dynamic_course_mapping .box-custom').remove();
       if($('#i_difficulty').val()<=1) $("#rem_qua_difficulty").prop("disabled",true);
@@ -450,6 +479,7 @@ $(function () {
       } else {
         save_more = true;
       }
+      $('.btn-submit').prop('disabled', true);
       
     });
   // Wizard Validation
@@ -687,9 +717,16 @@ $(function () {
                 if (result.value) {
                   console.log(save_more);
                   if(save_more) {
+                    console.log("redirecting .....!")
+                    $('.btn-submit').prop('disabled', true).addClass('disabled');
                     window.location.href = question_list_url;
                   }
+                  else {
+                    // Only re-enable if not redirecting
+                    $('.btn-submit').prop('disabled', false);
+                  }
                 }
+                $('.btn-submit').prop('disabled', false);
               });
             }
             else
@@ -705,7 +742,7 @@ $(function () {
                 buttonsStyling: false
               }).then(function (result) {
                 if (result.value) {
-                  $('#submit').attr('disabled',false);
+                  $('.btn-submit').prop('disabled', false);
                 }
               });
             }
@@ -714,6 +751,10 @@ $(function () {
             console.log(XMLHttpRequest);
           }
         });
+      }
+
+      if(valid == false) {
+        $('.btn-submit').prop('disabled', false);
       }
 
       // You can submit the form

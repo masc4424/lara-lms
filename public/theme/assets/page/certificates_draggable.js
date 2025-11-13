@@ -4,15 +4,17 @@
  */
 
 class DragDropHandler {
-  constructor(dropAreaId, originalImageUrl, increasedSizeId, hideBorderId, textPosition, fontId, fontsizeId, undoItemId, previewSubmitId, publishedId) {
+  constructor(dropAreaId, originalImageUrl, increasedSizeId, hideBorderId, textStyle, textPosition, fontId, fontsizeId, textColor, undoItemId, previewSubmitId, publishedId) {
     this.dropArea = document.getElementById(dropAreaId);
     this.originalImage = new Image();
     this.originalImage.src = originalImageUrl;
     this.increasedSize = document.getElementById(increasedSizeId);
     this.hideBorder = document.getElementById(hideBorderId);
+    this.textStyle = textStyle;
     this.textPosition = textPosition;
     this.font = document.getElementById(fontId);
     this.fontSize = document.getElementById(fontsizeId);
+    this.textColor = textColor;
     this.undoItem = document.getElementById(undoItemId);
     this.previewSubmit = document.getElementById(previewSubmitId);
     this.publish = document.getElementById(publishedId);
@@ -45,6 +47,7 @@ class DragDropHandler {
     this.undoItem.addEventListener('click', () => this.undoLastMove());
 
     this.setupRadioButtons();
+    this.setupCheckboxes();
     this.setupPreviewSubmit();
     this.setupSaveSubmit();
   }
@@ -188,18 +191,61 @@ class DragDropHandler {
 
   // Setup radio button change event listener
   setupRadioButtons() {
-    const radioButtons = document.querySelectorAll(`input[name="${this.textPosition}"]`);
-    radioButtons.forEach(radio => {
-      radio.addEventListener('change', event => {
+    const radioButtons1 = document.querySelectorAll(`input[name="${this.textPosition}"]`);
+    const radioButtons2 = document.querySelectorAll(`input[name="${this.textColor}"]`);
+    radioButtons1.forEach(radio1 => {
+      radio1.addEventListener('click', event => {
         if(!this.draggedElement) {
           toastr.error('Please drag a parameter first');
+          event.preventDefault();
+          return;
         } else {
           const selectedValue = event.target.value;
           this.draggedElement.querySelector('.draggable-content').style.textAlign = selectedValue;
         }
       });
     });
+    radioButtons2.forEach(radio2 => {
+      radio2.addEventListener('click', event => {
+        if(!this.draggedElement) {
+          toastr.error('Please drag a parameter first');
+          event.preventDefault();
+          return;
+        } else {
+          const selectedValue = event.target.value;
+          this.draggedElement.querySelector('.draggable-content').style.color = selectedValue;
+        }
+      });
+    });
   }
+
+  // Setup checkbox change event listener
+  setupCheckboxes() {
+    const checkboxes = document.querySelectorAll(`input[name="${this.textStyle}"]`);
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener('change', event => {
+        if (!this.draggedElement) {
+          toastr.error('Please drag a parameter first');
+          event.preventDefault();
+          return;
+          //event.target.checked = false; // reset checkbox state
+        }
+
+        const content = this.draggedElement.querySelector('.draggable-content');
+
+        // Apply or remove bold style
+        if (event.target.value === 'bold') {
+          content.style.fontWeight = event.target.checked ? 'bold' : 'normal';
+        }
+
+        // Apply or remove italic style
+        if (event.target.value === 'italic') {
+          content.style.fontStyle = event.target.checked ? 'italic' : 'normal';
+        }
+      });
+    });
+  }
+
 
   // Undo last cloned element (remove it)
   undoLastMove() {

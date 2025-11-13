@@ -2878,7 +2878,7 @@ class CourseContainExamSetupController extends Controller
 				  $join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
 				});
 
-
+        $questions = $questions->where('qutype.name', '!=', 'Survey');
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
 
@@ -2901,7 +2901,7 @@ class CourseContainExamSetupController extends Controller
 				}
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               ->where('c.id', $cid)
@@ -3050,7 +3050,7 @@ class CourseContainExamSetupController extends Controller
         }
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               ->where('c.id', $cid)
@@ -3130,7 +3130,7 @@ class CourseContainExamSetupController extends Controller
                                   
                                   <a href="javascript:void(0);" class="dropdown-item form-open_question_show" data-action="'.route("ajax.viewQuestion",$row->question_id).'" data-title="'.__('adminstaticword.View').' '.__('adminstaticword.Question').'"><i class="text-primary ti ti-eye"></i> View Question</a>
                                   <div class="dropdown-divider"></div>
-                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'"  action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'"  method="post">
+                                  <form class="form-delete" id="form_delete_'.$row->examination_question_id.'"  action="'.route('course_contain_exam_setup.removeExamQuestion',$row->examination_question_id).'"  data-title="'.e(strip_tags($row->question_db)).'"  method="post">
                                   '.csrf_field().'
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                   </form>
@@ -3177,6 +3177,24 @@ class CourseContainExamSetupController extends Controller
         
       });
 
+      $validator->after(function ($validator) use ($examination_id, $examination_configuration_id) {
+        $config = DB::table('adm_mst_examination_configuration')->where('examination_configuration_id', $examination_configuration_id)->first();
+
+        if ($config) {
+          $assigned_marks = DB::table('adm_tran_examination_question as eq')
+            ->join('adm_tran_examination as e', 'e.examination_id', '=', 'eq.examination_id')
+            ->where('e.exam_configuration_id', $examination_configuration_id)
+            ->where('eq.examination_id', $examination_id)
+            ->sum('eq.weightage');
+
+          if (($assigned_marks > $config->total_marks) || ($assigned_marks < $config->total_marks)) {
+            $validator->errors()->add(
+              'total_marks',
+              'Total assigned marks ('.$assigned_marks.') must be exactly equal to the configured total marks ('.$config->total_marks.').'
+            );
+          }
+        }
+      });
       
       if ($validator->fails()) {
         if($request->ajax())
@@ -3251,9 +3269,9 @@ class CourseContainExamSetupController extends Controller
           else
           {
             if($this->data['per_info']->exam_type != "a"){
-               Session::flash('success',"You have successfuly added a quiz");
+               Session::flash('success',"You have successfully added a quiz");
             } else {
-              Session::flash('success',"You have successfuly added a Assignment");
+              Session::flash('success',"You have successfully added an Assignment");
             }
             
             return redirect(Route('course.content',$cid));

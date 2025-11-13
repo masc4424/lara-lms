@@ -8,7 +8,7 @@ let fv, offCanvasEl;
 var collapsedGroups = {};
 
 // datatable (jquery)
-$(function () {
+window.onload = (function () {
   var dt_row_grouping_table = $('.dt-row-grouping'),
     dt_basic;
 
@@ -205,7 +205,7 @@ $(function () {
             });
           } else {
             //loadDT(dt_ajax_table, config);
-            var newsuccessdetails = response.success_details  + '<br /><br /><span class="h6">Your file has been uploaded and is being processed. Please review the log to validate entries and correct any errors before the data is finalized in the system.</span>';
+            var newsuccessdetails = response.success_details  + '<span class="h6">Please review the log and validate the records before saving the data into the system.</span>';
             Swal.fire({
               title: response.success,
               html:  newsuccessdetails,
@@ -224,7 +224,7 @@ $(function () {
           }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
+          toastr.error("Something went wrong. Please check the data in your file — some entries may be missing or incorrectly formatted.");
         }
       });
     }
@@ -363,6 +363,153 @@ $(function () {
           toastr.error("Something went wrong! Please try again");
         }
       });
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
+  $(document).on('change','#program_id_student_modify',function(){
+    //var role=$(this).val();
+    var program_id=$(this).find(":selected").val();
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var term_id=$('#term_id').find(":selected").val();
+    var university_program_id=$('#university_program_id').find(":selected").val();
+    
+    if (program_id) {
+      $.ajax({
+        url: ajaxurl,
+        data: {
+          program_id: program_id,
+          term_id:term_id,
+          university_program_id:university_program_id,
+          slug:'student_bulk_data_modify'
+        },
+        type: 'get',
+        success: function(response) {
+          $("#exporttemplate").removeClass('disablehref');
+          $("#exporttemplate").attr('href', response);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
+
+  $(document).on('change','#section, #group_id',function(){
+   
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var term_id=$('#term_id_1').find(":selected").val();
+    var university_program=$('#university_program').find(":selected").val();
+    var program=$('#program').find(":selected").val();
+    var course=$('#course').find(":selected").val();
+    var section=$('#section').find(":selected").val();
+    var group_id=$('#group_id').find(":selected").val();
+    var start_date=$('#start_date').val();
+    var end_date=$('#end_date').val();
+    console.log(ajaxurl);
+    if (section || group_id) {
+
+      setTimeout(function(e){
+          $.ajax({
+          url: ajaxurl,
+          data: {
+            program_id: program,
+            term_id:term_id,
+            university_program_id:university_program,
+            course_id:course,
+            section_id:section,
+            group_id:group_id,
+            start_date:start_date,
+            end_date:end_date,
+            slug:'student_class_attendance'
+          },
+          type: 'get',
+          success: function(response) {
+            $("#exporttemplate").removeClass('disablehref');
+            $("#exporttemplate").attr('href', response);
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }, 1500);
+      
+
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
+
+  $(document).on('change','#examinationschedule_id',function(){
+   
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var examinationschedule_id = $(this).val();
+    console.log(ajaxurl);
+    if (examinationschedule_id) {
+
+      setTimeout(function(e){
+          $.ajax({
+          url: ajaxurl,
+          data: {
+            examinationschedule_id: examinationschedule_id,
+            slug:'exam_routine'
+          },
+          type: 'get',
+          success: function(response) {
+            $("#exporttemplate").removeClass('disablehref');
+            $("#exporttemplate").attr('href', response);
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }, 1500);
+      
+
+    } else {
+      $("#exporttemplate").addClass('disablehref');
+      $("#exporttemplate").removeAttr('href');
+  }
+
+  });
+
+  $(document).on('change','#examinationschedule_seatmat_id',function(){
+   
+    var ajaxurl=$("#exporttemplate").data('ajax-url');
+    var examinationschedule_id = $(this).val();
+    console.log(ajaxurl);
+    if (examinationschedule_id) {
+
+      setTimeout(function(e){
+          $.ajax({
+          url: ajaxurl,
+          data: {
+            examinationschedule_id: examinationschedule_id,
+            slug:'seat_matrix'
+          },
+          type: 'get',
+          success: function(response) {
+            $("#exporttemplate").removeClass('disablehref');
+            $("#exporttemplate").attr('href', response);
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }, 1500);
+      
+
     } else {
       $("#exporttemplate").addClass('disablehref');
       $("#exporttemplate").removeAttr('href');

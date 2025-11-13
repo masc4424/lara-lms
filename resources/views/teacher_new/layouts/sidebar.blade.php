@@ -8,7 +8,7 @@
   </li>
 
   @if(permissionCheck(['teacher_course_list','All Permission']))
-  <li class="menu-item {{ Nav::isRoute(['teacher.course.index','teacher.course.content','teacher.course.projects','teacher.course.projects.create','teacher.course.project_submissions', 'teacher.course.student', 'teacher.course.student_progress', 'teacher.course.copo', 'teacher.course.quizzes', 'teacher.course.assignment', 'teacher.course.announcement', 'teacher.course.evaluation_marking', 'teacher.gradebook.index', 'teacher.course.page', 'teacher.settings_course_import_export', 'teacher.course.lesson_plan']) }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.course.index','teacher.course.content','teacher.course.projects','teacher.course.projects.create','teacher.course.project_submissions', 'teacher.course.student', 'teacher.course.student_progress', 'teacher.course.copo', 'teacher.course.quizzes', 'teacher.course.assignment', 'teacher.course.announcement', 'teacher.course.evaluation_marking', 'teacher.gradebook.index', 'teacher.course.page', 'teacher.settings_course_import_export', 'teacher.course.lesson_plan', 'teacher.course_contain_exam_setup.create', 'teacher.course_contain_exam_setup.createAssignment', 'teacher.course_contain_exam_setup.edit', 'teacher.course_contain_exam_setup.assignQuestionSelection']) }}">
     <a href="{{route('teacher.course.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-book" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.Course') }}">{{ __('adminstaticword.Course') }}</div>
@@ -17,7 +17,7 @@
   @endif
   
   @if(permissionCheck(['teacher_custom_marks_list','All Permission']))
-  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student', 'teacher.custom-marks.rubric_assessment_student', 'teacher.custom-marks.after_submit_fetch_data']) }}">
+  <li class="menu-item {{ Nav::isRoute(['teacher.custom-marks.index','teacher.custom-marks.assessment', 'teacher.custom-marks.assesment_student', 'teacher.custom-marks.rubric_assessment_student', 'teacher.custom-marks.after_submit_fetch_data', 'teacher.custom-marks.assesment_student_view']) }}">
     <a href="{{route('teacher.custom-marks.index')}}" class="menu-link">
       <i class="menu-icon tf-icons ti ti-list-numbers" aria-hidden="true"></i>
       <div data-i18n="{{  __('adminstaticword.custommarks') }}">{{ __('adminstaticword.custommarks') }}</div>
@@ -278,7 +278,7 @@
           </a>
           <ul class="menu-sub">
             @if(permissionCheck(['teacher_reports_course_todays','All Permission']))
-            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.todays') }}">
+            <li class="menu-item {{ Nav::isRoute(['teacher.reports.course.todays','teacher.reports.course.routine_attendance']) }}">
               <a href="{{route('teacher.reports.course.todays')}}" class="menu-link">
                 <div data-i18n="Today's Classes">Today's Classes</div>
               </a>
@@ -286,7 +286,7 @@
             @endif
 
             @if(permissionCheck(['teacher_reports_course_student','All Permission']))
-            <li class="menu-item {{ Nav::isRoute('teacher.reports.course.student') }}">
+            <li class="menu-item {{ Nav::isRoute(['teacher.reports.course.student', 'teacher.reports.course.student.list']) }}">
               <a href="{{route('teacher.reports.course.student')}}" class="menu-link">
                 <div data-i18n="Enrolled Students">Enrolled Students</div>
               </a>
@@ -316,6 +316,38 @@
       @endif
     </ul>
   </li>
+  @endif
+
+  @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 2, 'active open') }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons ti ti-vocabulary"></i>
+        <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
+      </a>
+      <ul class="menu-sub">
+        @if(permissionCheck(['teacher_mentorship_session_list','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['mentorship-session'], 3) }}">
+            <a href="{{route(name: 'teacher.mentorship_session.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}">{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Session') }}</div>
+            </a>
+          </li>
+        @endif  
+        {{-- @if(permissionCheck(['under_development','All Permission']))  
+          <li class="menu-item {{ Nav::hasSegment(['mentorship-report'], 3) }}">
+            <a href="{{route('teacher.mentorship_report.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.report') }}">{{ __('adminstaticword.Mentorship') }} {{ __('adminstaticword.Report') }}</div>
+            </a>
+          </li>
+        @endif
+        @if(permissionCheck(['under_development','All Permission']))  
+          <li class="menu-item {{ Nav::hasSegment(['parent-teacher-meeting'], 3) }}">
+            <a href="{{route('teacher.mentorship.parent_teacher_meeting')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Parent') }} {{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Meeting') }}">{{ __('adminstaticword.Parent') }} {{ __('adminstaticword.Teacher') }} {{ __('adminstaticword.Meeting') }}</div>
+            </a>
+          </li>
+        @endif --}}
+      </ul>
+    </li>
   @endif
   
   <!-- Notification -->

@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   if($(dt_ajax_table).length>0) {
     var ajaxUrl = $(dt_ajax_table).data('ajax-url');
@@ -14,6 +14,7 @@ $(function () {
         {data: 'name', name: 'name', width: '25%'},
         {data: 'exam_type', name: 'exam_type', width: '25%'},
         {data: 'schedule', name: 'schedule', width: '20%'},
+        {data: 'course_name', name: 'course_name', width: '20%'},
         // {data: 'is_active', name: 'is_active', width: '10%'},
         // {data: 'duration', name: 'duration', width: '10%'},
         // {data: 'marks', name: 'marks', width: '10%'},
@@ -37,9 +38,11 @@ $(function () {
           //   );
           // }
         },
-        { 
-          targets: 3 , 
-          orderable:  false,
+        {
+          targets: 3,
+          render: function (data, type, full, meta) {
+            return full['course_name'] + ' (' + full['c_code'] + ')';
+          }
         }
       ],
       order: []

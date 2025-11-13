@@ -7,6 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 class State extends Model
 {
     protected $table = 'states';
+    protected $primaryKey = 'id';
+
+    protected $fillable = [
+        'state_id',
+        'name',
+        'country_id'
+    ];
 
     public function country()
     {

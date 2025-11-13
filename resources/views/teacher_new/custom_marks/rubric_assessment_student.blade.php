@@ -33,7 +33,7 @@
   <div class="d-flex justify-content-between gap-4 mb-3">
     <div>
       <div class="d-flex justify-content-start gap-2">
-        <a href="{{route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid])}}">
+        <a href="{{route('teacher.custom-marks.assessment', ['cid' => $cid, 'mshid' => $mshid, 'sid' => $sid, 'up_id' => $up_id])}}">
           <i class="fa fa-arrow-left my-2 text-muted"></i> 
         </a>
         <div class="">
@@ -44,24 +44,20 @@
     </div>
     <div class="d-flex gap-3">
         <div>
-          <select id="section_id" name="section_id" class="form-select select2 filter_data" 
-                  data-allow-clear="true" 
-                  data-placeholder="Select a section" 
-                  data-next-url="{{route('ajax.getStudentBySection')}}" 
-                  data-next-id="student_id">
-              <option value="">Select a section</option>
-              @foreach($sections as $section)
-                  <option value="{{$section->section_id}}" {{ $selectedSectionId == $section->section_id ? 'selected' : '' }}>
-                      {{$section->name}}
-                  </option>
-              @endforeach
+          @if(!empty($active_section->section_id))
+          <select id="course_section" class="form-select select2" data-allow-clear="false" data-placeholder="">
+            @foreach($course_sections as $key => $course_user)
+            <option 
+              value="{{route('teacher.custom-marks.rubric_assessment_student', [$cid, $mshid, $msid, $course_user->section_id, $course_user->university_program_id])}}" 
+              @if($active_section->section_id == $course_user->section_id && $active_section->university_program_id == $course_user->university_program_id) 
+                selected      
+              @endif>
+              {{$course_user->name}} - {{$course_user->section_name}} ({{(int)$course_user->total_student}})
+            </option>
+            @endforeach
           </select>
+          @endif
         </div>
-     {{-- <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-        <a href="javascript:void(0);" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.fetch_co', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid])}}" data-title="{{ __('adminstaticword.Add') }} CO">
-          <i class="ti ti-plus me-1"></i>{{ __("adminstaticword.Add") }} CO
-        </a>
-      </div> --}}
       @if(permissionCheck(['teacher_custom_marks_bulk_upload','All Permission']))
         <a href="javascript:(0)" class="btn btn-primary waves-effect waves-light h-75"><i class="ti ti-upload me-1"></i> {{ __('adminstaticword.Bulk') }} upload marks</a>
       @endif
@@ -127,13 +123,14 @@
     </div>
 </div>
 
-<form action="{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}" method="POST" id="rubric-final-submit-form">
+<form action="{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid, 'sid' => $sid, 'up_id' => $up_id]) }}" method="POST" id="rubric-final-submit-form">
   @csrf
   <input type="hidden" name="form_type" id="form_type" value="submit">
 
   <div class="d-flex justify-content-end align-items-center mt-3">
       <div>
           <input type="hidden" name="section_id" value="{{ $selectedSectionId }}">
+          <input type="hidden" name="university_program_id" value="{{ $selectedUniversityProgramId }}">
           <button class="btn btn-label-danger" type="button" id="cancel-rubric-btn">Clear</button>
           @if(permissionCheck(['teacher_custom_marks_publish','All Permission']))
             <button class="btn btn-primary" type="submit">Publish</button>
@@ -142,14 +139,16 @@
   </div>
 </form>
 
+
+
 @endsection
 @push('head')
     <meta name="csrf-token" content="{{ csrf_token() }}">
 @endpush
 @section('scripts')
 <script>
-    var ajaxUrl = "{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}";
-    var submitUrl = "{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid]) }}"
+    var ajaxUrl = "{{ route('teacher.custom-marks.rubric_assessment_student', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid, 'sid' => $sid, 'up_id' => $up_id]) }}";
+    var submitUrl = "{{ route('teacher.custom-marks.submit_rubric_assessment', ['cid' => $cid, 'mshid' => $mshid, 'msid' => $msid, 'sid' => $sid, 'up_id' => $up_id]) }}"
 </script>
 <script src='{{asset(theme."assets/page/teacher/rubric_assessment_student.js")}}'></script>
 

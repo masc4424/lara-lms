@@ -183,6 +183,9 @@ Route::prefix('arivoo-app')->group(function () {
     Route::post('user/createTeachers', 'RestApi\UserController@createTeachers');
     Route::post('user/createStaff', 'RestApi\UserController@createStaff');
 
+    /*Update Program Semster Course for students*/
+    Route::post('student/updateAcademicInfo', 'RestApi\StudentAcademicInfoController@updateStudentAcademicInfo');
+
     /*Program Couse Semester*/
     Route::prefix('programcoursesemester')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ProgramCourseSemesterController@getTerms');
@@ -205,6 +208,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('terms')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermController@getTerms');
       Route::post('upsert', 'RestApi\TermController@upsertTerms');
+      Route::post('delete', 'RestApi\TermController@deleteTerm');
     });
 
     /*Gender*/
@@ -217,12 +221,14 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('programs')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\ProgramController@getPrograms');
       Route::post('upsert', 'RestApi\ProgramController@upsertPrograms');
+      Route::post('delete', 'RestApi\ProgramController@deleteProgram');
     });
 
     /*Course*/
     Route::prefix('courses')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\CourseController@getCourses');
       Route::post('upsert', 'RestApi\CourseController@upsertCourses');
+      Route::post('delete', 'RestApi\CourseController@deleteCourse');
     });
 
     /*Routine Category*/
@@ -234,6 +240,7 @@ Route::prefix('arivoo-app')->group(function () {
     /*Routine*/
     Route::prefix('routine')->group(function () {
       Route::post('create', 'RestApi\RoutineController@createRoutine');
+      Route::post('update', 'RestApi\RoutineController@updateRoutine');
       Route::post('delete', 'RestApi\RoutineController@deleteRoutine');
       Route::get('get-students', 'RestApi\RoutineController@getStudentListByClass');
     });
@@ -355,6 +362,7 @@ Route::prefix('arivoo-app')->group(function () {
     Route::prefix('term_category')->group(function () {
       Route::get('get/{erp_id?}', 'RestApi\TermCategoryController@getTermCategory');
       Route::post('upsert', 'RestApi\TermCategoryController@upsertTermCategory');
+      Route::post('delete', 'RestApi\TermCategoryController@deleteTermCategory');
     });
 
     Route::prefix('venue')->group(function () {

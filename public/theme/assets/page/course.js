@@ -1,16 +1,15 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
-
   if (dt_ajax_table.length>0) {
     var config = {
       url: ajaxUrl,
       language: {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
-      processing: false,
+      processing: true,
       data: {
         term_id : $('#term_id').val()
       },
@@ -20,6 +19,8 @@ $(function () {
         {data: 'title_link', name: 'title_link', width: '15%'},
         {data: 'name', name: 'name', width: '10%'},
         {data: 'instructors', name: 'instructors', width: '17%'},
+        {data: 'marking_scheme', name: 'marking_scheme', width: '20%'},
+        {data: 'grading_scheme', name: 'grading_scheme', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '12%'},
         {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -37,7 +38,7 @@ $(function () {
         //   }
         // },
         {
-          targets: 4,
+          targets: 6,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {
@@ -53,7 +54,7 @@ $(function () {
           }
         },
         { 
-          targets: 5, 
+          targets: 7, 
           orderable:  false
         }
       ],
@@ -73,12 +74,17 @@ $(function () {
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
       academic_struct_id : $('#academic_struct_id').val(),
+      course_category_id : $('#course_category_id').val(),
       name : $('#name').val(),
       code : $('#code').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
   });
+
+  if ($('#term_id').val()) {
+    $('#term_id').change();
+  }
 
   // Change Status
   $(document).on('click', '.change-status', function() {

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.css")}}' />
 @endsection
 @section('body')
 @if(Session::has('success'))
@@ -51,11 +52,14 @@
       <thead>
         <tr>
           <th></th>
-          <th>{{ __('adminstaticword.Center') }}</th>          
-          <th>Venue {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Center') }}</th>
+          <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Type') }}</th>        
+          <th>{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Room') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Capacity') }}</th>
           <th>{{ __('adminstaticword.Actual') }} {{ __('adminstaticword.Capacity') }}</th>
+          <th>{{ __('adminstaticword.Default') }} {{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.Default') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>
@@ -66,11 +70,14 @@
 @section('scriptsLib')
 <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+<script src='{{asset(theme."assets/vendor/libs/toastr/toastr.js")}}'></script>
 @endsection
 @section('scripts')
 <script>
 var page = "Venue",
   ajaxUrl = "{{route('venue.index')}}";
+  ajaxChangeDefaultStatusUrl = "{{route('venue.change_default_status')}}";
+  ajaxExamVenueUrl = "{{route('venue.change_exam_venue')}}"
 </script>
 <script src='{{asset(theme."assets/page/venue.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

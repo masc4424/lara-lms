@@ -122,37 +122,33 @@ class AnswerSheetViewController extends Controller
             ->get();
     
         if ($exam_method == 'on') {
-            $exam_summary = DB::table(function ($query) use($assign_exam_student_id) {
-                $query->select(
+            $exam_summary = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
+                ->select(
                     'aes.assign_exam_student_id',
                     'e.question_paper_uploaded_file',
                     'aes.all_question_one_file_upload',
                     'aes.annoted_file',
                     'e.examination_id'
                 )
-                ->from('adm_tran_assign_exam_student AS aes')
-                ->join('adm_tran_examination as e','e.examination_id','aes.examination_id')
-                ->where('aes.assign_exam_student_id', '=', $assign_exam_student_id);
-            }, 't1')
-            ->first();
+                ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
+                ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+                ->first();
         } else {
-            $exam_summary = DB::table(function ($query) use($assign_exam_student_id) {
-                $query->select(
+            $exam_summary = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
+                ->select(
                     'aes.assign_exam_student_id',
                     'e.question_paper_uploaded_file',
                     'aes.all_question_one_file_upload',
                     'aes.annoted_file',
                     'e.examination_id'
                 )
-                ->from('adm_tran_assign_exam_student AS aes')
-                ->join('adm_tran_examination AS e', 'e.examination_id', '=', 'aes.examination_id')
-                ->where('aes.assign_exam_student_id', '=', $assign_exam_student_id)
-                ->groupBy('e.examination_id');
-            }, 't1')
-            ->first();
+                ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
+                ->where('aes.assign_exam_student_id', $assign_exam_student_id)
+                ->groupBy('e.examination_id')
+                ->first();
         }
-    
-        $exam_and_userdetails = DB::table('adm_tran_assign_exam_student as aes')
+
+        $exam_and_userdetails = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
             ->join('adm_tran_examination as e', 'aes.examination_id', '=', 'e.examination_id')
             ->join('adm_tran_examination_lesson_plan_schedule as elps', 'elps.examination_id', '=', 'e.examination_id')
             ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
@@ -189,7 +185,7 @@ class AnswerSheetViewController extends Controller
                 $filePath = $consolidated_answer_sheet->all_question_one_file_upload;
                 $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                 
-                $consolidated_file_data['download_url'] = AWS_PATH_SHOW . '/student_ans_files/' . $filePath;
+                $consolidated_file_data['download_url'] = ImageHelper::file_get_path('student_ans_files/'.$filePath) ;
                 $consolidated_file_data['file_type'] = $fileExtension;
                 $consolidated_file_data['exists'] = true;
                 
@@ -222,7 +218,7 @@ class AnswerSheetViewController extends Controller
                     $filePath = $group->document_name;
                     $fileExtension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
                     
-                    $group->download_url = AWS_PATH_SHOW . '/student_exam_answer_sheet/' . $filePath;
+                    $group->download_url = ImageHelper::file_get_path('student_exam_answer_sheet/'.$filePath);
                     $group->file_type = $fileExtension;
                     
                     // Set appropriate file name based on type

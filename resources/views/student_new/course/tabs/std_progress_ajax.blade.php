@@ -74,34 +74,28 @@
           <table class="datatables-ajax table">
             <thead>
               <tr>
-                <th>Assessment type</th>
-                <th>weightage (%)</th>
-                <th>total marks</th>
-                <th>Weighted marks</th>
+                <th>Actual Score</th>
+               
+                <th>
+                  Credit Score
+                </th>
+                <th>
+                  Grade
+                </th>
+               
               </tr>
             </thead>
             <tbody>
-               @php $tot_wdg = 0; @endphp
-              @if(isset($grade_summary) && !empty($grade_summary))
-             
-              @foreach ($grade_summary as $key => $val)
-                <?php $tot_wdg =  $val['qwdm']+$tot_wdg; ?>
-                <tr>
-                  <td>{{$key}}</td>
-                  <td>{{$val['qw']}}</td>
-                  <td style="width:12px">{{ number_format($val['qaat'], 0)}}</td>
-                  <td>{{ number_format($val['qwdm'], 2) }}</td>
-                </tr>
-
+              @if(isset($studentGrade) && !empty($studentGrade))
                 
-              @endforeach
-              
+                  <tr>
+                    <td>{{ $studentGrade->actual_get_score }}</td>
+                    <td>{{ $studentGrade->credit_score }}</td>
+                    <td>{{ $studentGrade->name }}</td>
+                  </tr>
               @endif
-              <td class="fw-bold">Total</td>
-              <td></td>
-              <td style="width:12px"></td>
-              <td><b>{{ number_format($tot_wdg, 2) }}</b> (Grade NA)</td>
             </tbody>
+
           </table>
         </div>
       </div>

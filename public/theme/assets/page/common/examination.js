@@ -73,6 +73,13 @@ onlineExam = new function() {
   }
 
   this.initCkeditor = function (editor) {
+    if (!document.getElementById(editor)) {
+      return;
+    }
+    if (CKEDITOR.instances[editor]) {
+      // Destroy existing instance before creating new one
+      CKEDITOR.instances[editor].destroy(true);
+    }
     CKEDITOR.replace(editor, {
       extraPlugins: 'mathjax',
       mathJaxLib: 'https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.4/MathJax.js?config=TeX-AMS_HTML',
@@ -280,6 +287,9 @@ onlineExam = new function() {
         $('.nav-tabs a[href="#subject-group-'+this.qtnCurrentGroup+'"]').tab('show');
         var gqf = $("#subject-group-"+this.qtnCurrentGroup).find(".exam_question_container:first").attr('data-question-id');
         onlineExam.switchQuestion(gqf);
+        $("#subject-group-"+this.qtnCurrentGroup).find('.editor').each(function() {
+          onlineExam.initCkeditor($(this).attr('id'));
+        });
         clearInterval(onlineExam.sectionalInterval);
         onlineExam.startSectionalTimer();
       } else {
@@ -301,6 +311,9 @@ onlineExam = new function() {
         var gq = this.lastVisitedQuestion[this.qtnCurrentGroup];
       }
       this.switchQuestion(gq);
+      $("#subject-group-"+this.qtnCurrentGroup).find('.editor').each(function() {
+        onlineExam.initCkeditor($(this).attr('id'));
+      });
     }
   }
 
@@ -382,6 +395,18 @@ onlineExam = new function() {
       this.htmlElement.qtnContainer.removeClass('active');
       $("[data-question-id='"+qb+"']").addClass('active');
       this.checkVisitedQuestion();
+
+      // Debug: Check what editors are found
+      var editors = $("[data-question-id='"+qb+"']").find('.editor');
+      console.log('Found editors for question ' + qb + ':', editors.length);
+      
+      editors.each(function() {
+        var editorId = $(this).attr('id');
+        console.log('Initializing editor:', editorId);
+        if(editorId) {
+          onlineExam.initCkeditor(editorId);
+        }
+      });
     }
   }
 
@@ -854,6 +879,13 @@ $(document).on('submit', '.examination', function(event) {
 onlineExam.htmlElement.qtnNavigation.find('button').on('click',function() {
   if(onlineExam.isNavigation == 'y'){
     var questionBtnId = $(this).data('question-btn-id');
+    var questionSection = $(this).data('question-section');
+    
+    // For sectional exams, only allow navigation within current section
+    if(onlineExam.examConfig == 'st' && questionSection != onlineExam.qtnCurrentGroup) {
+      return false; // Completely block the action
+    }
+    
     onlineExam.saveAnswer().then(
       function(value) {onlineExam.switchQuestion(questionBtnId)}
     );

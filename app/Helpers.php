@@ -4,7 +4,8 @@
     use App\RoleModel;
     use App\ExaminationModel;
     use App\Models\NotificationUser;
-
+    use App\Terms;
+    use App\CommonModel;
 
     use App\ClientSettingsValueModel;
     use Illuminate\Support\Facades\Auth;
@@ -284,7 +285,7 @@
             $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
             if(!empty($settings) && !empty($settings->user_profile_default_image) && App\Helpers\ImageHelper::file_exists_check( 'user_profile_default_image/' . $settings->user_profile_default_image))
             {
-                $img = AWS_PATH_SHOW . '/user_profile_default_image/' . $settings->user_profile_default_image;
+                $img = App\Helpers\ImageHelper::file_get_path( 'user_profile_default_image/' . $settings->user_profile_default_image);
                 $html .= '<img src="'.$img.'" alt="user-avatar" class="d-block '.$external_class.' rounded" id="'.$id.'">';
             }
             else
@@ -324,7 +325,7 @@
             $settings = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first();
             if(!empty($settings) && !empty($settings->course_default_image) && App\Helpers\ImageHelper::file_exists_check( 'course_default_image/' . $settings->course_default_image))
             {
-                $img = AWS_PATH_SHOW . '/course_default_image/' . $settings->course_default_image;
+                $img = App\Helpers\ImageHelper::file_get_path('course_default_image/'. $settings->course_default_image);
                 $html .= '<img src="'.$img.'" alt="course-avatar" class="'.$external_class.' rounded" id="'.$id.'">';
             }
             else
@@ -421,6 +422,21 @@
         $data['new_notification'] = $notification->take(5)->get();
         
         return $data;
+    }
+
+    function termTray(){
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $clientId = $client_id ?? Auth::User()->client_id;
+        
+        $terms = Terms::select('adm_trn_term.term_id', 'adm_trn_term.term_name')
+            ->join('courses', 'courses.term_id', '=', 'adm_trn_term.term_id')
+            ->where('adm_trn_term.client_id', $clientId);
+        
+        if (!empty($parentChildAccount)) {
+            $terms->whereIn('adm_trn_term.academic_struct_id', $parentChildAccount);
+        }
+        
+        return $terms->distinct()->get();
     }
 
     function formatMinutes($totalMinutes) {

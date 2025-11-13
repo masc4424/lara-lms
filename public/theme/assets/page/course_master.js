@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if (dt_ajax_table.length>0) {
@@ -14,10 +14,13 @@ $(function () {
         // {data: 'mst_courses_id', width: '5%'},
         {data: 'sl_no', name: 'sl_no', width: '5%', searchable: false},
         {data: 'course_code', name: 'course_code', width: '15%'},
-        {data: 'title', name: 'course_name', width: '40%'},
+        {data: 'course_name', name: 'course_name', width: '30%'},
         {data: 'account_name', name: 'account_name', width: '30%'},
+        {data: 'marking_scheme', name: 'marking_scheme', width: '30%'},
+        {data: 'grading_scheme', name: 'grading_scheme', width: '20%'},
+        {data: 'academic_exampaper', name: 'academic_exampaper', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '5%'},
-        {data: 'action', name: 'action', width: '10%', orderable: false, searchable: false, className: "text-center"}
+        {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
         // {
@@ -33,7 +36,7 @@ $(function () {
         //   }
         // },
         {
-          targets: 4,
+          targets: 7,
           searchable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -50,7 +53,7 @@ $(function () {
           }
         },
         { 
-          targets: 5, 
+          targets: 8, 
           orderable:  false
         }
       ],
@@ -70,6 +73,7 @@ $(function () {
       name: $('#name').val(),
       code: $('#code').val(),
       course_type : $('#course_type').val(),
+      course_category_id : $('#course_category_id').val(),
       academic_struct_id : $('#academic_struct_id').val(),
     
       datatable:true
@@ -104,7 +108,36 @@ $(function () {
         }
       });
     }   
-  })
+  });
+
+  // Change Status
+  $(document).on('click', '.change-academic-exam-paper', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateAcademicExamPaperUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
@@ -173,7 +206,10 @@ $(function () {
       },
       course_template_header_id: {
         required: true,
-      }
+      },
+      section_create_methode: {
+        required: true,
+      },
     },
     messages: {
       title: {
@@ -190,7 +226,10 @@ $(function () {
       },
       course_template_header_id: {
         required: "Choose one template",
-      }
+      },
+      section_create_methode: {
+        required: "Choose an option",
+      },
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {

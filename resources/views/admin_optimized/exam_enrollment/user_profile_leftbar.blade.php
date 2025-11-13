@@ -3,7 +3,7 @@
     <div class="customer-avatar-section">
       <div class="d-flex align-items-center flex-column">
         @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
-          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$user->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
+          <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$user->user_img)}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
         @else
         @php
           $full_name = $user->full_name;
@@ -56,22 +56,19 @@
           </li>
           <li class="mb-3">
             <span class="fw-medium me-2 text-secondary">Start Date</span>
-            <span>{{$firstCourse->start_date}}</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->start_date)->format('d-m-Y') }}</span>
           </li>
           <li class="mb-3">
             <span class="fw-medium me-2 text-secondary">End Date</span>
-            <span>{{$firstCourse->end_date}}</span>
+            <span>{{ \Carbon\Carbon::parse($firstCourse->end_date)->format('d-m-Y') }}</span>
           </li>
-          {{-- <li class="mb-3">
-            <span class="fw-medium me-2 text-secondary">Status</span>
-            <span class="badge bg-label-info">In Progress</span>
-          </li> --}}
           @php
             $badgeClass = match (strtolower($application_status)) {
                 'p' => 'secondary', // Incomplete
                 'sa' => 'warning',  // Approval Pending
                 'wp'=> 'info',      // Approved
                 'c' => 'success',   // Payment Success
+                'r' => 'danger',    //Rejected
                 default => 'secondary',
             };
 
@@ -80,6 +77,7 @@
                 'sa' => 'Approval Pending',
                 'wp'=> 'Approved',
                 'c' => 'Payment Success',
+                'r' => 'Rejected',
                 default => 'Incomplete',
             };
           @endphp

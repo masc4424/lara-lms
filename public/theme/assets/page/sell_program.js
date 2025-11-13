@@ -4,7 +4,7 @@ loadSelect2();
 var dt_ajax_table = '.datatables-ajax'; 
 
 //Datatable 
-$(function () {   
+window.onload = (function () {  
     var page = $('.card-datatable').data('page'),       
         ajaxUrl = $('.card-datatable').data('ajax-url');
     

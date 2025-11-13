@@ -67,6 +67,7 @@ use App\Models\RapaExamType;
 use App\Models\RapaScheduleDetails;
 use App\RapaScheduleDetailsStudentModel;
 use App\Models\ActivityLog;
+use App\ProgramStudentModel;
 
 class ExamSeriesController extends Controller
 {
@@ -835,7 +836,7 @@ class ExamSeriesController extends Controller
       }
     }
     $this->data['is_new'] = AssignExamStudentModel::where('examination_id')->count() ? 'assing' : 'new';
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
       if(!empty($parentChildAccount))
       {
@@ -1482,7 +1483,7 @@ class ExamSeriesController extends Controller
       }
     }
     $this->data['is_new'] = AssignExamStudentModel::where('examination_id')->count() ? 'assing' : 'new';
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
       if(!empty($parentChildAccount))
       {
@@ -3413,8 +3414,8 @@ class ExamSeriesController extends Controller
           DB::beginTransaction();
           foreach($request->assign_exam_student_id as $assign_exam_student_id)
           {
-            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+            AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
           ActivityLog::create_activity_log('create', 'Student Exam', '-100');         
@@ -3451,7 +3452,7 @@ class ExamSeriesController extends Controller
           if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
           {
             $counter++;
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            AssignExamStudentModel::where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
@@ -3569,6 +3570,17 @@ class ExamSeriesController extends Controller
                                       ->get();
 
   
+        if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission'])){
+          $off_line_paper_reviewer = true;
+        } else{
+          $off_line_paper_reviewer = false;
+        }
+
+        if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission'])){
+          $off_line_paper_delete = true;
+        } else{
+          $off_line_paper_delete = false;
+        }
 
         return DataTables::of($examinations)
               ->addIndexColumn()
@@ -3608,7 +3620,7 @@ class ExamSeriesController extends Controller
           
                 return $btn;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($off_line_paper_reviewer, $off_line_paper_delete){
 
                 if($row->exam_method == 'off')
                 {
@@ -3618,7 +3630,7 @@ class ExamSeriesController extends Controller
                   <div class="dropdown-menu dropdown-menu-end m-0">
                   ';
 
-                  if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                  if($off_line_paper_reviewer)
                   {
 
                     if($row->off_line_examination_paper_status == 'c')
@@ -3689,7 +3701,7 @@ class ExamSeriesController extends Controller
                       <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'off']).'" class="text-primary dropdown-item">View Question Paper</a>';
                   }
 
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+                  if($off_line_paper_delete)
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
                     <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("exam_setup.delete",$row->examination_id).'" method="post">
@@ -3707,7 +3719,7 @@ class ExamSeriesController extends Controller
                   }
                   else
                   {
-                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                    if($off_line_paper_reviewer)
                     {
                       $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
@@ -4064,6 +4076,16 @@ class ExamSeriesController extends Controller
           sleep(1);
           $proctoring_response_value = ProctoringResponseValueModel::where('proc_mst_respone_value.client_id', '=' , Auth::User()->client_id);
           $proctoring_response_value =$proctoring_response_value->get();
+          if(permissionCheck(['terms_delete','All Permission'])){
+            $terms_delete = true;
+          } else{
+            $terms_delete = false;
+          }
+          if(permissionCheck(['terms_update','All Permission'])){
+            $terms_update = true;
+          } else{
+            $terms_update = false;
+          }
           return DataTables::of($proctoring_response_value)
             ->addIndexColumn()
             ->addColumn('is_need_to_process', function($row){
@@ -4081,9 +4103,9 @@ class ExamSeriesController extends Controller
 
               return $is_need_to_process;
             })
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($terms_delete, $terms_update){
               $btn = '';
-              if(permissionCheck(['terms_update','terms_delete','All Permission'])) {
+              if($terms_update || $terms_delete) {
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">';
@@ -4104,7 +4126,7 @@ class ExamSeriesController extends Controller
                           //$btn .= '<div class="dropdown-divider"></div>';
 
 
-                          if(permissionCheck(['terms_delete','All Permission'])){
+                          if($terms_delete){
                             $btn .= '<div class="dropdown-divider"></div>
                                   <form class="form-delete" id="form_delete_'.$row->respone_value_id.'" data-title="'.$row->value.'" action="'.route("proctoring.response_value_delete",$row->respone_value_id).'" method="post">
                                   '.csrf_field().'
@@ -4113,7 +4135,7 @@ class ExamSeriesController extends Controller
                           }
                 $btn .= '</div>
                         </div>';
-                if(permissionCheck(['terms_update','All Permission'])){
+                if($terms_update){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit response-form-open" data-action="'.route("proctoring.proctoring_response_update",$row->respone_value_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Value').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
               }
@@ -4400,7 +4422,7 @@ class ExamSeriesController extends Controller
           if(empty($request->assign_exam_student_id) || !in_array($assigned_student->assign_exam_student_id,$request->assign_exam_student_id))
           {
             $counter++;
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
+            AssignExamStudentModel::where('assign_exam_student_id',$assigned_student->assign_exam_student_id)->update(['attendence_status_in_centre'=>'i']);
             ActivityLog::create_activity_log('update', 'Assign Exam Student', $assigned_student->assign_exam_student_id);         
           }
         }
@@ -4484,7 +4506,7 @@ class ExamSeriesController extends Controller
       }
 
     } else {
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
       if(!empty($parentChildAccount))
@@ -4517,8 +4539,8 @@ class ExamSeriesController extends Controller
           DB::beginTransaction();
           foreach($request->assign_exam_student_id as $assign_exam_student_id)
           {
-            $assignExamStudent = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
-            DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
+            $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
+            AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update(['attendence_status_in_centre'=>'p']);
             StudentExaminationModel::init_student_exam($assignExamStudent->student_id,$examination_id);
           }
           DB::commit();
@@ -4599,7 +4621,7 @@ class ExamSeriesController extends Controller
       }
 
     } else {
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
         $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
         if(!empty($parentChildAccount))
@@ -4892,7 +4914,7 @@ ON
     s2.section_id = ps.section_id_3");
 */
 
-      $subquery = DB::table('adm_tran_result_details AS rd')
+      $subquery = ExaminationResultDetailsModel::from('adm_tran_result_details AS rd')
     ->join('adm_mst_examination_configuration_details AS ecd', 'ecd.examination_configuration_details_id', '=', 'rd.examination_configuration_details_id')
     ->join('adm_mst_examination_configuration AS ec', 'ec.examination_configuration_id', '=', 'ecd.examination_configuration_id')
     ->join('adm_tran_examination_question AS eq', function ($join) {
@@ -4928,16 +4950,23 @@ ON
     ->orderBy('rd.assign_exam_student_id');
 
 
-    $this->data['examination_info'] = DB::table(DB::raw("({$subquery->toSql()}) AS t1"))
-    ->mergeBindings($subquery) // Merge the bindings from the subquery
-    ->join('adm_tran_assign_exam_student AS aes', 'aes.assign_exam_student_id', '=', 't1.assign_exam_student_id')
-    ->join('users AS u', 'u.id', '=', 'aes.student_id')
-    ->join('adm_tran_program_student AS ps', 'ps.user_id', '=', 'u.id')
-    ->join('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
-    ->leftJoin('adm_mst_section AS s2', 's2.section_id', '=', 'ps.section_id_2')
-    ->leftJoin('adm_mst_section AS s3', 's3.section_id', '=', 'ps.section_id_3')
-    ->select('s.name AS group_name', 's2.name AS section', 's3.name AS stream', 'u.full_name', 'u.email', 't1.*')
-    ->get();
+    $this->data['examination_info'] = AssignExamStudentModel::fromSub($subquery, 't1')
+      ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 't1.assign_exam_student_id')
+      ->join('users as u', 'u.id', '=', 'aes.student_id')
+      ->join('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
+      ->join('adm_mst_section as s', 's.section_id', '=', 'ps.section_id')
+      ->leftJoin('adm_mst_section as s2', 's2.section_id', '=', 'ps.section_id_2')
+      ->leftJoin('adm_mst_section as s3', 's3.section_id', '=', 'ps.section_id_3')
+      ->select([
+        's.name as group_name',
+        's2.name as section',
+        's3.name as stream',
+        'u.full_name',
+        'u.email',
+        't1.*'
+      ])
+     ->get();
+
 
 
 
@@ -5018,7 +5047,7 @@ ON
   {
     //$examination_array = implode(',', $request->examination_id);dd($examination_array);
     $examination_ids = $request->examination_id; 
-    $results = DB::table('adm_tran_program_student AS ps')
+    $results = ProgramStudentModel::from('adm_tran_program_student AS ps')
     ->join('users AS u', 'u.id', '=', 'ps.user_id')
     ->join('adm_mst_university_program AS up', 'ps.university_program_id', '=', 'up.university_program_id')
     ->join('adm_mst_section AS s', 'ps.section_id', '=', 's.section_id')

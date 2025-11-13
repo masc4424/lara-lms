@@ -29,6 +29,8 @@ $( document ).ready(function() {
         off_classes: 'primary',
         on_exam: 'success',
         holiday: 'danger',
+        // on_mentorship: 'gray',
+        // off_mentorship: 'info',
       },
       offcanvasTitle = document.querySelector('.offcanvas-title'),
       btnToggleSidebar = document.querySelector('.btn-toggle-sidebar'),
@@ -36,6 +38,7 @@ $( document ).ready(function() {
       btnDeleteEvent = document.querySelector('.btn-delete-event'),
       btnCancel = document.querySelector('.btn-cancel'),
       btnJoin = document.querySelector('.btn-join'),
+      markAttendance = document.querySelector('.mark-attendance'),
       btnLessonPlan = document.querySelector('.btn-lesson-plan'),
       eventTitleHtml = document.querySelector('#eventTitleHtml'),
       eventTitle = document.querySelector('#eventTitle'),
@@ -49,6 +52,7 @@ $( document ).ready(function() {
       eventProgram = document.querySelector('#eventProgram'),
       eventCourse = document.querySelector('#eventCourse'),
       eventSection = document.querySelector('#eventSection'),
+      eventGroup = document.querySelector('#eventGroup'),
       eventLabel = $('#eventLabel'), // ! Using jquery vars due to select2 jQuery dependency
       eventGuests = $('#eventGuests'), // ! Using jquery vars due to select2 jQuery dependency
       eventLocation = document.querySelector('#eventLocation'),
@@ -147,7 +151,7 @@ $( document ).ready(function() {
         }
       });
     }
-
+ 
     // Inline sidebar calendar (flatpicker)
     if (inlineCalendar) {
       inlineCalInstance = inlineCalendar.flatpickr({
@@ -191,6 +195,22 @@ $( document ).ready(function() {
         }
       }
 
+      markAttendance.innerHTML = '';
+      if((startDiff>=0) && (routineCategory=='Class')) {
+        if(eventToUpdate.extendedProps.teacher_routine_mark_attendance_button == 'y')
+        {
+          if(eventToUpdate.extendedProps.teacher_routine_graceday_over == 'n')
+          {
+            markAttendance.innerHTML = '<a class="btn btn-primary btn-sm me-2" href="'+ eventToUpdate.extendedProps.attandenceLink +'">Mark Attendance</a>';
+          }
+          else
+          {
+            markAttendance.innerHTML = '<a data-bs-toggle="popover" data-bs-placement="bottom" data-bs-content="Grace period expired" data-action="" data-title="Grace period expired" class="btn btn-label-secondary btn-sm me-2" href="javascript:void(0)">Mark Attendance</a>';
+          }
+        }
+      }
+
+
       btnLessonPlan.innerHTML = '';
       if(eventToUpdate) {
         var lessonPlanUrl = lessonplan.replace(':routine_id', eventToUpdate.id);
@@ -220,6 +240,11 @@ $( document ).ready(function() {
       eventSection.innerHTML = '';
       if(eventToUpdate.extendedProps.section_name) {
         eventSection.innerHTML = eventToUpdate.extendedProps.section_name;
+      }
+
+      eventGroup.innerHTML = '';
+      if(eventToUpdate.extendedProps.group_name) {
+        eventGroup.innerHTML = eventToUpdate.extendedProps.group_name;
       }
 
       // start.setDate(eventToUpdate.start, true, 'Y-m-d');
@@ -277,17 +302,45 @@ $( document ).ready(function() {
     // * This will be called by fullCalendar to fetch events. Also this can be used to refetch events.
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
-      // Fetch Events from API endpoint reference
-      var course = $('#course').val();
-      var section = $('#section').val();
+      
 
+      var termId = null;
+      var universityProgram = null;
+      var programId = null;
+    
+      var course = null;
+      var section = null;
+    
+      var department = null;
+    
+
+      
+        termId = $('#term_id_1').val();
+        universityProgram = $('#university_program').val();
+        programId = $('#program').val();
+        course = $('#course').val();
+        section = $('#section').val();
+
+        if(!termId || !course ){
+          successCallback([]); 
+          return;
+        }
+      
       $.ajax({
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         url: APP_URL+'/teacher/routine/fetch-events',
         type:"get",
-        data:{course:course,section:section},
+        data: {
+          termId: termId,
+          programId: programId,
+        
+          course: course,
+          section: section,
+          department: department,
+         
+        },
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -323,6 +376,25 @@ $( document ).ready(function() {
       // successCallback(selectedEvents);
       // // }
     }
+    function refreshCalendar() {
+      // if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
+      //   var info = {
+      //     start: calendar.view.activeStart, 
+      //     end: calendar.view.activeEnd
+      //   };
+      //   fetchEvents(info, function(events) {
+      //     calendar.removeAllEvents(); 
+      //     calendar.addEventSource(events);
+      //   });
+      // }
+
+      if(typeof calendar !== 'undefined' && calendar && typeof fetchEvents === 'function') {
+        calendar.removeAllEvents(); // Move it here instead
+        calendar.refetchEvents(); // Use refetchEvents instead of manual fetch
+       }
+    }
+
+   
 
     // Init FullCalendar
     // ------------------------------------------------
@@ -374,6 +446,7 @@ $( document ).ready(function() {
       },
       eventClick: function (info) {
         eventClick(info);
+        loadPophover();
       },
       datesSet: function () {
         modifyToggler();
@@ -428,6 +501,7 @@ $( document ).ready(function() {
         btnCancel.classList.remove('d-none');
       });
     }
+
 
     // Add Event
     // ------------------------------------------------
@@ -633,12 +707,35 @@ $( document ).ready(function() {
       appOverlay.classList.remove('show');
     });
 
-    $('.filter_data').on('change', function() {
-      calendar.refetchEvents();
+    $('.calender_filter_data').on('click', function() {
+        calendar.refetchEvents();
     })
+
+  function toggleSearchButton() {
+    const term = $('#term_id_1').val();
+    const course = $('#course').val();
+
+    if (term && course) {
+      $('#search').prop('disabled', false);
+    } else {
+      $('#search').prop('disabled', true);
+    }
+  }
+
+  $('#term_id_1, #course').on('change', toggleSearchButton);
+
+  toggleSearchButton();
+
 
 
   })();
+
+  $('#term_id_1').on('change', function() {
+    $('#course').val('').trigger('change');
+    
+    $('#section').val('').trigger('change');
+    
+  });
 
   // View Recording
   // ------------------------------------------------
@@ -657,4 +754,6 @@ $( document ).ready(function() {
   $(function () {
     loadSelect2()
   })
+ 
 });
+ 

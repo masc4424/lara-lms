@@ -8,7 +8,6 @@ lms_media/
 public/images/mail/
 public/lms_media/
 public/ckeditor/
-public/theme/assets/vendor/libs/ckeditor/
 /vendor/
 .github/workflows/main.yml
 public/ckeditor
@@ -28,4 +27,7 @@ storage/dotenv-editor/backups/*.env.*
 storage/debugbar/*
 
 storage/logs/*.log
+
+node_modules/
+
 

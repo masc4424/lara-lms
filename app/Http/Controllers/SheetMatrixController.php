@@ -50,7 +50,7 @@ class SheetMatrixController extends Controller
     if ($request->ajax())
     {
      
-      $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,count(aes.assign_exam_student_id) as present_student,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title 
+      $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,count(aes.assign_exam_student_id) as present_student,v.name as venue_name,CONCAT(c.title, " (", c.course_code, ")") as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title 
       FROM
       `adm_tran_exam_schedule_foil`
       JOIN `adm_tran_examination_schedule_details` AS `esd`
@@ -80,15 +80,25 @@ class SheetMatrixController extends Controller
 
     
     //dd($result);
+    if(permissionCheck(['view_sheet_matrix','All Permission'])) {
+      $view_sheet_matrix = true;
+    } else{
+      $view_sheet_matrix = false;
+    }
+    if(permissionCheck(['create_sheet_matrix','All Permission'])) {
+      $create_sheet_matrix = true;
+    } else{
+      $create_sheet_matrix = false;
+    }
     return DataTables::of($result)
       ->addIndexColumn()
 
-      ->addColumn('action', function($row){
+      ->addColumn('action', function($row) use($view_sheet_matrix, $create_sheet_matrix){
         $btn = '';
-        if(permissionCheck(['view_sheet_matrix','All Permission'])) {
+        if($view_sheet_matrix) {
             $btn = '<a href="'.route('sheet_matrix.view',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-eye"></i></a>';
         }
-        if(permissionCheck(['create_sheet_matrix','All Permission'])) {
+        if($create_sheet_matrix) {
             $btn .= '<a href="'.route('sheet_matrix.create',[$row->exam_schedule_foil_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance"><i class="text-primary ti ti-plus"></i></a>';
           }
           return $btn;
@@ -162,7 +172,7 @@ class SheetMatrixController extends Controller
   public function sheetMatrixView(Request $request,$id)
   {
 
-    $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,v.name as venue_name,c.title as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title,sac.admit_card_no,ess.registration_no,ess.full_name, slot.date as date
+    $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,v.name as venue_name,CONCAT(c.title, " (", c.course_code, ")") as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title,sac.admit_card_no,ess.registration_no,ess.full_name, slot.date as date
       FROM
       `adm_tran_exam_schedule_foil`
       JOIN `adm_tran_examination_schedule_details` AS `esd`

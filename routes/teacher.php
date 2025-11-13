@@ -96,6 +96,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/hide-response','ExitSurveyController@hide_response')->name('teacher.course.exit_survey_hide_response');
 		Route::any('/view_response/{id}','ExitSurveyController@view_response')->name('teacher.course.exit_survey_view_response');
 		Route::any('/preview/{id}', 'ExitSurveyController@preview')->name('teacher.course.exit_survey_preview')->where('id', '[0-9]+');
+		Route::any('/exit-survey/question-row', 'ExitSurveyController@getQuestionRow')->name('teacher.course.exit_survey_question.row');
 
 
 
@@ -144,7 +145,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 	        Route::any('/{id}','CourseController@student')->name('teacher.course.student')->where('id', '[0-9]+');
 	        Route::any('/{id}/assign-student/{sid}','CourseController@assign_students_by_section')->name('teacher.course.assign_students_by_section');
 	        Route::any('/{id}/remove-student/{sid}','CourseController@remove_students_by_section')->name('teacher.course.remove_students_by_section');
-	        Route::any('/{id}/section/{sid}','CourseController@section_student')->name('teacher.course.section_student');
+	        Route::any('/{id}/section/{sid}/{up_id?}','CourseController@section_student')->name('teacher.course.section_student');
 	    });
 			Route::prefix('lesson-plan')->group(function (){
 				Route::any('/{id}','CourseLessonPlanController@lessonPlan')->name('teacher.course.lesson_plan')->where('id', '[0-9]+');
@@ -194,10 +195,19 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::get('/rubric/add-indicator-row/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}', 'CourseMarkingSchemeController@addIndicatorRow')->name('teacher.course.add_indicator_row');
 			Route::any('/rubric-score-mapping/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_score_mapping')->name('teacher.course.rubric_score_mapping');
 			Route::any('/rubric-review-save/{gc_marking_scheme_course_id}/{tran_gc_marking_scheme_id}','CourseMarkingSchemeController@rubric_review_save')->name('teacher.course.rubric_review_save');
+			Route::any('/fetch-cos/{cid}/{msid}','CourseMarkingSchemeController@fetch_co')->name('teacher.course.marking_scheme.fetch_co');
+
     });
 
+		Route::prefix('evaluation')->group(function (){
+			Route::get('check-bulk-papers/{exam_type}/{examination_id}/{top_sheet_id}','ExaminationEvaluationController@checkBulkPapers')->name('teacher.examination.segregate_details');
+			Route::get('/marks-edit/{student_id?}', 'ExaminationEvaluationController@marksEdit')->name('teacher.examination.marks_edit');
+			Route::any('/save-marks','ExaminationEvaluationController@save_marks_edit')->name('teacher.examination.save_marks');
+			Route::post('/save-role-marks', 'ExaminationEvaluationController@saveRoleMarks')->name('teacher.examination.saveRoleMarks');
+		});
+
         Route::prefix('gradebook')->group(function () {
-            Route::any('/{id}', 'GradeBookController@index')->name('teacher.gradebook.index');
+            Route::any('/{id}/{type?}', 'GradeBookController@index')->name('teacher.gradebook.index');
             //Route::any('/edit/{id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
             Route::any('/edit/{cid}/{msh_id}', 'GradeBookController@edit_gradebook')->name('teacher.gradebook.edit');
             Route::any('/updatebook/{id}', 'GradeBookController@updatebook')->name('teacher.gradebook.updatebook');
@@ -366,6 +376,11 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
         Route::prefix('routine')->group(function (){
             Route::any('/', 'RoutineController@index')->name('teacher.routine.index');
             Route::any('/fetch-events', 'RoutineController@fetch_events')->name('teacher.routine.fetch_events');
+
+
+            Route::any('/attandance/{routine_id}','TeacherRoutineAttandanceController@attandance')->name('teacher.routine.attandance');
+
+            Route::any('/attandance_clear/{routine_id}','TeacherRoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
             
             Route::any('/join-online-class/{routine_id}', 'RoutineController@join_online_class')->name('teacher.routine.join_online_class');
         });
@@ -534,7 +549,9 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 			Route::any('/settings/{id}/{cid}/{sid}', 'SurveyController@settings')->name('teacher.survey.survey_settings');
 			Route::any('/view_response/{id}/{cid}/{sid}','SurveyController@view_response')->name('teacher.survey.survey_view_response');
 			Route::any('/preview/{id}/{cid}/{sid}','SurveyController@preview')->name('teacher.survey.survey_preview');
-						
+			Route::get('/survey/question-row', 'SurveyController@getQuestionRow')->name('teacher.survey.question.row');	
+			Route::any('/survey_comment/{id}/{cid}/{sid}','SurveyController@surveyContentSideModal')->name('teacher.survey_comment_side_modal');
+	
 	});
 
 
@@ -697,23 +714,28 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 
 	Route::prefix('custom-marks')->group(function () {
 		Route::any('/', 'CustomMarksController@index')->name('teacher.custom-marks.index');
-		Route::any('/assesment_student/{cid}/{mshid}/{msid}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
-		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
-		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
-		Route::any('/fetch-data/{cid}/{mshid}/{msid}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
+		Route::any('/assesment_student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@assessment_student')->name('teacher.custom-marks.assesment_student');
+		Route::any('/assesment_student_view/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@assesment_student_view')->name('teacher.custom-marks.assesment_student_view');
+
+		Route::any('/rubric-assessment-student/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@rubric_assessment_student')->name('teacher.custom-marks.rubric_assessment_student');
+		Route::any('/submit-rubric-assessment/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@submit_rubric_assessment')->name('teacher.custom-marks.submit_rubric_assessment');
+		Route::any('/fetch-data/{cid}/{mshid}/{msid}/{sid}/{up_id}', 'CustomMarksController@after_submit_fetch_data')->name('teacher.custom-marks.after_submit_fetch_data');
 
 		Route::any('/rubric-details/{cid}/{mshid}/{msid}','CustomMarksController@rubric_indicator_details')->name('teacher.rubric_details');
 		Route::any('/fetch-cos/{cid}/{mshid}/{msid}','CustomMarksController@fetch_co')->name('teacher.fetch_co');
 
-		Route::any('/assesment/{cid}/{mshid}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
+		Route::any('/assesment/{cid}/{mshid}/{sid}/{up_id}', 'CustomMarksController@assessment')->name('teacher.custom-marks.assessment');
 		Route::any('/individual-marks-update', 'CustomMarksController@individualMarksUpdate')->name('teacher.custom-marks.individualMarksUpdate');
+		Route::any('/marks/submit', 'CustomMarksController@submitMarks')->name('teacher.custom-marks.submit_marks');
+		Route::any('/marks/final_submit', 'CustomMarksController@submitFinalMarks')->name('teacher.custom-marks.submit');
+
 	});
 
 	Route::prefix('marksheet')->group(function () {
 		Route::any('/', 'MarksheetController@index')->name('teacher.grading-certificate.marksheet.index');
 		Route::any('/student_list_new_marksheet', 'MarksheetController@student_list_new_marksheet')->name('teacher.grading-certificate.marksheet.student_list_for_marksheet');
-		Route::any('/student_marksheet_profile/{program_student_id}', 'MarksheetController@student_marksheet_profile')->name('teacher.grading-certificate.marksheet.student_marksheet_profile');
-		Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('teacher.student_marksheet_print.marksheet_print');
+		Route::any('/student_marksheet_profile/{student_id}', 'MarksheetController@student_marksheet_profile')->name('teacher.grading-certificate.marksheet.student_marksheet_profile');
+		Route::any('/marksheet_print/{student_id}','MarksheetController@marksheet_print')->name('teacher.student_marksheet_print.marksheet_print');
 		
 		Route::any('/grade_details', 'MarksheetController@grade_details')->name('teacher.grading-certificate.marksheet.grade_details');
 });
@@ -748,6 +770,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::get('/getAjaxQuestion/{id}','LessonPlanController@getAjaxQuestion')->name('teacher.lesson_plan.getAjaxQuestion');
 		Route::any('/remove_exam_question/{id}','LessonPlanController@removeExamQuestion')->name('teacher.lesson_plan.removeExamQuestion');
 		Route::any('/view-lesson-plan/{tlpc_id}/{lesson_plan_id}', 'LessonPlanController@viewdetailsLessonPlan')->name('teacher.course.add_lesson_modal');
+		Route::any('/view-unit-lesson-plan/{tlpc_id}/{lesson_plan_id}/{routine_id}', 'LessonPlanController@viewunitdetailsLessonPlan')->name('teacher.course.add_unit_lesson_modal');
 
 		Route::any('/assignment-edit/{tlpc_id}/{lesson_plan_id}/{examination_id}','LessonPlanController@assignment_edit')->name('teacher.lesson_plan.assignment_edit');
 
@@ -762,6 +785,34 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/add-questionSelection-assesment/{id}','LessonPlanController@addQuestionSelectionAssesment')->name('teacher.lesson_plan.addQuestionSelectionAssesment');
 
 		Route::any('/getCoDesc', 'LessonPlanController@getCoDesc')->name('ajax.getCoDesc');
+	});
+
+	// Mentorship Diary
+	Route::prefix('mentorship-diary')->group(function () {
+    Route::prefix('mentorship-session')->group(function () {
+      Route::any('/','MentorshipController@mentorship_session')->name('teacher.mentorship_session.index');
+			Route::any('/all-session-list','MentorshipController@allSessionAjax')->name('teacher.mentors.allSessionAjax');
+      Route::any('/running-session-list','MentorshipController@runningSessionAjax')->name('teacher.mentors.runningSessionAjax');
+			Route::any('/upcoming-session-list','MentorshipController@upcomingSessionAjax')->name('teacher.mentors.upcomingSessionAjax');
+      Route::any('/completed-session-list','MentorshipController@completedSessionAjax')->name('teacher.mentors.completedSessionAjax');
+			Route::any('/session-list/{routine_id}','MentorshipController@session_index')->name('teacher.mentors.session_index');
+			Route::any('/comppleted-session-list/{routine_id}','MentorshipController@completed_session')->name('teacher.mentors.completed_session');
+			Route::any('/all-student-session-list/{routine_id}','MentorshipController@allStudentSessionAjax')->name('teacher.mentors.allStudentSessionAjax');
+      Route::any('/not-started-student-session-list/{routine_id}','MentorshipController@NotstartedStudentSessionAjax')->name('teacher.mentors.NotstartedStudentSessionAjax');
+      Route::any('/completed-student-session-list/{routine_id}','MentorshipController@completedStudentSessionAjax')->name('teacher.mentors.completedStudentSessionAjax');
+			Route::any('/mentee-details/{student_id}/{routine_id}','MentorshipController@student_details')->name('teacher.mentors.student_details');
+			Route::any('/add-medical-incident-row', 'MentorshipController@addMedicalIncidentRow')->name('teacher.mentors.medical_incident_row');
+			Route::any('/add-session', 'MentorshipController@addSession')->name('teacher.mentors.addSession');
+			Route::any('/mentee-details/save/{student_id}/{routine_id}', 'MentorshipController@save_session_details')->name('teacher.mentors.save_session_details');
+    });
+ 
+    Route::prefix('mentorship-report')->group(function () {
+      Route::any('/','MentorshipController@mentorship_report')->name('mentorship_report.index');
+    });
+ 
+		Route::prefix('parent-teacher-meeting')->group(function () {
+      Route::any('/','MentorshipController@parent_teacher_meeting')->name('mentorship.parent_teacher_meeting');
+    });
 	});
 	
 

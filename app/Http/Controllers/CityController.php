@@ -10,6 +10,7 @@ use Session;
 use App\City;
 use App\State;
 use App\Country;
+use App\Models\Cities;
 use DB;
 
 class CityController extends Controller
@@ -62,7 +63,7 @@ class CityController extends Controller
                 foreach($allcities as $city)
                 { 
 
-                  DB::table('cities')->insert(
+                  Cities::insert(
                         array(
                             'name'      => $city->name,
                             'state_id'=> $city->state_id,
@@ -161,7 +162,7 @@ class CityController extends Controller
         $data = State::where('state_id', $request->state_id)->first();
            
 
-          DB::table('cities')->insert(
+          Cities::insert(
                 array(
                     'name'      => $request->name,
                     'state_id'=> $data->state_id,

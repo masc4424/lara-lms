@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   setTimeout(() => {
     $('.dataTables_filter .form-control').removeClass('form-control-sm');
     $('.dataTables_length .form-select').removeClass('form-select-sm');
@@ -139,13 +139,90 @@ $(function () {
     });
   });
 
+  $(document).on('click', '.form-open', function() {
+    var title = $(this).data('title'),
+        ajaxFormUrl = $(this).data('action'),
+        applicationId = $(this).data('application-id'); 
+    $.ajax({
+      headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+      },
+      type: "GET",
+      url: ajaxFormUrl,
+      data: { application_id: applicationId }, 
+      dataType: "json",
+      beforeSend: function() { 
+        $('.modal[data-id="commonModal"] .modal-title').html(title);
+        $('.modal[data-id="commonModal"] .modal-footer').hide(); // Hide entire footer
+        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="commonModal"]').modal('show');
+      },
+      success: function(data) {
+        if (data.error) {
+          toastr.error(data.error);
+          $('.modal[data-id="commonModal"]').modal('hide');
+        } else {
+          $('.modal[data-id="commonModal"] form').attr('action', data.action);
+          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled', false);
+          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
+          $('.modal[data-id="commonModal"]').modal('show');
+          loadModalSelect2();
+          // Add form submission handler for the loaded form
+          $('.modal[data-id="commonModal"] form').off('submit').on('submit', function(e) {
+            e.preventDefault(); // Prevent normal form submission
+            var form = $(this);
+            var formData = new FormData(this);
+            $.ajax({
+              headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              type: "POST",
+              url: form.attr('action'),
+              data: formData,
+              processData: false,
+              contentType: false,
+              dataType: "json",
+              beforeSend: function() {
+                form.find('button[type="submit"]').prop('disabled', true);
+              },
+              success: function(response) {
+                if (response.success) {
+                  toastr.success(response.message);
+                  $('.modal[data-id="commonModal"]').modal('hide');
+                  // Reload page or update UI as needed
+                  location.reload();
+                } else {
+                  toastr.error(response.message);
+                }
+              },
+              error: function(xhr) {
+                var response = JSON.parse(xhr.responseText);
+                if (response.error) {
+                  toastr.error(response.error.join(', '));
+                } else {
+                  toastr.error(response.message || "Something went wrong!");
+                }
+              },
+              complete: function() {
+                form.find('button[type="submit"]').prop('disabled', false);
+              }
+            });
+          });
+        }
+      },
+      error: function() {
+        toastr.error("Something went wrong! Please try again");
+      }
+    });   
+  });
+
   var dt_basic_table = $('#studentTable'),
     dt_basic;
 
   if (dt_basic_table.length) {
     dt_basic = dt_basic_table.DataTable({
       processing: true,
-      serverSide: true,
+
       ajax: {
         url: '/student/exam-enrollment',
         type: 'GET'
@@ -155,12 +232,17 @@ $(function () {
         { data: 'term', name: 'term' },
         { data: 'start_date', name: 'start_date' },
         { data: 'end_date', name: 'end_date' },
-        { data: 'status', name: 'status' },
+        { data: 'download_admit_card', name: 'download_admit_card', className: "text-center"},
+        // { data: 'status', name: 'status' },
         { data: 'actions', name: 'actions', orderable: false, searchable: false },
       ],
       order: [[1, 'asc']],
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
+      language: {
+        search: "",
+        searchPlaceholder: "Search exam enrollments..."
+      }
     });
   }
 
@@ -207,14 +289,14 @@ $(function () {
     form.addEventListener('submit', function (e) {
       const hiddenInputs = selectedCoursesContainer.querySelectorAll('input[name="mst_courses_ids[]"]');
 
-      if (hiddenInputs.length === 0) {
-        e.preventDefault();
-        alert('Please select at least one course before proceeding.');
-      } else {
+      // if (hiddenInputs.length === 0) {
+      //   e.preventDefault();
+      //   alert('Please select at least one course before proceeding.');
+      // } else {
         console.log(`Submitting form with ${hiddenInputs.length} selected courses`);
         const formData = new FormData(form);
         console.log('Form data mst_courses_ids:', formData.getAll('mst_courses_ids[]'));
-      }
+      //}
     });
 
     const resetButton = document.querySelector('button[type="reset"]');

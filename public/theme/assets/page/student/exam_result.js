@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables';
   $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
     if($(e.target).data("bs-target")=='#navs-top-profile') {
@@ -147,11 +147,20 @@ $(function () {
             },
             total: {
               show: true,
-              fontSize: '1.5rem',
+              fontSize: '1.2rem',
               color: headingColor,
-              label: 'Correct',
+              label: (function() {
+                // Find the dominant category
+                var maxValue = Math.max(...chartData.analysisChart.series);
+                var maxIndex = chartData.analysisChart.series.indexOf(maxValue);
+                var dominantLabel = chartData.analysisChart.labels[maxIndex];
+                // Remove the percentage from label (e.g., "Not Attempted 100%" -> "Not Attempted")
+                return dominantLabel.replace(/ \d+%$/, '');
+              })(),
               formatter: function (w) {
-                return chartData.analysisChart.correctValue+'%';
+                // Return just the percentage value
+                var maxValue = Math.max(...chartData.analysisChart.series);
+                return maxValue + '%';
               }
             }
           }

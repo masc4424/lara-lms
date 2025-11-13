@@ -109,7 +109,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <div class="col-md-3 mb-3">
-              <select id="term_id" name="term_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="Select a Term">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}" data-next-id="university_program_id"  data-allow-clear="true" data-placeholder="Select a Term">
                 @foreach($terms as $term)
                 <option value="{{$term->term_id}}" @if($term->term_id == $lest_term_id) selected @endif>{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
                 @endforeach
@@ -147,6 +147,18 @@
                 @endif
               </select>
             </div>
+            <div class="col-md-3 mb-3">
+              <div class="form-group">
+                <div class="form-group">
+                  <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+                    <option value="">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+                    @foreach($course_category_list as $course_category)
+                      <option value="{{$course_category->course_category_id}}" >{{$course_category->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
             <a href="" class="btn btn-label-primary waves-effect">
@@ -168,6 +180,8 @@
           <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Semester') }}</th>
           <th>{{ __('adminstaticword.Instructors') }}</th>
+          <th>{{ __('adminstaticword.MarkingScheme') }}</th>
+          <th>{{ __('adminstaticword.Grading_Scheme') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>

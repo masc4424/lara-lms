@@ -76,21 +76,21 @@
             </div>
             <div class="col-md-3 mb-3">
               <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="course_id"  data-next-url="{{route('ajax.course_by_programterm_user')}}" data-next-value="" data-allow-clear="true" data-placeholder="All {{ __('adminstaticword.Semester') }}">
-                <option value="">All {{ __('adminstaticword.Semester') }}</option>
+                
                 @foreach($programs as $value)
                   <option value="{{$value->program_id}}">{{$value->name}}</option>
                 @endforeach
               </select>
             </div>
             <div class="col-md-3 mb-3">
-              <select id="course_id" name="course_id" class="form-select select2" data-allow-clear="true" data-placeholder="All Courses" style="width:100%">
+              <select id="course_id" data-id="course" name="course_id" class="form-select select2 filter_data" data-next-id="teacher"  data-next-url="{{route('ajax.getTeacherByCourse')}}" data-allow-clear="true" data-placeholder="All Courses" style="width:100%">
                 <option value="">All Courses</option>
               </select>
             </div>
             <div class="col-md-3 mb-3">
               <div class="form-group">
                   <select id="teacher" name="teacher" class="form-select select2" data-allow-clear="true" data-placeholder="All Teachers">
-                      <option value="">Teacher</option>
+                      <option value="">All Teachers</option>
                       @foreach($teachers as $teacher)
                       <option value="{{ $teacher->id }}">{{ $teacher->full_name }}</option>
                       @endforeach

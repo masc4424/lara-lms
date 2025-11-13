@@ -123,14 +123,14 @@
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label class="form-label" for="name">Number Of Selective Exam Paper<span class="text-danger">*</span></label>
-									<input type="text" name="number_of_selective_exam_paper" id="number_of_selective_exam_paper" value="{{$per_info->number_of_selective_exam_paper}}" class="form-control" placeholder="">
+									<input type="text" name="number_of_selective_exam_paper" id="number_of_selective_exam_paper" min="0" value="{{$per_info->number_of_selective_exam_paper}}" class="form-control" placeholder="">
 								</div>
 							</div>
 
 							<div class="col-md-6">
 								<div class="form-group mb-3">
 									<label class="form-label" for="name">Full Marks<span class="text-danger">*</span></label>
-									<input type="text" name="total_marks" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
+									<input type="text" name="total_marks" min="0" value="{{$per_info->total_marks}}" class="form-control" placeholder="">
 								</div>
 							</div>
 						</div>
@@ -255,7 +255,7 @@
 			<div class="col-md-6 col-xs-12">
 				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
-					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->instruction}}</textarea>
+					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($per_info->instruction) !!}</textarea>
 				</div>
 			</div>
 			</div>

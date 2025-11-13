@@ -56,6 +56,7 @@ use App\RemarkSearchKeyModel;
 use App\Models\ExamScheduleModel;
 use App\Models\ExamScheduleDetailsModel;
 use App\RoleModel;
+use App\ClientModel;
 
 
 class StudentMarksheetPrintController extends Controller
@@ -72,21 +73,30 @@ class StudentMarksheetPrintController extends Controller
       //$result =  DB::select($sql);
         //dd($result);
         $exam_schedules = $exam_schedules->where('term.is_active', 'y');
-
+        if(permissionCheck(['admin_student_marksheet_print_status_button', 'All Permission'])){
+          $admin_student_marksheet_print_status_button = true;
+        } else{
+          $admin_student_marksheet_print_status_button = false;
+        }
+        if(permissionCheck(['admin_student_marksheet_print_button', 'All Permission'])){
+          $admin_student_marksheet_print_button = true;
+        } else{
+          $admin_student_marksheet_print_button = false;
+        }
         return DataTables::of($exam_schedules)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($admin_student_marksheet_print_status_button, $admin_student_marksheet_print_button){
               // $btn = '<a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="btn btn-sm btn-icon " data-title="Student Attendance">Print</a>';
 
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-                            if(permissionCheck(['admin_student_marksheet_print_status_button', 'All Permission'])){
+                            if($admin_student_marksheet_print_status_button){
                               $btn .= '<a href="'.route('student_marksheet_print.program_list_by_schedule',[$row->examination_schedule_id]).'" class="dropdown-item change-status" data-action=>'."Program wise print".'</a>
                               <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['admin_student_marksheet_print_button', 'All Permission'])){
+                            if($admin_student_marksheet_print_button){
                               $btn .= '<a href="'.route('student_marksheet_print.marksheet_print',[$row->examination_schedule_id]).'" class="dropdown-item change-status">'."Schedule wise print".'</a>';
                             }
                             $btn .= '</div>
@@ -144,7 +154,7 @@ class StudentMarksheetPrintController extends Controller
   {
     if($request->ajax()) {
       try {
-        $results = DB::table('adm_tran_examination_schedule as es')
+        $results = ExamScheduleModel::from('adm_tran_examination_schedule as es')
                     ->select(
                         'es.examination_schedule_id',
                         'es.schedule_title',
@@ -193,6 +203,19 @@ class StudentMarksheetPrintController extends Controller
       return view(view_admin.'.student_marksheet_print.program_wise_print', $this->data);
     }   
   }
-  
+
+  public function marksheet_print_view(Request $request)
+  {
+      $this->data['title'] = 'Mark Sheet Print';
+      return view(view_admin . '.student_marksheet_print.marksheet_print_view', $this->data);
+  }
+
+  public function attendancesheet_print_view(Request $request)
+  {
+      $this->data['client_info'] = ClientModel::getPerInfo();
+      $this->data['title'] = 'Attendance Sheet Print';
+      
+      return view(view_admin.'.student_marksheet_print.attendancesheet_print_view', $this->data);
+  }
 
 }

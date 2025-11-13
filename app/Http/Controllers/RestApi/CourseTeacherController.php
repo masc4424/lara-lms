@@ -87,9 +87,22 @@ class CourseTeacherController extends BaseController
 						$mstCourseID = MstCourse::getCourseIdByErpId($val->c2, $lms_client_id);
 						$sectionID = SectionModel::getSectionIdByErpId($val->c3, $lms_client_id);
 						$userDtls = User::where(['email' => $val->c1, 'client_id' => $lms_client_id,'user_type' => 't'])->first();
-	
+            if(!$mstCourseID){
+              APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
 						$courseID = MstCourse::getActiveTerm($mstCourseID, $lms_client_id);
-
+            if(!$courseID) {
+              $term = Terms::where('client_id', $lms_client_id)->where('is_active','y')->where('is_admission','y')->first();
+              if(!$term) {
+                APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+                continue;
+              } else {
+                $termID = $term->term_id;
+                DB::statement('CALL termCreateActiveCourse(?,?)', [$termID,0]);
+                $courseID = MstCourse::getActiveTerm($mstCourseID, $lms_client_id);
+              }
+            }
 						if($courseID != null && $sectionID != null){
 							
 							$userId = isset($userDtls) && !empty($userDtls) ? $userDtls->id : null;
@@ -97,7 +110,10 @@ class CourseTeacherController extends BaseController
 							$result = CourseUser::upsertCourseSectionUser($lmsClientUserId,$lms_client_id,$courseID,$sectionID,$userId);
 
 							$update = APIImportDetails::where('rand_upload_lock',$rand_number_is_unique)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
-						}
+						} else {
+              APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+              continue;
+            }
 
 					}
 					

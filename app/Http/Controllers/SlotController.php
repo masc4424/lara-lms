@@ -49,6 +49,7 @@ use App\CommonModel;
 use App\Models\ExamSlotModel;
 use App\Models\ExamSlotInvigilatorModel;
 use App\Models\ExamSlotInvigilatorStudentModel;
+use App\Models\ExaminationLessonPlanSchedule;
 
 use App\Models\ActivityLog;
 
@@ -58,7 +59,7 @@ class SlotController extends Controller
   {
       if($request->ajax()) {
           try {
-              $query = ExamSlotModel::where('adm_tran_exam_slot.client_id', '=', Auth::User()->client_id);
+              $query = ExamSlotModel::where('adm_tran_exam_slot.client_id', '=', Auth::User()->client_id)->orderBy('exam_slot_id','DESC');
               
               // Apply filter based on request parameter
               if ($request->has('filter')) {
@@ -175,6 +176,21 @@ class SlotController extends Controller
 				'exam_end_at' => 'required'
 			);
 			$validator = Validator::make($request->all(),$rule);
+
+      if (!$validator->fails()) { 
+        $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_start_at'));
+        $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_end_at'));
+
+        $validator->after(function ($validator) use ($publishDate, $endDate) {
+          if ($endDate < $publishDate) {
+            $validator->errors()->add('exam_end_at', 'Slot end date cannot be before the Slot start date.');
+          }
+          if ($publishDate->toDateTimeString() === $endDate->toDateTimeString()) {
+            $validator->errors()->add('exam_end_at', 'Slot start date and Slot end date cannot have the same time.');
+          }
+        });
+      }
+
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
@@ -219,6 +235,20 @@ class SlotController extends Controller
 
       $validator = Validator::make($request->all(), $rule);
 
+      if (!$validator->fails()) { 
+        $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_start_at'));
+        $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('exam_end_at'));
+
+        $validator->after(function ($validator) use ($publishDate, $endDate) {
+          if ($endDate < $publishDate) {
+            $validator->errors()->add('exam_end_at', 'Slot end date cannot be before the Slot start date.');
+          }
+          if ($publishDate->toDateTimeString() === $endDate->toDateTimeString()) {
+            $validator->errors()->add('exam_end_at', 'Slot start date and Slot end date cannot have the same time.');
+          }
+        });
+      }
+      
       if ($validator->fails()) {
         return \Response::json(['errors' => $validator->errors()]);
       } else {
@@ -241,11 +271,10 @@ class SlotController extends Controller
 
             $data->update($input);
 
-            $examinationIds = DB::table('adm_tran_examination')->where('exam_slot_id', $id)->pluck('examination_id');
+            $examinationIds = ExaminationModel::where('exam_slot_id', $id)->pluck('examination_id');
 
             if ($examinationIds->isNotEmpty()) {
-              DB::table('adm_tran_examination_lesson_plan_schedule')
-                  ->whereIn('examination_id', $examinationIds)
+              ExaminationLessonPlanSchedule::whereIn('examination_id', $examinationIds)
                   ->update([
                       'max_instruction_page_time' => $request->instruction_page_duration,
                       'max_answer_sheet_upload_time' => $request->ans_sheet_upload_duration,
@@ -281,22 +310,22 @@ class SlotController extends Controller
       try {
 
         // Get all examination IDs linked to the exam slot
-        $examinations = DB::table('adm_tran_examination')->where('exam_slot_id', $id)->pluck('examination_id');
+        $examinations = ExaminationModel::where('exam_slot_id', $id)->pluck('examination_id');
 
         // Delete from lesson plan schedules
-        DB::table('adm_tran_examination_lesson_plan_schedule')->whereIn('examination_id', $examinations)->delete();
+        ExaminationLessonPlanSchedule::whereIn('examination_id', $examinations)->delete();
         
         // Set exam_slot_id to null in examination
-        DB::table('adm_tran_examination')->where('exam_slot_id', $id)->update(['exam_slot_id' => null]);
+        ExaminationModel::where('exam_slot_id', $id)->update(['exam_slot_id' => null]);
 
         // Find out invigilator related to the exam slot
-        $invigilatorIds = DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $id)->pluck('exam_slot_invigilator_id');
+        $invigilatorIds = ExamSlotInvigilatorModel::where('exam_slot_id', $id)->pluck('exam_slot_invigilator_id');
 
         // Delete related invigilator-student mappings
-        DB::table('adm_tran_exam_slot_invigilator_student')->whereIn('exam_slot_invigilator_id', $invigilatorIds)->delete();
+        ExamSlotInvigilatorStudentModel::whereIn('exam_slot_invigilator_id', $invigilatorIds)->delete();
 
         // Delete from adm_tran_exam_slot_invigilator
-        DB::table('adm_tran_exam_slot_invigilator')->where('exam_slot_id', $id)->delete();
+        ExamSlotInvigilatorModel::where('exam_slot_id', $id)->delete();
 
         // Delete from exam slot
         $data = ExamSlotModel::findOrFail($id);

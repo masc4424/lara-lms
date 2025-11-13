@@ -16,6 +16,7 @@ use App\User;
 use DB;
 use Auth;
 use App\SectionModel;
+use App\SemesterNatureModel;
 
 class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, WithEvents
 {
@@ -37,11 +38,35 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
         ->get();
 
 
+         // Fetch list of all semester nature names
+        $semester_nature_list = SemesterNatureModel::where('adm_mst_semester_nature.client_id', $client_id)
+            ->select('adm_mst_semester_nature.*')
+            ->get();
 
-      $this->selects = [];
+        $semester_nature_arr = [];
+        if (!empty($semester_nature_list)) {
+            foreach ($semester_nature_list as $value) {
+                $semester_nature_arr[] = $value->name;
+            }
+        }
+
+        $this->semester_nature_arr = $semester_nature_arr;
+
+
+
+        $selects=[  //selects should have column_name and options
+            ['columns_name' => 'C', 'options' => $this->semester_nature_arr],
+            ['columns_name'=>'E','options'=>array('Yes')],
+          
+        ];
+
+        $this->selects=$selects;
 
       // $this->row_count = 100;
       // $this->column_count = 11;
+
+        $this->row_count = count($this->semester_nature) + 1; // +1 for header
+       // $this->column_count = 5; // Columns A-E
     }
 
     public function collection()
@@ -66,6 +91,7 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
             'Name',
             'Term Category Nature',
             'Erp Id',
+            'Delete',
         ];
     }
 
@@ -73,6 +99,9 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
+
+                $sheet = $event->sheet->getDelegate();
+
                 $row_count = $this->row_count;
                 $column_count = $this->column_count;
 
@@ -115,6 +144,24 @@ class TermTypeBulkDataModifyExport implements FromCollection, WithHeadings, With
                 for ($i = 1; $i <= $column_count; $i++) {
                     $column = Coordinate::stringFromColumnIndex($i);
                     $event->sheet->getColumnDimension($column)->setAutoSize(true);
+                }
+
+                // ================================
+                // Add dropdown to "Delete" column
+                // ================================
+                $deleteColumn = 'E'; // 5th column
+                $startRow = 2;
+                $endRow = count($this->semester_nature) + 1; // +1 for header row
+
+                for ($row = $startRow; $row <= $endRow; $row++) {
+                    $validation = $sheet->getCell("{$deleteColumn}{$row}")->getDataValidation();
+                    $validation->setType(DataValidation::TYPE_LIST);
+                    $validation->setErrorStyle(DataValidation::STYLE_STOP);
+                    $validation->setAllowBlank(true);
+                    $validation->setShowInputMessage(true);
+                    $validation->setShowErrorMessage(true);
+                    $validation->setShowDropDown(true);
+                    $validation->setFormula1('"Yes"');
                 }
             },
         ];

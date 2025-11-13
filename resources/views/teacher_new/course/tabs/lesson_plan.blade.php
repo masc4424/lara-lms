@@ -15,7 +15,7 @@
                 <img src="{{ asset('images/lesson_plan/fi_8916410.svg') }}" alt="Q&A" class="me-1">Enhanced Student Understanding
                 </span>  
             </div>
-            <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
                 <span class="badge rounded-pill bg-label-secondary text-body">
                 <img src="{{ asset('images/lesson_plan/fi_18739995.svg') }}" alt="Q&A" class="me-1">Efficient Time Management
                 </span>
@@ -23,6 +23,11 @@
                 <img src="{{ asset('images/lesson_plan/fi_10433945.svg') }}" alt="Q&A" class="me-1">Measurable Learning Progress
                 </span>
             </div>
+            @if(permissionCheck(['lesson_plan_choose_course','All Permission'])) 
+                <a href="{{route('teacher.lesson_plan.index')}}" class="btn btn-primary mt-xxl-n4">
+                    <i class="fas fa-plus"></i> Create
+                </a>
+            @endif
         </div>
     </div>
 @else

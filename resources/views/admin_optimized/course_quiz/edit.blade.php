@@ -176,7 +176,7 @@
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
-									<div class="input-group datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group datetimepicker datetimepicker-disable-past has-end-datetimepicker" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
 										<input type="text" id="start_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY"  value="{{date('d-m-Y H:i:s',strtotime($per_info->publish_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
@@ -186,7 +186,7 @@
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="name">End Date<span class="text-danger">*</span></label>
-									<div class="input-group has-end-datetimepicker datetimepicker datetimepicker-disable-past" id="datepickerStart" data-enddatepicker=".end-datepicker">
+									<div class="input-group datetimepicker datetimepicker-disable-past" id="dateTimePickerEnd" data-enddatepicker=".end-datepicker">
 										<input type="text" id="end_date" name="end_date" class="form-control" placeholder="DD-MM-YYYY" value="{{date('d-m-Y H:i:s',strtotime($per_info->end_date))}}" autocomplete="off" data-input>
 										<span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
 									</div>
@@ -234,7 +234,7 @@
 			<div class="col-md-6 col-xs-12">
 				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
-					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->instruction}}</textarea>
+					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($per_info->instruction) !!}</textarea>
 				</div>
 			</div>
 			</div>

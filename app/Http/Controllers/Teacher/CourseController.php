@@ -71,6 +71,7 @@ use App\Terms;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
+use App\AnnouncementModel;
 
 use App\Helpers\ImageHelper;
 
@@ -116,22 +117,38 @@ class CourseController extends Controller
                       $courses = $courses->get();
                     }
              
-                    
+        if(permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
+          $teacher_course_list_studentview_button = true;
+        } else{
+          $teacher_course_list_studentview_button = false;
+        }
+
+        if(permissionCheck(['teacher_create_exit_survey','All Permission'])) {
+          $teacher_create_exit_survey = true;
+        } else{
+          $teacher_create_exit_survey = false;
+        }
+
+        if(permissionCheck(['teacher_course_list_view_button','All Permission'])) {
+          $teacher_course_list_view_button = true;
+        } else{
+          $teacher_course_list_view_button = false;
+        }
         
         return DataTables::of($courses)
               ->addIndexColumn()
               ->addColumn('title', function($row){
               return '<a href="'.route('teacher.course.content',$row->id).'">'.$row->title.'</a>';
             })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($teacher_course_list_studentview_button, $teacher_create_exit_survey, $teacher_course_list_view_button){
                   $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                            if (permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
+                            if($teacher_course_list_studentview_button) {
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Publish" : "Unpublish").'</a>';
                             }
-                            if (permissionCheck(['teacher_course_list_studentview_button','All Permission'])) {
+                            if($teacher_course_list_studentview_button) {
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
                             }
 
@@ -139,7 +156,7 @@ class CourseController extends Controller
                               $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher.course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                             //   }
                            
-                            if (permissionCheck(['teacher_create_exit_survey','All Permission'])) {
+                            if($teacher_create_exit_survey) {
                                 $surveyHeader = CourseSurveyHeaderModel::where('course_id', $row->id)
                                     ->where('client_id', Auth::User()->client_id)
                                     ->where('is_active', 'y')
@@ -160,7 +177,7 @@ class CourseController extends Controller
                      
                           $btn.= '</div>
                           </div>';
-                if (permissionCheck(['teacher_course_list_view_button','All Permission'])) {
+                if($teacher_course_list_view_button) {
                   $btn.= '<a href="'.route("teacher.course.content",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-eye"></i></a>';
                 }
                   return $btn;
@@ -855,7 +872,7 @@ class CourseController extends Controller
                                                     ->join('adm_mst_media_type', 'adm_tran_course_content.media_type_id', '=', 'adm_mst_media_type.media_type_id')
                                                     ->where('course_structure_content_session_id', '=' ,$cid)
                                                     ->first(['course_structure_content_session_id','adm_tran_course_content.course_content_id','media_title','media_path']);
-          $content_data = DB::table('adm_tran_course_content')->where('course_content_id', $data->course_content_id);
+          $content_data = CourseContentModel::where('course_content_id', $data->course_content_id);
           // Remove if file exist
           $media_path = $data->media_path;
           if(!empty($media_path)){
@@ -886,7 +903,7 @@ class CourseController extends Controller
   public function student(Request $request, $id)
   {
     $this->data['row'] = Course::find($id);
-    $course_sections = DB::table('adm_trn_course_user as cu')
+    /*$course_sections = DB::table('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->join('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
@@ -894,9 +911,12 @@ class CourseController extends Controller
                                     ->where('cu.user_id',Auth::user()->id)
                                     ->groupBy('cu.section_id')
                                     ->select(['cu.course_user_id','cu.section_id','sec.name'])
-                                    ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+                                    ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student")->get();*/
+
+    $course_sections = SectionModel::programSection($id);
+    //dd($course_sections);
     $section_count = $course_sections->count();
-    $this->data['course_sections'] = $course_sections->get();
+    $this->data['course_sections'] = $course_sections;
     $this->data['active_section'] = [];
     if($section_count) {
       $this->data['active_section'] = $course_sections->first();
@@ -945,16 +965,19 @@ class CourseController extends Controller
       }
     } else {
       $this->data['row'] = Course::find($id);
-        $course_sections = DB::table('adm_trn_course_user as cu')
+        /*$course_sections = DB::table('adm_trn_course_user as cu')
                                       ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                       ->join('users','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
                                       ->where('cu.course_id',$id)
                                       ->groupBy('cu.section_id')
                                       ->select(['cu.course_user_id','cu.section_id','sec.name'])
-                                      ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
-        $this->data['course_sections'] = $course_sections->get();
-        $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+                                      ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");*/
+        $course_sections = SectionModel::programSection($id);
+
+        //dd($course_sections);
+        $this->data['course_sections'] = $course_sections;
+        $this->data['active_section'] = $course_sections->where('section_id',$sid)->first();
         $this->data['sid'] = $sid;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
         $this->data['custom_js'] = 'course_assign_students.js';
@@ -989,12 +1012,13 @@ class CourseController extends Controller
     }
   }
 
-  public function section_student(Request $request, $id, $sid)
+  public function section_student(Request $request, $id, $sid, $up_id = null)
   {
+
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
                       ->join('courses as c', 'c.id', 'cs.course_id')
                       ->join('users as u', 'u.id', 'cs.user_id')
 
@@ -1010,20 +1034,31 @@ class CourseController extends Controller
                       $join->on('ps.user_id', 'cs.user_id')
                       ->on('c.term_id', 'ps.term_id');
                       })
+                      ->leftJoin('adm_mst_groups as g', 'g.group_id', 'cs.group_id')
 
                       ->where('cs.client_id', Auth::User()->client_id)
                       ->where('cu.user_id',Auth::User()->id)
                       ->where('cs.course_id', $id)
-                      ->where('cs.section_id', $sid)
-                      ->groupBy('cs.user_id')
-                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id', 'cs.section_id'])
+                      ->where('cs.section_id', $sid);
+
+                      if($up_id){
+                        $students->where('cs.university_program_id', $up_id);
+                      }
+
+                      $students->groupBy('cs.user_id')
+                      ->select(['course_student_id','email','identification_number as roll_no','u.id as student_id','cu.course_id', 'cs.section_id','g.name as group_name','g.group_id'])
                       ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS student_name")->get();
                       //dd($students);
+          if(permissionCheck(['teacher_view_student_progress','All Permission'])){ 
+            $teacher_view_student_progress = true;
+          } else{
+            $teacher_view_student_progress = false;
+          }
           return DataTables::of($students)
           ->addIndexColumn()
-          ->addColumn('action', function($row){
+          ->addColumn('action', function($row) use($teacher_view_student_progress){
             $btn = '';
-            if(permissionCheck(['teacher_view_student_progress','All Permission'])){ 
+            if($teacher_view_student_progress){ 
               $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
@@ -1035,6 +1070,9 @@ class CourseController extends Controller
                     </div>';
             }
             return $btn;
+          })
+          ->addColumn('group_name', function($row) { 
+            return $group_name = $row->group_id != null ? $row->group_name : 'N/A';            
           })
           ->rawColumns(['action'])
           ->make(true);
@@ -1054,7 +1092,7 @@ class CourseController extends Controller
       }
     } else {
       $this->data['row'] = Course::find($id);
-      $course_sections = DB::table('adm_trn_course_user as cu')
+      /*$course_sections = DB::table('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->join('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
@@ -1062,10 +1100,13 @@ class CourseController extends Controller
                                     ->where('cu.course_id',$id)
                                     ->groupBy('cu.section_id')
                                     ->select(['cu.course_user_id','cu.section_id','sec.name'])
-                                    ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
-      $this->data['course_sections'] = $course_sections->get();
-      $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+                                    ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");*/
+      $course_sections = SectionModel::programSection($id);
+      //dd($course_sections);
+      $this->data['course_sections'] = $course_sections;
+      $this->data['active_section'] = $course_sections->where('section_id',$sid)->where('university_program_id', $up_id)->first();
       $this->data['sid'] = $sid;
+      $this->data['up_id'] = $up_id;
       $this->data['title'] = __('adminstaticword.Students');
       $this->data['custom_js'] = 'course_students.js';
       $this->data['tab_content'] = view(view_teacher.'.course.tabs.students', $this->data)->render();
@@ -1077,7 +1118,7 @@ class CourseController extends Controller
   public function announcement(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_tran_announcements as ca')
+      $pages = AnnouncementModel::from('adm_tran_announcements as ca')
                       ->join('users as u','u.id','ca.created_by')
                       ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                       ->where('ca.client_id', Auth::User()->client_id)
@@ -1132,7 +1173,7 @@ class CourseController extends Controller
   public function page(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
+      $pages = CoursePageModel::from('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
@@ -1390,7 +1431,7 @@ class CourseController extends Controller
       $this->data['row'] = Course::find($id);
       $this->data['teachers'] = User::getTeacher(Auth::User()->client_id);
       $this->data['sections'] = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-      $this->data['course_users'] = DB::table('adm_trn_course_user as cu')
+      $this->data['course_users'] = CourseUser::from('adm_trn_course_user as cu')
                                       ->join('users','users.id','cu.user_id')
                                       ->where('cu.client_id',Auth::user()->client_id)
                                       ->where('cu.course_id',$id)
@@ -1830,7 +1871,7 @@ class CourseController extends Controller
             //dd($input);
             //$data = Course::findOrFail($id);
             $data->update($input);
-            ActivityLog::create_activity_log('update', 'Active Course', $id);
+            ActivityLog::create_activity_log('update', 'Active Course', $course_id);
             DB::commit();
             Session::flash('success',trans('flash.Updated',['module'=>__('adminstaticword.Course').' '.__('adminstaticword.Image')]));
             Session::flash('success_details',trans('flash.UpdatedSuccessfully',['title'=>$data->title. ' ' . __('adminstaticword.Course').' '.__('adminstaticword.Image')]));

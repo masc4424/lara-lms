@@ -1,18 +1,151 @@
 'use strict';
+
 var exam_type = 'e';
-var dt_ajax_table = '.datatables-ajax-'+exam_type;
-//Datatable
-$(function () {
-  var page = $('.card-datatable[data-exam-type="'+exam_type+'"]').data('page');
-  if (dt_ajax_table.length>0) {
+var dt_ajax_table = '.datatables-ajax-' + exam_type;
+var dataTable = null;
+var validator = null;
+
+// Initialize page
+window.onload = (function () {
+  // Initialize select2 dropdowns
+  loadSelect2();
+  
+  // Initialize validation
+  initializeValidation();
+  
+  // Initialize empty datatable (no data loaded initially)
+  initializeEmptyDataTable();
+  
+  // Form submit event for search
+  $(document).on('submit', '#searchForm', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Manually trigger validation on the required field
+    var isValid = $('#examination_schedule_id').valid();
+    
+    if (isValid) {
+      // Re-enable button just in case
+      $('#search').prop('disabled', false);
+      loadDataTable();
+    }
+    
+    return false;
+  });
+
+  // Tab change event
+  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+    exam_type = $(e.target).data("exam-type");
+    dt_ajax_table = '.datatables-ajax-' + exam_type;
+    initializeEmptyDataTable();
+  });
+  
+  // Reset button click event
+  $(document).on('click', '#searchForm button[type="reset"]', function(e) {
+    e.preventDefault();
+    setTimeout(function() {
+      validator.resetForm();
+      $('#examination_schedule_id').removeClass('is-invalid is-valid');
+      $('#examination_schedule_id').val('').trigger('change');
+      $('#university_program_id').val('').trigger('change');
+      $('#program_id').val('').trigger('change');
+      $('#mst_courses_id').val('').trigger('change');
+      
+      // Disable Print All button
+      $('#printAll').prop('disabled', true);
+      
+      // Clear and reload empty datatable
+      if (dataTable) {
+        dataTable.destroy();
+        initializeEmptyDataTable();
+      }
+    }, 10);
+  });
+  
+  // Print All button click event
+  $(document).on('click', '#printAll', function(e) {
+    e.preventDefault();
+    
+    if ($(this).prop('disabled')) {
+      return false;
+    }
+    
+    // Get all filter values
+    var examination_schedule_id = $('#examination_schedule_id').val();
+    var university_program_id = $('#university_program_id').val();
+    var program_id = $('#program_id').val();
+    var mst_courses_id = $('#mst_courses_id').val();
+    
+    // Build print URL with all filters
+    // var printUrl = "{{ route('attendance_sheet_print.print_all') }}";
+    // printUrl += "?examination_schedule_id=" + examination_schedule_id;
+    
+    // if (university_program_id) {
+    //   printUrl += "&university_program_id=" + university_program_id;
+    // }
+    
+    // if (program_id) {
+    //   printUrl += "&program_id=" + program_id;
+    // }
+    
+    // if (mst_courses_id) {
+    //   printUrl += "&mst_courses_id=" + mst_courses_id;
+    // }
+    
+    // Open print URL in new window
+    window.open(printUrl, '_blank');
+  });
+});
+
+// Initialize jQuery Validate - Only Schedule required
+function initializeValidation() {
+  validator = $('#searchForm').validate({
+    rules: {
+      examination_schedule_id: {
+        required: true
+      }
+    },
+    messages: {
+      examination_schedule_id: {
+        required: "Please select a Schedule"
+      }
+    },
+    errorElement: 'div',
+    errorClass: 'invalid-feedback',
+    errorPlacement: function(error, element) {
+      error.addClass('d-block');
+      element.closest('.col-md-3').append(error);
+    },
+    highlight: function(element) {
+      $(element).addClass('is-invalid').removeClass('is-valid');
+    },
+    unhighlight: function(element) {
+      $(element).removeClass('is-invalid').addClass('is-valid');
+    },
+    // Add this to prevent button disabling
+    disabled: false
+  });
+  
+  // Validate on select2 change
+  $('#examination_schedule_id').on('change', function() {
+    $(this).valid();
+  });
+}
+
+// Initialize empty datatable structure
+function initializeEmptyDataTable() {
+  var page = $('.card-datatable[data-exam-type="' + exam_type + '"]').data('page');
+  
+  if (dt_ajax_table.length > 0) {
     var config = {
-      url: $('.card-datatable[data-exam-type="'+exam_type+'"]').data('ajax-url'),
+      url: $('.card-datatable[data-exam-type="' + exam_type + '"]').data('ajax-url'),
       language: {
-        searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       data: {
-        datatable:true,
-        exam_type:exam_type,
+        datatable: true,
+        exam_type: exam_type,
+        empty_initial: true
       },
       columns: [
         {data: 'exam_schedule_foil_id', width: '5%'},
@@ -21,18 +154,16 @@ $(function () {
         {data: 'venue_name', name: 'venue_name', width: '18%'},
         {data: 'foil_no', name: 'foil_no', width: '18%'},
         {data: 'student', name: 'student', width: '8%'},
-
         {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
-
         {
           targets: 0,
           searchable: false,
           orderable: false,
-          visible:false,
+          visible: false,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="'+full.examination_id+'">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="' + (full.examination_id || '') + '">';
           },
           checkboxes: {
             selectRow: true,
@@ -41,214 +172,102 @@ $(function () {
         },
         { 
           targets: 5, 
-          orderable:  false
+          orderable: false
         }
       ],
       order: [],
       select: {
         style: 'multi',
         selector: 'td:first-child .dt-checkboxes'
-      }
+      },
+      deferRender: true,
+      processing: false,
+      serverSide: false,
+      searching: false,
+      paging: false,
+      info: false
     };
-    loadDT(dt_ajax_table, config);
-    loadSelect2();
-  }
-  
-
-
-  $(document).on('click', '#search', function() {
-    config.data = {
- 
-      exam_name: $('#exam_name').val(),
-      sort_by : $('#sort_by').val(),
-      status : $('#status').val(),
-      exam_type : exam_type,
     
-      datatable:true
-    };
-    loadDT(dt_ajax_table, config);
-  });
+    if (dataTable) {
+      dataTable.destroy();
+    }
+    
+    dataTable = $(dt_ajax_table).DataTable(config);
+    dataTable.clear().draw();
+  }
+}
 
+// Load datatable with actual data based on filters
+function loadDataTable() {
+  var page = $('.card-datatable[data-exam-type="' + exam_type + '"]').data('page');
   
-
-  $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
-    exam_type = $(e.target).data("exam-type");
-    dt_ajax_table = '.datatables-ajax-'+exam_type;
-    page = $('.card-datatable[data-exam-type="'+exam_type+'"]').data('page');
-    config.url = $('.card-datatable[data-exam-type="'+exam_type+'"]').data('ajax-url')
-    config.language = {
-      searchPlaceholder: "Search "+page.toLowerCase()+" here",
-    };
-    config.data = {
-      datatable:true,
-      exam_type:exam_type,
-    };
-    loadDT(dt_ajax_table, config);
-  });
-
-  // Get Form
-  $(document).on('click', '.form-open', function() {
-    var id = $(this).data('id'),
-        title = $(this).data('title'),
-        ajaxFormUrl = $(this).data('action');
-    $.ajax({
-      headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+  if (dt_ajax_table.length > 0) {
+    var config = {
+      url: $('.card-datatable[data-exam-type="' + exam_type + '"]').data('ajax-url'),
+      language: {
+        searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
-      type:"get",
-      url: ajaxFormUrl,
-      data:{id:id},
-      dataType : "json",
-      beforeSend:function(){ 
-        $('.modal[data-id="commonModal"] .modal-title').html(title);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="commonModal"]').modal('show');
+      data: {
+        datatable: true,
+        exam_type: exam_type,
+        examination_schedule_id: $('#examination_schedule_id').val(),
+        university_program_id: $('#university_program_id').val(),
+        program_id: $('#program_id').val(),
+        mst_courses_id: $('#mst_courses_id').val()
       },
-      success:function(data){
-        if(data.error) {
-          toastr.error(data.error);
-          $('.modal[data-id="commonModal"]').modal('hide');
-        } else {
-          $('.modal[data-id="commonModal"] form').attr('action',data.action)
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-          $('.modal[data-id="commonModal"]').modal('show');
-          loadDateTimePicker();
-        }
-
-      },
-      error: function(XMLHttpRequest, textStatus, errorThrown) {
-        toastr.error("Something went wrong! Please try again");
-      }
-    });   
-  })
-
-  // Change Status
-  $(document).on('click', '.change-status', function() {
-    var id = $(this).data('id');
-    var status = $(this).data('inverse-status');
-    if(id && status)
-    {
-      $.ajax({
-        headers: {
-        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        type:"post",
-        url: ajaxUpdateStatusUrl,
-        dataType : "json",
-        data: {id:id,status:status},
-        success:function(response){
-          if(response.error) {
-            toastr.error(response.error);
-          } else { 
-            toastr.success(response.success);
-            loadDT(dt_ajax_table, config);
+      columns: [
+        {data: 'exam_schedule_foil_id', width: '5%'},
+        {data: 'schedule_title', name: 'schedule_title', width: '18%'},
+        {data: 'course_name', name: 'course_name', width: '10%'},
+        {data: 'venue_name', name: 'venue_name', width: '18%'},
+        {data: 'foil_no', name: 'foil_no', width: '18%'},
+        {data: 'student', name: 'student', width: '8%'},
+        {data: 'action', name: 'action', width: '15%', orderable: false, searchable: false, className: "text-center"}
+      ],
+      columnDefs: [
+        {
+          targets: 0,
+          searchable: false,
+          orderable: false,
+          visible: false,
+          render: function (data, type, full, meta) {
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" name="user_id[]" value="' + full.examination_id + '">';
+          },
+          checkboxes: {
+            selectRow: true,
+            selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
+        { 
+          targets: 5, 
+          orderable: false
         }
-      });
-    }   
-  })
+      ],
+      order: [],
+      select: {
+        style: 'multi',
+        selector: 'td:first-child .dt-checkboxes'
+      },
+      processing: true,
+      serverSide: true,
+      searching: true,
+      paging: true,
+      info: true,
 
-  // on key up from input field
-  $('input.dt-input').on('keyup', function () {
-    filterColumn($(this).attr('data-column'), $(this).val());
-  });
-
-  // Filter form control to default size
-  // ? setTimeout used for multilingual table initialization
-  setTimeout(() => {
-    $('.dataTables_filter .form-control').removeClass('form-control-sm');
-    $('.dataTables_length .form-select').removeClass('form-select-sm');
-  }, 200);
-
-  // validation
-  $.validator.setDefaults({
-    submitHandler: function(form){
-      var data = $(form).serialize();
-      $.ajax({
-        url: $(form).attr('action'),
-        data: data,
-        type: 'POST',
-        success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.errors) {
-            Swal.fire({
-              title: 'Warning',
-              html:  ajaxError(response.errors),
-              icon: 'warning',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          } else {
-            loadDT(dt_ajax_table, config);
-            Swal.fire({
-              title: response.success,
-              text:  response.success_details,
-              icon: 'success',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              buttonsStyling: false
-            });
-          }
-        },
-        error: function(XMLHttpRequest, textStatus, errorThrown) {
-          toastr.error("Something went wrong! Please try again");
-        }
-      });
-    }
-  });
-  $('#validation-form').validate({
-    rules: {
-      start_time: {
-        required: true,
-      },
-      end_at: {
-        required: true,
-      },
-      academic_group_id: {
-        required: true,
-      },
-      academic_struct_id: {
-        required: true,
-      },
-      course_template_header_id: {
-        required: true,
+      // ✅ Enable Print All when data loads
+      drawCallback: function(settings) {
+        const table = $(this).DataTable();
+        const hasRows = table.rows().count() > 0;
+        $('#printAll').prop('disabled', !hasRows);
       }
-    },
-    messages: {
-      start_time: {
-        required: "Please choose start date & time",
-      },
-      end_at: {
-        required: "Please choose end date & time",
-      },
-      academic_group_id: {
-        required: "Select atleast one group",
-      },
-      academic_struct_id: {
-        required: "Select atleast one level",
-      },
-      course_template_header_id: {
-        required: "Choose one template",
-      }
-    },
-    errorElement: 'span',
-    errorPlacement: function (error, element) {
-      error.addClass('invalid-feedback');
-      element.closest('.form-group').append(error);
-    },
-    highlight: function (element, errorClass, validClass) {
-      $(element).addClass('is-invalid');
-    },
-    unhighlight: function (element, errorClass, validClass) {
-      $(element).removeClass('is-invalid');
+    };
+    
+    // Destroy and reload
+    if (dataTable) {
+      dataTable.destroy();
     }
-  });
-});
+
+    // Initialize directly (avoid loadDT wrapper)
+    dataTable = $(dt_ajax_table).DataTable(config);
+  }
+}

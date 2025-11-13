@@ -25,6 +25,10 @@ use App\UniversityProgramModel;
 use App\TermUpProgramSemesterModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
+use App\Course;
+use App\Models\ActiveCourseStudentGrade;
+
 class TermsController extends Controller
 {
 	public function index(Request $request)
@@ -52,32 +56,80 @@ class TermsController extends Controller
             $terms = $terms->get();
           }
 
+          if(permissionCheck(['program_by_term','All Permission'])){
+            $program_by_term = true;
+          } else{
+            $program_by_term = false;
+          }
+
+          if(permissionCheck(['term_view_program','All Permission'])){
+            $term_view_program = true;
+          } else{
+            $term_view_program = false;
+          }
+
+          if(permissionCheck(['active_course_create','All Permission'])){
+            $active_course_create = true;
+          } else{
+            $active_course_create = false;
+          }
+          if(permissionCheck(['terms_update','All Permission'])){
+            $terms_update = true;
+          } else{
+            $terms_update = false;
+          }
+          if(permissionCheck(['student_enroll','All Permission'])) {
+            $student_enroll = true;
+          } else{
+            $student_enroll = false;
+          }
+
+          if(permissionCheck(['ecom','All Permission'])) {
+            $ecom = true;
+          } else{
+            $ecom = false;
+          }
+          if(permissionCheck(['terms_delete','All Permission'])){
+            $terms_delete = true;
+          } else{
+            $terms_delete = false;
+          }
+
+          if(permissionCheck(['terms_result_process','All Permission'])){
+            $terms_result_process = true;
+          } else{
+            $terms_result_process = false;
+          }
+
+
           return DataTables::of($terms)
 						->addIndexColumn()
-						->addColumn('term_name', function($row){
+						->addColumn('term_name', function($row) use($program_by_term){
 							//$title = '<a href="'.route('course.create_active_course',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
-
+              $title=$row->term_name;
+              if($program_by_term){
 							$title = '<a href="'.route('terms.program_by_term',$row->term_id).'" class=""  data-title="'. __("adminstaticword.Active") .' '. __('adminstaticword.Course').'">'.$row->term_name.'</a>';
+              }
 							return $title;
 						})
-						->addColumn('action', function($row){
+						->addColumn('action', function($row) use($term_view_program, $active_course_create, $terms_update, $student_enroll, $ecom, $terms_delete, $terms_result_process){
 							$btn = '';
-							if(permissionCheck(['terms_update','terms_delete','student_enroll','active_course_create','All Permission'])) {
+							if($term_view_program || $active_course_create || $terms_update || $student_enroll || $ecom || $terms_delete || $terms_result_process) {
 								$btn = '<div class="d-inline-block">
 													<a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 													<div class="dropdown-menu dropdown-menu-end m-0">';
 													
-                          if(permissionCheck(['term_view_program','All Permission'])){
+                          if($term_view_program){
                             $btn .= '<a href="'.route('terms_details.terms_wise_program_details',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms_details.terms_wise_program_details',$row->term_id).'">View Programs</a>';
                             $btn .= '<div class="dropdown-divider"></div>';
                           }
 
-                          if(permissionCheck(['active_course_create','All Permission'])){
+                          if($active_course_create){
                             $btn .= '<a href="'.route('terms.createTermActiveCourse',$row->term_id).'" class="dropdown-item auto-assign-active-course1" data-id="'.$row->term_id.'" data-action="'.route('terms.createTermActiveCourse',$row->term_id).'">Create Active Course</a>';
                             $btn .= '<div class="dropdown-divider"></div>';
                           }
 
-													if(permissionCheck(['terms_update','All Permission'])){
+													if($terms_update){
 														$btn .= '<a href="javascript:;" class="dropdown-item change-admission" data-id="'.$row->term_id.'" data-action="'.route('terms.change_admission').'" data-inverse-status="'.($row->is_admission=='n' ? "y" : "n").'">'.($row->is_admission=='n' ? "Set for Admission" : "Inactive for Admission").'</a>';
 														$btn .= '<div class="dropdown-divider"></div>';
 														$btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->term_id.'" data-action="'.route('terms.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
@@ -90,32 +142,37 @@ class TermsController extends Controller
                           // if(permissionCheck(['student_enroll','All Permission'])) {
                           //   $btn.= '<div class="dropdown-divider"></div>';
                           // }
-                          if(permissionCheck(['student_enroll','All Permission'])) {
+                          if($student_enroll) {
                             $btn.= '<div class="dropdown-divider"></div>';
                             $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['term',$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>
                                     <div class="dropdown-divider"></div>';
                           }
-                          if(permissionCheck(['ecom','All Permission'])) {
+                          if($ecom) {
                             $btn.= '<a href="'.route('sell_program.index', $row->term_id).'" class="dropdown-item">Choose Sell Program</a>
                                     <div class="dropdown-divider"></div>';
                           }
 
-													if(permissionCheck(['terms_delete','All Permission'])){
+													if($terms_delete){
 														$btn .= '
 																	<form class="form-delete" id="form_delete_'.$row->term_id.'" data-title="'.$row->term_name.'" action="'.route("terms.delete",$row->term_id).'" method="post">
 																	'.csrf_field().'
 																	<button type="submit" class="dropdown-item text-danger">Delete</button>
-																	</form>';
+																	</form>
+                                  <div class="dropdown-divider"></div>';
 													}
+                          if($terms_result_process){
+                            $btn .= '<a href="'.route('terms.result_process',$row->term_id).'" class="dropdown-item" data-id="'.$row->term_id.'" data-action="'.route('terms.result_process',$row->term_id).'">Result Process (Ending Term)</a>';
+                          }
 								$btn .= '</div>
 												</div>';
-								if(permissionCheck(['terms_update','All Permission'])){
+								if($terms_update){
 									$btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("terms.update",$row->term_id).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Term').'"><i class="text-primary ti ti-pencil"></i></a>';
 								}
 							}
 							return $btn;
 						})
 						->rawColumns(['action','term_name'])
+            
 						->make(true);
 
 			}
@@ -177,6 +234,22 @@ class TermsController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
+        $duplicateCheck = Terms::where('client_id', Auth::User()->client_id)
+          ->where('term_name', $request->term_name)
+          ->where('semester_type_id', $request->semester_type_id)
+          ->where('academic_struct_id', $request->academic_struct_id)
+          ->where('start_date', date('Y-m-d',strtotime($request->start_date)))
+          ->where('end_date', date('Y-m-d',strtotime($request->end_date)))
+          ->where('is_active', 'y') // Only check active terms
+          ->first();
+            
+        if($duplicateCheck) {
+            return \Response::json([
+                'errors' => [
+                    'duplicate' => ['A term with the same details already exists.']
+                ]
+            ]);
+        }
 				DB::beginTransaction();
 				try {
 					$term_serial_id = Terms::where('client_id', '=' , Auth::User()->client_id)->max('term_serial_id');
@@ -191,9 +264,22 @@ class TermsController extends Controller
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
 						'client_id'						=> Auth::User()->client_id,
 						'created_by'					=> Auth::User()->id,
-            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1
+            'ordering_key'        => Terms::where('client_id', '=' , Auth::User()->client_id)->max('ordering_key')+1,
+            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
+            'referral_term_id'       =>$request->referral_term_id
 					);
 					$insertId = Terms::insertGetId($input);
+          DB::table('adm_trn_term')
+            ->where('term_id', $insertId)
+            ->update([
+                'academic_year' => DB::raw("
+                    CASE
+                        WHEN YEAR(start_date) <> YEAR(end_date) 
+                            THEN CONCAT(YEAR(start_date), '-', RIGHT(YEAR(end_date), 2))
+                        ELSE YEAR(start_date)
+                    END
+                ")
+            ]);
           ActivityLog::create_activity_log('create', 'Terms', $insertId);
 					//$data->save();
 					DB::commit();
@@ -212,8 +298,9 @@ class TermsController extends Controller
 
 
 			$this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-
-        $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+      $this->data['show_referral_term'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.create')]);
@@ -265,6 +352,20 @@ class TermsController extends Controller
 			if($validator->fails()) {
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
+        // Check for duplicate record (excluding current record being updated)
+        $duplicateCheck = Terms::where('client_id', Auth::User()->client_id)
+                              ->where('term_name', $request->term_name)
+                              ->where('semester_type_id', $request->semester_type_id)
+                              ->where('academic_struct_id', $request->academic_struct_id)
+                              ->where('start_date', date('Y-m-d',strtotime($request->start_date)))
+                              ->where('end_date', date('Y-m-d',strtotime($request->end_date)))
+                              ->where('is_active', 'y')
+                              ->where('term_id', '!=', $id) // Exclude current record
+                              ->first();
+        
+        if($duplicateCheck) {
+          return \Response::json(['error' => 'A semester with this name, type, and promotion details already exists.']);
+        }
 				DB::beginTransaction();
 				try {
 					$data = Terms::findOrFail($id);
@@ -275,9 +376,24 @@ class TermsController extends Controller
 						'semester_type_id'=>$request->semester_type_id,
 						'start_date' 					=> date('Y-m-d',strtotime($request->start_date)),
 						'end_date' 						=> date('Y-m-d',strtotime($request->end_date)),
+            'is_department_specific' => $request->has('is_department_specific') ? 'y' : 'n',
+            'referral_term_id'       =>$request->referral_term_id,
 						'updated_by'					=> Auth::User()->id	
 					);
 					$data->update($input);
+
+          DB::table('adm_trn_term')
+            ->where('term_id', $id)
+            ->update([
+                'academic_year' => DB::raw("
+                    CASE
+                        WHEN YEAR(start_date) <> YEAR(end_date) 
+                            THEN CONCAT(YEAR(start_date), '-', RIGHT(YEAR(end_date), 2))
+                        ELSE YEAR(start_date)
+                    END
+                ")
+            ]);
+
           ActivityLog::create_activity_log('update', 'Terms', $id);
 					DB::commit();
 
@@ -290,12 +406,17 @@ class TermsController extends Controller
 				}
 			}
 		} else {
-			$this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
+			// $this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')->findOrFail($id);
+      $this->data['row'] = Terms::join('adm_mst_semester_type as st','st.semester_type_id','adm_trn_term.semester_type_id')
+        ->select('adm_trn_term.*')
+        ->findOrFail($id);
+
 			//$this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['examination_name_list'] = SemesterTypeModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
 
-
+        $this->data['referral_term'] = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
         $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['show_referral_term'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('is_copy_prev_yr_course_structure', 'y')->exists();
 
 			$formHtml = view(theme_admin.'.terms.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('terms.update', $id)]);
@@ -339,6 +460,7 @@ class TermsController extends Controller
   }
 
 
+  
   public function change_admission(Request $request)
   {
 
@@ -549,7 +671,9 @@ class TermsController extends Controller
     if(!permissionCheck(['program_list', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $client_id = Auth::User()->client_id;
+    $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
 
     if ($request->ajax())
     {
@@ -569,7 +693,11 @@ class TermsController extends Controller
           ->where('adm_mst_university_program.client_id', '=' , Auth::User()->client_id)
           ->where('c.term_id', '=' , $term_id)
           ->groupBy('adm_mst_university_program.university_program_id');
-
+          
+          if(!empty($parentChildAccount))
+          {
+            $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
+          }
           if($request->name)
           {
             $programs = $programs->where('adm_mst_university_program.name','like','%'.$request->name.'%');
@@ -595,7 +723,24 @@ class TermsController extends Controller
                 if($request->input('search.value')){
                   $programs = $programs->get();
                 }
-        
+        if(permissionCheck(['student_enroll','All Permission'])) {
+          $student_enroll = true;
+        } else{
+          $student_enroll = false;
+        }
+
+        if(permissionCheck(['programbytermSemester','All Permission'])) {
+          $programbytermSemester = true;
+        } else{
+          $programbytermSemester = false;
+        }
+
+        if(permissionCheck(['course_wise_students','All Permission'])) {
+          $course_wise_students = true;
+        } else{
+          $course_wise_students = false;
+        }
+
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -606,30 +751,30 @@ class TermsController extends Controller
                 $name = $row->number_student;
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($student_enroll, $programbytermSemester, $course_wise_students){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
                             
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if($student_enroll) {
                                 $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term',$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                               }
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if($student_enroll) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
-                              if(permissionCheck(['programbytermSemester','All Permission'])) {
+                              if($programbytermSemester) {
                               $btn.= '<a href="'.route('terms.programbytermSemester',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Semester wise students</a>'; 
                               }
 
-                              if(permissionCheck(['programbytermSemester','All Permission'])) {
+                              if($programbytermSemester) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
-                              if(permissionCheck(['course_wise_students','All Permission'])) {
+                              if($course_wise_students) {
                                 $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id]).'" class="dropdown-item change-status">Course wise students</a>';
                               }
 
@@ -711,6 +856,18 @@ class TermsController extends Controller
         'c.term_id',
         DB::raw('count(DISTINCT ps.user_id) as number_student')
       ]);
+
+        if(permissionCheck(['student_enroll','All Permission'])) {
+          $student_enroll = true;
+        } else{
+          $student_enroll = false;
+        }
+
+        if(permissionCheck(['course_wise_students','All Permission'])) {
+          $course_wise_students = true;
+        } else{
+          $course_wise_students = false;
+        }
           
         return DataTables::of($programs)
               ->addIndexColumn()
@@ -722,22 +879,22 @@ class TermsController extends Controller
                 $name = $row->number_student;
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($student_enroll, $course_wise_students){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if($student_enroll) {
                                 $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program_term_semester',$row->university_program_id,$row->program_id,$row->term_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
                               }
 
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
+                              if($student_enroll) {
                                 $btn.= '<div class="dropdown-divider"></div>';
                               }
 
-                              if(permissionCheck(['course_wise_students','All Permission'])) {
+                              if($course_wise_students) {
                                 $btn.= '<a href="'.route('terms.course_wise_students',[$row->university_program_id,$row->term_id,$row->program_id]).'" class="dropdown-item change-status">Course wise student</a>';
                               }
 
@@ -776,13 +933,12 @@ class TermsController extends Controller
         
 
 
-      $subQueryCourses = DB::table('courses as c')
+      $subQueryCourses = Course::from('courses as c')
       ->leftJoin('adm_tran_course_student as cs', 'c.id', '=', 'cs.course_id')
       ->select('c.id', 'c.term_id', 'c.mst_courses_id', 'c.title', DB::raw('COUNT(DISTINCT cs.user_id) AS course_n_student'))
       ->groupBy('c.id');
 
-      $query = DB::table('adm_mst_university_program')
-      ->join('adm_tran_academic_struct as as', 'as.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
+      $query = UniversityProgramModel::join('adm_tran_academic_struct as as', 'as.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
       ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'adm_mst_university_program.university_program_id')
       ->joinSub($subQueryCourses, 'c', function ($join) {
           $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id');
@@ -829,9 +985,10 @@ class TermsController extends Controller
   }
 
 
+
   public function createTermActiveCourse(Request $request, $term_id = null){
     $this->data['term_id'] = $term_id;
-
+    
     $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
     if($request->isMethod('post')) {
 
@@ -875,7 +1032,7 @@ class TermsController extends Controller
 
 
 
-      $this->data['term_details'] = DB::table('adm_trn_term')->select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
+      $this->data['term_details'] = Terms::select('term_name','term_id','start_date','end_date')->where(['client_id' => Auth::User()->client_id, 'term_id' => $term_id])->first();
 
 
       $sub_con = '';
@@ -968,5 +1125,4 @@ class TermsController extends Controller
       return view(theme_admin.'.terms.create_active_course', $this->data);
     }
   }
-
 }

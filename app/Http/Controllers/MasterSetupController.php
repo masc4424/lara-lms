@@ -30,6 +30,21 @@ use App\PoAccountModel;
 use App\DegreeTypeModel;
 use App\FileFormat;
 use App\CustomLinkModel;
+use App\GroupModel;
+use App\ClientSettingsValueModel;
+use App\Models\MasterSetupTableCheck;
+use App\CategoryCalenderActivityModel;
+use App\VenueTypeModel;
+use App\QuestionTypeModel;
+use App\CourseTypeModel;
+use App\Models\MasterSetupHeader;
+use App\Models\MasterSetupHeaderGroup;
+use App\Models\ResultFormateMarksDivision;
+use App\Models\CoursetypeDegreetypeMapping;
+use App\MstCourse;
+use App\ResultFormateModel;
+use App\AuthorityModel;
+use App\Helpers\ImageHelper;
 
 class MasterSetupController extends Controller
 {
@@ -37,7 +52,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession', 'All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession','master_setup_groups','master_setup_category_calender_activity', 'master_setup_venue_type', 'bulk_assign_grading_scheme', 'master_setup_authority', 'All Permission'];
   }
   
   /**
@@ -46,85 +61,206 @@ class MasterSetupController extends Controller
    * @return \Illuminate\Http\Response
    */
 
+  // public function index(Request $request)
+  // {
+  //   if(!permissionCheck($this->permissions)){
+  //     return redirect()->back()->withErrors(trans('flash.NoPermission'));
+  //   }
+  //   if ($request->ajax()) {
+  //     return $this->master_setup_data($request);
+  //   }
+  //   $headers = DB::table('master_setup_header')
+  //       ->where('is_active', 'y')
+  //       //->where('master_setup_group_code', 'examination')
+  //       ->orderBy('ordering', 'asc')
+  //       ->get();
+  //   $this->data['headers'] = [];
+  //   foreach($headers as $key => $header)
+  //   {
+  //     if(permissionCheck([$header->code,'All Permission'])) {
+  //       $this->data['headers'][] = $header;
+  //     }
+  //   }
+
+  //   $group_code = [];
+  //   foreach($this->data['headers'] as $head) {
+  //     $group_code[] = $head->master_setup_group_code;
+  //   } 
+
+  //   $group_headers = DB::table('master_setup_header_group')
+  //   ->where('is_active', 'y')
+  //   ->whereIn('group_code', $group_code)
+  //   ->orderBy('ordering', 'asc')
+  //   ->get();
+  //   $this->data['group_headers'] = [];
+    
+  //   foreach($group_headers as $key1 => $group_header)
+  //   {
+  //       $this->data['group_headers'][] = $group_header;
+  //   }
+  //   $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+  //   $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+  //   return view(theme_admin.'.master_setup.index',$this->data);
+  // }
+
   public function index(Request $request)
   {
-    if(!permissionCheck($this->permissions)){
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-    if ($request->ajax()) {
-      return $this->master_setup_data($request);
-    }
-    $headers = DB::table('master_setup_header')
-        ->where('is_active', 'y')
-        ->where('master_setup_group_code', 'examination')
-        ->orderBy('ordering', 'asc')
-        ->get();
-    $this->data['headers'] = [];
-    foreach($headers as $key => $header)
-    {
-      if(permissionCheck([$header->code,'All Permission'])) {
-        $this->data['headers'][] = $header;
+      if(!permissionCheck($this->permissions)){
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-    }
+      if ($request->ajax()) {
+          return $this->master_setup_data($request);
+      }
+      
+      $all_headers = MasterSetupHeader::where('is_active', 'y')
+          ->orderBy('ordering', 'asc')
+          ->get();
+      
+      $accessible_group_codes = [];
+      foreach($all_headers as $header) {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $accessible_group_codes[$header->master_setup_group_code] = true;
+          }
+      }
+  
+      $group_headers = MasterSetupHeaderGroup::where('is_active', 'y')
+          ->whereIn('group_code', array_keys($accessible_group_codes))
+          ->orderBy('ordering', 'asc')
+          ->get();
+  
+      $this->data['group_headers'] = [];
+      foreach($group_headers as $key1 => $group_header)
+      {
+          $this->data['group_headers'][] = $group_header;
+      }
+  
+      $selected_group_code = $request->has('group_code') ? $request->get('group_code') : ($this->data['group_headers'][0]->group_code ?? '');
+  
+      $headers = MasterSetupHeader::where('is_active', 'y')
+          ->where('master_setup_group_code', $selected_group_code)
+          ->orderBy('ordering', 'asc')
+          ->get();
+  
+      $this->data['headers'] = [];
+      foreach($headers as $key => $header)
+      {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $this->data['headers'][] = $header;
+          }
+      }
+      
+      $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
+      $this->data['group_code'] = $selected_group_code;
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 
-    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
-    $this->data['group_headers'] = [];
-    foreach($group_headers as $key1 => $group_header)
-    {
-        $this->data['group_headers'][] = $group_header;
-    }
-    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
-
-    return view(theme_admin.'.master_setup.index',$this->data);
+      return view(theme_admin.'.master_setup.index',$this->data);
   }
 
+  // public function group(Request $request, $group_code)
+  // {
+  //   if(!permissionCheck($this->permissions)){
+  //     return redirect()->back()->withErrors(trans('flash.NoPermission'));
+  //   }
+    
+  //   if ($request->ajax()) {
+  //     return $this->master_setup_data($request);
+  //   }
+
+  //   $headers = DB::table('master_setup_header')
+  //       //->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
+  //       // ->where('master_setup_header.group_code', $group_code)
+  //       // ->where('master_setup_header.is_active', 'y')
+  //       // ->orderBy('master_setup_header.ordering', 'asc')
+  //       ->where('is_active', 'y')
+  //       ->where('master_setup_group_code', $group_code)
+  //       ->orderBy('ordering', 'asc')
+  //       ->get();
+
+  //   $this->data['headers'] = [];
+  //   foreach($headers as $key => $header)
+  //   {
+  //     if(permissionCheck([$header->code,'All Permission'])) {
+  //       $this->data['headers'][] = $header;
+  //     }
+  //   }
+
+  //   $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
+  //   $this->data['group_headers'] = [];
+  //   foreach($group_headers as $key1 => $group_header)
+  //   {
+  //       $this->data['group_headers'][] = $group_header;
+  //   }
+
+  //   $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
+  //   $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+
+  //   return view(theme_admin.'.master_setup.index',$this->data);
+  // }
+
+  
   public function group(Request $request, $group_code)
   {
-    if(!permissionCheck($this->permissions)){
-      return redirect()->back()->withErrors(trans('flash.NoPermission'));
-    }
-    
-    if ($request->ajax()) {
-      return $this->master_setup_data($request);
-    }
-
-    $headers = DB::table('master_setup_header')
-        //->join('master_setup_header_group', 'master_setup_header.master_setup_group_code', '=', 'master_setup_header_group.group_code')
-        // ->where('master_setup_header.group_code', $group_code)
-        // ->where('master_setup_header.is_active', 'y')
-        // ->orderBy('master_setup_header.ordering', 'asc')
-        ->where('is_active', 'y')
-        ->where('master_setup_group_code', $group_code)
-        ->orderBy('ordering', 'asc')
-        ->get();
-
-    $this->data['headers'] = [];
-    foreach($headers as $key => $header)
-    {
-      if(permissionCheck([$header->code,'All Permission'])) {
-        $this->data['headers'][] = $header;
+      if(!permissionCheck($this->permissions)){
+          return redirect()->back()->withErrors(trans('flash.NoPermission'));
       }
-    }
+      
+      if ($request->ajax()) {
+          return $this->master_setup_data($request);
+      }
 
-    $group_headers = DB::table('master_setup_header_group')->where('is_active','y')->orderBy('ordering','asc')->get();
-    $this->data['group_headers'] = [];
-    foreach($group_headers as $key1 => $group_header)
-    {
-        $this->data['group_headers'][] = $group_header;
-    }
+      // Get headers for current group
+      $headers = MasterSetupHeader::where('is_active', 'y')
+          ->where('master_setup_group_code', $group_code)
+          ->orderBy('ordering', 'asc')
+          ->get();
+      
 
-    $this->data['code'] = $request->has('code') ? $request->get('code') : $this->data['headers'][0]->code;
-    $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : $this->data['group_headers'][0]->group_code;
+      $this->data['headers'] = [];
+      foreach($headers as $key => $header)
+      {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $this->data['headers'][] = $header;
+          }
+      }
 
-    return view(theme_admin.'.master_setup.index',$this->data);
+      // Get ALL headers to determine which groups have accessible headers
+      $all_headers = MasterSetupHeader::where('is_active', 'y')
+          ->get();
+
+      // Filter headers by permission and collect group codes
+      $accessible_group_codes = [];
+      foreach($all_headers as $header) {
+          if(permissionCheck([$header->code,'All Permission'])) {
+              $accessible_group_codes[$header->master_setup_group_code] = true;
+          }
+      }
+
+      // Get group headers only for groups that have accessible headers
+      $group_headers = MasterSetupHeaderGroup::where('is_active', 'y')
+          ->whereIn('group_code', array_keys($accessible_group_codes))
+          ->orderBy('ordering', 'asc')
+          ->get();
+
+      $this->data['group_headers'] = [];
+      foreach($group_headers as $key1 => $group_header)
+      {
+          $this->data['group_headers'][] = $group_header;
+      }
+
+      $this->data['code'] = $request->has('code') ? $request->get('code') : ($this->data['headers'][0]->code ?? '');
+      $this->data['group_code'] = $request->has('group_code') ? $request->get('group_code') : ($this->data['group_headers'][0]->group_code ?? '');
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
+  
+      // dd($this->data['client_setting']);
+
+      return view(theme_admin.'.master_setup.index',$this->data);
   }
-
   public function master_setup_data(Request $request)
   {
     // if ($request->ajax()) {
       $header_code = $request->header_code;
-      $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+      $master_setup = MasterSetupHeader::where('code',$header_code)->first();
       $model_name = $master_setup->model_name;
       $primary_key = app("App\\".$model_name)->getKeyName();
       if($header_code=='omp'){
@@ -147,7 +283,7 @@ class MasterSetupController extends Controller
       }
       /////////////////////////////// Start For FAQ Section ////////////////////////////////
       else if($header_code=='master_setup_faq'){
-        $results = DB::table('adm_tran_faq AS atf')->join('adm_mst_faq_categories as amfc','amfc.faq_categories_id','=','atf.faq_categories_id')->select(
+        $results = FaqModel::from('adm_tran_faq AS atf')->join('adm_mst_faq_categories as amfc','amfc.faq_categories_id','=','atf.faq_categories_id')->select(
           'amfc.name AS category_name'
           ,'atf.faq_id AS faq_id'
           ,'atf.client_id AS client_id'
@@ -191,7 +327,7 @@ class MasterSetupController extends Controller
         // ->where('ampo.is_pso', 'n');
 
         //dd($request);
-        $results = DB::table('adm_mst_degree_type as dt')
+        $results = DegreeTypeModel::from('adm_mst_degree_type as dt')
         ->leftJoin('adm_mst_po as mp', 'mp.degree_type_id', '=', 'dt.degree_type_id')
         ->where('dt.client_id', Auth::User()->client_id);
 
@@ -219,11 +355,16 @@ class MasterSetupController extends Controller
       }
       /////////////////////////////// End For CO PO Section ///////////////////////
       else if($header_code=='master_setup_external_link'){
-        $results = DB::table('adm_mst_custom_link as cl')
+        $results = CustomLinkModel::from('adm_mst_custom_link as cl')
         ->where('cl.client_id', Auth::User()->client_id)
         ->select('cl.*',
           'cl.display_text AS name'
       );
+
+      }
+
+      else if($header_code=='bulk_assign_grading_scheme'){
+        $results = $gdAssign = MstCourse::getAssignedGDMstCourseList();       
 
       }
       else if($header_code=='master_setup_semester_type') {
@@ -238,7 +379,9 @@ class MasterSetupController extends Controller
 
       $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
       $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
+      //dd($results);
 
+      $index = 0;
       return DataTables::of($results)
         ->addIndexColumn()
         ->filter(function ($query) use ($request, $header_code) {
@@ -283,6 +426,10 @@ class MasterSetupController extends Controller
             else if($header_code=='master_setup_faq') {
               return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
             }
+            else if($header_code=='bulk_assign_grading_scheme') {
+              return $row->course_name;
+            }
+            
             else if($header_code=='master_setup_po') {
               return '<div class="truncate">'.$row->degree_type_name.'</div>';
             } else {
@@ -355,169 +502,244 @@ class MasterSetupController extends Controller
               return '';
             }
         })*/
+
+        ->addColumn('gd_name', function($row) use($primary_key, $master_setup, $header_code) {
+           if($header_code=='bulk_assign_grading_scheme') {
+            return $row->gd_name;
+          }
+        })
+        ->addColumn('sr_no', function($row) use($index, $master_setup, $header_code) {
+           if($header_code=='master_setup_authority') {
+            return ++$index;
+          }
+        })
+        ->addColumn('signature', function($row) use($primary_key, $master_setup, $header_code) {
+          if ($header_code == 'master_setup_authority') {
+            $signaturePath = null;
+            $imageHtml = '';
+
+            if (!empty($row->signature) && ImageHelper::file_exists_check('signature/' . $row->signature)) {
+              $signaturePath = ImageHelper::file_get_path('signature/' . $row->signature);
+              $imageHtml = '<img src="' . $signaturePath . '" alt="Signature" style="width:80px; height:auto;">';
+            } else {
+              $shortname = strtoupper(substr($row->name ?? 'NA', 0, 2));
+              $imageHtml = '-';
+            }
+
+           return '<div class="text-center">' . $imageHtml . '</div>';
+          }
+
+          return ''; // return empty if not authority
+        })
+
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
-          $btn = '<div class="d-inline-block">
-            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-            <div class="dropdown-menu dropdown-menu-end m-0">';
+          if($header_code == "master_setup_authority") {
+            $btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" 
+                      data-action="'.route("master_setup.upload_signature",$row->$primary_key).'" 
+                      data-title="'.__('adminstaticword.Upload').' '.__('adminstaticword.Signature').'">
+                      <i class="text-primary ti ti-upload"></i>
+                    </a>';
+            return $btn;
+          }
+          else {
+            $btn = '<div class="d-inline-block">
+              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              <div class="dropdown-menu dropdown-menu-end m-0">';
 
-            if($header_code=='master_setup_faq') {
+              if($header_code=='master_setup_faq') {
 
-              if(($row->client_id == Auth::user()->client_id) ||  (Auth::user()->client_id == '1'))
-              {
-                $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
-
-                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-                $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
-                    '.csrf_field().'
-                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>
-                  </div>';
-              }
-
-            }
-            else if($header_code=='master_setup_po') {
-
-
-                $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
-               // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
-
-                $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
-                    '.csrf_field().'
-                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                    <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
-                    <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>
-                  </div>';
-
-                // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-                // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
-                //     '.csrf_field().'
-                //     <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                //     <button type="submit" class="dropdown-item text-danger">Delete</button>
-                //     </form>
-                //   </div>';
-                $btn .='';
-
-            }
-            else
-            {
-
-              if($header_code=='master_setup_section')
-              {
-
-
-
-                if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
+                if(($row->client_id == Auth::user()->client_id) ||  (Auth::user()->client_id == '1'))
                 {
-                  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                 
-                    $btn .='<div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                      '.csrf_field().'
-                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>';
-                }
-                else
-                {
-                  if(empty($ParentAccount))
-                  {
-                    
+                  if($master_setup->has_edit_option == 'y'){
+                    $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
+                  }
 
-
-                    $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                 
-                    $btn .='<div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                      '.csrf_field().'
-                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>';
-                    
-
-
+                  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                  if($master_setup->has_delete_option == 'y') {
+                    $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
+                        '.csrf_field().'
+                        <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>';
                   }
                 }
 
-                
+              }
+              else if($header_code=='master_setup_po') {
 
+
+                  $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
+                // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
+
+                if($master_setup->has_delete_option == 'y') {
+                    $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
+                        '.csrf_field().'
+                        <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                        <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
+                        <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>';
+                }
+
+                  // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                  // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
+                  //     '.csrf_field().'
+                  //     <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                  //     <button type="submit" class="dropdown-item text-danger">Delete</button>
+                  //     </form>
+                  //   </div>';
+                  $btn .='';
+
+              }
+              else if($header_code=='bulk_assign_grading_scheme') {                
+                  $btn .='<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->course_name.'" action="'.route("master_setup.delete_gradingScheme",$row->$primary_key).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
               }
               else
               {
 
-
-                if($master_setup->has_details=='y') {
-                  $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
-                }
-
-                if ($header_code == 'master_setup_partial_mark_rules') {
-                  $btn .= '<a href="' . route('partial_marks_set_rules.index', [$row->$primary_key]) . '" class="dropdown-item">Set Rules</a>';
-                } 
-
-                if($header_code=='master_setup_degree_type') {
-                  $btn .='<a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route('master_setup.assignedCourseTypeToDegreeType',$row->$primary_key).'" data-title="Course Type Mapping">Course Type Mapping</a><div class="dropdown-divider"></div>';
-                }
-
-                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                if($header_code!='omp')
+                if($header_code=='master_setup_section')
                 {
-                  $btn .='<div class="dropdown-divider"></div>
-                    <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                    '.csrf_field().'
-                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>
-                  </div>';
-                }
-
-
-              }
 
 
 
-              
-            }
-            $btn .='</div>';
-            if($header_code!='master_setup_faq')
-            {
-              if($header_code=='master_setup_section')
-              {
-                if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
-                {
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                  if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
+                  {
+                    $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                  
+                    if($master_setup->has_delete_option == 'y') {
+                      $btn .='<div class="dropdown-divider"></div>
+                        <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                        '.csrf_field().'
+                        <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>';
+                    }
+                  }
+                  else
+                  {
+                    if(empty($ParentAccount))
+                    {
+                      
+
+
+                      $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                  
+                      if($master_setup->has_delete_option == 'y') {
+                        $btn .='<div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                          '.csrf_field().'
+                          <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>
+                        </div>';
+                      }
+                      
+
+
+                    }
+                  }
+
+                  
+
                 }
                 else
                 {
 
-                 
-                  if(empty($ParentAccount) || (count($ParentAccount) == 1))
+
+                  if($master_setup->has_details=='y') {
+                    $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
+                  }
+
+                  if ($header_code == 'master_setup_partial_mark_rules') {
+                    $btn .= '<a href="' . route('partial_marks_set_rules.index', [$row->$primary_key]) . '" class="dropdown-item">Set Rules</a>';
+                  } 
+
+                  if($header_code=='master_setup_degree_type') {
+                    $btn .='<a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route('master_setup.assignedCourseTypeToDegreeType',$row->$primary_key).'" data-title="Course Type Mapping">Course Type Mapping</a><div class="dropdown-divider"></div>';
+                  }
+
+                  if($header_code != 'bulk_assign_grading_scheme'){
+                    $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                  }
+                  
+                  if($header_code!='omp' && $master_setup->has_delete_option == 'y')
                   {
+                    $btn .='<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
+                  }
+
+
+                }
+
+
+
+                
+              }
+              $btn .='</div>';
+              if($header_code!='master_setup_faq')
+              {
+                if($header_code=='master_setup_section')
+                {
+                  if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
+                  {
+                    if($master_setup->has_edit_option == 'y') {
+                      $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
+                  }
+                  else
+                  {
+
+                  
+                    if(empty($ParentAccount) || (count($ParentAccount) == 1))
+                    {
+                      if($master_setup->has_edit_option == 'y') {
+                        $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                      }
+                    }
+                  }
+
+                  
+
+                }
+                else if($header_code=='master_setup_po')
+                {
+                  
+                  // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
+
+                }
+                else if($header_code=='bulk_assign_grading_scheme')
+                {
+                  
+                  // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
+
+                }
+                
+                else
+                {
+                  if($master_setup->has_edit_option == 'y') {
                     $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                 }
-
                 
-
               }
-              else if($header_code=='master_setup_po')
-              {
-                
-                 // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
-
-              }
-              else
-              {
-                $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
-              }
-              
-            }
-          return $btn;
+            return $btn;
+          }
         })
-        ->rawColumns(['name','action','po_count','po_status_count'])
+        ->rawColumns(['name','gd_name','action','po_count','po_status_count','signature'])
         ->make(true);
     //}
   }
@@ -538,12 +760,41 @@ class MasterSetupController extends Controller
       if($request->header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
+      
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['duration_unit_in_months'] = 'required';
       }
+      elseif ($request->header_code == 'bulk_assign_grading_scheme') {
+        $rule['mst_courses_id'] = 'required';
+        $rule['result_formate_header_id'] = 'required';
+      }
        else {
           $rule['name'] = 'required';
+      }
+      $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
+      $model_name = $master_setup->model_name;
+      $model_class = "App\\".$model_name;
+
+      // Case-insensitive duplicate name checking (except for external_link which doesn't use name)
+      if($request->header_code != 'master_setup_external_link' && !empty($request->name) && $request->header_code != 'bulk_assign_grading_scheme') {
+          $duplicate_check_query = $model_class::where('client_id', Auth::User()->client_id)
+              ->whereRaw('LOWER(name) = ?', [strtolower($request->name)]);
+          $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+          // Special handling for sections with parent structure
+          if($request->header_code == 'master_setup_section') {
+              $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+          }
+          
+          $exists = $duplicate_check_query->exists();
+          
+          if ($exists) {
+              $display_name = $request->name;
+              return \Response::json([
+                  'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+              ]);
+          }
       }
 			$validator = Validator::make($request->all(),$rule);
 			if($validator->fails()) {
@@ -573,7 +824,8 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
-            
+            $input['manual_order'] = $request->manual_order;
+
             $section_name = $request->name;
 
             $exists = SectionModel::whereIn('academic_struct_id', $parent_structure)->where('name', $section_name)->exists();
@@ -582,7 +834,7 @@ class MasterSetupController extends Controller
               return \Response::json([
                 'errors' => ['name' => ["The '{$section_name}' already exists under the selected parent structure."]]
               ]);
-            }
+            }    
           }
           if($request->header_code == 'master_setup_semester_type')
           {
@@ -595,6 +847,10 @@ class MasterSetupController extends Controller
           {
             $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
           } 
+          if($request->header_code == 'master_setup_category_calender_activity')
+          {
+            $input['code'] = $request->code;
+          }
           if($request->header_code == 'master_setup_external_link') {
             $input['display_text'] = $request->display_text;
             $input['custom_link'] = $request->custom_link;
@@ -605,12 +861,33 @@ class MasterSetupController extends Controller
             $input['is_active'] = $request->has('is_active') ? 'y' : 'n';
             
          }
-          $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
-          $model_name = $master_setup->model_name;
-					$data = app("App\\".$model_name)::create($input);
-					$data->save();
+
+          if($request->header_code == 'bulk_assign_grading_scheme')
+          {
+            $result_formate_header_id = $request->result_formate_header_id;
+            $mst_courses_id = $request->mst_courses_id;
+
+            if(!empty($mst_courses_id)){
+              foreach($mst_courses_id as $val){
+                $gdAssign = MstCourse::where(['client_id' => Auth::user()->client_id, 'mst_courses_id' => $val])->update(['result_formate_header_id' => $result_formate_header_id]);
+              }
+            }
+            
+            $data_title = $master_setup->empty_title;
+          }
+          else
+          {
+            $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
+            $model_name = $master_setup->model_name;
+            $data = app("App\\".$model_name)::create($input);
+            $data->save();
+
+            $data_title = $data->name;
+          }         
+
+
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->name])]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>$master_setup->name]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data_title])]);
 				}
 				catch(Exception $e) {
 
@@ -621,12 +898,42 @@ class MasterSetupController extends Controller
 		} else {
 			$this->data['header_code'] = $request->header_code;
       if($request->header_code == 'master_setup_question_type') {
-        $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+          try {
+              // Try to query with current user's client_id
+              $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                  ->where('client_id', Auth::User()->client_id)
+                  ->distinct()
+                  ->orderBy('menual_order')
+                  ->get(['question_type_id', 'name']);
+                  
+              // If no records found for current client, try client_id = 1
+              if ($this->data['mst_question_type']->isEmpty()) {
+                  $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                      ->where('client_id', 1)
+                      ->distinct()
+                      ->orderBy('menual_order')
+                      ->get(['question_type_id', 'name']);
+              }
+          } catch (\Exception $e) {
+              // If client_id column doesn't exist or any error, get all active records
+              $this->data['mst_question_type'] = QuestionTypeModel::where('is_active', 'y')
+                  ->distinct()
+                  ->orderBy('menual_order')
+                  ->get(['question_type_id', 'name']);
+          }
       }
       if($request->header_code == 'master_setup_semester_type') {
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
+
+      if($request->header_code == 'bulk_assign_grading_scheme') {
+        $this->data['mst_courses'] = MstCourse::getUnassignedGDMstCourseList();
+        $this->data['gd_schemes'] = ResultFormateModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
+      }
+
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
+      //dd($this->data['header_code']);
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.create')]);
 		}
@@ -642,7 +949,7 @@ class MasterSetupController extends Controller
 	public function update(Request $request, $id)
 	{
     $header_code = $request->header_code;
-    $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+    $master_setup = MasterSetupHeader::where('code',$header_code)->first();
     $model_name = $master_setup->model_name;
 		if($request->isMethod('post')) { 
 			$rule  =  array(
@@ -652,9 +959,18 @@ class MasterSetupController extends Controller
       if($header_code == 'master_setup_external_link') {
         $rule['display_text'] = 'required';
         $rule['custom_link'] = 'required|url';
+        $rule['colorOptions'] = 'required';
       } elseif ($request->header_code == 'master_setup_semester_nature') {
         $rule['name'] = 'required';
         $rule['duration_unit_in_months'] = 'required';
+
+      }
+      elseif ($request->header_code == 'bulk_assign_grading_scheme') {
+        $rule['mst_courses_id'] = 'required';
+        $rule['result_formate_header_id'] = 'required';
+      }
+      elseif ($request->header_code == 'master_setup_authority') {
+        $rule['signature'] = 'required';
       }
       else {
           $rule['name'] = 'required';
@@ -664,6 +980,30 @@ class MasterSetupController extends Controller
 				return \Response::json(['errors'=>$validator->errors()]);
 			} else {
           $parent_structure = CommonModel::parentChildAccountStructure($request->academic_struct_id);
+
+          if($header_code != 'master_setup_external_link' && !empty($request->name) && $request->header_code != 'bulk_assign_grading_scheme') {
+              // Get the model instance to find the primary key
+              $model_instance = app("App\\".$model_name);
+              $primary_key = $model_instance->getKeyName();
+              
+              $duplicate_check_query = $model_instance::where('client_id', Auth::User()->client_id)
+                  ->whereRaw('LOWER(name) = ?', [strtolower($request->name)])
+                  ->where($primary_key, '!=', $id); // Exclude current record from duplicate check
+              
+              // Special handling for sections with parent structure
+              if($header_code == 'master_setup_section') {
+                  $duplicate_check_query->whereIn('academic_struct_id', $parent_structure);
+              }
+              
+              $exists = $duplicate_check_query->exists();
+              
+              if ($exists) {
+                  $display_name = $request->name;
+                  return \Response::json([
+                      'errors' => ['name' => ["The '<strong>{$display_name}</strong>' already exists. Names are case-insensitive."]]
+                  ]);
+              }
+          }
 
 				 DB::beginTransaction();
 				try {
@@ -675,6 +1015,14 @@ class MasterSetupController extends Controller
           if($header_code != 'master_setup_external_link') {
             $input['name'] = $request->name;
           }
+          if($request->header_code == 'master_setup_course_type')
+          {
+              $input['is_elective'] = $request->has('is_elective') ? 'y' : 'n';
+          }
+          if($request->header_code == 'master_setup_category_calender_activity')
+          {
+            $input['code'] = $request->code;
+          }
           if($request->header_code == 'master_setup_question_type')
           {
             $input['question_type_id'] = !empty($request->question_type_id) ? $request->question_type_id : 5;
@@ -684,6 +1032,7 @@ class MasterSetupController extends Controller
           if($request->header_code == 'master_setup_section')
           {
             $input['academic_struct_id'] = $request->academic_struct_id;
+            $input['manual_order'] = $request->manual_order;
             
             $section_name = $request->name;
 
@@ -713,9 +1062,41 @@ class MasterSetupController extends Controller
             $input['is_admin'] = $request->has('is_admin') ? 'y' : 'n';
             $input['is_active'] = $request->has('is_active') ? 'y' : 'n';
           }  
-					$data->update($input);
+
+
+          if($request->header_code == 'bulk_assign_grading_scheme')
+          {
+            $result_formate_header_id = $request->result_formate_header_id;
+            $mst_courses_id = $request->mst_courses_id;
+            $gdAssign = MstCourse::where(['client_id' => Auth::user()->client_id, 'mst_courses_id' => $mst_courses_id])->update(['result_formate_header_id' => $result_formate_header_id]);
+            $data_title = $master_setup->empty_title;
+          }
+
+          if($request->header_code == 'master_setup_authority')
+          {
+            $data = app("App\\".$model_name)::findOrFail($id);
+
+            if ($request->hasFile('signature')) {
+              $file = $request->file('signature');
+              $filename = ImageHelper::file_upload($file, 'signature', $data->signature);
+              $data->signature = $filename;
+            }
+
+            $data->updated_by = Auth::user()->id;
+            $data->save();
+
+            $data_title = $data->name;
+          }
+
+          else
+          {
+            $data->update($input);
+            $data_title = $data->name;
+          }
+
+					
 					DB::commit();
-					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data->name])]);
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>$master_setup->name]), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>$data_title])]);
 				}
 				catch(Exception $e) {
 					DB::rollback(); 
@@ -726,12 +1107,17 @@ class MasterSetupController extends Controller
 			$this->data['row'] = app("App\\".$model_name)::findOrFail($id);
       $this->data['header_code'] = $header_code;
       if($request->header_code == 'master_setup_question_type') {
-        $this->data['mst_question_type'] = DB::table('adm_mst_question_type')->where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
+        $this->data['mst_question_type'] = QuestionTypeModel::where('is_active','y')->orderBy('menual_order')->get(['question_type_id','name']);
       }
       if($request->header_code == 'master_setup_semester_type') {
         $this->data['semester_nature'] = SemesterNatureModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get();
       }
+      if($request->header_code == 'bulk_assign_grading_scheme') {
+        $this->data['mst_courses'] = MstCourse::getAssignedGDMstCourseList();
+        $this->data['gd_schemes'] = ResultFormateModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
+      }
       $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['client_setting'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('is_section_order');
 			$formHtml = view(theme_admin.'.master_setup.form', $this->data)->render();
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.update', $id)]);
 		}
@@ -746,7 +1132,7 @@ class MasterSetupController extends Controller
 
   public function details(Request $request, $hid, $id)
   {
-    $master_setup = DB::table('master_setup_header')->where('id',$hid)->first();
+    $master_setup = MasterSetupHeader::where('id',$hid)->first();
     if(!permissionCheck([$master_setup->code,'All Permission']))
     {
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
@@ -760,7 +1146,7 @@ class MasterSetupController extends Controller
     $this->data['id'] = $id;
     if($master_setup->code == 'master_setup_result_formate_header')
     {
-      $this->data['marks_divisions'] = DB::table('adm_mst_result_formate_marks_divition')->where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->whereNull('course_id')->groupBy('marks_from', 'marks_to', 'name', 'client_id')->orderBy('marks_to','asc')->get();
+      $this->data['marks_divisions'] = ResultFormateMarksDivision::where('client_id',Auth::User()->client_id)->where('result_formate_header_id',$id)->whereNull('course_id')->groupBy('marks_from', 'marks_to', 'name', 'client_id')->orderBy('marks_to','asc')->get();
     }
     return view(theme_admin.'.master_setup.'.$master_setup->code, $this->data);
   }
@@ -788,7 +1174,7 @@ class MasterSetupController extends Controller
           DB::beginTransaction();
           try {
               $header_code = $request->header_code;
-              $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+              $master_setup = MasterSetupHeader::where('code',$header_code)->first();
               $model_name = $master_setup->model_name;
               $data = app("App\\".$model_name)::findOrFail($request->id);
               $data->is_active = $request->status;
@@ -810,26 +1196,174 @@ class MasterSetupController extends Controller
    * @param Request
    * @return JSON [success]
    */
+  // public function delete(Request $request, $id)
+  // {
+  //   if($request->ajax()) {
+  //     DB::beginTransaction();
+	// 		try {
+  //       $header_code = $request->header_code;
+  //       $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
+  //       $model_name = $master_setup->model_name;
+  //       $data = app("App\\".$model_name)::findOrFail($request->id);
+  //       $old_data = $data;
+
+  //       $primaryKey = $data->getKeyName();
+  //       $primaryKeyValue = $data->getKey();
+
+  //       // Find all tables that have columns referencing this primary key
+  //       $foreignKeyReferences = [];
+        
+  //       // Get all tables with columns that might reference this record
+  //       $possibleForeignKeys = [];
+  //       if ($primaryKey === 'id') {
+  //           // For standard 'id' primary key, check for table_name_id pattern
+  //           $tableName = $data->getTable();
+  //           $possibleForeignKeys[] = rtrim($tableName, 's') . '_id'; // singular form + _id
+  //           $possibleForeignKeys[] = $tableName . '_id'; // table name + _id
+  //       }
+  //       $possibleForeignKeys[] = $primaryKey; // exact primary key name
+        
+  //       // Debug information - remove this dd() before deploying
+  //       $debugInfo = [
+  //           'primary_key' => $primaryKey,
+  //           'primary_key_value' => $primaryKeyValue,
+  //           'table_name' => $data->getTable(),
+  //           'possible_foreign_keys' => $possibleForeignKeys,
+  //           'tables_found' => []
+  //       ];
+        
+  //       // Check each possible foreign key column
+  //       foreach ($possibleForeignKeys as $fkColumn) {
+  //           // Find tables that have this column
+  //           $tablesWithColumn = DB::select("
+  //               SELECT TABLE_NAME 
+  //               FROM INFORMATION_SCHEMA.COLUMNS 
+  //               WHERE COLUMN_NAME = ? 
+  //               AND TABLE_SCHEMA = DATABASE()
+  //           ", [$fkColumn]);
+            
+  //           $debugInfo['tables_found'][$fkColumn] = array_column($tablesWithColumn, 'TABLE_NAME');
+            
+  //           foreach ($tablesWithColumn as $tableInfo) {
+  //               $tableName = $tableInfo->TABLE_NAME;
+                
+  //               // Skip the current table to avoid self-reference
+  //               if ($tableName === $data->getTable()) {
+  //                   continue;
+  //               }
+                
+  //               // Check if there are any records referencing this ID
+  //               $count = DB::table($tableName)->where($fkColumn, $primaryKeyValue)->count();
+                
+  //               if ($count > 0) {
+  //                   $foreignKeyReferences[] = [
+  //                       'table' => $tableName,
+  //                       'column' => $fkColumn,
+  //                       'count' => $count
+  //                   ];
+  //               }
+  //           }
+  //       }
+
+  //       // Debug dump - REMOVE THIS dd() BEFORE DEPLOYING TO PRODUCTION
+  //       // dd([
+  //       //     'debug_info' => $debugInfo,
+  //       //     'foreign_key_references_found' => $foreignKeyReferences
+  //       // ]);
+
+  //       // If there are foreign key references, prevent deletion
+  //       // if (!empty($foreignKeyReferences)) {
+  //       //     DB::rollback();
+            
+  //       //     // Build error message
+  //       //     $errorMessage = "Cannot delete this {$master_setup->name} because it is being used in:\n";
+  //       //     foreach ($foreignKeyReferences as $ref) {
+  //       //         $tableName = str_replace('_', ' ', $ref['table']);
+  //       //         $tableName = ucwords($tableName);
+  //       //         $errorMessage .= "• {$tableName} ({$ref['count']} record" . ($ref['count'] > 1 ? 's' : '') . ")\n";
+  //       //     }
+  //       //     $errorMessage .= "\nPlease remove or update these references before deleting.";
+            
+  //       //     return \Response::json([
+  //       //         'status' => 'false', 
+  //       //         'error' => $errorMessage,
+  //       //         'foreign_key_references' => $foreignKeyReferences
+  //       //     ]);
+  //       // }
+  //       if (!empty($foreignKeyReferences)) {
+  //           DB::rollback();
+
+  //           $errorMessage = "Cannot delete this as it is being used in another table. Please remove or update these references before deleting.";
+
+  //           return \Response::json([
+  //               'status' => 'false', 
+  //               'error' => $errorMessage,
+  //               'foreign_key_references' => $foreignKeyReferences
+  //           ]);
+  //       }
+
+  //       $data->delete();
+  //       DB::commit();
+  //       return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+	// 		}   
+	// 		catch(Exception $e) {   
+	// 				DB::rollback(); 
+	// 				return back();
+	// 		}
+  //   }
+  // } 
+
   public function delete(Request $request, $id)
   {
-    if($request->ajax()) {
-      DB::beginTransaction();
-			try {
-        $header_code = $request->header_code;
-        $master_setup = DB::table('master_setup_header')->where('code',$header_code)->first();
-        $model_name = $master_setup->model_name;
-        $data = app("App\\".$model_name)::findOrFail($request->id);
-        $old_data = $data;
-        $data->delete();
-        DB::commit();
-        return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
-			}   
-			catch(Exception $e) {   
-					DB::rollback(); 
-					return back();
-			}
-    }
-  } 
+      if($request->ajax()) {
+          DB::beginTransaction();
+          try {
+              $header_code = $request->header_code;
+              $master_setup = MasterSetupHeader::where('code',$header_code)->first();
+              $model_name = $master_setup->model_name;
+              $data = app("App\\".$model_name)::findOrFail($request->id);
+              $old_data = $data;
+
+              $primaryKey = $data->getKeyName();
+              $primaryKeyValue = $data->getKey();
+              $tableName = $data->getTable();
+
+              // Get possible foreign key column names
+              $possibleForeignKeys = [];
+              if ($primaryKey === 'id') {
+                  $possibleForeignKeys[] = rtrim($tableName, 's') . '_id'; // user_id
+                  $possibleForeignKeys[] = $tableName . '_id'; // users_id
+              }
+              $possibleForeignKeys[] = $primaryKey; // id
+
+              $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe($possibleForeignKeys, $primaryKeyValue, $tableName);
+              
+              // dd($foreignKeyReferences);
+
+              if (!empty($foreignKeyReferences)) {
+                  DB::rollback();
+                  $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
+                  return \Response::json([
+                      'status' => 'false', 
+                      'error' => $errorMessage,
+                      'foreign_key_references' => $foreignKeyReferences
+                  ]);
+              }
+
+              $data->delete();
+              DB::commit();
+              return \Response::json([
+                  'status' => 'true', 
+                  'success'=> trans('flash.Deleted',['module'=>$master_setup->name]), 
+                  'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])
+              ]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+  }
 
   public function create_po(Request $request)
   {
@@ -854,7 +1388,7 @@ class MasterSetupController extends Controller
             'client_id'           => Auth::User()->client_id,
             'created_by'          => Auth::User()->id 
           );
-          $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+          $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
           $data = PoModel::create($input);
 
           
@@ -892,7 +1426,7 @@ class MasterSetupController extends Controller
     } else {
       $this->data['header_code'] = $request->header_code;
 
-      $results = DB::table('adm_mst_po AS ampo')       
+      $results = PoModel::from('adm_mst_po AS ampo')       
         ->where('ampo.client_id', '=' , Auth::User()->client_id)
         ->where('ampo.is_pso', 'n')
         ->orderBy('ampo.po_order','desc')->limit(1)->first();
@@ -991,7 +1525,7 @@ class MasterSetupController extends Controller
           $poRecord->update($input);
 
         }
-        $master_setup = DB::table('master_setup_header')->where('code',$request->header_code)->first();
+        $master_setup = MasterSetupHeader::where('code',$request->header_code)->first();
           
          // $data->save();
           DB::commit();
@@ -1002,8 +1536,7 @@ class MasterSetupController extends Controller
             if(isset($academicStructIds))
             {
 
-              $po_account_foradd = DB::table('adm_mst_po_account')
-              ->where('po_id',$request->po_id)
+              $po_account_foradd = PoAccountModel::where('po_id',$request->po_id)
               ->where('client_id', '=' , Auth::User()->client_id)
               ->pluck('academic_struct_id')
               ->toArray();
@@ -1025,8 +1558,7 @@ class MasterSetupController extends Controller
 
               
 
-              $po_account = DB::table('adm_mst_po_account')
-              ->where('po_id',$request->po_id)
+              $po_account = PoAccountModel::where('po_id',$request->po_id)
               ->where('client_id', '=' , Auth::User()->client_id)
               ->select('po_account_id','po_id','academic_struct_id')
               ->get();
@@ -1078,12 +1610,10 @@ class MasterSetupController extends Controller
     } else {
       $this->data['header_code'] = $request->header_code;
 
-      $results = DB::table('adm_mst_po')       
-        ->where('client_id', '=' , Auth::User()->client_id)
+      $results = PoModel::where('client_id', '=' , Auth::User()->client_id)
         ->where('po_id', $po_id)->first();
 
-      $results_po_account = DB::table('adm_mst_po_account')       
-        ->where('client_id', '=' , Auth::User()->client_id)
+      $results_po_account = PoAccountModel::where('client_id', '=' , Auth::User()->client_id)
         ->where('po_id', $po_id)
         ->pluck('academic_struct_id')
     ->toArray();
@@ -1241,7 +1771,43 @@ class MasterSetupController extends Controller
           $old_data = $data;//dd($data);
           if(isset($data))
           {
-            PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->delete();
+              // Check foreign key references before deletion
+              $tableName = 'adm_mst_po';
+              $allForeignKeyReferences = [];
+              
+              foreach($data as $record) {
+                  $primaryKeyValue = $record->po_id;
+                  
+                  $possibleForeignKeys = [
+                      'po_id',
+                  ];
+                  
+                  $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+                      $possibleForeignKeys, 
+                      $primaryKeyValue, 
+                      $tableName
+                  );
+                  
+                  if(!empty($foreignKeyReferences)) {
+                      $allForeignKeyReferences[$primaryKeyValue] = [
+                          'po_name' => $record->name,
+                          'references' => $foreignKeyReferences
+                      ];
+                  }
+              }
+              
+              if(!empty($allForeignKeyReferences)) {
+                  DB::rollback();
+                  $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
+                  
+                  return \Response::json([
+                      'status' => 'false', 
+                      'error' => $errorMessage,
+                      'foreign_key_references' => $allForeignKeyReferences
+                  ]);
+              }
+              
+              PoModel::where('degree_type_id',$request->degree_type_id)->where('client_id',Auth::user()->client_id)->delete();
           }
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'PO (Program Outcomes)']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>'all PO under '.$request->degree_type_name])]);
@@ -1279,10 +1845,10 @@ class MasterSetupController extends Controller
             ];
           }
           // Use upsert to insert or update records
-          DB::table('adm_tran_coursetype_degreetype_mapping')->upsert($upsertData, ['client_id', 'degree_type_id', 'course_type_id'],['updated_by']);
+          CoursetypeDegreetypeMapping::upsert($upsertData, ['client_id', 'degree_type_id', 'course_type_id'],['updated_by']);
 
           // Step 2: Delete degrees that were unchecked
-          DB::table('adm_tran_coursetype_degreetype_mapping')->where('client_id', Auth::User()->client_id)->where('degree_type_id', $id)->whereNotIn('course_type_id', $course_types)->delete();
+          CoursetypeDegreetypeMapping::where('client_id', Auth::User()->client_id)->where('degree_type_id', $id)->whereNotIn('course_type_id', $course_types)->delete();
 					DB::commit();
 					return \Response::json(['status' => 'true', 'success'=> trans('flash.Updated',['module'=>'Degree Type']), 'success_details'=> trans('flash.UpdatedSuccessfully',['title'=>'Course Type Mapping'])]);
 				}
@@ -1292,7 +1858,7 @@ class MasterSetupController extends Controller
 				}
 			}
 		} else {
-      $this->data['course_types'] = DB::table('adm_mst_course_type as ct')
+      $this->data['course_types'] = CourseTypeModel::from('adm_mst_course_type as ct')
                                       ->leftJoin('adm_tran_coursetype_degreetype_mapping as cdm',function($join) use($id){
                                         $join->on('cdm.course_type_id','=','ct.course_type_id')
                                             ->where('cdm.client_id',Auth::User()->client_id)
@@ -1304,4 +1870,24 @@ class MasterSetupController extends Controller
 			return \Response::json(['html'=>$formHtml, 'action'=>route('master_setup.assignedCourseTypeToDegreeType',$id)]);
 		}
   }
+
+  public function delete_gradingScheme(Request $request, $id)
+  {
+    
+      if($request->ajax()) {
+        DB::beginTransaction();
+              try {
+          $header_code = $request->header_code;
+          $data = MstCourse::findOrFail($request->id);
+          $data->update(['result_formate_header_id' => null]);
+          DB::commit();
+          return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=>'Grading Scheme']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$data->course_name])]);
+              }   
+              catch(Exception $e) {   
+                      DB::rollback(); 
+                      return back();
+              }
+      }
+  }
+
 }

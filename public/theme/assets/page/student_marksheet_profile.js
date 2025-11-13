@@ -8,7 +8,7 @@ $(function () {
   initializeDataTable();
   
   // Handle student selection change
-  $('#program_student_id').on('change', function() {
+  $('#student_id').on('change', function() {
     const selectedStudentId = $(this).val();
     if (selectedStudentId) {
       const baseUrl = window.location.origin + window.location.pathname.replace(/\/\d*$/, '');

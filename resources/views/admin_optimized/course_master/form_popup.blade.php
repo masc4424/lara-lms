@@ -53,10 +53,17 @@
         </div>
     </div>
   </div>
-  <div class="col mb-4">
+  <div class="col mb-3">
     <div class="form-group">
-      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}" maxlength="150">
+      <label for="course_category_id" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</label>
+        <div class="form-group">
+          <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+            <option value="">{{ __('adminstaticword.Select') }} a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+            @foreach($course_category_list as $course_category)
+              <option value="{{$course_category->course_category_id}}" >{{$course_category->name}}</option>
+            @endforeach
+          </select>
+        </div>
     </div>
   </div>
   <div class="col mb-4">
@@ -71,6 +78,14 @@
     </div>
   </div>
 </div>
+<div class="row">
+  <div class="col mb-4">
+    <div class="form-group">
+      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{isset($row) ? $row->title : ''}}" maxlength="150">
+    </div>
+  </div>
+</div>
 <div class="row g-2">
   <div class="col">
     <div class="form-group">
@@ -80,6 +95,7 @@
       </div> 
     </div>
   </div>
+  @if(permissionCheck(['course_master_section_system_generated','course_master_section_custom','All Permission']))
   <div class="col mb-0">
     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }}<span class="text-danger">*</span></label>
     <div class="form-group mb-2">
@@ -97,6 +113,7 @@
       @endif
     </div>
   </div>
+  @endif
   <div class="col-md-6 mb-0">
     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Grading_Scheme') }} </label>
     <div class="form-group mb-2">
@@ -108,12 +125,25 @@
       </select>
     </div>
   </div>
+
+  <div class="col-md-6 mb-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.MarkingScheme') }} </label>
+    <div class="form-group mb-2">
+      <select id="gc_marking_scheme_header_id" name="gc_marking_scheme_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.MarkingScheme') }}">
+        <option value="">Select {{ __('adminstaticword.MarkingScheme') }}</option>
+        @foreach($marking_schemes as $mscheme)
+        <option value="{{$mscheme->gc_marking_scheme_header_id}}">{{$mscheme->name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+
 </div>
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">
       <label for="course_code" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }} <span class="text-danger">*</span></label>
-      <input type="text" id="course_code" name="course_code" class="form-control" placeholder="Enter course code" value="{{isset($row) ? $row->course_code : ''}}" maxlength="20">
+      <input type="text" id="course_code" name="course_code" class="form-control" placeholder="Enter course code" value="{{isset($row) ? $row->course_code : ''}}" maxlength="255">
     </div>
   </div>
   <div class="col mb-3">

@@ -55,10 +55,17 @@
         </div>
     </div>
   </div>
-  <div class="col mb-4">
+  <div class="col mb-3">
     <div class="form-group">
-      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{$per_info->title}}">
+      <label for="course_category_id" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</label>
+        <div class="form-group">
+          <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+            <option value="">{{ __('adminstaticword.Select') }} a {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+            @foreach($course_category_list as $course_category)
+              <option value="{{$course_category->course_category_id}}" {{$per_info->course_category_id == $course_category->course_category_id ? 'selected="selected"' : ''}} >{{$course_category->name}}</option>
+            @endforeach
+          </select>
+        </div>
     </div>
   </div>
   <div class="col mb-4">
@@ -73,6 +80,14 @@
     </div>
   </div>
 </div>
+<div class="row">
+  <div class="col mb-4">
+    <div class="form-group">
+      <label for="title" class="form-label">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
+      <input type="text" id="title" name="title" class="form-control" placeholder="Enter a course title" value="{{$per_info->course_name}}">
+    </div>
+  </div>
+</div>
 <div class="row g-2">
   <div class="col-md-4">
     <div class="form-group">
@@ -82,23 +97,25 @@
       </div>
     </div>
   </div>
-  <div class="col-md-4 mb-0 pe-0">
-    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }} <span class="text-danger">*</span></label>
-    <div class="form-group mb-2">
-      @if(permissionCheck(['course_master_section_system_generated','All Permission']))
-      <div class="form-check form-check-inline mt-1">
-        <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_sys" value="s" {{ $per_info->section_create_methode == 's' ? 'checked' : '' }}>
-        <label class="form-check-label" for="common">{{ __('adminstaticword.System') }} {{ __('adminstaticword.Generated') }}</label>
+  @if(permissionCheck(['course_master_section_system_generated','course_master_section_custom','All Permission']))
+    <div class="col-md-4 mb-0 pe-0">
+      <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Section') }} {{ __('adminstaticword.Create') }} {{ __('adminstaticword.By') }} <span class="text-danger">*</span></label>
+      <div class="form-group mb-2">
+        @if(permissionCheck(['course_master_section_system_generated','All Permission']))
+        <div class="form-check form-check-inline mt-1">
+          <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_sys" value="s" {{ $per_info->section_create_methode == 's' ? 'checked' : '' }}>
+          <label class="form-check-label" for="common">{{ __('adminstaticword.System') }} {{ __('adminstaticword.Generated') }}</label>
+        </div>
+        @endif
+        @if(permissionCheck(['course_master_section_custom','All Permission']))
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_custom" value="c" {{   $per_info->section_create_methode == 'c' ? 'checked' : '' }} >
+          <label class="form-check-label" for="unique">{{ __('adminstaticword.Custom') }}</label>
+        </div>
+        @endif
       </div>
-      @endif
-      @if(permissionCheck(['course_master_section_custom','All Permission']))
-      <div class="form-check form-check-inline">
-        <input class="form-check-input" type="radio" name="section_create_methode" id="section_create_methode_custom" value="c" {{   $per_info->section_create_methode == 'c' ? 'checked' : '' }} >
-        <label class="form-check-label" for="unique">{{ __('adminstaticword.Custom') }}</label>
-      </div>
-      @endif
     </div>
-  </div>
+  @endif
   <div class="col-md-4 mb-0">
     <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Grading_Scheme') }} </label>
     <div class="form-group mb-2">
@@ -111,6 +128,19 @@
     </div>
   </div>
 </div>
+
+<div class="col-md-6 mb-0">
+    <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.MarkingScheme') }} </label>
+    <div class="form-group mb-2">
+      <select id="gc_marking_scheme_header_id" name="gc_marking_scheme_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.MarkingScheme') }}">
+        <option value="">Select {{ __('adminstaticword.MarkingScheme') }}</option>
+        @foreach($marking_schemes as $mscheme)
+        <option value="{{$mscheme->gc_marking_scheme_header_id}}" {{isset($tagged_marking_schemes->gc_marking_scheme_header_id) && $mscheme->gc_marking_scheme_header_id==$tagged_marking_schemes->gc_marking_scheme_header_id ? 'selected="selected"' : ''}} >{{$mscheme->name}}</option>
+        @endforeach
+      </select>
+    </div>
+  </div>
+
 <div class="row">
   <div class="col mb-3">
     <div class="form-group">

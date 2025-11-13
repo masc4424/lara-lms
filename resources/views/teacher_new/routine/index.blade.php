@@ -43,49 +43,78 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
 @php Session::forget('success'); @endphp
 @endif
 
-@if ($errors->any())
-<div class="alert alert-danger">
-    <strong>Whoops!</strong> There were some problems with your input.<br><br>
-    <ul>
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
+@if(session('error'))
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
 @endif
 
-<div class="row g-2">
+<div class="card mb-3 p-3">
 
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      
-      <select id="term_id_1" data-id="term_id" name="term_id" class="form-select select2 filter_data" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByTermOrUniversityProgram')}}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Term')}}">
-        <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
-          @foreach($terms as $term)
-          <option value="{{$term->term_id}}">{{$term->term_name}}</option>
-          @endforeach
-        </select>
-    </div>
-  </div>
+    <!-- Filters By Course -->
+    <div class="row g-2 filter-by-course">
+      <div class="col-md-3 mb-3">
+        <div class="form-group">
+          <select id="term_id_1" name="term_id" 
+                  class="form-select select2"
+                  data-allow-clear="true" 
+                  data-placeholder="{{__('adminstaticword.Term')}}" data-id="term_id"  >
+            <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+            @foreach($terms as $term)
+              <option value="{{$term->term_id}}" 
+                  @if($selected_term_id == $term->term_id) selected @endif>
+                  {{$term->term_name}}
+              </option>
+            @endforeach
+          </select>
+        </div>
+      </div>
 
+      <div class="col-md-3 mb-3">
+        <div class="form-group">
+          <select id="course" name="course" 
+                  class="form-select select2 filter_data"
+                  data-allow-clear="true" 
+                  data-placeholder="All Courses"
+                  data-id="course_id"
+                  data-next-id="section"
+                  data-next-url="{{ route('ajax.getSectionListByCourse') }}">
+            <option value="">Course</option>
+            @foreach($courses as $key=>$value)
+              <option value="{{$value->course_id}}" 
+                    @if($selected_course_id == $value->course_id) selected @endif>
+                    {{$value->title}}
+                </option>
+            @endforeach
+          </select>
+        </div>
+      </div>
 
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="course_id" name="course_id" class="form-select select2 filter_data" data-next-id="section" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="" data-allow-clear="true" data-placeholder="Course">
-        <option value="">Course</option>
-        @foreach($courses as $course)
-        <option value="{{$course->id}}">{{$course->title}}</option>
-        @endforeach
-      </select>
+      <div class="col-md-3 mb-3">
+        <div class="form-group">
+          <select id="section" name="section" 
+                  class="form-select select2 filter_data"
+                  data-allow-clear="true" 
+                  data-placeholder="All Sections"
+                  data-id="section_id"
+                  data-next-id="teacher"
+                  data-next-url="{{ route('ajax.sectionTeacherFormatted') }}"
+                  data-success-next-id="group_id" 
+                  data-success-next-url="{{route('ajax.get_group_bysections')}}">
+            <option value="">Section</option>
+             @foreach($sections as $key => $value)
+              <option value="{{ $key }}" >
+                {{ $value }}
+              </option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+       <div class="col-md-3 mb-3 mt-1">
+          <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1 calender_filter_data">{{ __('adminstaticword.Search') }}</button>
+       </div>
     </div>
-  </div>
-  <div class="col-md-2 mb-3">
-    <div class="form-group">
-      <select id="section" name="section_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Section">
-        <option value="">Section</option>
-      </select>
-    </div>
-  </div>
+
 </div>
 
 <div class="card app-calendar-wrapper">
@@ -142,6 +171,24 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
               checked />
             <label class="form-check-label" for="select-classes">Examination</label>
           </div>
+          {{-- <div class="form-check form-check-gray mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-onlinementorship"
+              data-value="on_mentorship"
+              checked />
+            <label class="form-check-label" for="select-classes">Online Mentorship</label>
+          </div>
+          <div class="form-check form-check-info mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-offlinementorship"
+              data-value="off_mentorship"
+              checked />
+            <label class="form-check-label" for="select-classes">Offline Mentorship</label>
+          </div> --}}
           <div class="form-check form-check-danger mb-2">
             <input
               class="form-check-input input-filter"
@@ -187,6 +234,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
             <div class="text-muted" id="eventTime"></div>
             <div class="mb-3 d-flex justify-content-start my-3">
               <div class="btn-join"></div>
+              <div class="mark-attendance"></div>
             </div>
             <div id="eventCenter"></div>
             <div id="eventInstructor"></div>
@@ -194,6 +242,7 @@ a.btn.btn-primary.btn-xs.waves-effect.waves-light {
             <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventGroup"></span></h6>
             <div class="btn-lesson-plan"></div>
           </div>
           <div class="clearfix"></div>
@@ -217,6 +266,8 @@ let events = [];
 let holidays = JSON.parse(`<?php echo $holidays ?>`);
 
 </script>
+  <script src='{{asset(theme."assets/js/forms-pickers.js")}}'></script>
+
 <script src='{{asset(theme."assets/page/teacher/calendar.js?v=".time())}}'></script>
 <script>
   var zoomPage = "{{ route('teacher.myclass.showMeeting') }}";

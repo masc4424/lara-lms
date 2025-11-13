@@ -6,6 +6,7 @@ use App\Announcement;
 use Illuminate\Http\Request;
 use App\User; 
 use App\Course;
+use App\AnnouncementModel;
 use DB;
 use Session;
 
@@ -122,7 +123,7 @@ class AnnounsmentController extends Controller
      */
     public function destroy( $id)
     {
-        DB::table('announcements')->where('id',$id)->delete();
+        AnnouncementModel::where('id',$id)->delete();
         return back();
     }
 }

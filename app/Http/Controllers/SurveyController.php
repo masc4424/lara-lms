@@ -38,6 +38,9 @@ use App\CourseStudentModel;
 use DataTables;
 use Validator;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
+use App\ExaminationModel;
+use App\CoModel;
 
 use App\Helpers\ImageHelper;
 
@@ -137,7 +140,7 @@ class SurveyController extends Controller
                 ->first();
 
                 if (!$existingContent) {
-                    $mediaType = DB::table('adm_mst_media_type')->where('code', 'survey')->first();
+                    $mediaType = MediaTypeModel::where('code', 'survey')->first();
 
                     if (!$mediaType) {
                         throw new \Exception("Media type 'survey' not found.");
@@ -151,12 +154,10 @@ class SurveyController extends Controller
                     $courseContent->created_by = Auth::user()->id;
                     $courseContent->save();
 
-                    $maxOrdering = DB::table('adm_tran_course_structure_content_session')
-                        ->where('course_structure_id', $sid)
+                    $maxOrdering = CourseStructureContentSessionModel::where('course_structure_id', $sid)
                         ->max('ordering');
 
-                    $term = DB::table('courses')
-                        ->where('id', $cid)
+                    $term = Course::where('id', $cid)
                         ->where('is_active', 'y')
                         ->where('client_id', Auth::user()->client_id)
                         ->first();
@@ -193,7 +194,7 @@ class SurveyController extends Controller
         $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
             ->orderBy('ordering', 'asc')
             ->get();
-        // dd($answers);
+
 
         $hasAnswers = $answers->count() > 0;
         $questionsCount = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)->count();
@@ -203,7 +204,6 @@ class SurveyController extends Controller
         $courseName = $course->title;
         
         $structureTitle = $structure->title ?? 'Content';
-        // dd($structureTitle );
         
         $this->data['survey'] = $survey;
         $this->data['cid'] = $cid;
@@ -246,7 +246,7 @@ class SurveyController extends Controller
         public function addQuestion(Request $request, $id, $cid, $sid)
     {   
         $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
-        // dd($course_survey_headerModel);
+
         
         $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
      
@@ -258,6 +258,10 @@ class SurveyController extends Controller
                     ->with('error', 'Please create answer options first before adding questions.');
             } 
         }
+        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+            ->first();
+
+        $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
 
         if ($request->isMethod('post')) {
             $validator = Validator::make($request->all(), [
@@ -277,18 +281,33 @@ class SurveyController extends Controller
                 CourseSurveyQuestion::where('course_survey_id', $survey->course_survey_id)->delete();
 
                 $questions = $request->input('questions');
+                $isOptionArray = $request->input('is_option', []);
+                $isCommentArray = $request->input('is_comment', []);
 
                 foreach ($questions as $key => $questionText) {
                     $ordering = $key + 1;
-
-                    $question = CourseSurveyQuestion::create([
+                    $isOption = 'n';
+                    $isComment = 'n';
+                    
+                    if ($enableFeedbackSurvey) {
+                        $isOption = (isset($isOptionArray[$key]) && $isOptionArray[$key] == 'y') ? 'y' : 'n';
+                        $isComment = (isset($isCommentArray[$key]) && $isCommentArray[$key] == 'y') ? 'y' : 'n';
+                    }
+                    
+                    $questionData = [
                         'course_survey_id' => $survey->course_survey_id,
                         'question' => $questionText,
                         'ordering' => $ordering,
+                        'is_option' => $isOption,
+                        'is_comment' => $isComment,
                         'client_id' => Auth::user()->client_id,
                         'is_active' => 'y',
                         'created_by' => Auth::user()->id
-                    ]);
+                    ];
+                    
+                    // dd("About to insert question {$key}:", $questionData);
+                    
+                    $question = CourseSurveyQuestion::create($questionData);
 
                     $cosKey = "cos_" . $ordering;
 
@@ -325,10 +344,11 @@ class SurveyController extends Controller
                 }
             }
             catch (\Throwable $e) {
+                dd($e);
                 DB::rollBack();
-        
+
                 return redirect()->back()
-                    ->withErrors(['An error occurred while saving survey answers.', $e->getMessage()]);
+                    ->withErrors(['An error occurred while saving survey questions.', $e->getMessage()]);
             }
         }
         
@@ -337,8 +357,7 @@ class SurveyController extends Controller
             ->get();
 
         foreach ($questions as $question) {
-            $question->cos = DB::table('adm_tran_course_survey_question_cos')
-                ->where('course_survey_question_id', $question->course_survey_question_id)
+            $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
                 ->pluck('co_id')
                 ->toArray();
         }
@@ -353,7 +372,7 @@ class SurveyController extends Controller
         $structureTitle = $structure->title;
         $this->data['structureTitle'] = $structureTitle;
  
-        $this->data['co_list'] = DB::table('adm_mst_co as co')
+        $this->data['co_list'] = CoModel::from('adm_mst_co as co')
         ->where('co.is_active', 'y')
         ->where('co.mst_courses_id', $course->mst_courses_id)
         ->orderBy('co.co_order', 'asc')
@@ -369,6 +388,7 @@ class SurveyController extends Controller
         $this->data['questions'] = $questions;
         $this->data['cid'] = $cid;
         $this->data['sid'] = $sid;
+        $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
         
         $this->data['wizardSteps'] = [
             'answers' => [
@@ -404,7 +424,12 @@ class SurveyController extends Controller
             $this->data['course_title'] = Course::find($cid)->title;
         }
 
-        return view(theme_admin. '.survey.survey_add_question', $this->data);
+
+        if ($enableFeedbackSurvey) {
+            return view(theme_admin. '.survey.survey_feedback_add_question', $this->data);
+        } else {
+            return view(theme_admin. '.survey.survey_add_question', $this->data);
+        }
     }
 
 
@@ -467,8 +492,7 @@ class SurveyController extends Controller
                 
                 DB::commit();
                 DB::select('CALL prepare_exam_through_course_survey(?,?)', [$course_survey_headerModel->course_survey_header_id, 0]);
-                $examination = DB::table('adm_tran_examination')
-                    ->where('course_survey_id', $course_survey_headerModel->course_survey_id)
+                $examination = ExaminationModel::where('course_survey_id', $course_survey_headerModel->course_survey_id)
                     ->orderBy('created_at', 'desc')
                     ->first();
 
@@ -595,6 +619,13 @@ class SurveyController extends Controller
         
         $course = Course::find($cid);
         $structure = CourseStructureModel::find($sid);
+        $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+            ->first();
+
+        $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+
+        $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
+
         
         // For tracking survey availability
         $this->data['show_exit_survey'] = false;
@@ -695,6 +726,67 @@ class SurveyController extends Controller
         
         return view(theme_admin. '.survey.survey_preview', $this->data);
     }
+
+    public function surveyContentSideModal(Request $request, $id, $cid, $sid)
+    {
+        
+        $course_survey_headerModel = CourseSurveyHeaderModel::findOrFail($id);
+        $survey = CourseSurvey::where('course_survey_id', $course_survey_headerModel->course_survey_id)->firstOrFail();
+        
+        $answers = CourseSurveyAnswer::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            ->orderBy('ordering', 'asc')
+            ->get();
+            
+        $questions = CourseSurveyQuestion::where('course_survey_id', $course_survey_headerModel->course_survey_id)
+            ->orderBy('ordering', 'asc')
+            ->get();
+            
+        foreach ($questions as $question) {
+            $question->cos = CourseSurveyQuestionCos::where('course_survey_question_id', $question->course_survey_question_id)
+                ->pluck('co_id')
+                ->toArray();
+        }
+        
+        $course = Course::findOrFail($cid);
+        $structure = CourseStructureModel::where('course_structure_id', $sid)
+                                        ->where('course_id', $cid)
+                                        ->first();
+        
+        $this->data['course'] = $course;
+        $this->data['survey'] = $survey;
+        $this->data['answers'] = $answers;
+        $this->data['questions'] = $questions;
+        $this->data['course_survey_headerModel'] = $course_survey_headerModel;
+        $this->data['cid'] = $cid;
+        $this->data['sid'] = $sid;
+        $this->data['structure'] = $structure;
+        
+        $returnHTML = view(theme_admin . '.survey.survey_comment_side_modal', [
+            'id' => $course_survey_headerModel,
+            'cid' => $cid,
+            'sid' => $sid,
+        ])->render();
+
+        return response()->json(['success' => true, 'html' => $returnHTML]);
+    }
+
+     public function getQuestionRow(Request $request)
+  {
+     $index = $request->get('index', 1);
+     $this->data['index'] = $index;
+
+     $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
+        ->first();
+
+    $enableFeedbackSurvey = $clientSettings && $clientSettings->enable_survey_feedback === 'y';
+    $this->data['enableFeedbackSurvey'] = $enableFeedbackSurvey;
+
+    if ($enableFeedbackSurvey) {
+        return response()->view(theme_admin.'.survey.survey_feedback_question_row', $this->data);
+    } else {
+        return response()->view(theme_admin.'.survey.survey_question_row', $this->data);
+    }
+  }
 
    
 }

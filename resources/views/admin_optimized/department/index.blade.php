@@ -81,7 +81,7 @@
               <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
             </div>
             <div class="col-md-6 mb-4">
-              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
+              <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="Status">
                 <option value="">Status</option>
                 <option value="y">Active</option>
                 <option value="n">Inactive</option>
@@ -106,6 +106,7 @@
         <tr>
           <th>{{ __('adminstaticword.Department') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
+          <th>{{ __('adminstaticword.sync_with_ERP_ID') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
       </thead>

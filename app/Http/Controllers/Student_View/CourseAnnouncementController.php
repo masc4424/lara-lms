@@ -32,7 +32,7 @@ class CourseAnnouncementController extends Controller
   public function index(Request $request, $id)
   {
     if ($request->ajax()) {
-      $announcements =  DB::table('adm_tran_announcements as ca') 
+      $announcements =  AnnouncementModel::from('adm_tran_announcements as ca') 
                   ->join('users as u','u.id','ca.created_by')
                   ->leftJoin('adm_mst_section as s','s.section_id','ca.section_id')
                   ->where('ca.client_id', Auth::User()->client_id)

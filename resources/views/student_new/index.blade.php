@@ -72,42 +72,44 @@ use Carbon\Carbon;
 
 
     <div class="row g-3">
-      <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
-        <div class="card">
-          <div class="card-body">
-            <a href="{{route('student.reports.attendance')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$attendance}}%</h4>
-                  <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Attendance') }}</p>
-                </div>
-                <a href="{{route('student.reports.attendance')}}">
+      @if(permissionCheck(['student_attendance_report_list','All Permission']))
+        <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
+          <div class="card">
+            <div class="card-body">
+              <a href="{{route('student.reports.attendance')}}">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$attendance}}%</h4>
+                    <p class="mb-0 fw-medium text-body">{{ __('adminstaticword.Attendance') }}</p>
+                  </div>
                   <span class="badge bg-label-success rounded-circle p-2">
                     <i class="ti ti-school ti-sm"></i>
                   </span>
-                </a>
-              </div>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
-        <div class="card">
-          <div class="card-body">
-            <a href="{{route('student.course.index')}}">
-              <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
-                <div>
-                  <h4 class="mb-2">{{$acive_course_count}}</h4>
-                  <p class="mb-0 fw-medium text-body">Courses </p>
                 </div>
-                <span class="badge bg-label-primary rounded-circle p-2">
-                  <i class="ti ti-sm ti-calendar-plus"></i>
-                </span>
-              </div>
-            </a>
+              </a>
+            </div>
           </div>
         </div>
-      </div> 
+      @endif
+      @if(permissionCheck(['student_course_list','All Permission']))
+        <div class="col-md-6 col-sm-6 col-xs-12 mb-1">
+          <div class="card">
+            <div class="card-body">
+              <a href="{{route('student.course.index')}}">
+                <div class="d-flex justify-content-between align-items-start card-widget-1 pb-3 pb-sm-0">
+                  <div>
+                    <h4 class="mb-2">{{$acive_course_count}}</h4>
+                    <p class="mb-0 fw-medium text-body">Courses </p>
+                  </div>
+                  <span class="badge bg-label-primary rounded-circle p-2">
+                    <i class="ti ti-sm ti-calendar-plus"></i>
+                  </span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div> 
+      @endif
     </div>
     <div class="row mt-2">
       <div class="col-12 col-xl-12 mb-3">
@@ -158,7 +160,9 @@ use Carbon\Carbon;
                   @foreach($today_class as $key=>$value)
                   <tr>
                     <td>
-                    <div>{{$value->title}}</div>
+                      <div>
+                        {{$value->title}}@if(!empty($value->course_code))({{$value->course_code}})@endif
+                      </div>
                       <!-- <small class="text-muted">{{$value->p_name}} - {{$value->t_name}}</small> -->
                       <small class="text-muted">
                         @if($value->routine_type == 'on')
@@ -439,18 +443,35 @@ use Carbon\Carbon;
         @foreach($upcoming_course as $key=>$value)
         <div class="col-sm-6 col-lg-3">
           <div class="card h-100 shadow">
-            <div class="rounded-2 text-center mb-3 h-px-180 course-img-height">
+            <div class="course-img-height h-px-180 mb-3 position-relative rounded-2 text-center">
                 <a href="{{route('student.course.content',$value->id)}}">
                   @if(!empty($value->preview_image)  && App\Helpers\ImageHelper::file_exists_check('course/'.$value->preview_image))
-                  <img class="img-fluid h-100 rounded-top " src="{{AWS_PATH_SHOW}}/course/{{$value->preview_image}}" alt="{{$value->title}}"/>
+                  <img class="img-fluid w-100 h-100 rounded-top " src="{{App\Helpers\ImageHelper::file_get_path('course/'.$value->preview_image)}}" alt="{{$value->title}}"/>
                   @else
                 
 
-                  {!! default_course_image('img-fluid h-100 rounded-top rounded-0') !!}
+                  {!! default_course_image('img-fluid w-100 h-100 rounded-top rounded-0') !!}
 
                   @endif
                 </a>
+                @php
+                  $certId = $published_certificates_map[$value->id] ?? null;
+                @endphp
+
+                @if($certId)
+                  @if(permissionCheck(['student_course_certificate_preview','All Permission']))
+                    <div class="bottom-0 end-0 me-2 my-2 position-absolute">
+                      <a href="{{ route('student.certificate.course_certificate_preview', ['ind_student_certification_id' => $certId]) }}"
+                        class="btn btn-sm btn-success">
+                        Certificate Available
+                      </a>  
+                    </div>
+                  @endif
+                @endif
+
             </div>
+            
+            
             <div class="card-body p-3 pb-0 pt-2">
               <a href="{{route('student.course.content',$value->id)}}" class="h6 mb-1" style="width: 100%;display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">
 

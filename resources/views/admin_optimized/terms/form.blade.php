@@ -29,11 +29,7 @@
 <div class="row">
   <div class="col mb-3">
     <label for="account" class="form-label">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Account') }}</label>
-    <ul class="list-group">
-      <li class="list-group-item d-flex justify-content-between flex-column">
-        <div class="row">
-          <div class="col-md-6 mb-2">
-            <label for="dobBackdrop" class="form-label">{{ __('adminstaticword.Level') }} <span class="text-danger">*</span></label>
+   
             <div class="form-group">
               <select id="academic_struct_id" name="academic_struct_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a level">
                 <option value="">Select a level</option>
@@ -42,11 +38,19 @@
                 @endforeach
               </select>
             </div>
-          </div>
-        </div>
-      </li>
-    </ul>
+         
   </div>
+  @if(permissionCheck(['is_dept_specific_hod','All Permission']))
+  <div class="col-md-6 mb-2 d-flex align-items-center">
+    <div class="form-check mt-4">
+      <input class="form-check-input" type="checkbox" id="is_department_specific" name="is_department_specific"
+            value="y" {{ isset($row) && $row->is_department_specific == 'y' ? 'checked' : '' }}>
+      <label class="form-check-label" for="is_department_specific">
+        Department Specific
+      </label>
+    </div>
+  </div>
+  @endif
 </div>
 <div class="row g-2">
   <div class="col mb-0">
@@ -68,3 +72,20 @@
     </div>
   </div>
 </div>
+@if($show_referral_term)
+  <div class="row mt-3">
+    <div class="col-md-6">
+      <div class="form-group mb-3">
+        <label class="form-label" for="formValidationName">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.referral') }} {{ __('adminstaticword.Term') }}</label>
+        <div class="form-group">
+          <select id="referral_term_id" name="referral_term_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.referral') }} {{ __('adminstaticword.Term') }}" >
+            <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.referral') }} {{ __('adminstaticword.Term') }}</option>
+            @foreach($referral_term as $key=>$value)
+            <option value="{{$value->term_id}}" {{(isset($row) && ($value->term_id==$row->referral_term_id)) ? 'selected="selected"' : ''}}> {{$value->term_name}}</option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+@endif

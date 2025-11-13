@@ -4,6 +4,7 @@ return [
 
     'Added' => ':module Added',
     'Updated' => ':module Updated',
+    'Rejected' => ':module Rejected',
     'Deleted' => ':module Deleted',
     'Scheduled' => ':module Scheduled',
     'Published' => ':module Published',
@@ -104,4 +105,5 @@ return [
     'read'        => ':module - :title Read',
     'unread'        => ':module - :title Unread',
     'RoleAssignedSuccess' => 'Role Assigned Successful',
+    'Filehasbeensuccessfullyuploadedforprocessing' => 'File has been successfully uploaded for processing.',
 ];

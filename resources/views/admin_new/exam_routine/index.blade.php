@@ -50,38 +50,38 @@
 </div>
 @endif
 
-{{-- <div class="row g-2">
-  <div class="col-md-2 mb-3">
+<div class="row g-2">
+  <div class="col-md-4 mb-3">
     <div class="form-group">
-      <select id="course" name="course" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Courses">
-
-        <option value="">Course</option>
-
-        @foreach($courses as $key=>$value)
-
-        <option value="{{$value->id}}">{{$value->title}}</option>
-
+      <select id="examinationScheduleId" class="form-select select2 filter_calendar_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Schedule') }}">
+        <option value="">{{ __('adminstaticword.Schedule') }}</option>
+        @foreach($schedules as $value)
+        <option value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
         @endforeach
       </select>
     </div>
   </div>
 
-</div> --}}
+</div>
 
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
     <!-- Calendar Sidebar -->
     <div class="col app-calendar-sidebar" id="app-calendar-sidebar">
       <div class="border-bottom p-4 my-sm-0 mb-3">
-        <div class="d-grid">
-
+        <div class="d-flex justify-content-between">
           @if(permissionCheck(['examination_routine_auto_create']))
-          <a class="btn btn-primary btn-toggle-sidebar mb-1" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
+          <!-- <a class="btn btn-primary btn-toggle-sidebar mb-1" href="{{route('exam_routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.Auto')}} {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a> -->
           @endif
 
           @if(permissionCheck(['examination_routine_manual_create']))
-          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('exam_routine.manual_create')}}"><i class="ti ti-plus me-1"></i> Manual Create Routine </a>
+          <div>
+          <a class="btn btn-primary btn-toggle-sidebar btn-sm" href="{{route('exam_routine.manual_create')}}"><i class="ti ti-plus me-1"></i> Routine </a>
+          </div>
           @endif 
+          <div>
+          <a class="btn btn-primary btn-toggle-sidebar btn-sm" href="{{route('exam_room.index')}}"><i class="ti ti-link me-1"></i> Venue </a>
+          </div>
         </div>
       </div>
       <div class="p-3">
@@ -122,7 +122,7 @@
         id="addEventSidebar"
         aria-labelledby="addEventSidebarLabel">
         <div class="offcanvas-header bg-body">
-          <h5 class="offcanvas-title" id="addEventSidebarLabel">My Calendar</h5>
+          <h5 class="offcanvas-title" id="addEventSidebarLabel">My Exam Routine</h5>
           <button
             type="button"
             class="btn-close text-reset"
@@ -136,7 +136,7 @@
             <div class="text-muted" id="eventTime"></div>
             <div class="mb-3 d-flex justify-content-start my-3">
               <div class="btn-join"></div>
-              {{-- <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div> --}}
+              <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
             </div>
             <hr style="opacity:0.5">
             <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>

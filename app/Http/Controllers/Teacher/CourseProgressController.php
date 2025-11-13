@@ -22,6 +22,7 @@ use App\CoursePageModel;
 use App\Course;
 use App\Terms;
 use App\SectionModel;
+use App\CourseStudentModel;
 
 
 class CourseProgressController extends Controller
@@ -38,9 +39,9 @@ class CourseProgressController extends Controller
     $this->data['row'] = Course::find($id);
     $this->data['title'] = __('adminstaticword.teacher');
     $this->data['custom_js'] = 'progress.js';
-    $this->data['sections'] = SectionModel::courseSection($id);
-    $this->data['students'] = DB::table('adm_tran_course_student')
-    ->join('users', 'adm_tran_course_student.user_id', '=', 'users.id')
+    $this->data['sections'] = SectionModel::courseSection($id, Auth::user()->id);
+    //dd($this->data['sections']);
+    $this->data['students'] = CourseStudentModel::join('users', 'adm_tran_course_student.user_id', '=', 'users.id')
     ->where('adm_tran_course_student.course_id', $id)
     ->select('users.full_name', 'users.id as user_id', 'adm_tran_course_student.*')
     ->get();
@@ -58,7 +59,7 @@ class CourseProgressController extends Controller
   }
   
        
-  public function fetch_student_progress(Request $request)
+  public function fetch_student_progressOld(Request $request)
   {
     $quiz_weightage = 0; $quiz_actual_marks = 0; $quiz_full_marks = 0; $quiz_wed_marks = 0;
     $assesment_wedg = 0; $assesment_actual_mrks = 0; $assesment_full_mrks = 0; $assesment_wedg_mrks = 0;
@@ -70,7 +71,7 @@ class CourseProgressController extends Controller
 
     $result = array();
 
-    // dd($course_id, $student_id, $section_id);
+    //dd($course_id, $student_id, $section_id);
 
     $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$course_id.','.$student_id.', '.$section_id . ')');
     //dd($grade_student_data);
@@ -137,13 +138,50 @@ class CourseProgressController extends Controller
           $result[$val->mc_hader_name]['qaat']=$custom_actual_mrks;
           $result[$val->mc_hader_name]['qwdm']=$custom_wedg_marks;
         }
+
+        if($val->nevigate_type =='gre')
+        {
+          $this->data['grade'] = $val->igd_get_score;
+        }
       }
     }
 
     $this->data['grade_summary'] = $result;
     $this->data['grade_student_data'] = $grade_student_data;
-    //dd($this->data['grade_summary']);
+    //dd($this->data['grade_student_data']);
     $formHtml = view(view_teacher.'.course.tabs.std_progress_ajax', $this->data)->render();
     return \Response::json(['html'=>$formHtml]);
-  }     
+  } 
+  
+  
+
+  public function fetch_student_progress(Request $request)
+  {
+    $student_id = $request->student_id;
+    $course_id = $request->course_id;
+
+    $studentGrade = CourseStudentModel::from('adm_tran_course_student as cs')                        
+    ->join('courses as c', 'c.id', 'cs.course_id')
+    ->join('users as u', 'u.id', 'cs.user_id')    
+    ->Join('adm_tran_program_student as ps', function($join) {
+    $join->on('ps.user_id', 'cs.user_id')
+    ->on('c.term_id', 'ps.term_id');
+    })
+    ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+    ->where('cs.client_id', Auth::User()->client_id)
+    ->where('sg.process_status','f')
+    ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
+    if($request->course_id){
+      $studentGrade = $studentGrade->where('cs.course_id', $request->course_id);
+    };
+    if($request->student_id){
+      $studentGrade = $studentGrade->where('sg.student_id', $request->student_id);
+    };
+    $studentGrade = $studentGrade->first();
+    $this->data['studentGrade'] = $studentGrade;
+    //dd($this->data['grade_student_data']);
+    $formHtml = view(view_teacher.'.course.tabs.std_progress_ajax', $this->data)->render();
+    return \Response::json(['html'=>$formHtml]);
+  } 
 }

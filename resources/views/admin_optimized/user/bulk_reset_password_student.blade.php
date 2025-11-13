@@ -50,9 +50,10 @@
 
 
 
-      <div><a href="{{route('student.procedurePasswordChange')}}" class="btn btn-primary waves-effect waves-light">Update Password</a><a class="nav-link float-end mt-2" href="javascript:void(0)" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="If a student date of birth is missing, will need to reset their password manually through the Student Password Change menu." data-bs-original-title="If a student date of birth is missing, will need to reset their password manually through the Student Password Change menu.">
+      <div><a href="{{route('student.procedurePasswordChange')}}" class="btn btn-primary waves-effect waves-light">Update Password</a>
+        {{--<a class="nav-link float-end mt-2" href="javascript:void(0)" data-bs-toggle="tooltip" data-bs-placement="bottom" aria-label="If a student date of birth is missing, will need to reset their password manually through the Student Password Change menu." data-bs-original-title="If a student date of birth is missing, will need to reset their password manually through the Student Password Change menu.">
                       <i class="ti ti-help ti-md"></i>
-                    </a></div>
+                    </a>!--}}</div> 
     </div>
   </div>
 </div>

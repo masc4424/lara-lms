@@ -1,4 +1,15 @@
 @extends(view_teacher.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __('adminstaticword.ReportsAndAnalytics') }}</span>
+</li>
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __('adminstaticword.Course') }}</span>
+</li>
+<li class="breadcrumb-item">
+  <a href="{{ route('teacher.reports.course.student')}}">{{ __('adminstaticword.Enrolled') }} {{ __('adminstaticword.Students') }}</a>
+</li>
+@endsection
 @section('title', $title)
 @section('body')
 
@@ -85,7 +96,7 @@
 
         @foreach($running_exam_list as $key=>$value)
         <tr>
-          <td>{{$value->id}}</td>
+          <td>{{$value->identification_number}}</td>
           <td>{{$value->fname}} {{$value->mname}} {{$value->lname}}</td>
 
           <td>{{$value->email}}</td>

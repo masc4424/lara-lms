@@ -1,10 +1,11 @@
 'use strict';
 
 //Datatable
-$(function () {
-  loadDateTimePickerDisablePreviousDay();
-  loadDateTimePicker();
+window.onload = (function () {
+  // loadDateTimePickerDisablePreviousDay();
+  // loadDateTimePicker();
   loadDatePicker();
+  loadSelect2();
 
   var dt_ajax_table = '.datatables-ajax';
 
@@ -31,7 +32,8 @@ $(function () {
               
           ],
           
-          order: [],
+          // order: [[5, 'asc']],
+          ordering: false,
       };
 
       loadDT(dt_ajax_table, config);

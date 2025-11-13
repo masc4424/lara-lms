@@ -347,6 +347,7 @@ class ClientController extends Controller
           'copyright'=>$request->input('copyright'),
           'parent_domain' => $request->input('parent_domain'),
           'completed_step' =>1,
+          'help_email' => $request->input('help_email'),
           'created_by'=>Auth::User()->id
         ];
         if(permissionCheck(['sub_domain','All Permission']))
@@ -446,7 +447,7 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
-    $settings = DB::table('settings')->first();
+    $settings = Setting::first();
 
     $client_dimensions = [
         'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
@@ -598,7 +599,7 @@ class ClientController extends Controller
           'created_by'=>Auth::User()->id,
           'copyright'=>$request->input('copyright'),
           'parent_domain' => $request->input('parent_domain'),
-
+          'help_email' => $request->input('help_email'),
 
           'width_demo_data'=>$request->input('width_demo_data') == 1 ? 'y' : 'n',
 
@@ -688,7 +689,7 @@ class ClientController extends Controller
         return redirect(Route('client.index'));
       }
     }
-    $settings = DB::table('settings')->first();
+    $settings = Setting::first();
 
     $client_dimensions = [
         'mobile_logo' => $settings->client_mobile_logo_dimension ?? '',
@@ -1346,12 +1347,19 @@ class ClientController extends Controller
 
     if($request->isMethod('post'))
     {
+     
       $rules = [
         'course_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
-        'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000'
+        'user_profile_default_image' => 'image|mimes:jpeg,jpg,png,gif|max:2000',
+        'routine_end_time' => 'required_with:routine_start_time',
       ];
 
-      $validator = Validator::make($request->all(), $rules);
+      $messages = [
+        'routine_end_time.required_with' => 'Routine end time is required when routine start time is filled.',
+      ];
+
+      $validator = Validator::make($request->all(), $rules, $messages);
+
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
       }
@@ -1392,12 +1400,38 @@ class ClientController extends Controller
           'is_slot_specific_schedule' => isset($request->is_slot_specific_schedule) ? 'y' : 'n',
           'enable_gps_for_attendance' => isset($request->enable_gps_for_attendance) ? 'y' : 'n',
           'examination_max_time' => $request->examination_max_time,
+          'at_a_time_no_of_whatsapp_msg' => $request->at_a_time_no_of_whatsapp_msg,
+          'remainder_notification_max_user' => $request->remainder_notification_max_user,
+          'max_no_of_routine_notification' => $request->max_no_of_routine_notification,
+          'enable_survey_feedback' => isset($request->enable_survey_feedback) ? 'y' : 'n',
+          'minimise_exam_implementation' => isset($request->minimise_exam_implementation) ? 'y' : 'n',
+          'is_marking_scheme_publish_by_teacher' => isset($request->is_marking_scheme_publish_by_teacher) ? 'y' : 'n',
           'exam_screen_name' => $request->exam_screen_name,
           'section_create_method' => $request->section_create_method,
+          'is_section_order' => $request->is_section_order,
           'student_assign_course_section' => $request->student_assign_course_section,
+          'password_format' => $request->password_format,
           'is_program_tagging' => isset($request->is_program_tagging) ? 'y' : 'n',
           'has_course_mentor' => isset($request->has_course_mentor) ? 'y' : 'n',
           'sync_central_domain_enable' => isset($request->sync_central_domain_enable) ? 'y' : 'n',
+          'back_log_routine_enabled' => isset($request->back_log_routine_enabled) ? 'y' : 'n',
+          'is_copy_prev_yr_course_structure' => isset($request->is_copy_prev_yr_course_structure) ? 'y' : 'n',
+          'is_blooms_required' => isset($request->is_blooms_required) ? 'y' : 'n',
+          'pre_exam_automation' => isset($request->pre_exam_automation) ? 'y' : 'n',
+          'marking_scheme_value' => $request->marking_scheme_value,
+          'attendance_grace_period_for_teacher' => $request->attendance_grace_period_for_teacher,
+          'exam_paper_format' => $request->exam_paper_format,
+          'exam_enrolment_student_method' => $request->exam_enrolment_student_method,
+          'over_all_result_process_method' => $request->over_all_result_process_method,
+          'organization_code' => $request->organization_code,
+          'calendar_display_type' => $request->calendar_display_type,
+          'routine_start_time' => $request->filled('routine_start_time') 
+              ? date("H:i:s", strtotime($request->input('routine_start_time')))
+              : null,
+
+          'routine_end_time' => $request->filled('routine_end_time') 
+              ? date("H:i:s", strtotime($request->input('routine_end_time')))
+              : null,
           'is_active'=>'y'
         ];
         if($filename1!=''){
@@ -1407,10 +1441,15 @@ class ClientController extends Controller
           $saveData['user_profile_default_image']=$filename2;
         }
         $checkolddata = ClientSettingsValueModel::where('client_id',$client_id)->count();
+        
         if(isset($checkolddata) && $checkolddata > 0)
         {
           $saveData['updated_by'] = Auth::User()->id;
+          
           $insertId = ClientSettingsValueModel::where('client_id',$client_id)->update($saveData);
+
+        
+
           $updateId = ClientSettingsValueModel::where('client_id',$client_id)->pluck('settings_value_id')->first();
           ActivityLog::create_activity_log('update', 'Client Settings Value', $updateId);
         }
@@ -1445,6 +1484,7 @@ class ClientController extends Controller
       }
       catch(\Throwable $e)
       {
+        dd($e);
         DB::rollback();
         Session::flash('error',trans('flash.AddError'));
         return redirect()->back();

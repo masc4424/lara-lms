@@ -124,12 +124,13 @@ class ExaminationController extends BaseController
       $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
 			if($reAttempt=='true')
 			{
-				$this->data = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
+				$clearData = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
 			}
 			StudentExaminationModel::init_student_exam($studentId,$examId);
       $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
       $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
-      //$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+      
+			//$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
@@ -235,7 +236,7 @@ class ExaminationController extends BaseController
 								'questionType' => $question->question_type_name,
 								'isGroupQuestion' =>  $question->is_group_question,
 								'questionTitle' => $question->question_txt,
-                'questionAudio' => ((!empty($question->question_img) && ImageHelper::file_exists_check('question_file/'.$question->question_img)) ? AWS_PATH_SHOW.'/question_file/'.$question->question_img : NULL),
+                'questionAudio' => ((!empty($question->question_img) && ImageHelper::file_exists_check('question_file/'.$question->question_img)) ? ImageHelper::file_get_path('question_file/'.$question->question_img) : NULL),
 								'questionHint' => $question->question_hint_txt,
 								'questionPositiveMarks' => $question->weightage,
 								'questionNegetiveMarks' => $question->negative_marks,
@@ -996,7 +997,7 @@ class ExaminationController extends BaseController
 								'questionType' => $question->question_type_name,
 								'isGroupQuestion' =>  $question->is_group_question,
 								'questionTitle' => $question->question_txt,
-                'questionAudio' => ((!empty($question->question_img) && ImageHelper::file_exists_check('question_file/'.$question->question_img)) ? AWS_PATH_SHOW.'/question_file/'.$question->question_img : NULL),
+                'questionAudio' => ((!empty($question->question_img) && ImageHelper::file_exists_check('question_file/'.$question->question_img)) ? ImageHelper::file_get_path('question_file/'.$question->question_img) : NULL),
 								'questionHint' => $question->question_hint_txt,
 								'questionPositiveMarks' => $question->weightage,
 								'questionNegetiveMarks' => $question->negative_marks,

@@ -34,10 +34,15 @@ use Illuminate\Support\Facades\Log;
 use App\PoModel;
 use App\PoProgramModel;
 use App\PoAccountModel;
+use App\Models\MasterSetupTableCheck;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ProgramReportExport;
 use App\Models\ActivityLog;
+use App\Models\UniversityProgramCourseSemesterModel;
+use App\Models\UniversityProgramSemesterElectiveGroup;
+use App\Models\UniversityProgramSemesterElectiveGroupCourse;
+
 class UniversityProgramController extends Controller
 {
   /**
@@ -92,43 +97,81 @@ class UniversityProgramController extends Controller
             $programs = $programs->get();
           }
 
+        if(permissionCheck(['po_view','All Permission'])) {
+          $po_view = true;
+        } else{
+          $po_view = false;
+        }
+
+        if(permissionCheck(['program_update','All Permission'])){
+          $program_update = true;
+        } else{
+          $program_update = false;
+        }
+
+        if(permissionCheck(['delete_from_system','All Permission'])) {
+          $delete_from_system = true;
+        } else{
+          $delete_from_system = false;
+        }
+
+        if(permissionCheck(['student_enroll_program','All Permission'])) {
+          $student_enroll_program = true;
+        } else{
+          $student_enroll_program = false;
+        }
+
+        if(permissionCheck(['courseList_view','All Permission'])){
+          $courseList_view = true;
+        } else{
+          $courseList_view = false;
+        }
+
+        if(permissionCheck(['program_delete','All Permission'])){
+          $program_delete = true;
+        } else{
+          $program_delete = false;
+        }
+
+  
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
                 $name = $row->name;
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($po_view, $program_update, $delete_from_system, $student_enroll_program, $courseList_view, $program_delete){
                 $btn = '';
-                if(permissionCheck(['program_update','student_enroll','courseList_view','program_delete','All Permission'])) {
+                if($po_view || $program_update || $delete_from_system || $student_enroll_program || $courseList_view || $program_delete) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
-                              if(permissionCheck(['po_view','All Permission'])) {
+                              if($po_view) {
                               $btn.= '<a href="'.route('program.po',$row->university_program_id).'" class="dropdown-item" data-id="'.$row->id.'">Program Outcomes</a>
                               <div class="dropdown-divider"></div>';
                               }
-                              if(permissionCheck(['program_update','All Permission'])){
+                              if($program_update){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->university_program_id.'" data-action="'.route('universityprogram.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                               }
 
-                              
-                              if(permissionCheck(['student_enroll','All Permission'])) {
-                                $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                              if($delete_from_system) {
+                                if($student_enroll_program) {
+                                  $btn.= '<a href="'.route('course.autoStudentCourseAssign', ['program',$row->university_program_id]).'" class="dropdown-item change-status">Auto Assign Student to Course </a>';
+                                }
+
+                                if($student_enroll_program) {
+                                  $btn.= '<div class="dropdown-divider"></div>';
+                                }
                               }
 
-                              if(permissionCheck(['student_enroll','All Permission'])) {
-                                $btn.= '<div class="dropdown-divider"></div>';
-                              }
-
-                              if(permissionCheck(['courseList_view','All Permission'])){
+                              if($courseList_view){
                               $btn.= '<a href="'.route('department.courseList',$row->university_program_id).'" class="dropdown-item change-status"  data-action="'.route('department.courseList',$row->university_program_id).'" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Course').'">View Course</a>
                               <div class="dropdown-divider"></div>';
                               }
 
-                              if(permissionCheck(['program_delete','All Permission'])){
+                              if($program_delete){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->university_program_id.'" data-title="'.$row->name.'" action="'.route("universityprogram.delete",$row->university_program_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -138,7 +181,7 @@ class UniversityProgramController extends Controller
 
                             $btn.= '</div>
                           </div>';
-                if(permissionCheck(['program_update','All Permission'])){
+                if($program_update){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('universityprogram.update',$row->university_program_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.university_program').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
@@ -187,8 +230,12 @@ class UniversityProgramController extends Controller
         {
           $programs = $programs->where('adm_mst_university_program.is_active',$request->status);
         }
-        $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration', DB::raw('SUM(c.course_credits) as total_credits')])
-        ->groupBy('adm_mst_university_program.university_program_id', 'adm_mst_university_program.name', 'as.name', 'adm_mst_university_program.is_active', 'a.name', 'amp.name');
+        if(permissionCheck(['courseList_view','All Permission'])){
+          $courseList_view = true;
+        } else{
+          $courseList_view = false;
+        }
+
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -198,12 +245,12 @@ class UniversityProgramController extends Controller
               ->addColumn('duration', function ($row) { // Added line
                 return $row->duration . ' ( ' . intval($row->total_credits) . ' credits)'; // Added line
               })
-              ->addColumn('action', function($row){  
+              ->addColumn('action', function($row) use($courseList_view){  
                 // if(permissionCheck(['program_update','All Permission'])){
                 //   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-sm btn-icon " data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.Semester').'"><i class="text-primary ti ti-eye"></i></a>';
                 // }
                 $btn = '';
-                if(permissionCheck(['courseList_view','All Permission'])){
+                if($courseList_view){
                   $btn = '<a href="'.route('department.courseList',$row->university_program_id).'" class="btn btn-primary btn-sm" data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Courses').'">'. __("View courses") .'</a>';
                 }
                 return $btn;
@@ -507,7 +554,7 @@ class UniversityProgramController extends Controller
                 ,up.name as university_program_name
                 ,mc.mst_courses_id
                 ,mc.title
-                ,mc.course_name
+               ,CONCAT(mc.course_name, " (", mc.course_code, ")") as course_name
                 ,upc.university_program_course_id
                 ,upc.alternative_course_id
                 ,p.name as p_name
@@ -741,33 +788,42 @@ class UniversityProgramController extends Controller
     if($request->ajax()) {
       DB::beginTransaction();
       try {
-          $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->first();
+        $data = UniversityProgramCourseModel::where('university_program_course_id',$university_program_course_id)->firstOrFail();
 
-          //echo $data->mst_courses_id;dd();
-          $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
+        //echo $data->mst_courses_id;dd();
+        $course_data = MstCourse::where('mst_courses_id',$data->mst_courses_id)->first();
 
-          /* ========== We need in feature ============*/
-          /*
-            // Check if the course is active in the courses table
-            $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
+        /* ========== We need in feature ============*/
+        /*
+          // Check if the course is active in the courses table
+          $activeCourse = Course::where('mst_courses_id', $course_data->mst_courses_id)->exists();
 
-            if ($activeCourse) {
-                throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
-            }
-          */
-            $data->delete();
-            ActivityLog::create_activity_log('delete', 'University Program Course', $university_program_course_id);          
-            DB::commit();
+          if ($activeCourse) {
+              throw new Exception(trans('flash.ActiveCourseCannotDelete', ['title' => $course_data->name]));
+          }
+        */
+          $upcs_id = UniversityProgramCourseSemesterModel::where('university_program_course_id', $university_program_course_id)->pluck('university_program_course_semester_id');
 
-            return \Response::json([
-                'status' => 'true',
-                'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Course')]),
-                'success_details' => trans('flash.DeletedSuccessfully', ['title' => $course_data->name])
-            ]);
-        } catch (Exception $e) {
-            DB::rollback();
-            return \Response::json(['error' => $e->getMessage()]);
-        }
+          if ($upcs_id->isNotEmpty()) {
+            // Delete from adm_mst_university_program_semester_elective_group_course first
+            UniversityProgramSemesterElectiveGroupCourse::whereIn('university_program_course_semester_id', $upcs_id)->delete();
+
+            // Then delete from course semesters
+            UniversityProgramCourseSemesterModel::whereIn('university_program_course_semester_id', $upcs_id)->delete();
+          }
+          $data->delete();
+          ActivityLog::create_activity_log('delete', 'University Program Course', $university_program_course_id);          
+          DB::commit();
+
+          return \Response::json([
+              'status' => 'true',
+              'success' => trans('flash.Deleted', ['module' => __('adminstaticword.Course')]),
+              'success_details' => trans('flash.DeletedSuccessfully', ['title' => $course_data->name])
+          ]);
+      } catch (Exception $e) {
+          DB::rollback();
+          return \Response::json(['error' => $e->getMessage()]);
+      }
     }
   }
 
@@ -884,7 +940,7 @@ class UniversityProgramController extends Controller
     else
     {
 
-      $results = DB::table('adm_mst_po AS ampo')
+      $results = PoModel::from('adm_mst_po AS ampo')
         ->join('adm_mst_po_program as  pop','pop.po_id','ampo.po_id')       
         ->where('ampo.client_id', '=' , Auth::User()->client_id)
         ->where('pop.university_program_id', '=' , $university_program_id)
@@ -938,7 +994,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
     $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
 
-      $results = DB::table('adm_mst_po as po')
+      $results = PoModel::from('adm_mst_po as po')
     // ->join('adm_mst_po_account as poa', function ($join) use ($parent_academic_structure_id) {
     //     $join->on('po.po_id', '=', 'poa.po_id');
     //     if(!empty($parent_academic_structure_id))
@@ -1010,7 +1066,7 @@ WHERE po.is_active = 'y' AND ((po.is_pso = 'n' AND  pop.po_program_id IS null) O
 
       $parent_academic_structure_id = CommonModel::parentAccountStructure($academic_struct_id);
 
-      $results = DB::table('adm_mst_po AS po')
+      $results = PoModel::from('adm_mst_po AS po')
     // ->join('adm_mst_po_account AS poa', function ($join) use ($parent_academic_structure_id) {
 
     //     $join->on('po.po_id', '=', 'poa.po_id');
@@ -1354,12 +1410,39 @@ DB::commit();
 
           $data = PoProgramModel::where('po_program_id',$request->id)->first();
           $old_data = $data;
+
+          // Check foreign key references before deletion
+          $tableName = 'adm_mst_po_program';
+          $primaryKeyValue = $data->po_program_id;
+          
+          $possibleForeignKeys = [
+              'po_program_id',
+              'po_id',
+          ];
+          
+          $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+              $possibleForeignKeys, 
+              $primaryKeyValue, 
+              $tableName
+          );
+
+          if(!empty($foreignKeyReferences)) {
+              DB::rollback();
+              $errorMessage = "This parameter cannot be deleted because it is already being used elsewhere in the system. Please remove or update its usage first before trying again.";
+              
+              return \Response::json([
+                  'status' => 'false', 
+                  'error' => $errorMessage,
+                  'foreign_key_references' => $foreignKeyReferences
+              ]);
+          }
+
           $data->delete();
           ActivityLog::create_activity_log('delete', 'PO Program', $request->id);          
           DB::commit();
 
           DB::beginTransaction();
-          $result = DB::table('adm_mst_po_program as pop')          
+          $result = PoProgramModel::from('adm_mst_po_program as pop')          
           ->join('adm_mst_university_program as up','up.university_program_id','pop.university_program_id')
           ->where('pop.university_program_id',$request->university_program_id)
           ->select('pop.po_program_id','pop.po_id','pop.po_order','pop.university_program_id')
@@ -1372,7 +1455,7 @@ DB::commit();
                 if(isset($po_val->po_program_id))
                 {
                     $newind = $ind + 1;
-                    $re = DB::table('adm_mst_po_program as po')
+                    $re = PoProgramModel::from('adm_mst_po_program as po')
                       ->where('po.po_id', $po_val->po_id)
                       ->where('po.client_id', Auth::User()->client_id)
                       ->where('po.university_program_id', $request->university_program_id)

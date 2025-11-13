@@ -10,13 +10,21 @@
   <div class="col-md-12">
     <div class="card">
       <div class="card-header d-flex align-items-start card-widget-1 pb-3 pb-sm-0">
-        <span class="avatar me-2">
+        <span class="avatar me-2 pe-none cursor-default">
           <span class="avatar-initial bg-label-primary rounded-pill">
             <img src="{{ asset('images/countries/india.svg') }}" style="height: 55%">
           </span>
         </span>
         <div class="mt-1">
-          <a href="{{route('reports.user_count_report',['city_id'=>'null','state_id'=>'null','country_id'=>$report_count['country']['info']->academic_struct_id])}}"><b><h4>{{$report_count['country']['info']->name}}</h4></b></a>
+            @if(isset($report_count['country']['info']) && $report_count['country']['info'])
+                <a href="{{route('reports.user_count_report',['city_id'=>'null','state_id'=>'null','country_id'=>$report_count['country']['info']->academic_struct_id])}}">
+                    <b><h4>{{$report_count['country']['info']->name}}</h4></b>
+                </a>
+            @else
+                <div>
+                    <h4>No Country Data Available</h4>
+                </div>
+            @endif
         </div>
       </div>
       <div class="card-body">
@@ -30,8 +38,8 @@
                     <h4 class="mb-2">{{$value->number_role_user}}</h4>
                     <p class="mb-0 fw-medium text-body">{{$value->role_name}}</p>
                   </div>
-                  <span class="avatar">
-                    <span class="avatar-initial bg-label-primary rounded-pill btn btn-group-sm">
+                  <span class="avatar pe-none cursor-default">
+                    <span class="avatar-initial bg-label-primary rounded-pill">
                       @if($value->role_name == 'Student')
                         <i class="fa-solid fa-user-graduate"></i>
                       @elseif($value->role_name == 'Teacher')
@@ -73,7 +81,7 @@
             <div class="row mb-2">
 
               @foreach($states_data['count'] as $state_count_key=>$state_count_val)
-              <div class="col-md-6">
+              <div class="col-md-6 pe-none cursor-default">
                 <div class="d-flex align-items-start card-widget-1 pb-3">
                     
 
@@ -163,6 +171,7 @@
                 <th>Teachers</th>
                 <th>P.M</th>
                 <th>Admins</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -174,6 +183,11 @@
                 <td>{{$institute_value->Teacher}}</td>
                 <td>{{$institute_value->pm}}</td>
                 <td>{{$institute_value->Admin}}</td>
+                <td>
+                    <a href="{{ route('reports.user_structure_count_report', $institute_value->academic_struct_id) }}" class="btn btn-label-primary">
+                        <i class="ti ti-arrow-right"></i>
+                    </a>
+                </td>
               </tr>
               @endforeach
            

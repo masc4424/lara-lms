@@ -356,6 +356,23 @@ class CourseContainExamSetupController extends Controller
         'end_date' => 'required'
       ]);
 
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+        });
+      }
+
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       // {
       //   $validator->after(function ($validator){
@@ -585,6 +602,23 @@ class CourseContainExamSetupController extends Controller
         'publish_date' => 'required',
         'end_date' => 'required'
       ]);
+
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+        });
+      }
 
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       // {
@@ -844,6 +878,24 @@ class CourseContainExamSetupController extends Controller
         'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+        });
+      }
+
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       // {
       //   $validator->after(function ($validator){
@@ -1132,6 +1184,23 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         'exam_review_by_student' => 'required',
       ]);
+
+      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+      // Check if the end_date is before the publish_date
+      if ($endDate < $publishDate) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+        });
+      }
+      
+      // Check if the time parts are the same (same date but different time will be allowed)
+      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+        $validator->after(function ($validator) {
+          $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+        });
+      }
 
         
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -2754,6 +2823,7 @@ class CourseContainExamSetupController extends Controller
 				}
 
 				$questions = $questions->leftJoin('adm_mst_question_type as qutype','qutype.question_type_id','adm_tran_question.question_type_id');
+        $questions = $questions->where('qutype.name', '!=', 'Survey');
 
 				$questions = $questions->leftJoin('adm_tran_examination_question as eq',function($join) use ($examination_id){
 				$join->on('eq.question_id','adm_tran_question.question_id')->where('eq.examination_id',$examination_id);
@@ -2780,7 +2850,7 @@ class CourseContainExamSetupController extends Controller
 				}
 
         if ($request->input('term_id')) {
-          $filteredCourse = DB::table('courses as c')
+          $filteredCourse = Course::from('courses as c')
               ->join('courses as s_c', 'c.mst_courses_id', '=', 's_c.mst_courses_id')
               ->join('adm_trn_term as t', 't.term_id', '=', 's_c.term_id')
               ->where('c.id', $cid)
@@ -3126,9 +3196,9 @@ class CourseContainExamSetupController extends Controller
           else
           {
             if($this->data['per_info']->exam_type != "a"){
-               Session::flash('success',"You have successfuly added a quiz");
+               Session::flash('success',"You have successfully added a quiz");
             } else {
-              Session::flash('success',"You have successfuly added a Assignment");
+              Session::flash('success',"You have successfully added an Assignment");
             }
             return redirect(Route('teacher.course.content',$cid));
           }
@@ -3549,8 +3619,7 @@ class CourseContainExamSetupController extends Controller
     {
 
       $per_info=ExaminationQuestionModel::find($examination_question_id);
-      $question = DB::table('adm_tran_question')
-                    ->where('question_id', $per_info->question_id)
+      $question = QuestionModel::where('question_id', $per_info->question_id)
                     ->first();
       DB::beginTransaction();
       try {

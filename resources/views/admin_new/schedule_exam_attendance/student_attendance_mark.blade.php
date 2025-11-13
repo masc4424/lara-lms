@@ -116,9 +116,10 @@
 
 			<div class="card">
 				<div class="card-body" id="navs-justified-profile">
-					<form id="exam_configuration_form" method="post" action="{{route('schedule_exam_setup.markAllStudentAttendance')}}">
+					<form id="validation-form" method="post" action="{{route('schedule_exam_setup.markAllStudentAttendance')}}">
 						{{csrf_field()}}
 						<input type="hidden" name="exam_schedule_foil_id" value="{{$foil_id}}">
+						<input type="hidden" id="examination_id" name="examination_id" value="{{isset($exam_paper) && !is_null($exam_paper) ? $exam_paper->examination_id : '' }}">
 
 						<div class="card-datatable table-responsive" data-ajax-url="{{route('schedule_exam_setup.studentAttendance',[$foil_id])}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }} Schedule">
 
@@ -133,15 +134,23 @@
 										<th>{{ __('adminstaticword.Foil') }} No.</th>
 										<th>Reg.No</th>
 										
-										<th>Exam Paper</th>
-										<th >{{ __('adminstaticword.Action') }}</th>
+										<!-- <th>Exam Paper</th> -->
+										<th >{{ __('adminstaticword.Status') }}</th>
 									</tr>
 								</thead>
 							</table>
 
 
-							{{--<div class="row mt-3">
-								<div class="col-md-4">
+							
+
+
+						</div>
+
+							<div class="divider divider-primary">
+								<div class="divider-text">{{__('adminstaticword.Mark')}} {{__('adminstaticword.All')}} {{__('adminstaticword.Attandance')}}</div>
+							</div>
+							<div class="row">
+								{{--<div class="col-md-4">
 									<select id="examination_id" name="examination_id" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Select Exam Paper set" style="width:100%" required>
 									<option value="">Select Exam Paper set</option>
 
@@ -155,25 +164,22 @@
 									</select>
 								</div>
 
-								<div class="col-md-2">
+								<div class="col-md-3">
 									<select id="attendence_status" name="attendence_status" class="form-select select2 mt-2" data-allow-clear="true" data-placeholder="Select Present or Absent" style="width:100%" required>
 										<option value="">Select Present or Absent</option>
 										<option value="p">Present</option>
 										<option value="a">Absent</option>
 									</select>
-								</div>
+								</div>--}}
 
-								<div class="col-md-6 text-end">
-									<a href=""  class="btn btn-outline-primary waves-effect">
-									Clear All
-									</a>
-									<button type="submit" name="submit" value="submit" class="btn btn-secondary waves-effect attenanceBtn">Assign</button>
-								</div>
+								
 
-							</div>--}}
+							</div>
 
 
 
+						<div class="col-md-2 float-end">									
+							<button type="submit" name="submit" value="submit" class="btn btn-primary waves-effect attenanceBtn">{{__('adminstaticword.Mark')}} {{__('adminstaticword.Attandance')}}</button>
 						</div>
 
 					</form>

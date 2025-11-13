@@ -1,6 +1,5 @@
 'use strict';
-
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if (dt_ajax_table.length>0) {
@@ -59,6 +58,7 @@ $(function () {
     config.data = {
       //term_id : $('#term_id').val(),
       university_program_id : $('#university_program_id').val(),
+      program_id : $('#program_id').val(),
       section_id : $('#section_id').val(),
       section_id2 : $('#section_id2').val(),
       section_id3 : $('#section_id3').val(),

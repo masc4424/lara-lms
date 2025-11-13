@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if ($(dt_ajax_table).length>0) {
@@ -11,12 +11,15 @@ $(function () {
         searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
-        {data: 'venue_id', width: '5%'},
-         {data: 'center', name: 'center', width: '20%'},
+        {data: 'venue_id', name: 'venue_id', width: '5%'},
+        {data: 'center', name: 'center', width: '20%'},
+        {data: 'venue_type_name', name: 'venue_type_name', width: '20%'},
         {data: 'name', name: 'name', width: '20%'},
         {data: 'code', name: 'code', width: '20%'},
         {data: 'total_capacity', name: 'total_capacity', width: '20%'},
         {data: 'actual_capacity', name: 'actual_capacity', width: '20%'},
+        {data: 'default_status', name: 'default_status', width: '10%'},
+        {data: 'is_exam_venue', name: 'is_exam_venue', width: '10%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
       columnDefs: [
@@ -33,8 +36,24 @@ $(function () {
             selectAllRender: '<input type="checkbox" class="form-check-input">'
           }
         },
+        {
+          targets: 8,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_exam_venue'];
+            var $status = {
+              'y': { title: 'Yes', class: ' bg-label-success' },
+              'n': { title: 'No', class: ' bg-label-warning' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
         { 
-          targets: 4, 
+          targets: 9, 
           orderable:  false
         }
       ],
@@ -60,6 +79,81 @@ $(function () {
       datatable:true
     };
     loadDT(dt_ajax_table, config);
+  });
+
+  $(document).on('click', '.change-default-status', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('status');
+    var action = $(this).data('action');
+    var actionText = action === 'set' ? 'set as default' : 'remove default status';
+    
+    if(id && status) {
+      Swal.fire({
+        title: 'Are you sure?',
+        text: 'Do you want to ' + actionText + ' for this venue?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        cancelButtonText: 'No',
+        customClass: {
+          confirmButton: 'btn btn-primary me-3',
+          cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+      }).then(function (result) {
+        if (result.value) {
+          $.ajax({
+            headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type:"post",
+            url: ajaxChangeDefaultStatusUrl,
+            dataType : "json",
+            data: {id:id, status:status},
+            success:function(response){
+              if(response.error) {
+                toastr.error(response.error);
+              } else { 
+                toastr.success(response.success);
+                loadDT(dt_ajax_table, config);
+              }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+              toastr.error("Something went wrong! Please try again");
+            }
+          });
+        }
+      });
+    }   
+  });
+
+  // Change Exam Venue Status
+  $(document).on('click', '.change-exam-venue', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+
+    if(id && status) {
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "post",
+        url: ajaxExamVenueUrl,
+        dataType: "json",
+        data: {id:id, status:status},
+        success: function(response) {
+          if(response.error) {
+            toastr.error(response.error);
+          } else {
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }
   });
 
   // Change Status
@@ -152,19 +246,25 @@ $(function () {
       venue_name: {
         required: true,
       },
-      code: {
-        required: true,
-      },
-      total_capacity: {
-        required: true,
-      },
-      actual_capacity: {
-        required: true,
-        number: true,
-        max: function () {
-            return parseInt($('#total_capacity').val()); // Ensure actual_capacity ≤ total_capacity
-        }
+      parent_venue_id: {
+          required: function(element) {
+              var isRoom = $('#venue_type_id option:selected').data('is-room'); 
+              return isRoom === 'y';
+          }
       }
+      // code: {
+      //   required: true,
+      // },
+      // total_capacity: {
+      //   required: true,
+      // },
+      // actual_capacity: {
+      //   required: true,
+      //   number: true,
+      //   max: function () {
+      //       return parseInt($('#total_capacity').val()); // Ensure actual_capacity ≤ total_capacity
+      //   }
+      // }
       /*,
       code_numeric: {
         required: true,
@@ -196,14 +296,17 @@ $(function () {
       venue_name: {
         required: "Please enter a venue_name",
       },
-      code: {
-        required: "Please enter code",
-      },
-      actual_capacity: {
-        required: "Please enter actual capacity",
-        number: "Please enter a valid number",
-        max: "Actual capacity cannot be greater than total capacity",
-      }
+        parent_venue_id: {
+            required: "Please select parent venue",
+        }
+      // code: {
+      //   required: "Please enter code",
+      // },
+      // actual_capacity: {
+      //   required: "Please enter actual capacity",
+      //   number: "Please enter a valid number",
+      //   max: "Actual capacity cannot be greater than total capacity",
+      // }
       /*,
       code_numeric: {
         required: "Please enter code numeric",
@@ -328,6 +431,31 @@ $(function () {
       }
     });    
   });
+
+  $(document).on('change', '#venue_type_id', function() {
+      var venueTypeId = $(this).val();
+
+      $('#dynamic_room_type').html('');
+
+      if (venueTypeId) {
+          $.ajax({
+              headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              type: "GET",
+              url: roomType,  
+              data: { venue_type_id: venueTypeId },
+              success: function(data) {
+                   $('#dynamic_room_type').html(data);
+                  loadSelect2();
+              },
+              error: function(xhr, textStatus, errorThrown) {
+                  console.error(xhr.responseText);
+              }
+          });
+      }
+  });
+
 
 });
 

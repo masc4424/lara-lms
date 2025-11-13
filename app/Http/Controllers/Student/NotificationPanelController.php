@@ -24,7 +24,7 @@ use App\common\Utils;
 use DateTime;
 use DataTables;
 use Mail;
-
+use App\Helpers\ImageHelper;
 
 class NotificationPanelController extends Controller
 {
@@ -62,7 +62,24 @@ class NotificationPanelController extends Controller
                     $notification = $notification->get();
                 }
                                 
-                           
+                if(permissionCheck(['student_notification_inbox_status_button', 'All Permission'])){   
+                    $student_notification_inbox_status_button = true;
+                } else{
+                    $student_notification_inbox_status_button = false;
+                }     
+                                        
+                if(permissionCheck(['student_notification_inbox_delete_button', 'All Permission'])){ 
+                    $student_notification_inbox_delete_button = true;                       
+                } else{
+                    $student_notification_inbox_delete_button = false;
+                }
+
+                if(permissionCheck(['student_notification_inbox_attachment_download_button', 'All Permission'])){
+                    $student_notification_inbox_attachment_download_button = true;                        
+                } else{
+                    $student_notification_inbox_attachment_download_button = false;
+                }
+                
                 return DataTables::of($notification)
                 ->addIndexColumn()
 
@@ -73,20 +90,23 @@ class NotificationPanelController extends Controller
 
                 ->addColumn('msg_body', function($row){
                     $msg_body = strip_tags($row->msg_body);
-                    return $this->truncateText($msg_body, 50);
-                })             
+                    $truncated = $this->truncateText($msg_body, 50);
+
+                    return '<span title="'.e($msg_body).'">'.$truncated.'</span>';
+
+                })            
                
-                ->addColumn('action', function($row){
+                ->addColumn('action', function($row) use($student_notification_inbox_status_button, $student_notification_inbox_delete_button, $student_notification_inbox_attachment_download_button){
                 $btn = '';               
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                        if(permissionCheck(['student_notification_inbox_status_button', 'All Permission'])){                        
+                        if($student_notification_inbox_status_button){                        
                             $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->notification_user_id.'" data-inverse-status="'.($row->is_seen=='n' ? "y" : "n").'">'.($row->is_seen=='n' ? "Read" : "Unread").'</a>
                             <div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck(['student_notification_inbox_delete_button', 'All Permission'])){                        
+                        if($student_notification_inbox_delete_button){                        
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->notification_user_id.'" data-title="'.$row->title.'" action="" method="post">
                             '.csrf_field().'
                             <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -98,12 +118,12 @@ class NotificationPanelController extends Controller
                         </div>';
                         
                     if($row->attachment != null){
-                        $file_path = AWS_PATH_SHOW.'/notification_file/'.$row->attachment;
-                        if(permissionCheck(['student_notification_inbox_attachment_download_button', 'All Permission'])){                        
+                        $file_path = ImageHelper::file_get_path('notification_file/'.$row->attachment);
+                        if($student_notification_inbox_attachment_download_button){                        
                             $btn.= '<a href="'.$file_path.'" target="_blank" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"><i class="text-primary fa-solid fa-paperclip"></i></a>';
                         }
                     } else {
-                        if(permissionCheck(['student_notification_inbox_attachment_download_button', 'All Permission'])){
+                        if($student_notification_inbox_attachment_download_button){
                             $btn.= '<a href="#" class="btn btn-sm btn-icon" data-title="'. __("adminstaticword.Download") .' '. __('adminstaticword.Attachment').'"></a>';
                         }
                     }                 

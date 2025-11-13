@@ -122,27 +122,17 @@
                             @foreach($questions as $index => $question)
                                 <div class="question-item">
                                     <div class="row align-items-start">
-                                        <div class="col-md-6 mb-3">
+                                        <div class="col-md-8 mb-3">
                                             <label for="question_{{ $index + 1 }}" class="form-label">Q{{ $index + 1 }}</label>
                                             <input type="text" id="question_{{ $index + 1 }}" name="questions[]" class="form-control" placeholder="Enter your question" value="{{ $question->question }}">
                                         </div>
 
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">COs</label>
-                                            <div class="d-flex gap-2">
-                                                <select name="cos_{{ $index + 1 }}[]" multiple class="form-control co-select select2">
-                                                    @foreach ($co_list as $co)
-                                                        <option value="{{ $co->co_id }}"
-                                                            @if(isset($question->cos) && in_array($co->co_id, $question->cos)) selected @endif>
-                                                            {{ $co->co_name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-
-                                                <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
-                                                    <i class="ti ti-x"></i>
-                                                </button>
-                                            </div>
+                                        <div class="col-md-2 mb-3">
+                                            <label class="form-label d-block mt-4"></label>
+                                            
+                                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black float-end remove-question">
+                                                <i class="ti ti-x"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -150,23 +140,17 @@
                         @else
                             <div class="question-item">
                                 <div class="row align-items-start">
-                                    <div class="col-md-6 mb-3">
+                                    <div class="col-md-8 mb-3">
                                         <label for="question_1" class="form-label">Q1</label>
                                         <input type="text" id="question_1" name="questions[]" class="form-control" placeholder="Enter your question" value="">
                                     </div>
 
-                                    <div class="col-md-6 mb-3">
-                                        <label class="form-label">COs</label>
-                                        <div class="d-flex gap-2">
-                                            <select name="cos_1[]" class="form-select select2 co-select flex-grow-1" multiple>
-                                                @foreach($co_list as $co)
-                                                    <option value="{{ $co->co_id }}">{{ $co->co_name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
-                                                <i class="ti ti-x"></i>
-                                            </button>
-                                        </div>
+                                     <div class="col-md-2 mb-3">
+                                        <label class="form-label d-block mt-4"></label>
+                                        
+                                        <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black float-end remove-question">
+                                            <i class="ti ti-x"></i>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -190,6 +174,9 @@
 @endsection
 
 @section('scripts')
+<script>
+  var questionRow = "{{ route('teacher.course.exit_survey_question.row') }}";
+</script>
 <script src='{{asset(theme."assets/page/teacher/exit_survey_add_question.js")}}'></script>
 
 

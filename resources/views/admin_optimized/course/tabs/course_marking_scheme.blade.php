@@ -21,6 +21,8 @@
   <div class="accordion mt-2" id="accordionExample">
     <div class="card accordion-item d-flex justify-content-between">
       <div class="accordion-body">
+
+      {{-- 
         <div class="row">
           <div class="col-12">
             <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-3 mb-3">
@@ -61,6 +63,7 @@
             </div>
           </div>
         </div> 
+        --}}
         <div class="c_m_s">
           @if(isset($initial_marking_scheme))
             {!! $initial_marking_scheme !!}

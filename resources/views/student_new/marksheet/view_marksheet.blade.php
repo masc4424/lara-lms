@@ -29,14 +29,14 @@
         {{__('adminstaticword.View')}} {{__('adminstaticword.SemesterGradeCard')}}
       </h4>
       <div class="d-flex gap-2 justify-content-end">
-        <div>
-          <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">
-            <option value="1">Semester I</option>
-            <option value="2">Semester II</option>
-            <option value="3">Semester III</option>
+        {{-- <div>
+          <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}">
+            @foreach($semester as $sem)
+              <option value="{{ $sem->program_id }}">{{ $sem->name }}</option>
+            @endforeach
           </select>
-        </div>
-        <a href="{{route('student.student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary waves-effect waves-light"> 
+        </div> --}}
+        <a href="{{route('student.student_marksheet_print.marksheet_print', $student_id)}}" class="btn btn-primary waves-effect waves-light"> 
           <i class="ti ti-printer me-1"></i> {{__('adminstaticword.Print')}} 
         </a>
       </div>
@@ -61,7 +61,7 @@
           <div class="customer-avatar-section">
             <div class="d-flex align-items-center flex-column">
               @if(!empty($student) && !empty($student->user_img))
-                <img src="{{ AWS_PATH_SHOW }}/profile_img/{{$student->user_img}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+                <img src="{{ App\Helpers\ImageHelper::file_get_path('profile_img/'.$student->user_img) }}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
               @else
                 <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
                 {{ strtoupper($student->student_short_name) }}
@@ -70,9 +70,9 @@
               <!-- <img class="img-fluid rounded my-3" src="../../images/logo/Login_screen_background_image_1.png" height="110" width="110" alt="User avatar"> -->
               <div class="customer-info text-center">
                 <h4 class="mb-1">{{$student->student_name}}</h4>
-                <small>{{$student->identification_number}}</small> &bull;
-                <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('student.grading-certificate.marksheet.grade_details')}}">O</a>
-                <div class="badge bg-label-success my-xxl-n2">Pass</div>
+                <small>{{$student->identification_number}}</small> 
+                {{-- &bull; <a aria-controls="offcanvasEnd" class="side_modal_open text-primary cursor-pointer" data-action="{{route('student.grading-certificate.marksheet.grade_details')}}">O</a>
+                <div class="badge bg-label-success my-xxl-n2">Pass</div> --}}
               </div>
             </div>
           </div>

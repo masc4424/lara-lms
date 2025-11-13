@@ -77,7 +77,7 @@
               <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
             </div>
             <div class="col-md-3 mb-4">
-              <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="All Course Types" class="form-select select2">
+              <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="Course Types" class="form-select select2">
                 <option value="">All Course Types</option>
                 <!-- <option value="y">Elective Course</option>
                 <option value="n">Major Course</option> -->
@@ -86,8 +86,20 @@
                 @endforeach
               </select>
             </div>
+            <div class="col mb-3">
+              <div class="form-group">
+                <div class="form-group">
+                  <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
+                    <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
+                    @foreach($course_category_list as $course_category)
+                      <option value="{{$course_category->course_category_id}}" >{{$course_category->name}}</option>
+                    @endforeach
+                  </select>
+                </div>
+              </div>
+            </div>
             <div class="col-md-3 mb-4">
-              <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="All Accounts" class="form-select select2">
+              <select id="academic_struct_id" name="academic_struct_id" data-allow-clear="true" data-placeholder="Accounts" class="form-select select2">
                 <option value="">All Accounts</option>
                 @if(isset($academic_structure) && !empty($academic_structure))
                   @foreach($academic_structure as $strc)
@@ -117,6 +129,9 @@
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Account') }}</th>
+          <th>{{ __('adminstaticword.MarkingScheme') }}</th>
+          <th>{{ __('adminstaticword.Grading_Scheme') }}</th>
+          <th>{{ __('adminstaticword.Academic') }} {{ __('adminstaticword.Paper') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
@@ -137,6 +152,7 @@ var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('course-mst.index')}}",
     ajaxUpdateStatusUrl = "{{route('course-mst.change_status')}}";
     ajaxElectivedata = "{{route('course-mst.getDetails')}}";
+    ajaxUpdateAcademicExamPaperUrl = "{{route('course-mst.change_academic_exam_paper_status')}}";
 </script>
 <script src='{{asset(theme."assets/page/course_master.js?v=".RELEASE_VERSION)}}'></script>
 <script src='{{asset(theme."assets/page/bulk_import/bulk_upload_course_master.js?v=".RELEASE_VERSION)}}'></script>

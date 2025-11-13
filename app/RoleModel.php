@@ -161,6 +161,40 @@ class RoleModel extends Model
 		return false;
 	}
 	
+	public static function getNonStudentRoles($client_id, $user_id = null)
+	{
+			$result = RoleModel::leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'roles.client_role_id');
+
+			if($user_id) {
+					$result = $result->leftJoin('model_has_roles as hr', function($join) use($user_id) {
+							$join->on('hr.role_id', 'roles.id')
+									->where('hr.model_id', $user_id);
+					});
+					$result = $result->select('hr.role_id as role_id', 'roles.*');
+			} else {
+					$result = $result->selectRaw('"null" as role_id')->select('roles.*');
+			}
+			
+			$result = $result->selectRaw("cr.role_name as name");
+
+			// Exclude only student-specific roles
+			$result = $result->where('roles.student_specific', 'n');
+
+			$result = $result->where(function ($query) use ($client_id) {
+					$query->where(function ($subQuery) use ($client_id) {
+							$subQuery->where('roles.client_id', $client_id);
+					})->orWhere(function ($subQuery) use ($client_id) {
+							$subQuery->where('roles.system_create', 'n')
+											->where('roles.client_id', $client_id);
+					});
+			})
+			->where('roles.is_hidden', 'n')
+			->where('roles.is_active', 'y')
+			->where('roles.name', '!=', $client_id)
+			->get();
+
+			return $result;
+	}
 
 
 

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset("admin/css/media/cropper.css")}}' />
 @endsection
 @section('body')
 @if(Session::has('success'))
@@ -66,31 +67,33 @@
               <div class="col-12">
                 <div class="d-flex align-items-md-start align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                   <h5 class="card-header mt-2">{{$header->name}}</h5>
-                  <div class="create-button d-none" id="add_button_{{$header->code}}">
-                    @if($header->code == 'client_setting' || $header->code =='omp')
-                    @elseif($header->code == 'master_setup_faq')
-                      @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
-                        <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
-                          <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
+                  @if($header->has_add_option == 'y')
+                    <div class="create-button d-none" id="add_button_{{$header->code}}">
+                      @if($header->code == 'client_setting' || $header->code =='omp')
+                      @elseif($header->code == 'master_setup_faq')
+                        @if(permissionCheck(['faq_change_sequence_button','All Permission'])) 
+                          <a href="{{route('faq.change_sequence')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Change') }} {{ __('adminstaticword.Sequence') }}">
+                            <i class="ti ti-arrows-down-up me-1"></i>Change Sequence
+                          </a>
+                        @endif
+                        <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                          <i class="ti ti-plus me-1"></i>Question
+                        </a>
+                      @elseif($header->code == 'master_setup_po')
+                      <a href="{{route('master_setup.add_new_po')}}" class="btn btn-primary waves-effect waves-light  pl-3 ps-3">
+                          <i class="ti ti-plus me-1"></i>New PO
+                      </a>
+                      @elseif($header->code == 'master_setup_course_categories')
+                        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                          <i class="ti ti-plus me-1"></i>Course Category
+                        </a>
+                      @else
+                        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
+                          <i class="ti ti-plus me-1"></i>{{$header->name}}
                         </a>
                       @endif
-                      <a href="{{route('faq.faq_create')}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                        <i class="ti ti-plus me-1"></i>Question
-                      </a>
-                    @elseif($header->code == 'master_setup_po')
-                    <a href="{{route('master_setup.add_new_po')}}" class="btn btn-primary waves-effect waves-light  pl-3 ps-3">
-                        <i class="ti ti-plus me-1"></i>New PO
-                    </a>
-                    @elseif($header->code == 'master_setup_course_categories')
-                      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                        <i class="ti ti-plus me-1"></i>Course Category
-                      </a>
-                    @else
-                      <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('master_setup.create')}}" data-title="{{ __('adminstaticword.New') }} {{$header->name}}">
-                        <i class="ti ti-plus me-1"></i>{{$header->name}}
-                      </a>
-                    @endif
-                  </div>
+                    </div>
+                  @endif
                 </div>
               </div>
             </div>
@@ -135,6 +138,20 @@
                     </thead>
                   </table>
                 </div>
+
+              @elseif($header->code == 'bulk_assign_grading_scheme')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
+                  <table class="datatables-{{$header->code}} table">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.name') }}</th>
+                        <th>{{ __('adminstaticword.Grading_Scheme') }}</th>
+                        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+
               @elseif($header->code == 'master_setup_po')
                 <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
@@ -143,6 +160,35 @@
                         <th>{{ __('adminstaticword.Degree') }} {{ __('adminstaticword.Type') }}</th>
                         <th>{{ __('adminstaticword.Status') }}</th>
                         <th>{{ __('adminstaticword.Po') }}</th>
+                        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+              @elseif($header->code == 'master_setup_section' && $client_setting == 'section_with_order')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
+                  <table class="datatables-{{$header->code}} table">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.Name') }}</th>
+                        <th>{{ __('adminstaticword.Ordering') }}</th>
+                        <th>{{ __('adminstaticword.Status') }}</th>
+                        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
+              @elseif($header->code == 'master_setup_authority')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
+                  <table class="datatables-{{$header->code}} table">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.Sr') }}</th>
+                        <th>{{ __('adminstaticword.Code') }}</th>
+                        <th>{{ __('adminstaticword.designation') }}</th>
+                        <th>{{ __('adminstaticword.Signature') }}</th>
+                        <th>{{ __('adminstaticword.start_date') }}</th>
+                        <th>{{ __('adminstaticword.end_date') }}</th>
                         <th class="text-center">{{ __('adminstaticword.Action') }}</th>
                       </tr>
                     </thead>
@@ -175,7 +221,12 @@
 <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+<script src='{{asset("admin/js/media/cropper.js")}}'></script>
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/global_settings.js?v=".time())}}'></script>
+<script>
+  var client_setting = "{{ $client_setting }}";
+</script>
 @endsection

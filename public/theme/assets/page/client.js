@@ -1,9 +1,10 @@
 'use strict';
 loadSelect2();
+loadTimePicker();
 
 var dt_ajax_table = '.datatables-ajax';
 
-$(function () {
+window.onload = (function () {
   if ($(dt_ajax_table).length>0) {
     var page = $('.card-datatable').data('page'),
         ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -140,6 +141,15 @@ $(function () {
   });
   loadPophover();
 
+  $('#clearstartTime').on('click', function() {
+    const fp = $('#routine_start_time')[0]?._flatpickr;
+    if (fp) fp.clear();
+  });
+
+  $('#clearendTime').on('click', function() {
+    const fp = $('#routine_end_time')[0]?._flatpickr;
+    if (fp) fp.clear();
+  });
 
     function parseDimensions(dimensionString) {
         if (!dimensionString || dimensionString.trim() === '') {

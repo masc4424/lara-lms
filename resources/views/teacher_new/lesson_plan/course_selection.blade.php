@@ -47,17 +47,37 @@
 </span>
 <form id="validation-form" method="POST" action="{{ route('teacher.lesson_plan.course_selection') }}">
   @csrf
-  <div class="card row p-4 mt-2">
-    <div class="form-group col-6 mb-3">
-      <label for="mst_courses_id" class="form-label">Course <span class="text-danger">*</span></label>
-      <select id="mst_courses_id" name="mst_courses_id" class="form-select select2">
-        <option value="">Select</option>
-        @foreach($course_list as $course)
-          <option value="{{$course->mst_courses_id}}">{{$course->course_name}}</option>
-        @endforeach
-      </select>
+  <div class="card p-4 mt-2">
+    <div class="row">
+      <div class="mb-3 col-md-4">
+        <label class="form-label" for="university_program_id">{{__('adminstaticword.Program')}} <span class="text-danger">*</span></label>
+        <select id="university_program_id" data-id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
+          <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
+          @foreach($university_programs as $program)
+          <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+          @endforeach
+        </select>
+      </div>
+
+      <div class="mb-3 col-md-4">
+        <label for="program_id" class="form-label">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
+        <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester" data-next-url="{{route('ajax.getMstCourseByProgram')}}" data-next-id="mst_courses_id">
+          <option value="">{{__('adminstaticword.Select')}} {{ __('adminstaticword.Semester') }}</option>
+        </select>
+      </div>
+
+      <div class="mb-3 col-md-4">
+        <label for="mst_courses_id" class="form-label">{{__('adminstaticword.Course')}} <span class="text-danger">*</span></label>
+        <select id="mst_courses_id" name="mst_courses_id" class="form-select select2" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}">
+          <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}</option>
+          {{-- @foreach($course_list as $course)
+            <option value="{{$course->mst_courses_id}}">{{$course->course_name}} ({{$course->course_code}})</option>
+          @endforeach --}}
+        </select>
+      </div>
     </div>
   </div>
+
   <div class="d-flex justify-content-end mt-3">
     <a href="{{ route('teacher.lesson_plan.index') }}" class="btn bg-label-danger me-2">Cancel</a>
     @if(permissionCheck(['lesson_plan_view_plan','All Permission'])) 

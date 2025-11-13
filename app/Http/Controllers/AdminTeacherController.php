@@ -6,6 +6,7 @@ use App\User;
 use App\Allstate;
 use App\Allcity;
 use App\Allcountry;
+use App\AvailabilityModel;
 use App\AcademicGroupModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +45,7 @@ use App\Models\Api\AiAttendanceModel;
 use Carbon\Carbon;
 use DataTables;
 use App\CommonModel;
+use App\ClientSettingsValueModel;
 use App\Models\ActivityLog;
 
 use App\Helpers\ImageHelper;
@@ -84,13 +86,15 @@ class AdminTeacherController extends Controller
                     })
                     ->join('adm_trn_academic_structure_user_role as asur',function($join){
                     $join->on('asur.user_id','users.id')
-                    ->on('r.id','asur.role_id');
+                    ->on('r.id','asur.role_id')
+
+                    ->where('asur.status','y');
                     })
                     ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                     ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','users.academic_struct_id')
                     ->where('users.client_id',Auth::User()->client_id)
-                    ->where('users.is_deleted','n')
-                    ->orderBy('users.id', 'desc');
+                    ->where('users.is_deleted','n');
+                    // ->orderBy('users.id', 'desc');
                     if(!empty($parentChildAccount))
                     { 
                       $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
@@ -126,6 +130,37 @@ class AdminTeacherController extends Controller
                     if($request->verified!='')
                     {
                       $users =$users->where('users.verified',$request->verified);
+                    }
+                    if ($request->has('order')) {
+                        $orderColumn = $request->order[0]['column'];
+                        $orderDir = $request->order[0]['dir'];
+                        
+                        // Define column mapping for sorting
+                        $columns = [
+                            0 => 'users.id',
+                            1 => 'users.full_name',
+                            2 => 'role_name',
+                            3 => 'account_name', 
+                            4 => 'users.email',
+                            5 => 'users.dob',
+                            6 => 'users.mobile',
+                            7 => 'users.verified',
+                            8 => 'users.status'
+                        ];
+                        
+                        if (isset($columns[$orderColumn])) {
+                            $columnName = $columns[$orderColumn];
+                            
+                            // Special handling for full_name column
+                            if ($columnName == 'users.full_name') {
+                                $users = $users->orderBy('users.full_name', $orderDir);
+                            } else {
+                                $users = $users->orderBy($columnName, $orderDir);
+                            }
+                        }
+                    } else {
+                        // Default sorting if no order specified
+                        $users = $users->orderBy('users.id', 'desc');
                     }   
                     $users = $users->select('users.*')
                     //->selectRaw("r.name as role_name")
@@ -135,6 +170,23 @@ class AdminTeacherController extends Controller
                     //->get();
 
 
+      if(permissionCheck(['teacher_update','All Permission'])) {
+        $teacher_update = true;
+      } else{
+        $teacher_update = false;
+      }
+
+      if(permissionCheck(['teacher_delete','All Permission'])) {
+        $teacher_delete = true;
+      } else{
+        $teacher_delete = false;
+      }
+
+      if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+        $send_onboarding_mail = true;
+      } else{
+        $send_onboarding_mail = false;
+      }
 
       return DataTables::of($users)
               ->addIndexColumn()
@@ -156,19 +208,19 @@ class AdminTeacherController extends Controller
               
               })
 
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($teacher_update, $teacher_delete, $send_onboarding_mail){
                 $btn = '';
-                if(permissionCheck(['teacher_update','teacher_delete','send_onboarding_mail','All Permission'])) {
+                if ($teacher_update || $teacher_delete || $send_onboarding_mail) {
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-                            if(permissionCheck(['teacher_update','All Permission'])) {
+                            if($teacher_update) {
                               $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-inverse-status="'.($row->status=='1' ? "0" : "1").'">'.($row->status=='1' ? "Inactivate" : "Activate").'</a>';
                             }
-                            if(permissionCheck(['teacher_update','All Permission']) && permissionCheck(['teacher_delete','All Permission'])) {
+                            if($teacher_update) {
                               $btn.= '<div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['send_onboarding_mail','All Permission'])) {
+                            if($send_onboarding_mail) {
                             $btn.= '<form class="form-send-onboarding-mail" id="form_send_onboarding_mail_'.$row->id.'" data-title="'.$row->name.'" action="'.route("user.send_onboarding_mail").'" method="post">
                               '.csrf_field().'
                               <input type="hidden" name="email[]" value="'.$row->email.'"/>
@@ -178,7 +230,7 @@ class AdminTeacherController extends Controller
                             </form>
                             <div class="dropdown-divider"></div>';
                             }
-                            if(permissionCheck(['teacher_delete','All Permission'])) {
+                            if($teacher_delete) {
                             $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->name.'" action="'.route("adminteacher.delete",$row->id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -187,7 +239,7 @@ class AdminTeacherController extends Controller
                   $btn.=    '</div>
                           </div>';
                   }
-                  if(permissionCheck(['teacher_update','All Permission'])) {
+                  if($teacher_update) {
                     $btn.= '<a href="'.route('adminteacher.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                   }
                   return $btn;
@@ -248,8 +300,7 @@ class AdminTeacherController extends Controller
       $this->data['is_teacher'] = true;
       $this->data['is_staff'] = false;
       $this->data['required_role'] = false;
-      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id);
-      //$this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+      $this->data['role'] = RoleModel::getClientRole(Auth::User()->client_id, $user_id=null,$student_spacific=null,$teacher_spacific='y', $teacher_and_staff_spe = null);
       $this->data['terms'] = Terms::getClientTerms();
       $program_id = ProgramModel::getClientProgram();
       $this->data['program_id'] = $program_id;
@@ -281,7 +332,7 @@ class AdminTeacherController extends Controller
          'email'=>'required|email|unique:users',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => 'required',
+         'employee_id' => 'required|unique:users',
          'academic_struct_id' => 'required',
          'role'=>'required',
        ];
@@ -329,7 +380,7 @@ class AdminTeacherController extends Controller
        //$insertData['email_verified_at'] = \Carbon\Carbon::now()->toDateTimeString();
        $insertData['client_id'] = Auth::user()->client_id;
        $insertData['user_type'] = 't'; 
-       $insertData['role']=$request->role ? $request->role : DB::table('roles')->where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
+       $insertData['role']=$request->role ? $request->role : RoleModel::where('client_id',Auth::User()->client_id)->where('is_teacher_spacific','y')->orderBy('id','asc')->first()->id;
        $insertData['status'] = 1; 
        $insertData['verified'] = 0;
        $insertData['detail'] = $request->detail;
@@ -374,7 +425,7 @@ class AdminTeacherController extends Controller
         ];
 
         // API call to sync user data to central domain start
-        $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+        $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
         if ($syncSetting) {
           $response = User::syncUser($insertId); 
@@ -423,7 +474,7 @@ class AdminTeacherController extends Controller
          $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
        }
        $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
-       $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+       $this->data['availability'] = AvailabilityModel::all();
        $this->data['gender_list'] = GenderModel::getClientGender();
        return view(view_admin.'.user.form',$this->data);
      }
@@ -443,14 +494,35 @@ class AdminTeacherController extends Controller
      }
      if($request->isMethod('post')) {
        $user = User::where('id', $id)->first();
+       $currentIdentificationNumber = $user->employee_id;
+
        $data = [
          'fname' => 'required',
          'lname' => 'required',
          'gender' => 'required',
          'mobile' => 'required|regex:/[0-9]{9}/',
          'dob'=>'required',
-         'employee_id' => 'required',
+        //  'employee_id' => [
+        //       'required',
+        //       Rule::unique('users')
+        //           ->ignore($id, 'id')
+        //           ->where(function ($query) {
+        //               return $query->where('client_id', Auth::user()->client_id);
+        //           })
+        //   ],
        ];
+
+       if ($request->employee_id !== $currentIdentificationNumber) {
+        $data['employee_id'] = [
+            'required',
+            Rule::unique('users')
+                ->where(function ($query) {
+                    return $query->where('client_id', Auth::user()->client_id);
+                })
+        ];
+      } else {
+          $data['employee_id'] = 'required';
+      }
        $validator = Validator::make($request->all(),$data, []);
        if($validator->fails()) {
          return back()->withErrors($validator)->withInput();
@@ -541,7 +613,7 @@ class AdminTeacherController extends Controller
           // API call to sync user data to central domain start
           $insertData['user_type'] = 't';
          
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($insertId); 
@@ -594,7 +666,8 @@ class AdminTeacherController extends Controller
       $this->data['required_role'] = false;
       $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
       $this->data['academic_structure'] = AcademicStructModel::where('academic_group_id',$this->data['row']->academic_group_id)->where('is_active','y')->get();
-      $this->data['availability'] = ['Permanent','Contractual','Remuneration'];
+      $this->data['availability'] = AvailabilityModel::all();
+      //dd($this->data['availability']);
       $this->data['is_edit'] = "y";
       $this->data['gender_list'] = GenderModel::getClientGender();
       return view(view_admin.'.user.form',$this->data);
@@ -663,13 +736,33 @@ class AdminTeacherController extends Controller
     if($request->isMethod('post')) 
     {
       $data = [
-        'new_password' => 'required|min:8',
-        'confirm_password'=>'required_with:new_password|same:new_password|min:8',
+        'new_password' => [
+          'required',
+          'min:8',
+          'regex:/[a-z]/',      // At least one lowercase character
+          'regex:/[\d\s\W]/'    // At least one number, symbol, or whitespace
+        ],
+        'confirm_password' => [
+          'required_with:new_password',
+          'same:new_password',
+          'min:8'
+        ],
       ];
-      $validator = Validator::make($request->all(),$data, []);
+
+      // Custom error messages for better user experience
+      $messages = [
+        'new_password.regex' => 'The password must contain at least one lowercase letter and at least one number, symbol, or space.',
+        'new_password.min' => 'The password must be at least 8 characters long.',
+        'confirm_password.same' => 'The password confirmation does not match.',
+        'confirm_password.min' => 'The password confirmation must be at least 8 characters long.'
+      ];
+
+      $validator = Validator::make($request->all(), $data, $messages);
+      
       if($validator->fails()) { 
         return back()->withErrors($validator)->withInput();
       }
+
       DB::beginTransaction();
       try {
         $user = User::where('id', $id)->first();
@@ -684,7 +777,7 @@ class AdminTeacherController extends Controller
         {
           DB::commit();
           // API call to sync user data to central domain start
-          $syncSetting = DB::table('adm_client_settings_value')->where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
+          $syncSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->where('sync_central_domain_enable', 'y')->first();
 
           if ($syncSetting) {
             $response = User::syncUser($id);
@@ -709,6 +802,7 @@ class AdminTeacherController extends Controller
         return back();
       }
     } else {
+      // GET request handling remains the same
       $user = User::leftJoin('allcountry as conloc','conloc.id','users.country_id')
               ->leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','users.academic_struct_id')
               ->leftJoin('adm_tran_program_student as ps','ps.user_id','users.id')
@@ -852,6 +946,8 @@ class AdminTeacherController extends Controller
           if($duplicateCheck){
             return \Response::json(['status' => 'false', 'error'=> trans('flash.error'), 'success_details'=> "Selected user already assigned to this user."]);
           } else {
+            $user = User::findOrFail($id);
+            $academic_struct_id = $user->academic_struct_id;
             $input = array(
               'academic_group_id' 	=> $request->academic_group_id,
               'academic_struct_id' 	=> $request->academic_struct_id,
@@ -877,8 +973,21 @@ class AdminTeacherController extends Controller
               ActivityLog::create_activity_log('create', 'Model Has Roles', $id);
 
             } 
-
             DB::commit();
+            $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($id)->pluck('academic_struct_id')->all();
+            if(!in_array($academic_struct_id,$academic_struct_ids)) {
+              $new_academic_struct_id = NULL;
+              if($academic_struct_ids) {
+                $new_academic_struct_id = $academic_struct_ids[0];
+              }
+              $update_data = [
+                'academic_struct_id' => $new_academic_struct_id,
+                'last_login_auth_struct' => NULL,
+                'access_to_academic_struct_id' => NULL,
+                'updated_by' => Auth::User()->id
+              ];
+              User::where('id',$id)->update($update_data);
+            }
           }
           
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added'), 'success_details'=> trans('flash.RoleAssignedSuccess')]);
@@ -908,19 +1017,31 @@ class AdminTeacherController extends Controller
           $account_role = $account_role->select('cr.role_name','as.name as account_name','adm_trn_academic_structure_user_role.academic_structure_user_role_id as id','adm_trn_academic_structure_user_role.user_id')->where('adm_trn_academic_structure_user_role.user_id', $id);
 
           //dd($account_role);
+          if(permissionCheck(['delete_user_role','All Permission'])) {
+            $delete_user_role = true;
+          } else{
+            $delete_user_role = false;
+          }
+          if(permissionCheck(['update_user_role','All Permission'])) {
+            $update_user_role = true;
+          } else{
+            $update_user_role = false;
+          }
           return DataTables::of($account_role)
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($delete_user_role, $update_user_role){
                 $btn = '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                           <div class="dropdown-menu dropdown-menu-end m-0">';
-                            
+                          if($delete_user_role) {
                           $btn .= '<form class="form-delete-role" id="form_delete_'.$row->id.'" data-title="Role" action="'.route("adminteacher.deleteRole",$row->id).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item text-danger">Delete</button>
                           </form>';
-                            
+                          }
                           $btn .= '</div>
                         </div>';
+                if($update_user_role) {
 
                 $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("adminteacher.assignedRoleUpdate",[$row->id, $row->user_id]).'" data-title="'.__('adminstaticword.Edit').' "><i class="text-primary ti ti-pencil"></i></a>';
+                }
                 return $btn;
             })
             ->rawColumns(['full_name','email','action'])
@@ -1010,21 +1131,31 @@ class AdminTeacherController extends Controller
   {
     DB::beginTransaction();
     try {
-
       $data = AcademicStructureUserRoleModel::findOrFail($id);
-
+      $user = User::findOrFail($data->user_id);
+      $academic_struct_id = $user->academic_struct_id;
       $checkRoleOtherAccount = AcademicStructureUserRoleModel::where('academic_struct_id', '!=', $data->academic_struct_id)->where('role_id', $data->role_id)->where('user_id', $data->user_id)->count();
-
       if($checkRoleOtherAccount <= 0) {
         $RoledataDelete = ModelHasRolesModel::where('model_id', $data->user_id)->where('role_id', $data->role_id)->delete();
       }
       ActivityLog::create_activity_log('delete', 'Mode Has Roles', $data->role_id);
-
-      
       $delete_data = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $request->id)->delete();
       ActivityLog::create_activity_log('delete role', 'Users', $request->id);
-
       DB::commit();
+      $academic_struct_ids = AcademicStructureUserRoleModel::whereUserId($data->user_id)->pluck('academic_struct_id')->all();
+      if(!in_array($academic_struct_id,$academic_struct_ids)) {
+        $new_academic_struct_id = NULL;
+        if($academic_struct_ids) {
+          $new_academic_struct_id = $academic_struct_ids[0];
+        }
+        $update_data = [
+          'academic_struct_id' => $new_academic_struct_id,
+          'last_login_auth_struct' => NULL,
+          'access_to_academic_struct_id' => NULL,
+          'updated_by' => Auth::User()->id
+        ];
+        User::where('id',$user->id)->update($update_data);
+      }
       return response()->json(['success' => trans('flash.Deleted',['module'=>__('adminstaticword.Teacher')]), 'success_details' => trans('flash.DeletedSuccessfully',['title'=>"Role"])]);
     }   
     catch(Exception $e) {   

@@ -139,12 +139,11 @@ use Carbon\Carbon;
         <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
           <div class="app-brand demo mt-4 mb-4">
             <a href="{{ route('admin.index') }}" class="app-brand-link">
-              <span class="app-brand-logo demo">
-                <img title="{{ $project_title }}" src="@if($client_info->logomark) {{ url('lms_media/client_logo/'.$client_info->logomark) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}"/>
+              <span class="app-brand-logo demo" style="margin-left: -9px;">
+                <img title="{{ $project_title }}" src="@if($client_info->logomark && file_exists(AWS_PATH.'/client_logo/'.$client_info->logomark)) {{url('lms_media/client_logo/'.$client_info->logomark)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}"/>
               </span>
-              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2) {{ url('lms_media/client_logo/'.$client_info->logo_2) }} @else {{ url('images/logo/'.$gsetting->logo) }} @endif" alt="{{ $project_title }}" /></span>
+              <span class="app-brand-img demo menu-text fw-bold logo-img-container"><img title="{{ $project_title }}" src="@if($client_info->logo_2  && file_exists(AWS_PATH.'/client_logo/'.$client_info->logo_2)) {{url('lms_media/client_logo/'.$client_info->logo_2)}}?v={{RELEASE_VERSION}} @else {{url('images/logo/'.$gsetting->logo)}}?v={{RELEASE_VERSION}} @endif" alt="{{ $project_title }}" /></span>
             </a>
-
             <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
               <i class="ti menu-toggle-icon d-none d-xl-block ti-sm align-middle"></i>
               <i class="ti ti-x d-block d-xl-none ti-sm align-middle"></i>
@@ -316,7 +315,7 @@ use Carbon\Carbon;
                               <div class="flex-shrink-0 me-3">
                                 <div class="avatar">
                                   @if($notification->user_img != null && $notification->user_img !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$notification->user_img))
-                                  <img src='{{AWS_PATH_SHOW}}/profile_img/{{$notification->user_img}}' alt class="h-auto rounded-circle" />
+                                  <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$notification->user_img)}}/profile_img/{{$notification->user_img}}' alt class="h-auto rounded-circle" />
                                   @else
                                   <img src='{{ Avatar::create($notification->full_name)->toBase64() }}' alt class="rounded-circle" />
                                   @endif
@@ -375,7 +374,7 @@ use Carbon\Carbon;
                   <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
                       @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
-                      <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                      <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::User()["user_img"])}}' alt class="rounded-circle" />
                       @else
                       <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                       @endif
@@ -396,7 +395,7 @@ use Carbon\Carbon;
                             </div> --}}
                             <div class="avatar avatar-online">
                               @if(Auth::User()['user_img'] != null && Auth::User()['user_img'] !='' && App\Helpers\ImageHelper::file_exists_check('profile_img/'.Auth::user()['user_img']))
-                              <img src='{{AWS_PATH_SHOW}}/profile_img/{{Auth::User()["user_img"]}}' alt class="rounded-circle" />
+                              <img src='{{App\Helpers\ImageHelper::file_get_path('profile_img/'.Auth::User()["user_img"])}}' alt class="rounded-circle" />
                               @else
                               <img src='{{ Avatar::create(Auth::User()["short_name"])->toBase64() }}' alt class="rounded-circle" />
                               @endif

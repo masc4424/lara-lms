@@ -7,7 +7,7 @@ var header_code = $('.card-datatable.active').data('header'),
     dt_ajax_table = '.datatables-'+header_code;
 
 //Datatable
-$(function () {
+window.onload = (function () {
   if ($(dt_ajax_table).length>0) {
     var emptyTableHtml  = '<div class="card-body">';
         emptyTableHtml += (emptyTitle) ? '<h5 class="card-title">'+emptyTitle+'</h5>' : '';
@@ -57,7 +57,7 @@ $(function () {
     }
     else if(header_code=='master_setup_faq'){
       config.columns = [
-        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'name', name: 'name', className: 'text-wrap tooltip-cell'},
         {data: 'category_name', name: 'category_name'},
         {data: 'users_support', name: 'users_support', orderable: false},
         {data: 'platforms', name: 'platforms', orderable: false},        
@@ -65,6 +65,32 @@ $(function () {
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
+        {
+          targets: 0, // Target the name column (first column)
+          render: function (data, type, full, meta) {
+            if (type === 'display') {
+              // Extract text content from HTML if present
+              var textContent = data;
+              if (typeof data === 'string' && data.includes('<')) {
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data;
+                textContent = tempDiv.textContent || tempDiv.innerText || '';
+              }
+              
+              // Add tooltip attributes directly to the existing div if present
+              if (typeof data === 'string' && data.includes('<div')) {
+                return data.replace('<div class="truncate">', 
+                  '<div class="truncate" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '">');
+              } else {
+                // If no div, wrap with span but with no extra styling
+                return '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '" style="display: inline; padding: 0; margin: 0;">' + 
+                      data + 
+                      '</span>';
+              }
+            }
+            return data;
+          }
+        },
         {
           targets: 4,
           render: function (data, type, full, meta) {
@@ -154,12 +180,38 @@ $(function () {
   
     else if(header_code=='master_setup_po'){
       config.columns = [
-        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'name', name: 'name', className: 'text-wrap tooltip-cell'},
         {data: 'po_status_count', name: 'po_status_count'},
         {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
+        {
+          targets: 0, // Target the name column (first column)
+          render: function (data, type, full, meta) {
+            if (type === 'display') {
+              // Extract text content from HTML if present
+              var textContent = data;
+              if (typeof data === 'string' && data.includes('<')) {
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data;
+                textContent = tempDiv.textContent || tempDiv.innerText || '';
+              }
+              
+              // Add tooltip attributes directly to the existing div if present
+              if (typeof data === 'string' && data.includes('<div')) {
+                return data.replace('<div class="truncate">', 
+                  '<div class="truncate" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '">');
+              } else {
+                // If no div, wrap with span but with no extra styling
+                return '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '" style="display: inline; padding: 0; margin: 0;">' + 
+                      data + 
+                      '</span>';
+              }
+            }
+            return data;
+          }
+        },
         {/*
           targets: 1,
           render: function (data, type, full, meta) {
@@ -181,7 +233,91 @@ $(function () {
           orderable:  false
         }
       ]
-    }    
+    }   
+    else if(header_code=='master_setup_section' && client_setting == 'section_with_order'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'manual_order', name: 'manual_order', width: '20%'},
+        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 3, 
+          orderable:  false
+        }
+      ]
+    } 
+
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+
+    else if(header_code=='master_setup_authority'){
+      config.columns = [
+        {data: 'authority_id', name: 'authority_id', width: '20%'},
+        {data: 'code', name: 'code', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'signature', name: 'signature', width: '20%'},
+        {data: 'start_date', name: 'start_date', width: '20%'},
+        {data: 'end_date', name: 'end_date', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 3,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 4,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 5,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        { 
+          targets: 6, 
+          orderable:  false
+        }
+      ]
+    } 
+
     else {
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -269,7 +405,7 @@ $(function () {
     }
     else if(header_code=='master_setup_faq'){
       config.columns = [
-        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'name', name: 'name', className: 'text-wrap tooltip-cell'},
         {data: 'category_name', name: 'category_name'},
         {data: 'users_support', name: 'users_support', orderable: false},
         {data: 'platforms', name: 'platforms', orderable: false},        
@@ -277,6 +413,32 @@ $(function () {
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
+        {
+          targets: 0, // Target the name column (first column)
+          render: function (data, type, full, meta) {
+            if (type === 'display') {
+              // Extract text content from HTML if present
+              var textContent = data;
+              if (typeof data === 'string' && data.includes('<')) {
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data;
+                textContent = tempDiv.textContent || tempDiv.innerText || '';
+              }
+              
+              // Add tooltip attributes directly to the existing div if present
+              if (typeof data === 'string' && data.includes('<div')) {
+                return data.replace('<div class="truncate">', 
+                  '<div class="truncate" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '">');
+              } else {
+                // If no div, wrap with span but with no extra styling
+                return '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '" style="display: inline; padding: 0; margin: 0;">' + 
+                      data + 
+                      '</span>';
+              }
+            }
+            return data;
+          }
+        },
         {
           targets: 4,
           render: function (data, type, full, meta) {
@@ -334,12 +496,38 @@ $(function () {
     }
     else if(header_code=='master_setup_po'){
       config.columns = [
-        {data: 'name', name: 'name', className: 'text-wrap'},
+        {data: 'name', name: 'name', className: 'text-wrap tooltip-cell'},
         {data: 'po_status_count', name: 'po_status_count'},
         {data: 'po_count', name: 'po_count', orderable: false}, 
         {data: 'action', name: 'action', orderable: false, searchable: false, className: "text-center"}
       ];
       config.columnDefs= [
+        {
+          targets: 0, // Target the name column (first column)
+          render: function (data, type, full, meta) {
+            if (type === 'display') {
+              // Extract text content from HTML if present
+              var textContent = data;
+              if (typeof data === 'string' && data.includes('<')) {
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data;
+                textContent = tempDiv.textContent || tempDiv.innerText || '';
+              }
+              
+              // Add tooltip attributes directly to the existing div if present
+              if (typeof data === 'string' && data.includes('<div')) {
+                return data.replace('<div class="truncate">', 
+                  '<div class="truncate" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '">');
+              } else {
+                // If no div, wrap with span but with no extra styling
+                return '<span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="' + textContent + '" style="display: inline; padding: 0; margin: 0;">' + 
+                      data + 
+                      '</span>';
+              }
+            }
+            return data;
+          }
+        },
         {/*
           targets: 1,
           render: function (data, type, full, meta) {
@@ -361,7 +549,91 @@ $(function () {
           orderable:  false
         }
       ]
-    }    
+    } 
+    else if(header_code=='master_setup_section' && client_setting == 'section_with_order'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'manual_order', name: 'manual_order', width: '20%'},
+        {data: 'is_active', name: 'is_active', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 2,
+          render: function (data, type, full, meta) {
+            var $status_number = full['is_active'];
+            var $status = {
+              'y': { title: 'Active', class: ' bg-label-success' },
+              'n': { title: 'Inactive', class: ' bg-label-danger' },
+            };
+            if (typeof $status[$status_number] === 'undefined') {
+              return data;
+            }
+            return (
+              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
+            );
+          }
+        },
+        { 
+          targets: 3, 
+          orderable:  false
+        }
+      ]
+    }
+    
+    else if(header_code=='bulk_assign_grading_scheme'){
+      config.columns = [
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'gd_name', name: 'gd_name', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          
+        },
+        { 
+          targets: 2, 
+          orderable:  false
+        }
+      ]
+    } 
+
+    else if(header_code=='master_setup_authority'){
+      config.columns = [
+        {data: 'sr_no', name: 'sr_no', width: '20%'},
+        {data: 'code', name: 'code', width: '20%'},
+        {data: 'name', name: 'name', width: '20%'},
+        {data: 'signature', name: 'signature', width: '20%'},
+        {data: 'start_date', name: 'start_date', width: '20%'},
+        {data: 'end_date', name: 'end_date', width: '20%'},
+        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+      ];
+      config.columnDefs= [
+        {
+          targets: 3,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 4,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
+          targets: 5,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        { 
+          targets: 6, 
+          orderable:  false
+        }
+      ]
+    }
+    
     else{
       config.columns = [
         {data: 'name', name: 'name', width: '20%'},
@@ -416,7 +688,7 @@ $(function () {
       dataType : "json",
       beforeSend:function(){ 
         $('.modal[data-id="commonModal"] .modal-title').html(title);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
         $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
         $('.modal[data-id="commonModal"]').modal('show');
       },
@@ -431,6 +703,32 @@ $(function () {
           $('.modal[data-id="commonModal"]').modal('show');
           loadDateTimePicker();
           loadModalSelect2();
+          // Wait for DOM update to finish
+          setTimeout(function() {
+            var dt_basic_table = '.datatables-basic';
+
+            // Check if the datatable-basic class exists inside the loaded HTML
+            if ($('.modal[data-id="commonModal"] ' + dt_basic_table).length > 0) {
+              var config = {
+                language: {
+                  searchPlaceholder: "Search " + page.toLowerCase() + " here",
+                },
+                paging:false,
+                searching:true,
+                info:false,
+                lengthChange:false,
+                columnDefs: [
+                  {
+                    targets: 0,
+                    className:'text-center',
+                    orderable:false
+                  }
+                ],
+                order: [1],
+              };
+              loadStaticDT(dt_basic_table, config);
+            }
+          }, 100); // small delay ensures modal content is inserted
         }
 
       },
@@ -602,7 +900,7 @@ $(function () {
         action = $(this).attr('action');
     Swal.fire({
       title: 'Are You Sure ?',
-      html: '<p>Deleting POs will also remove COs mapped in the courses assigned in all the programs of '+ text +' Degree.</p>',
+      html: '<p>Deleting POs will also remove COs mapped in the courses assigned in the programs of '+ text +' Degree.</p>',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Remove it',
@@ -711,6 +1009,17 @@ $(function () {
     changeColor($(this).attr("onclick").match(/'(.*?)'/)[1]); // Extract color from onclick
 });
 
+$(document).on('change', '.checkall', function() {
+    $('.multi_mst_course').prop('checked', $(this).prop('checked'));
+});
+
+$(document).on('change', '.multi_mst_course', function() {
+  if ($('.multi_mst_course:checked').length === $('.multi_mst_course').length) {
+      $('.checkall').prop('checked', true);
+  } else {
+      $('.checkall').prop('checked', false);
+  }
+});
 });
 function updateButtonText(text) {
   var button = document.getElementById('previewButton');
@@ -731,4 +1040,14 @@ function changeColor(color) {
   
   let selectedColor = $('input[name="colorOptions"]:checked').attr("id");
   $(`label[for="${selectedColor}"]`).addClass("border-secondary shadow");
+}
+function validateFileSize(input) {
+  const file = input.files[0];
+  const maxFileUploadSize = 50; // in KB
+  const maxSize = Number(maxFileUploadSize) * 1024;
+
+  if (file.size > maxSize) {
+    alert("File size exceeds "+maxFileUploadSize+" KB. Please upload a smaller file.");
+    input.value = ''; // Clear the input
+  }
 }

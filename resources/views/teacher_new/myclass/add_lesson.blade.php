@@ -21,6 +21,10 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+@php
+use Illuminate\Support\Str;
+@endphp
+
 <div class="d-flex justify-content-between align-items-center">
   <div class="row">
     <div class="d-flex justify-content-between">
@@ -50,11 +54,19 @@
   @if($lesson_plans->isEmpty())
     <div class="card text-center mb-2">
       <div class="card-body d-flex flex-column align-items-center justify-content-center">
-        <h5>No lesson plan found. Please create a lesson plan first.</h5>
-        <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
-        <a href="{{ route('teacher.lesson_plan.index') }}" class="btn btn-primary">
-          <i class="fas fa-plus"></i> Lesson Plan
-        </a>
+        @if(!empty($lesson_plan_course))
+          <h5>No plans yet. Please create a plan first.</h5>
+          <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
+          <a href="{{ route('teacher.lesson_plan.lesson_plan_index', ['tlpc_id' => $lesson_plan_course->teacher_lesson_plan_course_id]) }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Lesson Plan
+          </a>
+        @else
+          <h5>No lesson plan found. Please create a lesson plan first.</h5>
+          <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
+          <a href="{{ route('teacher.lesson_plan.index') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Lesson Plan
+          </a>
+        @endif
       </div>
     </div>
   @else
@@ -72,7 +84,7 @@
               @if($lesson['details']['partial_status'] == 'p' && isset($lesson['details']['topicsLeft'][0]['reason']))
                 {{ $lesson['details']['topicsLeft'][0]['reason'] }}
               @else
-                {{ $lesson['details']['learningOutcomes'] }}
+                {{ Str::limit($lesson['details']['learningOutcomes'], 25) }}
               @endif
             </span>
 
@@ -84,13 +96,23 @@
               <a href="javascript:void(0)" aria-controls="offcanvasEnd" data-action="{{ route('teacher.course.add_lesson_modal', ['tlpc_id' => $lesson['lessonPlanCourseSessionId'], 'lesson_plan_id' => $lesson['lessonPlanId']]) }}" class="btn {{ $btnClass }} flex-fill side_modal_open">
                 <small>{{ __('adminstaticword.View') }} {{ __('adminstaticword.Detail') }}</small>
               </a>
-              <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
+              {{-- <form action="{{ route('teacher.lesson_plan.add_lesson', $routine_id) }}" method="POST" class="flex-fill">
                 @csrf
                 <input type="hidden" name="teacher_lesson_plan_course_session_id" value="{{ $lesson['lessonPlanCourseSessionId'] }}">
                 <button type="submit" class="btn btn-primary w-100">
                   <small>Add this lesson</small>
                 </button>
-              </form>
+              </form> --}}
+
+              <a href="javascript:void(0)" aria-controls="offcanvasEnd"
+                data-action="{{ route('teacher.course.add_unit_lesson_modal', [
+                  'tlpc_id' => $lesson['lessonPlanCourseSessionId'],
+                  'lesson_plan_id' => $lesson['lessonPlanId'],
+                  'routine_id' => $routine_id
+                ])}}"
+                class="btn btn-primary flex-fill side_modal_open">
+                <small>{{ __('adminstaticword.Add') }} this lesson</small>
+              </a>
             </div>
           </div>
         </div>

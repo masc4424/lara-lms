@@ -442,7 +442,7 @@ if (document.getElementById('layout-menu')) {
     $(".alert").fadeTo(300,0).slideUp(2000, function(){
       $(this).remove();
     });
-  },5000);
+  },20000);
 
   let isExamStart = sessionStorage.getItem("isExamStart");
   if(isExamStart == 'y') {
@@ -503,6 +503,13 @@ if (document.getElementById('layout-menu')) {
   $.validator.addMethod('youtubeUrl', function(value, element) {
     return this.optional(element) || /^(https?:\/\/)?(www\.)?(youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})$/.test(value);
   }, 'Please enter a valid YouTube URL.');
+
+  $.validator.addMethod("maxSelect", function(value, element, param) {
+    if ($(element).val() && $(element).val().length > param) {
+      return false;
+    }
+    return true;
+  }, "You can select only up to {0} examiners.");
 
   $(document).on('change', 'select#academic_group_id', function() {
     $("#exporttemplate").addClass('disablehref');
@@ -1101,13 +1108,15 @@ function loadDT(table_id, config)
   dtTable = $(table_id).dataTable({
     ajax: {
       url: config.url,
-      cache: true,
-      data:config.data,
+      cache: false,
+      data: function(d) {
+        return $.extend({}, d, config.data); // merge DT params + your extra data
+      },
       headers: {
-        "Cache-Control": "max-age=300"
+        "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content')
       }
     },
-    lengthMenu: [10, 20, 25, 50, 100, 200, 300, 400, 500],
+    lengthMenu: [10, 20, 25, 50, 100],
     pageLength: config.pageLength,
     processing    : config.processing,
     serverSide    : true,
@@ -1145,7 +1154,7 @@ function loadDT(table_id, config)
       btn.on("click", function (evtObj) {
         $(table_id).DataTable().search($sb.val()).draw();
       });
-      loadSelect2();
+      loadDTSelect2(table_id);
       document.getElementById("arivooLoader").style.display = "none";
     },
     fnDrawCallback: function (settings) {
@@ -1161,15 +1170,18 @@ function loadDT(table_id, config)
       tooltipTriggerList.map(function (tooltipTriggerEl) {
         return new bootstrap.Tooltip(tooltipTriggerEl);
       });
-      loadSelect2();
+      loadDTSelect2(table_id);
     },
   });
 }
 
 function loadStaticDT(table_id, config)
 {
+  if ($.fn.DataTable.isDataTable(table_id)) {
+    $(table_id).DataTable().destroy();
+  }
   if(typeof config.select === "undefined") config.select = [];
-  if(typeof config.searching === "undefined") config.searching = true;
+  if(typeof config.searching === "undefined") config.searching = false;
   if(typeof config.info === "undefined") config.info = true;
   if(typeof config.paging === "undefined") config.paging = true;
   if(typeof config.lengthChange === "undefined") config.lengthChange = true;
@@ -1181,7 +1193,7 @@ function loadStaticDT(table_id, config)
     paging        : config.paging,
     lengthChange  : config.lengthChange,
     searchDelay   : 100,
-    searching     : false,        
+    searching     : config.searching,        
     order         : config.order,
     language      : config.language,
     columnDefs    : config.columnDefs,
@@ -1209,6 +1221,7 @@ function loadDatePicker()
   var datePicker = $('.datepicker');
   var datePickerDisableFuture = $('.datepicker-disable-future');
   var datePickerDisablePast = $('.datepicker-disable-past');
+  var datePickerEnableRange = $('.datepicker-enable-range');
 
   if(datePicker.length>0)
   {
@@ -1275,6 +1288,26 @@ function loadDatePicker()
       });
     })
   }
+
+  if(datePickerEnableRange.length>0)
+  {
+    datePickerEnableRange.each(function() {
+      var from_date = $(this).data('from-date');
+      var to_date = $(this).data('to-date');
+      console.log(from_date,to_date);
+      $(this).flatpickr({
+        monthSelectorType: 'static',
+        dateFormat: 'd-m-Y',
+        wrap: true,
+        enable: [
+          {
+            from: from_date,
+            to: to_date
+          }
+        ],
+      });
+    })
+  }
 }
 
 function customRange(input) {
@@ -1311,6 +1344,10 @@ function loadDatePickerEnd(startDate,enddatepicker)
       }
     ],
     onChange: function(selectedDates, dateStr, instance){
+      if($(enddatepicker).hasClass('has-end-datepicker'))
+      {
+        loadDatePickerEnd(dateStr,$(enddatepicker).data('enddatepicker'));
+      }
       if (dateStr) instance.close();
     }
   });
@@ -1389,23 +1426,60 @@ function loadDateTimePicker()
   }
 }
 
-function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
-{
-  $(enddatetimepicker).find('input[type="text"]').val('');
-  $(enddatetimepicker).flatpickr({
+function loadDateTimePickerEnd(startDateTimeStr, endDateTimePickerSelector) {
+  const startDateTime = flatpickr.parseDate(startDateTimeStr, 'd-m-Y H:i');
+  const startDateStr = flatpickr.formatDate(startDateTime, 'd-m-Y');
+  $(endDateTimePickerSelector).find('input[type="text"]').val('');
+
+  $(endDateTimePickerSelector).flatpickr({
     monthSelectorType: 'static',
     enableTime: true,
     dateFormat: 'd-m-Y H:i',
     wrap: true,
-    enable: [
-      {
-        //from: startDate,
-        from: startDateTime,
-        to: "01-01-2070 11:59" // 7 days from now
+    minDate: startDateTime,
+    onChange: function (selectedDates, dateStr, instance) {
+      const selected = selectedDates[0];
+      const selectedDateStr = flatpickr.formatDate(selected, 'd-m-Y');
+
+      if (selectedDateStr === startDateStr) {
+        // Same date — set minTime based on startDateTime
+        instance.set('minTime', flatpickr.formatDate(startDateTime, 'H:i'));
+      } else {
+        // Different date — reset minTime
+        instance.set('minTime', '00:00');
       }
-    ],
+    },
+    onOpen: function (selectedDates, dateStr, instance) {
+      const selected = selectedDates[0] || startDateTime;
+      const selectedDateStr = flatpickr.formatDate(selected, 'd-m-Y');
+
+      if (selectedDateStr === startDateStr) {
+        instance.set('minTime', flatpickr.formatDate(startDateTime, 'H:i'));
+      } else {
+        instance.set('minTime', '00:00');
+      }
+    }
   });
 }
+
+
+// function loadDateTimePickerEnd(startDateTime,enddatetimepicker)
+// {
+//   $(enddatetimepicker).find('input[type="text"]').val('');
+//   $(enddatetimepicker).flatpickr({
+//     monthSelectorType: 'static',
+//     enableTime: true,
+//     dateFormat: 'd-m-Y H:i',
+//     wrap: true,
+//     enable: [
+//       {
+//         //from: startDate,
+//         from: startDateTime,
+//         to: "01-01-2070 11:59" // 7 days from now
+//       }
+//     ],
+//   });
+// }
 
 function loadDateTimePickerDisablePreviousDay()
 {
@@ -1486,8 +1560,6 @@ function loadSelect2()
       placeholder: function(){
         $(this).data('placeholder');
       }
-    }).on('select2:open', function() {
-      //$('.select2-search__field').attr('maxlength', 30);
     });
   }
   
@@ -1501,6 +1573,22 @@ function loadModalSelect2()
       $(this).data('placeholder');
     }
   });
+}
+
+function loadDTSelect2(table_id)
+{
+  if ($(".select2DT").length > 0) {
+    $(".select2DT").each(function () {
+      $(this).select2({
+        width: "100%",
+        dropdownParent: $(table_id).closest('.dataTables_wrapper'),
+        placeholder: $(this).data("placeholder") || ""
+      });
+    });
+  }
+
+  // optional: prevent accidental horizontal scroll globally
+  document.body.style.overflowX = "hidden";
 }
 
 function loadPlayer()

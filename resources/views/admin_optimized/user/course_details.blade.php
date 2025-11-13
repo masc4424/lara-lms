@@ -62,6 +62,7 @@
     <div class="row">
       <div class="col-12">
         <ul class="nav nav-pills" role="tablist">
+          @if(permissionCheck(['user_profile_account_tab','All Permission']))
           <li class="nav-item" role="presentation">
             <a class="nav-link" 
               href="{{$route_profile}}" 
@@ -70,28 +71,34 @@
               {{ __('adminstaticword.Account') }}
             </a>
           </li>
+          @endif
           @if ($is_student)
-          <li class="nav-item me-2" role="presentation">
-            <a class="nav-link" 
-              href="{{$program_details}}" 
-              aria-selected="true" 
-              tabindex="-1">
-              <i class="tf-icons ti ti-school ti-xs me-1"></i>
-              {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
-            </a>
-          </li>
+            @if(permissionCheck(['student_profile_program_details_tab','All Permission']))
+            <li class="nav-item me-2" role="presentation">
+              <a class="nav-link" 
+                href="{{$program_details}}" 
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-school ti-xs me-1"></i>
+                {{ __('adminstaticword.Program') }} {{ __('adminstaticword.Detail') }}
+              </a>
+            </li>
+            @endif
           @endif
           @if($course_details)
-          <li class="nav-item me-2" role="presentation">
-            <a class="nav-link active" 
-              href="javascript:void(0);" 
-              aria-selected="true" 
-              tabindex="-1">
-              <i class="tf-icons ti ti-book ti-xs me-1"></i>
-              {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Detail') }}
-            </a>
-          </li>
+            @if(permissionCheck(['student_profile_course_details_tab','All Permission']))
+            <li class="nav-item me-2" role="presentation">
+              <a class="nav-link active" 
+                href="javascript:void(0);" 
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-book ti-xs me-1"></i>
+                {{ __('adminstaticword.Course') }} {{ __('adminstaticword.Detail') }}
+              </a>
+            </li>
+            @endif
           @endif
+          @if(permissionCheck(['user_profile_security_tab','All Permission']))
           <li class="nav-item" role="presentation">
             <a class="nav-link" 
               href="{{$route_security}}" 
@@ -101,18 +108,35 @@
               {{ __('adminstaticword.Security') }}
             </a>
           </li>
+          @endif
           @if($is_student)
-          <li class="nav-item" role="presentation">
-            <a class="nav-link" 
-              href="{{$route_basic_information}}" 
-              aria-selected="true" 
-              tabindex="-1">
-              {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
-            </a>
-          </li>
+            @if(permissionCheck(['student_profile_basic_information_tab','All Permission']))
+            <li class="nav-item" role="presentation">
+              <a class="nav-link" 
+                href="{{$route_basic_information}}" 
+                aria-selected="true" 
+                tabindex="-1">
+                {{ __('adminstaticword.Basic') }} {{ __('adminstaticword.Information') }}
+              </a>
+            </li>
+            @endif
           @endif
         </ul>
       </div>
+      @if($is_student)
+      <div class="col-12">
+        @if(permissionCheck(['change_academic_info','All Permission']))
+
+              <a class="btn btn-label-primary mt-3" 
+               href="{{$route_change_academic_info}}"
+                aria-selected="true" 
+                tabindex="-1">
+                <i class="tf-icons ti ti-certificate ti-xs me-1"></i>
+                Change Academic Info.
+              </a>
+        @endif
+      </div>
+      @endif
     </div>
     <div class="row">
       <div class="col-12">
@@ -139,27 +163,29 @@
                           <div class="col-12">
                             <div class="d-flex align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
                               <h6 class="mt-2 mb-4"></h6>
+                              @if(permissionCheck(['assign_student_courses','All Permission']))
                                 <a href="{{route('student.assign_student_courses',[$id,$key])}}" class="btn btn-primary waves-effect waves-light" data-title="{{ __('adminstaticword.Add') }}  {{ __('adminstaticword.Courses') }}">
                                   <i class="ti ti-plus me-1"></i>{{ __('adminstaticword.Add') }}  {{ __('adminstaticword.Courses') }} 
                                 </a>
+                              @endif
                             </div>
                           </div>
-                          <table class="table newtab">
-                            <thead>
-                                <tr>
-                                    <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
-                                    <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                              @foreach($row as $key1=>$value)
-                              <tr class="examsem_2">
-                                <td class="text-truncate" rowspan="">{{$value->term_name}}</td>
-                                <td class="text-truncate">{{$value->title}}</td>
-                              </tr>
-                              @endforeach
-                            </tbody>
-                          </table>
+                            <table class="table newtab">
+                                <thead>
+                                    <tr>
+                                        <th class="text-truncate">{{ __('adminstaticword.Terms') }}</th>
+                                        <th class="text-truncate">{{ __('adminstaticword.Courses') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($row as $key1=>$value)
+                                        <tr class="examsem_2">
+                                            <td class="text-truncate">{{$value->term_name}}</td>
+                                            <td class="text-truncate">{{$value->course_title}}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
                       </div>
                     </div>

@@ -1,0 +1,34 @@
+ALTER TABLE adm_mst_courses
+ADD COLUMN created_by INT(11) AFTER updated_at,
+ADD COLUMN updated_by INT(11) NULL AFTER created_by;
+
+INSERT INTO `master_setup_header` (`id`, `code`, `name`, `empty_title`, `empty_subtitle`, `empty_image`, `master_setup_group_code`, `model_name`, `has_add_option`, `has_edit_option`, `has_delete_option`, `has_details`, `ordering`, `is_active`, `created_at`, `updated_at`) VALUES
+(29,	'master_setup_authority',	'Authority',	'Authority',	' ',	' ',	'general',	'AuthorityModel',	'n',	'n',	'n',	'n',	23,	'y',	'2025-11-11 23:16:03',	NULL);
+
+ALTER TABLE `adm_client_settings_value` ADD `organization_code` VARCHAR(60) NULL DEFAULT NULL AFTER `over_all_result_process_method`;
+
+ALTER TABLE `users` ADD `identification_number_of` VARCHAR(255) NULL DEFAULT NULL AFTER `identification_number`;
+
+ALTER TABLE `adm_tran_schedule_admit_card` CHANGE `examination_schedule_application_id` `exam_schedule_student_id` INT NOT NULL;
+
+ALTER TABLE `adm_tran_schedule_admit_card` ADD `asst_controller_examinations` INT NULL DEFAULT NULL AFTER `admit_card_no`, ADD `controller_examination` INT NULL DEFAULT NULL AFTER `asst_controller_examinations`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` ADD `identification_number_of` VARCHAR(60) NULL DEFAULT NULL AFTER `registration_no`;
+
+ALTER TABLE `adm_client_settings_value` ADD `admit_card_number_generate_methode` ENUM('d','rcc') NOT NULL DEFAULT 'd' AFTER `over_all_result_process_method`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` ADD `is_reguler` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `program_id`;
+
+ALTER TABLE `adm_tran_exam_schedule_student` ADD `client_id` INT NULL AFTER `is_active`;
+
+ALTER TABLE `adm_mst_program` ADD `naick_name` VARCHAR(60) NULL DEFAULT NULL AFTER `name`;
+
+ALTER TABLE `adm_tran_schedule_admit_card` CHANGE `admit_card_number` `admit_card_number` BIGINT NOT NULL;
+
+ALTER TABLE `users` ADD `signature_img` VARCHAR(255) NULL DEFAULT NULL AFTER `user_img`;
+
+ALTER TABLE `adm_mst_courses` CHANGE `course_code` `course_code` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
+ 
+ALTER TABLE `adm_trn_term` ADD `academic_year` VARCHAR(16) NOT NULL AFTER `end_date`;
+
+ALTER TABLE `adm_tran_exam_schedule_room_allocation` DROP `from_roll_number`;

@@ -1,7 +1,7 @@
 @extends(view_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="{{route('exam_setup')}}">{{'Online ' . __('adminstaticword.Examination')}}</a>
+  <a href="{{route('exam_setup')}}">{{__('adminstaticword.Examination') . ' Centre'}}</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.Edit').' '. __('adminstaticword.Examination'))
@@ -421,7 +421,7 @@
 			<div class="col-md-6 col-xs-12">
 				<h6>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Instruction') }}</h6>
 				<div class="form-group mb-3">
-					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{{$per_info->instruction}}</textarea>
+					<textarea id="instruction" rows="8" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Description') }}"  name="instruction">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($per_info->instruction) !!}</textarea>
 				</div>
 			</div>
 			</div>

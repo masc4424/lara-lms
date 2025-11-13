@@ -34,7 +34,7 @@
   </li>
   @endif
   <!-- Setup -->
-  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_course_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','master_setup_partial_mark_rules','All Permission']))
+  @if(permissionCheck(['step_of_lms_list','master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_routine_categories','master_setup_course_categories','master_setup_degree_type','master_setup_result_formate_header','client_settings','venue_list','master_setup_partial_mark_rules','bulk_assign_grading_scheme','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['setup','faq'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-settings"></i>
@@ -53,9 +53,9 @@
       @endif
 
       <!-- Master Setup -->
-      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','master_setup_course_categories','master_setup_partial_mark_rules','master_setup_file_format','All Permission']))
+      @if(permissionCheck(['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_result_formate_header','master_setup_routine_categories','master_setup_course_categories','master_setup_partial_mark_rules','master_setup_file_format','bulk_assign_grading_scheme','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['master-setup','faq_create','faq_edit','master_setupfaq_details'], 2, 'active open') }}">
-        <a href="{{route('master_setup.index_group','examination')}}" class="menu-link">
+        <a href="{{route('master_setup.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-settings"></i>
           <div data-i18n="{{ __('adminstaticword.master_setup') }}">{{ __('adminstaticword.master_setup') }}</div>
         </a>
@@ -184,19 +184,20 @@
         </a>
       </li>
       @endif
+      @if(permissionCheck(['term_calendar','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['term-calendar'], 1, 'active open') }}">
+          <a href="{{route('term-calender.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+            <div data-i18n="{{ __('adminstaticword.Term') }} {{ __('adminstaticword.calender') }}">{{ __('adminstaticword.Term') }} {{ __('adminstaticword.calender') }}</div>
+          </a>
+        </li>
+      @endif
 
-     @if(permissionCheck(['terms_details','All Permission'])) 
-      <li class="menu-item {{ Nav::hasSegment(['terms_details'], 1, 'active open') }}">
-        <a href="{{route('terms_details.index')}}" class="menu-link">
-          <i class="menu-icon tf-icons ti ti-stack-2"></i>
-          <div data-i18n="{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}">{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}</div>
-        </a>
-      </li>
-     @endif  
+     
 
   <!-- Users -->
-  @if(permissionCheck(['staff_list','teacher_list','student_list','role_list','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student','role','user-pending-request','user-pending-sync-central'], 1, 'active open') }}">
+  @if(permissionCheck(['staff_list','teacher_list','student_list','employee_list','cto_list','role_list','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment(['user-staff','user-teacher','user-student','role','user-pending-request','user-pending-sync-central', 'user-employee', 'user-cto'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-users"></i>
       <div data-i18n="{{ __('adminstaticword.Users') }}">{{ __('adminstaticword.Users') }}</div>
@@ -216,6 +217,20 @@
         </a>
       </li>
       @endif
+      @if(permissionCheck(['employee_list','All Permission'])) 
+      <li class="menu-item {{ Nav::hasSegment('user-employee') }} {{ Nav::hasSegment('employee', 2, 'active open') }}">
+        <a href="{{route('employee.index')}}" class="menu-link">
+          <div data-i18n="Employee">Employee</div>
+        </a>
+      </li>
+      @endif
+      @if(permissionCheck(['cto_list','All Permission'])) 
+      <li class="menu-item {{ Nav::hasSegment('user-cto') }} {{ Nav::hasSegment('my_cto', 2, 'active open') }}">
+        <a href="{{route('cto.index')}}" class="menu-link">
+          <div data-i18n="My CTO">Dean Academic</div>
+        </a>
+      </li>
+      @endif
       @if(permissionCheck(['student_list','All Permission']))
         <li class="menu-item {{ Nav::hasSegment('user-student') }} {{ Nav::hasSegment('student', 2, 'active open') }}">
           <a href="{{route('student.index')}}" class="menu-link">
@@ -223,6 +238,7 @@
           </a>
         </li>
       @endif
+
       <!-- Role & Permissions -->
       @if(permissionCheck(['role_list','All Permission']))
       <li class="menu-item {{ Nav::isResource('role') }}">
@@ -236,9 +252,34 @@
   </li>
   @endif
 
+  @if(permissionCheck(['mentors_list','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 1, 'active open') }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons ti ti-users"></i>
+        <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
+      </a>
+      <ul class="menu-sub">
+        @if(permissionCheck(['mentors_list','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('mentors', 2) }}">
+            <a href="{{route('mentors.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Mentors') }}">{{ __('adminstaticword.Mentors') }}</div>
+            </a>
+          </li>
+        @endif  
+        @if(permissionCheck(['mentors_student_request','All Permission']))  
+        <li class="menu-item {{ Nav::hasSegment('change-mentor-request', 2) }}">
+          <a href="{{route('mentors.change_mentor_request')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.StudentRequest') }}">{{ __('adminstaticword.StudentRequest') }}</div>
+          </a>
+        </li>
+        @endif
+      </ul>
+    </li>
+  @endif
+
   <!-- Curriculum -->
-  @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment'], 1, 'active open') }}">
+  @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','course_enrollment_list','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment', 'semester_subject_application'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-writing"></i>
       <div data-i18n="{{ __('adminstaticword.Curriculum') }}">{{ __('adminstaticword.Curriculum') }}</div>
@@ -262,7 +303,13 @@
       </li>
       @endif
 
-
+      @if(permissionCheck(['semester_subject_application_list','All Permission']))
+        <li class="menu-item {{ Nav::hasSegment(['semester_subject_application']) }}">
+          <a href="{{route('semester_subject_application.index')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.semester_subject_application') }}">{{ __('adminstaticword.elective') }} {{ __('adminstaticword.course') }} {{ __('adminstaticword.Selection') }}</div>
+          </a>
+        </li>
+      @endif
 
       @if(permissionCheck(['student_registration','All Permission']))
  
@@ -282,7 +329,7 @@
       </li>
       @endif
 
-      @if(permissionCheck(['student_enroll','All Permission']))
+      @if(permissionCheck(['course_enrollment_list','All Permission']))
  
       <li class="menu-item {{ Nav::hasSegment(['course-enrollment','All Permission']) }}" >
         <a href="{{route('terms.program_by_term')}}" class="menu-link">
@@ -352,7 +399,7 @@
       <li class="menu-item {{ Nav::isRoute(['routine.index','routine.attandance']) }}">
         <a href="{{route('routine.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
-          <div data-i18n="{{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Routine') }}</div>
+          <div data-i18n="{{ __('adminstaticword.Calendar') }}">{{ __('adminstaticword.Calendar') }}</div>
         </a>
       </li>
       @endif
@@ -361,8 +408,8 @@
   @endif
 
 
-  @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','live-exam','slot', 'live-exam-view-admin', 'check-individual-paper-live','assign_hod'], 1, 'active open') }}">
+  @if(permissionCheck(['question.index','library','testGuard','exam_series_index','exam_template','exam_setup','under_development','live_exam','evaluate_result_parameter','live_exam_view','slot','proctoring_list','proctoring_action_value','proctoring_response_value','All Permission']))
+  <li class="menu-item {{ Nav::hasSegment(['question','library','exam_template','exam-schedule','exam_setup','venue','exam_venue','student_venue','venue_foil','generate_admit_card','admit_card_print','schedule-exam-setup','schedule-exam-marks','generate_admit_card','admit_card_print','attendance_sheet_print','schedule_details_wise_paper_list','schedule-exam-setup-attendance','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','student_marksheet_print','exam-routine','sheet-matrix','result-template','schedule-exam-paper-allotment','evaluation','proctoring_list','proctoring_action_value','proctoring_response_value','exam-enrollment','review-exam-enrollment','live-exam','slot', 'live-exam-view-admin', 'check-individual-paper-live','assign_hod', 'evaluate_result_parameter', 'foil_distribution', 'top_sheet'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-clipboard-list"></i>
       <div data-i18n="{{ __('adminstaticword.Examinations') }}">{{ __('adminstaticword.Examinations') }}</div>
@@ -391,14 +438,6 @@
         </a>
       </li>
       @endif --}}
-
-      @if(permissionCheck(['exam_enrollment','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment('exam-enrollment') }}">
-        <a href="{{route('exam-enrollment.index')}}" class="menu-link">
-          <div data-i18n="{{ __('adminstaticword.Exam') }} Enrollment">{{ __('adminstaticword.Exam') }} Enrollment</div>
-        </a>
-      </li>
-      @endif
 
       @if(permissionCheck(['testGuard', 'exam_series_index', 'All Permission']))
         <li class="menu-item {{ Nav::hasSegment(['testGuard','exam_series']) }}">
@@ -470,56 +509,69 @@
       </li>
       @endif --}}
 
+      @if(permissionCheck(['live_exam_view','All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['live-exam-view-admin', 'check-individual-paper-live'], 1, 'active open') }}">
         <a href="{{route('examination.index.live.exam')}}" class="menu-link">
           <div data-i18n="Online Proctor">Online Proctor</div>
         </a>
       </li>
+      @endif
 
+      @if(permissionCheck(['slot', 'exam_setup','exam_template', 'All Permission']))
       <li class="menu-item {{ Nav::hasSegment(['slot','exam_setup','exam_template'], 1, 'active open') }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Creation">Creation</div>
         </a>
       
-      <ul class="menu-sub">
-        <li class="menu-item {{ Nav::hasSegment('slot') }}">
-          <a href="{{route('slot')}}" class="menu-link">
-            <div data-i18n="{{__('adminstaticword.slot') }}">{{__('adminstaticword.slot') }}</div>
-          </a>
-        </li>
+        <ul class="menu-sub">
+          @if(permissionCheck(['slot','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('slot') }}">
+            <a href="{{route('slot')}}" class="menu-link">
+              <div data-i18n="{{__('adminstaticword.slot') }}">{{__('adminstaticword.slot') }}</div>
+            </a>
+          </li>
+          @endif
 
-    {{-- @if(permissionCheck(['exam_setup','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
-          <a href="{{route('exam_setup')}}" class="menu-link">
-            <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
-          </a>
-        </li>
-        @endif --}}
+      {{-- @if(permissionCheck(['exam_setup','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
+            <a href="{{route('exam_setup')}}" class="menu-link">
+              <div data-i18n="{{__('adminstaticword.Online') }} {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{__('adminstaticword.Online') }}  {{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+            </a>
+          </li>
+          @endif --}}
 
-        @if(permissionCheck(['exam_setup','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
-          <a href="{{route('exam_setup')}}" class="menu-link">
-            <div data-i18n="{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
-          </a>
-        </li>
-        @endif
+          @if(permissionCheck(['exam_setup','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('exam_setup') }}">
+            <a href="{{route('exam_setup')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}">{{ __('adminstaticword.Examination') }} {{__('adminstaticword.Centre') }}</div>
+            </a>
+          </li>
+          @endif
 
-        @if(permissionCheck(['exam_template','All Permission']))
-        <li class="menu-item {{ Nav::hasSegment('exam_template') }}">
-          <a href="{{route('exam_template')}}" class="menu-link">
-            <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}</div>
-          </a>
-        </li>
-        @endif
-      </ul>
-    </li>
+          @if(permissionCheck(['exam_template','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('exam_template') }}">
+            <a href="{{route('exam_template')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}">{{ __('adminstaticword.Exam') }} {{__('adminstaticword.Templates') }}</div>
+            </a>
+          </li>
+          @endif
+        </ul>
+      </li>
+      @endif
 
-      @if(permissionCheck(['exam_schedule','student_venue_list','venue_foil','schedule_exam_centre','generate_admit_card','examination_routine','seat_matrix','print_admit_card','print_attendance_sheet','print_question_paper','All Permission']))
-      <li class="menu-item {{ Nav::hasSegment(['exam-schedule','venue','exam_venue','student_venue','venue_foil','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print','schedule-exam-setup','schedule_details_wise_paper_list','student_marksheet_print','exam-routine','sheet-matrix','assign_hod'], 1, 'active open') }}">
+      @if(permissionCheck(['exam_schedule','student_venue_list','venue_foil','schedule_exam_centre','generate_admit_card','examination_routine','seat_matrix','print_admit_card','print_attendance_sheet','print_question_paper','exam_enrollment','evaluate_result_parameter','All Permission']))
+      <li class="menu-item {{ Nav::hasSegment(['exam-schedule','venue','exam_venue','student_venue','venue_foil','schedule-exam-setup','generate_admit_card','admit_card_print','attendance_sheet_print','schedule-exam-setup','schedule_details_wise_paper_list','student_marksheet_print','exam-routine','sheet-matrix','assign_hod','exam-enrollment','review-exam-enrollment','evaluate_result_parameter'], 1, 'active open') }}">        
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Pre-Examination</div>
         </a>
         <ul class="menu-sub">
+          @if(permissionCheck(['evaluate_result_parameter','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment('evaluate_result_parameter') }}">
+              <a href="{{route('evaluate_result_parameter')}}" class="menu-link">
+                <div data-i18n="{{__('adminstaticword.evaluate_result_parameter') }}">{{ __('adminstaticword.evaluate_result_parameter') }}</div>
+              </a>
+            </li>
+          @endif
           @if(permissionCheck(['exam_schedule','All Permission']))
           <li class="menu-item {{ Nav::hasSegment('exam-schedule') }}">
             <a href="{{route('exam_schedule')}}" class="menu-link">
@@ -527,26 +579,45 @@
             </a>
           </li>
           @endif
-          @if(permissionCheck(['venue_list','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('exam_venue') }}">
-            <a href="{{route('exam_venue.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}</div>
+          @if(permissionCheck(['exam_enrollment','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('exam-enrollment') }}">
+            <a href="{{route('exam-enrollment.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Exam') }} Enrollment">{{ __('adminstaticword.Exam') }} Enrollment</div>
             </a>
           </li>
           @endif
-          @if(permissionCheck(['student_venue_list','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('student_venue') }}">
-            <a href="{{route('student_venue.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Venue') }} </div>
+          @if(permissionCheck(['review_exam_enrollment','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('review-exam-enrollment') }}">
+            <a href="{{route('review-exam-enrollment.index')}}" class="menu-link">
+              <div data-i18n="Review {{ __('adminstaticword.Exam') }} Enrollment">Review {{ __('adminstaticword.Exam') }} Enrollment</div>
             </a>
           </li>
           @endif
-          @if(permissionCheck(['venue_foil','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('venue_foil') }}">
-            <a href="{{route('venue_foil.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }} </div>
-            </a>
-          </li>
+          @php
+            $minimise_exam = \App\ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('minimise_exam_implementation');
+          @endphp
+          @if($minimise_exam === 'y')
+            @if(permissionCheck(['venue_list','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment('exam_venue') }}">
+              <a href="{{route('exam_venue.index')}}" class="menu-link">
+                <div data-i18n="{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Venue') }}</div>
+              </a>
+            </li>
+            @endif
+            @if(permissionCheck(['student_venue_list','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment('student_venue') }}">
+              <a href="{{route('student_venue.index')}}" class="menu-link">
+                <div data-i18n="{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Venue') }}">{{ __('adminstaticword.Student') }} {{ __('adminstaticword.Venue') }} </div>
+              </a>
+            </li>
+            @endif
+            @if(permissionCheck(['venue_foil','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment('venue_foil') }}">
+              <a href="{{route('venue_foil.index')}}" class="menu-link">
+                <div data-i18n="{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }} </div>
+              </a>
+            </li>
+            @endif
           @endif
           @if(permissionCheck(['schedule_exam_centre','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup','assign_hod']) }}">
@@ -611,26 +682,39 @@
       @endif
 
       <!-- Post Exam -->
-      @if(permissionCheck(['attendance_sheet_entry','assign_evaluator','upload_answer_sheet','evaluation','result_entry','manual_result_entry','result_templates','schedule_result_template','result_process','print_marksheet','All Permission']))
-      <li class="menu-item  {{ Nav::hasSegment(['schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
+      @if(permissionCheck(['attendance_sheet_entry','assign_evaluator','upload_answer_sheet','evaluation','result_entry','manual_result_entry','result_templates','schedule_result_template','result_process','print_marksheet','foil_distribution','top_sheet','All Permission']))
+      <li class="menu-item  {{ Nav::hasSegment(['foil_distribution','top_sheet','schedule-exam-setup-attendance','schedule-exam-marks','present-student-list','student_marksheet_print','student_attendance_sheet_print','upload_ans_sheet','manual_result_entry','schedule-result-template','result_process','result-template','schedule-exam-paper-allotment','evaluation'], 1, 'active open')  }}">
         <a href="javascript:void(0);" class="menu-link menu-toggle">
           <div data-i18n="Exam">Post-Examination</div>
         </a>
         <ul class="menu-sub">
 
-          
+          @if(permissionCheck(['top_sheet','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment(['top_sheet'],1) }}">
+              <a href="{{route('top_sheet')}}" class="menu-link">
+                <div data-i18n="{{ __('adminstaticword.TopSheet') }}">{{ __('adminstaticword.TopSheet') }} </div>
+              </a>
+            </li>
+          @endif
+          @if(permissionCheck(['foil_distribution','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['foil_distribution'],1) }}">
+            <a href="{{route('foil_distribution')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}">{{ __('adminstaticword.Foil') }} {{ __('adminstaticword.Distribution') }}</div>
+            </a>
+          </li>
+          @endif
           
           @if(permissionCheck(['attendance_sheet_entry','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['schedule-exam-setup-attendance'],1) }}">
-            <a href=" {{route('schedule_exam_setup.attendance')}} " class="menu-link">
+            <a href=" {{route('schedule_exam_setup.exam_attendance')}} " class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Attandance') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Attandance') }} Sheet {{ __('adminstaticword.Entry') }} </div>
             </a>
           </li>
           @endif
           
           @if(permissionCheck(['upload_answer_sheet','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['exam-foil-list','present-student'],2) }}">
-            <a href="{{route('schedule_exam_setup.examFoilList')}}" class="menu-link">
+          <li class="menu-item {{ Nav::isRoute('schedule_exam_setup.upload_ans_sheet') }} {{ Nav::hasSegment(['exam-foil-list'],2)}} {{ Nav::hasSegment(['present-student'],2)}}">
+            <a href="{{route('schedule_exam_setup.upload_ans_sheet')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} {{ __('adminstaticword.Sheet') }}">{{ __('adminstaticword.Upload') }} {{ __('adminstaticword.Answer') }} Sheet</div>
             </a>
           </li>
@@ -690,22 +774,30 @@
             </a>
           </li>
           @endif
-          {{-- @if(permissionCheck(['print_marksheet','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1,'active open') }}">
+          @if(permissionCheck(['print_marksheet','student_attendance_sheet_print','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1, 'active open') }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
               <div data-i18n="Exam">Print</div>
             </a>
             <ul class="menu-sub">
               @if(permissionCheck(['print_marksheet','All Permission']))
-              <li class="menu-item {{ Nav::hasSegment(['student_marksheet_print'], 1) }}" >
-                <a href="{{route('student_marksheet_print.index')}}" class="menu-link">
+              <li class="menu-item {{ Nav::isRoute('student_marksheet_print.marksheet_print_view') }}" >
+                <a href="{{route('student_marksheet_print.marksheet_print_view')}}" class="menu-link">
                   <div data-i18n="{{ __('adminstaticword.Marks') }}">{{ __('adminstaticword.Marks') }} </div>
                 </a>
               </li>
-              @endif 
+              @endif
+              
+              @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
+              <li class="menu-item {{ Nav::isRoute('student_attendance_sheet_print.attendancesheet_print_view') }}" >
+                <a href="{{route('student_attendance_sheet_print.attendancesheet_print_view')}}" class="menu-link">
+                  <div data-i18n="{{ __('adminstaticword.Attandance') }}">{{ __('adminstaticword.Attendance Sheet') }} </div>
+                </a>
+              </li>
+              @endif
             </ul>
           </li>
-          @endif --}}
+          @endif
         </ul>
       </li>
       @endif
@@ -752,6 +844,15 @@
           </li>
         @endif
 
+        @if(permissionCheck(['result_publish','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment(['result_publish'], 2) }}">
+            <a href="{{route('grading-certificate.result_publish.index')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-stack-2"></i>
+              <div data-i18n="{{ __('adminstaticword.Result') }} {{ __('adminstaticword.Publish') }}">{{ __('adminstaticword.Result') }} {{ __('adminstaticword.Publish') }}</div>
+            </a>
+          </li>
+        @endif
+
         @if(permissionCheck(['marksheet_list','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['marksheet'], 2) }}">
             <a href="{{route('grading-certificate.marksheet.index')}}" class="menu-link">
@@ -773,7 +874,15 @@
     </li>
     @endif
 
-  <!-- Announcement -->
+   @if(permissionCheck(['under_development','All Permission']))
+      <li class="menu-item {{ Nav::isResource('/provisional_result_check') }}">
+          <a href="{{route('reports.provisional_result_check')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+            <div data-i18n="Provisional Result Check">Provisional Result Check</div>
+          </a>
+      </li>
+    @endif
+    <!-- Announcement -->
   @if(permissionCheck(['announcement_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('announcement') }}">
     <a href="{{route('announcement.index')}}" class="menu-link">
@@ -784,7 +893,7 @@
   @endif
 
   <!-- Report -->
-  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers','reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))
+  @if(permissionCheck(['report_dept_program','report_examinations','reports_student_activity_attandance','reports.teacher_activity_attandance','reports.teacher_activity_attandance','reports_course_student','reports_course_teachers', 'terms_details', 'reports.exam_export_list','reports.export_absent_list','reports.student_course_allocation','reports.student_list','meaning_of_permission','report_user_count','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['report'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-chart-pie-3"></i>
@@ -792,7 +901,7 @@
     </a>
     <ul class="menu-sub">
      @if(permissionCheck(['report_user_count','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('reports.user_count_report') }}">
+      <li class="menu-item {{ Nav::isRoute(['reports.user_count_report', 'reports.user_structure_count_report']) }}">
         <a href="{{route('reports.user_count_report')}}" class="menu-link">
           <div data-i18n="User Count">User Count</div>
         </a>
@@ -816,11 +925,20 @@
       </li>
       @endif
 
-      @if(permissionCheck(['reports_student_activity_attandance','All Permission']))
+      @if(permissionCheck(['reports_student_activity_attandance','reports_student_activity_course_performance','All Permission']))
 
       <li class="menu-item {{ Nav::isResource('report/student-activity') }}">
           <a href="{{route('reports.student_activity_attandance')}}" class="menu-link">
             <div data-i18n="Student Activity">Student Activity</div>
+          </a>
+      </li>
+      @endif
+
+      @if(permissionCheck(['reports.semester_attendance','All Permission']))
+
+      <li class="menu-item {{ Nav::isResource('report/semester_attendance') }}">
+          <a href="{{route('reports.semester_attendance')}}" class="menu-link">
+            <div data-i18n="Semester Attendance">Semester Attendance</div>
           </a>
       </li>
       @endif
@@ -836,7 +954,7 @@
 
       @if(permissionCheck(['reports_course_student','All Permission']))
 
-      <li class="menu-item {{ Nav::isRoute('reports.course_students') }}">
+      <li class="menu-item {{ Nav::isRoute('reports.course_students') }} {{ Nav::isRoute('reports.course_student_lists') }}">
           <a href="{{route('reports.course_students')}}" class="menu-link">
             <div data-i18n="Course Students">Course Students</div>
           </a>
@@ -851,6 +969,14 @@
           </a>
       </li>
       @endif
+      @if(permissionCheck(['terms_details','All Permission'])) 
+        <li class="menu-item {{ Nav::hasSegment(['terms_details'], 2, 'active open') }}">
+          <a href="{{route('terms_details.index')}}" class="menu-link">
+            <i class="menu-icon tf-icons ti ti-stack-2"></i>
+            <div data-i18n="{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}">{{ __('adminstaticword.Terms') }} {{ __('adminstaticword.details') }}</div>
+          </a>
+        </li>
+      @endif   
 
     
      {{-- @if(permissionCheck(['reports.exam_export_list','All Permission']))
@@ -899,7 +1025,22 @@
       </li>
       
       @endif
-
+     
+      @if(permissionCheck(['under_development','All Permission']))
+        <li class="menu-item {{ Nav::isResource('certificate_logs') }}">
+          <a href="{{route('reports.certificate_logs_index')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}">{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}</div>
+          </a>
+        </li>
+      @endif
+       @if(permissionCheck(['under_development','All Permission']))
+        <li class="menu-item {{ Nav::isResource('report/course-completion') }}">
+            <a href="{{route('reports.course_completion')}}" class="menu-link">
+              <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
+              <div data-i18n="Course Completion">{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</div>
+            </a>
+        </li>
+      @endif
 
       @if(permissionCheck(['reports_exam_upcoming','exam_running','exam_todays','reports_exam_upcoming','reports_exam_completed','reports_exam_list','reports_exam_list_attence','reports_exam_list_marks','All Permission']))
       <li class="menu-item {{ Nav::isResource('report/exam', NULL, 'active open') }}">
@@ -909,7 +1050,7 @@
         <ul class="menu-sub">
 
           @if(permissionCheck(['exam_running','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('reports.exam.running') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.running') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'running') ? 'active' : '' }}">
             <a href="{{route('reports.exam.running')}}" class="menu-link">
               <div data-i18n="Running">Running</div>
             </a>
@@ -917,7 +1058,7 @@
           @endif
 
           @if(permissionCheck(['exam_todays','All Permission']))
-          <li class="menu-item {{ Nav::isRoute('reports.exam.todays') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.todays') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'todays') ? 'active' : '' }}">
             <a href="{{route('reports.exam.todays')}}" class="menu-link">
               <div data-i18n="Today's">Today's</div>
             </a>
@@ -934,7 +1075,7 @@
 
           @if(permissionCheck(['reports_exam_completed','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.exam.completed') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.completed') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'completed') ? 'active' : '' }}">
             <a href="{{route('reports.exam.completed')}}" class="menu-link">
               <div data-i18n="Completed">Completed</div>
             </a>
@@ -943,8 +1084,7 @@
 
           @if(permissionCheck(['reports_exam_list','All Permission']))
 
-
-          <li class="menu-item {{ Nav::isRoute('reports.exam.list') }}">
+          <li class="menu-item {{ Nav::isRoute('reports.exam.list') || (Nav::isRoute('reports.exam.attendence') && session('exam_section') == 'summary') ? 'active' : '' }}">
             <a href="{{route('reports.exam.list')}}" class="menu-link">
               <div data-i18n="Examination Summary">Examination Summary</div>
             </a>
@@ -962,7 +1102,7 @@
 
           @if(permissionCheck(['reports_exam_list_marks','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.exam.list_marks') }}">
+          <li class="menu-item {{ Nav::isRoute(['reports.exam.list_marks','reports.exam.marks_exam']) }}">
             <a href="{{route('reports.exam.list_marks')}}" class="menu-link">
               <div data-i18n="Student Marks">Student Marks</div>
             </a>
@@ -976,6 +1116,56 @@
       @endif
     </ul>
 
+    @if(permissionCheck(['reports.curriculum_program','reports.curriculum_course','reports.curriculum_semester','reports.curriculum_course_details','All Permission']))
+      <ul class="menu-sub">
+        <li class="menu-item {{ Nav::isResource('report/curriculum', NULL, 'active open') }}">
+          <a href="javascript:void(0);" class="menu-link menu-toggle">
+            <div data-i18n="Curriculum">Curriculum</div>
+          </a>
+          <ul class="menu-sub">
+
+            @if(permissionCheck(['reports.curriculum_program','All Permission']))
+
+            <li class="menu-item {{ Nav::isRoute(['reports.curriculum_program']) }}">
+              <a href="{{route('reports.curriculum_program')}}" class="menu-link">
+                <div data-i18n="Program">Program</div>
+              </a>
+            </li>
+            @endif
+
+            @if(permissionCheck(['reports.curriculum_semester','All Permission']))
+
+            <li class="menu-item {{ Nav::isRoute(['reports.curriculum_semester']) }}">
+              <a href="{{route('reports.curriculum_semester')}}" class="menu-link">
+                <div data-i18n="Semester">Semester</div>
+              </a>
+            </li>
+            @endif
+
+            @if(permissionCheck(['reports.curriculum_course','All Permission']))
+
+            <li class="menu-item {{ Nav::isRoute('reports.curriculum_course') }}">
+              <a href="{{route('reports.curriculum_course')}}" class="menu-link">
+                <div data-i18n="Course">Course</div>
+              </a>
+            </li>
+            @endif
+
+            @if(permissionCheck(['reports.curriculum_course_details','All Permission']))
+
+
+            <li class="menu-item {{ Nav::isRoute(['reports.curriculum_course_details', 'reports.curriculum_student_progress']) }}">
+              <a href="{{route('reports.curriculum_course_details')}}" class="menu-link">
+                <div data-i18n="Course Details">Course Details</div>
+              </a>
+            </li>
+            @endif
+
+          </ul>
+        </li>
+      </ul>
+    @endif
+
     @if(permissionCheck(['reports_course_todays','reports_course_student','eports_course_instractor','reports_course_attendance_list','All Permission']))
     <ul class="menu-sub">
       <li class="menu-item {{ Nav::isResource('report/course', NULL, 'active open') }}">
@@ -986,8 +1176,8 @@
 
           @if(permissionCheck(['reports_course_todays','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.course.todays') }}">
-            <a href="{{route('reports.course.todays')}}" class="menu-link">
+          <li class="menu-item {{ Nav::isRoute(['reports.attendance','reports.course.routine_attendance']) }}">
+            <a href="{{route('reports.attendance')}}" class="menu-link">
               <div data-i18n="Today's Classes">Today's Classes</div>
             </a>
           </li>
@@ -995,7 +1185,7 @@
 
           @if(permissionCheck(['reports_course_student','All Permission']))
 
-          <li class="menu-item {{ Nav::isRoute('reports.course.student') }}">
+          <li class="menu-item {{ Nav::isRoute(['reports.course.student','reports.course.student.list']) }}">
             <a href="{{route('reports.course.student')}}" class="menu-link">
               <div data-i18n="Enrolled Students">Enrolled Students</div>
             </a>

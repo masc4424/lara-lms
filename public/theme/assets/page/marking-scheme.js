@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
 
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
@@ -222,6 +222,11 @@ $(function () {
     });   
   })
 
+  $(document).on('click', '#edit_alredy_course', function(e) {
+    e.preventDefault();
+    toastr.error("Cannot edit this marking scheme as it is already applied to courses.");
+  });
+
   loadSelect2();
   loadPophover();
 
@@ -306,7 +311,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     
       document.querySelector('.weightage').textContent = weightageDisplay;
-      document.querySelector('.weightage_per').textContent = `${total}% allotted`;
+      if (show_percentage === 'with_percentage_value') {
+        document.querySelector('.weightage_per').textContent = `${total}% allotted`;
+      } else {
+        document.querySelector('.weightage_per').textContent = `${total} allotted`;
+      }
       if(total == 100){
         $(".weightage_per").removeClass("btn-label-danger").addClass("btn-label-success");
       } else {        
@@ -371,7 +380,7 @@ document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll('#customCard').forEach(card => {
       cardsData.push({
         type: 'c',
-        custom_name: card.querySelector('input[type="text"]').value,
+        category_calender_activity_id: card.querySelector('select').value,
         weightage: card.querySelector('input[type="number"]').value
       });
     });
@@ -426,7 +435,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="e_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
+                <input type="number" id="weightage" name="e_weightage" class="form-control weightage_number" placeholder="Enter weightage value" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -447,7 +456,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
+                <input type="number" id="weightage" name="q_weightage" class="form-control weightage_number" placeholder="Enter weightage value" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -468,7 +477,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
+                <input type="number" id="weightage" name="a_weightage" class="form-control weightage_number" placeholder="Enter weightage value" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -487,15 +496,18 @@ document.addEventListener("DOMContentLoaded", function () {
           </div>
           <div class="row">
             <div class="col-md-4 mb-3">
-              <div class="form-group">
-                <label for="custom_name" class="form-label">Title <span class="text-danger">*</span></label>
-                <input type="text" id="custom_name" name="custom_name" class="form-control" placeholder="Enter a title" value="" required>
-              </div>
+              <label for="category_calender_activity_id" class="form-label">Custom Name <span class="text-danger">*</span></label>
+              <select id="category_calender_activity_id" name="category_calender_activity_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Custom Name" required>
+                <option value="">Select custom name</option>
+                ${customData.map(custom => `
+                  <option value="${custom.category_calender_activity_id}">${custom.name}</option>
+                `).join('')}
+              </select>
             </div>
             <div class="col-md-4 mb-3">
               <div class="form-group">
                 <label for="weightage" class="form-label">Weightage of total grade <span class="text-danger">*</span></label>
-                <input type="number" id="weightage" name="c_weightage" class="form-control weightage_number" placeholder="00 %" value="" required min="1" max="100" maxlength="3">
+                <input type="number" id="weightage" name="c_weightage" class="form-control weightage_number" placeholder="Enter weightage value" value="" required min="1" max="100" maxlength="3">
               </div>
             </div>
           </div>
@@ -551,14 +563,11 @@ document.addEventListener("DOMContentLoaded", function () {
   setTimeout((e) => {
     updateWeightageDisplay();
   }, 500);
-  
-
-
 
   $.validator.setDefaults({
     submitHandler: function(form, event){
       event.preventDefault();
-      if(calculateTotalWeightage() > 100)
+      if(show_percentage === 'with_percentage_value' && calculateTotalWeightage() > 100)
       {
         toastr.error("The total allotted weightage should not exceed 100");
         $('#create-button').prop('disabled', false);
@@ -600,8 +609,7 @@ document.addEventListener("DOMContentLoaded", function () {
               if(response.success)
               {
                 window.location = create_url;
-              }
-              
+              }  
             });
           } 
         },
@@ -615,8 +623,7 @@ document.addEventListener("DOMContentLoaded", function () {
   $('#validation-form').validate({
     rules: {
      
-    },
-    
+    }, 
     errorElement: 'span',
     errorPlacement: function (error, element) {
       error.addClass('invalid-feedback');
@@ -629,9 +636,5 @@ document.addEventListener("DOMContentLoaded", function () {
       $(element).removeClass('is-invalid');
     }
   });
-
-
-
-
 });
 

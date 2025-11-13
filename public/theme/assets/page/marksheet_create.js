@@ -1,7 +1,7 @@
 'use strict';
 loadSelect2();
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   
   if ($(dt_ajax_table).length > 0) {
@@ -47,7 +47,7 @@ $(function () {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
       },
       columns: [
-        { data: 'program_student_id', width: '5%' },
+        { data: 'course_student_grade_id', width: '5%' },
         { data: 'full_name', name: 'full_name', width: '5%' },
         { data: 'semester', name: 'semester', width: '5%' },
         { data: 'status', name: 'status', width: '5%' },
@@ -218,11 +218,9 @@ document.addEventListener('DOMContentLoaded', function() {
       let status = $('#status').val();
       
       if (status === 'generated') {
-        elements.generateBtn.addClass('disabled btn-secondary').removeClass('btn-success').hide();
-        // Don't show the print button yet - it will be shown when checkboxes are selected
+        $(elements.generateBtn).addClass('disabled btn-secondary').removeClass('btn-success').hide();
       } else {
-        elements.generateBtn.removeClass('disabled').addClass('btn-secondary').show();
-        // elements.printBtn.addClass('d-none');
+        $(elements.generateBtn).removeClass('disabled').addClass('btn-secondary').show();
       }
     },
 

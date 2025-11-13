@@ -6,7 +6,7 @@ $.ajaxSetup({
 });
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_basic_table = $('.datatables-basic');
 
   if (dt_basic_table.length) {
@@ -28,40 +28,82 @@ $(function () {
 
   loadSelect2();
 
-  $(document).on('change', '#section_id', function() {
-    const sectionId = $(this).val();
-    const currentUrl = window.location.href;
+  // $(document).on('change', '#section_id', function() {
+  //   const sectionId = $(this).val();
+  //   const currentUrl = window.location.href;
     
-    const url = new URL(currentUrl);
+  //   const url = new URL(currentUrl);
     
-    url.searchParams.delete('section_id');
+  //   url.searchParams.delete('section_id');
     
-    if (sectionId) {
-        url.searchParams.append('section_id', sectionId);
-    }
+  //   if (sectionId) {
+  //       url.searchParams.append('section_id', sectionId);
+  //   }
     
-    window.location.href = url.toString();
-  });
+  //   window.location.href = url.toString();
+  // });
   
-  function selectFirstSection() {
-    const sectionSelect = $('#section_id');
+  // function selectFirstSection() {
+  //   const sectionSelect = $('#section_id');
     
-    if (!sectionSelect.val()) {
-      const firstOptionWithValue = sectionSelect.find('option[value!=""]').first();
+  //   if (!sectionSelect.val()) {
+  //     const firstOptionWithValue = sectionSelect.find('option[value!=""]').first();
       
-      if (firstOptionWithValue.length) {
-        sectionSelect.val(firstOptionWithValue.val());
+  //     if (firstOptionWithValue.length) {
+  //       sectionSelect.val(firstOptionWithValue.val());
         
-        if ($.fn.select2) {
-          sectionSelect.trigger('change.select2');
-        }
+  //       if ($.fn.select2) {
+  //         sectionSelect.trigger('change.select2');
+  //       }
         
-        sectionSelect.trigger('change');
-      }
+  //       sectionSelect.trigger('change');
+  //     }
+  //   }
+  // }
+
+$(document).on('change', '#course_section', function(e) {
+    var sectionRedirectUrl = $(this).val();
+    if (sectionRedirectUrl) {
+        window.location.href = sectionRedirectUrl; // Redirects to the selected route
     }
-  }
+});
+$(document).ready(function() {
+    // DataTable will automatically use the route with parameters
+    if (typeof dt_ajax_table !== 'undefined') {
+        dt_ajax_table.ajax.url($('.card-datatable').data('ajax-url')).load();
+    }
+});
+
+// Change Status
+$(document).on('click', '.change-status', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+    var ajaxUpdateStatusUrl = $(this).data('action');
+    if(id && status) {
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "post",
+            url: ajaxUpdateStatusUrl,
+            dataType: "json",
+            data: {id: id, status: status},
+            success: function(response) {
+                if(response.error) {
+                    toastr.error(response.error);
+                } else { 
+                    toastr.success(response.success);
+                    loadDT(dt_ajax_table, config);
+                }
+            },
+            error: function(XMLHttpRequest, textStatus, errorThrown) {
+                toastr.error("Something went wrong! Please try again");
+            }
+             });
+    }   
+});
   
-  setTimeout(selectFirstSection, 300);
+  // setTimeout(selectFirstSection, 300);
 
 
     $.validator.setDefaults({

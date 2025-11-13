@@ -15,7 +15,37 @@ class VenueModel extends Model
 	protected $table = 'adm_tran_venue';
 	protected $primaryKey = 'venue_id';
 
-	protected $fillable = ['name','code'];
+	protected $fillable = [
+        'parent_venue_id',
+        'account_struct_id',
+        'venue_type_id',
+        'code',
+        'code_numeric',
+        'name',
+        'is_default_venue',
+        'is_exam_venue',
+        'total_capacity',
+        'actual_capacity',
+        'contact_person',
+        'phone',
+        'altenative_phone',
+        'email',
+        'alternative_email',
+        'camera_id',
+        'rfid_id',
+        'country',
+        'state_id',
+        'city',
+        'district_id',
+        'address_1',
+        'address_2',
+        'pincode',
+        'client_id',
+        'erp_id',
+        'is_active',
+        'created_by',
+        'updated_by',
+    ];
 
 	public static function updateVenueByErpId($update_data,$update_by) 
   {
@@ -50,5 +80,15 @@ class VenueModel extends Model
   public static function insertVenueByErpId($insert_data) 
   {
     VenueModel::insert($insert_data);
+  }
+
+  public static function getVenueIdByErpId($erp_id,$client_id)
+  {
+    if(!empty($erp_id)) {
+      if(VenueModel::where('client_id',$client_id)->where('erp_id',$erp_id)->exists()) {
+        return VenueModel::where('client_id',$client_id)->where('erp_id',$erp_id)->first('venue_id')->venue_id;
+      }
+    }
+    return NULL;
   }
 }

@@ -37,6 +37,7 @@ use App\Models\VenueModel;
 use App\CameraModel;
 use App\RfidModel;
 use App\Models\ActivityLog;
+use App\VenueTypeModel;
 class VenueController extends Controller
 {
   public function index(Request $request)
@@ -46,26 +47,63 @@ class VenueController extends Controller
       {
         sleep(1);
           $venue = VenueModel::leftJoin('adm_tran_academic_struct as as','as.academic_struct_id','adm_tran_venue.account_struct_id')
+          ->leftJoin('adm_mst_venue_type as vt', 'vt.venue_type_id','adm_tran_venue.venue_type_id')
           ->where('adm_tran_venue.client_id','=',Auth::User()->client_id)
-          ->select(['adm_tran_venue.*','as.name as academic_struct'])
+          ->select(['adm_tran_venue.*','as.name as academic_struct','vt.name as venue_type_name'])
           ->orderBy('adm_tran_venue.venue_id', 'desc');
+          
+          if(permissionCheck(['venue_update','All Permission'])) {
+            $venue_update = true;
+          } else{
+            $venue_update = false;
+          }
+
+          if(permissionCheck(['venue_delete','All Permission'])) {
+            $venue_delete = true;
+          } else{
+            $venue_delete = false;
+          }
+
           return DataTables::of($venue)
           ->addIndexColumn()
           ->addColumn('center', function($row){
                 $name = ''.$row->academic_struct.'';
                 return $name;
               })
-          ->addColumn('action', function($row){
+          ->addColumn('default_status', function($row){
+              if ($row->is_default_venue === 'y') {
+                  return '<span class="badge bg-label-success">Yes</span>';
+              } else {
+                  return '<span class="badge bg-label-secondary">No</span>';
+              }
+          })
+          ->rawColumns(['default_status'])
+          ->addColumn('action', function($row) use($venue_update, $venue_delete){
             $btn = '';
-            if(permissionCheck(['venue_update','venue_delete','All Permission'])) {
-            $btn = '<div class="d-inline-block">
+            if($venue_update || $venue_update) {
+            $btn = '<div class="d-inline-block dropstart position-static">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                       <div class="dropdown-menu dropdown-menu-end m-0">';
-                      if(permissionCheck(['venue_update','All Permission'])) {
+                      if($venue_update) {
                         $btn .= '<a href="'.route('venue.edit_venue',$row['venue_id']).'" class="dropdown-item change-status" data-action=>'."Edit Venue".'</a>
                         <div class="dropdown-divider"></div>';
+                        
+                        // Default venue actions
+                        if($row->is_default_venue == 'y') {
+                          $btn .= '<a class="dropdown-item change-default-status" href="javascript:void(0);" data-id="'.$row->venue_id.'" data-status="n" data-action="remove">
+                                    </i>Remove Default
+                                  </a>';
+                        } else {
+                          $btn .= '<a class="dropdown-item change-default-status" href="javascript:void(0);" data-id="'.$row->venue_id.'" data-status="y" data-action="set">
+                                    </i>Set as Default
+                                  </a>';
+                        }
+                        $btn .= '<div class="dropdown-divider"></div>';
+
+                        $btn .= '<a href="javascript:;" class="dropdown-item change-exam-venue" data-id="'.$row->venue_id.'" data-action="'.route('venue.change_exam_venue').'" data-inverse-status="'.($row->is_exam_venue=='n' ? "y" : "n").'">'.($row->is_exam_venue=='n' ? "Set as Exam Venue" : "Remove Exam Venue").'</a>';
+                        $btn .= '<div class="dropdown-divider"></div>';
                       }
-                      if(permissionCheck(['venue_delete','All Permission'])) {
+                      if($venue_delete) {
                       $btn.= '<form class="form-delete" id="form_delete_'.$row['venue_id'].'" data-title="'.$row->name.'" action="'.route("venue.delete",$row['venue_id']).'" method="post">
                       '.csrf_field().'
                       <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -76,7 +114,7 @@ class VenueController extends Controller
             }
             return $btn;
           })
-          ->rawColumns(['action','center'])
+          ->rawColumns(['action','center','default_status'])
           ->make(true);
 
       }
@@ -89,6 +127,74 @@ class VenueController extends Controller
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
       return view(theme_admin.'.venue.index');
+    }
+  }
+
+  // Add this new method for changing default status
+  public function changeDefaultStatus(Request $request)
+  {
+    try {
+      $venueId = $request->id;
+      $status = $request->status;
+      
+      if($status == 'y') {
+        // First, remove default status from all other venues for this client
+        VenueModel::where('client_id', Auth::User()->client_id)
+                  ->update(['is_default_venue' => 'n']);
+      }
+      
+      // Update the selected venue
+      $venue = VenueModel::where('venue_id', $venueId)
+                        ->where('client_id', Auth::User()->client_id)
+                        ->first();
+      
+      if($venue) {
+        $venue->is_default_venue = $status;
+        $venue->save();
+        
+        $message = $status == 'y' ? 'Venue set as default successfully' : 'Default status removed successfully';
+        
+        return response()->json([
+          'success' => $message,
+          'success_details' => 'The venue default status has been updated.'
+        ]);
+      } else {
+        return response()->json(['error' => 'Venue not found']);
+      }
+      
+    } catch(Exception $e) {
+      return response()->json(['error' => 'Something went wrong! Please try again.']);
+    }
+  }
+
+  public function changeExamVenue(Request $request)
+  {
+    if ($request->ajax()) 
+    {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+
+      if ($validator->fails()) {
+        return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+            $venue = VenueModel::findOrFail($request->id);
+            $venue->is_exam_venue = $request->status;
+            $venue->save();
+            ActivityLog::create_activity_log('change default exam venue', 'Venue', $venue->venue_id);
+            DB::commit();
+
+            $msg = ($venue->is_exam_venue == 'y') ? $venue->name . ' is set as an exam venue.' : $venue->name . ' is exam venue removed.';
+            return response()->json(['success' => $msg]);
+
+          } catch (Exception $e) {
+              DB::rollback();
+              return response()->json(['error' => 'Something went wrong! Please try again.']);
+          }
+        }
     }
   }
 
@@ -129,9 +235,9 @@ class VenueController extends Controller
         $data = [
           'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+          // 'code' => 'required',
+          
+          'venue_type_id' => 'required',
         //  'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
           
        //   'phone' => 'required|regex:/^[0-9]{10}$/',
@@ -140,6 +246,10 @@ class VenueController extends Controller
        //   'camera_id' => 'nullable',
         //  'rfid_id' => 'nullable',
         ];
+        $venueType = VenueTypeModel::find($request->venue_type_id);
+        if ($venueType && $venueType->is_room === 'y') {
+            $data['parent_venue_id'] = 'required';
+        }
         $validator = Validator::make($request->all(),$data, [
           'pin.required' => 'The pin code is required.',
           'pin.digits' => 'The pin code must be exactly 6 digits.',
@@ -180,6 +290,10 @@ class VenueController extends Controller
             $data->rfid_id = isset($request['rfid_id']) ? $request['rfid_id'] : '';
 
             $data->account_struct_id = $request['account_struct_id'];
+            $data->venue_type_id = $request['venue_type_id'];
+            if ($venueType && $venueType->is_room === 'y') {
+                $data->parent_venue_id = $request['parent_venue_id'];
+            }
 
             $data->client_id = Auth::User()->client_id;
 
@@ -225,6 +339,7 @@ class VenueController extends Controller
           $this->data['cities'] = City::all();
           $this->data['states'] = State::all();
           $this->data['countries'] = Country::all();
+          $this->data['venue_type_list'] = VenueTypeModel::where('client_id',Auth::User()->client_id)->where('is_active', 'y')->get();
           $this->data['title'] = __('adminstaticword.Add').' '.__('adminstaticword.Venue');
           $this->data['route_list'] = route('venue.index');
           return view(theme_admin.'.venue.add_venue', $this->data);
@@ -240,9 +355,8 @@ class VenueController extends Controller
       $data = [
         'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+       
+          'venue_type_id' => 'required',
       /*  'venue_name' => 'required',
         'pin' => 'required|digits:6|regex:/^[0-9]{6}$/',
         'total_capacity' => 'required|numeric|digits_between:1,6',
@@ -250,6 +364,10 @@ class VenueController extends Controller
         'email' => 'required|email',
         'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',*/
       ];
+      $venueType = VenueTypeModel::find($request->venue_type_id);
+      if ($venueType && $venueType->is_room === 'y') {
+          $data['parent_venue_id'] = 'required';
+      }
       $validator = Validator::make($request->all(),$data, [
         'pin.required' => 'The pin code is required.',
         'pin.digits' => 'The pin code must be exactly 6 digits.',
@@ -272,9 +390,7 @@ class VenueController extends Controller
             // 'altenative_phone' => 'nullable|regex:/^[0-9]{10}$/',
             'account_struct_id' => 'required',
           'venue_name' => 'required',
-          'code' => 'required',
-          'total_capacity' => 'required|numeric|digits_between:1,6',
-          'actual_capacity' => 'required|numeric|lte:total_capacity',
+        
           ];
 
           $validator = Validator::make($request->all(), $data, []);
@@ -304,6 +420,10 @@ class VenueController extends Controller
           $insertData['updated_by'] = Auth::User()->id;
 
           $insertData['account_struct_id'] = $request->account_struct_id;
+          $insertData['venue_type_id'] = $request->venue_type_id;
+          if ($venueType && $venueType->is_room === 'y') {
+              $insertData['parent_venue_id'] = $request->parent_venue_id;
+          }
 
           $insertData['camera_id'] = $request->camera_id;
           $insertData['rfid_id'] = $request->rfid_id;
@@ -346,10 +466,7 @@ class VenueController extends Controller
       {
          $this->data['school'] = AcademicStructModel::where(['academic_type_id' => 1, 'client_id' => Auth::user()->client_id, 'is_active' => 'y'])->select(['academic_type_id','name as school_name', 'code','academic_struct_id as school_id'])->get();
 
-        $this->data['row'] = DB::table('adm_tran_venue as ven')
-        ->select('*')
-        ->where('ven.venue_id',$id)
-        ->first();
+        $this->data['row'] = VenueModel::where('venue_id',$id)->first();
 
         $this->data['camera_data'] = CameraModel::where('client_id',Auth::User()->client_id)->get();
         $this->data['rfid_data'] = RfidModel::where('client_id',Auth::User()->client_id)->get();
@@ -357,15 +474,53 @@ class VenueController extends Controller
         $this->data['cities'] = City::all();
         $this->data['states'] = State::all();
         $this->data['countries'] = Country::all();
-
+        $this->data['venue_type_list'] = VenueTypeModel::where('client_id',Auth::User()->client_id)->where('is_active', 'y')->get();
         $this->data['title'] = $this->data['row']->name;
         $this->data['parent_title'] = __('adminstaticword.Venue');
         $this->data['route_list'] = route('venue.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;
+        $row = $this->data['row'];
+        $venueType = VenueTypeModel::find($row->venue_type_id);
+
+        if ($venueType && $venueType->is_room == 'y') {
+            $this->data['venue_types'] = VenueTypeModel::where([
+                'is_room' => 'n',
+                'client_id' => Auth::user()->client_id,
+                'is_active' => 'y'
+            ])->get(['venue_type_id', 'name']);
+
+            $this->data['parent_venue_html'] = view(theme_admin . '.venue.room_type', [
+                'venue_types' => $this->data['venue_types'],
+                'selected_parent_id' => $row->parent_venue_id
+            ])->render();
+        } else {
+            $this->data['parent_venue_html'] = '';
+        }
+
         return view(theme_admin.'.venue.edit_venue',$this->data);
       }
   }
+
+  public function room_type(Request $request)
+{
+    $venueType = VenueTypeModel::where('venue_type_id', $request->venue_type_id)
+        ->where('client_id', Auth::user()->client_id)
+        ->first();
+
+    if ($venueType && $venueType->is_room == 'y') {
+        $this->data['venue_types'] = VenueTypeModel::where([
+            'is_room' => 'n',
+            'client_id' => Auth::user()->client_id,
+            'is_active' => 'y'
+        ])->get(['venue_type_id', 'name']);
+
+        return view(theme_admin . '.venue.room_type', $this->data);
+    }
+
+    return ''; 
+}
+
 
   
 

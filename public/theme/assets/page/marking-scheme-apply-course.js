@@ -1,8 +1,11 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
+
+  var dt_ajax_table3 = '.datatables-ajax-3';
+  var dt_ajax_table4 = '.datatables-ajax-4';
   
   if (dt_ajax_table1.length) {
     var config1 = {
@@ -92,6 +95,94 @@ $(function () {
     
   }
 
+  if (dt_ajax_table1.length) {
+    var config3 = {
+        url: ajaxUrlMstCourse,
+        language: {
+          searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        },
+        columns: [
+          {data: 'id', name: 'id', width: '5%'},
+          {data: 'code', name: 'code', width: '20%'},
+          {data: 'name', name: 'name', width: '20%'},
+        ],
+        columnDefs  : [
+          {
+            // For Checkboxes
+            targets: 0,
+            searchable: false,
+            orderable: false,
+            render: function (data, type, full, meta) {
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="gc_marking_scheme_mst_course_id[]" value="'+full.id+'" data-tab="#navs-justified-home1">';
+            },
+            checkboxes: {
+              selectRow: false,
+              selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-home1">'
+            }
+          },
+          { 
+            targets: 2, 
+            orderable:  false,
+          }
+        ],
+        order: [],
+        select: {
+          style: 'multi',
+          selector: 'td:first-child .dt-checkboxes'
+        },
+    };
+
+    var config4 = {
+        url: ajaxUrlMstCourse2,
+        language: {
+          searchPlaceholder: "Search "+page.toLowerCase()+" here",
+        },
+        columns: [
+          {data: 'id', name: 'id', width: '5%'},
+          {data: 'code', name: 'code', width: '20%'},
+          {data: 'name', name: 'name', width: '20%'},
+        ],
+        columnDefs  : [
+          {
+            // For Checkboxes
+            targets: 0,
+            searchable: false,
+            orderable: false,
+            render: function (data, type, full, meta) {
+              return '<input type="checkbox" class="dt-checkboxes form-check-input" name="mst_courses_id[]" value="'+full.id+'" data-tab="#navs-justified-profile1">';
+            },
+            checkboxes: {
+              selectRow: false,
+              selectAllRender: '<input type="checkbox" class="form-check-input" data-tab="#navs-justified-profile1">'
+            }
+          },
+          { 
+            targets: 2, 
+            orderable:  false,
+          }
+        ],
+        order: [],
+        select: {
+          style: 'multi',
+          selector: 'td:first-child .dt-checkboxes'
+        },
+    };
+
+
+    if(tab_name == 'new')
+    {
+      loadDT(dt_ajax_table4, config4);
+
+    }
+    else
+    {
+      loadDT(dt_ajax_table3, config3);
+    }
+
+  }
+
+
+
   $(document).on('click', '#get_courses', function() {
 
     config2.data = {
@@ -119,9 +210,16 @@ $(function () {
     var table = $(e.target).data("table")
     if(table==2) {
       //loadDT(dt_ajax_table2, config2);
-    } else {
+    } else if(table == 1) {
       loadDT(dt_ajax_table1, config1);
     }
+
+    else if(table == 3) {
+      loadDT(dt_ajax_table3, config3);
+    } else if(table == 4){
+      loadDT(dt_ajax_table4, config4);
+    }
+
   });
 
   // Change Status
@@ -282,6 +380,33 @@ $(function () {
         } else {
             // Re-enable the button if the user cancels
             $('#remove_coursebtn').prop('disabled', false);
+        }
+    });   
+       
+  });
+
+
+    $(document).on('submit', '#delete-mst-courses-form', function(event) {
+    event.preventDefault();
+    const form = this; 
+    Swal.fire({
+      title: 'Are you sure ? The course marking scheme will have a reset and the gradebook will be deleted.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            // If confirmed, submit the form programmatically
+            form.submit();
+        } else {
+            // Re-enable the button if the user cancels
+            $('#remove_mstcoursebtn').prop('disabled', false);
         }
     });   
        

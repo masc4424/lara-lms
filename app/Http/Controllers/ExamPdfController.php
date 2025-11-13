@@ -36,8 +36,9 @@ use DB;
 // use App\Models\ExamScheduleDetailsModel;
 // use App\Models\ExamScheduleVenueModel;
 // use App\Models\ActivityLog;
-
-
+use App\AssignExamStudentModel;
+use App\Models\StudentExamAnswerSheet;
+use App\Models\StudentExamAnswerSheetIndividualUpload;
 use Mpdf\Mpdf;
 use Illuminate\Support\Facades\View;
 
@@ -50,7 +51,7 @@ class ExamPdfController extends Controller
     // assign_exam_student_id of table adm_tran_student_exam_answer_sheet_individual_upload
     $assign_exam_student_id = $request->id;
     //fetch individual upload from adm_tran_student_exam_answer_sheet_individual_upload    
-    $individual_upload = DB::table('adm_tran_student_exam_answer_sheet_individual_upload')->where('assign_exam_student_id',$assign_exam_student_id)->orderBy('examination_configuration_details_id','asc')->orderBy('document_order','asc')->get();
+    $individual_upload = StudentExamAnswerSheetIndividualUpload::where('assign_exam_student_id',$assign_exam_student_id)->orderBy('examination_configuration_details_id','asc')->orderBy('document_order','asc')->get();
     $output = [];
 
    
@@ -118,7 +119,7 @@ class ExamPdfController extends Controller
     'document_name' =>  $file_name,
     'client_id'  => $client_id
     );
-    DB::table('adm_tran_student_exam_answer_sheet')->insert($subinput);
+    StudentExamAnswerSheet::insert($subinput);
 
   }
 
@@ -141,7 +142,7 @@ class ExamPdfController extends Controller
     $subinput = array(
     'all_question_one_file_upload' => $file_name    
     );
-    DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->update($subinput);    
+    AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->update($subinput);    
 
   }
 

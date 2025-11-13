@@ -36,34 +36,43 @@ class MstCourse extends Model
     protected $primaryKey ='mst_courses_id'; 
 
     protected $fillable = [
-     'client_id', 
-     'academic_group_id', 
-     'academic_struct_id', 
-     'department_id',
-     'course_template_header_id', 
-     'user_id', 
-     'title',
-     'course_name', 
-     'name', 
-     'course_code', 
-     'short_detail', 
-     'detail', 
-     'course_credits', 
-     'slug',
-     'is_active',
-     'preview_image',
-     'course_credits',
-     'is_elective_course',
-     'is_student_assign_semester_split',
-     'course_type_id',
-     'result_formate_header_id',
-     'award_id',
-     'l',
-     't',
-     'p',
-     'section_create_methode',
-     'erp_id'
-    ];
+      'client_id',
+      'academic_group_id',
+      'academic_struct_id',
+      'department_id',
+      'course_template_header_id',
+      'language_id',
+      'course_code',
+      'title',
+      'course_name',
+      'name',
+      'short_detail',
+      'detail',
+      'featured',
+      'slug',
+      'is_active',
+      'preview_image',
+      'type',
+      'duration',
+      'course_credits',
+      'is_elective_course',
+      'is_student_assign_semester_split',
+      'non_academic_exam_paper',
+      'course_type_id',
+      'course_category_id',
+      'award_id',
+      'result_formate_header_id',
+      'duration_type',
+      'section_create_methode',
+      'internal_marks',
+      'l',
+      'p',
+      't',
+      'is_deleted',
+      'erp_id',
+      'batch_year',
+  ];
+
 
     
 
@@ -146,7 +155,7 @@ class MstCourse extends Model
     public static function teacherSpacificCoursemaste(){
 
         
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
    
@@ -202,7 +211,9 @@ class MstCourse extends Model
           'award_id'                  => $update_data['award_id'],
           'l'                         => $update_data['l'],
           't'                         => $update_data['t'],
-          'p'                         => $update_data['p']
+          'p'                         => $update_data['p'],
+          'is_active'                 => $update_data['is_active'],
+          'updated_by'                => $update_data['updated_by'],
         ]
       );
     }
@@ -233,6 +244,18 @@ class MstCourse extends Model
 
     }
     
+
+    public static function getUnassignedGDMstCourseList(){
+      $result = MstCourse::select('course_name','course_code','mst_courses_id')->where(['client_id' => Auth::user()->client_id, 'is_active' => 'y'])->whereNull('result_formate_header_id')->get();
+      return $result;
+    }
+
+    public static function getAssignedGDMstCourseList(){
+      $result = MstCourse::select('adm_mst_courses.course_name','adm_mst_courses.course_code','adm_mst_courses.mst_courses_id','rfh.result_formate_header_id','rfh.name as gd_name')
+      ->join('adm_mst_result_formate_header as rfh','rfh.result_formate_header_id','adm_mst_courses.result_formate_header_id')
+      ->where(['adm_mst_courses.client_id' => Auth::user()->client_id, 'adm_mst_courses.is_active' => 'y'])->whereNotNull('adm_mst_courses.result_formate_header_id')->get();
+      return $result;
+    }
 
     
 }

@@ -15,9 +15,11 @@ class MarkingScheme extends Model
         'nevigate_type',
         'examination_name_id',
         'custom_name',
+        'category_calender_activity_id',
         'custom_nevigate_id',
         'weightage',
         'client_id',
+        'erp_id',
         'is_active',
         'created_by',
         'updated_by',
@@ -35,9 +37,11 @@ class MarkingScheme extends Model
         $query = $query->where('msh.client_id', $client_id)->where('adm_tran_gc_marking_scheme.gc_marking_scheme_header_id',$msh_id);        
         $result = $query->get();
 
+        //dd($result);
+
         if($course_id != null){
             //$marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0,0)'); //commented to fix sp bug
-            $marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0)');
+            $marking_scheme_header = DB::select('call active_course_grade_book_info('.$course_id.',0)'); // Commented temporarly 
             //dd($marking_scheme_header);
         }
         $assesment = 0; $examCount = 0; $quiz = 0; $rubric = 0;
@@ -71,8 +75,10 @@ class MarkingScheme extends Model
         });
 
         // Convert to plain arrays (optional)
-        $data_set['custom'] = $nevigateTypeC->toArray();
-        $data_set['non_custom'] = $nevigateTypeNotC->toArray();        
+        $data_set['custom'] = $nevigateTypeC->values()->toArray();
+        $data_set['non_custom'] = $nevigateTypeNotC->values()->toArray();  
+        
+        //dd($data_set);
 
         return $data_set;        
     }

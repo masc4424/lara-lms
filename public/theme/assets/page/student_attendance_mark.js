@@ -2,7 +2,7 @@
 var exam_type = 'e';
 var dt_ajax_table = '.datatables-ajax-'+exam_type;
 //Datatable
-$(function () {
+window.onload = (function () {
   var page = $('.card-datatable[data-exam-type="'+exam_type+'"]').data('page');
   if (dt_ajax_table.length>0) {
     var config = {
@@ -16,13 +16,13 @@ $(function () {
       },
       columns: [
         {data: 'foil_registration_question_papper_id', width: '5%'},
-        {data: 'schedule_title', name: 'schedule_title', width: '18%'},
-        {data: 'course_name', name: 'course_name', width: '10%'},
+        {data: 'schedule_title', name: 'schedule_title', width: '15%'},
+        {data: 'course_name', name: 'course_name', width: '15%'},
         {data: 'venue_name', name: 'venue_name', width: '10%'},
         {data: 'foil_no', name: 'foil_no', width: '5%'},
         {data: 'registration_no', name: 'registration_no', width: '10%'},
         
-        {data: 'exam_paper', name: 'exam_paper', width: '18%'},
+        // {data: 'exam_paper', name: 'exam_paper', width: '18%'},
 
         {data: 'action', name: 'action', width: '8%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -43,7 +43,7 @@ $(function () {
           }
         },
         { 
-          targets: 5, 
+          targets: 4, 
           orderable:  false
         }
       ],
@@ -178,6 +178,7 @@ $(function () {
         type: 'POST',
         success: function(response) {
           $('.modal[data-id="commonModal"]').modal('hide');
+          $('button.attenanceBtn').prop('disabled', false);
           if(response.errors) {
             Swal.fire({
               title: 'Warning',
@@ -205,6 +206,8 @@ $(function () {
           toastr.error("Something went wrong! Please try again");
         }
       });
+
+      
     }
   });
   $('#validation-form').validate({
@@ -266,7 +269,7 @@ $(function () {
   {
     if($(currentTab).find('input.dt-checkboxes:checked').length>0) {
       if($(currentTab).find('button.attenanceBtn').hasClass('attenanceBtn')) {
-        $(currentTab).find('button.attenanceBtn').removeClass('btn-secondary').addClass('btn-primary');
+        $(currentTab).find('button.attenanceBtn').removeClass('btn-secondary').addClass('btn-primary').prop('disabled', false);
       }
       $(currentTab).find('button.attenanceBtn').prop('disabled', false);
     } else {
@@ -280,11 +283,12 @@ $(function () {
 
   $(document).on('click','.mark_attendance', function(e){
     console.log(1);
-    var examination_id = $(this).closest('tr').find('select').val();    
+    //var examination_id = $(this).closest('tr').find('select').val(); 
+    var examination_id = $('#examination_id').val();    
     var attendence_status = $(this).val();
     var exam_schedule_foil_id = $(this).data('foil');
     var foil_registration_question_papper_id = $(this).data('examfoil');
-    if(examination_id != ''){
+ 
       $.ajax({
         headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -305,9 +309,7 @@ $(function () {
           toastr.error("Something went wrong! Please try again");
         }
       });
-    } else {
-      toastr.error("Please select exam paper.");
-    }
+    
     
   });
 

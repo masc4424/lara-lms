@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table1 = '.datatables-ajax-1';
   var dt_ajax_table2 = '.datatables-ajax-2';
   
@@ -337,13 +337,13 @@ $(function () {
   });
 
   function toggleBulkDeleteBtn() {
-    const checkedCount = $('.dt-checkboxes:checked').length;
+    const checkedCount = $('.datatables-ajax-1 .dt-checkboxes:checked').length;
     $('#bulk-delete-btn').toggleClass('d-none', checkedCount === 0);
   }
 
-  $(document).on('change', '.dt-checkboxes, thead .form-check-input', toggleBulkDeleteBtn);
+  $(document).on('change', '.datatables-ajax-1 .dt-checkboxes, .datatables-ajax-1 thead .form-check-input', toggleBulkDeleteBtn);
 
-  $('.datatables-ajax').on('draw.dt', function () {
+  $('.datatables-ajax-1').on('draw.dt', function () {
     toggleBulkDeleteBtn();
   });
 

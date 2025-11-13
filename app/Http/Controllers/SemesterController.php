@@ -55,18 +55,30 @@ class SemesterController extends Controller
                                 }
                                 $semesters = $semesters->select(['adm_mst_semester.semester_id','adm_mst_semester.name', 'as.name as department', 'adm_mst_semester.is_active',  DB::raw("group_concat(DISTINCT CONCAT(t.term_name)) as terms")])
                                 ->groupBy('adm_mst_semester.semester_id');
+        if(permissionCheck(['course.semester.update','All Permission'])){
+          $course_semester_update = true;
+        } else{
+          $course_semester_update = false;
+        }
+
+        if(permissionCheck(['course.semester.delete','All Permission'])){
+          $course_semester_delete = true;
+        } else{
+          $course_semester_delete = false;
+        }
+
         return DataTables::of($semesters)
               ->addIndexColumn()
               ->addColumn('name', function($row){
                 $name = '<a href="'.route('coursesemester.assign_course_list',$row->semester_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
                 return $name;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($course_semester_update, $course_semester_delete){
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
                               
-                              if(permissionCheck(['course.semester.update','All Permission'])){
+                              if($course_semester_update){
                               $btn .= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->semester_id.'" data-action="'.route('coursesemester.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
                               <div class="dropdown-divider"></div>';
                               }
@@ -74,7 +86,7 @@ class SemesterController extends Controller
                               $btn.= '<a href="'.route('coursesemester.assignStudent',$row->semester_id).'" class="dropdown-item change-status"  data-action="'.route('coursesemester.assignStudent',$row->semester_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.semester').'">Assign Student</a>
                               <div class="dropdown-divider"></div>';
                               
-                              if(permissionCheck(['course.semester.delete','All Permission'])){
+                              if($course_semester_delete){
                                 $btn.= '<form class="form-delete" id="form_delete_'.$row->semester_id.'" data-title="'.$row->name.'" action="'.route("coursesemester.delete",$row->semester_id).'" method="post">
                                 '.csrf_field().'
                                 <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -84,12 +96,12 @@ class SemesterController extends Controller
 
                             $btn.= '</div>
                           </div>';
-                if(permissionCheck(['course.semester.update','All Permission'])){
+                if($course_semester_update){
                   $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('coursesemester.update',$row->semester_id).'" data-title="'. __("adminstaticword.Update") .' '. __('adminstaticword.semester').'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
 
 
-                  return $btn;
+                return $btn;
               })
               ->rawColumns(['action','name'])
               ->make(true);

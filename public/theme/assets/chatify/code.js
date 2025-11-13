@@ -431,14 +431,14 @@ function IDinfo(id) {
           .find(".avatar").html('');
           $(".messenger-infoView")
           .find(".avatar")
-          .css("background-image", 'url("' + data.awspath_show + data.user_avatar + '")');
+          .css("background-image", 'url("' + data.awspath_show + '")');
 
           $(".m-header-messaging")
           .find(".header-avatar").html('');
           
           $(".header-avatar").css(
             "background-image",
-            'url("' + data.awspath_show + data.user_avatar + '")'
+            'url("' + data.awspath_show + '")'
           );
 
           $(".messenger-infoView")

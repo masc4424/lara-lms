@@ -85,7 +85,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 						<div class="col-md-12">
 							<div class="form-group mb-3">
 								<label class="form-label" for="name">{{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}}"> 
+								<input type="text" name="name" value="{{$per_info->name}}" class="form-control" placeholder="{{ __('adminstaticword.exam_title_placeholder')}} {{ __('adminstaticword.assignment')}}"> 
 							</div>
 						</div>
 
@@ -287,7 +287,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 											</div>
 										</div>
 										<div class="input-group col-md col-xs-6 w-px-150">
-											<input type="number" value="{{$per_info->validity}}" id="validity" name="validity" class="form-control" min="1" placeholder="Enter Day/Hour(s)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)">	
+											<input type="number" value="{{$per_info->validity}}" id="validity" name="validity" class="form-control" min="1" placeholder="Enter Day/Hour(s)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 3)" required>	
 										</div>
 									</div>
 								</div>

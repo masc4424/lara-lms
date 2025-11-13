@@ -92,6 +92,7 @@ class ProgramController extends BaseController
           'c5'                  => $value['degreeErpId'],
           'c6'                  => $value['levelOfStudyErpId'],
           'c7'                  => $value['semesterDurationErpId'],
+          'c8'                  => !empty($value['status']) ? $value['status'] : 'y',  
           'created_by'          => $lmsClientUserId
         ];
       }
@@ -116,41 +117,47 @@ class ProgramController extends BaseController
             'client_id' => $lmsClientId,
             'erp_id'    => $val->c1,
           ];
+          $academic_struct_id = AcademicStructModel::getDepartmentIdByErpId($val->c4,$lmsClientId);
+          if(!$academic_struct_id) {
+            APIImportDetails::where('api_import_details_id',$val->api_import_details_id)->update(['updated_by'=>$lmsClientUserId,'is_active' => 'y','record_status'=>'n','rand_upload_lock'=> NULL]);
+            continue;
+          }
           $exists = UniversityProgramModel::where($match)->exists();
           if ($exists) {
             // Perform update
             $update_data = [
               'name'                => $val->c2,
               'code'                => $val->c3,
-              'academic_struct_id'  => AcademicStructModel::getDepartmentIdByErpId($val->c4,$lmsClientId),
+              'academic_struct_id'  => $academic_struct_id,
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
+              'is_active'          => ($val->c8 && ($val->c8 == 'n')) ? 'n' : 'y',
               'updated_by'          => $lmsClientUserId
             ];
             //Update Records
             UniversityProgramModel::updateProgramByErpId($update_data,$match);
+            $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
           } else {
-            $insertData[] = [
+            $insertData = [
               'name'                => $val->c2,
               'code'                => $val->c3,
-              'academic_struct_id'  => AcademicStructModel::getDepartmentIdByErpId($val->c4,$lmsClientId),
+              'academic_struct_id'  => $academic_struct_id,
               'degree_type_id'      => DegreeTypeModel::getDegreeTypeIdByErpId($val->c5,$lmsClientId),
               'award_id'            => AwardModel::getAwardIdByErpId($val->c6,$lmsClientId),
               'duration'            => ProgramModel::getSemesterIdByErpId($val->c7,$lmsClientId),
+              'is_active'          => ($val->c8 && ($val->c8 == 'n')) ? 'n' : 'y',
               'client_id'           => $lmsClientId,
               'created_by'          => $lmsClientUserId,
               'erp_id'              => $val->c1
             ];
+            UniversityProgramModel::insertProgramByErpId($insertData);
           }
         }
-        //Insert Records
-        if($insertData) UniversityProgramModel::insertProgramByErpId($insertData);
         $update_id = APIImportDetails::where('rand_upload_lock',$transactionId)->where('record_status','y')->update(['updated_by'=>$lmsClientUserId,'is_active' => 'n']);
       }
       //Response Set
       $response = APIImportDetails::responseSuccessFailure($transactionId);
-      DB::commit();
       return $this->sendResponse($response,'', 'object');
     } catch (Exception $e) {
       return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
@@ -218,6 +225,45 @@ class ProgramController extends BaseController
         //DB::rollback(); 
         return back();
       }
+    }
+  }
+
+  public function deleteProgram(Request $request)
+  {
+    $lmsClientId = $this->getLmsClientId($request->header('x-api-key'));
+    $lmsClientUserId = $this->getLmsUserId($request->header('x-api-key'));
+
+    try {
+      $header_data = [
+        "module_name" => "program_api",
+        "status"      => 1,
+        "action"      => "d",
+        "created_by"  => $lmsClientUserId,
+        "client_id"   => $lmsClientId
+      ];
+      $header_id = APIImportHeader::createHeader($header_data);
+
+      $validator = Validator::make($request->all(), [
+        'erpId' => 'required'
+      ]);
+
+      if ($validator->fails()) {
+        return $this->sendError($validator->errors(), 403);
+      }
+
+      $erpId = $request->erpId;
+      $program = UniversityProgramModel::where('erp_id', $erpId)->where('client_id', $lmsClientId)->first();
+
+      if (!$program) {
+        return $this->sendError("Program not found for erpId: {$erpId}", 404);
+      }
+
+      $program_name = $program->name;
+      $program->delete();
+
+      return $this->sendResponse(['program_name' => $program_name], "Program deleted successfully", 'object');
+    } catch (\Exception $e) {
+        return $this->sendError('Something went wrong: ' . $e->getMessage(), 403);
     }
   }
 }

@@ -55,17 +55,18 @@
 
   <div class="col-3">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-4">
-      <h5 class="card-header title">{{__('adminstaticword.Assign')}} {{__('adminstaticword.Students')}} To Venue</h5>
+      <h5 class="card-header title">Assign {{__('adminstaticword.Students')}} To Venue</h5>
     </div>
   </div>
   <div class="col-12 mb-4">
     <div class="card">
       <div class="card-header">
         <div class="row">
-          <div class="col-4">
+
+          <div class="col-3">
             <div class="mb-3">
               <label class="form-label" for="basic-default-fullname">{{__('adminstaticword.Schedule')}}</label>
-                <select id="examination_schedule" class="form-select select2 filter_data" name="examination_schedule_id" data-next-id="examination_schedule_details" data-next-url="{{route('ajax.examScheduleDetailsByexamSchedule')}}" data-next-value="" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Schedule')}}">
+                <select id="examination_schedule" class="form-select select2 filter_data" name="examination_schedule_id" data-next-id="university_program" data-next-url="{{route('ajax.getUnivProgrambyExamSchedule')}}" data-next-value="" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Schedule')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
                   @foreach($schedule_list as $schedule)
                   <option value="{{$schedule->examination_schedule_id }}">{{$schedule->schedule_title}}</option>
@@ -73,7 +74,24 @@
               </select>
             </div>
           </div>
-          <div class="col-4">
+
+          <div class="col-3">
+            <div class="mb-3">
+              <label class="form-label" for="university_program">{{__('adminstaticword.Program')}}</label>
+              <select id="university_program" class="form-select select2 filter_multi" 
+                      data-allow-clear="true"
+                      name="university_program_id" 
+                      data-next-id="examination_schedule_details" 
+                      data-next-url="{{route('ajax.course_by_univ_programterm')}}" 
+                      data-success-next-id="examination_schedule_venue"
+                      data-success-next-url="{{route('ajax.getVenueByUniversityProgram')}}"
+                      data-next-value="" 
+                      data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Program')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-3">
             <div class="mb-3">
               <label class="form-label" for="basic-default-fullname">Select Course</label>
                 <select id="examination_schedule_details" class="form-select select2 filter_data" name="examination_schedule_details_id" data-next-id="examination_schedule_venue" data-next-url="{{route('ajax.examScheduleVenueByexamScheduleDetails')}}" data-next-value=""  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Courses')}}">
@@ -81,7 +99,7 @@
               </select>
             </div>
           </div>
-          <div class="col-4">
+          <div class="col-3">
             <div class="mb-3">
               <label class="form-label" for="basic-default-country">{{__('adminstaticword.Venue')}}</label>
               <select class="form-select select2" id="examination_schedule_venue" name="examination_schedule_venue"  data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Venues')}}">
@@ -145,6 +163,7 @@
                
               <input type="hidden"  id="examination_schedule_venue_add" name="examination_schedule_venue_add">
           
+              <input type="hidden" id="university_program_add" name="university_program_id_add">
       
 
 
@@ -203,6 +222,8 @@
               <input type="hidden" id="examination_schedule_details_remove" name="examination_schedule_details_id_remove">
                
               <input type="hidden"  id="examination_schedule_venue_remove" name="examination_schedule_venue_remove">
+
+              <input type="hidden" id="university_program_remove" name="university_program_id_remove">
 
 
               <div class="col-12">

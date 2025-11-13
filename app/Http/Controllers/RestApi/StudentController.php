@@ -68,15 +68,15 @@ class StudentController extends BaseController
 					//dd($value);
 
 					$import_details[$key]['api_import_header_id'] = $headerID;
-					$import_details[$key]['c1'] = $value['fname']; // First Name
-					$import_details[$key]['c2'] = $value['mname'];
-					$import_details[$key]['c3'] = $value['lname'];
-					$import_details[$key]['c4'] = $value['email'];
-					$import_details[$key]['c5'] = $value['personal_email'];
-					$import_details[$key]['c6'] = $value['mobile'];
-					$import_details[$key]['c7'] = $value['dob'];
-					$import_details[$key]['c8'] = $value['identification_number'];
-					$import_details[$key]['c9'] = $value['enrolment_no'];
+					$import_details[$key]['c1'] = isset($value['fname']) && !empty($value['fname']) ? $value['fname'] : null; // First Name
+					$import_details[$key]['c2'] = isset($value['mname']) && !empty($value['mname']) ? $value['mname'] : null;
+					$import_details[$key]['c3'] = isset($value['lname']) && !empty($value['lname']) ? $value['lname'] : null;
+					$import_details[$key]['c4'] = isset($value['email']) && !empty($value['email']) ? $value['email'] : null;
+					$import_details[$key]['c5'] = isset($value['personal_email']) && !empty($value['personal_email']) ? $value['personal_email'] : null;
+					$import_details[$key]['c6'] = isset($value['mobile']) && !empty($value['mobile']) ? $value['mobile'] : null;
+					$import_details[$key]['c7'] = isset($value['dob']) && !empty($value['dob']) ? $value['dob'] : null;
+					$import_details[$key]['c8'] = isset($value['identification_number']) && !empty($value['identification_number']) ? $value['identification_number'] : null;
+					$import_details[$key]['c9'] = isset($value['enrolment_no']) && !empty($value['enrolment_no']) ? $value['enrolment_no'] : null;
 					$import_details[$key]['c10'] = $value['gender']; // ERP ID
 
 					$import_details[$key]['c11'] = $value['address'];
@@ -257,7 +257,7 @@ class StudentController extends BaseController
 						$insertData['user_type_mobile'] = 's';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
 						$insertData['status'] = 1;
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 
 						// Profile Data //
@@ -622,7 +622,7 @@ class StudentController extends BaseController
 						$insertData['user_type_mobile'] = 's';
 						$insertData['role']= DB::table('roles')->where('client_id',$lms_client_id)->where('student_specific','y')->orderBy('id','asc')->first()->id;
 						$insertData['status'] = 1; 
-						$insertData['verified'] = 0;
+						$insertData['verified'] = 1;
 						$insertData['detail'] = $val->c17;
 
 						// Profile Data //

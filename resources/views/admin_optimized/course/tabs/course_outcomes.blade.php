@@ -1,13 +1,13 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-	<a href="javascript:void(0);">{{__('adminstaticword.Curriculum')}}</a>
+	<span class="text-black">{{__('adminstaticword.Curriculum')}}</span>
 </li>
 <li class="breadcrumb-item">
-	<a href="javascript:void(0);">{{'Course Master'}}</a>
+	<a href="{{route('course-mst.index')}}">{{__('adminstaticword.course_master')}}</a>
 </li>
 <li class="breadcrumb-item">
-	<a href="javascript:void(0);">{{'course_name'}}</a>
+	<span class="text-black">{{$course->course_name}}</span>
 </li>
 @endsection
 @section('title', __('adminstaticword.CourseOutcomes'))

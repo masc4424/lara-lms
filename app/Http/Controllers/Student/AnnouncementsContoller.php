@@ -17,6 +17,7 @@ use App\AnnouncementModel;
 use App\ProgramModel;
 use App\Terms;
 use App\CommonModel;
+use App\CourseStudentModel;
 
 use App\Helpers\ImageHelper;
 
@@ -38,7 +39,7 @@ class AnnouncementsContoller extends Controller
       $user_id = Auth::user()->id;
       $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
-      $announcements = DB::table('adm_tran_course_student as cu')
+      $announcements = CourseStudentModel::from('adm_tran_course_student as cu')
       ->join('courses as c', 'cu.course_id', '=', 'c.id')
       ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
       //->join('adm_mst_section as s', 's.section_id','=', 'cu.section_id')

@@ -36,6 +36,7 @@ use App\Country;
 
 use App\VenueModel;
 use App\Models\ActivityLog;
+use App\Models\ExamScheduleFoilModel;
 class VenueFoilController extends Controller
 {
   public function index(Request $request)
@@ -44,7 +45,7 @@ class VenueFoilController extends Controller
     if(!permissionCheck(['venue_foil', 'All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
-    $this->data['schedule_list'] = DB::table('adm_tran_exam_schedule_foil as esf')
+    $this->data['schedule_list'] = ExamScheduleFoilModel::from('adm_tran_exam_schedule_foil as esf')
                                       ->select('esf.exam_schedule_foil_id','frqp.registration_no', 'tv.name as venue_name', 'es.schedule_title as schedule_name', 'esf.foil_no','es.examination_schedule_id','c.title as course_name',
                                           DB::raw('COUNT(esf.foil_no) as count_foil_no'))
                                       ->join('adm_tran_foil_registration_question_papper as frqp', 'esf.exam_schedule_foil_id', '=', 'frqp.exam_schedule_foil_id')
@@ -125,16 +126,23 @@ class VenueFoilController extends Controller
           */
 
 
-        $student = DB::table('adm_tran_exam_schedule_foil as esf')
+        $student = ExamScheduleFoilModel::from('adm_tran_exam_schedule_foil as esf')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
             ->join('adm_tran_foil_registration_question_papper as rqp', 'rqp.exam_schedule_foil_id', '=', 'esf.exam_schedule_foil_id')
             ->join('adm_tran_exam_schedule_student as ess', function ($join) {
                 $join->on('ess.registration_no', '=', 'rqp.registration_no')
                      ->on('ess.examination_schedule_id', '=', 'esd.examination_schedule_id');
             })
-            ->where('esf.exam_schedule_foil_id', '=', $id);
+            ->where('esf.exam_schedule_foil_id', '=', $id)
             //->select('rqp.*')
             //->get();
+            ->select([
+                'ess.registration_no',
+                'ess.full_name',
+                'ess.pincode',
+                'rqp.foil_registration_question_papper_id'
+            ])
+            ->groupBy('ess.registration_no', 'ess.full_name', 'ess.pincode', 'rqp.foil_registration_question_papper_id');
 
             if ($request->input('search.value')) {              
             $student = $student->get();
@@ -170,7 +178,7 @@ class VenueFoilController extends Controller
       else
       {
 
-        $this->data['section_details'] = DB::table('adm_tran_exam_schedule_foil AS esf')
+        $this->data['section_details'] = ExamScheduleFoilModel::from('adm_tran_exam_schedule_foil AS esf')
         ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 'esf.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('adm_tran_venue AS v', 'v.venue_id', '=', 'esf.venue_id')

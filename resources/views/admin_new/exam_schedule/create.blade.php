@@ -62,12 +62,47 @@
           </div>
           <div class="row">
             <div class="col-md-4">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Examination') }} <span class="text-danger">*</span></label>
+              <label class="form-label" for="is_graded">Is Graded <span class="text-danger">*</span></label>
+              <div class="form-group mt-1 mb-3">
+                <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_yes" value="y" checked>
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_yes">{{ __('adminstaticword.Yes') }}</label>
+                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_no" value="n">
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_no">{{ __('adminstaticword.No') }}</label>
+                </div>
+              </div>
+            </div>
+            {{-- <div class="form-group col-md-4">
+              <label for="formValidationName" class="form-label">{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }} <span class="text-danger">*</span></label>
+              <select id="exam_paper_format" name="exam_paper_format" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}">
+                <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Formate') }}</option>
+                <option value="ff">{{ __('adminstaticword.Fixed') }} {{ __('adminstaticword.Formate') }}</option>
+                <option value="mf">{{ __('adminstaticword.Manually') }} {{ __('adminstaticword.Formate') }}</option>
+              </select>
+            </div> !--}}
+            <div class="col-md-4">
+              <div class="form-group" id="from_template">
+                <label class="form-label" for="template_name">Select Template </label>
+                <select id="examination_configuration_id" name="examination_configuration_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Template">
+                  <option value="">Select Template</option>
+                  @foreach($template_list as $key=>$value)
+                  <option value="{{$value->id}}">{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
+						</div>
+            <div class="col-md-4 position-relative z-3">
+              <label for="emailBackdrop" class="form-label">
+                {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span>
+              </label>
               <div class="form-group mb-3">
-                <select id="examination_name_id" name="examination_name_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}" >
+                <select id="examination_name_id" name="examination_name_id"
+                  class="form-select select2"
+                  data-allow-clear="true"
+                  data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</option>
                   @foreach($schedule_names as $value)
-                  <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                    <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -78,37 +113,85 @@
                 <input type="text" id="schedule_title" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}" name="schedule_title" />
               </div>
             </div>
-            <div class="col-md-4">
-              <label for="start_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.StartsOn') }} <span class="text-danger">*</span></label>
-              <div class="form-group mb-3">
-                <div class="input-group datepicker datepicker-disable-past has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
-                  <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
-                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label for="end_date" class="form-label">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.EndsOn') }} <span class="text-danger">*</span></label>
-              <div class="form-group mb-3">
-                <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-                  <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
-                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
-                </div>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label for="application_end_date" class="form-label">Application End Date <span class="text-danger">*</span></label>
-              <div class="form-group mb-3">
-                <div class="input-group datepicker end-datepicker" id="datepickerEnd">
-                  <input type="text" id="application_end_date" name="application_end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
-                  <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
-                </div>
-              </div>
-            </div>
+            <!-- 1. Student Application End Date -->
+            {{-- Application End Date --}}
+<div class="col-md-4">
+  <label for="application_end_date" class="form-label">
+    Student Application End Date <span class="text-danger">*</span>
+  </label>
+  <div class="form-group mb-3">
+    <div class="input-group datepicker datepicker-disable-past has-end-datepicker"
+         id="datepickerApplication"
+         data-enddatepicker="#datepickerStart">
+      <input type="text"
+             id="application_end_date"
+             name="application_end_date"
+             class="form-control"
+             placeholder="DD-MM-YYYY"
+             value="{{ old('application_end_date') }}"
+             autocomplete="off"
+             data-input>
+      <span class="input-group-text cursor-pointer" data-toggle>
+        <i class="ti ti-calendar ti-sm"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+{{-- Start Date --}}
+<div class="col-md-4">
+  <label for="start_date" class="form-label">
+    Schedule Starts On <span class="text-danger">*</span>
+  </label>
+  <div class="form-group mb-3">
+    <div class="input-group datepicker has-end-datepicker"
+         id="datepickerStart"
+         data-startafter="#application_end_date"
+         data-enddatepicker="#datepickerEnd">
+      <input type="text"
+             id="start_date"
+             name="start_date"
+             class="form-control"
+             placeholder="DD-MM-YYYY"
+             value="{{ old('start_date') }}"
+             autocomplete="off"
+             data-input>
+      <span class="input-group-text cursor-pointer" data-toggle>
+        <i class="ti ti-calendar ti-sm"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+{{-- End Date --}}
+<div class="col-md-4">
+  <label for="end_date" class="form-label">
+    Schedule Ends On <span class="text-danger">*</span>
+  </label>
+  <div class="form-group mb-3">
+    <div class="input-group datepicker"
+         id="datepickerEnd"
+         data-startafter="#start_date">
+      <input type="text"
+             id="end_date"
+             name="end_date"
+             class="form-control"
+             placeholder="DD-MM-YYYY"
+             value="{{ old('end_date') }}"
+             autocomplete="off"
+             data-input>
+      <span class="input-group-text cursor-pointer" data-toggle>
+        <i class="ti ti-calendar ti-sm"></i>
+      </span>
+    </div>
+  </div>
+</div>
+
+            
             <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Term') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
-                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-id="university_program_id" data-success-next-url="{{route('ajax.getUniversityProgramByTermOrDepartment')}}" required>
+                <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" data-next-id="program_id" data-next-url="{{route('ajax.getProgramListByTerm')}}" data-success-next-id="university_program_id" data-success-next-url="{{route('ajax.getUniversityProgramByTermOrDepartmentTruncate')}}" required>
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
                   @foreach($terms as $key => $value)
                     
@@ -157,14 +240,18 @@
             </div>
         
             <div class="col-md-4">
-              <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Program') }} </label>
+              <label for="university_program_id" class="form-label">
+                {{ __('adminstaticword.Program') }}
+              </label>
               <div class="form-group mb-3">
-                <select id="university_program_id" name="university_program_ids[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" multiple>                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
-
-            {{--      @foreach($university_program_list as $value)
-                  <option value="{{$value->university_program_id}}">{{$value->name}}</option>
-                  @endforeach !--}}
-
+                <select 
+                  id="university_program_id" 
+                  name="university_program_ids[]" 
+                  class="form-select select2" 
+                  multiple="multiple"
+                  data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}"
+                  aria-label="{{ __('adminstaticword.Program') }}"
+                >
                 </select>
               </div>
             </div>
@@ -183,7 +270,7 @@
               </div>
             </div>
             <div class="col-md-4">
-              <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }}</label>
+              <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker-disable-past datepicker" id="datepickerStart">
                   <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
@@ -194,6 +281,7 @@
           </div>
         </div>
       </div>
+      @if(permissionCheck(['exam_reschedule','All Permission']))
       <div class="card mt-2">
         <!-- <h5 class="card-header">FormValidation</h5> -->
         <div class="card-body">
@@ -240,6 +328,7 @@
           </div>
         </div>
       </div>
+      @endif
       <div class="col-12">
         <button class="btn btn-primary mt-3 waves-effect waves-light float-end" type="submit">
           Next <i class="ti ti-arrow-right"></i>

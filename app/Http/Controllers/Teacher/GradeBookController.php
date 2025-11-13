@@ -21,14 +21,17 @@ use App\Models\MarkingSchemeHeader;
 use App\SectionModel;
 use App\Models\ResultFormateMarksDivision;
 use App\Models\MarkingSchemeCourse;
+use App\Models\MarkingSchemeCourseMaster;
 use App\Models\MarkingScheme;
 use App\Models\IndGradeBook;
 use App\Models\ActiveCourseStudentGrade;
 use App\Models\ActivityLog;
+use App\CourseStudentModel;
 
 class GradeBookController extends Controller
 {
-    public function index(Request $request,$id)
+
+    public function indexBack(Request $request,$id)
     {
         
         $client_id = Auth::user()->client_id;
@@ -52,32 +55,38 @@ class GradeBookController extends Controller
         $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
         $this->data['courses'] = Course::getClientCourse();
-        $this->data['sections'] = SectionModel::courseSection($id, $user_id);
-        //dd($this->data['sections'][0]->section_id);
+        $this->data['sections'] = SectionModel::programSectionConCatData($id);
+        //dd($this->data['sections']);
         if(isset($request->section_id)){
             $this->data['section_id'] = $section_id = $request->section_id;
         } else {
             if(isset($this->data['sections']) && !empty($this->data['sections'])){
                 $this->data['section_id']= $section_id = $this->data['sections'][0]->section_id;
             } else {
-                $this->data['section_id']= $section_id = null;
+                $this->data['section_id']= $section_id = [];
             }
         }
 
+        //dd($this->data['section_id']);
         
 
         $this->data['header_indexes'] = [];
 
-        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $id)->first();
+        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_mst_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+        ->join('courses as c','c.mst_courses_id','msc.mst_course_id')->where('c.id', $id)->first();
 
-        
+        if(!empty($section_id)){
+            $up_sec = explode(',',$section_id);
+        } else {
+            $up_sec[0] = 0;
+        }
 
-        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.','.$section_id.')');
+        $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$id.','.$up_sec[0].')');
         //dd($this->data['header_data']);
         $hdata = collect($this->data['header_data']);
         $this->data['header_indexes'] = $hdata->keys()->toArray();
         //dd($indexes);
-        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0,'.$section_id.')');
+        $grade_student_data = DB::select('call active_course_indi_grade_book_info('.$id.',0,'.$up_sec[0].')');
 
         //dd($grade_student_data);
         $groupedData = array();
@@ -89,6 +98,105 @@ class GradeBookController extends Controller
         $this->data['gd_student_list'] = $groupedData;
         //dd($this->data['gd_student_list']);
         $this->data['tab_content'] = view(view_teacher.'.course.tabs.list_gradebook', $this->data)->render();
+        return view(view_teacher.'.course.form', $this->data); 
+          
+    }
+
+
+    public function index(Request $request,$id, $type = null)
+    {
+        
+        $client_id = Auth::user()->client_id;
+        $user_id = Auth::user()->id;
+        $this->data['row'] = Course::find($id);
+        
+        if($request->ajax()) {
+            if($type == 'provisional')
+            {
+
+                /*$studentGrade = ActiveCourseStudentGrade::select('adm_tran_course_student_grade.*','u.full_name','u.email')
+                ->join('courses as c', function($join){
+                    $join->on('c.mst_courses_id', 'adm_tran_course_student_grade.mst_course_id')
+                    ->on('c.term_id', 'adm_tran_course_student_grade.term_id');                    
+                });
+                $studentGrade = $studentGrade->join('users as u', 'u.id', 'adm_tran_course_student_grade.student_id');
+                $studentGrade = $studentGrade->where('c.id', $id)->where('adm_tran_course_student_grade.process_status','p');*/
+
+
+
+                $students = CourseStudentModel::from('adm_tran_course_student as cs')
+                    
+                      ->join('courses as c', 'c.id', 'cs.course_id')
+                      ->join('users as u', 'u.id', 'cs.user_id')
+
+                      ->join('adm_trn_course_user as cu',function($join){
+                        $join->on('cu.course_id','cs.course_id')
+                        ->on('cu.university_program_id','cs.university_program_id');
+                      })
+                      ->Join('adm_tran_program_student as ps', function($join) {
+                        $join->on('ps.user_id', 'cs.user_id')
+                        ->on('c.term_id', 'ps.term_id');
+                      })
+                      ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+                      ->where('cs.client_id', Auth::User()->client_id)
+                      ->where('cu.user_id',Auth::User()->id)
+                      ->where('cs.course_id', $id)
+                      ->where('sg.process_status','p')
+                      ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
+
+                //dd($students );
+
+                if(isset($request->search['value']) && !empty($request->search['value'])){
+                $students = $students->get();
+                }
+                
+                return DataTables::of($students)
+                    ->make(true);
+            }
+            else
+            {
+                
+                $students = CourseStudentModel::from('adm_tran_course_student as cs')
+                        
+                ->join('courses as c', 'c.id', 'cs.course_id')
+                ->join('users as u', 'u.id', 'cs.user_id')
+
+                ->join('adm_trn_course_user as cu',function($join){
+                $join->on('cu.course_id','cs.course_id')
+                ->on('cu.university_program_id','cs.university_program_id');
+                })
+                ->Join('adm_tran_program_student as ps', function($join) {
+                $join->on('ps.user_id', 'cs.user_id')
+                ->on('c.term_id', 'ps.term_id');
+                })
+                ->Join('adm_tran_course_student_grade as sg','sg.student_id','cs.user_id')
+
+                ->where('cs.client_id', Auth::User()->client_id)
+                ->where('cu.user_id',Auth::User()->id)
+                ->where('cs.course_id', $id)
+                ->where('sg.process_status','f')
+                ->groupBy('cs.user_id')->select('sg.*','u.full_name','u.email');
+
+                if(isset($request->search['value']) && !empty($request->search['value'])){
+                $students = $students->get();
+                }
+                
+                return DataTables::of($students)
+                    ->make(true);
+            }        
+  
+            return response()->json($records);
+        }
+
+        $this->data['dt_ajax_url'] = route('teacher.gradebook.index',[$id,'provisional']);
+        $this->data['dt_ajax_url_new'] = route('teacher.gradebook.index',[$id,'final']);
+
+        //dd($this->data['gd_student_list']);
+        $this->data['active'] = 'provisional';
+        $this->data['title'] = __('adminstaticword.Gradebook');
+        $this->data['custom_js'] = 'edit_gradebook.js';
+        $this->data['tab_content'] = view(view_teacher.'.course.tabs.list_gradebook_new', $this->data)->render();
         return view(view_teacher.'.course.form', $this->data); 
           
     }
@@ -123,7 +231,8 @@ class GradeBookController extends Controller
 
         //dd($section_id);
 
-        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')->where('msc.course_id', $cid)->first();
+        $this->data['msh_details'] = MarkingSchemeHeader::join('adm_gc_marking_scheme_mst_course as msc','msc.gc_marking_scheme_header_id','adm_mst_gc_marking_scheme_header.gc_marking_scheme_header_id')
+         ->join('courses as c','c.mst_courses_id','msc.mst_course_id')->where('c.id', $cid)->first();
 
         $this->data['header_data'] = DB::select('call active_course_grade_book_info('.$cid.','.$section_id.')');
         //dd($this->data['header_data']);
@@ -221,9 +330,10 @@ class GradeBookController extends Controller
                     }
                 }
             }
-            // will delete this code //
+            // will delete this code after confirmation with Satyajit //
 
             if($grading_porcess == "m"){
+                //dd(2234324);
                 $grade_data = array();
                 if(isset($grade) && !empty($grade)){
                     foreach($grade as $key => $gd){
@@ -232,14 +342,14 @@ class GradeBookController extends Controller
                             $grade_data['student_id'] = $student_id;
                             $grade_data['gc_marking_scheme_header_id'] = $key2;
                             $grade_data['name'] = $val[0];
-                            $grade_data['course_id'] = $course_id;
+                            $grade_data['mst_course_id'] = $course_id;
                             $grade_data['data_origin'] = $data_origin;
                             $grade_data['client_id'] = $client_id;
                             $grade_data['created_by'] = $user_id;     
 
-                            $checkBuplicateGrade = ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->exists();
+                            $checkBuplicateGrade = ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'mst_course_id' => $course_id])->exists();
                             if($checkBuplicateGrade){ // update
-                                ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'course_id' => $course_id])->update(['name' => $val[0]]);
+                                ActiveCourseStudentGrade::where(['student_id' => $student_id, 'gc_marking_scheme_header_id' => $key2, 'mst_course_id' => $course_id])->update(['name' => $val[0]]);
                             } else { // insert
                                 if($val[0] != null){
                                     ActiveCourseStudentGrade::insert($grade_data);
@@ -252,7 +362,12 @@ class GradeBookController extends Controller
 
             //
             
-            MarkingSchemeCourse::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+            //MarkingSchemeCourseMaster::where(['gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'course_id' => $course_id])->update(['grading_process' => $grading_porcess]);
+
+            MarkingSchemeCourseMaster::join('courses as c','c.mst_courses_id','adm_gc_marking_scheme_mst_course.mst_course_id')->
+            where(['adm_gc_marking_scheme_mst_course.gc_marking_scheme_header_id' => $gc_marking_scheme_header_id, 'c.id' => $course_id])->update(['adm_gc_marking_scheme_mst_course.grading_process' => $grading_porcess]);
+
+
             ActivityLog::create_activity_log('update', 'Marking Scheme', '-100'); 
 
             DB::commit();
@@ -266,7 +381,7 @@ class GradeBookController extends Controller
         } 
 
         } catch (\Throwable $e) {  
-            //dd($e);
+            dd($e);
             DB::rollBack(); 
             return response()->json(['errors' => "Some error occurred!"]);
         }

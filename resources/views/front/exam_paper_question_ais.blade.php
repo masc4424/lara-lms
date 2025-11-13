@@ -1,14 +1,14 @@
 <div class="bg-white row">
 	@if($question->contain)
 	<div class="question_passage col-md-12">
-		<h5 class="question-heading text-uppercase">Passage : </h5>{!! $question->contain !!}
+		<h5 class="question-heading text-uppercase">Passage : </h5>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->contain) !!}
 	</div>
 	@endif
 	<div class="question_number col-md-9 col-sm-9">
 		<h5 class="question-heading text-uppercase">{{ __('frontstaticword.Question') }} {{ __('frontstaticword.No') }}: {{$sequence_number}}</h5>
-    <div class="question mt-3">{!! $question->question_txt !!}</div>
+    <div class="question mt-3">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_txt) !!}</div>
     @if(!empty($question->question_img) && App\Helpers\ImageHelper::file_exists_check('question_file/'.$question->question_img))
-    <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/question_file/{{$question->question_img}}" controls></audio>
+    <audio class="mt-1 mb-2" id="audioPlayerQuestion_{{$sequence_number}}" src="{{App\Helpers\ImageHelper::file_get_path('question_file/'.$question->question_img)}}" controls></audio>
     @endif
 	</div>
 	<div class="col-md-3 col-sm-3 text-md-right">
@@ -42,7 +42,7 @@
 							<div class="form-group mb-2">
 								<div class="form-check answer-option-block">
 									<input type="radio" class="answer-option form-check-input" id="answer_option{{$sequence_number}}q{{$i}}" name="answer_option[{{$sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-									<label class="form-check-label" for="answer_option{{$sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+									<label class="form-check-label" for="answer_option{{$sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 								</div>
 							</div>
 							@endif
@@ -57,7 +57,7 @@
 							<div class="form-group mb-2">
 								<div class="form-check answer-option-block">
 									<input type="checkbox" class="answer-option form-check-input" id="answer_option{{$sequence_number}}q{{$i}}" name="answer_option[{{$sequence_number}}][{{$i}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->$ans) checked @endif>
-									<label class="form-check-label" for="answer_option{{$sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+									<label class="form-check-label" for="answer_option{{$sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 								</div>
 							</div>
 							@endif
@@ -84,11 +84,11 @@
 											<tr>
 												<td>{{$i}}.</td>
 												<td>
-													{!! $question->$left_matching !!}
+													{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$left_matching) !!}
 												</td>
 												<td>{{NUMTOALPHACAP[$i]}}.</td>
 												<td>
-													{!! $question->$right_matching !!}
+													{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$right_matching) !!}
 												</td>
 											</tr>
 											@endif
@@ -105,7 +105,7 @@
 									<div class="form-group mb-2">
 										<div class="form-check answer-option-block">
 											<input type="radio" class="answer-option form-check-input" id="answer_option{{$sequence_number}}q{{$i}}" name="answer_option[{{$sequence_number}}]" value="{{$question->$option_id}}" @if($question->$option_id==$question->ans1) checked @endif>
-											<label class="form-check-label" for="answer_option{{$sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! $question->$option_value !!}</span></label>
+											<label class="form-check-label" for="answer_option{{$sequence_number}}{{$i}}"><b>{{NUMTOALPHACAP[$i]}}.</b> <span class="answer">{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->$option_value) !!}</span></label>
 										</div>
 									</div>
 									@endif
@@ -184,8 +184,8 @@
                     </div>
 									</div>
                   @if($question->desc_ans2 && App\Helpers\ImageHelper::file_exists_check('student_ans_files/'.$question->desc_ans2))
-                  <audio id="audioPlayer_{{$sequence_number}}" src="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}" controls></audio>
-                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{AWS_PATH_SHOW}}/student_ans_files/{{$question->desc_ans2}}"> 
+                  <audio id="audioPlayer_{{$sequence_number}}" src="{{App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$question->desc_ans2)}}" controls></audio>
+                  <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{App\Helpers\ImageHelper::file_get_path('student_ans_files/'.$question->desc_ans2)}}"> 
                   @else
                   <audio id="audioPlayer_{{$sequence_number}}" src="" controls style="display:none"></audio>
                   <input type="hidden" class="answer-option form-control" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value=""> 

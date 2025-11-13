@@ -28,41 +28,49 @@ $(function () {
   });
 
   function initializeDataTable(cardElement) {
-    var page = cardElement.data('page'),
-        ajaxUrl = cardElement.data('ajax-url'),
-        filter = cardElement.data('filter');
-    
-    var config = {
-      lengthChange: false,
-      url: ajaxUrl,
-      data: function(d) {
-        d.filter = filter; // Add filter parameter to request
-      },
-      language: {
-        searchPlaceholder: "Search " + page.toLowerCase() + " here",
-      },
-      columns: [
-        {data: 'name', name: 'name', width: '20%'},
-        {data: 'exam_start_at', name: 'exam_start_at', width: '20%'},
-        {data: 'exam_end_at', name: 'exam_end_at', width: '20%'},
-        {data: 'invigilators', name: 'invigilators', width: '20%'},
-        {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
-      ],
-      columnDefs: [
-        { 
-          targets: 4, 
-          orderable: false
-        }
-      ],
-      order: [],
-      select: {
-        style: 'multi',
-        selector: 'td:first-child .dt-checkboxes'
+      var page = cardElement.data('page'),
+          ajaxUrl = cardElement.data('ajax-url'),
+          filter = cardElement.data('filter');
+      
+      // Destroy existing table first
+      if ($.fn.DataTable.isDataTable(cardElement.find('.datatables-ajax'))) {
+          cardElement.find('.datatables-ajax').DataTable().destroy();
       }
-    };
-    
-    currentConfig = config;
-    currentDataTable = loadDT(cardElement.find('.datatables-ajax'), config);
+      
+      var config = {
+          processing: true,
+          serverSide: true,
+          ajax: {
+              url: ajaxUrl,
+              data: function(d) {
+                  d.filter = filter;
+              },
+              error: function(xhr, error, code) {
+                  console.log('DataTable AJAX Error:', xhr.responseText);
+                  console.log('Status:', xhr.status);
+                  console.log('Error:', error);
+              }
+          },
+          lengthChange: false,
+          language: {
+              searchPlaceholder: "Search " + page.toLowerCase() + " here",
+          },
+          columns: [
+              {data: 'name', name: 'name', width: '20%'},
+              {data: 'exam_start_at', name: 'exam_start_at', width: '20%'},
+              {data: 'exam_end_at', name: 'exam_end_at', width: '20%'},
+              {data: 'invigilators', name: 'invigilators', width: '20%'},
+              {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
+          ],
+          order: [],
+          select: {
+              style: 'multi',
+              selector: 'td:first-child .dt-checkboxes'
+          }
+      };
+      
+      currentConfig = config;
+      currentDataTable = cardElement.find('.datatables-ajax').DataTable(config);
   }
 
   // Function to reload current DataTable
@@ -98,37 +106,68 @@ $(function () {
   // validation
   $.validator.setDefaults({
     submitHandler: function(form){
+      var $submitButton = $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]');
+      $submitButton.prop('disabled', true); 
       var data = $(form).serialize();
       $.ajax({
         url: $(form).attr('action'),
         data: data,
         type: 'POST',
         success: function(response) {
-          $('.modal[data-id="commonModal"]').modal('hide');
-          if(response.error) {
-            toastr.error(response.error);
-          } else {
-            // Show success message first
+          // $('.modal[data-id="commonModal"]').modal('hide');
+          if(response.errors) {
+            var errorMessages = [];
+            $.each(response.errors, function(field, messages) {
+              $.each(messages, function(index, message) {
+                errorMessages.push(message);
+              });
+            });
+
             Swal.fire({
-              title: response.success,
-              text: response.success_details,
-              icon: 'success',
+              title: 'Validation Error',
+              html: errorMessages.join('<br>'),
+              icon: 'error',
               customClass: {
                 confirmButton: 'btn btn-primary'
               },
               buttonsStyling: false
-            }).then(function() {
-              // Reload DataTable after success message
-              reloadCurrentDataTable();
-              
-              if(response.redirect_url) {
-                window.location = response.redirect_url;
-              }
             });
-          }
+            $submitButton.prop('disabled', false);
+          } else if(response.error) {
+              Swal.fire({
+                title: 'Error',
+                text: response.error,
+                icon: 'error',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              });
+              $submitButton.prop('disabled', false);
+            } else {
+              // Show success message first
+              $('.modal[data-id="commonModal"]').modal('hide');
+              Swal.fire({
+                title: response.success,
+                text: response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }).then(function() {
+                // Reload DataTable after success message
+                reloadCurrentDataTable();
+                
+                if(response.redirect_url) {
+                  window.location = response.redirect_url;
+                }
+              });
+            }
         },
         error: function(XMLHttpRequest, textStatus, errorThrown) {
           toastr.error("Something went wrong! Please try again");
+          $submitButton.prop('disabled', false);
         }
       });
     }

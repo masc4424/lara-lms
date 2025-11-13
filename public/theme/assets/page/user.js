@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
   var validateForm = false;
 
@@ -15,10 +15,11 @@ $(function () {
       columns: [
         {data: 'id', name: 'id', width: '5%', searchable: false, orderable: false},
         {data: 'full_name', name: 'users.full_name', width: '20%'},
-        {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
-        {data: 'account_name', name: 'account_name', width: '10%', searchable: false},
         {data: 'email', name: 'users.email', width: '20%'},
         {data: 'dob', name: 'dob', width: '10%'},
+        {data: 'account_name', name: 'account_name', width: '10%', searchable: false},
+        // {data: 'section_name', name: 'section_name', width: '10%', searchable: false},
+        {data: 'role_name', name: 'role_name', width: '10%', searchable: false},
         {data: 'mobile', name: 'users.mobile', width: '10%'},
         {data: 'verified', width: '10%', searchable: false, class: 'text-center'},
         {data: 'status', width: '10%', searchable: false},
@@ -297,14 +298,14 @@ $(function () {
     messages: {
       fname: {
         required: "Please enter first name",
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       mname: {
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       lname: {
         required: "Please enter last name",
-        lettersonly: "Name field should allow only charecters"
+        lettersonly: "Name field should allow only characters"
       },
       gender: {
         required: "Please choose gender",
@@ -772,5 +773,32 @@ $(function () {
     });
   })
 
+  $("select[name^='program_sections']").on("change", function () {
+        let programStudentId = $(this).attr("name").match(/\[(\d+)\]/)[1]; // extract id
+        let sectionId = $(this).val();
+
+        $.ajax({
+             headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+            url: updateSection,
+            type: "POST",
+            data: {
+               
+                program_student_id: programStudentId,
+                section_id: sectionId
+            },
+            success: function (response) {
+                if (!response.success) {
+                    alert("Error: " + response.msg);
+                }
+                // Optional: small confirmation (silent otherwise)
+                // console.log("Section updated for Program Student ID: " + programStudentId);
+            },
+            error: function (xhr) {
+                console.error("AJAX Error:", xhr.responseText);
+            }
+        });
+    });
 
 });

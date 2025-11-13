@@ -75,7 +75,7 @@
 			</div>
 
 			<div class="card">
-				<div class="card-datatable table-responsive" data-ajax-url="{{route('schedule_exam_setup.schedule_details_wise_paper',[$examination_schedule_details_id])}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
+				<div class="card-datatable table-responsive overflow-visible" data-ajax-url="{{route('schedule_exam_setup.schedule_details_wise_paper',[$examination_schedule_details_id])}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
 					<table class="datatables-ajax-e table">
 						<thead>
 							<tr>
@@ -84,12 +84,12 @@
 								<th>Set</th>
 								<th>{{ __('adminstaticword.Duration') }} </th>
 								
-							{{--	<th>{{ __('adminstaticword.Schedule') }}</th> !--}}
+							{{--	<th>{{ __('adminstaticword.Schedule') }}</th> 
 								<th>{{ __('adminstaticword.User') }}</th>
 								
 								<th>{{ __('adminstaticword.Selective_exam_paper') }}</th>
 								<th>{{ __('adminstaticword.Approver_status') }}</th>
-								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th>
+								<th>{{ __('adminstaticword.offLinePaperTruck') }}</th> !--}}
 								<th>{{ __('adminstaticword.generate') }} {{ __('adminstaticword.paper') }}</th>
 								<th >{{ __('adminstaticword.Action') }}</th>
 							</tr>

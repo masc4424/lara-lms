@@ -28,6 +28,9 @@ use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
 use App\Models\ExamLessonPlanSchedule;
 use App\Helpers\ImageHelper;
+use App\Models\ScormItems;
+use App\Models\ScormTrackingData;
+
 class ScormPreviewController extends Controller
 {
 //   public function preview(Request $request, $id, $cid)
@@ -159,18 +162,16 @@ public function preview(Request $request, $encrypted)
     $this->data['title'] = __('adminstaticword.Contents');
     $this->data['course'] = $course;
     $this->data['course_structure_content_session'] = $course_structure_content_session;
-    $scormContent = DB::table('adm_tran_course_content')
-        ->where('course_content_id', $course_structure_content_session->course_content_id)
+    $scormContent = CourseContentModel::where('course_content_id', $course_structure_content_session->course_content_id)
         ->first();
 
     $scormVersion = $scormContent ? ($scormContent->scorm_version ?: '1.2') : '1.2';
 
-    $scormItem = DB::table('adm_tran_scorm_items')->where('course_content_id', $course_structure_content_session->course_content_id)->whereNotNull('launch_url')->orderBy('scorm_items_id', 'asc')->first();
+    $scormItem = ScormItems::where('course_content_id', $course_structure_content_session->course_content_id)->whereNotNull('launch_url')->orderBy('scorm_items_id', 'asc')->first();
 
     $itemId = $scormItem ? ($scormItem->item_id ?: 'item_1') : 'item_1';
 
-    $scormTracking = DB::table('adm_tran_scorm_tracking_data')
-        ->where('course_structure_content_session_id', $cid)
+    $scormTracking = ScormTrackingData::where('course_structure_content_session_id', $cid)
         ->where('user_id', $userId)
         ->first();
 
@@ -187,24 +188,21 @@ public function preview(Request $request, $encrypted)
             'cmi.core.total_time' => '0000:00:00'
         ]);
 
-        DB::table('adm_tran_scorm_tracking_data')->insert([
+        ScormTrackingData::create([
             'course_structure_content_session_id' => $cid,
-            'user_id' => $userId,
-            'item_id' => $itemId,
-            'data' => $defaultData,
-            'status' => 'not attempted',
-            'progress' => '0',
-            'suspend_data' => '',
-            'location' => '',
-            'created_by' => $userId,
-            'created_at' => now(),
-            'updated_by' => $userId,
-            'updated_at' => now(),
-            'last_accessed' => now()
+            'user_id'       => $userId,
+            'item_id'       => $itemId,
+            'data'          => $defaultData,
+            'status'        => 'not attempted',
+            'progress'      => '0',
+            'suspend_data'  => '',
+            'location'      => '',
+            'created_by'    => $userId,
+            'updated_by'    => $userId,
+            'last_accessed' => now(),
         ]);
 
-        $scormTracking = DB::table('adm_tran_scorm_tracking_data')
-            ->where('course_structure_content_session_id', $cid)
+        $scormTracking = ScormTrackingData::where('course_structure_content_session_id', $cid)
             ->where('user_id', $userId)
             ->first();
     }
@@ -214,6 +212,13 @@ public function preview(Request $request, $encrypted)
     $this->data['user_id'] = $userId;
     $this->data['item_id'] = $itemId;
     $this->data['launch_url'] = $scormItem ? ($scormItem->launch_url ?: 'index_lms.html') : 'index_lms.html';
+    $folder = $course_structure_content_session->media_path; 
+    $launch_url = $this->data['launch_url'];  
+
+    $filepath = 'scorm_packages/' . $folder . '/' . $launch_url;
+    $scorm_file_url = ImageHelper::scorm_file_get_path($filepath, $clientId);  
+
+    $this->data['scorm_file_url'] = $scorm_file_url;
     $this->data['scorm_version'] = $scormVersion;  
 
 
@@ -232,8 +237,7 @@ public function preview(Request $request, $encrypted)
               return response()->json(['success' => false, 'message' => 'Missing course structure content session ID'], 400);
           }
 
-          $tracking = DB::table('adm_tran_scorm_tracking_data')
-              ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+          $tracking = ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
               ->where('user_id', $userId)
               ->first();
           
@@ -267,8 +271,7 @@ public function preview(Request $request, $encrypted)
           $location = $request->input('location', '');
 
           // Check if tracking record exists
-          $exists = DB::table('adm_tran_scorm_tracking_data')
-              ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+          $exists = ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
               ->where('user_id', $userId)
               ->exists();
 
@@ -276,8 +279,7 @@ public function preview(Request $request, $encrypted)
 
           if ($exists) {
               // Update existing record
-              DB::table('adm_tran_scorm_tracking_data')
-                  ->where('course_structure_content_session_id', $courseStructureContentSessionId)
+              ScormTrackingData::where('course_structure_content_session_id', $courseStructureContentSessionId)
                   ->where('user_id', $userId)
                   ->update([
                       'data' => $data,
@@ -292,7 +294,7 @@ public function preview(Request $request, $encrypted)
                   ]);
           } else {
               // Create new record
-              DB::table('adm_tran_scorm_tracking_data')->insert([
+               ScormTrackingData::create([
                   'course_structure_content_session_id' => $courseStructureContentSessionId,
                   'user_id' => $userId,
                   'item_id' => $itemId,

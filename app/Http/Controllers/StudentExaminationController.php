@@ -37,6 +37,8 @@ use App\RoleModel;
 use App\Helpers\ImageHelper;
 use App\Models\ActivityLog;
 use App\Models\ExamLessonPlan;
+use App\Models\ExaminationLessonPlanSchedule;
+
 class StudentExaminationController extends Controller
 {
     /**
@@ -598,6 +600,8 @@ class StudentExaminationController extends Controller
     public function questionPaperTemplate(Request $request,$examination_id,$type,$question_set=null)
     {
 
+
+
         if($type == 'off')
         {
 
@@ -609,6 +613,8 @@ class StudentExaminationController extends Controller
 
             
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
+
+
            
             $section_details = array();
             $sl_no=array();
@@ -966,7 +972,6 @@ class StudentExaminationController extends Controller
 
             $this->data['examination_question_groups']= $examination_question_groups = StudentExaminationModel::get_examination_question_group_admin($examination_info->examination_id);
 
-            //dd($this->data['examination_question_groups']);
 
 
            
@@ -1072,8 +1077,7 @@ class StudentExaminationController extends Controller
             ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks','ec.is_nat_exam_format')
             ->first();
 
-            $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->where('examination_id', $examination_id)
+            $scheduleDetail = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
             ->first();
         
             $this->data['scheduleDetail'] = $scheduleDetail;
@@ -1233,8 +1237,7 @@ class StudentExaminationController extends Controller
         ->where('examination_id',$examination_id)
         ->select('adm_tran_examination.*','en.name as examinamtion_name','ec.total_marks')->first();
         // dd($examination_info);
-        $scheduleDetail = DB::table('adm_tran_examination_lesson_plan_schedule')
-            ->where('examination_id', $examination_id)
+        $scheduleDetail = ExaminationLessonPlanSchedule::where('examination_id', $examination_id)
             ->first();
         
         $this->data['scheduleDetail'] = $scheduleDetail;
@@ -1266,6 +1269,11 @@ class StudentExaminationController extends Controller
         {
            
             return view('front.question_paper_template.admin_full_result_excel',$this->data);
+        }
+        else if($type == 'ais_section_wise_details_exam')
+        {
+           
+            return view('front.question_paper_template.admin_full_result_ais_excel',$this->data);
         }
         else if($type == 'excel_section')
         {

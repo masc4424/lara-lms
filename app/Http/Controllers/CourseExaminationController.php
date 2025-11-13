@@ -34,7 +34,7 @@ class CourseExaminationController extends Controller
   public function index(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
+      $pages = CoursePageModel::from('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
@@ -77,6 +77,28 @@ class CourseExaminationController extends Controller
       return view(view_admin.'.course.form', $this->data);
     }
   }
+
+  public function confirm_paper_checked(Request $request, $examination_id)
+  {
+    $countExaminationPaperCheck =  ExaminationModel::countExaminationPaperCheck($examination_id);
+    $countStudentExamGiven =  ExaminationModel::countStudentExamGiven($examination_id);
+    return \Response::json(['countExaminationPaperCheck'=>$countExaminationPaperCheck, 'countStudentExamGiven' => $countStudentExamGiven]);
+  }
   
+  public function result_process(Request $request,$examination_id,$examination_lesson_plan_schedule_id = null)
+  {
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+        ExaminationResultDetailsModel::prepare_exam_result($examination_id,$examination_lesson_plan_schedule_id);
+        return \Response::json(['status' => 'true', 'success'=> 'Examination Result', 'success_details'=> 'Result has been published successfully']);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+    
+  }
        
 }

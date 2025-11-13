@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if ($(dt_ajax_table).length>0) {
@@ -81,7 +81,22 @@ $(function () {
   $('input[name="allow_for_all_sections"]').on('change', function (e) {
     var afas = $('input[name="allow_for_all_sections"]:checked').val();
     (afas=='y') ? ($('#section_id').prop("disabled", true),$('#section_id').val([]).change(),$('#section_id').removeAttr('required')) : ($('#section_id').prop("disabled", false),$('#section_id').attr('required','required'));  
+
+
+    (afas=='y') ? ($('#group_id').prop("disabled", true)) : ($('#group_id').prop("disabled", false));  
+
+    
   })
+
+
+  $('#section_id').on('change', function () {
+    var Section_selected = $(this).val(); 
+    if (Section_selected && Section_selected.length > 1) {
+        $('#group_id').prop('disabled', true).val(null).trigger('change');
+    } else {
+        $('#group_id').prop('disabled', false);
+    }
+  });
 
   // Class Mode Change
   $('input[name="class_mode"]').on('change', function (e) {
@@ -93,7 +108,7 @@ $(function () {
 
   $('input[name="isRepetition"]').on('change', function (e) {
     ($(this).is(':checked')) ? $(".repetition-fields").removeClass('d-none') : $(".repetition-fields").addClass('d-none');
-    ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', '');
+    // ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', ''); // Close for product requirement (Prashant + Satyajit)
   });
 
   $('input[name="online_platform"]').on('change', function (e) {
@@ -148,6 +163,9 @@ $(function () {
       },
       duration: {
         required: true
+      },
+      program_id:{
+        required:true
       }
     },
     messages: {
@@ -178,6 +196,9 @@ $(function () {
       duration: {
         required: "Please enter duration",
       },
+      program_id:{
+        required: "Please Select semester"
+      }
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {

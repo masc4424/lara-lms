@@ -10,8 +10,21 @@ class CourseStructureContentSessionModel extends Model
 {
   protected $table = 'adm_tran_course_structure_content_session';
   protected $primaryKey = 'course_structure_content_session_id';
-  protected $fillable = ['course_structure_id', 'course_content_id', 'term_id', 'is_active', 'created_by', 'updated_by']; 
-
+  protected $fillable = [
+          'course_structure_id',
+          'copy_course_structure_content_session_id',
+          'course_content_id',
+          'session_id',
+          'term_id',
+          'is_share_is_unique',
+          'section_id',
+          'is_active',
+          'ordering',
+          'is_recent',
+          'is_first_content',
+          'created_by',
+          'updated_by',
+      ];
   public Static function getCourseContents($user_type = 'op', $course_id, $section_id=NULL, $userId = NULL)
   {
     $user_id = Auth::User()->id;
@@ -201,6 +214,15 @@ class CourseStructureContentSessionModel extends Model
                 ORDER BY h.root_structure_id, h.depth, cscs.ordering, cscs.course_structure_content_session_id;";
     }
     return DB::select($query);
+  }
+
+  public Static function updateFirstContent($course_structure_content_session_id)
+  {
+    $course_structure_content_session = CourseStructureContentSessionModel::where('course_structure_content_session_id',$course_structure_content_session_id)->first();
+    if(!CourseStructureContentSessionModel::where('course_structure_id',$course_structure_content_session->course_structure_id)->where('is_first_content','y')->exists())
+    {
+      CourseStructureContentSessionModel::where('course_structure_content_session_id',$course_structure_content_session_id)->update(['is_first_content'=>'y','updated_by'=> Auth::User()->id]);
+    }
   }
 }
 

@@ -33,10 +33,64 @@ class Course extends Model
     }
 
     protected $table = 'courses';  
+    protected $primaryKey = 'id';
+
 
     protected $fillable = [
-        'category_id','childcategory_id','subcategory_id', 'language_id', 'client_id', 'academic_group_id', 'academic_struct_id', 'course_template_header_id', 'is_teacher_specific_content','user_id', 'title', 'course_code', 'short_detail', 'detail', 'course_credits', 'price', 'discount_price','day','video', 'video_url', 'featured','requirement','url','slug','is_active','preview_image', 'type', 'preview_type', 'duration', 'duration_type', 'instructor_revenue', 'involvement_request', 'refund_policy_id', 'assignment_enable', 'appointment_enable', 'certificate_enable', 'course_tags', 'level_tags', 'reject_txt','is_student_assign_semester_split','course_type_id','award_id','l','t','p','contain_seperation'
-    ];
+     'mst_courses_id',
+     'is_elective_course',
+     'is_student_assign_semester_split',
+     'course_type_id',
+     'course_category_id',
+     'award_id',
+     'term_id',
+     'program_id',
+     'client_id',
+     'erp_id',
+     'academic_group_id',
+     'academic_struct_id',
+     'course_template_header_id',
+     'subcategory_id',
+     'childcategory_id',
+     'language_id',
+     'course_code',
+     'title',
+     'short_detail',
+     'detail',
+     'course_credits',
+     'requirement',
+     'price',
+     'discount_price',
+     'day',
+     'video',
+     'url',
+     'featured',
+     'slug',
+     'status',
+     'preview_image',
+     'video_url',
+     'preview_type',
+     'type',
+     'duration',
+     'created_by',
+     'updated_by',
+     'duration_type',
+     'l',
+     'p',
+     't',
+     'instructor_revenue',
+     'involvement_request',
+     'refund_policy_id',
+     'level_tags',
+     'assignment_enable',
+     'appointment_enable',
+     'certificate_enable',
+     'course_tags',
+     'reject_txt',
+     'is_active',
+     'is_deleted',
+     'contain_seperation',
+   ];
 
     protected $casts = [
         'course_tags' => 'array'
@@ -74,7 +128,12 @@ class Course extends Model
         {
           $result = $result->whereIn('up.academic_struct_id',$parentChildAccount);
         }
-        $result = $result->groupBy('courses.id')->select('courses.*')->get();
+        $result = $result->groupBy('courses.id')
+        ->select(
+            'courses.*',
+            DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') AS title")
+        )
+        ->get();
 
         return $result;
 
@@ -568,8 +627,12 @@ class Course extends Model
             {
             $result = $result->whereIn('up.academic_struct_id',$parentChildAccount);
             }
-            $result = $result->groupBy('courses.id')->pluck('courses.title','courses.id')->all();
+            // $result = $result->groupBy('courses.id')->pluck('courses.title','courses.id')->all();
 
+            $result = $result->selectRaw("courses.id, CONCAT(courses.title, ' (', courses.course_code, ')') as title")
+                    ->groupBy('courses.id')
+                    ->pluck('title', 'id')
+                    ->all();
         return $result;
 
     }

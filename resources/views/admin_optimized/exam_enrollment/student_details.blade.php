@@ -1,10 +1,13 @@
 @extends(theme_admin.'/layouts.master')
 @section('breadcrumbs')
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam</a>
+  <a href="javascript:void(0);" class="text-black">Examinations</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">Exam Form</a>
+  <a href="javascript:void(0);" class="text-black">Pre-Examination</a>
+</li>
+<li class="breadcrumb-item">
+  <a href="javascript:void(0);" class="text-black">Exam Enrollment</a>
 </li>
 @endsection
 @section('title',  'Student Details')
@@ -78,18 +81,21 @@
         <form method="POST" action="{{ route('exam-enrollment.submit') }}">
           @csrf 
           <input type="hidden" name="examination_schedule_id" value="{{ request()->examination_schedule_id }}"> 
-          <input type="hidden" name="student_id" value="{{ request()->student_id }}">                 
-          <div class="accordion" id="accordionExample">
+          <input type="hidden" name="student_id" value="{{ request()->student_id }}">   
+          @if(isset($application_id))
+            <input type="hidden" id="application_id" value="{{ $application_id }}">
+          @endif              
+          <div class="accordion" id="accordionExample" class="">
             <div class="card accordion-item">
               <h6 class="accordion-header" id="headingTwo">
                 <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
                   <div>
                     <div>
-                      <h5 id="accordionHeaderText">Course Subjects ({{$count}})</h5>
+                      <h5 id="accordionHeaderText">Courses ({{$count}})</h5>
                     </div>
-                    <div>
+                    {{-- <div>
                       <span class="text-secondary">You have to select All Subjects</span>
-                    </div>
+                    </div> --}}
                   </div>
                 </button>
               </h6>
@@ -101,7 +107,7 @@
                             <div class="card">
                               <div class="card-body">
                                 <div class="row">
-                                  <div class="col-md-3">
+                                  <div class="col-md-4">
                                     <small class="text-secondary">
                                       Course Name
                                     </small>
@@ -109,7 +115,7 @@
                                       <h6>{{ $course->course_name }}</h6>
                                     </div>
                                   </div>
-                                  <div class="col-md-3">
+                                  <div class="col-md-4">
                                     <small class="text-secondary">
                                       Course Code
                                     </small>
@@ -117,33 +123,39 @@
                                       <h6>{{ $course->course_code }}</h6>
                                     </div>
                                   </div>
-                                  <div class="col-md-2">
+                                  {{-- <div class="col-md-2">
                                     <small class="text-secondary">
                                       Exam Credit
                                     </small>
                                     <div>
                                       <h6>{{ $course->course_credits }}</h6>
                                     </div>
-                                  </div>
-                                  <div class="col-md-2">
+                                  </div> --}}
+                                  {{-- <div class="col-md-2">
                                     <small class="text-secondary">
                                       Attendance
                                     </small>
                                     <div>
                                       <h6>75%</h6>
                                     </div>
-                                  </div>
-                                  <div class="col-md-2">
-                                    @if($course->selected)
-                                      <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
-                                        <i class="ti ti-trash"></i>
-                                      </a>
-                                    @else                                  
-                                      <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $course->mst_courses_id }}">
-                                        Select
-                                      </button>
-                                    @endif
-                                  </div>
+                                  </div> --}}
+                                  @if($is_enrollment_finalise == 'n')
+                                    <div class="col-md-4">
+                                      @if($course->selected)
+                                        @if(permissionCheck(['exam_enrollment_delete_course','All Permission']))
+                                          <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $course->selected }}">
+                                            <i class="ti ti-trash"></i>
+                                          </a>
+                                        @endif
+                                      @else    
+                                        @if(permissionCheck(['exam_enrollment_select_course','All Permission']))                              
+                                          <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $course->mst_courses_id }}">
+                                            Select
+                                          </button>
+                                        @endif
+                                      @endif
+                                    </div>
+                                  @endif
                                 </div>
                               </div>
                             </div>
@@ -154,14 +166,98 @@
               </div>
             </div>
           </div>
-          <div id="selected-courses-container"></div>
-          <div class="d-flex float-end mt-2">
-            <a href="{{route('exam-enrollment.index')}}" class="btn btn-label-danger me-2">Reject</a>
-            <button type="submit"  class="btn btn-primary">Approve</button>
-            {{-- <a class="side_modal_open btn btn-label-primary me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
-              Save
-            </a> --}}
+          @if ($backlogcourses_count > 0)
+          <div class="accordion mt-2" id="accordionExample">
+            <div class="card accordion-item">
+              <h6 class="accordion-header" id="headingTwo">
+                <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo1" aria-expanded="true" aria-controls="accordionTwo1">
+                  <div>
+                    <div>
+                      <h5 id="accordionHeaderText">Backlog Courses ({{$backlogcourses_count}})</h5>
+                    </div>
+                    {{-- <div>
+                      <span class="text-secondary">You have to select All Subjects</span>
+                    </div> --}}
+                  </div>
+                </button>
+              </h6>
+              <div id="accordionTwo1" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                  <div class="accordion-body">
+                      <div class="row justify-content-center1">
+                        @foreach($backlogcourses as $backlogcourse)
+                          <div class="col-md-12 mb-2">
+                            <div class="card">
+                              <div class="card-body">
+                                <div class="row">
+                                  <div class="col-md-4">
+                                    <small class="text-secondary">
+                                      Course Name
+                                    </small>
+                                    <div>
+                                      <h6>{{ $backlogcourse->course_name }}</h6>
+                                    </div>
+                                  </div>
+                                  <div class="col-md-4">
+                                    <small class="text-secondary">
+                                      Course Code
+                                    </small>
+                                    <div>
+                                      <h6>{{ $backlogcourse->course_code }}</h6>
+                                    </div>
+                                  </div>
+                                  @if($is_enrollment_finalise == 'n')
+                                    <div class="col-md-4">
+                                      @if($backlogcourse->selected)
+                                        @if(permissionCheck(['exam_enrollment_delete_course','All Permission']))
+                                          <a href="javascript:void(0);" class="btn-sm btn-icon text-danger delete-course-btn" data-application-id="{{ $backlogcourse->selected }}">
+                                            <i class="ti ti-trash"></i>
+                                          </a>
+                                        @endif
+                                      @else  
+                                        @if(permissionCheck(['exam_enrollment_select_course','All Permission']))                                                              
+                                          <button type="button" class="btn btn-outline-primary select-btn" data-id="{{ $backlogcourse->mst_courses_id }}">
+                                            Select
+                                          </button>
+                                        @endif
+                                      @endif
+                                    </div>
+                                  @endif
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        @endforeach
+                      </div>
+                  </div>
+              </div>
+            </div>
           </div>
+          @endif
+          <div id="selected-courses-container"></div>
+          @if($is_enrollment_finalise == 'n')
+
+          <div class="d-flex float-end mt-2">
+            @if(permissionCheck(['exam_enrollment_reject_application','All Permission']))                              
+            <a href="javascript:void(0);" 
+              class="btn btn-label-danger waves-effect waves-light me-2 form-open" 
+              data-action="{{ route('exam-enrollment.reject') }}" 
+              data-title="Reject Application"
+              data-application-id="{{ $application_id }}">
+              Reject
+            </a>
+            @endif
+           
+            @if(permissionCheck(['exam_enrollment_approve_application','All Permission']))                              
+              <button type="submit"  class="btn btn-primary me-2">Approve</button>
+            @endif
+            {{-- <a class="side_modal_open btn btn-success text-white me-2" data-action="{{ route('exam-enrollment.after-approval-info', [$student_id, $examination_schedule_id]) }}">
+              Pay Now
+            </a> --}}
+            @if(permissionCheck(['exam_enrollment_pay_now','All Permission']))                              
+              <a class="btn btn-success text-white me-2" href="{{route('exam-enrollment.payment', [$student_id, $examination_schedule_id])}}">Pay Now</a>
+            @endif
+          </div>
+          @endif
         </form>
       </div>
     </div>

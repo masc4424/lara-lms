@@ -2,7 +2,7 @@
 var exam_type = 'e';
 var dt_ajax_table = '.datatables-ajax-'+exam_type;
 //Datatable
-$(function () {
+window.onload = (function () {
   var page = $('.card-datatable[data-exam-type="'+exam_type+'"]').data('page');
   if (dt_ajax_table.length>0) {
     var config = {
@@ -58,10 +58,9 @@ $(function () {
   $(document).on('click', '#search', function() {
     config.data = {
  
-      exam_name: $('#exam_name').val(),
-      sort_by : $('#sort_by').val(),
-      status : $('#status').val(),
-      exam_type : exam_type,
+      term_id: $('#term_id').val(),
+      program_id: $('#program_id').val(),
+      course_id: $('#course_id').val(),
     
       datatable:true
     };

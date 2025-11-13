@@ -1,4 +1,9 @@
 @extends(theme_admin.'/layouts.master')
+@section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{__('adminstaticword.Results')}}</span>
+</li>
+@endsection
 @section('title', __('adminstaticword.SemesterGradeCard'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
@@ -95,12 +100,13 @@
               <div class="col-md-3 mb-3">
                 <label for="program_id">{{ __('adminstaticword.Semesters') }} <span class="text-danger">*</span></label>
                 <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
-                  <option value="">Select {{ __('adminstaticword.Semester') }}</option>
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
                 </select>
               </div>
               <div class="col-md-3 mb-3">
                 <label for="status">Status <span class="text-danger">*</span></label>
-                <select id="status" name="status" class="form-select select2 filter_multi" data-allow-clear="true">
+                <select id="status" name="status" class="form-select select2 filter_multi" data-allow-clear="true"  data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Status') }}">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Status') }}</option>
                   <option value="not_generated">Not Generated</option>
                   <option value="generated">Generated</option>
                 </select>
@@ -116,6 +122,37 @@
     </div>
   </form>
 </div>
+<div class="col-xl-12">
+  <div class="nav-align-top nav-tabs-shadow">
+    <ul class="nav nav-tabs nav-fill" role="tablist">
+      <li class="nav-item">
+        <a href="{{ route('grading-certificate.marksheet.new_marksheet') }}" 
+          class="nav-link {{ $segment == 'new_marksheet' ? 'active' : '' }}" 
+          role="tab">
+          {{ __('adminstaticword.Regular') }}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ route('grading-certificate.marksheet.backlog_new_marksheet') }}" 
+          class="nav-link {{ $segment == 'backlog_marksheet' ? 'active' : '' }}" 
+          role="tab">
+          {{ __('adminstaticword.Backlog') }}
+        </a>
+      </li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>
+      <li class="nav-item"></li>  
+    </ul>
+  </div>
+</div>
+
 <div class="card list mt-0 d-none">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('grading-certificate.marksheet.new_marksheet')}}" data-page="{{__('adminstaticword.Students')}}">
     <table class="datatables-ajax table">

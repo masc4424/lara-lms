@@ -2,18 +2,6 @@
 @section('parent_title', $parent_title)
 @section('title', $title)
 @section('body')
-
-<style>
-  div:where(.swal2-container) div:where(.swal2-popup) {
-    background:#000000;
-    opacity:0.7
-  }
-  .light-style .swal2-popup .swal2-title {
-    color:#fff;
-  }
-
-</style>
-
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -91,12 +79,16 @@
             </button>
           @endif
           @if(!$session || $session->partial_status !== 'c')
-            <a href="javascript:void(0)" class="btn bg-label-primary waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
-              {{ __('adminstaticword.Incomplete') }}
+            <form class="mark-complete-form" action="{{ route('teacher.myclass.lesson_plan.mark_complete', $routine_id) }}" method="POST">
+              @csrf
+              <button type="submit" class="btn btn-label-primary mark-complete-btn" data-routine-id="{{ $routine_id }}">
+                {{ __('adminstaticword.Markascomplete') }}
+              </button>
+            </form>
+
+            <a href="javascript:void(0)" class="btn btn-success waves-effect waves-light form-open" data-action="{{route('teacher.myclass.lesson_plan.routine_incomplete', ['routine_id' => $routine_id])}}" data-title="Routine Partially Complete">
+              Partially {{ __('adminstaticword.Incomplete') }}
             </a>
-            <button class="btn btn-success mark-complete-btn" data-routine-id="{{ $routine_id }}">
-              {{ __('adminstaticword.Markascomplete') }}
-            </button>
           @endif
         </div>
       </div>
@@ -113,10 +105,31 @@
           {{ $PopQuizCount }} {{ $PopQuizCount == 1 ? 'Pop Quiz' : 'Pop Quizzes' }} &  
           {{ $assesmentCount }} {{ $assesmentCount == 1 ? 'Assignment' : 'Assignments' }}
         </p>
-        @if($last_reason)
+        @if($last_reason && !empty($last_reason->reason))
           <div class="card mb-3">
             <div class="card-body d-flex p-2 align-items-center gap-2">
-              <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid">
+              <!-- <img src="{{ asset('images/default/user.png') }}" class="avatar avatar-sm rounded-circle img-fluid"> -->
+               @php
+                $profileImg = $user['user_img'] ?? null;
+                $instructorName = $user->full_name  ?? 'User';
+              @endphp
+
+              @if($profileImg && App\Helpers\ImageHelper::file_exists_check('profile_img/' . $profileImg))
+                @php
+                    $imagePath = App\Helpers\ImageHelper::file_get_path('profile_img/' . $profileImg);
+                @endphp
+                <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                    <img src="{{ $imagePath }}" alt="Avatar" class="rounded-circle pull-up">
+                </div>
+              @else
+                @php
+                  $shortName = strtoupper(substr($instructorName, 0, 1));
+                  $imagePath = default_user_profile_image($shortName, "rounded-circle pull-up");
+                @endphp
+                <div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top">
+                  {!! $imagePath !!}
+                </div>
+              @endif
               <b>{{ $last_reason->reason }}</b>
             </div>
           </div>
@@ -187,46 +200,48 @@
         <!-- BLOOMS TAXONOMY LEVELS end -->
 
         <!-- Units start -->
-        <div class="mt-2 mb-3">
-          <small class="fw-bold">UNITS</small>
-        </div>
-
-        <div class="col-md mb-4">
-          <div class="accordion mt-3" id="accordionExample">
-              @foreach($lesson->units as $unit)
-                  <div class="card accordion-item">
-                      <h2 class="accordion-header" id="heading{{ $loop->index }}">
-                          <button
-                              type="button"
-                              class="accordion-button collapsed"
-                              data-bs-toggle="collapse"
-                              data-bs-target="#accordion{{ $loop->index }}"
-                              aria-expanded="false"
-                              aria-controls="accordion{{ $loop->index }}">
-                              <span>{{ $unit->unit_title }}</span>
-                          </button>
-                      </h2>
-                      <div id="accordion{{ $loop->index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
-                          <div class="accordion-body">
-                              <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
-                                  @foreach($unit->blooms_taxonomy_levels as $btl)
-                                      <span class="badge rounded-pill bg-label-secondary text-black">
-                                          {{ $btl->blooms_taxonomy_level_name }}
-                                      </span>
-                                  @endforeach
-                              </div>
-                              <div class="col-md-12 mb-3">
-                                  <small class="text-muted">DESCRIPTION</small>
-                              </div>
-                              <div class="col-md-12 mb-3">
-                                  <small class="text-muted">{{ $unit->unit_learning_outcome }}</small>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              @endforeach
+        @if(!empty($lesson->units) && $lesson->units->count() > 0)
+          <div class="mt-2 mb-3">
+            <small class="fw-bold">UNITS</small>
           </div>
-        </div>
+
+          <div class="col-md mb-4">
+            <div class="accordion mt-3" id="accordionExample">
+                @foreach($lesson->units as $unit)
+                    <div class="card accordion-item">
+                        <h2 class="accordion-header" id="heading{{ $loop->index }}">
+                            <button
+                                type="button"
+                                class="accordion-button collapsed"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#accordion{{ $loop->index }}"
+                                aria-expanded="false"
+                                aria-controls="accordion{{ $loop->index }}">
+                                <span>{{ $unit->unit_title }}</span>
+                            </button>
+                        </h2>
+                        <div id="accordion{{ $loop->index }}" class="accordion-collapse collapse" data-bs-parent="#accordionExample">
+                            <div class="accordion-body">
+                                <div class="d-flex flex-wrap gap-2 mb-4 mt-2">
+                                    @foreach($unit->blooms_taxonomy_levels as $btl)
+                                        <span class="badge rounded-pill bg-label-secondary text-black">
+                                            {{ $btl->blooms_taxonomy_level_name }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <small class="text-muted">DESCRIPTION</small>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <small class="text-muted">{{ $unit->unit_learning_outcome }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+          </div>
+        @endif
 
         <!-- Units end -->
 

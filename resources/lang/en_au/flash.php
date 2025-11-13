@@ -97,5 +97,6 @@ return [
 
     'AddError' => 'Please add data before saving',
     'updated' => ':module updated',
+    'Filehasbeensuccessfullyuploadedforprocessing' => 'File has been successfully uploaded for processing.',
 
 ];

@@ -11,7 +11,7 @@
 
 
       
-          <h3><b>{!! $value['qution_option']->question_txt !!} </b></h3>
+          <h3><b>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $value['qution_option']->question_txt) !!} </b></h3>
 
 
           @php

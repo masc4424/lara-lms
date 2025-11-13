@@ -12,13 +12,17 @@
       <div class="card-body waves-button text-start">
         <div>
         <i class="tf-icons ti ti-clipboard-list"></i> {{ $scheme['exam_type_mame'] }}
-        <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}%</button>
+        @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+          <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}%</button>
+        @else
+          <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}</button>
+        @endif
         <a aria-controls="offcanvasEnd" class="side_modal_open"  data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $scheme['tran_gc_marking_scheme_id'])}}?nevigate_type={{$scheme['nevigate_type']}}">
           <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
         </a>
         </div>
         <div class="ms-1 mt-1">
-          <a href="{{route('exam_setup')}}">{{$scheme['total_exam']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+          <a href="{{route('exam_setup')}}">{{$scheme['total_exam'] ?? 0 }}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
         </div>
       </div>
     </div>
@@ -29,13 +33,17 @@
       <div class="card-body waves-button text-start">
         <div>
           <i class="tf-icons ti ti-writing-sign"></i> Assignments
-          <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}%</button>
+          @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+            <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}%</button>
+          @else
+            <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}</button>
+          @endif
           <a aria-controls="offcanvasEnd" class="side_modal_open"  data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $scheme['tran_gc_marking_scheme_id'])}}?nevigate_type={{$scheme['nevigate_type']}}">
             <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
           </a>
         </div>
         <div class="ms-1 mt-1">
-          <a href="{{route('course.assignment', $course_id)}}">{{$scheme['total_assesment']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+          <a href="{{route('course.assignment', $course_id)}}">{{$scheme['total_assesment'] ?? 0 }}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
         </div>
       </div>
     </div>
@@ -46,13 +54,17 @@
       <div class="card-body waves-button text-start">
         <div>
           <i class="tf-icons ti ti-clock"></i> Quizzes
-          <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}%</button>
+          @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+            <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}%</button>
+          @else
+            <button class="btn btn-sm btn-label-success mx-2">{{ $scheme['weightage'] }}</button>
+          @endif
           <a aria-controls="offcanvasEnd" class="side_modal_open"  data-action="{{route("grading-certificate.marking-scheme.scheme-details-info", $scheme['tran_gc_marking_scheme_id'])}}?nevigate_type={{$scheme['nevigate_type']}}">
             <span class="badge badge-center rounded-pill bg-label-primary"><i class="ti ti-chevron-right"></i></span>
           </a>
         </div>
         <div class="ms-1 mt-1">
-          <a href="{{route('course.quizzes', $course_id)}}">{{$scheme['total_quiz']}}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
+          <a href="{{route('course.quizzes', $course_id)}}">{{$scheme['total_quiz'] ?? 0 }}<i class="ti ti-chevron-right mt-xxl-n1"></i></a>
         </div>
       </div>
     </div>
@@ -69,7 +81,11 @@
     <div class="border card mt-2 shadow-none">
       <div class="card-body waves-button text-start">
         <i class="tf-icons ti ti-settings"></i> {{ $custom['custom_name'] }}
-        <button class="btn btn-sm btn-label-success mx-2"> {{ $custom['weightage'] }}%</button>
+        @if(isset($show_percentage) && $show_percentage === 'with_percentage_value')
+          <button class="btn btn-sm btn-label-success mx-2"> {{ $custom['weightage'] }}%</button>
+        @else
+          <button class="btn btn-sm btn-label-success mx-2">{{ $custom['weightage'] }}</button>
+        @endif
         @if(permissionCheck(['marking_scheme_view_rubrics','All Permission']))             
           <a class="side_modal_open" data-action="{{route('grading-certificate.marking-scheme.scheme-rubric-details-info', $custom['tran_gc_marking_scheme_id'])}}?nevigate_type={{$custom['nevigate_type']}}&course_id={{$course_id}}">
             <span class="badge badge-center rounded-pill bg-label-primary bg-glow"><i class="ti ti-eye"></i></span>
@@ -77,10 +93,10 @@
         @endif
         {{-- @if(permissionCheck(['marking_scheme_add_rubrics','All Permission']))    --}}  
         @if(permissionCheck(['marking_scheme_rubrics_create_or_edit','All Permission']))       
-          <a href="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_course_id, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" 
-            data-title="{{ $custom['is_custom_marks_exist'] ? 'Edit Rubric' : 'Add Rubric' }}">
+          <a href="{{ route('course.marking_scheme.create_rubric', ['gc_marking_scheme_course_id' => $gc_marking_scheme_mst_course_id ?? 0, 'tran_gc_marking_scheme_id' => $custom['tran_gc_marking_scheme_id']]) }}" 
+            data-title="{{ ($custom['is_custom_marks_exist'] ?? false) ? 'Edit Rubric' : 'Add Rubric' }}">
               <span class="badge badge-center rounded-pill bg-primary bg-glow">
-                  <i class="ti {{ $custom['is_custom_marks_exist'] ? 'ti-pencil' : 'ti-plus' }}"></i>
+                  <i class="ti {{ ($custom['is_custom_marks_exist'] ?? false) ? 'ti-pencil' : 'ti-plus' }}"></i>
               </span>
           </a>
         @endif

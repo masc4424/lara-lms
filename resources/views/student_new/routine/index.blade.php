@@ -109,6 +109,24 @@
               checked />
             <label class="form-check-label" for="select-classes">{{__('adminstaticword.Examination')}}</label>
           </div>
+          {{-- <div class="form-check form-check-gray mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-onlinementorship"
+              data-value="on_mentorship"
+              checked />
+            <label class="form-check-label" for="select-classes">Online Mentorship</label>
+          </div>
+          <div class="form-check form-check-info mb-2">
+            <input
+              class="form-check-input input-filter"
+              type="checkbox"
+              id="select-offlinementorship"
+              data-value="off_mentorship"
+              checked />
+            <label class="form-check-label" for="select-classes">Offline Mentorship</label>
+          </div> --}}
           <div class="form-check form-check-danger mb-2">
             <input
               class="form-check-input input-filter"
@@ -161,6 +179,7 @@
             <h6><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
             <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
+            <h6><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventGroup"></span></h6>
           </div>
           <div class="clearfix"></div>
         </div>

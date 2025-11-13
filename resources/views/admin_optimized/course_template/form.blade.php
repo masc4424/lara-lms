@@ -8,6 +8,8 @@
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+
 <style>
 .switch .switch-input:checked ~ .switch-toggle-slider::after {
     left: 3.15rem;
@@ -67,8 +69,14 @@
         <div class="col-md-12">
           <div class="form-group mb-3">
             <label class="form-label" for="formValidationName">{{__('adminstaticword.Template')}} {{ __('adminstaticword.name') }} <span class="text-danger">*</span></label>
-            <input type="text" id="name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.name') }}" name="name" @if(!empty($row->name)) value="{{$row->name}}" @endif />
-          </div>
+            <input type="text" 
+            id="name" 
+            class="form-control" 
+            placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.name') }}" 
+            name="name" 
+            @if(isset($row->name) && strlen(trim($row->name)) > 0) 
+                value="{{$row->name}}" 
+            @endif />          </div>
         </div>
       </div>
     </div>
@@ -86,11 +94,15 @@
         <div data-repeater-list="hiearchy">
           @if (count($levels) > 0)
           @foreach($levels as $key => $level)
-          <div class="repeater" data-repeater-item data-row="{{$key+2}}">
+          <div class="repeater" data-repeater-item data-row="{{$key+2}}" 
+              data-template-id="{{isset($level->course_template_id) ? $level->course_template_id : ''}}"
+              data-existing="1">
             <div class="row">
               <div class="mb-1 col-sm-9 mb-0 pe-0 pl-n" style="--depth:{{$key+2}}">
                 <label class="form-label" for="form-repeater-{{$key+1}}">Tag for level {{$key+2}}</label>
-                <input type="text" id="form-repeater-{{$key+1}}" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" value="{{$level->name}}">
+                <input type="text" id="form-repeater-{{$key+1}}" name="level" class="form-control" 
+                      placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" 
+                      value="{{$level->name}}">
               </div>
               <div class="mb-1 col-sm-3 align-items-center mb-0">
                 @if(permissionCheck(['course_template_remove','All Permission']))
@@ -109,7 +121,8 @@
             <div class="row">
               <div class="mb-1 col-sm-9 mb-0 pe-0 pl-n" style="--depth:2">
                 <label class="form-label" for="form-repeater-1">Tag for level 2</label>
-                <input type="text" id="form-repeater-1" name="level" class="form-control" placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" required>
+                <input type="text" id="form-repeater-1" name="level" class="form-control" 
+                      placeholder="{{ __('adminstaticword.Level') }} {{ __('adminstaticword.Title') }}" required>
               </div>
               <div class="mb-1 col-sm-3 align-items-center mb-0">
                 @if(permissionCheck(['course_template_remove','All Permission']))
@@ -140,12 +153,16 @@
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>
   var page = "{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Templates') }}",
       ajaxUrl = "{{route('coursetemplate.index')}}",
-      row = {!! count($levels)>0 ? count($levels)+1 : 2 !!}
+      row = {!! count($levels)>0 ? count($levels)+1 : 2 !!},
+      deleteTemplateStruct = "{{route('coursetemplate.delete_structure')}}"
+  var originalHierarchyCount = {{ count($levels) > 0 ? count($levels) : 1 }};
+  console.log("Has Previus Heirarcy: ", originalHierarchyCount);
 </script>
 <script src='{{asset(theme."assets/vendor/libs/jquery-repeater/jquery-repeater.js")}}'></script>
 <script src='{{asset(theme."assets/page/course_template.js?v=".RELEASE_VERSION)}}'></script>

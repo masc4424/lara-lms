@@ -57,7 +57,9 @@ use App\Models\ExamScheduleDetailsModel;
 use App\ClientRoleModel;
 use App\RoleModel;
 use App\Models\ShedulePaperAllotHodModel;
+use App\UniversityProgramModel;
 use App\Models\ActivityLog;
+use App\Helpers\ImageHelper;
 
 
 class ScheduleExamSetupController extends Controller
@@ -84,6 +86,11 @@ class ScheduleExamSetupController extends Controller
       });
       //$exam_schedule = $exam_schedule->join('adm_mst_program as p','p.program_id','c.program_id');
       $exam_schedule = $exam_schedule->join('adm_trn_term as t','t.term_id','c.term_id');
+
+      $exam_schedule = $exam_schedule->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', '=', 'c.mst_courses_id')
+        ->join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','upc.university_program_course_id')
+        ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'upc.university_program_id');
+
       //$exam_schedule = $exam_schedule->leftjoin('adm_mst_degree_type as dt','dt.degree_type_id','p.degree_type_id');
       $exam_schedule = $exam_schedule->leftjoin('adm_mst_examination_configuration as ec','ec.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id');
 
@@ -102,7 +109,20 @@ class ScheduleExamSetupController extends Controller
 
       ////////////////  Allot HOD Table  ////////////////////
 
-      $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
+      // $exam_schedule = $exam_schedule->select('adm_tran_examination_schedule_details.examination_schedule_details_id','t.term_name','c.title as course_title','es.schedule_title','es.start_date','es.end_date','es.publish_date','es.is_active','es.examination_schedule_id', 'ec.examination_configuration_id as exam_id');
+      $exam_schedule = $exam_schedule->select(
+          'adm_tran_examination_schedule_details.examination_schedule_details_id',
+          't.term_name',
+          DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as course_title"),
+          'es.schedule_title',
+          'es.start_date',
+          'es.end_date',
+          'es.publish_date',
+          'es.is_active',
+          'es.examination_schedule_id',
+          'ec.examination_configuration_id as exam_id'
+      );
+
 
       $exam_schedule = $exam_schedule->selectRaw('"Yearly" as program_name,"test" as degree_type');
       $exam_schedule = $exam_schedule->where(['adm_tran_examination_schedule_details.client_id' => Auth::user()->client_id]);
@@ -174,13 +194,27 @@ class ScheduleExamSetupController extends Controller
       {
         $exam_schedule = $exam_schedule->where('es.examination_schedule_id', $request->input('schedule_id'));
       }
-      if($request->input('exam_name')) {
-        $exam_schedule = $exam_schedule->where('es.schedule_title', 'like', '%' . $request->input('exam_name') . '%');
+      if($request->input('university_program_id'))
+      {
+        $exam_schedule = $exam_schedule->where('up.university_program_id', $request->input('university_program_id'));
       }
+      if($request->input('exam_name')) {
+        $exam_schedule = $exam_schedule->where('c.title', 'like', '%' . $request->input('exam_name') . '%');
+      }
+      if($request->input('course_code')) {
+        $exam_schedule = $exam_schedule->where('c.course_code', 'like', '%' . $request->input('course_code') . '%');
+      }
+
       $exam_schedule = $exam_schedule->groupBy('adm_tran_examination_schedule_details.examination_schedule_details_id');
 
       if($request->input('search.value')){
           $exam_schedule = $exam_schedule->get();
+      }
+
+      if(permissionCheck(['create_schedule_exam','All Permission'])) {
+        $create_schedule_exam = true;
+      } else{
+        $create_schedule_exam = false;
       }
       
       return DataTables::of($exam_schedule)
@@ -193,10 +227,10 @@ class ScheduleExamSetupController extends Controller
           return $btn;
         })
         
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($create_schedule_exam){
                   $btn = '';
                       
-                      if(permissionCheck(['create_schedule_exam','All Permission'])) {
+                      if($create_schedule_exam) {
 
                         if($row->exam_id > 0){
                           $btn.= '<a href="'.route('schedule_exam_setup.schedule_details_wise_paper',[$row->examination_schedule_details_id]).'" class="btn btn-sm btn-icon " data-title=""><i class="text-primary ti ti-eye"></i></a>';
@@ -220,13 +254,40 @@ class ScheduleExamSetupController extends Controller
         $this->data['courses'] = Course::getClientCourse();
 
         $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::User()->client_id)->get();
+        $this->data['latest_schedule'] = ExamScheduleModel::where('client_id', Auth::User()->client_id)
+          ->orderByDesc('examination_schedule_id')
+          ->first();
+        // dd($this->data['latest_schedule']);
+        $this->data['programs'] = UniversityProgramModel::get();
         return view(view_admin.'.schedule_exam.index',$this->data);
       }
 		
 	  }
+  
+  public function createSchedulePaperAutomatically(Request $request)
+  {
+      try {
+          $scheduleId = $request->examination_schedule_id;
+          
+          // Call the stored procedure
+          DB::statement('CALL Create_Schedule_Paper_Automatically(?)', [$scheduleId]);
+          
+          return response()->json([
+              'success' => true,
+              'message' => 'Paper created automatically successfully'
+          ]);
+          
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false,
+              'error' => 'Failed to create paper automatically: ' . $e->getMessage()
+          ], 500);
+      }
+  }
 
   public function scheduleDetailsWisePaper(Request $request,$examination_schedule_details_id)
   {
+    $this->data['examination_schedule_details_id']=$examination_schedule_details_id;
     if(!permissionCheck(['schedule_exam_centre','All Permission'])){
       return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
@@ -337,12 +398,63 @@ class ScheduleExamSetupController extends Controller
           ->orderBy('adm_tran_examination.examination_id', 'desc')
           ->get();
 
-        
+        if(permissionCheck(['admin_schedule_details_wise_paper_schedule_exam_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_schedule_exam_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_schedule_exam_button = false;
+        }
+
+        if(permissionCheck(['admin_schedule_details_wise_paper_assignTeacherExam_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_assignTeacherExam_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_assignTeacherExam_button = false;
+        }
+
+        if(permissionCheck(['admin_schedule_details_wise_paper_questionPaperTemplate_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_questionPaperTemplate_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_questionPaperTemplate_button = false;
+        }
+        if(permissionCheck(['admin_schedule_details_wise_paper_leble_msg_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_leble_msg_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_leble_msg_button = false;
+        }
+        if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission'])){
+          $off_line_paper_delete = true;
+        } else{
+          $off_line_paper_delete = false;
+        }
+        if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission'])){
+          $off_line_paper_reviewer = true;
+        } else{
+          $off_line_paper_reviewer = false;
+        }
+        if(permissionCheck(['admin_schedule_details_wise_paper_start_exam_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_start_exam_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_start_exam_button = false;
+        }
+        if(permissionCheck(['admin_schedule_details_wise_paper_resume_exam_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_resume_exam_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_resume_exam_button = false;
+        }
+        if(permissionCheck(['admin_schedule_details_wise_paper_questions_details_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_questions_details_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_questions_details_button = false;
+        }
+        if(permissionCheck(['admin_schedule_details_wise_paper_answer_paper_button', 'All Permission'])){
+          $admin_schedule_details_wise_paper_answer_paper_button = true;
+        } else{
+          $admin_schedule_details_wise_paper_answer_paper_button = false;
+        }
         return DataTables::of($examinations)
               ->addIndexColumn()
-              ->addColumn('schedule_exam', function($row){
+              ->addColumn('schedule_exam', function($row) use($admin_schedule_details_wise_paper_schedule_exam_button){
                 $btn = '';
-                if(permissionCheck(['admin_schedule_details_wise_paper_schedule_exam_button', 'All Permission'])){
+                if($admin_schedule_details_wise_paper_schedule_exam_button){
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
                   if($row->total_student) {
                     $btn .= (($row->start_time && $row->end_at) ? '<div>'.date("d-M-Y",strtotime($row->start_time)).' at '.date("h:i A",strtotime($row->start_time)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_time)) == date("Y-m-d",strtotime($row->end_at))) ? 'same day' : date("d-M-Y",strtotime($row->end_at))).' at '.date("h:i A",strtotime($row->end_at)).'</small>' : '<a href="javascript:void(0);" class="btn btn-primary btn-sm form-open" data-id="'.$row->examination_id.'" data-action="'.route('exam_setup.schedule_exam').'" data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>');
@@ -350,11 +462,35 @@ class ScheduleExamSetupController extends Controller
                 }
                 return $btn;
               })
-              ->addColumn('assign_teacher', function($row){
+              // ->addColumn('assign_teacher', function($row){
 
+              //   $btn = '';
+              //   if(permissionCheck(['admin_schedule_details_wise_paper_assignTeacherExam_button', 'All Permission'])){
+              //     $btn .= ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+              //   }
+              //   return $btn;
+              // })
+              ->addColumn('assign_teacher', function($row) use($admin_schedule_details_wise_paper_assignTeacherExam_button){
                 $btn = '';
-                if(permissionCheck(['admin_schedule_details_wise_paper_assignTeacherExam_button', 'All Permission'])){
-                  $btn .= ($row->total_teacher ? '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'"><i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'</a>' : '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'"  title="'.$row->teachers_name.'">'. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'</a>');
+                if($admin_schedule_details_wise_paper_assignTeacherExam_button){
+                    // Check if there are students assigned to this examination
+                    if($row->total_student > 0) {
+                        // Students are assigned, show normal assign teacher functionality
+                        $btn .= ($row->total_teacher ? 
+                            '<a href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'">
+                                <i class="ti ti-point-filled text-success ti-sm"></i> '.$row->total_teacher.' '.__('adminstaticword.Assigned').'
+                            </a>' : 
+                            '<a class="btn btn-primary btn-sm" href="'.route('schedule_exam_setup.assignTeacherExam',$row->examination_id).'" title="'.$row->teachers_name.'">
+                                '. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'
+                            </a>'
+                        );
+                    } else {
+                        // No students assigned, show disabled button with message
+                        $btn .= '<button class="btn btn-secondary btn-sm" disabled title="'.__('adminstaticword.NoStudentsAssigned').'">
+                                    '. __('adminstaticword.Assign') .' '.__('adminstaticword.Now') .'
+                                </button>
+                                <small class="text-muted d-block">'.__('adminstaticword.NoStudentsMessage').'</small>';
+                    }
                 }
                 return $btn;
               })
@@ -364,7 +500,7 @@ class ScheduleExamSetupController extends Controller
                   $btn .= ($row->is_examination_paper_generate=='on' ? "Yes" : "No");
                 return $btn;
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use ($examination_schedule_details_id, $admin_schedule_details_wise_paper_questionPaperTemplate_button, $admin_schedule_details_wise_paper_leble_msg_button, $off_line_paper_delete, $off_line_paper_reviewer, $admin_schedule_details_wise_paper_start_exam_button, $admin_schedule_details_wise_paper_resume_exam_button, $admin_schedule_details_wise_paper_questions_details_button, $admin_schedule_details_wise_paper_answer_paper_button) {
 
                 if($row->exam_method == 'off')
                 {
@@ -374,28 +510,42 @@ class ScheduleExamSetupController extends Controller
                   <div class="dropdown-menu dropdown-menu-end m-0">
                   ';
 
-                  if(permissionCheck(['admin_schedule_details_wise_paper_questionPaperTemplate_button', 'All Permission'])){
-                    $btn .=   '<div class="dropdown-divider"></div>
-                    <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                  if($admin_schedule_details_wise_paper_questionPaperTemplate_button){
+                     if(!empty($row->pdf_question_paper)) {
+                        $pdfUrl = asset('lms_media/upload_question_paper/' . $row->pdf_question_paper);
+                        $btn .= '<div class="dropdown-divider"></div>
+                        <a href="'.$pdfUrl.'" target="_blank" class="text-primary dropdown-item">View Question Paper</a>';
+                      } else {
+                        $btn .= '<div class="dropdown-divider"></div>
+                        <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'preview']).'" class="text-primary dropdown-item">View Question Paper</a>';
+                      }
                   }
 
                   $btn .=   '<div class="dropdown-divider"></div>';
 
                   $btn .= '<a href="javascript:;" class="text-primary dropdown-item change-generate-paper-status" data-id="'.$row->examination_id.'" data-action="'.route('schedule_exam_setup.change_generate_paper_status').'" data-inverse-status="'.($row->is_examination_paper_generate=='on' ? "off" : "on").'">'.($row->is_examination_paper_generate=='on' ? "Remove Generate" : "Generate").'</a>';
 
-
                   if($row->off_line_examination_paper_status != 'i') {
-                    if(permissionCheck(['admin_schedule_details_wise_paper_leble_msg_button', 'All Permission'])){
+                    if($admin_schedule_details_wise_paper_leble_msg_button){
                       $leble_msg = $row->is_scheduled_selective_exam_paper == 'n' ? "Set  Exam Paper" : "Remove Schedule Exam Paper";
                       $btn .=   '<div class="dropdown-divider"></div>
                       <a href="'.route("schedule_exam_setup.set_schedule_exam_paper",[$row->examination_id,$row->is_scheduled_selective_exam_paper]).'" class="text-primary dropdown-item">'.$leble_msg .'</a>';
                     }
                   }
+                  if(empty($row->pdf_question_paper)) {
+                      $btn .= '<div class="dropdown-divider"></div>
+                          <a class="form-open-pdf text-primary dropdown-item" 
+                            href="javascript:void(0);" 
+                            data-examid="'.$row->examination_id.'" 
+                            data-action="'.route("schedule_exam_setup.uploadQuestionPaper", $examination_schedule_details_id).'"
+                            data-title="'.__('Upload Question Paper').'">
+                          '.__('adminstaticword.Upload').' '.__('adminstaticword.question').' '.__('adminstaticword.paper').'
+                          </a>';
+                  }
 
-                      
-                  
 
-                  if(permissionCheck(['exam_setup.off_line_paper_delete','All Permission']))
+
+                  if($off_line_paper_delete)
                   {
                     $btn .=   '<div class="dropdown-divider"></div>
                     <form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->name.'" action="'.route("schedule_exam_setup.delete",$row->examination_id).'" method="post">
@@ -404,7 +554,7 @@ class ScheduleExamSetupController extends Controller
                     </form>';
                   }
 
-                   $btn .=   '</div>
+                  $btn .=   '</div>
                           </div>';
 
                   if($row->off_line_examination_paper_status == 'i')
@@ -413,7 +563,7 @@ class ScheduleExamSetupController extends Controller
                   }
                   else
                   {
-                    if(permissionCheck(['exam_setup.off_line_paper_reviewer','All Permission']))
+                    if($off_line_paper_reviewer)
                     {
                       // $btn.= '<a href="'.route("exam_setup.edit",$row->examination_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
@@ -426,7 +576,7 @@ class ScheduleExamSetupController extends Controller
                   $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
-                  if(permissionCheck(['admin_schedule_details_wise_paper_start_exam_button', 'All Permission'])){
+                  if($admin_schedule_details_wise_paper_start_exam_button){
                     $btn .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.route("myexams.preprocessing",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">
                       '.csrf_field().'
                       <button type="submit" name="processed_examination" class="text-primary dropdown-item">Start Exam</button>
@@ -434,21 +584,33 @@ class ScheduleExamSetupController extends Controller
                   }
                   if($row->assigned_start_time && $row->assigned_end_time==NULL)
                   {
-                    if(permissionCheck(['admin_schedule_details_wise_paper_resume_exam_button', 'All Permission'])){
+                    if($admin_schedule_details_wise_paper_resume_exam_button){
                       $btn .= '<div class="dropdown-divider"></div><form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($row->name),"id" => $row->examination_id]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="text-primary dropdown-item">Resume Exam</button></form>';
                     }
                   }
                   if($row->exam_method == 'on')
                   {
-                    if(permissionCheck(['admin_schedule_details_wise_paper_questions_details_button', 'All Permission'])){
+                    if($admin_schedule_details_wise_paper_questions_details_button){
                       $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'woa']).'" class="text-primary dropdown-item">Questions Details</a>';
                     }
-                    if(permissionCheck(['admin_schedule_details_wise_paper_answer_paper_button', 'All Permission'])){
+                    if($admin_schedule_details_wise_paper_answer_paper_button){
                       $btn .=   '<div class="dropdown-divider"></div>
                               <a href="'.route("myexams.questionPaperTemplate",[$row->examination_id,'wa']).'" class="text-primary dropdown-item">Answer Paper</a>'; 
                     }
                   }
+                  if(empty($row->pdf_question_paper)) {
+                    $btn .= '<div class="dropdown-divider"></div>
+                        <a class="form-open-pdf text-primary dropdown-item" 
+                          href="javascript:void(0);" 
+                          data-examid="'.$row->examination_id.'" 
+                          data-action="'.route("schedule_exam_setup.uploadQuestionPaper", $examination_schedule_details_id).'"
+                          data-title="'.__('Upload Question Paper').'">
+                          <i class="ti-xs ti ti-file-text me-1"></i> '.__('adminstaticword.Upload').' '.__('adminstaticword.question').' '.__('adminstaticword.paper').'
+                        </a>';
+                  }
+
+
                   $btn .=   '</div></div>';
                   if($row->total_student_give_exam == 0)
                   {
@@ -456,7 +618,8 @@ class ScheduleExamSetupController extends Controller
                   }
                   return $btn;
                 }
-              })
+            })
+
               ->rawColumns(['assign_student','schedule_exam','assign_teacher','action','generate_paper'])
               ->make(true);
     } else {
@@ -729,6 +892,9 @@ class ScheduleExamSetupController extends Controller
     			'schedule_type'=>$request->input('schedule_type'),
     			'description'=>$request->input('instruction'),
     			'question_navigation'=>$request->input('question_navigation'),
+
+          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : 'n',
+
     			'shuffle_question'=>$request->input('shuffle_question'),
     			'exam_review_by_student'=>$request->input('exam_review_by_student'),
 
@@ -950,7 +1116,7 @@ class ScheduleExamSetupController extends Controller
   {
 
 
-    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.number_of_selective_exam_paper')->find($examination_id);
+    $this->data['per_info'] = ExaminationModel::join('adm_mst_examination_configuration as ec','ec.examination_configuration_id','adm_tran_examination.exam_configuration_id')->select('adm_tran_examination.*','ec.examination_configuration_id','ec.exam_template_type','ec.map_template_id','ec.schedule_type','ec.total_marks','ec.examination_schedule_id','ec.examination_schedule_details_id','ec.number_of_set','ec.number_of_suffle_set','ec.number_of_selective_exam_paper','ec.is_course_specific_question')->find($examination_id);
 
     $sum_of_duration = $request->input('duration') ? array_sum($request->input('duration')) : null;
     if($request->ajax()) {
@@ -993,6 +1159,9 @@ class ScheduleExamSetupController extends Controller
           'schedule_type'=>$request->input('schedule_type'),
           'description'=>$request->input('instruction'),
           'question_navigation'=>$request->input('question_navigation'),
+
+          'is_course_specific_question' => $request->has('is_course_specific_question') ? $request->input('is_course_specific_question') : null,
+          
           'shuffle_question'=>$request->input('shuffle_question'),
           'exam_review_by_student'=>$request->input('exam_review_by_student'),
 
@@ -2033,8 +2202,7 @@ class ScheduleExamSetupController extends Controller
         return DataTables::of([])->make(true);
       }
 
-      $result = DB::table('users')
-      ->select('users.id','users.fname','users.lname','users.email')
+      $result = User::select('users.id','users.fname','users.lname','users.email')
       ->selectRaw("users.id as user_id,concat(users.fname,' ',if(users.mname,users.mname,' '),' ',users.lname) as name,users.email")
       ->Join('model_has_roles', 'model_has_roles.model_id', '=', 'users.id')
       ->leftJoin(DB::raw('(SELECT * FROM adm_tran_assign_exam_teacher WHERE adm_tran_assign_exam_teacher.role_id = '.$assign_role_id.' AND adm_tran_assign_exam_teacher.examination_id = '.$examination_id.') as t1'), function($join) {
@@ -4495,7 +4663,7 @@ class ScheduleExamSetupController extends Controller
         {
           sleep(1);
           
-            $result = DB::table('adm_tran_examination_schedule as es')
+            $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', 'c.id', '=', 'esd.courses_id')
@@ -4538,8 +4706,7 @@ class ScheduleExamSetupController extends Controller
       {
 
 
-        $results = DB::table('users')
-        ->select('users.*')
+        $results = User::select('users.*')
         ->join('model_has_roles as mhr', 'mhr.model_id', '=', 'users.id')
         ->join('roles as r', 'r.id', '=', 'mhr.role_id')
         ->leftJoin('adm_trn_client_role as cr', 'cr.client_role_id', '=', 'r.client_role_id')
@@ -4595,7 +4762,7 @@ class ScheduleExamSetupController extends Controller
                     ->whereNotNull('vs.venue_selection_id')
                     ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']); */
 
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
@@ -4726,7 +4893,7 @@ class ScheduleExamSetupController extends Controller
         //             ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']);
 
         //dd($request);
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
@@ -4794,7 +4961,7 @@ class ScheduleExamSetupController extends Controller
             $data = VenueSelectionTempModel::create($input);
             $data->save(); */
 
-            DB::table('shedule_paper_allot_hod')->where('examination_schedule_details_id', $val)->delete();
+            ShedulePaperAllotHodModel::where('examination_schedule_details_id', $val)->delete();
             ActivityLog::create_activity_log('delete', 'Schedule Paper Allot HOD', '-100');         
 
           }
@@ -4824,5 +4991,85 @@ class ScheduleExamSetupController extends Controller
 
 
   }
+ public function uploadQuestionPaper(Request $request, $examination_schedule_details_id)
+{
+    if($request->isMethod('post')) {
+        DB::beginTransaction();
+        try {
+            $request->validate([
+                'pdf_question_paper' => 'required|mimes:pdf|max:5120', // 5MB max
+            ]);
+
+            $examinations = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+              ->where('ec.examination_schedule_details_id', $examination_schedule_details_id)
+              ->select('adm_tran_examination.*')
+              ->get();
+
+            
+
+            if($examinations->isEmpty()) {
+                return response()->json(['status' => 'false', 'error' => 'No examination found.']);
+            }
+
+        foreach($examinations as $exam) {
+            $file = $request->file('pdf_question_paper');
+
+            $scheduleDetails = ExamScheduleDetailsModel::find($examination_schedule_details_id);
+            $scheduleTitle = 'default_schedule';
+            if($scheduleDetails) {
+                $schedule = ExamScheduleModel::find($scheduleDetails->examination_schedule_id);
+                $scheduleTitle = $schedule->schedule_title ?? 'default_schedule';
+            }
+
+            $scheduleTitleSafe = preg_replace('/[^A-Za-z0-9]/', '_', $scheduleTitle);
+            $examNameSafe = preg_replace('/[^A-Za-z0-9]/', '_', $exam->name);
+
+            $folder = 'upload_question_paper/' . $scheduleTitleSafe;
+
+            $uploadedFileName = ImageHelper::file_upload($file, $folder, $exam->pdf_question_paper);
+
+            $extension = $file->getClientOriginalExtension();
+            $correctFileName = $examNameSafe . '.' . $extension;
+
+            $oldPath = public_path('lms_media/' . $folder . '/' . $uploadedFileName);
+            $newPath = public_path('lms_media/' . $folder . '/' . $correctFileName);
+
+            if(file_exists($oldPath)) {
+                rename($oldPath, $newPath);
+            }
+
+            $exam->pdf_question_paper = $scheduleTitleSafe . '/' . $correctFileName;
+            $exam->updated_by = Auth::user()->id;
+            $exam->save();
+        }
+
+
+
+            DB::commit();
+            return response()->json([
+                'status' => 'true',
+                'success' => 'PDF uploaded successfully!',
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => 'false',
+                'error' => 'Upload failed: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    $this->data['schedule_details_id'] = $examination_schedule_details_id;
+    $formHtml = view(view_admin.'.exam_setup.upload_question_paper', $this->data)->render();
+
+    return response()->json([
+        'html' => $formHtml,
+        'action' => route('schedule_exam_setup.uploadQuestionPaper', $examination_schedule_details_id)
+    ]);
+}
+
+
+	
 
 }

@@ -98,7 +98,7 @@ $( document ).ready(function() {
       bsAddEventSidebar.show();
       // For update event set offcanvas title text: Update Event
       if (offcanvasTitle) {
-        offcanvasTitle.innerHTML = 'My Calendar';
+        offcanvasTitle.innerHTML = 'My Exam Routine';
       }
 
       eventTitleHtml.innerHTML = eventToUpdate.title;
@@ -147,7 +147,7 @@ $( document ).ready(function() {
     // --------------------------------------------------------------------------------------------------
     function fetchEvents(info, successCallback) {
       // Fetch Events from API endpoint reference
-      var course = $('#course').val();
+      var examinationScheduleId = $('#examinationScheduleId').val();
 
       $.ajax({
         headers: {
@@ -155,7 +155,7 @@ $( document ).ready(function() {
         },
         url: APP_URL+'/exam-routine/fetch-events',
         type:"get",
-        data:{course:course},
+        data:{examination_schedule_id:examinationScheduleId},
         dataType : "json",
         success: function (result) {
           var calendars = selectedCalendars();
@@ -351,7 +351,7 @@ $( document ).ready(function() {
             headers: {
               'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },
-            url: APP_URL+'/routine/delete',
+            url: APP_URL+'/exam-routine/delete',
             data: {id:eventId},
             type: 'POST',
             success: function(response) {
@@ -529,7 +529,7 @@ $( document ).ready(function() {
       appOverlay.classList.remove('show');
     });
 
-    $('.filter_data').on('change', function() {
+    $('.filter_calendar_data').on('change', function() {
       calendar.refetchEvents();
     })
 

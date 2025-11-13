@@ -26,6 +26,7 @@ use App\ModuleModel;
 use Spatie\Permission\Models\Role;
 use App\PermissionsModel;
 use App\User;
+use App\AcademicStructureUserRoleModel;
 use App\Models\ActivityLog;
 
 
@@ -56,7 +57,8 @@ class RoleController extends Controller
                           })
                           ->where('roles.name','!=',$client_id)
                           ->select('roles.id','roles.is_active','roles.system_create')
-                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name,if(roles.student_specific='y','Student',if(roles.is_teacher_spacific='y','Teacher','Administrator')) as auth,cr_.role_name as dependency,if(r.show_partial_data='y','Partial','Full') as access_information")
+                          //->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name,if(roles.student_specific='y','Student',if(roles.is_teacher_spacific='y','Teacher','Administrator')) as auth,cr_.role_name as dependency,if(r.show_partial_data='y','Partial','Full') as access_information")
+                          ->selectRaw("if (roles.system_create = 'y',CONCAT(roles.name),cr.role_name) as role_name, if(roles.student_specific='y','Student',if(roles.is_teacher_spacific='y','Teacher','Administrator')) as auth, cr_.role_name as dependency, if(roles.show_partial_data='y','Partial','Full') as access_information")
                           // ->orderBy('roles.system_create','asc')->orderBy('cr.client_role_id','desc');
                           ->orderBy('roles.id', 'desc');
 
@@ -64,24 +66,36 @@ class RoleController extends Controller
                             $programs = $programs->get();
                           }
       
+              if(permissionCheck(['role_update','All Permission'])){  
+                $role_update = true;  
+              } else{
+                $role_update = false;
+              }  
+              
+              if(permissionCheck(['role_delete','All Permission'])){   
+                $role_delete = true;       
+              } else{
+                $role_delete = false;
+              }
+
               return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('dependency', function ($row) {
                 return !empty($row->dependency) ? $row->dependency : '-';
               })
-              ->addColumn('action', function($row){
+              ->addColumn('action', function($row) use($role_update, $role_delete){
                 $btn = '';
-                if($row->system_create=='n' && permissionCheck(['role_update','role_delete','All Permission']))
+                if($row->system_create=='n' && ($role_update || $role_delete))
                 {
                   $btn.= '<div class="d-inline-block">
                           <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                             <div class="dropdown-menu dropdown-menu-end m-0">';
 
-                        if(permissionCheck(['role_update','All Permission'])){         
+                        if($role_update){         
                         $btn.= '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->id.'" data-action="'.route('role.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                               $btn.= '<div class="dropdown-divider"></div>';
                         }
-                        if(permissionCheck(['role_delete','All Permission'])){          
+                        if($role_delete){          
                         $btn.= '<form class="form-delete" id="form_delete_'.$row->id.'" data-title="'.$row->role_name.'" action="'.route("role.delete",$row->id).'" method="post">
                               '.csrf_field().'
                               <button type="submit" class="dropdown-item text-danger">Delete</button>
@@ -89,7 +103,7 @@ class RoleController extends Controller
                         }
                         $btn.=  '</div>
                       </div>';
-                  if(permissionCheck(['role_update','All Permission'])){    
+                  if($role_update){    
                     $btn.= '<a href="'.route('role.edit',$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';          
                   }
                 }       
@@ -369,7 +383,7 @@ class RoleController extends Controller
         return redirect(Route('role.index'));
       }
     }
-    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.Role');
+    $this->data['title'] = __('adminstaticword.Edit').' '.__('adminstaticword.User').' '.__('adminstaticword.Role');
     $this->data['client_role'] = $UserRole = Auth::User()->role;
     $this->data['package_model'] = ModuleModel::getModel($UserRole);
     //dd($this->data['package_model']);
@@ -1237,8 +1251,7 @@ class RoleController extends Controller
         $user_type = Auth::user()->user_type;
         $suppot_user_type = Auth::user()->suppot_user_type;
         
-        $sur_info = DB::table('adm_trn_academic_structure_user_role as sur')
-            ->where('sur.academic_structure_user_role_id', $academic_structure_user_role_id)
+        $sur_info = AcademicStructureUserRoleModel::where('academic_structure_user_role_id', $academic_structure_user_role_id)
             ->first();
 
         if (!$sur_info) {

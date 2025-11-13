@@ -111,7 +111,7 @@
             <div class="align-items-center align-items-lg-start d-flex justify-content-between">
               <div class="d-flex align-items-center">
                 @if(!empty($value['student_image']) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$value['student_image']))
-                  <img src="{{AWS_PATH_SHOW}}/profile_img/{{$value['student_image']}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
+                  <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$value['student_image'])}}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
                 @else
                 <img src="{{ Avatar::create($value['student_name'])->toBase64() }}" alt="user-avatar" class="rounded-circle me-2"  width="32" height="32">
                 @endif

@@ -36,7 +36,7 @@ class CoursePageController extends Controller
   public function index(Request $request, $id)
   {
     if ($request->ajax()) {
-      $pages = DB::table('adm_trn_course_page as cp')
+      $pages = CoursePageModel::from('adm_trn_course_page as cp')
                       ->join('users as u','u.id','cp.created_by')
                       ->where('cp.client_id', Auth::User()->client_id)
                       ->where('cp.course_id', $id)
@@ -56,14 +56,24 @@ class CoursePageController extends Controller
         $pages = $pages->get();
       }
       //$pages = $pages->get();
+      if(permissionCheck(['course_page_delete','All Permission'])) {
+        $course_page_delete = true;
+      } else{
+        $course_page_delete = false;
+      }
+      if(permissionCheck(['course_page_edit','All Permission'])) {
+        $course_page_edit = true;
+      } else{
+        $course_page_edit = false;
+      }
       return DataTables::of($pages)
             ->addIndexColumn()
             ->addColumn('publish_on', function($row){
               return date('d-M-Y',strtotime($row->publish_on));
             })
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($course_page_delete, $course_page_edit){
               $btn='';
-              if(permissionCheck(['course_page_delete','All Permission'])) {
+              if($course_page_delete) {
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">
@@ -78,7 +88,7 @@ class CoursePageController extends Controller
                         </div>
                         </div>';
               }
-              if(permissionCheck(['course_page_edit','All Permission'])) {
+              if($course_page_edit) {
                 $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route('course.update_page', [$row->course_id,$row->course_page_id]).'" data-title="'.__('adminstaticword.Edit').' '.__('adminstaticword.Page').'"><i class="text-primary ti ti-pencil"></i></a>';
                 
               }
@@ -88,6 +98,8 @@ class CoursePageController extends Controller
             ->make(true);
     } else {
       $this->data['row'] = Course::find($id);
+      $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
       $this->data['title'] = __('adminstaticword.Pages');
       $this->data['custom_js'] = 'course_pages.js';
       $this->data['tab_content'] = view(theme_admin.'.course.tabs.pages', $this->data)->render();

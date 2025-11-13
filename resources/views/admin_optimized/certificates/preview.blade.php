@@ -7,14 +7,14 @@
   <a href="javascript:void(0);" class="text-black">Templates</a>
 </li>
 @endsection
-@section('title', 'Preview')
+@section('title', __('adminstaticword.Preview'))
 <!-- Page CSS -->
 @section('stylesheets')
 <style>
   .background-image {
     position: relative;
     width: 100%; /* Or a specific width */
-    background-image: url("{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}");
+    background-image: url("{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}");
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -58,9 +58,14 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <div class="col-md-4">
-        <h4 class="card-header">
-          <a href="{{route('grading-certificate.certificates.template')}}" class="text-body"><i class="fas fa-arrow-left mt-1 text-muted"></i></a>  Preview
-        </h4>
+        <a href="{{ route('grading-certificate.certificates.template') }}" class="text-black">
+          <h4 class="card-header"><i class="ti ti-arrow-left me-1 text-muted"></i>{{__('adminstaticword.Preview')}}</h4>
+        </a>
+      </div>
+      <div>
+        <button type="button" id="downloadBtn" class="btn btn-primary">
+          <i class="ti ti-download"></i> Download Certificate
+        </button>
       </div>
     </div>
   </div>
@@ -86,12 +91,14 @@
 </form>
 @endsection
 @section('scripts')
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src='{{asset(theme."assets/page/certificates_preview.js?v=1.0")}}'></script>
   <script>
     // Initialize the DragDropHandler class
   const dragDrop = new DragDropHandler(
     'dropArea',
-    '{{AWS_PATH_SHOW}}/certificate_template/{{$template->image}}'
-  )
+    '{{App\Helpers\ImageHelper::file_get_path('certificate_template/'.$template->image)}}',
+  );
   </script>
 @endsection

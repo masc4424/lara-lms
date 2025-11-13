@@ -11,7 +11,10 @@ class CourseTemplateHeaderModel extends Model
 
     protected $table = 'adm_tran_course_template_header';
     protected $primaryKey = 'course_template_header_id';
-    protected $fillable = ['name', 'is_active'];
+    protected $fillable = ['client_id','erp_id','name', 'is_active','is_default'];
+
+
+
 
     public static function getCourseTemplateByErpId($client_id)
     {

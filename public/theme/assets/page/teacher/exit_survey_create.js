@@ -7,10 +7,12 @@ $(document).ready(function() {
                 <div class="col-md-9 mb-3">
                     <label for="option${optionCount}" class="form-label">Option ${optionCount}</label>
                     <input type="text" class="form-control" name="options[]" id="option${optionCount}" value="">
+                    <div class="invalid-feedback"></div>
                 </div>
                 <div class="col-md-2 mb-3">
                     <label for="marks${optionCount}" class="form-label">Marks</label>
                     <input type="number" class="form-control" name="marks[]" id="marks${optionCount}" min="0" value="${optionCount}" data-auto-value="true">
+                    <div class="invalid-feedback"></div>
                 </div>
                 <div class="col-auto">
                     ${optionCount > 2 ? `
@@ -24,24 +26,24 @@ $(document).ready(function() {
         $('#answerOptions').append(newOption);
         updateOptionNumbers();
         
-        // Add validation to new fields
-        $('input[name="options[]"]:last').rules('add', {
-            required: true,
-            messages: {
-                required: "Please enter an option"
-            }
-        });
+        // // Add validation to new fields
+        // $('input[name="options[]"]:last').rules('add', {
+        //     required: true,
+        //     messages: {
+        //         required: "Please enter an option"
+        //     }
+        // });
         
-        $('input[name="marks[]"]:last').rules('add', {
-            required: true,
-            number: true,
-            min: 0,
-            messages: {
-                required: "Please enter marks",
-                number: "Please enter a valid number",
-                min: "Marks must be 0 or greater"
-            }
-        });
+        // $('input[name="marks[]"]:last').rules('add', {
+        //     required: true,
+        //     number: true,
+        //     min: 0,
+        //     messages: {
+        //         required: "Please enter marks",
+        //         number: "Please enter a valid number",
+        //         min: "Marks must be 0 or greater"
+        //     }
+        // });
     });
     
     // Remove option button
@@ -50,14 +52,7 @@ $(document).ready(function() {
             $(this).closest('.option-row').remove();
             updateOptionNumbers();
         } else {
-            // Use error styling instead of alert
-            const errorMessage = $('<span class="invalid-feedback d-block">You must have at least two answer options!</span>');
-            $(this).closest('.option-row').find('.col-md-9').append(errorMessage);
-            setTimeout(function() {
-                errorMessage.fadeOut(function() {
-                    $(this).remove();
-                });
-            }, 3000);
+             showErrorMessage('You must have at least two answer options!');
         }
     });
     
@@ -85,11 +80,72 @@ $(document).ready(function() {
             }
         });
     }
+     function showErrorMessage(message) {
+
+        $('.error-alert').remove();
+
+        
+
+        const errorAlert = `
+
+            <div class="alert alert-danger error-alert mt-3" role="alert">
+
+                <i class="ti ti-alert-circle me-2"></i>
+
+                ${message}
+
+            </div>
+
+        `;
+
+        
+
+        $('#answerOptions').after(errorAlert);
+
+        
+
+        setTimeout(function() {
+
+            $('.error-alert').fadeOut();
+
+        }, 5000);
+
+    }
+
+    
+
+    function clearValidationErrors() {
+
+        $('.is-invalid').removeClass('is-invalid');
+
+        $('.invalid-feedback').text('').hide();
+
+        $('.error-alert').remove();
+
+    }
+
+    
+
+    $(document).on('input', 'input[name="options[]"], input[name="marks[]"]', function() {
+
+        $(this).removeClass('is-invalid');
+
+        $(this).siblings('.invalid-feedback').text('').hide();
+
+        
+
+        if ($(this).attr('name') === 'marks[]') {
+
+            $(this).data('auto-value', false);
+
+        }
+
+    });
     
     // Handle marks input
-    $(document).on('input', 'input[name="marks[]"]', function() {
-        $(this).data('auto-value', false);
-    });
+    // $(document).on('input', 'input[name="marks[]"]', function() {
+    //     $(this).data('auto-value', false);
+    // });
     
     // Initialize auto-value state
     $('input[name="marks[]"]').each(function(index) {
@@ -108,38 +164,45 @@ $(document).ready(function() {
         }
     });
     
-    // Form validation
-    $('#answerForm').validate({
-        rules: {
-            'options[]': {
-                required: true
-            },
-            'marks[]': {
-                required: true,
-                number: true,
-                min: 0
+     $('#answerForm').submit(function(e) {
+        clearValidationErrors();
+        
+        const options = $('input[name="options[]"]');
+        const marks = $('input[name="marks[]"]');
+        let valid = true;
+        
+        options.each(function(index) {
+            const $this = $(this);
+            const value = $this.val().trim();
+            
+            if (value === '') {
+                valid = false;
+                $this.addClass('is-invalid');
+                $this.siblings('.invalid-feedback')
+                    .text('This field is required')
+                    .show();
             }
-        },
-        messages: {
-            'options[]': {
-                required: "Please enter an option"
-            },
-            'marks[]': {
-                required: "Please enter marks",
-                number: "Please enter a valid number",
-                min: "Marks must be 0 or greater"
+        });
+        
+        marks.each(function(index) {
+            const $this = $(this);
+            const value = $this.val().trim();
+            
+            if (value === '' || isNaN(value) || parseInt(value) <= 0) {
+                valid = false;
+                $this.addClass('is-invalid');
+                $this.siblings('.invalid-feedback')
+                    .text('Please enter a valid positive number')
+                    .show();
             }
-        },
-        errorElement: 'span',
-        errorPlacement: function(error, element) {
-            error.addClass('invalid-feedback');
-            element.closest('.mb-3').append(error);
-        },
-        highlight: function(element, errorClass, validClass) {
-            $(element).addClass('is-invalid');
-        },
-        unhighlight: function(element, errorClass, validClass) {
-            $(element).removeClass('is-invalid');
+        });
+        
+        if (!valid) {
+            e.preventDefault();
+            
+            $(this).find('button[type="submit"]').prop('disabled', false);
+            
+            $(this).off('submit.disabled');
         }
     });
     

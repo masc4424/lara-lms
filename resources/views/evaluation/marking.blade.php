@@ -419,7 +419,7 @@ use App\Helpers\ImageHelper;
         <input type="hidden" name="examination_schedule_details_id" value="{{$exam_summary->examination_schedule_details_id}}">
         <input type="hidden" id="exam_template_type" value="{{$exam_template_type}}">
         @if($exam_template_type=='ns')
-          <div class="card question-group" data-max-attempt-questions="{{$question_groups[0]->max_attempt_question}}">
+          <div class="card question-group" data-max-attempt-questions="{{ isset($question_groups[0]['max_attempt_question']) ? $question_groups[0]['max_attempt_question'] : 0 }}>
             <div class="card-body" style="overflow-y: auto; height: 300px">
               @php $qc = 0; @endphp
               @foreach($questions as $key => $question)
@@ -434,7 +434,7 @@ use App\Helpers\ImageHelper;
                   <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
                   <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
                   <div class="input-group">
-                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score)}}" step="any" max="{{formatNumber($question->weightage)}}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
+                    <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score)}}" step="any" max="{{formatNumber($question->weightage)}}" data-max="{{ formatNumber($question->weightage) }}" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }}>
                     <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
                   </div>
                   <div class="ms-2">

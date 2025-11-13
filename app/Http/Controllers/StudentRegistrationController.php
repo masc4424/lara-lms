@@ -95,7 +95,7 @@ class StudentRegistrationController extends Controller
         
 
 
-        $result = DB::table('adm_mst_university_program as up')
+        $result = UniversityProgramModel::from('adm_mst_university_program as up')
           ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
           ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
           ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
@@ -123,8 +123,8 @@ class StudentRegistrationController extends Controller
         }
 
         */
-        $subQuery = DB::table('adm_tran_program_student as ps1')->select('user_id', DB::raw('MAX(term_id) as term_id'))->groupBy('user_id');
-        $secondMaxterm = DB::table('adm_tran_program_student as ps2')
+        $subQuery = ProgramStudentModel::from('adm_tran_program_student as ps1')->select('user_id', DB::raw('MAX(term_id) as term_id'))->groupBy('user_id');
+        $secondMaxterm = ProgramStudentModel::from('adm_tran_program_student as ps2')
         ->joinSub($subQuery, 'ps1_', function($join) {
         $join->on('ps2.user_id', '=', 'ps1_.user_id')
         ->on('ps2.term_id', '<>', 'ps1_.term_id');
@@ -133,7 +133,7 @@ class StudentRegistrationController extends Controller
         ->groupBy('ps2.user_id');
 
         // Main query
-        $student_result = DB::table('adm_tran_program_student as ps')
+        $student_result = ProgramStudentModel::from('adm_tran_program_student as ps')
         ->joinSub($subQuery, 'ps_', function($join) {
         $join->on('ps_.user_id', '=', 'ps.user_id')
         ->on('ps_.term_id', '=', 'ps.term_id');
@@ -165,13 +165,18 @@ class StudentRegistrationController extends Controller
         if($request->input('search.value')){
           $student_result = $student_result->get();
         }
+        if(permissionCheck(['student_registration','All Permission'])) {
+          $student_registration = true;
+        } else{
+          $student_registration = false;
+        }
         return DataTables::of($student_result)
             ->addIndexColumn()
             
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($student_registration){
               $btn = '';
                 
-                if(permissionCheck(['student_registration','All Permission'])) {
+                if($student_registration) {
                   if($row->lest_term_id != $row->term_id) {
                     $btn.= '<button data-id="'.$row->ps_program_student_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                   } else {
@@ -295,7 +300,7 @@ class StudentRegistrationController extends Controller
 
 
 
-            $result = DB::table('adm_mst_university_program as up')
+            $result = UniversityProgramModel::from('adm_mst_university_program as up')
             ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
             ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
             ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
@@ -381,7 +386,7 @@ class StudentRegistrationController extends Controller
 
       $university_program_id = array_key_first($this->data['student_list_arr']);
 
-    $result = DB::table('adm_mst_university_program as up')
+    $result = UniversityProgramModel::from('adm_mst_university_program as up')
     ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'up.university_program_id')
     ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
     ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
@@ -518,7 +523,7 @@ class StudentRegistrationController extends Controller
   public function student(Request $request, $id)
   {
     $this->data['row'] = Course::find($id);
-    $course_sections = DB::table('adm_trn_course_user as cu')
+    $course_sections = CourseUser::from('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->join('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
@@ -581,7 +586,7 @@ class StudentRegistrationController extends Controller
 
         
       $this->data['row'] = Course::find($id);
-      $course_sections = DB::table('adm_trn_course_user as cu')
+      $course_sections = CourseUser::from('adm_trn_course_user as cu')
         ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
         ->join('users','users.id','cu.user_id')
         ->where('cu.client_id',Auth::user()->client_id)
@@ -642,7 +647,7 @@ class StudentRegistrationController extends Controller
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
-        $students = DB::table('adm_tran_course_student as cs')
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
                       ->join('users as u','u.id','cs.user_id')
                       ->Join('adm_mst_section as s','s.section_id','cs.section_id')
                       ->leftJoin('adm_tran_program_student as ps','ps.user_id','cs.user_id')
@@ -721,7 +726,7 @@ class StudentRegistrationController extends Controller
       }
     } else {
       $this->data['row'] = Course::find($id);
-      $course_sections = DB::table('adm_trn_course_user as cu')
+      $course_sections = CourseUser::from('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->join('users','users.id','cu.user_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
@@ -812,7 +817,7 @@ class StudentRegistrationController extends Controller
     public function getSectionsByCourse(Request $request)
     {
       $courseId = $request['courseId'];
-      $course_sections = DB::table('adm_trn_course_user as cu')
+      $course_sections = CourseUser::from('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$courseId)

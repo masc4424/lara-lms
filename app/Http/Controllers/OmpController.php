@@ -46,7 +46,7 @@ class OmpController extends Controller
       {
         sleep(1);
 
-      $pages = DB::table('adm_tran_omp_details as od')
+      $pages = OMPDetailsModel::from('adm_tran_omp_details as od')
                       ->Join('adm_mst_omp as mo','mo.omp_id','od.omp_id')
                     
 
@@ -60,19 +60,36 @@ class OmpController extends Controller
         $pages = $pages->get();
       }
 
+      if(permissionCheck(['omp_status_change_button','All Permission'])){
+        $omp_status_change_button = true;
+      } else{
+        $omp_status_change_button = false;
+      }
+      if(permissionCheck(['omp_delete','All Permission'])){
+        $omp_delete = true;
+      } else{
+        $omp_delete = false;
+      }
+
+      if(permissionCheck(['omp_update_button','All Permission'])){
+        $omp_update_button = true;
+      } else{
+        $omp_update_button = false;
+      }
+      
       return DataTables::of($pages)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($omp_status_change_button, $omp_delete, $omp_update_button){
             $btn = '<div class="d-inline-block">
                     <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                     <div class="dropdown-menu dropdown-menu-end m-0">
                     
                       <div class="dropdown-divider"></div>';
-                      if(permissionCheck(['omp_status_change_button','All Permission'])){
+                      if($omp_status_change_button){
                         $btn .=  '<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->omp_details_id.'" data-action="'.route('omp.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
                       }
                       $btn .='<div class="dropdown-divider"></div>';
-                      if(permissionCheck(['omp_delete','All Permission']))
+                      if($omp_delete)
                       {
                       $btn .= '<form class="form-delete" id="form_delete_'.$row->omp_details_id.'" data-title="'.$row->name.'" action="'.route("omp.delete",$row->omp_details_id).'" method="post">
                       '.csrf_field().'
@@ -81,7 +98,7 @@ class OmpController extends Controller
                       }
                     $btn .= '</div>
                     </div>';
-                    if(permissionCheck(['omp_update_button','All Permission'])){
+                    if($omp_update_button){
                       $btn.= '<a href="'.route('omp.update', $row->omp_details_id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                     }
             return $btn;
@@ -255,8 +272,7 @@ class OmpController extends Controller
 			try {
 					$data = OMPDetailsModel::findOrFail($id);
 
-          $ompTitle = DB::table('adm_mst_omp')
-                ->where('omp_id', $data->omp_id)
+          $ompTitle = OMPModel::where('omp_id', $data->omp_id)
                 ->value('name');
           // Remove if file exist
           $announcement_file = $data->announcement_file;

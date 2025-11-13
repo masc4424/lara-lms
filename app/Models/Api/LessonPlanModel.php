@@ -435,9 +435,9 @@ class LessonPlanModel extends Model
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
         'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
-        'examInitiatedClass' => $item->routine_id ? $item->routine_id : NULL,
-        'examInitiatedAt' => $item->start_time,
-        'examDuration' => $item->duration,
+        'examInitiatedClass' => $item->routine_id ? (string)$item->routine_id : NULL,
+        'examInitiatedAt' => $item->start_time ? (string)$item->start_time : NULL,
+        'examDuration' => $item->duration ? (string)$item->duration : NULL,
         'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer,
     ])->values();
@@ -448,9 +448,9 @@ class LessonPlanModel extends Model
         'title' => (string)$item->exam_name,
         'totalQuestions' => (int)$item->total_questions,
         'examInitiated' => (int)$item->total_assigned_count ? 'true' : 'false',
-        'examInitiatedClass' => $item->routine_id ? $item->routine_id : NULL,
-        'examInitiatedAt' => $item->start_time,
-        'examDuration' => $item->duration,
+        'examInitiatedClass' => $item->routine_id ? (string)$item->routine_id : NULL,
+        'examInitiatedAt' => $item->start_time ? (string)$item->start_time : NULL,
+        'examDuration' => $item->duration ? (string)$item->duration : NULL,
         'examGiven' => (int)$item->assigned_count ? 'true' : 'false',
         'totalCorrectAnswers' => (int)$item->total_correct_answer
     ])->values();
@@ -503,7 +503,8 @@ class LessonPlanModel extends Model
         (COUNT(t1.assign_exam_student_id) * 100 / t.num_student) as give_opt_percentage,
         elps.start_time,
         elps.end_time,
-        elps.duration
+        elps.duration,
+        ec.total_marks as exam_total_marks
       FROM
         `adm_mst_routine_lesson_plan_session` AS rlps
 
@@ -519,6 +520,12 @@ class LessonPlanModel extends Model
       JOIN adm_tran_examination AS e
       ON
         e.examination_id = elp.examination_id
+
+      JOIN adm_mst_examination_configuration AS ec
+      ON
+        e.exam_configuration_id = ec.examination_configuration_id
+
+
       JOIN adm_tran_question AS q
       ON
         q.question_id = eq.question_id
@@ -639,6 +646,7 @@ class LessonPlanModel extends Model
       'examStartTime' => (string)$lessonPlanExamReviewDetails->first()->start_time,
       'examEndTime' => (string)$lessonPlanExamReviewDetails->first()->end_time,
       'duration' => (string)$lessonPlanExamReviewDetails->first()->duration,
+      'total_marks' => $lessonPlanExamReviewDetails->first()->exam_total_marks,
       'totalStudents' => (int)$lessonPlanExamReviewDetails->first()->num_student,
       'questions' => $grouped,
     ];

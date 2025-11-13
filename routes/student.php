@@ -51,7 +51,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::any('/discussion/forum/delete', 'DiscussionController@deletePost')->name('student.discussion_forum.delete');
       Route::post('/discussion/forum/comment/like', 'DiscussionController@likeComment')->name('student.discussion_forum.likeComment');
       Route::post('/discussion/comment/delete', 'DiscussionController@deleteComment')->name('student.discussion_forum.deleteComment');
-  });
+    });
 
     /* Admmision for Program */
         Route::get('/admission_for_program','AdmissionFormController@index')->name('student.programadmission.index');
@@ -197,7 +197,7 @@ Route::middleware(['is_active', 'auth'])->group(function () {
       Route::get('/completed/play_recording/{routine_id}', 'MyClassController@play_recording')->name('student.myclass.completed.play_recording');
     });
 
-	Route::prefix('myclass')->group(function () {
+	  Route::prefix('myclass')->group(function () {
 
 		// schedule class
 		Route::get('/scheduled', 'MyClassController@schedule_index')->name('student.myclass.scheduled.index');
@@ -220,9 +220,9 @@ Route::middleware(['is_active', 'auth'])->group(function () {
   // ============== Marksheet =================
   Route::prefix('marksheet')->group(function () {
     Route::get('/','MarksheetController@index')->name('student.marksheet');
-    Route::get('/view/{program_student_id}','MarksheetController@view')->name('student.marksheet.view');
+    Route::get('/view/{student_id}','MarksheetController@view')->name('student.marksheet.view');
     Route::get('/grade_details', 'MarksheetController@grade_details')->name('student.grading-certificate.marksheet.grade_details');
-    Route::any('/marksheet_print/{program_student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
+    Route::any('/marksheet_print/{student_id}','MarksheetController@marksheet_print')->name('student.student_marksheet_print.marksheet_print');
   });
 
   /*==== Exam Enrollment ===*/
@@ -233,9 +233,31 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/details', 'ExamEnrollmentController@student_details')->name('student.exam-enrollment.student_details');
     Route::post('/submit',  'ExamEnrollmentController@submitSelectedCourses')->name('student.exam-enrollment.submit');
     Route::any('/review/{examination_schedule_id}', 'ExamEnrollmentController@reviewSelectedCourses')->name('student.exam-enrollment.review');
+    Route::any('/payment/{examination_schedule_id}', 'ExamEnrollmentController@payment')->name('student.exam-enrollment.payment');
+    Route::any('/status/{application_id}', 'ExamEnrollmentController@status')->name('student.exam-enrollment.status');
+    Route::any('/pay-now/{examination_schedule_id}/{program_id}', 'ExamEnrollmentController@pay_now')->name('student.exam-enrollment.pay_now');
+    Route::any('/schedule-info/{examination_schedule_id}', 'ExamEnrollmentController@schedule_info')->name('student.exam-enrollment.schedule_info');
+    Route::any('/rejection-reason/{examination_schedule_id}', 'ExamEnrollmentController@rejection_reason')->name('student.exam-enrollment.rejection_reason');
     Route::post('/final-submit',  'ExamEnrollmentController@finalSubmitApplication')->name('student.exam-enrollment.final_submit');
     Route::any('/delete/{id}','ExamEnrollmentController@delete')->name('student.exam-enrollment.delete');
+    Route::any('/admit_card_print/{id}', 'ExamEnrollmentController@admit_card_print')->name('student.exam-enrollment.admit_card_print');
   });
+
+    /*==== Review Exam Enrollment ===*/
+    Route::prefix('review-exam-enrollment')->group(function () {
+      Route::any('/', 'ExamReviewEnrollmentController@index')->name('student.review-exam-enrollment.index');
+      Route::any('/create/{examination_schedule_id}', 'ExamReviewEnrollmentController@create')->name('student.review-exam-enrollment.create');
+      Route::any('/new/{examination_schedule_id}', 'ExamReviewEnrollmentController@new_enrollment')->name('student.review-exam-enrollment.new_enrollment');
+      Route::any('/details', 'ExamReviewEnrollmentController@student_details')->name('student.review-exam-enrollment.student_details');
+      Route::post('/submit',  'ExamReviewEnrollmentController@submitSelectedCourses')->name('student.review-exam-enrollment.submit');
+      Route::any('/review/{examination_schedule_id}', 'ExamReviewEnrollmentController@reviewSelectedCourses')->name('student.review-exam-enrollment.review');
+      Route::any('/payment/{examination_schedule_id}', 'ExamReviewEnrollmentController@payment')->name('student.review-exam-enrollment.payment');
+      Route::any('/pay-now/{examination_schedule_id}', 'ExamReviewEnrollmentController@pay_now')->name('student.review-exam-enrollment.pay_now');
+      Route::any('/schedule-info/{examination_schedule_id}', 'ExamReviewEnrollmentController@schedule_info')->name('student.review-exam-enrollment.schedule_info');
+      Route::any('/rejection-reason/{examination_schedule_id}', 'ExamReviewEnrollmentController@rejection_reason')->name('student.review-exam-enrollment.rejection_reason');
+      Route::post('/final-submit',  'ExamReviewEnrollmentController@finalSubmitApplication')->name('student.review-exam-enrollment.final_submit');
+      Route::any('/delete/{id}','ExamReviewEnrollmentController@delete')->name('student.review-exam-enrollment.delete');
+    });
 
   Route::any('/exam-result-view', 'ExaminationResultViewController@result_view')->name('myexams.exam_result_view');
   Route::any('/getResultViewRow', 'ExaminationResultViewController@getResultViewRow')->name('ajax.getResultViewRow');
@@ -245,6 +267,35 @@ Route::middleware(['is_active', 'auth'])->group(function () {
     Route::any('/answersheet/download/{assign_exam_student_id}/{section_id}', 'AnswerSheetViewController@download_answer_sheet')->name('answersheet.download');
   });
 
+  /* ================== semester subject application ========================= */
+  Route::prefix('semester_subject_application')->group(function () {
+    Route::any('/','SemesterSubjectApplicationController@index')->name('student.semester_subject_application.index');
+    // Route::any('/elective-form/{program_student_id}','SemesterSubjectApplicationController@form')->name('student.semester_subject_application.form');
+    Route::any('/elective-form','SemesterSubjectApplicationController@form')->name('student.semester_subject_application.form');
+    Route::any('/show','SemesterSubjectApplicationController@show')->name('student.semester_subject_application.show');
+    Route::any('/apply-course','SemesterSubjectApplicationController@apply_course')->name('student.semester_subject_application.apply_course');
+  });
+
+  // Mentorship Logs
+  Route::prefix('mentorship-logs')->group(function () {
+    Route::any('/','MentorshipLogsController@index')->name('student.mentorship.index');
+    Route::any('/ratings','MentorshipLogsController@rating')->name('student.mentorship.rating');
+    Route::any('/student/mentorship/rating', 'MentorshipLogsController@storeRating')->name('student.mentorship.rating.store');
+    Route::any('/reason','MentorshipLogsController@reason')->name('student.mentorship.reason');
+    Route::any('/mentor-request','MentorshipLogsController@mentor_request')->name('student.mentorship.mentor_request');
+  });
+
+  /* Certificate */
+  Route::prefix('certificate')->group(function () {
+    Route::any('/','CertificateController@index')->name('student.certificate.index');
+    Route::any('/view/{ind_student_certification_id}','CertificateController@view')->name('student.certificate.view');
+    Route::any('/generate/{ind_student_certification_id}', 'CertificateController@course_certificate_preview')->name('student.certificate.course_certificate_preview');
+  });
+
+  Route::prefix('exam-routine')->group(function (){
+    Route::any('/', 'ExamRoutineController@index')->name('student.exam_routine.index');
+    Route::any('/fetch-events', 'ExamRoutineController@fetch_events')->name('student.exam_routine.fetch_events');
+  });
 
 });
 });

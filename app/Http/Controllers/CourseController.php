@@ -68,8 +68,9 @@ use App\MstCourse;
 use App\UniversityProgramModel;
 use App\ProgramModel;
 use App\Terms;
-
+use App\CourseCategoryModel;
 use App\CourseTypeModel;
+use App\ProgramStudentModel;
 use App\AwardModel;
 use App\CommonModel;
 use App\Models\UniversityProgramCourseModel;
@@ -78,6 +79,7 @@ use App\Helpers\ImageHelper;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\CourseReportExport;
+use App\GroupModel;
 
 class CourseController extends Controller
 {
@@ -110,6 +112,10 @@ class CourseController extends Controller
         $courses =  Course::join('adm_trn_term','adm_trn_term.term_id','courses.term_id')
                           ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','courses.mst_courses_id')
                           ->join('adm_mst_university_program as up','up.university_program_id','upc.university_program_id')
+                          ->join('adm_mst_courses as mc','mc.mst_courses_id','courses.mst_courses_id')
+                          ->leftJoin('adm_gc_marking_scheme_mst_course as msmc', 'msmc.mst_course_id', '=', 'mc.mst_courses_id')
+                          ->leftJoin('adm_mst_gc_marking_scheme_header as gmsh', 'gmsh.gc_marking_scheme_header_id', '=', 'msmc.gc_marking_scheme_header_id')
+                          ->leftJoin('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
                           ->leftJoin('adm_trn_course_user as cu','cu.course_id','courses.id')
                           ->leftJoin('adm_mst_program as p','p.program_id','courses.program_id')
                           ->leftJoin('users as u','cu.user_id','u.id')
@@ -155,8 +161,12 @@ class CourseController extends Controller
         }
 
         if ($request->academic_struct_id) {
-          $courses = $courses->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'courses.mst_courses_id')
-                            ->where('amc.academic_struct_id', $request->academic_struct_id);
+          $courses = $courses->where('mc.academic_struct_id', $request->academic_struct_id);
+        }
+
+        if($request->course_category_id)
+        {
+          $courses =$courses->where('courses.course_category_id',$request->course_category_id);
         }
 
         if($this->data['segment'] == "elective")
@@ -165,7 +175,7 @@ class CourseController extends Controller
         } else {
           $courses =$courses->where('courses.is_elective_course','like','%n%');
         }
-        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','courses.course_code', 'courses.title', 'term_name', 'courses.is_active', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
+        $courses = $courses->select(['courses.id','courses.academic_struct_id' ,'p.name','courses.course_code', 'courses.title', 'term_name', 'courses.is_active', 'gmsh.name as marking_scheme','rfh.name as grading_scheme','rfh.result_formate_header_id','gmsh.gc_marking_scheme_header_id', DB::raw("group_concat(DISTINCT CONCAT(u.id,'-',u.full_name,'-',if(u.user_img,u.user_img,'df.png'))) as instructors")])
         ->orWhere('courses.term_id','DESC')
         ->groupBy('courses.id');
 
@@ -178,11 +188,46 @@ class CourseController extends Controller
        $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
         $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
 
-
+        if(permissionCheck(['course_section_view','All Permission'])){
+          $course_section_view = true;
+        } else{
+          $course_section_view = false;
+        }
+        if(permissionCheck(['active_course_update','All Permission'])) {
+          $active_course_update = true;
+        } else{
+          $active_course_update = false;
+        }
+        if(permissionCheck(['course_student_view','All Permission'])) {
+          $course_student_view = true;
+        } else{
+          $course_student_view = false;
+        }
+        if(permissionCheck(['course_student_assign','All Permission'])) {
+          $course_student_assign = true;
+        } else{
+          $course_student_assign = false;
+        }
+        if(permissionCheck(['active_course_delete','All Permission'])) {
+          $active_course_delete = true;
+        } else{
+          $active_course_delete = false;
+        }
+        if(permissionCheck(['active_course_view','All Permission'])) {
+          $active_course_view = true;
+        } else{
+          $active_course_view = false;
+        }
 
         return DataTables::of($courses)
             ->addIndexColumn()
-            ->addColumn('instructors', function($row) {
+            ->addColumn('marking_scheme', function($row){
+                return $row->marking_scheme != null ? '<a href="'.route('grading-certificate.marking-scheme.view', $row->gc_marking_scheme_header_id).'">'.$row->marking_scheme.'</a>' : '--';
+              })
+              ->addColumn('grading_scheme', function($row){
+                return $row->grading_scheme != null ? '<a href="'.route('master_setup.details', [11, $row->result_formate_header_id]).'">'.$row->grading_scheme.'</a>' : '--';
+              })
+            ->addColumn('instructors', function($row) use($course_section_view) {
               if($row->instructors) {
                 $instructors = explode(',',$row->instructors);
                 $btn = '<div class="d-flex align-items-center avatar-group gap-1">';
@@ -190,33 +235,36 @@ class CourseController extends Controller
                 {
                   $instructor = explode('-',$value);
 
-                  if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
-                  {
-                    $image_path = AWS_PATH_SHOW.'/profile_img/'.$instructor[2];
-                    $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
-                  }
-                  else
-                  {
+                  // if(!empty($instructor[2]) && ImageHelper::file_exists_check('profile_img/'.$instructor[2]))
+                  // {
+                  //   $image_path = ImageHelper::file_get_path('profile_img/'.$instructor[2]);
+                  //   $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'"><img src="'.$image_path.'" alt="Avatar" class="rounded-circle pull-up"></div>';
+                  // }
+                  // else
+                  // {
                     $shortname = strtoupper(substr($instructor[1], 0, 1));
                     //$image_path = Avatar::create($shortname)->toBase64();
                     $image_path = default_user_profile_image($shortname,"rounded-circle pull-up");
                     $btn .= '<div class="avatar avatar-sm" data-bs-toggle="tooltip" data-popup="tooltip-custom" data-bs-placement="top" class="avatar pull-up" aria-label="'.$instructor[1].'" data-bs-original-title="'.$instructor[1].'">'.$image_path.'</div>';
-                  }
+                  //}
                   
                 }
                 $btn .= '</div>';
               } else {
+                $btn = '';
+                if($course_section_view){
                 $btn = '<a href="'.route('course.section',$row->id).'" class="btn btn-primary btn-sm waves-effect waves-light">Assign</a>';
+                }
               }
               return $btn;
             })
-            ->addColumn('action', function($row) use($ChildAccount,$ParentAccount){
+            ->addColumn('action', function($row) use($ChildAccount,$ParentAccount, $active_course_update, $course_student_view, $course_student_assign, $active_course_delete){
               $btn = '';
-              if(permissionCheck(['active_course_update','active_course_delete','All Permission'])) {
+              if($active_course_update || $course_student_view || $course_student_assign || $active_course_delete) {
                 $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
                         <div class="dropdown-menu dropdown-menu-end m-0">';
-                          if(permissionCheck(['active_course_update','All Permission'])) {
+                          if($active_course_update) {
                             
                             if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
                             {
@@ -224,11 +272,11 @@ class CourseController extends Controller
                             }
                           }
 
-                          if(permissionCheck(['course_student_view','All Permission'])) {
+                          if($course_student_view) {
                             $btn.= '<div class="dropdown-divider"></div><a href="'.route('teacher_student_view.course.content',$row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Student View</a>';
                           }
                           // Assign Students//
-                          if(permissionCheck(['course_student_assign','All Permission'])) {
+                          if($course_student_assign) {
                             $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.student', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">Assign Students</a>';
                           }
 
@@ -236,7 +284,7 @@ class CourseController extends Controller
                           $btn.= '<div class="dropdown-divider"></div><a href="'.route('course.copo', $row->id).'" class="dropdown-item change-status" data-id="'.$row->id.'">View CO-PO</a>';
                        //   }
 
-                          if(permissionCheck(['active_course_delete','All Permission'])) {
+                          if($active_course_delete) {
 
                             if(in_array($row->academic_struct_id,$ChildAccount) || empty($ParentAccount))
                             {
@@ -249,21 +297,21 @@ class CourseController extends Controller
                           }
                         $btn.= '</div>
                         </div>';
-                if(permissionCheck(['active_course_update','All Permission'])) {
+                if($active_course_update) {
                   $btn.= '<a href="'.route("course.edit",$row->id).'" class="btn btn-sm btn-icon item-edit"><i class="text-primary ti ti-pencil"></i></a>';
                 }
               }
               return $btn;
             })
 
-            ->addColumn('title_link', function($row){
+            ->addColumn('title_link', function($row) use($active_course_view){
               $btn = '';
-              if(permissionCheck(['active_course_view','All Permission'])) {
+              if($active_course_view) {
                 $btn= '<a href="'.route("course.content",$row->id).'"> '.$row->title.' </a>';
               }
                 return $btn;
             })
-            ->rawColumns(['instructors','action','programs','title_link'])
+            ->rawColumns(['instructors','marking_scheme','grading_scheme','action','programs','title_link'])
             ->make(true);
 
 
@@ -280,7 +328,7 @@ class CourseController extends Controller
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      
+      $this->data['course_category_list'] = CourseCategoryModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       return view(theme_admin.'.course.index',$this->data);
     }
   }
@@ -870,7 +918,7 @@ class CourseController extends Controller
     {
 
       // Add the line to fetch academic structure data
-      $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();
+      $this->data['academic_structure'] = AcademicStructModel::get_course_acccount_structure();
 
       $this->data['ChildAccount'] = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['ParentAccount'] = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
@@ -908,6 +956,8 @@ class CourseController extends Controller
             //dd($input);
             
             $data = Course::findOrFail($id);
+            $data->title = $data->title . ' ('.$data->course_code . ')';
+
             // Start Preview limages//
             if($request->hasFile('preview_image')) {
             $file = $request->file('preview_image');
@@ -942,6 +992,7 @@ class CourseController extends Controller
 
      
         $this->data['row'] = $cor;
+        $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
 
         //dd($this->data['row']);
 
@@ -1109,29 +1160,84 @@ class CourseController extends Controller
   {
 
   
-    $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     $this->data['row'] = Course::find($id);
-    $course_sections = DB::table('adm_trn_course_user as cu')
-                          ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
-                            $join->on('cu.section_id','sec.section_id');
-                            if(!empty($parentChildAccount))
-                            {
-                              $join->where(function($con) use($parentChildAccount){
-                                $con->whereIn('sec.academic_struct_id',$parentChildAccount)
-                                    ->orWhereNull('sec.academic_struct_id');
-                              });
-                            }  
-                          })
-                         ->leftJoin('users','users.id','cu.user_id')
-                          ->where('cu.client_id',Auth::user()->client_id)
-                          ->where('cu.course_id',$id)
-                          ->where(function($con){
-                            $con->where('users.status',1)
-                            ->orWhereNull('cu.user_id');
-                          })
-                          ->groupBy('cu.section_id')
-                          ->select(['cu.course_user_id','cu.section_id','sec.name','users.role'])
-                          ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs JOIN users ON users.id = cs.user_id WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+    $this->data['row']->title = $this->data['row']->title . ' (' . $this->data['row']->course_code . ')';
+
+
+    $course_sections = CourseUser::from('adm_trn_course_user as cu')
+        ->select([
+            'up.university_program_id',
+            'up.name',
+            'cu.course_user_id',
+            'cu.section_id',
+            'sec.name as section_name',
+            'users.role',
+            DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
+            't1.total_student',
+        ])
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+            $join->on('cu.section_id', '=', 'sec.section_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('sec.academic_struct_id');
+                });
+              } 
+        })
+        ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+
+        ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+
+              if(!empty($parentChildAccount))
+              {
+
+                $join->whereIn('up.academic_struct_id',$parentChildAccount);
+              } 
+        })
+
+
+        //->leftJoin('adm_mst_university_program as up2', 'up2.university_program_id', '=', 'cu.university_program_id')
+
+        
+        ->leftJoin(DB::raw("(
+            SELECT
+                cs.course_id,
+                cs.section_id,
+                cs.university_program_id,
+                COUNT(cs.course_student_id) AS total_student
+            FROM adm_tran_course_student AS cs
+            JOIN users ON users.id = cs.user_id
+            GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+        ) AS t1"), function($join) {
+            $join->on('t1.section_id', '=', 'cu.section_id')
+                ->on('t1.course_id', '=', 'cu.course_id')
+                ->where(function($q) {
+                    $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                      ->orWhereNull('cu.university_program_id');
+                });
+        })
+        ->where('cu.client_id', Auth::user()->client_id)
+        ->where('cu.course_id', $id)
+
+        //->WhereNull('cu.university_program_id')
+        ->where(function($con){
+
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        })
+        ->where(function($q) {
+            $q->where('users.status', 1)
+              ->orWhereNull('cu.user_id');
+        })
+        ->groupBy('cu.section_id', 'cu.university_program_id');
+        //->get();
+
+      //dd($course_sections);
+
     $section_count = $course_sections->count();
 
     //dd($section_count);
@@ -1140,6 +1246,7 @@ class CourseController extends Controller
     if($section_count) {
       $this->data['active_section'] = $course_sections->first();
     }
+    //dd($this->data['active_section']);
 
     $this->data['program_list'] = UniversityProgramModel::getClientProgram();
     $this->data['section_list'] = SectionModel::getClientSection();
@@ -1150,11 +1257,12 @@ class CourseController extends Controller
     return view(theme_admin.'.course.form', $this->data);
   }
 
-  public function assign_students_by_section(Request $request, $id, $sid)
+  public function assign_students_by_section(Request $request, $id, $sid, $up_id = null)
   {
 
-
+    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
     if($request->isMethod('post')) {
+      
       $rule  =  array(
         'course_student_id' => 'required|array',
       );
@@ -1164,17 +1272,21 @@ class CourseController extends Controller
       } else {
         DB::beginTransaction();
         try {
-          $term_id = 1;
+          //$term_id = 1;
           foreach($request->course_student_id as $user_id)
           {
+            $term_id = ProgramStudentModel::where(['user_id' => $user_id, 'client_id' => Auth::user()->client_id])->select('term_id')->first();
             $input = array(
               'course_id' => $id,
               'section_id' => $sid,
+              'university_program_id' => $up_id ? $up_id : null,
               'user_id' => $user_id,
-              'term_id' => $term_id,
+              'term_id' => $term_id->term_id,
               'client_id' => Auth::User()->client_id,
               'created_by' => Auth::User()->id
             );
+
+            //dd($input);
             $data = CourseStudentModel::create($input);
             $data->save();
             $insertId = $data->course_student_id;
@@ -1193,7 +1305,9 @@ class CourseController extends Controller
 
         
       $this->data['row'] = Course::find($id);
-      $course_sections = DB::table('adm_trn_course_user as cu')
+
+
+      /*$course_sections = DB::table('adm_trn_course_user as cu')
         ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
         ->leftJoin('users','users.id','cu.user_id')
         ->where('cu.client_id',Auth::user()->client_id)
@@ -1205,7 +1319,86 @@ class CourseController extends Controller
 
 
         $this->data['course_sections'] = $course_sections->get();
-        $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+        $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();*/
+
+        $course_sections = CourseUser::from('adm_trn_course_user as cu')
+        ->select([
+            'up.university_program_id',
+            'up.name',
+            'cu.course_user_id',
+            'cu.section_id',
+            'sec.name as section_name',
+            'users.role',
+            DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
+            't1.total_student',
+        ])
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+            $join->on('cu.section_id', '=', 'sec.section_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('sec.academic_struct_id');
+                });
+              } 
+        })
+        ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+        //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+
+       ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+
+              if(!empty($parentChildAccount))
+              {
+
+                $join->whereIn('up.academic_struct_id',$parentChildAccount);
+              } 
+        })
+
+        ->leftJoin(DB::raw("(
+            SELECT
+                cs.course_id,
+                cs.section_id,
+                cs.university_program_id,
+                COUNT(cs.course_student_id) AS total_student
+            FROM adm_tran_course_student AS cs
+            JOIN users ON users.id = cs.user_id
+            GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+        ) AS t1"), function($join) {
+            $join->on('t1.section_id', '=', 'cu.section_id')
+                ->on('t1.course_id', '=', 'cu.course_id')
+                ->where(function($q) {
+                    $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                      ->orWhereNull('cu.university_program_id');
+                });
+        })
+        ->where('cu.client_id', Auth::user()->client_id)        
+        ->where('cu.course_id', $id)
+        ->where(function($con){
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        })
+        ->where(function($q) {
+            $q->where('users.status', 1)
+              ->orWhereNull('cu.user_id');
+        })
+        ->groupBy('cu.section_id', 'cu.university_program_id');
+      
+      
+      
+      
+      $this->data['course_sections'] = $course_sections->get();
+      
+      if($up_id){ 
+        $active_section = $course_sections->where(['cu.section_id' => $sid, 'cu.university_program_id' => $up_id]); 
+      } else {
+        $active_section = $course_sections->where(['cu.section_id' => $sid]); 
+      }
+      $active_section = $active_section->first();
+
+     
+      $this->data['active_section'] = $active_section;
 
 
 
@@ -1213,7 +1406,9 @@ class CourseController extends Controller
 
         $this->data['program_list'] = UniversityProgramModel::getClientProgram();
         $this->data['section_list'] = SectionModel::getClientSection();
+        $this->data['programs'] = ProgramModel::getClientProgram();
         $this->data['sid'] = $sid;
+        $this->data['up_id'] = $up_id;
         $this->data['title'] = __('adminstaticword.Assign').' '.__('adminstaticword.Students');
         $this->data['custom_js'] = 'course_assign_students.js';
         $this->data['tab_content'] = view(theme_admin.'.course.tabs.form_student', $this->data)->render();
@@ -1249,16 +1444,16 @@ class CourseController extends Controller
     }
   }
 
-  public function section_student(Request $request, $id, $sid)
+  public function section_student(Request $request, $id, $sid, $up_id = null)
   {
 
     if ($request->ajax()) {
       if($request->assigned=='true')
       {
 
-
-        $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
-        $students = DB::table('adm_tran_course_student as cs')
+        //dd($sid);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $students = CourseStudentModel::from('adm_tran_course_student as cs')
               ->join('courses as c', 'c.id', 'cs.course_id')
               ->join('users as u', 'u.id', 'cs.user_id')
               ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
@@ -1275,90 +1470,137 @@ class CourseController extends Controller
                   $join->on('ps.user_id', 'cs.user_id')
                        ->on('c.term_id', 'ps.term_id');
               })
+              ->leftJoin('adm_mst_groups as g', 'g.group_id', 'cs.group_id')
               ->where('cs.client_id', Auth::User()->client_id)
               ->where('cs.course_id', $id)
-              ->where('cs.section_id',$sid)
-              ->groupBy('cs.user_id')
-              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+              ->where('cs.section_id',$sid);
+              if($up_id){
+                $students->where('cs.university_program_id',$up_id);
+              }
+              $students->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number','g.name as group_name','g.group_id'])
               ->selectRaw("u.full_name AS student_name");
+
+              if(permissionCheck(['course_student_remove','All Permission'])) {
+                $course_student_remove = true;
+              } else{
+                $course_student_remove = false;
+              }
+              if(permissionCheck(['course_student_change_group','All Permission'])) {
+                $course_student_change_group = true;
+              } else{
+                $course_student_change_group = false;
+              }
+              if(permissionCheck(['course_student_assign_group','All Permission'])) {
+                $course_student_assign_group = true;
+              } else{
+                $course_student_assign_group = false;
+              }
         return DataTables::of($students)
         ->addIndexColumn()
-        ->addColumn('action', function($row) {
-          if(permissionCheck(['course_student_remove','All Permission'])) {
+        ->addColumn('action', function($row) use($course_student_remove, $course_student_change_group, $course_student_assign_group) {          
 
             $btn = '<div class="d-inline-block">
                         <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="text-primary ti ti-dots-vertical"></i>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end m-0">
-                            <form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
-                                ' . csrf_field() . '
-                                <input type="hidden" name="course_student_id[]" value="' . $row->course_student_id . '">
-                                <button type="button" class="dropdown-item text-danger delete-btn">Delete</button>
-                            </form>
-                        </div>
-                    </div>';
-            return $btn;
-          }
+                        <div class="dropdown-menu dropdown-menu-end m-0">';
+
+                        if($course_student_remove) {
+
+                          $btn .= '<form class="form-delete delete-form" id="form_delete_' . $row->course_student_id . '" data-title="' . $row->student_name . '" action="' . route("course.delete_student", ['id' => $row->course_id, 'sid' => $row->section_id]) . '" method="post">
+                              ' . csrf_field() . '
+                              <input type="hidden" name="course_student_id[]" value="' . $row->course_student_id . '">
+                              <button type="button" class="dropdown-item text-danger delete-btn">Delete</button>
+                          </form>';
+                        }
+
+                        if($row->group_id){
+                          if($course_student_change_group){
+                            $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
+                              Change Group
+                            </a> '; 
+                          }
+                        } else {
+                          if($course_student_assign_group){
+                            $btn .='<a href="javascript:void(0);" data-action="'.route("course.change_student_group",['id' => $row->course_id,$row->course_student_id, $row->group_id ]).'" class="dropdown-item text-primary form-open">
+                              Assign Group
+                            </a> '; 
+                          }
+                        }
+
+                $btn .='</div>
+                </div>';
+          return $btn;
+          
         })
-        ->rawColumns(['action'])
+        ->addColumn('group_name', function($row) { 
+          return $group_name = $row->group_id != null ? $row->group_name : 'N/A';            
+         })
+        ->rawColumns(['action','group_name'])
         ->make(true); 
       } else {
-
-
    
-    $students =  DB::table('users')
-    ->select('users.*')
-    ->join('adm_student', 'adm_student.user_id', '=', 'users.id')
-    ->join('adm_tran_program_student AS ps', function ($join) {
-        $join->on('ps.user_id', '=', 'adm_student.user_id')
-             ->where('ps.is_active', '=', 'y');
-    })
-    ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
-    ->join('adm_mst_university_program_course AS upc', 'upc.university_program_id', '=', 'up.university_program_id')
-    ->join('adm_mst_university_program_course_semester as upcs', function ($join) {
-      $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
-           ->on('ps.program_id', '=', 'upcs.program_id');
-    })
-    ->join('courses AS c', function ($join) {
-        $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id')
-             ->on('ps.term_id', '=', 'c.term_id');
-    })
-    ->leftJoin('adm_trn_course_user AS cu', function ($join) use($sid) {
-        $join->on('cu.course_id', '=', 'c.id')
-             ->where('cu.section_id', '=', $sid);
-    })
-    ->leftJoin('adm_trn_course_section_unprogram AS csu', function ($join) {
-        $join->on('csu.course_id', '=', 'cu.course_id')
-             ->on('csu.section_id', '=', 'cu.section_id')
-             ->on('csu.term_id', '=', 'cu.term_id');
-    })
-    ->leftJoin('adm_tran_course_student AS cs', function ($join) use($id) {
-        $join->on('adm_student.user_id', '=', 'cs.user_id')
-             ->where('cs.course_id', '=', $id);
-    })
-    ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
+          $students =  User::select('users.*')
+          ->join('adm_student', 'adm_student.user_id', '=', 'users.id')
+          ->join('adm_tran_program_student AS ps', function ($join) {
+              $join->on('ps.user_id', '=', 'adm_student.user_id')
+                  ->where('ps.is_active', '=', 'y');
+          })
+          ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'ps.university_program_id')
+          ->join('adm_mst_university_program_course AS upc', 'upc.university_program_id', '=', 'up.university_program_id')
+          ->join('adm_mst_university_program_course_semester as upcs', function ($join) {
+            $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+                ->on('ps.program_id', '=', 'upcs.program_id');
+          })
+          ->join('courses AS c', function ($join) {
+              $join->on('c.mst_courses_id', '=', 'upc.mst_courses_id')
+                  ->on('ps.term_id', '=', 'c.term_id');
+          })
+          ->leftJoin('adm_trn_course_user AS cu', function ($join) use($sid) {
+              $join->on('cu.course_id', '=', 'c.id')
+                  ->where('cu.section_id', '=', $sid);
+          })
+          ->leftJoin('adm_trn_course_section_unprogram AS csu', function ($join) {
+              $join->on('csu.course_id', '=', 'cu.course_id')
+                  ->on('csu.section_id', '=', 'cu.section_id')
+                  ->on('csu.term_id', '=', 'cu.term_id');
+          })
+          ->leftJoin('adm_tran_course_student AS cs', function ($join) use($id) {
+              $join->on('adm_student.user_id', '=', 'cs.user_id')
+                  ->where('cs.course_id', '=', $id);
+          })
+          ->leftJoin('adm_mst_section AS s', 's.section_id', '=', 'ps.section_id')
+          ->leftJoin('adm_mst_program as p', 'p.program_id', '=', 'ps.program_id')
+          
 
-    ->whereNull('cs.user_id')
-    ->where('c.id', '=', $id)
-    ->where('users.client_id', '=', Auth::user()->client_id)
-    ->where('users.status', '=', 1)
-    ->where('users.is_deleted', '=', 'n')
-    ->where(function ($query) {
-      $query->where('csu.course_section_unprogram_id', null)
-        ->orWhere('ps.university_program_id', '=', DB::raw('csu.university_program_id'));
-    });
+          ->whereNull('cs.user_id')
+          ->where('c.id', '=', $id)
+          ->where('users.client_id', '=', Auth::user()->client_id)
+          ->where('users.status', '=', 1)
+          ->where('users.is_deleted', '=', 'n')
+          ->where(function ($query) {
+            $query->where('csu.course_section_unprogram_id', null)
+              ->orWhere('ps.university_program_id', '=', DB::raw('csu.university_program_id'));
+          });
 
           if($request->input('section_id'))
           {
             $students = $students->where('ps.section_id',$request->input('section_id'));
           }
 
-          if($request->input('university_program_id'))
-          {
-            $students = $students->where('ps.university_program_id',$request->input('university_program_id'));
-          }
 
+          $uni_var = $request->input('university_program_id') ? $request->input('university_program_id') : $up_id;   
+          
+          if($uni_var){
+            $students = $students->where('ps.university_program_id',$uni_var);
+          }
+          
+          if($request->input('program_id'))
+          {
+            $students = $students->where('p.program_id', $request->input('program_id'));
+          }
+        
           if($request->input('section_id2'))
           {
               $students =  $students->where('ps.section_id_2',$request->input('section_id2'));
@@ -1379,29 +1621,86 @@ class CourseController extends Controller
             ->make(true);
       }
     } else {
-      $parentChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
       $this->data['row'] = Course::find($id);
-      $course_sections = DB::table('adm_trn_course_user as cu')
-                                      ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
-                                      $join->on('cu.section_id','sec.section_id');
-                                        if(!empty($parentChildAccount))
-                                        {
-                                          $join->where(function($con) use($parentChildAccount){
-                                          $con->whereIn('sec.academic_struct_id',$parentChildAccount)
-                                          ->orWhereNull('sec.academic_struct_id');
-                                          });
-                                        }  
-                                      })
-                                      ->leftJoin('users','users.id','cu.user_id')
-                                      ->where('cu.client_id',Auth::user()->client_id)
-                                      ->where('cu.course_id',$id)
-                                      ->groupBy('cu.section_id')
-                                      ->select(['cu.course_user_id','cu.section_id','sec.name'])
-                                      ->selectRaw("GROUP_CONCAT(CONCAT(users.fname, ' ',users.lname) SEPARATOR ', ') as teachers, (SELECT COUNT(cs.user_id) FROM adm_tran_course_student as cs WHERE cs.course_id=cu.course_id AND cs.section_id=cu.section_id GROUP BY cs.section_id) as total_student");
+      $course_sections = CourseUser::from('adm_trn_course_user as cu')
+        ->select([
+            'up.university_program_id',
+            'up.name',
+            'cu.course_user_id',
+            'cu.section_id',
+            'sec.name as section_name',
+            'users.role',
+            DB::raw("GROUP_CONCAT(CONCAT(users.fname, ' ', users.lname) SEPARATOR ', ') AS teachers"),
+            't1.total_student',
+        ])
+        ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
+            $join->on('cu.section_id', '=', 'sec.section_id');
+
+              if(!empty($parentChildAccount))
+              {
+                $join->where(function($con) use($parentChildAccount){
+                  $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                      ->orWhereNull('sec.academic_struct_id');
+                });
+              } 
+        })
+        ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+        //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+        ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
+            $join->on('up.university_program_id', '=', 'cu.university_program_id');
+              if(!empty($parentChildAccount)){
+                $join->whereIn('up.academic_struct_id',$parentChildAccount);
+              } 
+        })
+        ->leftJoin(DB::raw("(
+            SELECT
+                cs.course_id,
+                cs.section_id,
+                cs.university_program_id,
+                COUNT(cs.course_student_id) AS total_student
+            FROM adm_tran_course_student AS cs
+            JOIN users ON users.id = cs.user_id
+            GROUP BY cs.section_id, cs.university_program_id, cs.course_id
+        ) AS t1"), function($join) {
+            $join->on('t1.section_id', '=', 'cu.section_id')
+                ->on('t1.course_id', '=', 'cu.course_id')
+                ->where(function($q) {
+                    $q->on('t1.university_program_id', '=', 'cu.university_program_id')
+                      ->orWhereNull('t1.university_program_id');
+                });
+        })
+        ->where('cu.client_id', Auth::user()->client_id)
+        ->where('cu.course_id', $id)
+        ->where(function($con){
+          $con->WhereNotNull('up.university_program_id');
+          $con->orWhereNull('cu.university_program_id');
+        })
+        ->where(function($q) {
+            $q->where('users.status', 1)
+              ->orWhereNull('cu.user_id');
+        })
+        ->groupBy('cu.section_id', 'cu.university_program_id');
+      
+      
+      
+      
       $this->data['course_sections'] = $course_sections->get();
+
+      //dd($this->data['course_sections']);
+      
+      if($up_id){ 
+        $active_section = $course_sections->where(['cu.section_id' => $sid, 'cu.university_program_id' => $up_id]); 
+      } else {
+        $active_section = $course_sections->where(['cu.section_id' => $sid]); 
+      }
+      $active_section = $active_section->first();
+
      
-      $this->data['active_section'] = $course_sections->where('cu.section_id',$sid)->first();
+      $this->data['active_section'] = $active_section;
+      //dd($this->data['course_sections'], $this->data['active_section']);
       $this->data['sid'] = $sid;
+      $this->data['up_id'] = $up_id;
       $this->data['title'] = __('adminstaticword.Students');
       $this->data['custom_js'] = 'course_students.js';
 
@@ -1607,7 +1906,7 @@ class CourseController extends Controller
     public function getSectionsByCourse(Request $request)
     {
       $courseId = $request['courseId'];
-      $course_sections = DB::table('adm_trn_course_user as cu')
+      $course_sections = CourseUser::from('adm_trn_course_user as cu')
                                     ->join('adm_mst_section as sec','sec.section_id','cu.section_id')
                                     ->where('cu.client_id',Auth::user()->client_id)
                                     ->where('cu.course_id',$courseId)
@@ -1665,15 +1964,19 @@ class CourseController extends Controller
         if($request->input('search.value')){
           $students = $students->get();
         }
-       
+        if(permissionCheck(['student_registration','All Permission'])) {
+          $student_registration = true;
+        } else{
+          $student_registration = false;
+        }
 
         return DataTables::of($students)
             ->addIndexColumn()
             
-            ->addColumn('action', function($row){
+            ->addColumn('action', function($row) use($student_registration){
               $btn = '';
                 
-                if(permissionCheck(['student_registration','All Permission'])) {
+                if($student_registration) {
                   $btn.= '<button data-id="'.$row->user_id.'" class="btn btn-primary waves-effect waves-light st_register">Register</button>';
                 }
               return $btn;
@@ -1950,6 +2253,181 @@ class CourseController extends Controller
     return Excel::download(new CourseReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
   }
 
+  public function group_assign_student(Request $request, $id, $sid, $up_id = null){
+    try {
+      if ($request->ajax()) { 
+        if($request->isMethod('post')) {
+          // Submit 
+          $course_student_id = $request->course_student_id;
+          $section_id = $request->section_id;
+          $course_id = $request->course_id;
+          $up_id = $request->up_id;
+          $group_id = $request->group_id;
+
+
+          if(!empty($course_student_id)){
+            // Get group name
+            $group = GroupModel::where('group_id', $group_id)
+                               ->where('client_id', Auth::user()->client_id)
+                               ->first();
+            
+            $group_name = $group ? $group->name : 'the selected group';
+
+            foreach($course_student_id as $val){
+              $update = CourseStudentModel::where(['course_id' => $course_id, 'section_id' => $section_id, 'course_student_id' => $val, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
+            }
+
+            return response()->json(['status' => 'true', 'success' => 'Students has been added to ' . $group_name . ' .','redirect' => null]);
+          } else {
+            return response()->json(['status' => 'false', 'error' => 'There is no new student to assign into the group']);
+          }
+          
+        } 
+        else 
+        {
+          $this->data['section_id'] = $sid;
+          $this->data['course_id'] = $id;
+          $this->data['up_id'] = $up_id;
+          $this->data['groups'] = GroupModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->get();
+          $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+          $students = CourseStudentModel::from('adm_tran_course_student as cs')
+              ->join('courses as c', 'c.id', 'cs.course_id')
+              ->join('users as u', 'u.id', 'cs.user_id')
+              ->join('adm_mst_section as sec',function($join) use($parentChildAccount){
+                $join->on('cs.section_id','sec.section_id');
+                if(!empty($parentChildAccount))
+                {
+                  $join->where(function($con) use($parentChildAccount){
+                    $con->whereIn('sec.academic_struct_id',$parentChildAccount)
+                        ->orWhereNull('sec.academic_struct_id');
+                  });
+                }  
+              })
+              ->leftJoin('adm_tran_program_student as ps', function($join) {
+                  $join->on('ps.user_id', 'cs.user_id')
+                        ->on('c.term_id', 'ps.term_id');
+              })
+              ->leftJoin('adm_mst_groups as g', 'g.group_id', 'cs.group_id')
+              ->whereNull('cs.group_id')
+              ->where('cs.client_id', Auth::User()->client_id)
+              ->where('cs.course_id', $id)
+              ->where('cs.section_id',$sid);
+              if($up_id){
+                $students->where('cs.university_program_id',$up_id);
+              }
+              $this->data['students'] = $students->groupBy('cs.user_id')
+              ->select(['cs.course_student_id', 'cs.course_id', 'cs.section_id', 'u.email', 'u.identification_number'])
+              ->selectRaw("u.full_name AS student_name")->get();
+
+              
+              $formHtml = view(theme_admin.'.course.assign_student.student_group_assign', $this->data)->render();
+              return \Response::json(['html'=>$formHtml,'action' => route('course.group_assign_student',[$id, $sid, $up_id ]) ]);
+
+        
+        }
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
+
+
+
+  public function remove_group_assign_student(Request $request, $id, $sid, $up_id = null){
+    try {
+      if ($request->ajax()) { 
+      
+      $this->data['section_id'] = $sid;
+      $this->data['course_id'] = $id;
+      $this->data['up_id'] = $up_id;
+      $this->data['groups'] = GroupModel::join('adm_tran_course_student as cs', 'cs.group_id', 'adm_mst_groups.group_id')
+      ->where(
+        [
+          'adm_mst_groups.client_id' => Auth::User()->client_id, 
+          'adm_mst_groups.is_active' => 'y',
+          'cs.section_id' => $sid,
+          'cs.course_id' => $id,
+          'cs.university_program_id' => $up_id
+        ])
+      ->select('adm_mst_groups.name as group_name','adm_mst_groups.group_id')
+      ->groupBy('adm_mst_groups.group_id')
+      ->get();
+
+      //dd($this->data['groups']);
+        
+        $formHtml = view(theme_admin.'.course.assign_student.student_group_remove', $this->data)->render();
+        return \Response::json(['html'=>$formHtml ]);    
+        
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
+
+
+  public function remove_group_from_student(Request $request, $id, $sid, $group_id, $up_id = null){
+    try {
+      if ($request->ajax()) { 
+
+        // Get group name before removing
+        $group = GroupModel::where('group_id', $group_id)
+                           ->where('client_id', Auth::user()->client_id)
+                           ->first();
+        
+        $group_name = $group ? $group->name : 'the selected group';
+
+        $removeGroup = CourseStudentModel::where(['course_id' => $id, 'section_id' => $sid, 'group_id' => $group_id, 'university_program_id' =>  $up_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => null]);
+
+        return response()->json(['status' => 'true', 'success' => 'Students has been removed from '.$group_name ]);
+                
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
+
+
+
+  public function change_student_group(Request $request, $id, $csid, $group_id = null)
+  {
+    try {
+      if ($request->ajax()) { 
+        if($request->isMethod('post')) {
+          // Submit 
+          $course_student_id = $request->course_student_id;          
+          $group_id = $request->group_id;
+          
+          // Get the new group name
+          $group = GroupModel::where('group_id', $group_id)
+                             ->where('client_id', Auth::user()->client_id)
+                             ->first();
+          
+          $group_name = $group ? $group->name : 'the selected group';
+            
+          $update = CourseStudentModel::where(['course_student_id' => $course_student_id, 'client_id' => Auth::user()->client_id])->update(['group_id' => $group_id]);
+
+          return response()->json(['status' => 'true', 'success' => 'Student group has been changed to ' . $group_name . '.','redirect' => null]);
+          
+        } 
+        else 
+        {
+          $this->data['course_student_id'] = $csid;
+          $this->data['groups'] = GroupModel::where(['client_id' => Auth::User()->client_id, 'is_active' => 'y'])->where('group_id', '!=', $group_id)->get();
+              
+          $formHtml = view(theme_admin.'.course.assign_student.change_student_group', $this->data)->render();
+          return \Response::json(['html'=>$formHtml,'action' => route('course.change_student_group',[$id, $csid, $group_id ]) ]);
+
+        
+        }
+      }
+    }   
+      catch(Exception $e) {
+      return response()->json(['status' => 'false', 'error' => 'Some error occurred!']);
+    }
+  }
   
 
 

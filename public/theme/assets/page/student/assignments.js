@@ -3,8 +3,11 @@ loadSelect2();
 var examination_id = null;
 var exam_type = null;
 var exam_status = null;
+var university_program_id = null;
+var program_id = null;
+var course_id = null;
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -116,20 +119,20 @@ $(function () {
 
 
   $(document).on('click','#filter', function(){
-    examination_id = $('#exam_id').find(":selected").val();
-    exam_type = $('#exam_type').find(":selected").val();
+    // examination_id = $('#exam_id').find(":selected").val();
+    // exam_type = $('#exam_type').find(":selected").val();
     exam_status = $('#exam_status').find(":selected").val();
-    // program_id = $('#program_id').find(":selected").val();
-    // university_program_id = $('#university_program_id').find(":selected").val();
-    // course_id = $('#course_id').find(":selected").val();
+    university_program_id = $('#university_program_id').find(":selected").val();
+    program_id = $('#program_id').find(":selected").val();
+    course_id = $('#course_id').find(":selected").val();
 
     config.data = {
-      examination_id: examination_id,
-      exam_type: exam_type,
+      // examination_id: examination_id,
+      // exam_type: exam_type,
       exam_status:exam_status,
-      // university_program_id:university_program_id,
-      // program_id:program_id,
-      // course_id:course_id,
+      university_program_id:university_program_id,
+      program_id:program_id,
+      course_id:course_id,
       datatable:true
     };
     loadDT(dt_ajax_table, config);

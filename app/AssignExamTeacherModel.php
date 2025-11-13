@@ -14,8 +14,20 @@ class AssignExamTeacherModel extends Model
     protected $primaryKey = 'assign_exam_teacher_id';
 
     protected $fillable = [
-        
-    ]; 
+        'examination_id',
+        'teacher_id',
+        'exam_schedule_foil_id',
+        'role_id',
+        'start_time',
+        'end_at',
+        'schedule_user_type',
+        'client_id',
+        'erp_id',
+        'routine_lesson_plan_session_id',
+        'course_structure_content_session_id',
+        'created_by',
+        'updated_by'
+    ];
 
     public static function getExamTeacherStudentCount($examination_id,$teacher_id=null){
 
@@ -126,6 +138,47 @@ class AssignExamTeacherModel extends Model
 
     	$sql =$sql->groupBy('adm_tran_assign_exam_teacher.assign_exam_teacher_id')
     	->select('adm_tran_assign_exam_teacher.assign_exam_teacher_id','roles.detail as role_name','u.fname','u.lname','u.email','u.id','aets.assign_exam_teacher_student_id',DB::raw('sum(IF(aets.assign_exam_teacher_student_id,1,0)) as student_count'));
+
+        if($teacher_id)
+        {
+            $sql = $sql->first();
+        }
+        else
+        {
+          $sql =$sql->get();  
+        }
+    	
+    	
+    	return $sql;
+    }
+
+    public static function getPostExamAssignedStudentCount($examination_id,$teacher_id=null){
+
+    	$sql = AssignExamTeacherModel::join('adm_tran_examination as e','e.examination_id','adm_tran_assign_exam_teacher.examination_id')
+    	->join('users as u','u.id','adm_tran_assign_exam_teacher.teacher_id')
+
+        ->join('roles', 'roles.id','adm_tran_assign_exam_teacher.role_id')
+
+    	->leftJoin('adm_tran_assign_exam_teacher_student as aets','aets.assign_exam_teacher__id','adm_tran_assign_exam_teacher.assign_exam_teacher_id')
+    	->where('e.examination_id',$examination_id)
+
+        
+        ->where('adm_tran_assign_exam_teacher.schedule_user_type',"apc");
+        
+        if($teacher_id)
+        {
+            $sql = $sql->where('aets.assign_exam_teacher__id',$teacher_id);
+        }
+
+
+    	$sql =$sql->groupBy('adm_tran_assign_exam_teacher.assign_exam_teacher_id')
+    	->select('adm_tran_assign_exam_teacher.assign_exam_teacher_id','roles.detail as role_name','u.fname','u.lname','u.email','u.id','aets.assign_exam_teacher_student_id',
+            DB::raw('sum(IF(aets.assign_exam_teacher_student_id AND (
+                (SELECT user_type FROM users WHERE id = (SELECT student_id FROM adm_tran_assign_exam_student WHERE assign_exam_student_id = aets.assign_exam_student_id)) = "s" 
+                OR 
+                (SELECT student_id FROM adm_tran_assign_exam_student WHERE assign_exam_student_id = aets.assign_exam_student_id) IS NULL
+            ),1,0)) as student_count')
+        );
 
         if($teacher_id)
         {

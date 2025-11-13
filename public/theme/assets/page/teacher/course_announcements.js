@@ -1,7 +1,7 @@
 'use strict';
 
 //Datatable
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
   if (dt_ajax_table.length>0) {
@@ -13,7 +13,7 @@ $(function () {
       columns: [
         {data: 'title', name: 'title', width: '20%'},
         {data: 'created_by', name: 'created_by', width: '20%'},
-        {data: 'section_name', name: 'section_name', width: '20%'},
+        {data: 'section', name: 'section', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -262,10 +262,12 @@ $(function () {
   //   loadDT(dt_ajax_table, config);
   // })
   $(document).on('change', '.announcement_search', function() {
+    var selectedOption = $('#course_section option:selected');
     config.data = {
       sortby: $('#sort_by').val(),
-      section_id: $('#section_id').val(),
-      datatable:true
+      section_id: $('#course_section').val(),
+      university_program_id: selectedOption.data('program-id'),
+      datatable: true
     };
     loadDT(dt_ajax_table, config);
   })

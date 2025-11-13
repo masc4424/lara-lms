@@ -26,6 +26,7 @@ use App\Setting;
 use App\Models\UniversityProgramCourseModel;
 use App\CommonModel;
 use App\Models\ActivityLog;
+use App\ClientSettingsValueModel;
 
 class SchoolController extends Controller
 {
@@ -63,11 +64,15 @@ class SchoolController extends Controller
           $school = $school->get();
         }
 
-        $enableGps = DB::table('adm_client_settings_value')
-          ->where('client_id', Auth::user()->client_id)
+        $enableGps = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
           ->value('enable_gps_for_attendance');
 
         //dd($school);
+        if(permissionCheck(['department_list','All Permission'])){
+          $department_list = true;
+        } else{
+          $department_list = false;
+        }
         return DataTables::of($school)
               ->addIndexColumn()
               ->addColumn('name', function($row){
@@ -81,12 +86,12 @@ class SchoolController extends Controller
                     return $row->city_name ?? '-';
                 })
 
-              ->addColumn('action', function($row) use ($enableGps){
+              ->addColumn('action', function($row) use ($enableGps, $department_list){
                 $btn = '';
-                if(permissionCheck(['department_list','All Permission'])){
+                if($department_list){
                   $btn.= '<a href="'.route('school.DepartmentList',$row->school_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.School').'">'. __('adminstaticword.View').' '. __('adminstaticword.Department').'</a>';
                 }
-                if ($enableGps === 'y' && permissionCheck(['department_list','All Permission'])) {
+                if ($enableGps === 'y' && $department_list) {
                   $btn.= '<a href="javascript:void(0);" class="form-open ms-1"  data-title="'.$row->school_name.'" data-action="'.route('school.latlong',$row->school_id).'"><i class="text-primary ti ti-current-location"></i></a>';
                 }
                 return $btn;
@@ -118,15 +123,20 @@ class SchoolController extends Controller
           $department = $department->get();
         }
         // dd($department);
+        if(permissionCheck(['program_list','All Permission'])){
+          $program_list = true;
+        } else{
+          $program_list = false;
+        }
         return DataTables::of($department)
               ->addIndexColumn()
-              ->addColumn('name', function($row){
+              ->addColumn('name', function($row) use($program_list){
                 $name = '<a href="'.route('department.programList',$row->department_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->department_name.'</a>';
                 return $name;
               })
               ->addColumn('action', function($row){
                 $btn = '';
-                if(permissionCheck(['program_list','All Permission'])){
+                if($program_list){
                   $btn = '<a href="'.route('department.programList',$row->department_id).'" class="btn btn-primary btn-sm"  data-title=" '. __('adminstaticword.Department').'">'. __('adminstaticword.View').' '. __('adminstaticword.Program').'</a>';
                 }
                 return $btn;

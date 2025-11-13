@@ -49,7 +49,7 @@ class ExamVenueController extends Controller
       try
       {
         sleep(1);
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('en.name as exam_name', 'es.schedule_title', 'esd.examination_schedule_details_id', 'c.title as course_name')
         ->selectRaw('GROUP_CONCAT(v.name) as venue_name')
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
@@ -67,12 +67,16 @@ class ExamVenueController extends Controller
         if ($request->input('search.value')) {
           $result = $result->get();
         }
-
+        if(permissionCheck(['exam_venue.assign_exam_venue','All Permission'])){
+          $assign_exam_venue = true;
+        } else{
+          $assign_exam_venue = false;
+        }
         return DataTables::of($result)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($assign_exam_venue){
           $btn = '';
-          if(permissionCheck(['exam_venue.assign_exam_venue','All Permission'])){
+          if($assign_exam_venue){
             $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 
@@ -219,7 +223,7 @@ class ExamVenueController extends Controller
       try
       {
         sleep(1);
-        $result = DB::table('adm_tran_examination_schedule as es')
+        $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
         ->select('en.name as exam_name', 'es.schedule_title', 'esd.examination_schedule_details_id', 'c.title as course_name')
         ->selectRaw('GROUP_CONCAT(v.name) as venue_name')
         ->join('adm_mst_examination_name as en', 'en.examination_name_id', '=', 'es.examination_name_id')
@@ -238,11 +242,17 @@ class ExamVenueController extends Controller
           $result = $result->get();
         }
 
+        if(permissionCheck(['exam_venue.assign_exam_venue','All Permission'])){
+          $assign_exam_venue = true;
+        } else{
+          $assign_exam_venue = false;
+        }
+
         return DataTables::of($result)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
+        ->addColumn('action', function($row) use($assign_exam_venue){
           $btn = '';
-          if(permissionCheck(['exam_venue.assign_exam_venue','All Permission'])){
+          if($assign_exam_venue){
             $btn = '<div class="d-inline-block">
                       <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
 

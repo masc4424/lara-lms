@@ -80,7 +80,7 @@
         <i class="ti ti-eye me-1"></i>Show Report
       </button>
     </div> -->
-    <div class="accordion mt-2" id="accordionExample">
+    <div class="accordion mt-2 mb-4" id="accordionExample">
       <div class="card accordion-item">
         <h2 class="accordion-header" id="headingTwo">
           <button

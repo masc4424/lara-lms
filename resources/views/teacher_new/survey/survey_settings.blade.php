@@ -124,7 +124,7 @@
                         <div class="col mb-3">
                             <label for="start_time" class="form-label">Publish Date & Time <span class="text-danger">*</span></label>
                             <div class="form-group">
-                                <div class="input-group datetimepicker datetimepicker-disable-past" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
+                                <div class="input-group datetimepicker datetimepicker-disable-past  has-end-datetimepicker" id="dateTimePickerStart" data-enddatetimepicker="#dateTimePickerEnd">
                                     <input type="text" id="start_time" name="start_time" class="form-control" placeholder="DD-MM-YYYY HH:MM" value="{{ old('start_time', isset($row) && $row->start_time ? \Carbon\Carbon::parse($row->start_time)->format('d-m-Y H:i') : '') }}" autocomplete="off" data-input required>
                                     <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                                 </div>

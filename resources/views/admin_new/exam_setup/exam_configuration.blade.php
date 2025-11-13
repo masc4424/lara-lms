@@ -231,7 +231,7 @@ $exam_method = $exam_method;
 
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Total')}} {{__('adminstaticword.question')}} <span class="text-danger">*</span></label>
-					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt is-invalid" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1"/>
+					<input  required name="total_number_question[{{$i}}]" type="number" value="{{$total_number_question}}" data-index="{{$i}}" class="form-control total-number-question clear_txt" placeholder="" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" min="1"/>
 				</div>
 				<div class="col-md-3 col-xs-12">
 					<label class="form-label" for="total_number_question">{{__('adminstaticword.Pass')}} {{__('adminstaticword.Marks')}} <span class="text-danger">*</span></label>
@@ -247,7 +247,7 @@ $exam_method = $exam_method;
 					<div class="card m-1">
 						<div class="card-body px-2 py-2">
 							<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
-								<label class="form-label" for="have_negative_marks">Negetive Marking (by %)
+								<label class="form-label" for="have_negative_marks">Negative Marking (by %)
 									<i
                                     class="ti ti-help text-muted ti-xs"
                                     data-bs-toggle="tooltip"
@@ -264,7 +264,7 @@ $exam_method = $exam_method;
 						</div>
 					</div>
 					<div class="form-group mt-2 px-1">
-						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" min="0" max="100" type="number" class="form-control effect_on negative-marks" placeholder="Enter a negetive mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
+						<input value="{{$negative_marks}}" name="negative_marks[{{$i}}]" step="0.01" min="0" max="100" type="number" class="form-control effect_on negative-marks" placeholder="Enter a negative mark %" @if($have_negative_marks == 'off') disabled="disabled" @endif pattern="[0-9.]+" />
 					</div>
 				</div>
 				<div class="col-md-6 col-xs-12 partial-marks-container">

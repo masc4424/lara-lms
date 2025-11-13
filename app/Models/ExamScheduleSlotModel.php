@@ -18,5 +18,6 @@ class ExamScheduleSlotModel extends Model
         'is_active',
         'created_by',
         'updated_by',
+        'is_deleted'
     ];
 }

@@ -1,6 +1,6 @@
 'use strict';
 
-$(function () {
+window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax',
       page = $('.card-datatable').data('page'),
       ajaxUrl = $('.card-datatable').data('ajax-url');
@@ -35,20 +35,32 @@ $(function () {
         //   }
         // },
         {
-          targets: 5,
-          render: function (data, type, full, meta) {
-            var $status_number = full['is_active'];
-            var $status = {
-              'y': { title: 'Active', class: ' bg-label-success' },
-              'n': { title: 'Inactive', class: ' bg-label-danger' },
-            };
-            if (typeof $status[$status_number] === 'undefined') {
-              return data;
-            }
-            return (
-              '<span class="badge ' + $status[$status_number].class + '">' + $status[$status_number].title + '</span>'
-            );
+          targets: 4,
+          render: function(data, type, full, meta) {
+            return data ? data : '-';
           }
+        },
+        {
+          targets: 5,
+            render: function (data, type, full, meta) {
+              var isActive = full['is_active'];
+              var isFinalised = full['is_enrollment_finalise'];
+
+              if (isActive === 'y' && isFinalised === 'y') {
+                return '<span class="badge bg-label-info">Exam Enrollment Finalised</span>';
+              }
+
+              var $status = {
+                'y': { title: 'Active', class: ' bg-label-success' },
+                'n': { title: 'Inactive', class: ' bg-label-danger' },
+              };
+              
+              if (typeof $status[isActive] === 'undefined') {
+                return data;
+              }
+
+              return '<span class="badge' + $status[isActive].class + '">' + $status[isActive].title + '</span>';
+            }
         },
         { 
           targets: 6, 
@@ -134,10 +146,16 @@ $(function () {
   });
   $('#validation-form').validate({
     rules: {
+      exam_paper_format: {
+        required: true,
+      },
       examination_name_id: {
         required: true,
       },
       schedule_title: {
+        required: true,
+      },
+      application_end_date: {
         required: true,
       },
       start_date: {
@@ -147,6 +165,9 @@ $(function () {
         required: true,
       },
       term_id: {
+        required: true,
+      },
+      publish_date: {
         required: true,
       },
       /*program_id: {
@@ -159,11 +180,17 @@ $(function () {
       }
     },
     messages: {
+      exam_paper_format: {
+        required: "Please choose exam format",
+      },
       examination_name_id: {
         required: "Please choose examination name",
       },
       schedule_title: {
         required: "Please enter schedule title",
+      },
+      application_end_date: {
+        required: "Please choose a student application end date",
       },
       start_date: {
         required: "Please choose a start date",
@@ -176,6 +203,9 @@ $(function () {
       },
       program_id: {
         required: "Select a program",
+      },
+      publish_date :{
+        required: "Please Select a publish Date"
       },
       schedule_pdf: {
         required: "Please select a file",
@@ -203,6 +233,52 @@ $(function () {
         action = $(this).attr('action');
     Swal.fire({
       title: 'Are you sure you want to delete '+termText+' ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      cancelButtonText: 'No',
+      customClass: {
+        confirmButton: 'btn btn-primary me-3',
+        cancelButton: 'btn btn-label-secondary'
+      },
+      buttonsStyling: false
+    }).then(function (result) {
+      if (result.value) {
+        $.ajax({
+          url: action,
+          data: data,
+          type: 'POST',
+          success: function(response) {
+            if(response.error) {
+              toastr.error(response.error);
+            } else {
+              loadDT(dt_ajax_table, config);
+              Swal.fire({
+                title: response.success,
+                text:  response.success_details,
+                icon: 'success',
+                customClass: {
+                  confirmButton: 'btn btn-primary'
+                },
+                buttonsStyling: false
+              }); 
+            }
+          },
+          error: function(XMLHttpRequest, textStatus, errorThrown) {
+            toastr.error("Something went wrong! Please try again");
+          }
+        });
+      }
+    });    
+  });
+
+  $(document).on('submit', '.form-finalise', function(event) {
+    event.preventDefault();
+    var termText = $(this).data('title'),
+        data = $(this).serialize(),
+        action = $(this).attr('action');
+    Swal.fire({
+      title: 'Are you sure you want to finalize the ' + termText + ' for students?',
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes',
@@ -294,7 +370,10 @@ $(document).on("click", ".delete-course", function () {
                           },
                           buttonsStyling: false
                       }).then(() => {
-                          row.remove(); // Remove deleted course from UI
+                        //alert(row.data('row-course-id'));
+                         // row.data('row-course-id').remove(); // Remove deleted course from UI
+                          var courseId = row.data('row-course-id');
+                          $(`[data-row-course-id="${courseId}"]`).remove();
                       });
                   } else {
                       toastr.error(response.message);
@@ -410,6 +489,8 @@ $(document).on('click', '.form-open', function() {
                 var selectedSemester = $(this).val();
                 var nextUrl = $(this).data('next-url');
                 var courseSelect = $('#course_id');
+
+                var university_program_id = $('#university_program_id').val();
                 
                 // Clear and reset course dropdown
                 courseSelect.empty();
@@ -425,10 +506,17 @@ $(document).on('click', '.form-open', function() {
                         url: nextUrl,
                         data: {
                             program_id: selectedSemester,
+                            university_program_id: university_program_id,
                             term_id: $('input[name="term_id"]').val()
                         },
                         success: function(response) {
                             console.log('Course Response:', response);
+                            courseSelect.empty();
+                            courseSelect.empty().append(
+                                $('<option></option>')
+                                    .val('')
+                                    .text('-- Select Course --')
+                            );
                             if (response && Object.keys(response).length > 0) {
                                 $.each(response, function(id, title) {
                                     courseSelect.append(
@@ -461,3 +549,88 @@ $(document).on('click', '.form-open', function() {
   });
 });
 
+// Process Pre/Post Exam Automatically
+$(document).on('click', '.process-exam-auto', function(e) {
+  e.preventDefault();
+  
+  var scheduleId = $(this).data('schedule-id');
+  var button = $(this);
+  
+  if(!scheduleId) {
+    toastr.error('Schedule ID not found');
+    return;
+  }
+
+  Swal.fire({
+    title: 'Are you sure?',
+    text: 'This will process the pre/post exam automation for this schedule.',
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, Process',
+    cancelButtonText: 'Cancel',
+    customClass: {
+      confirmButton: 'btn btn-primary me-3',
+      cancelButton: 'btn btn-label-secondary'
+    },
+    buttonsStyling: false
+  }).then(function (result) {
+    if (result.value) {
+      // Disable button and show loading state
+      button.prop('disabled', true).text('Processing...');
+      
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: 'POST',
+        url: '/exam-schedule/process-automation',
+        data: {
+          examination_schedule_id: scheduleId
+        },
+        dataType: 'json',
+        success: function(response) {
+          button.prop('disabled', false).text('Process Pre/Post Exam Automatically');
+          
+          if(response.success) {
+            Swal.fire({
+              title: 'Success!',
+              text: response.message || 'Pre/Post exam automation processed successfully',
+              icon: 'success',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              buttonsStyling: false
+            });
+            
+            // Optionally reload the datatable
+            if(typeof loadDT !== 'undefined' && dt_ajax_table && config) {
+              loadDT(dt_ajax_table, config);
+            }
+          } else {
+            toastr.error(response.message || 'Failed to process automation');
+          }
+        },
+        error: function(xhr, textStatus, errorThrown) {
+          button.prop('disabled', false).text('Process Pre/Post Exam Automatically');
+          
+          var errorMessage = 'Something went wrong! Please try again.';
+          
+          if(xhr.responseJSON && xhr.responseJSON.message) {
+            errorMessage = xhr.responseJSON.message;
+          } else if(xhr.responseText) {
+            try {
+              var errorResponse = JSON.parse(xhr.responseText);
+              if(errorResponse.message) {
+                errorMessage = errorResponse.message;
+              }
+            } catch(e) {
+              // Keep default error message
+            }
+          }
+          
+          toastr.error(errorMessage);
+        }
+      });
+    }
+  });
+});

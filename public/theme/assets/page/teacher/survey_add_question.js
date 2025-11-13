@@ -1,3 +1,4 @@
+
 $(document).ready(function() {
     $('.select2').select2();
     
@@ -25,45 +26,7 @@ $(document).ready(function() {
     
     updateQuestionDisplay();
     
-    $('#add-question-btn').on('click', function() {
-        var wrapper = $('#questions-wrapper');
-        var count = parseInt(wrapper.data('count')) + 1;
-        wrapper.data('count', count);
-        
-        var optionsHtml = '';
-        coOptions.forEach(function(co) {
-            optionsHtml += `<option value="${co.id}">${co.name}</option>`;
-        });
-        
-        var html = `
-            <div class="question-item">
-                <div class="row align-items-start">
-                    <!-- Question input -->
-                    <div class="col-md-6 mb-3">
-                        <label for="question_${count}" class="form-label">Q${count}</label>
-                        <input type="text" id="question_${count}" name="questions[]" class="form-control" placeholder="Enter your question" value="">
-                    </div>
-                    <!-- COs and Remove button -->
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">COs</label>
-                        <div class="d-flex gap-2">
-                            <select name="cos_${count}[]" class="form-select select2 co-select flex-grow-1" multiple>
-                                ${optionsHtml}
-                            </select>
-                            <button type="button" class="btn bg-label-secondary rounded-circle p-2 text-black remove-question">
-                                <i class="ti ti-x"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        wrapper.append(html);
-        $('.select2').select2();
-        updateQuestionDisplay();
-        addSelectValidation();
-    });
+  
     
     $(document).on('click', '.remove-question', function() {
         var wrapper = $('#questions-wrapper');
@@ -92,39 +55,52 @@ $(document).ready(function() {
     // }
    
     $('#questionForm').validate({
-        ignore: [], 
-        rules: {
-            'questions[]': {
-                required: true
-            }
-        },
-        messages: {
-            'questions[]': {
-                required: "Please enter question"
-            }
-        },
+        ignore: [],
         errorElement: 'span',
         errorPlacement: function(error, element) {
             error.addClass('invalid-feedback');
-            if (element.hasClass('select2') || element.hasClass('co-select')) {
-                // Place error below the Select2 container
-                var parent = element.closest('.mb-3');
-                error.appendTo(parent);
-            } else {
-                element.closest('.mb-3').append(error);
-            }
+            element.closest('.mb-3').append(error);
         },
         highlight: function(element, errorClass, validClass) {
             $(element).addClass('is-invalid');
-            if ($(element).hasClass('select2') || $(element).hasClass('co-select')) {
-                $(element).next('.select2-container').addClass('is-invalid');
-            }
         },
         unhighlight: function(element, errorClass, validClass) {
             $(element).removeClass('is-invalid');
-            if ($(element).hasClass('select2') || $(element).hasClass('co-select')) {
-                $(element).next('.select2-container').removeClass('is-invalid');
+        },
+        submitHandler: function(form) {
+            var valid = true;
+            $('input[name="questions[]"]').each(function() {
+                if ($(this).val().trim() === '') {
+                    $(this).addClass('is-invalid');
+                    if (!$(this).next('.invalid-feedback').length) {
+                        $(this).after('<span class="invalid-feedback">Please enter question</span>');
+                    }
+                    valid = false;
+                } else {
+                    $(this).removeClass('is-invalid');
+                    $(this).next('.invalid-feedback').remove();
+                }
+            });
+            
+            if (valid) {
+                form.submit();
+            } else {
+                $('button[type="submit"]').prop('disabled', false);
             }
+        }
+
+
+
+    });
+    $(document).on('input blur', 'input[name="questions[]"]', function() {
+        if ($(this).val().trim() === '') {
+            $(this).addClass('is-invalid');
+            if (!$(this).next('.invalid-feedback').length) {
+                $(this).after('<span class="invalid-feedback">Please enter question</span>');
+            }
+        } else {
+            $(this).removeClass('is-invalid');
+            $(this).next('.invalid-feedback').remove();
         }
     });
     
@@ -133,4 +109,23 @@ $(document).ready(function() {
     $('select.co-select').on('change', function() {
         $(this).valid(); 
     });
+    $('#add-question-btn').on('click', function () {
+        var wrapper = $('#questions-wrapper');
+        var count = parseInt(wrapper.data('count')) + 1;
+        wrapper.data('count', count);
+
+        $.ajax({
+            url: questionRow,
+            method: 'GET',
+            data: { index: count },
+            success: function (response) {
+                wrapper.append(response);
+                updateQuestionDisplay();
+            },
+            error: function () {
+                alert('Unable to add question.');
+            }
+        });
+    });
 });
+

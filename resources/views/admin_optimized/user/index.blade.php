@@ -79,20 +79,38 @@
                             </a>
                           </li>
                           @endif
-                          @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
-                          <li>
-                            <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
-                              <i class="ti ti-refresh me-1"></i> Sync to Central Server
-                            </a>
-                          </li>
+                          @if(permissionCheck(['sync_central_domain_enable','All Permission']))
+                            @if(checkMailConfiguration('sync_central_domain_enable') == 'y')
+                            <li>
+                              <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.user-pending-sync-central', $user_type) }}">
+                                <i class="ti ti-refresh me-1"></i> Sync to Central Server
+                              </a>
+                            </li>
+                            @endif
                           @endif
                           @if(permissionCheck(['bulk_reset_password_by_dob','All Permission']))
-                          <li>
-                            <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
-                              <i class="ti ti-info-circle me-1"></i> Update Password by DOB(DDMMYYYY)
-                            </a>
-                          </li>
+                            @if((!$is_staff) && (!$is_teacher))
+                              <li>
+                                <a class="dropdown-item btn-label-primary pt-2 pb-2" href="{{ route('user.bulk_reset_password_student') }}">
+                                  <i class="ti ti-info-circle me-1"></i> 
+                                  @if($update_password_settings == 'dob')
+                                    Update Password by DOB(DDMMYYYY)
+                                  @elseif($update_password_settings == 'id')
+                                    Change password to SID
+                                  @endif
+                                </a>
+                              </li>
+                            @endif
                           @endif
+                          @if(permissionCheck(['student_verify','All Permission']))
+                            @if((!$is_staff) && (!$is_teacher))
+                            <li>
+                              <a class="dropdown-item btn-label-warning pt-2 pb-2" href="{{ route('user.bulk_reset_verification_student') }}">
+                                <i class="ti ti-shield-check text-warning me-1"></i> Student Verify
+                              </a>
+                            </li>
+                            @endif
+                          @endif 
                         </ul>
 
 
@@ -202,6 +220,7 @@
                 <option value="0">{{ __('adminstaticword.Deactive') }}</option>
               </select>
             </div>
+            @if((!$is_student))
             <div class="col-md-3 mb-4">
               <select id="role" name="role" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Role') }}">
                 <option value="">{{ __('adminstaticword.Role') }}</option>
@@ -210,6 +229,7 @@
                 @endforeach
               </select>
             </div>
+            @endif
             <div class="col-md-3 mb-4">
               <select id="verified" name="verified" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Verification') }}">
                 <option value="">{{ __('adminstaticword.Verification') }}</option>
@@ -236,14 +256,15 @@
         <tr>
           <th></th>
           <th>{{ __('adminstaticword.Name') }}</th>
-          <th>{{ __('adminstaticword.Role') }}</th>
+          <th>{{ __('adminstaticword.Email') }}</th>
+          <th>{{ __('adminstaticword.DOB') }}</th>
           @if(($is_staff) || ($is_teacher))
           <th>{{ __('adminstaticword.Account') }}</th>
           @else
           <th>{{ __('adminstaticword.Program') }}</th>
+          {{-- <th>{{ __('adminstaticword.Section') }}</th> --}}
           @endif
-          <th>{{ __('adminstaticword.Email') }}</th>
-          <th>{{ __('adminstaticword.DOB') }}</th>
+          <th>{{ __('adminstaticword.Role') }}</th>
           <th>{{ __('adminstaticword.Mobile') }}</th>
           <th>{{ __('adminstaticword.Verification') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>

@@ -40,25 +40,25 @@
   <div class=" row">
     <div class="col-md-8 col-xs-8 col-sm-8">
       <table class="table ms-4">
-              <tbody>
-              <tr>
-                <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
-                {{-- <td><b>Program: </b>{{ $schedule->university_program_name }}</td> --}}
-                <td></td>
-              </tr>
-              <tr>
-                <td><b>Student Name: </b>{{ $schedule->full_name }}</td>
-                <td><b>Sex: </b>{{ $schedule->gender_name }}</td>
-              </tr>
-              <tr>
-                <td><b>Father Name: </b>{{ $schedule->fathers_name }}</td>
-                <td><b>DOB: </b>{{date('d-M-Y',strtotime($schedule->student_dob))}}</td>
-              </tr>
-              <tr>
-                <td colspan="2" style="    height: 125px;"><b>Address: </b>{{ $schedule->address }}</td>
-              </tr>
-              </tbody>
-            </table>
+        <tbody>
+        <tr>
+          <td><b>ENROLLMENT NO : {{ $schedule->registration_no }}</b></td>
+          {{-- <td><b>Program: </b>{{ $schedule->university_program_name }}</td> --}}
+          <td></td>
+        </tr>
+        <tr>
+          <td><b>Student Name: </b>{{ $schedule->full_name }}</td>
+          <td><b>Sex: </b>{{ $schedule->gender_name }}</td>
+        </tr>
+        <tr>
+          <td><b>Father Name: </b>{{ $schedule->fathers_name }}</td>
+          <td><b>DOB: </b>{{date('d-M-Y',strtotime($schedule->student_dob))}}</td>
+        </tr>
+        <tr>
+          <td colspan="2" style="    height: 125px;"><b>Address: </b>{{ $schedule->address }}</td>
+        </tr>
+        </tbody>
+      </table>
     </div>
     <div class="col-md-4 col-xs-4 col-sm-4">
       <div class="flex-shrink-0 mt-n2 mx-sm-0 mx-auto ms-sm-4">
@@ -70,7 +70,7 @@
     {{--  <img src="{{ $schedule->student_img }}" class="d-block h-auto ms-0 ms-sm-4 rounded user-profile-img" alt="{{ $schedule->full_name }}" data-app-light-img="{{ $schedule->student_img }}" data-app-dark-img="{{ $schedule->student_img }}" style="width:150px;"> !--}}
 
       @if(!empty($schedule->student_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$schedule->student_img))
-          <img src="{{AWS_PATH_SHOW}}/profile_img/{{$schedule->student_img}}" alt="user-avatar" class="d-block w-px-150 h-px-150 rounded" id="uploadedAvatar">
+          <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$schedule->student_img)}}" alt="user-avatar" class="d-block w-px-150 h-px-150 rounded" id="uploadedAvatar">
         @else
           {!! default_user_profile_image($schedule->full_name,'w-px-150 h-px-150','uploadedAvatar') !!}
         @endif

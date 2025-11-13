@@ -66,12 +66,9 @@ class ResultProcessController extends Controller
     if($request->ajax())
     {
       $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
-                                           ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
-                                           ->Join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_id','adm_tran_examination_schedule.examination_schedule_id')
-                                           ->Join('adm_tran_tab2 as tt','tt.examination_schedule_details_id','esd.examination_schedule_details_id')
                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
-                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
-                                           ->selectRaw('4 as prcess_student,2 as in_process_student,1 as process_for_faild,10 as total_student')
+                                           ->where('term.is_active', 'y')
+                                           ->select('adm_tran_examination_schedule.*')
                                            ->orderBy('adm_tran_examination_schedule.examination_schedule_id', 'desc');
 
       //$result =  DB::select($sql);
@@ -89,14 +86,37 @@ class ResultProcessController extends Controller
         
         return DataTables::of($exam_schedules)
         ->addIndexColumn()
-        ->addColumn('action', function($row){
-          $btn ='';
-          if(permissionCheck(['admin_result_process_button', 'All Permission'])){
-              $btn .= '<a href="'.route('result_process.process',[$row->examination_schedule_id]).'" class="btn btn-primary btn-sm" data-title="Student Attendance">Process</a>';
-          }
-          return $btn;
+        ->addColumn('paper_result', function($row){
+            return '<a href="'.route('result_process-paper', [$row->examination_schedule_id]).'" 
+                      class="btn btn-sm" title="View Paper Specific Result Process">
+                        <i class="ti ti-eye text-primary"></i>
+                    </a>';
         })
-        ->rawColumns(['action'])
+        // ->addColumn('action', function($row){
+        //   $btn ='';
+        //   // if(permissionCheck(['admin_result_process_button', 'All Permission'])){
+        //   //     $btn .= '<a href="'.route('result_process.process',[$row->examination_schedule_id]).'" class="btn btn-primary btn-sm" data-title="Student Attendance">Process</a>';
+        //   // }
+        //     $btn .= '<button 
+        //               class="btn btn-primary btn-sm result-process-btn"
+        //               data-schedule_id="'.$row->examination_schedule_id.'"
+        //           >Process</button>';
+        //   return $btn;
+        // })
+        ->addColumn('action', function($row){
+            if ($row->is_result_process === 'p') {
+                return '<span class="badge bg-label-warning text-dark">In Progress</span>';
+            } elseif ($row->is_result_process === 'y') {
+                return '<span class="badge bg-label-success">Completed</span>';
+            } else {
+                return '<button 
+                          class="btn btn-primary btn-sm result-process-btn"
+                          data-schedule_id="'.$row->examination_schedule_id.'"
+                        >Process</button>';
+            }
+        })
+
+        ->rawColumns(['action', 'paper_result'])
         ->make(true);
       }
       else
@@ -132,6 +152,113 @@ class ResultProcessController extends Controller
     }
 
   }
+
+  public function scheduleSpecificResultProcess(Request $request)
+  {
+      if ($request->isMethod('post')) {
+          try {
+            //   DB::beginTransaction();
+
+              $schedule_id = $request->schedule_id;
+              
+
+              DB::statement('CALL sp_process_grade_card_genarate(?, ?, ?, ?, ?, ?, ?)', [
+                  0,                 
+                  $schedule_id,       
+                  0,
+                  0,
+                  0,                  
+                  0,                  
+                  0                   
+              ]);
+
+            //   DB::commit();
+              return response()->json(['status' => 'success', 'message' => 'Schedule specific result processed successfully.']);
+          } catch (\Exception $e) {
+            //   DB::rollBack();
+              return response()->json(['status' => 'error', 'message' => 'Failed to execute SP.', 'error' => $e->getMessage()], 500);
+          }
+      }
+
+      return response()->json(['status' => 'error', 'message' => 'Invalid request method'], 405);
+  }
+
+  
+
+  public function paperSpecificResultpage(Request $request, $var_examination_schedule_id)
+  {
+      if ($request->ajax()) {
+        $data = ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
+          ->join('adm_mst_courses as course', 'course.mst_courses_id', '=', 'esd.mst_courses_id')
+          ->where('esd.examination_schedule_id', $var_examination_schedule_id)
+          ->where('esd.is_active', 'y')
+          ->select(
+              'esd.examination_schedule_details_id',
+              'course.course_name',
+              'esd.is_result_process'
+          )
+          ->orderByRaw("FIELD(esd.is_result_process, 'n', 'p', 'y')")
+          ->get();
+
+
+          return DataTables::of($data)
+              ->addIndexColumn()
+              ->addColumn('action', function($row) {
+                  if ($row->is_result_process === 'p') {
+                      return '<span class="badge bg-label-warning">In Progress</span>';
+                  } elseif ($row->is_result_process === 'y') {
+                      return '<span class="badge bg-label-success">Completed</span>';
+                  } else {
+                      return '<button 
+                                  class="btn btn-primary btn-sm paper-result-process-btn"
+                                  data-id="'.$row->examination_schedule_details_id.'"
+                              >Process</button>';
+                  }
+              })
+
+              ->rawColumns(['action'])
+              ->make(true);
+      } else {
+          $this->data['schedule_id'] = $var_examination_schedule_id;
+          $this->data['schedule_list'] = ExamScheduleModel::where('client_id', Auth::User()->client_id)->get();
+
+          return view(view_admin . '.result_process.paper_specific_result_page', $this->data);
+      }
+  }
+
+  public function paperSpecificResultProcess(Request $request)
+  {
+      if ($request->isMethod('post')) {
+          try {
+            //   DB::beginTransaction();
+
+             $examScheduleDetailId = $request->examination_schedule_details_id;
+              
+
+              DB::statement('CALL sp_process_grade_card_genarate(?, ?, ?, ?, ?, ?, ?)', [
+                  0,                 
+                  0,       
+                  $examScheduleDetailId,
+                  0,
+                  0,                  
+                  0,                  
+                  0                   
+              ]);
+
+            //   DB::commit();
+              return response()->json(['status' => 'success', 'message' => 'Schedule specific result processed successfully.']);
+          } catch (\Exception $e) {
+            //   DB::rollBack();
+              return response()->json(['status' => 'error', 'message' => 'Failed to execute SP.', 'error' => $e->getMessage()], 500);
+          }
+      }
+
+      return response()->json(['status' => 'error', 'message' => 'Invalid request method'], 405);
+  }
+
+
+
+
 
   
 

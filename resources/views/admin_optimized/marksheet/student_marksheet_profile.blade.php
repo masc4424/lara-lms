@@ -33,7 +33,7 @@
 <div class="row">
   <div class="d-flex justify-content-between">
     <h4 class="card-header">
-      <a href="javascript:history.back();">
+      <a href="{{ $back_url }}">
         <i class="ti ti-arrow-left text-muted"></i>
       </a>
       {{ __('adminstaticword.View') }} {{ __('adminstaticword.SemesterGradeCard') }}
@@ -47,15 +47,17 @@
     </h4>
     <div class="align-items-md-end d-flex gap-2 justify-content-end">
       <div>
-        <select id="program_student_id" name="program_student_id" class="form-select select2">
-          @foreach ($program_students as $ps)
-            <option value="{{ $ps->program_student_id }}" {{ $ps->program_student_id == $program_student_id ? 'selected' : '' }}>
-                {{ $ps->student_name }}
+        <select id="student_id" name="student_id" class="form-select select2">
+          @foreach ($course_students as $ps)
+            <option value="{{ $ps->student_id }}" {{ $ps->student_id == $student_id ? 'selected' : '' }}>
+              {{ $ps->student_name }}
             </option>
           @endforeach
         </select>
       </div>
-      <a href="{{route('student_marksheet_print.marksheet_print', $program_student_id)}}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>Print</a>        
+      @if($marksheets->isNotEmpty() && $marksheets->first()->marksheet_type == 'f')
+        <a href="{{ route('student_marksheet_print.marksheet_print', $student_id) }}" class="btn btn-primary"><i class="ti ti-printer me-1"></i>{{ __('adminstaticword.Print') }}</a>
+      @endif
     </div>
   </div>
 </div>
@@ -65,13 +67,13 @@
       <div class="card-body">
         <div class="customer-avatar-section">
           <div class="d-flex align-items-center flex-column">
-            <!-- @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
+            {{-- <!-- @if(!empty($user->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$user->user_img))
               <img src="{{AWS_PATH_SHOW}}/profile_img/{{$user->user_img}}" alt="user-avatar" class="d-block w-px-100 h-px-100 rounded" id="uploadedAvatar">
             @else
               {!! default_user_profile_image($user['short_name'] ?? 'NA', 'w-px-100 h-px-100', 'uploadedAvatar') !!}
-            @endif -->
-            @if(!empty($student) && !empty($student->user_img))
-              <img src="{{ AWS_PATH_SHOW }}/profile_img/{{$student->user_img}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
+            @endif --> --}}
+            @if(!empty($student) && !empty($student->user_img) && App\Helpers\ImageHelper::file_exists_check('profile_img/'.$student->user_img))
+              <img src="{{App\Helpers\ImageHelper::file_get_path('profile_img/'.$student->user_img)}}" alt="Avatar" class="d-block w-px-100 h-px-100 rounded-circle" height="110" width="110">
             @else
               <div class="d-flex align-items-center justify-content-center rounded bg-label-primary text-white w-px-100 h-px-100" style="font-size: 2.5rem;">
               {{ strtoupper($student->student_short_name) }}
@@ -144,7 +146,7 @@
   </div>
   <div class="col-xl-8 col-lg-7 col-md-7 order-0 order-md-1">
     <div class="card">
-      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['program_student_id' => $program_student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
+      <div class="card-datatable table-responsive" data-ajax-url="{{ route('grading-certificate.marksheet.student_marksheet_profile', ['student_id' => $student_id]) }}" data-page="{{__('adminstaticword.Marksheet')}}">
         <table class="datatables-ajax table">
           <thead>
             <tr>

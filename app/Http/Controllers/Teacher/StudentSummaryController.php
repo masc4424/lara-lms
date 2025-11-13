@@ -16,6 +16,14 @@ use QuestionModel;
 use App\ExaminationResultDetailsModel;
 use App\AssignExamTeacherStudentModel;
 use App\Models\ActivityLog;
+use App\AssignExamStudentModel;
+use App\AssignExamTeacherModel;
+use App\StudentExaminationModel;
+use App\Models\Tab2;
+use App\ExaminationModel;
+use App\ExaminationQuestionModel;
+use App\CourseUser;
+use App\ExaminationConfigurationDetailsModel;
 use Carbon\Carbon;
 
 class StudentSummaryController extends Controller
@@ -31,8 +39,7 @@ class StudentSummaryController extends Controller
       try
       {
         // Step 1: Subquery for t_s_status
-        $t_s_status = DB::table('adm_tran_examination')
-        ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+        $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
         ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
         ->join('adm_tran_assign_exam_teacher as et', function ($join) {
             $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
@@ -61,13 +68,12 @@ class StudentSummaryController extends Controller
         ->groupBy('adm_tran_examination.examination_id')
         ->having('adm_tran_examination.examination_id', $id);
 
-        $assign_exam_teacher_id = DB::table('adm_tran_assign_exam_teacher')
-          ->where('examination_id', $id)
+        $assign_exam_teacher_id = AssignExamTeacherModel::where('examination_id', $id)
           ->where('teacher_id', Auth::User()->id)
           ->value('assign_exam_teacher_id');
         // dd($t_s_status);
         // Step 2: Main Query
-        $examinations = DB::table('adm_tran_assign_exam_teacher_student as tc_al')
+        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
           ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->join('users as u', 'u.id', '=', 'aes.student_id')
           ->where('u.user_type', '=', 's')
@@ -81,7 +87,7 @@ class StudentSummaryController extends Controller
           ->joinSub($t_s_status, 't_s_status', function ($join) {
               $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
           })
-          ->leftJoin('adm_tran_result_details as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+          ->leftJoin('adm_tran_result_details_tab_entry as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
           ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
             $join->on('cs.user_id', '=', 'aes.student_id')
               ->where('cs.course_id', $id);
@@ -241,7 +247,7 @@ class StudentSummaryController extends Controller
       //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
       // dd($this->data['id']);
-      $this->data['exam_details'] = DB::table('adm_tran_examination as e')
+      $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
           ->selectRaw("
             e.examination_id,
             e.name,
@@ -311,7 +317,7 @@ class StudentSummaryController extends Controller
           ->first();
 
       // dd($this->data['exam_details']);
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -325,7 +331,7 @@ class StudentSummaryController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
                             ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
                             ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
                             ->join('users as u', 'u.id', '=', 'aes.student_id')
@@ -345,13 +351,13 @@ class StudentSummaryController extends Controller
   public function checkBulkPapers(Request $request, $exam_type, $id)
   {
       $this->data['id'] = $id;
-      if(!DB::table('adm_tran_examination')->where('examination_id',$id)->exists()) {
+      if(!ExaminationModel::where('examination_id',$id)->exists()) {
         return redirect()->route('admin.index')->withErrors('No examination found from this id');
       }
-      $exam_method = DB::table('adm_tran_examination')->where('examination_id',$id)->first('exam_method')->exam_method;
+      $exam_method = ExaminationModel::where('examination_id',$id)->first('exam_method')->exam_method;
       if($exam_method == 'on')
       {
-        $exam_details = DB::table('adm_tran_examination as e')
+        $exam_details = ExaminationModel::from('adm_tran_examination as e')
             ->selectRaw("
                 e.examination_id,
                 e.name,
@@ -413,14 +419,13 @@ class StudentSummaryController extends Controller
             ->groupBy('e.examination_id')
             ->first();
 
-        $question_groups = DB::table('adm_mst_examination_configuration_details as ecd')
+        $question_groups = ExaminationConfigurationDetailsModel::from('adm_mst_examination_configuration_details as ecd')
                              ->join('adm_mst_examination_configuration as ec', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
                              ->join('adm_tran_examination as e', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
                              ->where('e.examination_id',$id)
                              ->get(['ecd.examination_configuration_details_id','ecd.group_name','ecd.max_attempt_question','ecd.total_number_question']);
 
-        $assign_exam_teacher_id = DB::table('adm_tran_assign_exam_teacher')
-                            ->where('examination_id', $id)
+        $assign_exam_teacher_id = AssignExamTeacherModel::where('examination_id', $id)
                             ->where('teacher_id', Auth::id())
                             ->value('assign_exam_teacher_id');
 
@@ -475,7 +480,7 @@ class StudentSummaryController extends Controller
           return $data;
         })->values();
 
-        $questions = DB::table('adm_tran_examination_question')->where('examination_id', $id)->get();
+        $questions = ExaminationQuestionModel::where('examination_id', $id)->get();
       }
       //dd($students_given_exam);
       $this->data['exam_details'] = $exam_details;
@@ -483,7 +488,7 @@ class StudentSummaryController extends Controller
       $this->data['question_groups'] = $question_groups;
       $this->data['questions'] = $questions;
       $this->data['students_given_exam'] = $students_given_exam;
-      $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+      $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
                       ->where('cu.client_id', Auth::user()->client_id)
@@ -497,7 +502,7 @@ class StudentSummaryController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
       return view(theme_teacher.'.paper_check.bulk_papers',$this->data);
@@ -510,7 +515,7 @@ class StudentSummaryController extends Controller
       $current_time = \Carbon\Carbon::now();
       
       // Update end_at for students where current time > scheduled end time and end_at is null
-      DB::table('adm_tran_assign_exam_student as aes')
+      AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
         ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
             $join->on('elps.examination_id', '=', 'aes.examination_id')
                 ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
@@ -535,10 +540,10 @@ class StudentSummaryController extends Controller
   public function checkEditBulkPapers(Request $request, $exam_type, $id)
   {
     $this->data['id'] = $id;
-    $exam_method = DB::table('adm_tran_examination')->where('examination_id',$id)->first('exam_method')->exam_method;
+    $exam_method = ExaminationModel::where('examination_id',$id)->first('exam_method')->exam_method;
     if($exam_method == 'on')
     {
-      $exam_details = DB::table('adm_tran_examination as e')
+      $exam_details = ExaminationModel::from('adm_tran_examination as e')
                         ->selectRaw("
                           e.examination_id,
                           e.name,
@@ -626,7 +631,7 @@ class StudentSummaryController extends Controller
         return $data;
       })->values();
 
-      $questions = DB::table('adm_tran_examination_question as eq')
+      $questions = ExaminationQuestionModel::from('adm_tran_examination_question as eq')
                      ->join('adm_tran_question as q', 'q.question_id','eq.question_id')
                      ->where('eq.examination_id', $id)->get(['eq.*','q.question_type_id']);
     }
@@ -634,7 +639,7 @@ class StudentSummaryController extends Controller
     $this->data['exam_details'] = $exam_details;
     $this->data['questions'] = $questions;
     $this->data['students_given_exam'] = $students_given_exam;
-    $this->data['sections'] = DB::table('adm_trn_course_user as cu')
+    $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                     ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                     ->join('users', 'users.id', '=', 'cu.user_id')
                     ->where('cu.client_id', Auth::user()->client_id)
@@ -648,7 +653,7 @@ class StudentSummaryController extends Controller
                     ->groupBy('cu.section_id', 'sec.name')
                     ->select('cu.section_id', 'sec.name')
                     ->get();
-    $this->data['result_details'] =  DB::table('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
+    $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')->where('aets.examination_id',$id)
                           ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                           ->first();
     return view(theme_teacher.'.paper_check.edit_bulk_papers',$this->data);
@@ -656,7 +661,7 @@ class StudentSummaryController extends Controller
 
   public function saveBulkPapers(Request $request, $exam_type, $id)
   {
-    $exam_details = DB::table('adm_tran_examination')->where('examination_id',$id)->first();
+    $exam_details = ExaminationModel::where('examination_id',$id)->first();
     if($request->isMethod('post')) {
       DB::beginTransaction();
       try {
@@ -690,7 +695,7 @@ class StudentSummaryController extends Controller
                 'answer_status' => $answer_status,
                 'updated_by' => $teacherId
               ];
-              $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('question_id',$question['question_id']);
+              $result_object = ExaminationResultDetailsModel::where('assign_exam_student_id',$student_marks['assign_exam_student_id'])->where('question_id',$question['question_id']);
               if($result_object->exists())
               {
                 //dd($update_inputs);
@@ -700,7 +705,8 @@ class StudentSummaryController extends Controller
               }
               else
               {
-                $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+                $insertId = ExaminationResultDetailsModel::create($insert_inputs)->result_details_id;
+
                 //ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
               }
             }
@@ -801,7 +807,7 @@ class StudentSummaryController extends Controller
           
           if ($student_id) {
               // Get student exam data with additional fields needed by save_evaluation
-              $student_data = DB::table('adm_tran_assign_exam_student as aes')
+              $student_data = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
                   ->join('users as u', 'u.id', '=', 'aes.student_id')
                   ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
                   ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
@@ -818,15 +824,14 @@ class StudentSummaryController extends Controller
               
               if ($student_data) {
                   // Calculate total score for the student
-                  $total_score = DB::table('adm_tran_result_details')
-                      ->where('assign_exam_student_id', $student_id)
+                  $total_score = ExaminationResultDetailsModel::where('assign_exam_student_id', $student_id)
                       ->sum('weightage');
                   
                   // Add score to student data
                   $student_data->student_score = $total_score ?? 0;
                   
                   // Get questions and marks for this student
-                  $questions = DB::table('adm_tran_student_examination as se')
+                  $questions = StudentExaminationModel::from('adm_tran_student_examination as se')
                       ->join('adm_tran_examination_question as eq', 'eq.question_id', '=', 'se.question_id')
                       ->join('adm_tran_question as q', 'q.question_id', '=', 'se.question_id')
                       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'se.examination_configuration_details_id')
@@ -885,7 +890,7 @@ class StudentSummaryController extends Controller
       $exam_configuration_id = $request->exam_configuration_id;
       $examination_schedule_details_id = $request->examination_schedule_details_id;
       $registration_no = $request->registration_no;
-      $assign_exam_student = DB::table('adm_tran_assign_exam_student')->where('assign_exam_student_id',$assign_exam_student_id)->first();
+      $assign_exam_student = AssignExamStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->first();
       
       try {
           foreach($request->questions as $question)
@@ -917,7 +922,7 @@ class StudentSummaryController extends Controller
                   'updated_by' => $teacherId
               ];
               
-              $result_object = DB::table('adm_tran_result_details')->where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
+              $result_object = ExaminationResultDetailsModel::where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
               
               if($result_object->exists())
               {
@@ -927,7 +932,7 @@ class StudentSummaryController extends Controller
               }
               else
               {
-                  $insertId = DB::table('adm_tran_result_details')->insertGetId($insert_inputs);
+                  $insertId = ExaminationResultDetailsModel::create($insert_inputs)->result_details_id;
                   ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
               }
           }
@@ -935,14 +940,12 @@ class StudentSummaryController extends Controller
           /*update status :  p = Partial Complete, c = Complete*/
           AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
           
-          $total_marks = DB::table('adm_tran_result_details')
-                          ->select(DB::raw('SUM(weightage) AS total_marks'))
+          $total_marks = ExaminationResultDetailsModel::select(DB::raw('SUM(weightage) AS total_marks'))
                           ->where('assign_exam_student_id',$assign_exam_student_id)->first('total_marks')->total_marks;
           
           if($total_marks)
           {
-              $result_final_object = DB::table('adm_tran_tab2')
-                                      ->where('examination_schedule_details_id',$examination_schedule_details_id)
+              $result_final_object = Tab2::where('examination_schedule_details_id',$examination_schedule_details_id)
                                       ->where('registration_no',$registration_no);
               
               $insert_tab2_inputs = [
@@ -966,9 +969,10 @@ class StudentSummaryController extends Controller
               }
               else if($examination_schedule_details_id > 0)
               {
-                  $insertId = DB::table('adm_tran_tab2')->insertGetId($insert_tab2_inputs);
+                  $insertId = Tab2::create($insert_tab2_inputs)->tab2_id;
                   ActivityLog::create_activity_log('create', 'Tab2 Details', $insertId); 
               }
+              
           }        
           
           // Always return JSON response for modal
