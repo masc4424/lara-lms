@@ -536,7 +536,6 @@ class ExamScheduleController extends Controller
         //   return redirect()->back()->with('success', 'Student successfully freezed for exam enrollment');
       } catch (\Exception $e) {
           DB::rollBack();
-          Log::error('Finalise Error: ' . $e->getMessage());
           return redirect()->back()->with('error', 'Finalisation failed.');
       }
   }
