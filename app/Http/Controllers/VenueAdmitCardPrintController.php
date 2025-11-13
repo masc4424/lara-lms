@@ -132,7 +132,7 @@ class VenueAdmitCardPrintController extends Controller
   //   //}
   // }
 
-  public function all_card_print(Request $request, $id)
+  public function all_card_print(Request $request, $id, $university_program_id = null, $program_id = null)
   {
     $exam_schedule_students = DB::table('adm_tran_exam_schedule_student as ess')
       ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
@@ -181,8 +181,17 @@ class VenueAdmitCardPrintController extends Controller
           'atsac.*',
           'u.identification_number_of',
           'ace.signature as asst_controller_signature',
-          'ce.signature as controller_examination_signature'
-      )
+          'ce.signature as controller_examination_signature',
+      );
+      if ($university_program_id) {
+          $exam_schedule_students->where('ps.university_program_id', $university_program_id);
+      }
+
+      if ($program_id) {
+          $exam_schedule_students->where('ps.program_id', $program_id);
+      }
+
+       $exam_schedule_students = $exam_schedule_students
       ->orderBy('u.full_name')
       ->orderBy('c.course_code')
       ->get();
@@ -190,8 +199,38 @@ class VenueAdmitCardPrintController extends Controller
     $schedule_array = $exam_schedule_students->groupBy('registration_no');
 
     $this->data['schedule_array'] = $schedule_array;
+    $this->data['examination_schedule_id'] = $id;
     $this->data['client_details'] = ClientModel::find(Auth::user()->client_id);
+    $this->data['programs'] = UniversityProgramModel::getClientProgram();
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    $this->data['university_program_id'] = $university_program_id;
+    $this->data['program_id'] = $program_id;
+    // $this->data['term_categories'] = ProgramModel::getClientProgram();
+    // dd($this->data['term_categories']);
+
+    if ($university_program_id) {
+        // Get university program details
+        $program_details = UniversityProgramModel::where('client_id', Auth::user()->client_id)
+            ->where('university_program_id', $university_program_id)
+            ->first();
+
+        if ($program_details && $program_details->duration) {
+            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+                ->where('program_id', '<=', $program_details->duration)
+                ->where('is_active', 'y')
+                ->orderBy('program_id', 'asc')
+                ->get();
+        } else {
+            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+                ->where('is_active', 'y')
+                ->get();
+        }
+    } else {
+        $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->get();
+    }
 
     return view(view_admin.'.admit_card_print.card_print', $this->data);
   }
