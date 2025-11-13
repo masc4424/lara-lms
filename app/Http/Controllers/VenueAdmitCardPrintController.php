@@ -132,7 +132,7 @@ class VenueAdmitCardPrintController extends Controller
   //   //}
   // }
 
-  public function all_card_print(Request $request, $id)
+  public function all_card_print_bkp_mousumi(Request $request, $id)
   {
     $exam_schedule_students = DB::table('adm_tran_exam_schedule_student as ess')
       ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
@@ -192,6 +192,109 @@ class VenueAdmitCardPrintController extends Controller
     $this->data['schedule_array'] = $schedule_array;
     $this->data['client_details'] = ClientModel::find(Auth::user()->client_id);
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    return view(view_admin.'.admit_card_print.card_print', $this->data);
+  }
+
+  public function all_card_print(Request $request, $id, $university_program_id = null, $program_id = null)
+  {
+    $exam_schedule_students = DB::table('adm_tran_exam_schedule_student as ess')
+      ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+      ->leftJoin('users as u', 'u.identification_number', '=', 'ess.registration_no')
+      ->leftJoin('adm_tran_program_student as ps', 'ps.user_id', '=', 'u.id')
+      ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+      ->leftJoin('adm_mst_program as prog', 'prog.program_id', '=', 'ps.program_id')
+      ->leftJoin('adm_trn_term as t', 't.term_id', '=', 'ps.term_id')
+      ->leftJoin('adm_mst_university_program_course as upc', function($join) {
+          $join->on('upc.university_program_id', '=', 'up.university_program_id')
+                ->where('upc.is_active', '=', 'y');
+      })
+      ->leftJoin('adm_mst_university_program_course_semester as upcs', function($join) {
+          $join->on('upcs.university_program_course_id', '=', 'upc.university_program_course_id')
+                ->whereColumn('upcs.program_id', '=', 'ps.program_id');
+      })
+      ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
+      ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
+      ->leftJoin('adm_mst_gender as g', 'g.gender_id', '=', 'u.gender_id')
+      ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', '=', 'u.identification_number')
+      ->leftjoin('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'ess.registration_no')
+      ->leftjoin('adm_mst_authority as ace', 'ace.authority_id', 'atsac.asst_controller_examinations')
+      ->leftjoin('adm_mst_authority as ce', 'ce.authority_id', 'atsac.controller_examination')
+      ->where('ess.examination_schedule_id', $id)
+      ->where('t.is_active', 'y')
+      ->select(
+          'ess.*',
+          'u.id as user_id',
+          'u.full_name',
+          'u.user_img',
+          'u.signature_img',
+          'u.dob as student_dob',
+          'g.name as gender_name',
+          'spd.fathers_name',
+          'ps.university_program_id',
+          'ps.program_id',
+          'ps.term_id',
+          'up.name as program_name',
+          'prog.name as current_semester_name',
+          't.term_name',
+          't.academic_year',
+          'c.mst_courses_id',
+          'c.course_code',
+          'c.course_name',
+          'sem.name as semester_name',
+          'atsac.*',
+          'u.identification_number_of',
+          'ace.signature as asst_controller_signature',
+          'ce.signature as controller_examination_signature',
+      );
+      if ($university_program_id) {
+          $exam_schedule_students->where('ps.university_program_id', $university_program_id);
+      }
+
+      if ($program_id) {
+          $exam_schedule_students->where('ps.program_id', $program_id);
+      }
+
+       $exam_schedule_students = $exam_schedule_students
+      ->orderBy('u.full_name')
+      ->orderBy('c.course_code')
+      ->get();
+
+    $schedule_array = $exam_schedule_students->groupBy('registration_no');
+
+    $this->data['schedule_array'] = $schedule_array;
+    $this->data['examination_schedule_id'] = $id;
+    $this->data['client_details'] = ClientModel::find(Auth::user()->client_id);
+    $this->data['programs'] = UniversityProgramModel::getClientProgram();
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    $this->data['university_program_id'] = $university_program_id;
+    $this->data['program_id'] = $program_id;
+    // $this->data['term_categories'] = ProgramModel::getClientProgram();
+    // dd($this->data['term_categories']);
+
+    if ($university_program_id) {
+        // Get university program details
+        $program_details = UniversityProgramModel::where('client_id', Auth::user()->client_id)
+            ->where('university_program_id', $university_program_id)
+            ->first();
+
+        if ($program_details && $program_details->duration) {
+            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+                ->where('program_id', '<=', $program_details->duration)
+                ->where('is_active', 'y')
+                ->orderBy('program_id', 'asc')
+                ->get();
+        } else {
+            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+                ->where('is_active', 'y')
+                ->get();
+        }
+    } else {
+        $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->get();
+    }
 
     return view(view_admin.'.admit_card_print.card_print', $this->data);
   }
