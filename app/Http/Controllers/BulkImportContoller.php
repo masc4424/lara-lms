@@ -9169,8 +9169,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $insertData['c5'] = $request->c5;
-          $insertData['c6'] = $request->c6;
+          $insertData['c5'] = \Carbon\Carbon::parse($request->c5)->format('Y-m-d'); 
+          $insertData['c6'] = \Carbon\Carbon::parse($request->c6)->format('H:i:s');
           $insertData['c7'] = $request->c7;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');

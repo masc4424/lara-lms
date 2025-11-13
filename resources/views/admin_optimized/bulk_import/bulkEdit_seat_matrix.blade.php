@@ -77,6 +77,13 @@
 
             <div class="col-md-6">
               <div class="form-group mb-3">
+                <label>Term</label>
+                <input type="text" class="form-control" value="{{ $row->c16 }}" disabled>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
                 <label>Room Allocation 1</label>
                 <select id="c5" name="c5" class="form-select select2" data-allow-clear="true">
                   <option value="">Select Room</option>
