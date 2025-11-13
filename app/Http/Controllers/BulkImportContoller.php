@@ -3670,11 +3670,13 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Schedule',
           'c2' => 'Program',
-          'c3' => 'Semestre',
+          'c3' => 'Semester',
           'c4' => 'Paper',
+          'c8' => 'Paper Code',
           'c5' => 'Start Date',
           'c6' => 'Start Time',
-          'c7' => 'Duration',
+          'c7' => 'Duration'
+          
           
         );
       }
@@ -4380,6 +4382,7 @@ class BulkImportContoller extends Controller
           'c2' => 'Program',
           'c3' => 'Semestre',
           'c4' => 'Paper',
+          'c8' => 'Paper Code',
           'c5' => 'Start Date',
           'c6' => 'Start Time',
           'c7' => 'Duration',
