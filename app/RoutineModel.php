@@ -419,7 +419,7 @@ class RoutineModel extends Model
     }
 
 
-    public static function fetchClassRoutine($term_id, $program_id, $university_program_id,$course_id,$section_id,$group_id = null, $start_date = null, $end_date = null){
+    public static function fetchClassRoutine($term_id, $program_id, $university_program_id,$course_id,$section_id,$group_id = null, $start_date = null, $end_date = null, $exclude_data = null){
         $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
         $class_event = RoutineModel::from('adm_tran_routine as routine')
@@ -458,7 +458,14 @@ class RoutineModel extends Model
 
 
             ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'rhs.university_program_id')
-            ->where(function($q) use ($parentChildAccount) { 
+
+            ->leftJoin('adm_trn_student_attendence as sa', 'sa.routine_id', 'routine.routine_id');
+
+            if($exclude_data == "yes"){
+                $class_event = $class_event->whereNull('sa.routine_id');
+            }
+
+            $class_event = $class_event->where(function($q) use ($parentChildAccount) { 
                 if (!empty($parentChildAccount)) {
                     $q->whereNull('rhs.university_program_id');
                     $q->orWhere(function($sub) use ($parentChildAccount) {
