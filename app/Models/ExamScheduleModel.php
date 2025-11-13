@@ -52,8 +52,8 @@ class ExamScheduleModel extends Model
 
 
       $result = ExamScheduleModel::select(
-        'adm_mst_courses.title as title',
-        'adm_mst_courses.course_name as course_name',
+        DB::raw("CONCAT(adm_mst_courses.title, ' (', adm_mst_courses.course_code, ')') as title"),
+        DB::raw("CONCAT(adm_mst_courses.course_name, ' (', adm_mst_courses.course_code, ')') as course_name"),
         'adm_mst_courses.mst_courses_id as course_id',
         'adm_mst_university_program.university_program_id as u_program_id',
         'adm_mst_university_program.name as program_name',

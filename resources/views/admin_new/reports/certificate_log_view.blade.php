@@ -48,6 +48,13 @@
   </ul>
 </div>
 @endif
+<div class="row">
+  <div class="d-flex justify-content-between mb-3">
+    <a href="{{ route('reports.certificate_logs_index') }}">
+      <i class="ti ti-arrow-left text-black"></i>
+    </a>
+  </div>
+</div>
 <div class="card shadow-sm border-0 rounded-3 mb-3">
   <div class="card-body py-3">
     <div class="row align-items-center text-muted small mb-2">
