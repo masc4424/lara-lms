@@ -11,6 +11,217 @@ GROUP by bid.bulk_import_header_id LIMIT 1;
 CASE(@module_name)
 
 
+WHEN 'seat_matrix' THEN
+
+
+DELETE esra.* FROM
+    (
+    SELECT
+        bid.*,
+        adm_incr.id AS incr_id
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_incr ON adm_incr.id < 6
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock AND(
+            (
+                adm_incr.id = 1 AND bid.c5 IS NOT NULL
+            ) OR(
+                adm_incr.id = 2 AND bid.c7 IS NOT NULL
+            ) OR(
+                adm_incr.id = 3 AND bid.c9 IS NOT NULL
+            ) OR(
+                adm_incr.id = 4 AND bid.c11 IS NOT NULL
+            ) OR(
+                adm_incr.id = 5 AND bid.c13 IS NOT NULL
+            )
+        )
+) AS bid_
+JOIN adm_tran_bulk_import_header AS bih
+ON
+    bih.bulk_import_header_id = bid_.bulk_import_header_id
+JOIN adm_mst_courses AS mc
+ON
+    mc.course_code = bid_.c15
+JOIN adm_tran_examination_schedule AS es
+ON
+    es.schedule_title = bid_.c1
+JOIN adm_trn_term AS t
+ON
+    t.term_id = es.term_id AND t.term_name = bid_.c16 AND t.is_active = 'y'
+JOIN adm_tran_examination_schedule_details AS sed
+ON
+    sed.examination_schedule_id = es.examination_schedule_id AND sed.mst_courses_id = mc.mst_courses_id AND sed.is_active = 'y'
+JOIN adm_tran_venue AS v
+ON
+    v.is_active = 'y' AND(
+        (
+            v.name = bid_.c5 AND bid_.incr_id = 1
+        ) OR(
+            v.name = bid_.c7 AND bid_.incr_id = 2
+        ) OR(
+            v.name = bid_.c9 AND bid_.incr_id = 3
+        ) OR(
+            v.name = bid_.c11 AND bid_.incr_id = 4
+        ) OR(
+            v.name = bid_.c13 AND bid_.incr_id = 5
+        )
+    )
+JOIN adm_tran_exam_schedule_room_allocation AS esra
+ON
+    esra.examination_schedule_details_id = sed.`examination_schedule_details_id` AND esra.venue_id = v.venue_id
+WHERE
+    bid_.rand_upload_lock = var_rand_upload_lock AND bid_.is_active = 'y' AND bid_.record_status = 'y' AND esra.exam_schedule_room_allocation_id IS NOT NULL;
+
+
+INSERT INTO `adm_tran_exam_schedule_room_allocation`(
+    `examination_schedule_details_id`,
+    `venue_id`,
+    `total_students`,
+    `client_id`,
+    `created_by`
+)
+SELECT
+    sed.`examination_schedule_details_id`,
+    v.venue_id,
+    CASE WHEN bid_.incr_id = 1 THEN bid_.c6 WHEN bid_.incr_id = 2 THEN bid_.c8 WHEN bid_.incr_id = 3 THEN bid_.c10 WHEN bid_.incr_id = 4 THEN bid_.c12 WHEN bid_.incr_id = 5 THEN bid_.c14 ELSE NULL
+END AS total_students,
+bih.`client_id` AS client_id,
+bih.`created_by` AS created_by
+FROM
+    (
+    SELECT
+        bid.*,
+        adm_incr.id AS incr_id
+    FROM
+        `adm_tran_bulk_import_details` AS bid
+    JOIN adm_incr ON adm_incr.id < 6
+    WHERE
+        bid.rand_upload_lock = var_rand_upload_lock AND(
+            (
+                adm_incr.id = 1 AND bid.c5 IS NOT NULL
+            ) OR(
+                adm_incr.id = 2 AND bid.c7 IS NOT NULL
+            ) OR(
+                adm_incr.id = 3 AND bid.c9 IS NOT NULL
+            ) OR(
+                adm_incr.id = 4 AND bid.c11 IS NOT NULL
+            ) OR(
+                adm_incr.id = 5 AND bid.c13 IS NOT NULL
+            )
+        )
+) AS bid_
+JOIN adm_tran_bulk_import_header AS bih
+ON
+    bih.bulk_import_header_id = bid_.bulk_import_header_id
+JOIN adm_mst_courses AS mc
+ON
+    mc.course_code = bid_.c15
+JOIN adm_tran_examination_schedule AS es
+ON
+    es.schedule_title = bid_.c1
+JOIN adm_trn_term AS t
+ON
+    t.term_id = es.term_id AND t.term_name = bid_.c16 AND t.is_active = 'y'
+JOIN adm_tran_examination_schedule_details AS sed
+ON
+    sed.examination_schedule_id = es.examination_schedule_id AND sed.mst_courses_id = mc.mst_courses_id AND sed.is_active = 'y'
+JOIN adm_tran_venue AS v
+ON
+    v.is_active = 'y' AND(
+        (
+            v.name = bid_.c5 AND bid_.incr_id = 1
+        ) OR(
+            v.name = bid_.c7 AND bid_.incr_id = 2
+        ) OR(
+            v.name = bid_.c9 AND bid_.incr_id = 3
+        ) OR(
+            v.name = bid_.c11 AND bid_.incr_id = 4
+        ) OR(
+            v.name = bid_.c13 AND bid_.incr_id = 5
+        )
+    )
+LEFT JOIN adm_tran_exam_schedule_room_allocation AS esra
+ON
+    esra.examination_schedule_details_id = sed.`examination_schedule_details_id` AND esra.venue_id = v.venue_id
+WHERE
+    bid_.rand_upload_lock = var_rand_upload_lock AND bid_.is_active = 'y' AND bid_.record_status = 'y' AND esra.exam_schedule_room_allocation_id IS NULL
+GROUP BY
+    sed.`examination_schedule_details_id`,
+    v.venue_id
+ORDER BY
+    bid_.bulk_import_details_id;
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' 
+    and bid.record_status='y';
+
+CALL `student_waise_room_allotment`(1);    
+
+
+
+WHEN 'exam_routine' THEN
+
+
+DELETE
+ess.*
+FROM
+    `adm_tran_bulk_import_details` AS bid
+JOIN adm_tran_bulk_import_header AS bih
+ON
+    bih.bulk_import_header_id = bid.bulk_import_header_id
+JOIN adm_mst_courses AS mc
+ON
+    mc.course_code = bid.c8
+join adm_tran_examination_schedule as es on es.schedule_title = bid.c1
+join adm_trn_term as t on t.term_id = es.term_id and t.term_name=bid.c9 AND t.is_active='y'
+JOIN adm_tran_examination_schedule_details as sed on sed.examination_schedule_id=es.examination_schedule_id and sed.mst_courses_id = mc.mst_courses_id and sed.is_active='y'
+JOIN adm_tran_examination_schedule_slot as ess on ess.examination_schedule_details_id=sed.examination_schedule_details_id
+WHERE
+    bid.rand_upload_lock = var_rand_upload_lock AND bid.is_active = 'y' AND bid.record_status = 'y' and ess.examination_schedule_slot_id is NOT null;
+
+
+
+
+INSERT INTO `adm_tran_examination_schedule_slot`(
+    `examination_schedule_details_id`,
+    `date`,
+    `start_time`,
+    `duration`,
+    `client_id`,
+    `created_by`
+)
+SELECT
+    sed.`examination_schedule_details_id`,
+    bid.c5 as `date`,
+    bid.c6 as `start_time`,
+    bid.c7 as `duration`,
+    bih.`client_id` as client_id,
+    bih.`created_by` as created_by
+FROM
+    `adm_tran_bulk_import_details` AS bid
+JOIN adm_tran_bulk_import_header AS bih
+ON
+    bih.bulk_import_header_id = bid.bulk_import_header_id
+JOIN adm_mst_courses AS mc
+ON
+    mc.course_code = bid.c8
+join adm_tran_examination_schedule as es on es.schedule_title = bid.c1
+join adm_trn_term as t on t.term_id = es.term_id and t.term_name=bid.c9 AND t.is_active='y'
+JOIN adm_tran_examination_schedule_details as sed on sed.examination_schedule_id=es.examination_schedule_id and sed.mst_courses_id = mc.mst_courses_id and sed.is_active='y'
+left JOIN adm_tran_examination_schedule_slot as ess on ess.examination_schedule_details_id=sed.examination_schedule_details_id
+WHERE
+    -- bid.`bulk_import_header_id`=83
+    bid.rand_upload_lock = var_rand_upload_lock AND bid.is_active = 'y' AND bid.record_status = 'y' and ess.examination_schedule_slot_id is null;
+
+
+update adm_tran_bulk_import_details as bid
+set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' 
+    and bid.record_status='y';    
+
+    
+
+
 
 WHEN 'student_class_attendance' THEN
     
@@ -30,11 +241,7 @@ JOIN adm_trn_student_attendence as sa on sa.student_id=cs.user_id and sa.routine
 left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.routine_header_id AND (IF(cs.group_id,cs.group_id= rhg.group_id,1=1))
     
 WHERE
-<<<<<<< HEAD
-    bid.rand_upload_lock = var_rand_upload_lock;
-=======
     bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' and bid.record_status='y';
->>>>>>> 9914e0ca86710b3513b8300341309eaf19a13e87
 
 
 INSERT INTO `adm_trn_student_attendence`(
@@ -67,13 +274,6 @@ left JOIN adm_tran_routine_header_group as rhg on rhg.routine_header_id = r.rout
     
 WHERE
     bid.rand_upload_lock = var_rand_upload_lock 
-<<<<<<< HEAD
-    and sa.student_attendence_id is null 
-    and bid.c4 is not null;
-
-update adm_tran_bulk_import_details as bid
-set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock;            
-=======
     and bid.is_active='y' 
     and bid.record_status='y'
     and sa.student_attendence_id is null 
@@ -105,7 +305,6 @@ WHERE
 update adm_tran_bulk_import_details as bid
 set bid.is_active = 'n' WHERE bid.rand_upload_lock = var_rand_upload_lock and bid.is_active='y' 
     and bid.record_status='y';            
->>>>>>> 9914e0ca86710b3513b8300341309eaf19a13e87
 
 
 
