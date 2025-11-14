@@ -83,7 +83,7 @@
               </div>
             </div>
             <h6 class="card-title">{{ $allocatedRoom->venue_name }}</h6>
-            <div class="mb-1"><a href="#" class="text-muted mb-1"> Roll Number : {{ $allocatedRoom->first_registration_no }}-{{ $allocatedRoom->last_registration_no }}</a></div>
+            <div class="mb-1"><a href="#" class="text-muted mb-1"> Roll Number : {{ $allocatedRoom->first_admit_card_number}}-{{ $allocatedRoom->last_admit_card_number }}</a></div>
             <div><a href="#" class="text-muted mb-1"> Total Examiner : {{ $allocatedRoom->total_examiners }}</a></div>
             <div class="mt-3">      
               <a href="{{ route('exam_room.view_individual', [$allocatedRoom->examination_schedule_details_id, $allocatedRoom->exam_schedule_room_allocation_id]) }}" class="btn btn-label-primary btn-sm w-100 waves-effect">View Details <i class="ti ti-chevron-right me-1"></i></a>

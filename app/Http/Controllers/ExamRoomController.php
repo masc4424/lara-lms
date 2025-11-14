@@ -29,20 +29,25 @@ class ExamRoomController extends Controller
         $results =  ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
                       ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
                       ->join('adm_mst_courses as mc','mc.mst_courses_id','esd.mst_courses_id')
-                      ->join('adm_tran_examination_schedule_application as esa', function($join) {
-                          $join->on('esa.examination_schedule_id','esd.examination_schedule_id')
-                              ->where('esa.is_approved', '=', 'y')
-                              ->where('esa.application_status','c');
+                      ->join('adm_tran_exam_schedule_student as esst', function($join) {
+                          $join->on('esst.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                              ->where(function ($q) {
+                                  for ($i = 1; $i <= 20; $i++) {
+                                      $column = "esst.sub_$i";
+                                      $q->orWhereColumn($column, 'esd.mst_courses_id');
+                                  }
+                              });
                       })
-                      ->join('adm_tran_examination_schedule_applicnt_course as esac', function($join) {
-                          $join->on('esac.examination_schedule_application_id', '=', 'esa.examination_schedule_application_id')
-                              ->on('esac.mst_courses_id', '=', 'esd.mst_courses_id');
+                      ->join('adm_tran_schedule_admit_card as sac', function($join) {
+                          $join->on('sac.examination_schedule_id','esd.examination_schedule_id')
+                               ->on('sac.exam_schedule_student_id','esst.exam_schedule_student_id');
                       })
                       ->leftJoin('adm_tran_examination_schedule_slot as ess','ess.examination_schedule_details_id','esd.examination_schedule_details_id')
                       ->leftJoin('adm_tran_exam_schedule_room_allocation as esra','esra.examination_schedule_details_id','esd.examination_schedule_details_id')
                       ->leftJoin('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
-                          $join->on('esras.exam_schedule_room_allocation_id','esra.exam_schedule_room_allocation_id')
-                               ->on('esras.examination_schedule_application_id','esa.examination_schedule_application_id');
+                          $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
+                               ->on('esras.venue_id','esra.venue_id')
+                               ->on('esras.admit_card_number','sac.admit_card_number');
                       })
                       ->selectRaw("
                           esd.examination_schedule_details_id,
@@ -51,12 +56,9 @@ class ExamRoomController extends Controller
                           mc.course_code,
                           IF(ess.date IS NOT NULL, DATE_FORMAT(ess.date, '%d-%m-%Y'), '') as exam_date,
                           IF(ess.start_time IS NOT NULL, DATE_FORMAT(ess.start_time, '%h:%i %p'), '') as exam_time,
-                          COUNT(DISTINCT esa.examination_schedule_application_id) as total_students,
+                          COUNT(DISTINCT sac.schedule_admit_card_id) as total_students,
                           COUNT(DISTINCT esra.exam_schedule_room_allocation_id) as total_alloted_room,
-                          (
-                              COUNT(DISTINCT esa.examination_schedule_application_id)
-                              - COUNT(DISTINCT esras.examination_schedule_application_id)
-                          ) as total_nonallocated_students,
+                          COUNT(DISTINCT esras.exam_schedule_room_alloted_student_id) AS total_allocated_students,
                           COUNT(DISTINCT
                               CASE
                                   WHEN esra.examiner_1 IS NULL
@@ -88,6 +90,9 @@ class ExamRoomController extends Controller
                                   </div>
                                 </div>';
                       })
+                      ->addColumn('total_nonallocated_students', function($row){
+                        return (int)$row->total_students - (int)$row->total_allocated_students;
+                      })
                       ->addColumn('action', function($row) use($venue_update, $venue_delete){
                         $btn = '';
                         if($venue_update || $venue_delete) {
@@ -102,7 +107,7 @@ class ExamRoomController extends Controller
                         }
                         return $btn;
                       })
-                      ->rawColumns(['course_name','action'])
+                      ->rawColumns(['course_name','total_nonallocated_students','action'])
                       ->make(true);
 
       }
@@ -153,9 +158,10 @@ class ExamRoomController extends Controller
         $examRoomAllocation->created_by = Auth::user()->id;
         $examRoomAllocation->save();
 
-        //allocate students
-        //ExamScheduleRoomAllotedStudentModel::allocateStudents($id, $examRoomAllocation->exam_schedule_room_allocation_id, $examRoomAllocation->from_roll_number, $examRoomAllocation->total_students, Auth::user()->client_id, Auth::user()->id);
+        $examScheduleDetails = ExamScheduleDetailsModel::find($id);
 
+        //allocate students
+        DB::select('call student_waise_room_allotment('.$examScheduleDetails->examination_schedule_id.')');
         return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Venue')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$venue->name])]);
 			}
 		} else {
@@ -215,8 +221,25 @@ class ExamRoomController extends Controller
                       ->first();
     //dd($this->data['exam_summary']->toArray());
     $this->data['allocatedRooms'] = ExamScheduleRoomAllocationModel::from('adm_tran_exam_schedule_room_allocation as esra')
-                                        ->join('adm_tran_exam_schedule_room_alloted_student as esras','esras.exam_schedule_room_allocation_id','esra.exam_schedule_room_allocation_id')
                                         ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esra.examination_schedule_details_id')
+                                        ->join('adm_tran_exam_schedule_student as esst', function($join) {
+                                            $join->on('esst.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                                                ->where(function ($q) {
+                                                    for ($i = 1; $i <= 20; $i++) {
+                                                        $column = "esst.sub_$i";
+                                                        $q->orWhereColumn($column, 'esd.mst_courses_id');
+                                                    }
+                                                });
+                                        })
+                                        ->join('adm_tran_schedule_admit_card as sac', function($join) {
+                                            $join->on('sac.examination_schedule_id','esd.examination_schedule_id')
+                                                ->on('sac.exam_schedule_student_id','esst.exam_schedule_student_id');
+                                        })
+                                        ->join('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
+                                            $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
+                                                ->on('esras.venue_id','esra.venue_id')
+                                                ->on('esras.admit_card_number','sac.admit_card_number');
+                                        })
                                         ->join('adm_tran_venue as v','v.venue_id','esra.venue_id')
                                         ->leftJoin('users as u1','u1.id','esra.examiner_1')
                                         ->leftJoin('users as u2','u2.id','esra.examiner_2')
@@ -227,9 +250,9 @@ class ExamRoomController extends Controller
                                         ->where('esra.examination_schedule_details_id',$id)
                                         ->select(
                                           'esra.*',
-                                          DB::raw('COUNT(esras.exam_schedule_room_allocation_id) as allocated_students'),
-                                          DB::raw('MIN(esras.registration_no) as first_registration_no'),
-                                          DB::raw('MAX(esras.registration_no) as last_registration_no'),
+                                          DB::raw('COUNT(esras.exam_schedule_room_alloted_student_id) as allocated_students'),
+                                          DB::raw('MIN(esras.admit_card_number) as first_admit_card_number'),
+                                          DB::raw('MAX(esras.admit_card_number) as last_admit_card_number'),
                                           DB::raw('
                                             (
                                                 (CASE WHEN esra.examiner_1 IS NOT NULL THEN 1 ELSE 0 END) +
@@ -252,10 +275,14 @@ class ExamRoomController extends Controller
     Session::flash('errors',trans('flash.NotFound',['module'=>__('adminstaticword.Venue')]));
         return redirect()->route('exam_room.view', $id);
     if($request->isMethod('post')) {
-      if(ExamScheduleRoomAllotedStudentModel::where('exam_schedule_room_allocation_id', $request->room_allocation_id)->exists()) {
-        ExamScheduleRoomAllotedStudentModel::where('exam_schedule_room_allocation_id', $request->room_allocation_id)->delete();
-      }
       if(ExamScheduleRoomAllocationModel::where('exam_schedule_room_allocation_id', $request->room_allocation_id)->exists()) {
+        dd(1);
+        $examScheduleRoomAllocationDetail = ExamScheduleRoomAllocationModel::find($request->room_allocation_id);
+        $examScheduleRoomAllotedStudent = ExamScheduleRoomAllotedStudentModel::where('examination_schedule_details_id',$examScheduleRoomAllocationDetail->examination_schedule_details_id)
+                                                                             ->where('venue_id',$examScheduleRoomAllocationDetail->venue_id);
+        if($examScheduleRoomAllotedStudent->exists()) {
+          $examScheduleRoomAllotedStudent->delete();
+        }
         ExamScheduleRoomAllocationModel::where('exam_schedule_room_allocation_id', $request->room_allocation_id)->delete();
         Session::flash('success',trans('flash.Deleted',['module'=>__('adminstaticword.Venue')]));
         Session::flash('success_details',trans('flash.DeletedSuccessfully',['title'=>$request->venue_name]));
@@ -272,8 +299,12 @@ class ExamRoomController extends Controller
   {
     $this->data['title'] = 'View Alloted Individual Exam Room';
     $this->data['exam_summary'] =  ExamScheduleRoomAllocationModel::from('adm_tran_exam_schedule_room_allocation as esra')
-                                                                  ->join('adm_tran_exam_schedule_room_alloted_student as esras','esras.exam_schedule_room_allocation_id','esra.exam_schedule_room_allocation_id')
+                                                                  //->join('adm_tran_exam_schedule_room_alloted_student as esras','esras.exam_schedule_room_allocation_id','esra.exam_schedule_room_allocation_id')
                                                                   ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esra.examination_schedule_details_id')
+                                                                  ->join('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
+                                                                      $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
+                                                                          ->on('esras.venue_id','esra.venue_id');
+                                                                  })
                                                                   ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
                                                                   ->join('adm_mst_courses as mc','mc.mst_courses_id','esd.mst_courses_id')
                                                                   ->join('adm_tran_venue as v','v.venue_id','esra.venue_id')
@@ -283,7 +314,7 @@ class ExamRoomController extends Controller
                                                                     esra.venue_id,
                                                                     esra.from_roll_number,
                                                                     esra.total_students,
-                                                                    COUNT(esras.exam_schedule_room_allocation_id) as allocated_students,
+                                                                    COUNT(esras.exam_schedule_room_alloted_student_id) as allocated_students,
                                                                     esra.examiner_1,
                                                                     esra.examiner_2,
                                                                     esra.examiner_3,
@@ -295,8 +326,8 @@ class ExamRoomController extends Controller
                                                                     v.name as venue_name,
                                                                     IF(ess.date IS NOT NULL, DATE_FORMAT(ess.date, '%d-%m-%Y'), '') as exam_date,
                                                                     IF(ess.start_time IS NOT NULL, DATE_FORMAT(ess.start_time, '%h:%i %p'), '') as exam_time,
-                                                                    MIN(esras.registration_no) as first_registration_no,
-                                                                    MAX(esras.registration_no) as last_registration_no"
+                                                                    MIN(esras.admit_card_number) as first_registration_no,
+                                                                    MAX(esras.admit_card_number) as last_registration_no"
                                                                   )
                                                                   ->where('esra.exam_schedule_room_allocation_id',$rid)
                                                                   ->first();
