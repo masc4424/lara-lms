@@ -3338,6 +3338,43 @@ class AjaxController extends Controller
             ->pluck('title','mst_courses_id');
 
         return response()->json($courses);
+    }
+
+
+    public function getScheduleExamByTerm(Request $request){
+        $term_id = $request->input('term_id');
+        $schedule = ExamScheduleModel::where(['term_id' => $term_id, 'client_id' => Auth::user()->client_id])
+        ->pluck('schedule_title','examination_schedule_id')->all();
+        return response()->json($schedule);
+    }
+
+    public function getUniversityProgramByExamSchedule(Request $request){
+        $examinationschedule_seatmat_id = $request->input('examinationschedule_seatmat_id');
+        $university_program = UniversityProgramModel::join('adm_mst_university_program_course as upc', 'upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('adm_mst_courses as mc','mc.mst_courses_id','upc.mst_courses_id')
+        ->join('adm_tran_examination_schedule_details as esd','esd.mst_courses_id','mc.mst_courses_id')
+        ->where(['esd.examination_schedule_id' => $examinationschedule_seatmat_id, 'esd.client_id' => Auth::user()->client_id])
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        //dd($university_program);
+
+        return response()->json($university_program);
+    }
+
+
+    public function getScheduleExamSemesterByUniversityProgram(Request $request){
+        $university_program_id = $request->input('university_program_id');
+
+        $semester = ProgramModel::join('adm_mst_university_program_course_semester as upcs','upcs.program_id','adm_mst_program.program_id')
+        ->join('adm_mst_university_program_course as upc','upc.university_program_course_id','upcs.university_program_course_id')
+        ->join('adm_mst_courses as mc','mc.mst_courses_id','upc.mst_courses_id')
+        ->join('adm_tran_examination_schedule_details as esd','esd.mst_courses_id','mc.mst_courses_id')
+        ->where(['upc.university_program_id' => $university_program_id, 'upc.client_id' => Auth::user()->client_id])
+
+        
+        ->pluck('adm_mst_program.name','adm_mst_program.program_id')->all();
+        //dd($semester);
+
+        return response()->json($semester);
     } 
 
     public function getCourseByUnivProgramAndProgram(Request $request)

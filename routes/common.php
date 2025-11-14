@@ -601,7 +601,11 @@ use App\Course;
 
     
 
+        Route::any('/getScheduleExamByTerm','AjaxController@getScheduleExamByTerm')->name('ajax.getScheduleExamByTerm');
+        Route::any('/getUniversityProgramByExamSchedule','AjaxController@getUniversityProgramByExamSchedule')->name('ajax.getUniversityProgramByExamSchedule');
+        Route::any('/getScheduleExamSemesterByUniversityProgram','AjaxController@getScheduleExamSemesterByUniversityProgram')->name('ajax.getScheduleExamSemesterByUniversityProgram');
 
+        
 
 
 
