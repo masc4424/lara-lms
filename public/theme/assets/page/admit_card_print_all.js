@@ -23,8 +23,8 @@ window.onload = (function () {
       window.location.href = admitCardPrintAll;
   });
 
-  $('#printbutton').on('click', function() {
-      const cards = document.querySelectorAll('.container-fluid.bg-white.p-3.p-md-4.mb-5');
+    $('#printbutton').on('click', function() {
+      const cards = document.querySelectorAll('.admit-card');
       console.log('Total admit cards found:', cards.length);
       
       cards.forEach((card, index) => {
@@ -37,96 +37,60 @@ window.onload = (function () {
       const style = document.createElement('style');
       style.id = 'print-styles';
       style.innerHTML = `
-          @media print {
-              /* Hide non-printable elements */
-              #filters, 
-              #printbutton, 
-              .layout-demo-info,
-              .accordion { 
-                  display: none !important; 
-              }
-              
-              /* Reset body and html - remove all margins */
-              html, body { 
-                  margin: 0 !important; 
-                  padding: 0 !important; 
-                  background: white !important;
-                  width: 100% !important;
-                  height: 100% !important;
-              }
-              
-              /* Page settings - minimal margins */
-              @page { 
-                  size: A4 portrait; 
-                  margin: 0mm !important; 
-              }
-              
-              /* Each admit card - full page with extreme margins */
-              .admit-card-print {
-                  page-break-after: always !important;
-                  page-break-inside: avoid !important;
-                  display: block !important;
-                  margin: 0 !important;
-                  padding: 0 !important;
-                  width: 100vw !important;
-                  min-height: 100vh !important;
-                  height: auto !important;
-                  box-sizing: border-box !important;
-                  background: white !important;
-              }
-              
-              /* Last card - no page break after */
-              .admit-card-print.last-card {
-                  page-break-after: avoid !important;
-              }
-              
-              /* Inner border container - extreme margins */
-              .admit-card-print > .border.border-dark {
-                  margin: 0 !important;
-                  padding: 3mm !important;
-                  min-height: calc(100vh - 6mm) !important;
-                  box-sizing: border-box !important;
-              }
-              
-              /* Remove all Bootstrap container padding/margin */
-              .container-fluid {
-                  padding-left: 0 !important;
-                  padding-right: 0 !important;
-                  margin-left: 0 !important;
-                  margin-right: 0 !important;
-                  max-width: 100% !important;
-              }
-              
-              /* Table controls */
-              .table-responsive {
-                  overflow: visible !important;
-              }
-              
-              table {
-                  page-break-inside: avoid !important;
-              }
-              
-              tr, td, th {
-                  page-break-inside: avoid !important;
-              }
-              
-              /* Prevent content breaking */
-              .row {
-                  page-break-inside: avoid !important;
-              }
-              
-              h4, h5, h6 {
-                  page-break-after: avoid !important;
-              }
-              
-              /* Image sizing */
-              img {
-                  max-width: 100% !important;
-                  height: auto !important;
-              }
-          }
-      `;
-      
+            @page {
+                margin: 0 !important;
+            }
+
+            @media print {
+                html, body {
+                    margin: 0 !important;
+                    padding: 0 !important;
+                }
+
+                #filters, #printbutton, .layout-demo-info, .accordion { 
+                    display: none !important; 
+                }
+
+                /* Remove margin to avoid pushing to next page */
+                .admit-card-print {
+                    margin: 0 !important;
+                    page-break-after: always !important;
+                }
+
+                /* LAST card must not break */
+                .admit-card-print.last-card {
+                    page-break-after: avoid !important;
+                }
+
+                /* Table styling */
+                .admit-card-print .table-bordered {
+                    font-size: 8pt !important;
+                    margin: 0 !important;
+                }
+
+                .admit-card-print .table {
+                    margin-bottom: 0 !important;
+                }
+
+                .admit-card-print .table-bordered td,
+                .admit-card-print .table-bordered th {
+                    padding: 0 10px !important;
+                }
+
+                .admit-card-print .table-bordered tr {
+                    page-break-inside: avoid !important;
+                }
+
+                /* Footer fixed */
+                .admit-card-print p.small {
+                    margin-top: 25px !important;
+                    margin-bottom: 0 !important;
+                    padding: 0 !important;
+                    font-size: 7pt !important;
+                }
+            }
+        `;
+
       document.head.appendChild(style);
       
       setTimeout(() => {
@@ -142,5 +106,6 @@ window.onload = (function () {
               });
           }, 500);
       }, 200);
-  });
+    });
+
 });

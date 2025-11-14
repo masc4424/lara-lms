@@ -81,7 +81,7 @@
     $student_info = $student_courses->first();
   @endphp
 
-  <div class="container-fluid bg-white p-3 p-md-4 mb-5">
+  <div class="admit-card container-fluid bg-white p-3 p-md-4 mb-5">
     <!-- ===== Header Section ===== -->
     <div class="border border-dark p-3 p-md-4">
       <div class="text-center pb-2">
@@ -234,7 +234,7 @@
       </div>
 
       <!-- ===== Footer Note ===== -->
-      <p class="small mt-5 mb-0 text-wrap">
+      <p class="footer small mt-5 mb-0 text-wrap">
         Invigilator Signature is mandatory during all the examinations.<br>
         For discrepancies contact the Examination Office immediately.<br>
         Please keep a copy of this Admit Card for future reference. After the Examination, Admit Cards will not be available on the Portal.
@@ -246,7 +246,7 @@
 
 <!-- Print Button -->
 <div class="layout-demo-info mt-xl-n4">
- <button class="btn btn-primary waves-effect waves-light float-right" id="printbutton">
+  <button class="btn btn-primary waves-effect waves-light float-right" id="printbutton">
     {{__('adminstaticword.Print')}} {{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}}
   </button>
 </div>
