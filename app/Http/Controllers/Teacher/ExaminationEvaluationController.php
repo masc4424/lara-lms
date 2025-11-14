@@ -1060,11 +1060,41 @@ class ExaminationEvaluationController extends Controller
                             }
                         }
                         
+                        // Calculate student_score based on max-attempt logic (respecting fallback)
+                        $calc_student_score = 0;
+                        
+                        if ($questions_by_section && $questions_by_section->count() > 0) {
+                            foreach ($questions_by_section as $section_questions) {
+                                $arr = $section_questions->toArray();
+                                $max = $arr[0]['max_attempt_question'] ?? 0;
+                                
+                                if ($max > 0) {
+                                    // Sort by marks obtained (descending) to get highest marks first
+                                    usort($arr, function($a, $b) {
+                                        return ($b['marks_obtain'] ?? 0) <=> ($a['marks_obtain'] ?? 0);
+                                    });
+                                    
+                                    // Take only top N questions based on max_attempt and sum them
+                                    foreach (array_slice($arr, 0, $max) as $q) {
+                                        $calc_student_score += floatval($q['marks_obtain'] ?? 0);
+                                    }
+                                } else {
+                                    // If no max_attempt, sum all marks in section
+                                    foreach ($arr as $q) {
+                                        $calc_student_score += floatval($q['marks_obtain'] ?? 0);
+                                    }
+                                }
+                            }
+                        }
+                        
                         // Set student_data
                         $student_data = $exam_summary;
                         $student_data->exam_method = $exam_method;
                         $student_data->current_assign_exam_teacher_student_id = $current_assign_exam_teacher_student_id;
                         $student_data->current_role_id = $current_role_id;
+                        
+                        // Override student_score with correctly calculated value
+                        $student_data->student_score = $calc_student_score;
                     }
                 } else {
                     return response()->json(['error' => 'This function is only for offline exams']);
