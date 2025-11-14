@@ -24,7 +24,7 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY_VELS }}
           REMOTE_HOST: ${{ secrets.EC2_HOST_VELS }}
-          REMOTE_USER: ${{ secrets.EC2_USERNAME }}
+          REMOTE_USER: ${{ secrets.EC2_USERNAME_VELS }}
           TARGET: ${{ secrets.TARGET_DIR_VELS }}
 
       - name: Fix Laravel permissions
