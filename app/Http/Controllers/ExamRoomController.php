@@ -235,12 +235,12 @@ class ExamRoomController extends Controller
                                             $join->on('sac.examination_schedule_id','esd.examination_schedule_id')
                                                 ->on('sac.exam_schedule_student_id','esst.exam_schedule_student_id');
                                         })
-                                        ->join('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
+                                        ->join('adm_tran_venue as v','v.venue_id','esra.venue_id')
+                                        ->leftoin('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
                                             $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
                                                 ->on('esras.venue_id','esra.venue_id')
                                                 ->on('esras.admit_card_number','sac.admit_card_number');
                                         })
-                                        ->join('adm_tran_venue as v','v.venue_id','esra.venue_id')
                                         ->leftJoin('users as u1','u1.id','esra.examiner_1')
                                         ->leftJoin('users as u2','u2.id','esra.examiner_2')
                                         ->leftJoin('users as u3','u3.id','esra.examiner_3')
@@ -276,7 +276,6 @@ class ExamRoomController extends Controller
         return redirect()->route('exam_room.view', $id);
     if($request->isMethod('post')) {
       if(ExamScheduleRoomAllocationModel::where('exam_schedule_room_allocation_id', $request->room_allocation_id)->exists()) {
-        dd(1);
         $examScheduleRoomAllocationDetail = ExamScheduleRoomAllocationModel::find($request->room_allocation_id);
         $examScheduleRoomAllotedStudent = ExamScheduleRoomAllotedStudentModel::where('examination_schedule_details_id',$examScheduleRoomAllocationDetail->examination_schedule_details_id)
                                                                              ->where('venue_id',$examScheduleRoomAllocationDetail->venue_id);
