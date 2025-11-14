@@ -48,8 +48,7 @@ class ExamEnrollmentController extends Controller
             ->orderBy('ordering_key', 'DESC')
             ->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
         $this->data['term_id'] = $request->input('term_id');
-        $this->data['university_program_id'] = $request->input('university_program_id');  
-        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+        $this->data['university_program_id'] = $request->input('university_program_id'); 
 
         if ($request->ajax()) {
             $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
