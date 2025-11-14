@@ -41,16 +41,20 @@ $(document).ready(function() {
                 title: 'Crop Footer Logo Inside Login',
                 info: 'Crop footer logo inside login to recommended size'
             },
+            signature: {
+                title: 'Crop Signature',
+                info: 'Crop signature to recommended size (300x200px)'
+            }
         };
 
         Object.keys(defaultConfigs).forEach(fieldName => {
-            const dimensions = parseDimensions(window.imageDimensions[fieldName]);
-            
+            const dimensions = parseDimensions(window.imageDimensions?.[fieldName] || '300x200');
+
             configs[fieldName] = {
                 width: dimensions.width,
                 height: dimensions.height,
                 title: defaultConfigs[fieldName].title,
-                info: `Recommended size: ${dimensions.width}x${dimensions.height}px${fieldName === 'favicon' ? ' (Square)' : ''}`
+                info: `Recommended size: ${dimensions.width}x${dimensions.height}px${fieldName === 'favicon' || fieldName === 'signature' ? ' (Square)' : ''}`
             };
         });
 
@@ -70,6 +74,11 @@ $(document).ready(function() {
         }
 
         $('input[type="file"][name="logo"], input[type="file"][name="bg_banner"], input[type="file"][name="footer_logo"], input[type="file"][name="favicon"], input[type="file"][name="footer_logo_inside_login"]').on('change', function(e) {
+            handleImageSelection(e);
+        });
+
+        $(document).on('change', 'input[type="file"][name="signature"]', function(e) {
+            console.log('Signature file input changed');
             handleImageSelection(e);
         });
     }
@@ -179,6 +188,7 @@ $(document).ready(function() {
         };
         reader.readAsDataURL(file);
     }
+
     function getFileExtension(filename) {
         return filename.slice((filename.lastIndexOf(".") - 1 >>> 0) + 2);
     }
@@ -312,13 +322,21 @@ $(document).ready(function() {
         
         const needsTransparency = ['png', 'gif'].includes(originalExtension.toLowerCase());
 
+        let cropWidth = currentConfig.width;
+        let cropHeight = currentConfig.height;
+
+        if (currentFieldName === 'signature') {
+            cropWidth = 300;
+            cropHeight = 200;
+        }
+
         const canvasOptions = {
-            width: currentConfig.width,
-            height: currentConfig.height,
-            minWidth: currentConfig.width,
-            minHeight: currentConfig.height,
-            maxWidth: currentConfig.width,
-            maxHeight: currentConfig.height,
+            width: cropWidth,
+            height: cropHeight,
+            minWidth: cropWidth,
+            minHeight: cropHeight,
+            maxWidth: cropWidth,
+            maxHeight: cropHeight,
             imageSmoothingEnabled: true,
             imageSmoothingQuality: 'high'
         };
@@ -332,18 +350,25 @@ $(document).ready(function() {
         if (canvas) {
             canvas.toBlob(function(blob) {
                 const input = $('input[name="' + currentFieldName + '"]')[0];
-                
                 const fileName = originalName + '.' + originalExtension;
+                const croppedFile = new File([blob], fileName, { type: mimeType });
                 
                 input.croppedBlob = blob;
-                input.croppedFileName = fileName;  
-                input.croppedDataURL = canvas.toDataURL(mimeType, 0.9);  
+                input.croppedFile = croppedFile;
+                input.croppedFileName = fileName;
+                input.croppedDataURL = canvas.toDataURL(mimeType, 0.9);
+
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(croppedFile);
+                input.files = dataTransfer.files;
 
                 $('#imageCropModal').modal('hide');
-
-            }, mimeType, 0.9); 
+                
+            }, mimeType, 0.9);
         }
+
     }
+
 
     // function showAlert(message, type = 'info') {
     //     if (typeof toastr !== 'undefined') {
@@ -383,7 +408,7 @@ $(document).ready(function() {
             
             const formData = new FormData(this);
             
-            ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login'].forEach(fieldName => {
+            ['logo', 'bg_banner', 'footer_logo', 'favicon', 'footer_logo_inside_login', 'signature'].forEach(fieldName => {
                 const input = $('input[name="' + fieldName + '"]')[0];
                 if (input && input.croppedBlob) {
                     formData.delete(fieldName);

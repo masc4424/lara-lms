@@ -29,6 +29,7 @@ use App\DegreeTypeModel;
 use App\Models\UniversityProgramCourseModel;
 use App\Models\ExamScheduleStudent;
 use App\ClientModel;
+use App\AuthorityModel;
 
 class ExamEnrollmentController extends Controller
 {
@@ -752,6 +753,9 @@ class ExamEnrollmentController extends Controller
             ->leftJoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'upc.university_program_course_id')
             ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', '=', 'upc.mst_courses_id')
             ->leftJoin('adm_mst_program as sem', 'sem.program_id', '=', 'upcs.program_id')
+            ->leftjoin('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'adm_tran_exam_schedule_student.registration_no')
+            ->leftjoin('adm_mst_authority as ace', 'ace.authority_id', 'atsac.asst_controller_examinations')
+            ->leftjoin('adm_mst_authority as ce', 'ce.authority_id', 'atsac.controller_examination')
             ->where('adm_tran_exam_schedule_student.exam_schedule_student_id', $id)
             ->where('t.is_active', 'y')
             ->where('upc.is_active', 'y')
@@ -761,6 +765,7 @@ class ExamEnrollmentController extends Controller
                 'es.examination_schedule_id',
                 'u.user_img',
                 'u.full_name',
+                'u.signature_img',
                 'ps.user_id',
                 'ps.university_program_id',
                 'ps.program_id',
@@ -768,16 +773,19 @@ class ExamEnrollmentController extends Controller
                 'up.name as program_name',
                 'prog.name as current_semester_name',
                 't.term_name',
+                't.academic_year',
                 'c.mst_courses_id',
                 'c.course_code',
                 'c.course_name',
                 'sem.name as semester_name',
-                'upc.is_mandatory',
-                'upc.alternative_course_id'
+                'atsac.*',
+                'u.identification_number_of',
+                'ace.signature as asst_controller_signature',
+                'ce.signature as controller_examination_signature'
             )
             ->get();
 
-            // dd($student_schedule);
+        // dd($student_schedule);
 
         $this->data['student'] = $student_schedule;
         $this->data['client_details'] = ClientModel::getPerInfo();
