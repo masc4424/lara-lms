@@ -1,5 +1,3 @@
-DROP PROCEDURE IF EXISTS `AdmitNoGererate`;;
-CREATE PROCEDURE `AdmitNoGererate`(IN `var_examination_schedule_id` INT)
 BEGIN
 
     /*For RCCIIT*/
@@ -70,8 +68,8 @@ BEGIN
         JOIN adm_mst_university_program as up on up.university_program_id=ess.university_program_id
         JOIN adm_tran_examination_schedule as es on es.examination_schedule_id=ess.examination_schedule_id
         JOIN adm_mst_program as p on ess.program_id=p.program_id
-        left JOIN adm_mst_authority as au_ace on au_ace.client_id = sv.client_id and au_ace.code='ACE'
-        left JOIN adm_mst_authority as au_ce on au_ce.client_id = sv.client_id and au_ce.code='CE'
+        left JOIN adm_mst_authority as au_ace on au_ace.client_id = sv.client_id and au_ace.code='ACE' and au_ace.is_active='y'
+        left JOIN adm_mst_authority as au_ce on au_ce.client_id = sv.client_id and au_ce.code='CE' and au_ce.is_active='y'
         LEFT JOIN adm_tran_schedule_admit_card as sac on sac.exam_schedule_student_id = ess.exam_schedule_student_id and sac.is_active='y'
     WHERE
         ess.examination_schedule_id=var_examination_schedule_id and sac.schedule_admit_card_id is null;
@@ -137,4 +135,4 @@ BEGIN
 
     END IF;
 
-END;;
+END
