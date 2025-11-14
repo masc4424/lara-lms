@@ -12,7 +12,6 @@ use Session;
 
 use App\User;
 use App\ProgramModel;
-use App\AcademicGroupModel;
 use App\Course;
 use App\SectionModel;
 use Carbon\Carbon;

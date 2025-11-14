@@ -51,7 +51,6 @@ use App\Setting;
 use App\Googlemeet;
 use App\JitsiMeeting;
 use App\RefundPolicy;
-use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\CourseTemplateHeaderModel;
 use App\CourseTemplateModel;
