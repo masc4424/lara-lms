@@ -3,14 +3,86 @@
 $(function () {
     const $submitBtn = $('.modal-footer button[type="submit"]');
 
-    function calculateTotalMarks() {
-        let total = 0;
-        $('.marks-input').each(function () {
-            const value = $(this).val();
-            if (value !== '' && value !== null && value !== undefined) {
-                total += parseFloat(value) || 0;
+    function calculateMaxPossibleMarks() {
+        let maxTotal = 0;
+        
+        // Calculate max possible marks based on max-attempt and highest weightage questions
+        $('[data-section]').each(function () {
+            const sectionDiv = $(this);
+            const maxAttempt = parseInt(sectionDiv.data('max-attempt')) || 0;
+            
+            if (maxAttempt > 0) {
+                const sectionMarks = [];
+                
+                sectionDiv.find('.marks-input').each(function () {
+                    const maxMarks = parseFloat($(this).data('max-marks')) || 0;
+                    sectionMarks.push(maxMarks);
+                });
+                
+                // Sort in descending order and take top 'maxAttempt' questions
+                sectionMarks.sort((a, b) => b - a);
+                const topMarks = sectionMarks.slice(0, maxAttempt);
+                
+                topMarks.forEach(mark => {
+                    maxTotal += mark;
+                });
+            } else {
+                // If no max-attempt, sum all max marks in section
+                sectionDiv.find('.marks-input').each(function () {
+                    maxTotal += parseFloat($(this).data('max-marks')) || 0;
+                });
             }
         });
+        
+        return maxTotal;
+    }
+
+    function calculateTotalMarks() {
+        let total = 0;
+        const processedSections = new Set();
+        
+        // Process each section only once
+        $('[data-section]').each(function () {
+            const sectionDiv = $(this);
+            const sectionName = sectionDiv.data('section');
+            
+            // Skip if already processed
+            if (processedSections.has(sectionName)) {
+                return;
+            }
+            processedSections.add(sectionName);
+            
+            const maxAttempt = parseInt(sectionDiv.data('max-attempt')) || 0;
+            const sectionMarks = [];
+            
+            // Collect all filled marks in this section
+            sectionDiv.find('.marks-input').each(function () {
+                const input = $(this);
+                const value = input.val();
+                
+                if (value !== '' && value !== null && value !== undefined) {
+                    sectionMarks.push(parseFloat(value) || 0);
+                }
+            });
+            
+            if (sectionMarks.length > 0) {
+                if (maxAttempt > 0) {
+                    // Sort descending and take only top N marks
+                    sectionMarks.sort((a, b) => b - a);
+                    const topMarks = sectionMarks.slice(0, maxAttempt);
+                    
+                    topMarks.forEach(mark => {
+                        total += mark;
+                    });
+                } else {
+                    // No max-attempt limit, sum all marks
+                    sectionMarks.forEach(mark => {
+                        total += mark;
+                    });
+                }
+            }
+        });
+        
         return total;
     }
 
