@@ -6538,6 +6538,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 	
     public function certificate_logs_index(Request $request)
     {
+        if(!permissionCheck(['reports.certificate_logs','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $term_id = $request->input('term_id');
         $course_id = $request->input('course_id');
         $section_id = $request->input('section_id');
