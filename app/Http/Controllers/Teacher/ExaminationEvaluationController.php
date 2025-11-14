@@ -43,7 +43,7 @@ class ExaminationEvaluationController extends Controller
                 count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,
                 count(aes.assign_exam_student_id) as present_student,
                 v.name as venue_name,
-                c.title as course_name,
+                c.course_name,
                 c.course_code as c_code,
                 adm_tran_exam_schedule_foil.foil_no,
                 CONCAT(en.name," (",es.schedule_title,")") as name,
@@ -75,9 +75,7 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
               JOIN adm_tran_assign_exam_teacher as aet on aet.examination_id = aes.examination_id and aet.teacher_id = '.$teacherId.'
               JOIN adm_tran_examination as ate on ate.examination_id = aes.examination_id
-              JOIN courses AS c
-              ON c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id
-
+              JOIN adm_mst_courses AS c ON c.mst_courses_id = esd.mst_courses_id
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               AND (

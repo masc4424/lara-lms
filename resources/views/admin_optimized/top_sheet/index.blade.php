@@ -76,7 +76,7 @@
         <div class="accordion-body">
           <div class="row justify-content-center1">
             <div class="col-md-4 mb-3">
-              <select id="examination_schedule_id" class="form-select select2 filter_data" name="examination_schedule_id" data-next-id="mst_courses_id" data-next-value="mst_courses_id" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}" data-next-url="{{route('ajax.getCoursesByExamSchedule')}}">
+              <select id="examination_schedule_id" class="form-select select2 filter_data" name="examination_schedule_id" data-next-id="mst_courses_id" data-next-value="mst_courses_id" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}" data-next-url="{{route('ajax.getCoursesByExamSchedule')}}" data-allow-clear="true">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
                 @foreach($schedule_list as $schedule)
                   <option value="{{$schedule->examination_schedule_id}}">{{$schedule->schedule_title}}</option>
@@ -84,7 +84,7 @@
               </select>
             </div>
             <div class="col-md-4 mb-3">
-              <select id="mst_courses_id" class="form-select select2 filter_data" name="mst_courses_id" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}">
+              <select id="mst_courses_id" class="form-select select2 filter_data" name="mst_courses_id" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}" data-allow-clear="true">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}</option>
                 
               </select>
@@ -93,7 +93,7 @@
               <input type="text" name="course_code" id="course_code" placeholder="{{__('adminstaticword.Course')}} {{__('adminstaticword.Code')}}" class="form-control">
             </div>
             <div class="col-md-4 mb-3">
-              <select id="evaluation_status" class="form-select select2 filter_data" name="evaluation_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}">
+              <select id="evaluation_status" class="form-select select2 filter_data" name="evaluation_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}" data-allow-clear="true">
                 <option value="">{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</option>
                 <option value="a">{{__('adminstaticword.Received')}}</option>
                 <option value="r">{{__('adminstaticword.Accept')}}</option>
@@ -102,7 +102,7 @@
               </select>
             </div>
             <div class="col-md-4 mb-3">
-              <select id="scrutinizer_status" class="form-select select2 filter_data" name="scrutinizer_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}">
+              <select id="scrutinizer_status" class="form-select select2 filter_data" name="scrutinizer_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}" data-allow-clear="true">
                 <option value="">{{__('adminstaticword.Select')}} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}</option>
                 <option value="a">{{__('adminstaticword.Received')}}</option>
                 <option value="r">{{__('adminstaticword.Accept')}}</option>
@@ -111,7 +111,7 @@
               </select>
             </div>
             <div class="col-md-4 mb-3">
-              <select id="head_examiner_status" class="form-select select2 filter_data" name="head_examiner_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}">
+              <select id="head_examiner_status" class="form-select select2 filter_data" name="head_examiner_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}" data-allow-clear="true">
                 <option value="">{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}</option>
                 <option value="a">{{__('adminstaticword.Received')}}</option>
                 <option value="r">{{__('adminstaticword.Accept')}}</option>
