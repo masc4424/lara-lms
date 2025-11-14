@@ -43,6 +43,8 @@ use App\Models\ResultFormateMarksDivision;
 use App\Models\CoursetypeDegreetypeMapping;
 use App\MstCourse;
 use App\ResultFormateModel;
+use App\AuthorityModel;
+use App\Helpers\ImageHelper;
 
 class MasterSetupController extends Controller
 {
@@ -50,7 +52,7 @@ class MasterSetupController extends Controller
 
   public function __construct()
   {
-    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession','master_setup_groups','master_setup_category_calender_activity', 'master_setup_venue_type', 'bulk_assign_grading_scheme', 'All Permission'];
+    $this->permissions = ['master_setup_examination','master_setup_question_difficulty','master_setup_question_categories','master_setup_gender','master_setup_section','master_setup_question_type','master_setup_holiday_type','master_setup_degree_type','master_setup_course_type','master_setup_semester_type','master_setup_award','master_setup_result_formate_header','master_setup_camera','master_setup_rfid','master_setup_external_link','master_setup_routine_categories', 'master_setup_file_format','master_setup_highest_education_values','master_setup_profession','master_setup_groups','master_setup_category_calender_activity', 'master_setup_venue_type', 'bulk_assign_grading_scheme', 'master_setup_authority', 'All Permission'];
   }
   
   /**
@@ -378,6 +380,8 @@ class MasterSetupController extends Controller
       $ChildAccount = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
       $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
       //dd($results);
+
+      $index = 0;
       return DataTables::of($results)
         ->addIndexColumn()
         ->filter(function ($query) use ($request, $header_code) {
@@ -504,98 +508,112 @@ class MasterSetupController extends Controller
             return $row->gd_name;
           }
         })
+        ->addColumn('sr_no', function($row) use($index, $master_setup, $header_code) {
+           if($header_code=='master_setup_authority') {
+            return ++$index;
+          }
+        })
+        ->addColumn('signature', function($row) use($primary_key, $master_setup, $header_code) {
+          if ($header_code == 'master_setup_authority') {
+            $signaturePath = null;
+            $imageHtml = '';
+
+            if (!empty($row->signature) && ImageHelper::file_exists_check('signature/' . $row->signature)) {
+              $signaturePath = ImageHelper::file_get_path('signature/' . $row->signature);
+              $imageHtml = '<img src="' . $signaturePath . '" alt="Signature" style="width:80px; height:auto;">';
+            } else {
+              $shortname = strtoupper(substr($row->name ?? 'NA', 0, 2));
+              $imageHtml = '-';
+            }
+
+           return '<div class="text-center">' . $imageHtml . '</div>';
+          }
+
+          return ''; // return empty if not authority
+        })
+
         ->addColumn('action', function($row) use($primary_key, $master_setup, $header_code,$ChildAccount,$ParentAccount){
-          $btn = '<div class="d-inline-block">
-            <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
-            <div class="dropdown-menu dropdown-menu-end m-0">';
+          if($header_code == "master_setup_authority") {
+            $btn = '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" 
+                      data-action="'.route("master_setup.upload_signature",$row->$primary_key).'" 
+                      data-title="'.__('adminstaticword.Upload').' '.__('adminstaticword.Signature').'">
+                      <i class="text-primary ti ti-upload"></i>
+                    </a>';
+            return $btn;
+          }
+          else {
+            $btn = '<div class="d-inline-block">
+              <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
+              <div class="dropdown-menu dropdown-menu-end m-0">';
 
-            if($header_code=='master_setup_faq') {
+              if($header_code=='master_setup_faq') {
 
-              if(($row->client_id == Auth::user()->client_id) ||  (Auth::user()->client_id == '1'))
-              {
-                if($master_setup->has_edit_option == 'y'){
-                  $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
-                }
-
-                $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-                if($master_setup->has_delete_option == 'y') {
-                  $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
-                      '.csrf_field().'
-                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>';
-                }
-              }
-
-            }
-            else if($header_code=='master_setup_po') {
-
-
-                $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
-               // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
-
-               if($master_setup->has_delete_option == 'y') {
-                  $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
-                      '.csrf_field().'
-                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                      <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
-                      <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>';
-               }
-
-                // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
-                // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
-                //     '.csrf_field().'
-                //     <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                //     <button type="submit" class="dropdown-item text-danger">Delete</button>
-                //     </form>
-                //   </div>';
-                $btn .='';
-
-            }
-            else if($header_code=='bulk_assign_grading_scheme') {                
-                $btn .='<div class="dropdown-divider"></div>
-                    <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->course_name.'" action="'.route("master_setup.delete_gradingScheme",$row->$primary_key).'" method="post">
-                    '.csrf_field().'
-                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>
-                  </div>';
-            }
-            else
-            {
-
-              if($header_code=='master_setup_section')
-              {
-
-
-
-                if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
+                if(($row->client_id == Auth::user()->client_id) ||  (Auth::user()->client_id == '1'))
                 {
-                  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                 
+                  if($master_setup->has_edit_option == 'y'){
+                    $btn .='<a href="'.route("faq.editfaq",[$row->faq_id]).'" class="dropdown-item">Edit</a>';
+                  }
+
+                  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->faq_id.'" data-action="'.route('faq.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
                   if($master_setup->has_delete_option == 'y') {
-                    $btn .='<div class="dropdown-divider"></div>
-                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                      '.csrf_field().'
-                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
-                    </div>';
+                    $btn .='<form class="form-delete" id="form_delete_'.$row->faq_id.'" data-title="'.$row->name.'" action="'.route("faq.delete",$row->faq_id).'" method="post">
+                        '.csrf_field().'
+                        <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>';
                   }
                 }
-                else
+
+              }
+              else if($header_code=='master_setup_po') {
+
+
+                  $btn .='<a href="'.route("master_setup.add_new_po",[$row->degree_type_id]).'" class="dropdown-item">Add PO</a>';
+                // $btn .='<a href="'.route("master_setup.delete_all_po_by_degree_type",[$row->degree_type_id]).'" class="dropdown-item">Delete</a>';
+
+                if($master_setup->has_delete_option == 'y') {
+                    $btn .='<form class="form-delete-for-allpo-by-degree" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_all_po_by_degree_type",$row->degree_type_id).'" method="post">
+                        '.csrf_field().'
+                        <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                        <input type="hidden" name="degree_type_name" value="'.$row->degree_type_name.'">
+                        <input type="hidden" name="degree_type_id" value="'.$row->degree_type_id.'">
+                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                        </form>
+                      </div>';
+                }
+
+                  // $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->degree_type_id.'" data-action="'.route('master_setup.change_status_po').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Active" : "Inactive").'</a>';
+                  // $btn .='<form class="form-delete" id="form_delete_'.$row->degree_type_id.'" data-title="'.$row->degree_type_name.'" action="'.route("master_setup.delete_po",$row->degree_type_id).'" method="post">
+                  //     '.csrf_field().'
+                  //     <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                  //     <button type="submit" class="dropdown-item text-danger">Delete</button>
+                  //     </form>
+                  //   </div>';
+                  $btn .='';
+
+              }
+              else if($header_code=='bulk_assign_grading_scheme') {                
+                  $btn .='<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->course_name.'" action="'.route("master_setup.delete_gradingScheme",$row->$primary_key).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
+              }
+              else
+              {
+
+                if($header_code=='master_setup_section')
                 {
-                  if(empty($ParentAccount))
+
+
+
+                  if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
                   {
-                    
-
-
                     $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                 
+                  
                     if($master_setup->has_delete_option == 'y') {
                       $btn .='<div class="dropdown-divider"></div>
                         <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
@@ -605,102 +623,123 @@ class MasterSetupController extends Controller
                         </form>
                       </div>';
                     }
-                    
-
-
                   }
-                }
-
-                
-
-              }
-              else
-              {
+                  else
+                  {
+                    if(empty($ParentAccount))
+                    {
+                      
 
 
-                if($master_setup->has_details=='y') {
-                  $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
-                }
-
-                if ($header_code == 'master_setup_partial_mark_rules') {
-                  $btn .= '<a href="' . route('partial_marks_set_rules.index', [$row->$primary_key]) . '" class="dropdown-item">Set Rules</a>';
-                } 
-
-                if($header_code=='master_setup_degree_type') {
-                  $btn .='<a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route('master_setup.assignedCourseTypeToDegreeType',$row->$primary_key).'" data-title="Course Type Mapping">Course Type Mapping</a><div class="dropdown-divider"></div>';
-                }
-
-                if($header_code != 'bulk_assign_grading_scheme'){
-                  $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
-                }
-                
-                if($header_code!='omp' && $master_setup->has_delete_option == 'y')
-                {
-                  $btn .='<div class="dropdown-divider"></div>
-                    <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
-                    '.csrf_field().'
-                    <input type="hidden" name="header_code" value="'.$master_setup->code.'">
-                    <button type="submit" class="dropdown-item text-danger">Delete</button>
-                    </form>
-                  </div>';
-                }
+                      $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                  
+                      if($master_setup->has_delete_option == 'y') {
+                        $btn .='<div class="dropdown-divider"></div>
+                          <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                          '.csrf_field().'
+                          <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                          <button type="submit" class="dropdown-item text-danger">Delete</button>
+                          </form>
+                        </div>';
+                      }
+                      
 
 
-              }
-
-
-
-              
-            }
-            $btn .='</div>';
-            if($header_code!='master_setup_faq')
-            {
-              if($header_code=='master_setup_section')
-              {
-                if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
-                {
-                  if($master_setup->has_edit_option == 'y') {
-                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                    }
                   }
+
+                  
+
                 }
                 else
                 {
 
-                 
-                  if(empty($ParentAccount) || (count($ParentAccount) == 1))
+
+                  if($master_setup->has_details=='y') {
+                    $btn .='<a href="'.route("master_setup.details",[$master_setup->id,$row->$primary_key]).'" class="dropdown-item">View Details</a>';
+                  }
+
+                  if ($header_code == 'master_setup_partial_mark_rules') {
+                    $btn .= '<a href="' . route('partial_marks_set_rules.index', [$row->$primary_key]) . '" class="dropdown-item">Set Rules</a>';
+                  } 
+
+                  if($header_code=='master_setup_degree_type') {
+                    $btn .='<a href="javascript:void(0);" class="dropdown-item form-open" data-action="'.route('master_setup.assignedCourseTypeToDegreeType',$row->$primary_key).'" data-title="Course Type Mapping">Course Type Mapping</a><div class="dropdown-divider"></div>';
+                  }
+
+                  if($header_code != 'bulk_assign_grading_scheme'){
+                    $btn .='<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->$primary_key.'" data-action="'.route('master_setup.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>';
+                  }
+                  
+                  if($header_code!='omp' && $master_setup->has_delete_option == 'y')
+                  {
+                    $btn .='<div class="dropdown-divider"></div>
+                      <form class="form-delete" id="form_delete_'.$row->$primary_key.'" data-title="'.$row->name.'" action="'.route("master_setup.delete",$row->$primary_key).'" method="post">
+                      '.csrf_field().'
+                      <input type="hidden" name="header_code" value="'.$master_setup->code.'">
+                      <button type="submit" class="dropdown-item text-danger">Delete</button>
+                      </form>
+                    </div>';
+                  }
+
+
+                }
+
+
+
+                
+              }
+              $btn .='</div>';
+              if($header_code!='master_setup_faq')
+              {
+                if($header_code=='master_setup_section')
+                {
+                  if($row->academic_struct_id && in_array($row->academic_struct_id,$ChildAccount))
                   {
                     if($master_setup->has_edit_option == 'y') {
                       $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
                     }
                   }
+                  else
+                  {
+
+                  
+                    if(empty($ParentAccount) || (count($ParentAccount) == 1))
+                    {
+                      if($master_setup->has_edit_option == 'y') {
+                        $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                      }
+                    }
+                  }
+
+                  
+
                 }
+                else if($header_code=='master_setup_po')
+                {
+                  
+                  // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
 
-                
-
-              }
-              else if($header_code=='master_setup_po')
-              {
-                
-                 // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
-
-              }
-              else if($header_code=='bulk_assign_grading_scheme')
-              {
-                
-                 // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
-
-              }
-              else
-              {
-                if($master_setup->has_edit_option == 'y') {
-                  $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
                 }
+                else if($header_code=='bulk_assign_grading_scheme')
+                {
+                  
+                  // $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.edit_po",$row->$primary_key).'"><i class="text-primary ti ti-pencil"></i></a>';
+
+                }
+                
+                else
+                {
+                  if($master_setup->has_edit_option == 'y') {
+                    $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("master_setup.update",$row->$primary_key).'" data-title="'.__('adminstaticword.Edit').' '.$master_setup->name.'"><i class="text-primary ti ti-pencil"></i></a>';
+                  }
+                }
+                
               }
-              
-            }
-          return $btn;
+            return $btn;
+          }
         })
-        ->rawColumns(['name','gd_name','action','po_count','po_status_count'])
+        ->rawColumns(['name','gd_name','action','po_count','po_status_count','signature'])
         ->make(true);
     //}
   }
@@ -930,6 +969,9 @@ class MasterSetupController extends Controller
         $rule['mst_courses_id'] = 'required';
         $rule['result_formate_header_id'] = 'required';
       }
+      elseif ($request->header_code == 'master_setup_authority') {
+        $rule['signature'] = 'required';
+      }
       else {
           $rule['name'] = 'required';
       }
@@ -1028,6 +1070,22 @@ class MasterSetupController extends Controller
             $mst_courses_id = $request->mst_courses_id;
             $gdAssign = MstCourse::where(['client_id' => Auth::user()->client_id, 'mst_courses_id' => $mst_courses_id])->update(['result_formate_header_id' => $result_formate_header_id]);
             $data_title = $master_setup->empty_title;
+          }
+
+          if($request->header_code == 'master_setup_authority')
+          {
+            $data = app("App\\".$model_name)::findOrFail($id);
+
+            if ($request->hasFile('signature')) {
+              $file = $request->file('signature');
+              $filename = ImageHelper::file_upload($file, 'signature', $data->signature);
+              $data->signature = $filename;
+            }
+
+            $data->updated_by = Auth::user()->id;
+            $data->save();
+
+            $data_title = $data->name;
           }
 
           else
