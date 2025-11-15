@@ -102,7 +102,7 @@
                       @endif
                     </span>
                     <i class="ti ti-upload d-block d-sm-none"></i>
-                    <input type="file" id="signature_img" name="signature_img" class="account-file-input" hidden="" accept="image/png, image/jpeg, image/jpg">
+                    <input type="file" id="signature_img" name="signature_img" class="account-file-input" hidden="" accept="image/png, image/jpeg, image/jpg" onchange="validateFileSize(this)">
                   </label>
                   <div class="text-muted">Allowed JPG, JPEG or PNG. Max size of 50 KB</div>
                 </div>
