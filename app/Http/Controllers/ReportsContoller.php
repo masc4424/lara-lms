@@ -6729,81 +6729,142 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         return view(view_admin . '.reports.certificate_log_view', $this->data);
     }
-    
-    public function courseCompletion(Request $request)
+  
+    public function courseCompletion(Request $request) 
     {
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
 
-        $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', $client_id)
-            ->where('is_active', 'y')
-            ->orderBy('ordering_key', 'DESC')
-            ->count()
-            ? Terms::where('client_id', $client_id)
-                ->where('is_active', 'y')
-                ->orderBy('ordering_key', 'DESC')
-                ->first()->term_id
-            : -1;
-
         if ($request->ajax()) {
-
-            $staticValues = collect([
-                [
-                    'institute' => 'BNM Institute of Technology',
-                    'section' => 'A',
-                    'students' => 400,
-                    'completion' => 70,
-                    'attendance' => 90,
-                    'certificate_issued' => 400,
-                ],
-                [
-                    'institute' => 'MS Ramaiah University of Applied Sciences',
-                    'section' => 'A',
-                    'students' => 400,
-                    'completion' => 70,
-                    'attendance' => 70,
-                    'certificate_issued' => 400,
-                ],
-                [
-                    'institute' => 'Madanapalli Institute of Technology and Science',
-                    'section' => 'B',
-                    'students' => 100,
-                    'completion' => 70,
-                    'attendance' => 90,
-                    'certificate_issued' => 0,
-                ],
+            try {
+                $term_id = $request->input('term_id');
                 
-            ]);
+                $query = "
+                    SELECT t4.*, t5.issue_certificate, t6.num_student AS total_routine_student, 
+                        t6.num_prasent_student,
+                        IF(t6.num_student, t6.num_prasent_student * 100 / t6.num_student, 0) AS attendence_percentage,
+                        t7.number_conduct_calss,
+                        IF(t7.number_conduct_calss, IF(t7.number_conduct_calss < 40, t7.number_conduct_calss * 100 / 40, 100), 0) AS course_completation
+                    FROM (
+                        SELECT astr.academic_struct_id, cu.section_id, cu.course_id, cu.term_id,
+                            astr.name AS institude_name, astr.code AS institude_code,
+                            s.name AS section_name, COUNT(cs.user_id) AS section_student
+                        FROM adm_trn_course_user AS cu
+                        JOIN adm_mst_section AS s ON s.section_id = cu.section_id
+                        JOIN adm_tran_academic_struct AS astr ON astr.academic_struct_id = s.academic_struct_id AND astr.academic_type_id = 1
+                        LEFT JOIN adm_tran_course_student AS cs ON cs.course_id = cu.course_id AND cs.section_id = cu.section_id
+                        WHERE cu.term_id = ?
+                        GROUP BY cu.course_id, cu.section_id
+                    ) AS t4
+                    LEFT JOIN (
+                        SELECT asur.academic_struct_id, cs.section_id, COUNT(DISTINCT cs.user_id) AS issue_certificate
+                        FROM adm_mst_ind_student_certification
+                        INNER JOIN adm_tran_course_student AS cs ON cs.course_student_id = adm_mst_ind_student_certification.course_student_id
+                        INNER JOIN courses AS c ON c.id = cs.course_id
+                        JOIN adm_trn_academic_structure_user_role AS asur ON asur.user_id = cs.user_id AND cs.course_id = c.id
+                        WHERE c.term_id = ? AND is_publish = 'y'
+                        GROUP BY asur.academic_struct_id, cs.section_id
+                    ) AS t5 ON t5.academic_struct_id = t4.academic_struct_id AND t5.section_id = t4.section_id
+                    LEFT JOIN (
+                        SELECT asur.academic_struct_id, cs.section_id, 
+                            COUNT(sa.student_attendence_id) AS num_student,
+                            COUNT(IF(sa.attendence_type = '1', 1, NULL)) AS num_prasent_student
+                        FROM adm_trn_student_attendence AS sa
+                        INNER JOIN adm_tran_routine AS r ON r.routine_id = sa.routine_id
+                        INNER JOIN courses AS c ON c.id = r.course_id
+                        JOIN adm_trn_academic_structure_user_role AS asur ON asur.user_id = sa.student_id
+                        INNER JOIN adm_tran_course_student AS cs ON cs.course_id = c.id AND asur.user_id = cs.user_id
+                        WHERE c.term_id = ? AND r.date <= CURDATE()
+                        GROUP BY asur.academic_struct_id, cs.section_id
+                    ) AS t6 ON t6.academic_struct_id = t4.academic_struct_id AND t6.section_id = t4.section_id
+                    LEFT JOIN (
+                        SELECT asur.academic_struct_id, cs.section_id, COUNT(DISTINCT r.routine_id) AS number_conduct_calss
+                        FROM adm_trn_student_attendence AS sa
+                        INNER JOIN adm_tran_routine AS r ON r.routine_id = sa.routine_id
+                        INNER JOIN courses AS c ON c.id = r.course_id
+                        JOIN adm_trn_academic_structure_user_role AS asur ON asur.user_id = sa.student_id
+                        INNER JOIN adm_tran_course_student AS cs ON cs.course_id = c.id AND asur.user_id = cs.user_id
+                        WHERE c.term_id = ? AND r.date <= CURDATE()
+                        GROUP BY asur.academic_struct_id, cs.section_id
+                    ) AS t7 ON t7.academic_struct_id = t4.academic_struct_id AND t7.section_id = t4.section_id
+                    WHERE 1=1
+                ";
+                
+                $params = [$term_id, $term_id, $term_id, $term_id];
+                
+                if ($request->rcity_id) {
+                    $query .= " AND t4.academic_struct_id IN (
+                        SELECT academic_struct_id 
+                        FROM adm_tran_academic_struct 
+                        WHERE parent_academic_struct_id = ?
+                    )";
+                    $params[] = $request->rcity_id;
+                } elseif ($request->rstate_id) {
+                    $query .= " AND t4.academic_struct_id IN (
+                        SELECT child.academic_struct_id 
+                        FROM adm_tran_academic_struct AS parent
+                        JOIN adm_tran_academic_struct AS child ON child.parent_academic_struct_id = parent.academic_struct_id
+                        WHERE parent.parent_academic_struct_id = ?
+                    )";
+                    $params[] = $request->rstate_id;
+                } elseif ($request->rcountry_id) {
+                    $query .= " AND t4.academic_struct_id IN (
+                        SELECT level3.academic_struct_id 
+                        FROM adm_tran_academic_struct AS level1
+                        JOIN adm_tran_academic_struct AS level2 ON level2.parent_academic_struct_id = level1.academic_struct_id
+                        JOIN adm_tran_academic_struct AS level3 ON level3.parent_academic_struct_id = level2.academic_struct_id
+                        WHERE level1.parent_academic_struct_id = ?
+                    )";
+                    $params[] = $request->rcountry_id;
+                }
+                
+                $dynamicData = DB::select($query, $params);
 
-            return DataTables::of($staticValues)
-                ->addIndexColumn()
-                ->addColumn('institute', function ($row) {
-                    return $row['institute'];
-                })
-                ->addColumn('section', function ($row) {
-                    return $row['section'];
-                })
-                ->addColumn('students', function ($row) {
-                    return $row['students'];
-                })
-                ->addColumn('completion', function ($row) {
-                    return $row['completion'];
-                })
-                ->addColumn('attendance', function ($row) {
-                    return $row['attendance'];
-                })
-                ->addColumn('certificate_issued', function ($row) {
-                    return $row['certificate_issued'];
-                })
-                ->make(true);
+                $formattedData = collect($dynamicData)->map(function ($row) {
+                    return [
+                        'institute' => $row->institude_name,
+                        'section' => $row->section_name,
+                        'students' => $row->section_student ?? 0,
+                        'completion' => round($row->course_completation ?? 0, 2),
+                        'attendance' => round($row->attendence_percentage ?? 0, 2),
+                        'certificate_issued' => $row->issue_certificate ?? 0,
+                    ];
+                });
+
+                return DataTables::of($formattedData)
+                    ->addIndexColumn()
+                    ->addColumn('institute', function ($row) {
+                        return $row['institute'];
+                    })
+                    ->addColumn('section', function ($row) {
+                        return $row['section'];
+                    })
+                    ->addColumn('students', function ($row) {
+                        return $row['students'];
+                    })
+                    ->addColumn('completion', function ($row) {
+                        return $row['completion'] . '%';
+                    })
+                    ->addColumn('attendance', function ($row) {
+                        return $row['attendance'] . '%';
+                    })
+                    ->addColumn('certificate_issued', function ($row) {
+                        return $row['certificate_issued'];
+                    })
+                    ->make(true);
+                    
+            } catch (Exception $e) {
+                return response()->json(['error' => $e->getMessage()], 500);
+            }
         }
-
-        $this->data['title'] = "Course Completion"; 
+        $this->data['title'] = "Course Completion";
         $this->data['cities'] = AllCity::getAll();
         $this->data['states'] = AllState::getAll();
         $this->data['countries'] = AllCountry::getAll();
-        $this->data['terms'] = Terms::getClientTerms();
 
+        $this->data['terms'] = Terms::getTermsWithActiveCourses($client_id);
+        $this->data['academic_type_id'] = 9;
+        
         return view(view_admin . '.reports.course_completion', $this->data);
     }
 
