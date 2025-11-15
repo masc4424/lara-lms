@@ -347,18 +347,39 @@ class ExamRoomController extends Controller
                                         ->where('v.client_id',Auth::user()->client_id)
                                         ->select('v.venue_id','v.name','v.total_capacity')
                                         ->get();
+   
+
     $this->data['allocatedStudents'] = ExamScheduleRoomAllotedStudentModel::from('adm_tran_exam_schedule_room_alloted_student as esras')
-                                        ->join('adm_tran_exam_schedule_room_allocation as esra','esra.exam_schedule_room_allocation_id','esras.exam_schedule_room_allocation_id')
-                                        ->leftJoin('adm_tran_examination_schedule_application as esa', function($join) {
-                                            $join->on('esras.registration_no','esa.registration_no')
-                                                ->on('esras.examination_schedule_application_id','esa.examination_schedule_application_id');
+                                        ->join('adm_tran_examination_schedule_details as esd','esd.examination_schedule_details_id','esras.examination_schedule_details_id')
+                                        ->join('adm_tran_exam_schedule_student as esst', function($join) {
+                                            $join->on('esst.examination_schedule_id', '=', 'esd.examination_schedule_id')
+                                                ->where(function ($q) {
+                                                    for ($i = 1; $i <= 20; $i++) {
+                                                        $column = "esst.sub_$i";
+                                                        $q->orWhereColumn($column, 'esd.mst_courses_id');
+                                                    }
+                                                });
                                         })
-                                        ->join('users as u','u.id','esa.student_id')
-                                        ->where('esras.exam_schedule_room_allocation_id',$rid)
+                                        ->join('adm_tran_schedule_admit_card as sac', function($join) {
+                                                  $join->on('sac.examination_schedule_id','esd.examination_schedule_id')
+                                                      ->on('sac.exam_schedule_student_id','esst.exam_schedule_student_id');
+                                              })
+                                        ->join('adm_tran_exam_schedule_room_allocation as esra', function($join) {
+                                            $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
+                                                ->on('esras.venue_id','esra.venue_id')
+                                                ->on('esras.admit_card_number','sac.admit_card_number');
+                                        })
+                                        //->join('adm_tran_exam_schedule_room_allocation as esra','esra.exam_schedule_room_allocation_id','esras.exam_schedule_room_allocation_id')
+                                        // ->leftJoin('adm_tran_examination_schedule_application as esa', function($join) {
+                                        //     $join->on('esras.admit_card_number','esa.registration_no');
+                                        //         //->on('esra.examination_schedule_application_id','esa.examination_schedule_application_id');
+                                        // })
+                                        //->join('users as u','u.id','esa.student_id')
+                                        ->where('esra.exam_schedule_room_allocation_id',$rid)
                                         ->select(
-                                          'u.full_name as student_name',
-                                          'u.email as student_email',
-                                          'esa.registration_no'
+                                          'esst.full_name as student_name',
+                                          //'u.email as student_email',
+                                          'esst.registration_no'
                                         )
                                         ->get();
     //dd($this->data['allocatedStudents']->toArray());
