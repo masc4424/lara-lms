@@ -15,7 +15,8 @@ use App\Models\ExamScheduleDetailsModel;
 use App\Models\VenueModel;
 use App\Models\ExamScheduleRoomAllocationModel;
 use App\Models\ExamScheduleRoomAllotedStudentModel;
-
+use App\Models\ExamScheduleModel;
+use App\MstCourse;
 
 class ExamRoomController extends Controller
 {
@@ -48,8 +49,17 @@ class ExamRoomController extends Controller
                           $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
                                ->on('esras.venue_id','esra.venue_id')
                                ->on('esras.admit_card_number','sac.admit_card_number');
-                      })
-                      ->selectRaw("
+                      });
+                      if($request->examination_schedule_id)
+                        {
+                          $results = $results->where('es.examination_schedule_id',$request->examination_schedule_id);
+                        }
+                                    
+                        if($request->mst_courses_id)
+                        {
+                          $results =$results->where('mc.mst_courses_id',$request->mst_courses_id);
+                        }
+                      $results= $results->selectRaw("
                           esd.examination_schedule_details_id,
                           es.schedule_title,
                           mc.course_name,
@@ -116,6 +126,8 @@ class ExamRoomController extends Controller
         return null;
       }        
     } else {
+      $this->data['schedules'] = ExamScheduleModel::where('client_id', Auth::user()->client_id)->get();
+      $this->data['courses'] = MstCourse::where('client_id', Auth::user()->client_id)->get();
       $this->data['title'] = __('adminstaticword.Examination').' '.__('adminstaticword.Room');
       return view(theme_admin.'.exam_room.index',$this->data);
     }  
@@ -236,7 +248,7 @@ class ExamRoomController extends Controller
                                                 ->on('sac.exam_schedule_student_id','esst.exam_schedule_student_id');
                                         })
                                         ->join('adm_tran_venue as v','v.venue_id','esra.venue_id')
-                                        ->leftoin('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
+                                        ->leftJoin('adm_tran_exam_schedule_room_alloted_student as esras', function($join) {
                                             $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
                                                 ->on('esras.venue_id','esra.venue_id')
                                                 ->on('esras.admit_card_number','sac.admit_card_number');
@@ -379,7 +391,7 @@ class ExamRoomController extends Controller
                                         ->select(
                                           'esst.full_name as student_name',
                                           //'u.email as student_email',
-                                          'esst.registration_no'
+                                          'esras.admit_card_number'
                                         )
                                         ->get();
     //dd($this->data['allocatedStudents']->toArray());

@@ -1789,4 +1789,6 @@ return [
     'Institute' => 'Institute',
     'Issued' => 'Issued',
     'Nick' => 'Nick',
+    'Unallocated' => 'Unallocated',
+    'Examiner' => 'Examiner',
 ];

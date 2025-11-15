@@ -157,7 +157,7 @@
               @foreach($allocatedStudents as $allocatedStudent)
               <tr>
                 <td>{{$allocatedStudent->student_name}}</td>
-                <td>{{$allocatedStudent->registration_no}}</td>
+                <td>{{$allocatedStudent->admit_card_number}}</td>
               </tr>
               @endforeach
             </tbody>
