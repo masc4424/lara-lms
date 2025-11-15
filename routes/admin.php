@@ -2411,7 +2411,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/markAllStudentAttendance','VenuePrintAttendanceSheetController@markAllStudentAttendance')->name('attendance_sheet_print.markAllStudentAttendance');
 
                     Route::any('/print/{id}','VenuePrintAttendanceSheetController@print')->name('attendance_sheet_print.print');
-                    
+                    Route::get('/bulk-print', 'VenuePrintAttendanceSheetController@bulkPrint')->name('attendance_sheet_print.bulk_print');
 
                 });
                 
