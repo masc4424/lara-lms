@@ -57,6 +57,8 @@ window.onload = (function () {
       term_id : $('#term_id').val(),
       program_id : $('#program_id').val(),
       course_type : $('#course_type').val(),
+      examination_schedule_id : $('#examination_schedule_id').val(),
+      mst_courses_id : $('#mst_courses_id').val(),
     
       datatable:true
     };
