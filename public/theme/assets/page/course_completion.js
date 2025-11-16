@@ -84,7 +84,7 @@ window.onload = (function () {
 
     if ($(dt_ajax_table).length) {
         var defaultTermId = $('#term_id option:selected').val() || $('#term_id option:first').val();
-        
+
         var config = {
             ajax: {
                 url: ajaxUrl + "?term_id=" + defaultTermId, 
@@ -126,7 +126,8 @@ window.onload = (function () {
                 { data: 'certificate_issued', name: 'certificate_issued' }
             ],
             order: [],
-            pageLength: 100,
+            pageLength: 10,
+            lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
             drawCallback: function () {
                 renderCharts();
             }
