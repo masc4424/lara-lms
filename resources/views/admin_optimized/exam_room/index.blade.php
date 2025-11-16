@@ -67,20 +67,24 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-6 mb-2">
-              <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 " data-allow-clear="true" data-placeholder="Select Schedule" style="width:100%">
+            <div class="col-md-3 mb-2">
+              <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_multi" data-next-id="university_program_id" data-next-url="{{ route('ajax.getUniversityProgramBySchedule') }}" data-allow-clear="true" data-placeholder="Select Schedule" style="width:100%">
                 <option value="">Select Schedule</option>
                 @foreach($schedules as $key=>$value)
                 <option value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
                 @endforeach
               </select>
             </div>
-            <div class="col-md-6 mb-3">
+            <div class="col-md-3 mb-2">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}" style="width:100%">                
+              </select>
+            </div>
+            <div class="col-md-3 mb-2">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="mst_courses_id" data-next-url="{{ route('ajax.getMstCourseByProgram') }}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">                
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
               <select id="mst_courses_id" name="mst_courses_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Paper')}} {{__('adminstaticword.Name')}}">
-                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Paper')}} {{__('adminstaticword.Name')}}</option>
-                @foreach($courses as $course)
-                <option value="{{$course->mst_courses_id}}">{{$course->course_name}} ({{$course->course_code}})</option>
-                @endforeach
               </select>
             </div>
           </div>

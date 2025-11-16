@@ -2862,22 +2862,65 @@ class AjaxController extends Controller
         return response()->json($courses);
     }
 
+    // public function getsc_detailsByScheduleWithoutSlot(Request $request)
+    // {
+    //     $scheduleId = $request->examination_schedule_id;
+
+    //     if($request->has('university_program_id')){
+    //         $university_program_id = $request->university_program_id;
+    //     }
+
+    //     // $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
+    //      $courses = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $scheduleId)
+    //         ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id') 
+    //         ->join('adm_mst_university_program_course as upc','upc.mst_courses_id','=','adm_tran_examination_schedule_details.mst_courses_id')
+    //         ->join('adm_mst_university_program as up','up.university_program_id','=','upc.university_program_id')
+    //         ->join('adm_mst_courses as mc', function($join){
+    //          $join->on('mc.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id');
+    //         })
+    //         ->leftJoin('adm_tran_examination_schedule_slot as exs','exs.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id')
+    //         ->whereNull('exs.examination_schedule_slot_id')
+    //         ->orWhere('exs.is_deleted','y');
+    //         if($request->has('university_program_id')){
+    //             $courses = $courses->where('up.university_program_id', $university_program_id);
+    //         }
+    //         $courses= $courses->select('adm_tran_examination_schedule_details.examination_schedule_details_id', DB::raw("CONCAT(mc.course_name, ' (', mc.course_code, ')') as title"))
+    //         ->pluck('title','examination_schedule_details_id');
+    //        // ->pluck('mc.course_name', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+
+    //     return response()->json($courses);
+    // }
+
     public function getsc_detailsByScheduleWithoutSlot(Request $request)
     {
         $scheduleId = $request->examination_schedule_id;
+        if ($request->has('university_program_id')) {
+            $universityProgramId = $request->university_program_id;
+        }
+        if ($request->has('program_id')) {
+            $programId = $request->program_id;
+        }
 
-        // $courses = ExamScheduleDetailsModel::where('examination_schedule_id', $scheduleId)
-         $courses = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $scheduleId)
-            ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','adm_tran_examination_schedule_details.examination_schedule_id') 
-            ->join('adm_mst_courses as mc', function($join){
-             $join->on('mc.mst_courses_id','adm_tran_examination_schedule_details.mst_courses_id');
-            })
-            ->leftJoin('adm_tran_examination_schedule_slot as exs','exs.examination_schedule_details_id','adm_tran_examination_schedule_details.examination_schedule_details_id')
-            ->whereNull('exs.examination_schedule_slot_id')
-            ->orWhere('exs.is_deleted','y')
-            ->select('adm_tran_examination_schedule_details.examination_schedule_details_id', DB::raw("CONCAT(mc.course_name, ' (', mc.course_code, ')') as title"))
-            ->pluck('title','examination_schedule_details_id');
-           // ->pluck('mc.course_name', 'adm_tran_examination_schedule_details.examination_schedule_details_id');
+        $query = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $scheduleId)
+            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'adm_tran_examination_schedule_details.examination_schedule_id')
+            ->join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'adm_tran_examination_schedule_details.mst_courses_id')
+            ->join('adm_mst_university_program as up', 'up.university_program_id', 'upc.university_program_id')
+            ->join('adm_mst_courses as mc', 'mc.mst_courses_id', 'adm_tran_examination_schedule_details.mst_courses_id')
+            ->leftJoin('adm_tran_examination_schedule_slot as exs', 'exs.examination_schedule_details_id', 'adm_tran_examination_schedule_details.examination_schedule_details_id')
+            ->where(function($query) {
+                $query->whereNull('exs.examination_schedule_slot_id')
+                    ->orWhere('exs.is_deleted', 'y');
+            });
+
+        if ($universityProgramId) {
+            $query->where('up.university_program_id', $universityProgramId);
+        }
+        
+        $courses = $query->select(
+            'adm_tran_examination_schedule_details.examination_schedule_details_id', 
+            DB::raw("CONCAT(mc.course_name, ' (', mc.course_code, ')') as title")
+        )
+        ->pluck('title', 'examination_schedule_details_id');
 
         return response()->json($courses);
     }
