@@ -154,7 +154,7 @@ class FaqController extends Controller
           ->groupBy('adm_mst_faq_categories.name')
           ->orderBy('adm_mst_faq_categories.faq_categories_id')
           //->orderBy('faqs.faq_id')
-          ->where('faqs.platforms_website','y')
+          ->where(['faqs.platforms_website' => 'y' ])
 
           ->when(Auth::user()->user_type === 'op', function ($query) {
                 // Only include faq entries where users_support_staff is 'y'
@@ -164,8 +164,7 @@ class FaqController extends Controller
           if(Auth::user()->client_id != "1")
           {
                $faqCategories = $faqCategories->where( function($con) {
-                   $con->where('faqs.client_id', Auth::user()->client_id)
-                    ->orWhere('faqs.client_id', '1');
+                   $con->where('faqs.client_id', Auth::user()->client_id);
                });
           }
 
