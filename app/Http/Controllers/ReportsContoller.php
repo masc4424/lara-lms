@@ -6618,6 +6618,12 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 'c.title as course_name'
             )->get();
 
+            if(permissionCheck(['reports.certificate_log_view','All Permission'])){
+                $certificate_log_view = true;
+            } else{
+                $certificate_log_view = false;
+            }
+
             // Return to DataTables
             return DataTables::of($certificates)
                 ->addIndexColumn()
@@ -6633,11 +6639,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 ->addColumn('publish_date', function ($row) {
                    return \Carbon\Carbon::parse($row->publish_date)->format('jS M Y');
                 })
-                ->addColumn('action', function($row) {
+                ->addColumn('action', function($row) use($certificate_log_view) {
                     $url = route('reports.certificate_logs_view', [
                         'ind_student_certification_id' => $row->ind_student_certification_id
                     ]);
-                if(permissionCheck(['reports.certificate_log_view','All Permission'])){
+                if($certificate_log_view){
                     return '<a href="' . $url . '" class="btn btn-sm btn-icon btn-label-primary">
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
@@ -6655,6 +6661,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
     public function certificate_logs_view(Request $request, $ind_student_certification_id)
     {
+        if(!permissionCheck(['reports.certificate_log_view','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $per_record_info = StudentCertification::where('ind_student_certification_id', $ind_student_certification_id)->first();
         $template_id = $per_record_info->certificate_header_id;
         $course_id = CourseStudentModel::where('course_student_id', $per_record_info->course_student_id)->value('course_id');
