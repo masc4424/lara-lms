@@ -6637,9 +6637,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                     $url = route('reports.certificate_logs_view', [
                         'ind_student_certification_id' => $row->ind_student_certification_id
                     ]);
+                if(permissionCheck(['reports.certificate_log_view','All Permission'])){
                     return '<a href="' . $url . '" class="btn btn-sm btn-icon btn-label-primary">
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
+                }
                 })
                 ->rawColumns(['full_name', 'publish_date', 'action'])
                 ->make(true);
