@@ -35,6 +35,7 @@ class ProgramModel extends Model
         'created_by',
         'updated_by',
         'erp_id',
+        'naick_name'
     ];
 
 

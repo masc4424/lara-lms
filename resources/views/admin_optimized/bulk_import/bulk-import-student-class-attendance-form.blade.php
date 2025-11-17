@@ -112,6 +112,17 @@
               </div>
           </div>
 
+          <div class="col-md-6 mb-2">
+             <label class="form-label" for="formValidationName"> Exclude Attendance Routine ? </label>
+              <div class="form-group">
+                <select id="exclude_data" name="exclude_data" class="form-select select2" data-allow-clear="true" data-placeholder="Exclude Attendance Routine">
+                  <option value="yes">YES</option>
+                  <option value="no">No</option>
+                  
+                </select>
+              </div>
+          </div>
+
           <div class="col-md-6">
             <div class="form-group">
               <div class="col-md-12 mb-2">             

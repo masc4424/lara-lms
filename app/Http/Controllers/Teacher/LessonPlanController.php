@@ -118,7 +118,8 @@ class LessonPlanController extends Controller
       return redirect()->back()->withErrors(trans('flash.NoPermission'));
     }
 
-     $lessonPlanCourse = TeacherLessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)
+    $this->data['back_url'] = url()->previous();
+    $lessonPlanCourse = TeacherLessonPlanCourse::where('teacher_lesson_plan_course_id', $tlpc_id)
         ->where('user_id', Auth::id())
         ->where('client_id', Auth::user()->client_id)
         ->first();
@@ -165,6 +166,7 @@ class LessonPlanController extends Controller
 
   public function create_lesson_plan(Request $request, $tlpc_id)
   {
+    $this->data['back_url'] = url()->previous();
     $this->data['is_blooms_required'] = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)
       ->value('is_blooms_required');
     if ($request->isMethod('post')) {

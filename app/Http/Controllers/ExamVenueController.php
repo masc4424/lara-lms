@@ -18,7 +18,6 @@ use App\ProgramCourseModel;
 use App\Terms;
 use App\MstCourse;
 use App\courseStudentTempModel;
-use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\DegreeTypeModel;
 use App\SpecializationModel;

@@ -163,8 +163,8 @@ class ExamSetupController extends Controller
 																      }
                                       else
                                       {
-                                        $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                         $examinations = $examinations->orderBy('adm_tran_examination.examination_id', 'desc');
+                                        $examinations = $examinations->orderBy('elps.start_time', 'desc');
                                       }
 
 

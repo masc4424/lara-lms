@@ -269,6 +269,17 @@ class TermsController extends Controller
             'referral_term_id'       =>$request->referral_term_id
 					);
 					$insertId = Terms::insertGetId($input);
+          DB::table('adm_trn_term')
+            ->where('term_id', $insertId)
+            ->update([
+                'academic_year' => DB::raw("
+                    CASE
+                        WHEN YEAR(start_date) <> YEAR(end_date) 
+                            THEN CONCAT(YEAR(start_date), '-', RIGHT(YEAR(end_date), 2))
+                        ELSE YEAR(start_date)
+                    END
+                ")
+            ]);
           ActivityLog::create_activity_log('create', 'Terms', $insertId);
 					//$data->save();
 					DB::commit();
@@ -370,6 +381,19 @@ class TermsController extends Controller
 						'updated_by'					=> Auth::User()->id	
 					);
 					$data->update($input);
+
+          DB::table('adm_trn_term')
+            ->where('term_id', $id)
+            ->update([
+                'academic_year' => DB::raw("
+                    CASE
+                        WHEN YEAR(start_date) <> YEAR(end_date) 
+                            THEN CONCAT(YEAR(start_date), '-', RIGHT(YEAR(end_date), 2))
+                        ELSE YEAR(start_date)
+                    END
+                ")
+            ]);
+
           ActivityLog::create_activity_log('update', 'Terms', $id);
 					DB::commit();
 

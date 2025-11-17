@@ -2577,7 +2577,7 @@ class StudentExaminationController extends Controller
         $examinationId = $request->query('examination_id');
         $assignExamStudentId = $request->query('assign_exam_student_id');
 
-        $examSlotInvigilator = DExamSlotInvigilatorStudentModel::where('assign_exam_student_id', $assignExamStudentId)
+        $examSlotInvigilator = ExamSlotInvigilatorStudentModel::where('assign_exam_student_id', $assignExamStudentId)
             ->first();
 
         if (!$examSlotInvigilator) {

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
+  <link rel="stylesheet" href='{{asset("admin/css/media/cropper.css")}}' />
 @endsection
 @section('body')
 @if(Session::has('success'))
@@ -177,6 +178,22 @@
                     </thead>
                   </table>
                 </div>
+              @elseif($header->code == 'master_setup_authority')
+                <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
+                  <table class="datatables-{{$header->code}} table">
+                    <thead>
+                      <tr>
+                        <th>{{ __('adminstaticword.Sr') }}</th>
+                        <th>{{ __('adminstaticword.Code') }}</th>
+                        <th>{{ __('adminstaticword.designation') }}</th>
+                        <th>{{ __('adminstaticword.Signature') }}</th>
+                        <th>{{ __('adminstaticword.start_date') }}</th>
+                        <th>{{ __('adminstaticword.end_date') }}</th>
+                        <th class="text-center">{{ __('adminstaticword.Action') }}</th>
+                      </tr>
+                    </thead>
+                  </table>
+                </div>
               @else
                 <div class="card-datatable table-responsive @if($code==$header->code) active @endif" data-ajax-url="{{route('master_setup.index')}}" data-header="{{$header->code}}" data-page="{{$header->name}}" data-empty-title="{{$header->empty_title}}"  data-empty-subtitle="{{$header->empty_subtitle}}" style="width:100%">
                   <table class="datatables-{{$header->code}} table">
@@ -204,9 +221,11 @@
 <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
+<script src='{{asset("admin/js/media/cropper.js")}}'></script>
 @endsection
 @section('scripts')
 <script src='{{asset(theme."assets/page/master_setup.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/global_settings.js?v=".time())}}'></script>
 <script>
   var client_setting = "{{ $client_setting }}";
 </script>

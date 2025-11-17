@@ -18,7 +18,6 @@ use App\ProgramCourseModel;
 use App\Terms;
 use App\MstCourse;
 use App\courseStudentTempModel;
-use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\DegreeTypeModel;
 use App\SpecializationModel;
@@ -37,6 +36,7 @@ use App\City;
 use App\Country;
 
 use App\VenueModel;
+use App\ClientModel;
 
 
 class VenuePrintAttendanceSheetController extends Controller
@@ -45,6 +45,11 @@ class VenuePrintAttendanceSheetController extends Controller
   { 
     if ($request->ajax())
     {
+      $examination_schedule_id = $request->input('examination_schedule_id');
+      $university_program_id = $request->input('university_program_id');
+      $program_id = $request->input('program_id');
+      $course_id = $request->input('mst_courses_id');
+
       $current_datetime = date('Y-m-d H:i:s');
       $sql = 'SELECT adm_tran_exam_schedule_foil.exam_schedule_foil_id,count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,count(aes.assign_exam_student_id) as present_student,v.name as venue_name,CONCAT(c.title, " (", c.course_code, ")") as course_name,adm_tran_exam_schedule_foil.foil_no,es.schedule_title 
       FROM
@@ -70,9 +75,26 @@ class VenuePrintAttendanceSheetController extends Controller
 
 
       WHERE
-          `es`.`client_id` = '.Auth::user()->client_id.'
-          GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
-          ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC;';
+          `es`.`client_id` = '.Auth::user()->client_id;
+
+      if (!empty($examination_schedule_id)) {
+          $sql .= ' AND es.examination_schedule_id = '.(int)$examination_schedule_id;
+      }
+
+      if (!empty($university_program_id)) {
+          $sql .= ' AND ess.university_program_id = '.(int)$university_program_id;
+      }
+
+      if (!empty($program_id)) {
+          $sql .= ' AND ess.program_id = '.(int)$program_id;
+      }
+
+      if (!empty($course_id)) {
+          $sql .= ' AND esd.mst_courses_id = '.(int)$course_id;
+      }
+
+      $sql .= ' GROUP by adm_tran_exam_schedule_foil.exam_schedule_foil_id
+          ORDER BY adm_tran_exam_schedule_foil.exam_schedule_foil_id DESC';
 
       $result =  DB::select($sql);
       
@@ -104,6 +126,12 @@ class VenuePrintAttendanceSheetController extends Controller
           return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }
         $this->data['order'] =  0;
+        $this->data['examination_schedules'] = ExamScheduleModel::getScheduleList();
+
+                // Add these lines to pass the variables
+        $this->data['university_program_id'] = $request->input('university_program_id', null);
+        $this->data['program_id'] = $request->input('program_id', null);
+        $this->data['examination_schedule_id'] = $request->input('examination_schedule_id', null);
 
         return view(view_admin.'.attendance_sheet_print.index',$this->data);
 
@@ -228,6 +256,71 @@ class VenuePrintAttendanceSheetController extends Controller
       ->join('adm_tran_schedule_admit_card as sac', 'sac.registration_no', 'ess.registration_no')
       ->where('ess.examination_schedule_id', $id)
       ->get();*/
+
+    // Separate query for course details
+    $courseQuery = 'SELECT 
+        c.title as course_name,
+        c.course_code,
+        c.mst_courses_id,
+        p.name as semester_name
+    FROM adm_tran_exam_schedule_foil as esf
+    JOIN adm_tran_examination_schedule_details as esd 
+        ON esd.examination_schedule_details_id = esf.examination_schedule_details_id
+    JOIN adm_tran_examination_schedule as es 
+        ON es.examination_schedule_id = esd.examination_schedule_id
+    JOIN courses as c 
+        ON c.mst_courses_id = esd.mst_courses_id
+    JOIN adm_mst_program as p
+        ON p.program_id = c.program_id
+    WHERE esf.exam_schedule_foil_id = '.$id.'
+        AND es.client_id = '.Auth::user()->client_id;
+
+    $courseData = DB::select($courseQuery);
+    $this->data['course_name'] = !empty($courseData) ? $courseData[0]->course_name : '';
+    $this->data['course_code'] = !empty($courseData) ? $courseData[0]->course_code : '';
+    $this->data['semester_name'] = !empty($courseData) ? $courseData[0]->semester_name : '';
+
+    // Separate query for venue details
+    $venueQuery = 'SELECT 
+        v.name as venue_name
+    FROM adm_tran_exam_schedule_foil as esf
+    JOIN adm_tran_venue as v 
+        ON v.venue_id = esf.venue_id
+    JOIN adm_tran_examination_schedule_details as esd 
+        ON esd.examination_schedule_details_id = esf.examination_schedule_details_id
+    JOIN adm_tran_examination_schedule as es 
+        ON es.examination_schedule_id = esd.examination_schedule_id
+    WHERE esf.exam_schedule_foil_id = '.$id.'
+        AND es.client_id = '.Auth::user()->client_id;
+
+    $venueData = DB::select($venueQuery);
+    $this->data['venue_name'] = !empty($venueData) ? $venueData[0]->venue_name : '';
+
+    // Separate query for exam schedule details
+    $examScheduleQuery = 'SELECT 
+        es.start_date as exam_start_date,
+        es.schedule_title
+    FROM adm_tran_exam_schedule_foil as esf
+    JOIN adm_tran_examination_schedule_details as esd 
+        ON esd.examination_schedule_details_id = esf.examination_schedule_details_id
+    JOIN adm_tran_examination_schedule as es 
+        ON es.examination_schedule_id = esd.examination_schedule_id
+    WHERE esf.exam_schedule_foil_id = '.$id.'
+        AND es.client_id = '.Auth::user()->client_id;
+
+    $examScheduleData = DB::select($examScheduleQuery);
+    $this->data['exam_start_date'] = !empty($examScheduleData) ? $examScheduleData[0]->exam_start_date : '';
+    $this->data['schedule_title'] = !empty($examScheduleData) ? $examScheduleData[0]->schedule_title : '';
+
+    // Format the date
+    if ($this->data['exam_start_date']) {
+        $this->data['formatted_exam_date'] = date('d.m.Y', strtotime($this->data['exam_start_date']));
+    } else {
+        $this->data['formatted_exam_date'] = '';
+    }
+
+    $this->data['client_info'] = ClientModel::getPerInfo();
+    $this->data['total_students'] = count($this->data['schedule_array']);
     $this->data['title'] = __('adminstaticword.Attendance').' '.__('adminstaticword.Sheet').' '.__('adminstaticword.Print');
     return view(view_admin.'.attendance_sheet_print.sheet_print', $this->data);
   }
