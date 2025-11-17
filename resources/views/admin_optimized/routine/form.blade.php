@@ -223,7 +223,43 @@
             </div>
           </div>
           <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
-            @foreach($weekdays as $key => $weekday)
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Weekdays</th>
+                    <th>Start Time</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach($weekdays as $key => $weekday)
+                  <tr>
+                    <td>
+                      <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}" 
+                        @if(empty(old($weekday)))
+                          ""
+                        @elseif(!empty(old($weekday)) && old($weekday) == 'y')
+                          checked="checked"
+                        @endif
+                      > 
+                    </td>
+                    <td>
+                      {{ucfirst($weekday)}}
+                    </td>
+                    <td>
+                      <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
+                    </td>
+                    <td>
+                      <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+                    </td>
+                  </tr>
+                  @endforeach
+                </tbody>
+              </table>
+            </div>
+            {{-- @foreach($weekdays as $key => $weekday)
             <div class="col-md mb-md-0">
               <div class="form-check custom-option custom-option-icon mb-2">
                 <label class="form-check-label custom-option-content" for="customCheckboxIcon{{$key}}">
@@ -240,9 +276,9 @@
                 </label>
               </div>
             </div>
-            @endforeach
+            @endforeach --}}
           </div>
-          <div class="row non-repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') == '1') ? 'd-none' : ''}}">
+          <div class="row non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
             <div class="col-md mb-md-0">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
