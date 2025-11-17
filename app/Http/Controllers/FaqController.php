@@ -254,8 +254,8 @@ class FaqController extends Controller
         if(Auth::user()->client_id != "1")
           {
                $contents = $contents->where( function($con) {
-                   $con->where('adm_tran_faq.client_id', Auth::user()->client_id)
-                    ->orWhere('adm_tran_faq.client_id', '1');
+                   $con->where('adm_tran_faq.client_id', Auth::user()->client_id);
+                    //->orWhere('adm_tran_faq.client_id', '1');
                });
           }
 
