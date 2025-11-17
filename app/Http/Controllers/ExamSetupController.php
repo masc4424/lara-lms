@@ -1819,6 +1819,32 @@ class ExamSetupController extends Controller
     DB::beginTransaction();
 
     try {
+      $slot = ExamSlotModel::where('exam_slot_id', $request->exam_slot_id)->first();
+
+      $examination = ExaminationModel::where('examination_id', $request->examination_id)->where('exam_method', 'on')->where('exam_type', 'e')->first();
+      $examConfig = ExaminationConfigurationModel::where('examination_configuration_id', $examination->exam_configuration_id)->first();
+      $duration = $examConfig->duration ?? null;
+      
+      if (empty($duration) || is_null($duration)) {
+        $startTime = Carbon::parse($slot->exam_start_at);
+        $endTime = Carbon::parse($slot->exam_end_at);
+        $duration = $startTime->diffInMinutes($endTime);
+
+        // Update ExaminationConfigurationModel
+        ExaminationConfigurationModel::where('examination_configuration_id', $examination->exam_configuration_id)
+          ->update([
+              'duration' => $duration,
+              'updated_by' => Auth::user()->id,
+          ]);
+          
+        // Update ExaminationModel with duration
+        ExaminationModel::where('examination_id', $request->examination_id)
+          ->update([
+              'duration' => $duration,
+              'updated_by' => Auth::user()->id,
+          ]);
+      }
+      
       ExaminationModel::where('examination_id', $request->examination_id)
           ->update([
               'exam_slot_id' => $request->exam_slot_id,
@@ -1826,7 +1852,6 @@ class ExamSetupController extends Controller
               'updated_by' => Auth::user()->id,
           ]);
 
-        $slot = ExamSlotModel::where('exam_slot_id', $request->exam_slot_id)->first();
 
         ExaminationLessonPlanSchedule::updateOrInsert(
                 ['examination_id' => $request->examination_id],
