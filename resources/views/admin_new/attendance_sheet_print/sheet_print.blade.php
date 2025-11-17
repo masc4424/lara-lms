@@ -144,7 +144,7 @@
 
 <div class="layout-demo-info">
   <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
-    {{__('adminstaticword.Print')}} {{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}}
+    {{__('adminstaticword.Print')}}
   </button>
 </div>
 @endsection
