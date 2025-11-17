@@ -1440,6 +1440,7 @@ class AdminLiveExamController extends Controller
                     es.ans_sheet_upload_duration,
                     es.exam_start_at,
                     es.exam_end_at,
+                    TIMESTAMPDIFF(MINUTE, es.exam_start_at, es.exam_end_at) AS total_exam_duration,
                     esi.exam_slot_invigilator_id,
                     esi.user_id AS invigilator_user_id,
                     u.full_name AS invigilator_full_name,
@@ -1468,6 +1469,7 @@ class AdminLiveExamController extends Controller
                     esi.exam_slot_invigilator_id
                 ORDER BY es.exam_start_at ASC
             ", [$invigilatorId]);
+            // dd($rawSlot);
             
             $slot = !empty($rawSlot) ? $rawSlot[0] : null;
         }
