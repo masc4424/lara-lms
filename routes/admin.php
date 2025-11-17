@@ -1390,6 +1390,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
 
                     Route::post('/change_academic_exam_paper_status','CourseMasterController@change_academic_exam_paper_status')->name('course-mst.change_academic_exam_paper_status');
+                    Route::post('/change_schedule_exam_paper_status','CourseMasterController@change_schedule_exam_paper_status')->name('course-mst.change_schedule_exam_paper_status');
 
                     Route::prefix('course-outcomes')->group(function (){
                         Route::any('/{course_id}','CourseMasterController@co')->name('course.co');
