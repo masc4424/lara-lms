@@ -27,6 +27,7 @@ class ExamRoomController extends Controller
       try
       {
         sleep(1);
+        $examination_schedule_id = $request->examination_schedule_id ?? -1;
         $results =  ExamScheduleDetailsModel::from('adm_tran_examination_schedule_details as esd')
                       ->join('adm_tran_examination_schedule as es','es.examination_schedule_id','esd.examination_schedule_id')
                       ->join('adm_mst_courses as mc','mc.mst_courses_id','esd.mst_courses_id')
@@ -49,16 +50,13 @@ class ExamRoomController extends Controller
                           $join->on('esras.examination_schedule_details_id','esd.examination_schedule_details_id')
                                ->on('esras.venue_id','esra.venue_id')
                                ->on('esras.admit_card_number','sac.admit_card_number');
-                      });
-                      if($request->examination_schedule_id)
-                        {
-                          $results = $results->where('es.examination_schedule_id',$request->examination_schedule_id);
-                        }
-                                    
-                        if($request->mst_courses_id)
-                        {
-                          $results =$results->where('mc.mst_courses_id',$request->mst_courses_id);
-                        }
+                      })
+                      ->where('es.examination_schedule_id',$request->examination_schedule_id)
+                      ->where('es.client_id', Auth::user()->client_id);              
+                      if($request->mst_courses_id)
+                      {
+                        $results =$results->where('mc.mst_courses_id',$request->mst_courses_id);
+                      }
                       $results= $results->selectRaw("
                           esd.examination_schedule_details_id,
                           es.schedule_title,
@@ -95,7 +93,7 @@ class ExamRoomController extends Controller
                       ->addColumn('course_name', function($row){
                         return '<div class="d-flex justify-content-start align-items-center user-name">
                                   <div class="d-flex flex-column">
-                                    <span class="emp_name text-truncate">'.$row->course_name.'</span>
+                                    <span class="emp_name text-truncate">'.$row->course_name.' ('.$row->course_code.')</span>
                                     <small class="emp_post text-truncate text-muted">'.$row->schedule_title.'</small>
                                   </div>
                                 </div>';

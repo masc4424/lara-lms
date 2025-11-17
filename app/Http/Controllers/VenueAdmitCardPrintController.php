@@ -333,7 +333,8 @@ class VenueAdmitCardPrintController extends Controller
 
           $schedule = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
           ->join('adm_tran_examination_schedule as es', 'ess.examination_schedule_id', '=', 'es.examination_schedule_id')
-          ->select('ess.*', 'es.schedule_title')
+          ->join('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'ess.registration_no')
+          ->select('ess.*', 'es.schedule_title','atsac.admit_card_number')
           ->where('ess.examination_schedule_id', $id)
           ->get();
 
