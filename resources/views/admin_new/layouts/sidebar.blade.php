@@ -1033,7 +1033,7 @@
           </a>
         </li>
       @endif
-       @if(permissionCheck(['under_development','All Permission']))
+       @if(permissionCheck(['reports.course_completion','All Permission']))
         <li class="menu-item {{ Nav::isResource('report/course-completion') }}">
             <a href="{{route('reports.course_completion')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-calendar-stats"></i>

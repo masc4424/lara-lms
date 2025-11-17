@@ -84,11 +84,13 @@
               <div class="card-body py-2 px-3 d-flex flex-column">
                   <div class="d-flex justify-content-between align-items-center w-100">
                       <h6 class="mb-1">Course Completion</h6>
+                    @if(permissionCheck(['reports.course_completion','All Permission']))
                       <a href="{{route('reports.course_completion')}}" 
                         class="text-primary fw-semibold" 
                         style="white-space: nowrap;">
                           View All <i class="fa-solid fa-angle-right"></i>
                       </a>
+                    @endif
                   </div>
                   <small class="text-muted">
                       {{ !empty($lest_term_details) ? $lest_term_details->term_name : '' }}

@@ -6732,6 +6732,9 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
   
     public function courseCompletion(Request $request) 
     {
+        if(!permissionCheck(['reports.course_completion','All Permission'])){
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
@@ -6826,11 +6829,12 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                         'institute' => $row->institude_name,
                         'section' => $row->section_name,
                         'students' => $row->section_student ?? 0,
-                        'completion' => round($row->course_completation ?? 0, 2),
-                        'attendance' => round($row->attendence_percentage ?? 0, 2),
+                        'completion' => intval($row->course_completation ?? 0),
+                        'attendance' => intval($row->attendence_percentage ?? 0),
                         'certificate_issued' => $row->issue_certificate ?? 0,
                     ];
                 });
+
 
                 return DataTables::of($formattedData)
                     ->addIndexColumn()
