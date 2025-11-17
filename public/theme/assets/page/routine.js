@@ -111,6 +111,10 @@ window.onload = (function () {
     // ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', ''); // Close for product requirement (Prashant + Satyajit)
   });
 
+  $('input[name="isRepetition"]').on('change', function (e) {
+    ($(this).is(':checked')) ? $(".non-repetition-fields").addClass('d-none') : $(".non-repetition-fields").removeClass('d-none');
+  });
+
   $('input[name="online_platform"]').on('change', function (e) {
     var op = $('input[name="online_platform"]:checked').val();
     (op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
