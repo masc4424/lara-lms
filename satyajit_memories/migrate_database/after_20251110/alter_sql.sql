@@ -38,3 +38,7 @@ ALTER TABLE adm_tran_venue MODIFY total_capacity VARCHAR(50) NULL;
 ALTER TABLE adm_tran_venue MODIFY code VARCHAR(30) NULL;
 
 ALTER TABLE `adm_tran_exam_schedule_room_alloted_student` CHANGE `admit_card_number` `admit_card_number` BIGINT NOT NULL;
+
+ALTER TABLE `adm_mst_courses` CHANGE `non_academic_exam_paper` `is_academic_course` ENUM('y','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'y';
+
+ALTER TABLE `adm_mst_courses` ADD `is_exam_paper` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_academic_course`;
