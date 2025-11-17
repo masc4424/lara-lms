@@ -120,6 +120,29 @@ window.onload = (function () {
     (op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
 
+  function toggleRowInputs(checkbox) {
+        const row = $(checkbox).closest('tr');
+        const beginAtInput = row.find('input[type="text"]');
+        const durationInput = row.find('input[type="number"]');
+        
+        if ($(checkbox).is(':checked')) {
+            beginAtInput.prop('disabled', false);
+            durationInput.prop('disabled', false);
+        } else {
+            // Clear values when disabling
+            beginAtInput.val('').prop('disabled', true);
+            durationInput.val('').prop('disabled', true);
+        }
+  }
+    
+  $('.repetition_week').each(function() {
+      toggleRowInputs(this);
+  });
+  
+  $('.repetition_week').on('change', function() {
+      toggleRowInputs(this);
+  });
+
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
     filterColumn($(this).attr('data-column'), $(this).val());

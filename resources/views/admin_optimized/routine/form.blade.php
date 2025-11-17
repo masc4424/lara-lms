@@ -235,26 +235,26 @@
                 </thead>
                 <tbody>
                   @foreach($weekdays as $key => $weekday)
-                  <tr>
-                    <td>
-                      <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}" 
-                        @if(empty(old($weekday)))
-                          ""
-                        @elseif(!empty(old($weekday)) && old($weekday) == 'y')
-                          checked="checked"
-                        @endif
-                      > 
-                    </td>
-                    <td>
-                      {{ucfirst($weekday)}}
-                    </td>
-                    <td>
-                      <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
-                    </td>
-                    <td>
-                      <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
-                    </td>
-                  </tr>
+                    <tr>
+                      <td>
+                        <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}" 
+                          @if(empty(old($weekday)))
+                            ""
+                          @elseif(!empty(old($weekday)) && old($weekday) == 'y')
+                            checked="checked"
+                          @endif
+                        > 
+                      </td>
+                      <td>
+                        {{ucfirst($weekday)}}
+                      </td>
+                      <td>
+                        <input type="text" id="begin_at_{{$weekday}}" name="begin_at_{{$weekday}}" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at_'.$weekday) }}" disabled>
+                      </td>
+                      <td>
+                        <input type="number" id="duration_{{$weekday}}" name="duration_{{$weekday}}" class="form-control" placeholder="60" value="{{ old('duration_'.$weekday) }}" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" disabled>
+                      </td>
+                    </tr>
                   @endforeach
                 </tbody>
               </table>
@@ -288,7 +288,7 @@
             <div class="col-md mb-md-0">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
-                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
               </div>
             </div>
           </div>
