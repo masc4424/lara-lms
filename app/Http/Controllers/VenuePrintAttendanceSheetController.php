@@ -36,7 +36,7 @@ use App\State;
 use App\City;
 use App\Country;
 
-use App\VenueModel;
+use App\Models\VenueModel;
 use App\ClientModel;
 
 
@@ -427,56 +427,15 @@ class VenuePrintAttendanceSheetController extends Controller
 
   public function print(Request $request, $id)
   {
-    $scheduleArray = DB::table('adm_tran_foil_registration_question_papper AS frqp')
-      ->join('adm_tran_exam_schedule_foil AS esf', 'esf.exam_schedule_foil_id', '=', 'frqp.exam_schedule_foil_id')
-      ->join('adm_tran_examination_schedule_details AS esd', 'esd.examination_schedule_details_id', '=', 'frqp.examination_schedule_details_id')
-      ->join('adm_tran_examination_schedule AS es', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
-      ->join('adm_tran_schedule_admit_card AS sac', function ($join) {
-          $join->on('sac.registration_no', '=', 'frqp.registration_no');
-          $join->on('sac.examination_schedule_id', '=', 'es.examination_schedule_id');
-      })
-      ->join('users AS u', 'u.identification_number', '=', 'sac.registration_no')
-      ->leftJoin('adm_tran_exam_schedule_room_alloted_student AS ras', function ($join) {
-          $join->on('ras.admit_card_number', '=', 'sac.admit_card_number');
-          $join->on('ras.examination_schedule_details_id', '=', 'frqp.examination_schedule_details_id');
-      })
-      ->where('es.client_id', Auth::user()->client_id)
-      ->where('frqp.exam_schedule_foil_id', $id)
-      ->select(
-          'frqp.registration_no',
-          'esf.exam_schedule_foil_id',
-          'esf.foil_no',
-          'es.schedule_title',
-          'sac.admit_card_no as final_admit_no',
-          'sac.admit_card_number as final_admit_num',
-          'u.full_name'
-      )
-      ->orderBy('frqp.foil_registration_question_papper_id', 'asc')
-      ->orderBy('sac.admit_card_number', 'asc')
-      ->get();
+   $print_data = VenueModel::getPrintData($id);
 
-    // dd($scheduleArray);
-
-    $this->data['header_info'] = [
-      'serial_from'   => 1,
-      'serial_to'     => 17,
-      'course_name'   => 'B. Tech (CSE)',
-      'semester'      => 'SEM-2',
-      'paper_name'    => 'Physics',
-      'paper_code'    => 'RCC-BSC-PH-201',
-      'date_of_exam'  => '03.06.2025',
-      'half'          => '1ST',
-      'room_no'       => 'N006',
-    ];
-
-    $this->data['schedule_array'] = $scheduleArray;
+    $this->data['schedule_array'] = $print_data['schedule_array'];
+    $this->data['header_info']    = $print_data['header_info'];
     $this->data['client_details']   = ClientModel::getPerInfo();
-    $this->data['total_students'] = count($scheduleArray);
     $this->data['title'] = __('Attendance Sheet Print');
 
     return view(view_admin.'.attendance_sheet_print.sheet_print', $this->data);
   }
-
 
   public function bulkPrint(Request $request)
   {
@@ -518,7 +477,7 @@ class VenuePrintAttendanceSheetController extends Controller
       $bulk_data[] = [
         'header_info' => [
           'serial_from'   => 1,
-          'serial_to'     => count($rows),
+          'serial_to'     => 17,
           'course_name'   => 'B. Tech (CSE)',
           'semester'      => 'SEM-2',
           'paper_name'    => 'Physics',

@@ -1,6 +1,11 @@
 @extends(view_admin.'/layouts.master')
-
 @section('breadcrumbs')
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __("adminstaticword.Post") }} {{ __("adminstaticword.Examination") }}</span>
+</li>
+<li class="breadcrumb-item">
+  <span class="text-black">{{ __("adminstaticword.Print") }}</span>
+</li>
 @endsection
 @section('title',$title)
 @section('body')
@@ -34,7 +39,7 @@
     </div>
 
     <!-- Student Information Table -->
-    <table class="table table-bordered border-dark border-2 mb-0">
+    {{-- <table class="table table-bordered border-dark border-2 mb-0">
       <tbody>
         <tr>
           <td class="py-2 px-3 border border-2 border-dark w-75">
@@ -55,10 +60,33 @@
           </td>
         </tr>
       </tbody>
+    </table> --}}
+
+    <table class="table table-bordered border-dark border-2 mb-0">
+      <tbody>
+        <tr>
+          <td class="py-2 px-3 border border-2 border-dark w-75">
+            <strong>{{ __('adminstaticword.Name') }}:</strong> {{ $student_data->full_name ?? 'N/A' }}
+          </td>
+          <td class="py-2 px-3 w-25 border-2 border-dark">
+            <strong>{{ __('adminstaticword.roll_no') }}:</strong> {{ $student_data->admit_card_number ?? 'N/A' }}
+          </td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 border-top border-2 border-dark" colspan="2">
+            <strong>{{ __('adminstaticword.Registration') }} {{ __('adminstaticword.No') }}:</strong> {{ $student_data->registration_no ?? 'N/A' }} OF {{ $student_data->identification_number_of ?? 'N/A' }} 
+          </td>
+        </tr>
+        <tr>
+          <td class="py-2 px-3 border-top border-2 border-dark" colspan="2">
+            <strong>{{ __('adminstaticword.Program') }}:</strong> {{ $student_data->program_name ?? 'N/A' }}
+          </td>
+        </tr>
+      </tbody>
     </table>
 
     <!-- Results Table -->
-    <table class="table mb-0 mt-4 border border-dark border-2">
+    {{-- <table class="table mb-0 mt-4 border border-dark border-2">
       <thead>
         <tr>
           <th class="py-2 px-3 text-center border border-bottom border-dark border-2">Subject Code</th>
@@ -158,6 +186,51 @@
           <td class="py-2 px-3 text-center fw-bold border-top border-dark border-2">192</td>
         </tr>
       </tbody>
+    </table> --}}
+
+    @php
+      $totalCredits = 0;
+      $totalCreditPoints = 0;
+    @endphp
+
+    <table class="table mb-0 mt-4 border border-dark border-2">
+      <thead>
+        <tr>
+          <th class="py-2 px-3 text-center border border-dark border-2">{{ __('adminstaticword.Subject') }} {{ __('adminstaticword.Code') }} </th>
+          <th class="py-2 px-3 text-center border border-dark border-2">{{ __('adminstaticword.Subjects') }} {{ __('adminstaticword.Offered') }}</th>
+          <th class="py-2 px-3 text-center border border-dark border-2">{{ __('adminstaticword.Letter') }} {{ __('adminstaticword.Grade') }}</th>
+          <th class="py-2 px-3 text-center border border-dark border-2">{{ __('adminstaticword.Points') }}</th>
+          <th class="py-2 px-3 text-center border border-dark border-2">{{ __('adminstaticword.Credits') }}</th>
+          <th class="py-2 px-3 text-center border border-dark border-2">{{ __('adminstaticword.Credit') }} {{ __('adminstaticword.Points') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach($subjects as $index => $subject)
+          @php
+            $points = $subject['points'] ?? 9;
+            $credits = $subject['credits'] ?? 4;
+            $creditPoints = $points * $credits;
+
+            $totalCredits += $credits;
+            $totalCreditPoints += $creditPoints;
+          @endphp
+          <tr>
+            <td class="py-2 px-3 text-center border border-dark border-2">{{ $subject['code'] ?? '-' }}</td>
+            <td class="py-2 px-3 text-center border border-dark border-2">{{ $subject['name'] ?? '-' }}</td>
+            <td class="py-2 px-3 text-center border border-dark border-2">{{ $subject['grade'] ?? 'O' }}</td>
+            <td class="py-2 px-3 text-center border border-dark border-2">{{ $points }}</td>
+            <td class="py-2 px-3 text-center border border-dark border-2">{{ $credits }}</td>
+            <td class="py-2 px-3 text-center border border-dark border-2">{{ $creditPoints }}</td>
+          </tr>
+        @endforeach
+        <tr>
+          <td class="py-2 px-3 border-top border border-dark border-2" colspan="2"></td>
+          <td class="py-2 px-3 text-center border-top border border-dark border-2"></td>
+          <td class="py-2 px-3 text-center fw-bold border-top border border-dark border-2">Total</td>
+          <td class="py-2 px-3 text-center fw-bold border-top border border-dark border-2">{{ $totalCredits }}</td>
+          <td class="py-2 px-3 text-center fw-bold border-top border-dark border-2">{{ $totalCreditPoints }}</td>
+        </tr>
+      </tbody>
     </table>
 
     <!-- SGPA Section -->
@@ -190,10 +263,10 @@
 
       <!-- QR in the center -->
       <div class="text-center mx-auto">
-          <div class="d-inline-block">
-              <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode('Student: ADRISH MAJI, Roll: 1170012440/01, Registration: 241176110001, SGPA: 9.60') }}" 
-                  alt="QR Code">
-          </div>
+        <div class="d-inline-block">
+          {{-- <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode('Student: ADRISH MAJI, Roll: 1170012440/01, Registration: 241176110001, SGPA: 9.60') }}" alt="QR Code"> --}}
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($qrData) }}" alt="QR Code">
+        </div>
       </div>
 
       <!-- Signature on the right -->
@@ -205,9 +278,4 @@
     </div>
   </div>
 </div>
-
-@endsection
-
-@section('scripts')
-
 @endsection
