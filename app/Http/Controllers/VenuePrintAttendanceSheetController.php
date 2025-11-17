@@ -455,7 +455,6 @@ class VenuePrintAttendanceSheetController extends Controller
             $join->on('ras.examination_schedule_details_id', '=', 'frqp.examination_schedule_details_id');
         })
         ->where('es.client_id', Auth::user()->client_id)
-        ->whereIn('frqp.exam_schedule_foil_id', $ids)
         ->select(
             'frqp.registration_no',
             'esf.exam_schedule_foil_id',
@@ -463,34 +462,52 @@ class VenuePrintAttendanceSheetController extends Controller
             'es.schedule_title',
             'sac.admit_card_no as final_admit_no',
             'sac.admit_card_number as final_admit_num',
+            'u.id as student_id',
             'u.full_name'
         )
         ->orderBy('frqp.exam_schedule_foil_id')
         ->orderBy('frqp.foil_registration_question_papper_id', 'asc')
-        ->orderBy('sac.admit_card_number', 'asc')
+        ->orderBy('frqp.registration_no', 'asc')
         ->get();
 
-    $grouped = $scheduleArray->groupBy('exam_schedule_foil_id');
-    $bulk_data = [];
+        $mergedData = $scheduleArray->groupBy('exam_schedule_foil_id')->map(function ($individual) {
+          $first = $individual->first();
 
-    foreach ($grouped as $foil_id => $rows) {
-      $bulk_data[] = [
-        'header_info' => [
-          'serial_from'   => 1,
-          'serial_to'     => 17,
-          'course_name'   => 'B. Tech (CSE)',
-          'semester'      => 'SEM-2',
-          'paper_name'    => 'Physics',
-          'paper_code'    => 'RCC-BSC-PH-201',
-          'date_of_exam'  => '03.06.2025',
-          'half'          => '1ST',
-          'room_no'       => 'N006',
-        ],
-        'schedule_array' => $rows
-      ];
-    }
+          $header = [
+            'serial_from'   => 1,
+            'serial_to'     => 17,
+            'course_name'   => $first->course_name ?? 'B. Tech (CSE)',
+            'semester'      => $first->semester ?? 'SEM-2',
+            'paper_name'    => $first->paper_name ?? 'Physics',
+            'paper_code'    => $first->paper_code ?? 'RCC-BSC-PH-201',
+            'date_of_exam'  => $first->date_of_exam ?? '03.06.2025',
+            'half'          => $first->half ?? '1ST',
+            'room_no'       => $first->room_no ?? 'N006',
+          ];
 
-    $this->data['bulk_data'] = $bulk_data;
+          $students = $individual->map(function ($item) {
+            return [
+              'exam_schedule_foil_id' => $item->exam_schedule_foil_id,
+              'serial_from'           => $item->final_admit_no,
+              'final_admit_number'    => $item->final_admit_num,
+              'student_id'            => $item->student_id,
+              'registration_no'       => $item->registration_no,
+              'student_name'          => $item->full_name,
+            ];
+          })->values();
+
+          return [
+            'exam_schedule_foil_id'  => $first->exam_schedule_foil_id,
+            'schedule_title'         => $first->schedule_title,
+            'header'                 => $header,
+            'students'               => $students->chunk(2)->values(), // chunk of 2
+          ];
+        })
+        ->values();
+
+
+        // dd($mergedData);
+    $this->data['merged_data'] = $mergedData;
     $this->data['client_details']   = ClientModel::getPerInfo();
     $this->data['title'] = __('Attendance Sheet Print');
 
