@@ -44,10 +44,10 @@
             <hr class="mt-2" />
           </div>
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
-                <select id="examinationScheduleId" name="examination_schedule_id" data-id="examination_schedule_id" class="form-select select2 filter_data" data-allow-clear="true" data-next-id="examination_schedule_details_id" data-next-url="{{route('ajax.getsc_detailsByScheduleWithoutSlot')}}" data-next-value="examination_schedule_details_id" data-placeholder="{{ __('adminstaticword.Schedule') }}">
+                <select id="examinationScheduleId" name="examination_schedule_id" data-id="examination_schedule_id" class="form-select select2 filter_multi" data-allow-clear="true" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySchedule')}}" data-next-value="university_program_id" data-placeholder="{{ __('adminstaticword.Schedule') }}">
                   <option value="">{{ __('adminstaticword.Schedule') }}</option>
                   @foreach($schedules as $value)
                   <option @if(old('examination_schedule_id') == $value->examination_schedule_id) {{ 'selected' }} @endif value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
@@ -56,11 +56,29 @@
               </div>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-md-3">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Course') }}</label>
-                <select id="examination_schedule_details_id" name="examination_schedule_details_id" data-id="examination_schedule_details_id" class="form-select select2 examination_schedule_details_id" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }}">
-                  <option value="">{{ __('adminstaticword.Course') }}</option>
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} </label>
+                <select id="university_program_id" name="university_program_id" data-id="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getTermCategoryByProgram')}}" data-next-value="program_id" data-placeholder="{{ __('adminstaticword.Program') }}">
+                  <option value="">{{ __('adminstaticword.Program') }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} </label>
+                <select id="program_id" name="program_id" data-id="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-next-id="examination_schedule_details_id" data-next-url="{{route('ajax.getsc_detailsByScheduleWithoutSlot')}}" data-next-value="examination_schedule_details_id" data-placeholder="{{ __('adminstaticword.Semester') }}">
+                  <option value="">{{ __('adminstaticword.Semester') }}</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Paper') }} {{__('adminstaticword.Name')}}</label>
+                <select id="examination_schedule_details_id" name="examination_schedule_details_id" data-id="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Paper') }} {{ __('adminstaticword.Name') }}">
+                  <option value="">{{ __('adminstaticword.Paper') }} {{__('adminstaticword.Name')}}</option>
                 </select>
               </div>
             </div>
