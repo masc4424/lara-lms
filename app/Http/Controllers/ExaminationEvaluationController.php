@@ -31,8 +31,8 @@ class ExaminationEvaluationController extends Controller
 {
   public function index(Request $request)
   {
-    if(!permissionCheck(['exam_management','All Permission'])){
-      //return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+    if(!permissionCheck(['evaluation','All Permission'])){
+      return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
     }
     if ($request->ajax()) 
     {

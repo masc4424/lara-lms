@@ -6732,6 +6732,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
   
     public function courseCompletion(Request $request) 
     {
+        
         $client_id = Auth::user()->client_id;
         $user_id = Auth::user()->id;
 
