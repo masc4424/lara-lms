@@ -141,6 +141,7 @@ use App\Exports\SeatMatrixExport;
 
 use App\Imports\StudentAttendanceImport;
 use App\RoutineModel;
+use App\Models\VenueModel;
 
 use Log;
 
@@ -765,6 +766,8 @@ class BulkImportContoller extends Controller
     }
     elseif($slug == 'exam_routine')
     {
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();   
       $this->data['schedules'] = ExamScheduleModel::where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
                                   ->select(
                                     'adm_tran_examination_schedule.examination_schedule_id',
@@ -779,7 +782,8 @@ class BulkImportContoller extends Controller
 
     elseif($slug == 'seat_matrix')
     {
-      
+      $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+      $this->data['programs'] = UniversityProgramModel::getClientProgram();    
       $this->data['schedules'] = ExamScheduleModel::where('adm_tran_examination_schedule.client_id', Auth::user()->client_id)
                                   ->select(
                                     'adm_tran_examination_schedule.examination_schedule_id',
@@ -3662,6 +3666,7 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Name',
           'c2' => 'Email',
+          'c4' => 'Attendance Status'
         );
       }
       elseif(($slug == 'exam_routine'))
@@ -3669,11 +3674,14 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Schedule',
           'c2' => 'Program',
-          'c3' => 'Semestre',
+          'c3' => 'Semester',
           'c4' => 'Paper',
+          'c8' => 'Paper Code',
           'c5' => 'Start Date',
           'c6' => 'Start Time',
           'c7' => 'Duration',
+          'c9' => 'Term'
+          
           
         );
       }
@@ -3682,9 +3690,10 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Schedule',
           'c2' => 'Program',
-          'c3' => 'Semestre',
+          'c3' => 'Semester',
           'c4' => 'Paper',
-          'c5' => 'Paper Code'
+          'c15' => 'Paper Code',
+          'c16' => 'Term'
           
         );
       }
@@ -4380,6 +4389,7 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Name',
           'c2' => 'Email',
+          'c4' => 'Attendance Status'
         );
       }
 
@@ -4390,9 +4400,23 @@ class BulkImportContoller extends Controller
           'c2' => 'Program',
           'c3' => 'Semestre',
           'c4' => 'Paper',
+          'c8' => 'Paper Code',
           'c5' => 'Start Date',
           'c6' => 'Start Time',
           'c7' => 'Duration',
+          'c9' => 'Term'
+          
+        );
+      }
+       elseif(($slug == 'seat_matrix'))
+      {
+        $field_name = array(
+          'c1' => 'Schedule',
+          'c2' => 'Program',
+          'c3' => 'Semester',
+          'c4' => 'Paper',
+          'c15' => 'Paper Code',
+          'c16' => 'Term'
           
         );
       }
@@ -4779,9 +4803,10 @@ class BulkImportContoller extends Controller
       $group_id=isset($_REQUEST['group_id']) ? $_REQUEST['group_id'] : null;
       $start_date = $_REQUEST['start_date'];
       $end_date = $_REQUEST['end_date'];
+      $exclude_data = $_REQUEST['exclude_data'];
       $blukexport=route('blukexport.export',[$slug]);
       //$blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id, $course_d,$section_d, $group_id]);
-      $blukexport = $blukexport . '?term_id='.$term_id.'&university_program_id='.$university_program_id.'&program_id='.$program_id.'&course_id='.$course_id.'&sec_id='.$section_id.'&start_date='.$start_date.'&end_date='.$end_date.'&group_id='.$group_id;
+      $blukexport = $blukexport . '?term_id='.$term_id.'&university_program_id='.$university_program_id.'&program_id='.$program_id.'&course_id='.$course_id.'&sec_id='.$section_id.'&start_date='.$start_date.'&end_date='.$end_date.'&group_id='.$group_id.'&exclude_data='.$exclude_data;
       //dd($blukexport);
 
     }
@@ -4789,17 +4814,25 @@ class BulkImportContoller extends Controller
     else if($slug== 'exam_routine')
     {
       $examinationschedule_id=$_REQUEST['examinationschedule_id'];
+      $university_program = $_REQUEST['university_program'];
+      $term_id = $_REQUEST['term_id'];
+      $program_id = $_REQUEST['program'];
+
       $blukexport=route('blukexport.export',[$slug]);
       //$blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id, $course_d,$section_d, $group_id]);
-      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id;
+      
+      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id.'&university_program='.$university_program.'&term_id='.$term_id.'&program='.$program_id;
 
     }
     else if($slug== 'seat_matrix')
     {
       $examinationschedule_id=$_REQUEST['examinationschedule_id'];
+      $university_program = $_REQUEST['university_program'];
+      $term_id = $_REQUEST['term_id'];
+      $program_id = $_REQUEST['program'];
       $blukexport=route('blukexport.export',[$slug]);
       //$blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id, $course_d,$section_d, $group_id]);
-      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id;
+      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id.'&university_program='.$university_program.'&term_id='.$term_id.'&program='.$program_id;
 
     }
 
@@ -5498,6 +5531,7 @@ class BulkImportContoller extends Controller
         $group_id=isset($_REQUEST['group_id']) ? $_REQUEST['group_id'] : null;
         $start_date=$_REQUEST['start_date'];
         $end_date=$_REQUEST['end_date'];
+        $exclude_data=$_REQUEST['exclude_data'];
         
         $file_name="student_class_attendance".rand()."--.xlsx";
         SystemDowloadGnFile::create(
@@ -5510,7 +5544,7 @@ class BulkImportContoller extends Controller
 
           ]);
           //dd($file_name);
-          $fetchClassRoutine = RoutineModel::fetchClassRoutine($term_id, $program_id, $university_program_id,$course_id,$section_id,$group_id, $start_date, $end_date);
+          $fetchClassRoutine = RoutineModel::fetchClassRoutine($term_id, $program_id, $university_program_id,$course_id,$section_id,$group_id, $start_date, $end_date, $exclude_data);
           //dd($fetchClassRoutine);
           $dates = []; $routine_id = [];
 
@@ -5583,15 +5617,21 @@ class BulkImportContoller extends Controller
       }
       else if($slug =='exam_routine'){
         $examinationschedule_id = $_REQUEST['examinationschedule_id'];
+        $university_program_id = $_REQUEST['university_program'];
+        $term_id = $_REQUEST['term_id'];
+        $program_id = $_REQUEST['program'];
         $file_name="exam_routine".rand()."--.xlsx";
         SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
-        return Excel::download(new ExamRoutineExport($role, $examinationschedule_id), $file_name);
+        return Excel::download(new ExamRoutineExport($role, $examinationschedule_id,$university_program_id, $term_id, $program_id), $file_name);
       }
       else if($slug =='seat_matrix'){
         $examinationschedule_id = $_REQUEST['examinationschedule_id'];
+        $university_program_id = $_REQUEST['university_program'];
+        $term_id = $_REQUEST['term_id'];
+        $program_id = $_REQUEST['program'];
         $file_name="seat_matrix".rand()."--.xlsx";
         SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
-        return Excel::download(new SeatMatrixExport($role, $examinationschedule_id), $file_name);
+        return Excel::download(new SeatMatrixExport($role, $examinationschedule_id, $university_program_id, $term_id, $program_id), $file_name);
       }
   }
 
@@ -9088,8 +9128,8 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required',
-          'c2' => 'required',
+          // 'c1' => 'required',
+          // 'c2' => 'required',
           'c4' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
@@ -9099,8 +9139,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $insertData['c1'] = $request->c1;
-          $insertData['c2'] = $request->c2;
+          // $insertData['c1'] = $request->c1;
+          // $insertData['c2'] = $request->c2;
           $insertData['c4'] = $request->c4;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -9165,8 +9205,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $insertData['c5'] = $request->c5;
-          $insertData['c6'] = $request->c6;
+          $insertData['c5'] = \Carbon\Carbon::parse($request->c5)->format('Y-m-d'); 
+          $insertData['c6'] = \Carbon\Carbon::parse($request->c6)->format('H:i:s');
           $insertData['c7'] = $request->c7;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
@@ -9223,7 +9263,15 @@ class BulkImportContoller extends Controller
         $data = [
           'c5' => 'required',
           'c6' => 'required',
-          'c7' => 'required'
+          'c7' => 'required',
+          'c8' => 'required',
+          'c9' => 'required',
+          'c10' => 'required',
+          'c11' => 'required',
+          'c12' => 'required',
+          'c13' => 'required',
+          'c14' => 'required'
+         
         ];
         $validator = Validator::make($request->all(),$data, []);
         if($validator->fails()) {
@@ -9235,6 +9283,13 @@ class BulkImportContoller extends Controller
           $insertData['c5'] = $request->c5;
           $insertData['c6'] = $request->c6;
           $insertData['c7'] = $request->c7;
+          $insertData['c8'] = $request->c8;
+          $insertData['c9'] = $request->c9;
+          $insertData['c10'] = $request->c10;
+          $insertData['c11'] = $request->c11;
+          $insertData['c12'] = $request->c12;
+          $insertData['c13'] = $request->c13;
+          $insertData['c14'] = $request->c14;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
@@ -9265,7 +9320,16 @@ class BulkImportContoller extends Controller
       {       
         $this->data['row'] = BulkImportDetailsModel::where('bulk_import_details_id',$id)
         ->first();
+        $client_id = Auth::user()->client_id;
 
+        $this->data['venues'] = VenueModel::from('adm_tran_venue as v')
+            ->join('adm_mst_venue_type as vt', function ($join) {
+                $join->on('vt.venue_type_id', '=', 'v.venue_type_id')
+                    ->where('vt.is_room', '=', 'y');
+            })
+            ->where('v.client_id', $client_id)
+            ->pluck('v.name')
+            ->toArray();
 
        
 

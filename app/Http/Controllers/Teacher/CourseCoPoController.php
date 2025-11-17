@@ -13,7 +13,6 @@ use Validator;
 
 use App\AnnouncementModel;
 use App\ProgramModel;
-use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\Course;
 use App\CommonModel;

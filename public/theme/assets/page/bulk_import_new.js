@@ -403,7 +403,7 @@ window.onload = (function () {
   });
 
 
-  $(document).on('change','#section, #group_id',function(){
+  $(document).on('change','#section, #group_id, #term_id_1, #program, #course, #start_date, #end_date, #exclude_data',function(){
    
     var ajaxurl=$("#exporttemplate").data('ajax-url');
     var term_id=$('#term_id_1').find(":selected").val();
@@ -414,6 +414,7 @@ window.onload = (function () {
     var group_id=$('#group_id').find(":selected").val();
     var start_date=$('#start_date').val();
     var end_date=$('#end_date').val();
+    var exclude_data =$('#exclude_data').val();
     console.log(ajaxurl);
     if (section || group_id) {
 
@@ -429,6 +430,7 @@ window.onload = (function () {
             group_id:group_id,
             start_date:start_date,
             end_date:end_date,
+            exclude_data:exclude_data,
             slug:'student_class_attendance'
           },
           type: 'get',
@@ -451,18 +453,22 @@ window.onload = (function () {
   });
 
 
-  $(document).on('change','#examinationschedule_id',function(){
+  $(document).on('change','#examinationschedule_id, #routine_term_id_1, #exam_routine_university_program, #exam_routine_program',function(){
    
     var ajaxurl=$("#exporttemplate").data('ajax-url');
-    var examinationschedule_id = $(this).val();
-    console.log(ajaxurl);
-    if (examinationschedule_id) {
+    //var examinationschedule_id = $(this).val();
+    var university_program = $('#exam_routine_university_program').find(":selected").val();
+    var examinationschedule_id = $('#examinationschedule_id').find(":selected").val();
+    var term_id_1 = $('#routine_term_id_1').find(":selected").val();
+    var program = $('#exam_routine_program').find(":selected").val();
+    console.log(examinationschedule_id, university_program, term_id_1, program);
+    if (examinationschedule_id != null && university_program != null && term_id_1 != null && program != null) {
 
       setTimeout(function(e){
           $.ajax({
           url: ajaxurl,
           data: {
-            examinationschedule_id: examinationschedule_id,
+            examinationschedule_id: examinationschedule_id,university_program:university_program,term_id:term_id_1,program:program,
             slug:'exam_routine'
           },
           type: 'get',
@@ -484,18 +490,22 @@ window.onload = (function () {
 
   });
 
-  $(document).on('change','#examinationschedule_seatmat_id',function(){
+  $(document).on('change','#examinationschedule_seatmat_id, #term_id_1, #university_program, #program',function(){
    
     var ajaxurl=$("#exporttemplate").data('ajax-url');
-    var examinationschedule_id = $(this).val();
+    //var examinationschedule_id = $(this).val();
+    var university_program=$('#university_program').find(":selected").val();
+    var examinationschedule_id=$('#examinationschedule_seatmat_id').find(":selected").val();
+    var term_id_1=$('#term_id_1').find(":selected").val();
+    var program=$('#program').find(":selected").val();
     console.log(ajaxurl);
-    if (examinationschedule_id) {
+    if (examinationschedule_id != null && university_program != null && term_id_1 != null && program != null) {
 
       setTimeout(function(e){
           $.ajax({
           url: ajaxurl,
           data: {
-            examinationschedule_id: examinationschedule_id,
+            examinationschedule_id: examinationschedule_id,university_program:university_program,term_id:term_id_1,program:program,
             slug:'seat_matrix'
           },
           type: 'get',

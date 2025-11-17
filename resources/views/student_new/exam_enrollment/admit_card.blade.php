@@ -26,11 +26,11 @@
         <!-- Center Text -->
         <div class="col-9 col-md-8 text-center">
           <h4 class="mb-1 text-uppercase fw-bold">{{ $client_details->name }}</h4>
-          <h6 class="mb-0">(Autonomous w.e.f Academic Year: {{ $student_info->term_name }})</h6>
+          <h6 class="mb-0">(Autonomous w.e.f Academic Year: {{ $student_info->academic_year }})</h6>
           <h6 class="fw-light mb-0">Run by a Society of Higher Education Department, Govt. of West Bengal</h6>
           <h6 class="fw-light mb-0">All Courses Approved by AICTE and Affiliated to MAKAUT</h6>
           <h4 class="mt-2 mb-0">ADMIT CARD</h4>
-          <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->term_name }}))</h6>
+          <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->academic_year }})</h6>
           <h6 class="mb-0">(For Confidential and Individual Use Only)</h6>
         </div>
 
@@ -49,10 +49,10 @@
           <h5 class="ms-2 mb-2 fw-bold">Candidate Details</h5>
           <div class="table-responsive">
             <table class="table table-borderless table-sm mb-0">
-              <tr><td class="px-2 fw-bold">Srl. No.:</td><td>RCCT/S2/R/1170012079</td></tr>
+              <tr><td class="px-2 fw-bold">Srl. No.:</td><td>{{ $student_info->admit_card_no ?? 'N/A' }}</td></tr>
               <tr><td class="px-2 fw-bold">Name of the Candidate:</td><td>{{ $student_info->full_name ?? 'N/A' }}</td></tr>
-              <tr><td class="px-2 fw-bold">Roll Number:</td><td class="fw-bold">1170012079</td></tr>
-              <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->term_name }})</td></tr>
+              <tr><td class="px-2 fw-bold">Roll Number:</td><td class="fw-bold">{{ $student_info->admit_card_number  ?? 'N/A' }}</td></tr>
+              <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->identification_number_of }}</td></tr>
               <tr><td class="px-2 fw-bold">To be Examination for:</td><td>{{ $student_info->program_name ?? 'N/A' }}</td></tr>
               <tr><td class="px-2 fw-bold">Semester:</td><td>{{ $student_info->semester_name ?? 'N/A' }}</td></tr>
             </table>
@@ -84,13 +84,21 @@
 
           <!-- Signature -->
           <div class="border border-dark overflow-hidden mb-1" style="width: 3.5cm; height: 1.5cm;">
-            <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid w-100 h-100 object-fit-contain">
+            @php
+              $signature_img = $student_info->signature_img ?? null;
+            @endphp
+            @if($signature_img && App\Helpers\ImageHelper::file_exists_check('signature_img/' . $signature_img))
+              @php
+                $imagePath = App\Helpers\ImageHelper::file_get_path('signature_img/' . $signature_img);
+              @endphp
+              <img src="{{ $imagePath }}" alt="Student Signature" class="img-fluid w-100 h-100 object-fit-contain">
+            @endif
           </div>
         </div>
       </div>
 
       <!-- ===== Signatures Section ===== -->
-      <div class="row mt-5 justify-content-center text-center">
+      {{-- <div class="row mt-5 justify-content-center text-center">
         <div class="col-4 mx-4">
           <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
           <p class="border-top border-dark w-100">Asst. Controller of Examinations</p>
@@ -99,8 +107,40 @@
           <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
           <p class="border-top border-dark w-100">Controller of Examinations</p>
         </div>
-      </div>
+      </div> --}}
 
+      <!-- ===== Signatures Section ===== -->
+      <div class="row mt-4 justify-content-center text-center">
+        {{-- Assistant Controller --}}
+        <div class="col-4 mx-4 mb-3">
+          @php
+            $sign_1 = $student_info->asst_controller_signature ?? null;
+            $asstImage = ($sign_1 && App\Helpers\ImageHelper::file_exists_check('signature/' . $sign_1)) ? App\Helpers\ImageHelper::file_get_path('signature/' . $sign_1) : null;
+          @endphp
+
+          <div class="overflow-hidden" style="height: 50px;">
+            @if($asstImage)
+              <img src="{{ $asstImage }}" alt="Asst. Controller Signature" class="h-100 object-fit-contain">
+            @endif
+          </div>
+          <p class="border-top border-dark w-100 mt-1">Asst. Controller of Examinations</p>
+        </div>
+
+        {{-- Controller --}}
+        <div class="col-4 mx-4 mb-3">
+          @php
+            $sign_2 = $student_info->controller_examination_signature ?? null;
+            $controllerImage = ($sign_2 && App\Helpers\ImageHelper::file_exists_check('signature/' . $sign_2)) ? App\Helpers\ImageHelper::file_get_path('signature/' . $sign_2) : null;
+          @endphp
+
+          <div class="overflow-hidden" style="height: 50px;">
+            @if($controllerImage)
+              <img src="{{ $controllerImage }}" alt="Controller Signature" class="h-100 object-fit-contain">
+            @endif
+          </div>
+          <p class="border-top border-dark w-100 mt-1">Controller of Examinations</p>
+        </div>
+      </div>
     </div>
 
     <hr class="mt-0 text-black">

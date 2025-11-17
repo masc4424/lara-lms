@@ -1026,7 +1026,7 @@
       
       @endif
      
-      @if(permissionCheck(['under_development','All Permission']))
+      @if(permissionCheck(['reports.certificate_logs','All Permission']))
         <li class="menu-item {{ Nav::isResource('certificate_logs') }}">
           <a href="{{route('reports.certificate_logs_index')}}" class="menu-link">
             <div data-i18n="{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}">{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}</div>

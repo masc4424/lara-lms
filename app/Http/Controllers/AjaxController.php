@@ -3338,5 +3338,127 @@ class AjaxController extends Controller
             ->pluck('title','mst_courses_id');
 
         return response()->json($courses);
+    }
+
+
+    public function getScheduleExamByTerm(Request $request){
+        $term_id = $request->input('term_id');
+        $schedule = ExamScheduleModel::where(['term_id' => $term_id, 'client_id' => Auth::user()->client_id])
+        ->pluck('schedule_title','examination_schedule_id')->all();
+        return response()->json($schedule);
+    }
+
+    public function getUniversityProgramByExamSchedule(Request $request){
+        $examinationschedule_seatmat_id = $request->input('examinationschedule_seatmat_id');
+        $university_program = UniversityProgramModel::join('adm_mst_university_program_course as upc', 'upc.university_program_id','adm_mst_university_program.university_program_id')
+        ->join('adm_mst_courses as mc','mc.mst_courses_id','upc.mst_courses_id')
+        ->join('adm_tran_examination_schedule_details as esd','esd.mst_courses_id','mc.mst_courses_id')
+        ->where(['esd.examination_schedule_id' => $examinationschedule_seatmat_id, 'esd.client_id' => Auth::user()->client_id])
+        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        //dd($university_program);
+
+        return response()->json($university_program);
+    }
+
+
+    public function getScheduleExamSemesterByUniversityProgram(Request $request){
+        $university_program_id = $request->input('university_program_id');
+
+        $semester = ProgramModel::join('adm_mst_university_program_course_semester as upcs','upcs.program_id','adm_mst_program.program_id')
+        ->join('adm_mst_university_program_course as upc','upc.university_program_course_id','upcs.university_program_course_id')
+        ->join('adm_mst_courses as mc','mc.mst_courses_id','upc.mst_courses_id')
+        ->join('adm_tran_examination_schedule_details as esd','esd.mst_courses_id','mc.mst_courses_id')
+        ->where(['upc.university_program_id' => $university_program_id, 'upc.client_id' => Auth::user()->client_id])
+
+        
+        ->pluck('adm_mst_program.name','adm_mst_program.program_id')->all();
+        //dd($semester);
+
+        return response()->json($semester);
     } 
+
+    public function getCourseByUnivProgramAndProgram(Request $request)
+    {
+        $universityProgramId = $request->input('university_program_id');
+        $programId = $request->input('program_id');
+
+        $request->validate([
+            'university_program_id' => 'required|integer',
+            'program_id' => 'required|integer'
+        ]);
+
+        $courses = Course::select(
+                'courses.id as course_id',
+                'courses.title',
+                'courses.course_code'
+            )
+            ->join('adm_mst_courses as mc', 'courses.mst_courses_id', '=', 'mc.mst_courses_id')
+            ->join('adm_mst_university_program_course as upc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
+            ->where('upc.university_program_id', $universityProgramId)
+            ->where('courses.program_id', $programId)
+            ->where('upc.is_active', 'y')
+            ->where('mc.is_active', 'y')
+            ->where('courses.is_active', 'y')
+            ->get();
+
+        $formattedCourses = [];
+        foreach ($courses as $course) {
+            $formattedCourses[$course->course_id] = $course->title;
+        }
+
+        return response()->json($formattedCourses);
+    }
+
+    public function getAcademicStructByType(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        
+        $academic_type_id = $request->input('academic_type_id');
+        $parent_id = $request->input('parent_id', null);
+
+        $sql = "SELECT * FROM adm_tran_academic_struct 
+                WHERE client_id = ? 
+                AND academic_type_id = ?";
+        
+        $params = [$client_id, $academic_type_id];
+
+        if ($parent_id !== null) {
+            $sql .= " AND parent_academic_struct_id = ?";
+            $params[] = $parent_id;
+        }
+
+        $sql .= " ORDER BY name ASC";
+
+        $results = DB::select($sql, $params);
+
+        $data = [];
+        foreach ($results as $result) {
+            $data[$result->academic_struct_id] = $result->name;
+        }
+
+        return response()->json($data);
+    }
+
+    public function getStatesFromCountry(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        
+        $parent_academic_struct_id = $request->input('parent_academic_struct_id');
+
+        $sql = "SELECT * FROM adm_tran_academic_struct 
+                WHERE client_id = ? 
+                AND parent_academic_struct_id = ? 
+                ORDER BY name ASC";
+        
+        $params = [$client_id, $parent_academic_struct_id];
+
+        $results = DB::select($sql, $params);
+
+        $data = [];
+        foreach ($results as $result) {
+            $data[$result->academic_struct_id] = $result->name;
+        }
+
+        return response()->json($data);
+    }
 } 

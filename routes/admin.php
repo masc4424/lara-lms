@@ -364,6 +364,7 @@ Route::prefix('question')->group(function (){
                         
                         Route::any('/delete_gdscheme/{id}','MasterSetupController@delete_gradingScheme')->name('master_setup.delete_gradingScheme');
 
+                        Route::any('/upload_signature/{id}','MasterSetupController@update')->name('master_setup.upload_signature');
                     });
 
                     Route::prefix('client_settings')->group(function (){

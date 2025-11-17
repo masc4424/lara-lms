@@ -48,74 +48,67 @@
 			</div>
 
 
-			{{--<div class="row g-2 mb-2">
-				<!-- <div class="col-md-2 mb-2">
-				<button class="btn btn-primary waves-effect waves-light" type="submit" id="showReport">
-					<i class="ti ti-eye me-1"></i>Show Report
-				</button>
-				</div> -->
-				<div class="accordion mt-2" id="accordionExample">
+			<div class="accordion mb-4" id="accordionExample">
 				<div class="card accordion-item">
-					<h2 class="accordion-header" id="headingTwo">
-					<button
-						type="button"
-						class="accordion-button collapsed"
-						data-bs-toggle="collapse"
-						data-bs-target="#accordionTwo"
-						aria-expanded="true"
-						aria-controls="accordionTwo">
-						{{__('adminstaticword.Advance')}} {{__('adminstaticword.Search')}}
-					</button>
-					</h2>
-					<div
-					id="accordionTwo"
-					class="accordion-collapse collapse"
-					aria-labelledby="headingTwo"
-					data-bs-parent="#accordionExample">
-					<div class="accordion-body">
-						<div class="row justify-content-center1">
-
-						
-							<div class="col-md-3">
-								<select id="sort_by" name="sort_by" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Sort By" style="width:100%">
-									<option value="">Sort By</option>
-									<option value="id_desc">Relevance</option>
-									<option value="date_asc">{{__('adminstaticword.Date')}} (Old to Recent)</option>
-									<option value="date_desc">{{__('adminstaticword.Date')}} (Recent to Old)</option>
-								</select>
+					<h6 class="accordion-header" id="headingTwo">
+						<button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+						</button>
+					</h6>
+					<div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+						<div class="accordion-body">
+							<form id="searchForm" novalidate>
+								<div class="row justify-content-center1">
+									<div class="col-md-3 mb-2">
+										<label for="examination_schedule_id">Schedule <span class="text-danger">*</span></label>
+										<select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="Select a Schedule" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySchedule')}}" data-next-value="{{$university_program_id}}" required>
+											<option value=""></option>
+											@foreach($examination_schedules as $examination_schedule)
+												<option value="{{$examination_schedule->examination_schedule_id}}" @if($examination_schedule->examination_schedule_id == $examination_schedule_id) selected  @endif >{{$examination_schedule->schedule_title}}</option>
+											@endforeach
+										</select>
+									</div>
+									<div class="col-md-3 mb-2">
+											<label for="university_program_id">Program </label>
+											<select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" 
+															data-allow-clear="true" 
+															data-placeholder="Select a Program" 
+															data-next-id="program_id" 
+															data-next-url="{{route('ajax.getTermCategoryByProgram')}}" 
+															data-next-value="{{$program_id}}">
+											</select>
+									</div>
+									<div class="col-md-3 mb-2">
+											<label for="program_id">Semester</label>
+											<select id="program_id" name="program_id" class="form-select select2 filter_multi" 
+															data-allow-clear="true" 
+															data-placeholder="Select" 
+															data-next-id="mst_courses_id" 
+															data-next-url="{{route('ajax.getCourseByUnivProgramAndProgram')}}">
+											</select>
+									</div>
+									<div class="col-md-3 mb-3">
+											<label for="mst_courses_id">Course</label>
+											<select id="mst_courses_id" class="form-select select2" name="mst_courses_id" 
+															data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}">
+													<option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}</option>
+											</select>
+									</div>
 								</div>
 
-								<div class="col-md-3">
-								<select id="status" name="status" class="form-select select2 announcement_search" data-allow-clear="true" data-placeholder="Status" style="width:100%">
-								
-									<option value="">All {{__('adminstaticword.Status')}}</option>
-									<option value="on">{{__('adminstaticword.generate')}}</option>
-									<option value="off">{{__('adminstaticword.in_progress')}}</option>
-								</select>
+								<div class="justify-content-center mt-3 text-center">
+									<button type="reset" class="btn btn-label-primary waves-effect">
+											Reset
+									</button>
+									<button type="submit" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+									<button type="button" id="printAll" class="btn btn-success waves-effect waves-light m-1" disabled>
+											<i class="ti ti-printer me-1"></i>Print All
+									</button>
 								</div>
-
-					
-
-						<div class="col-md-3 mb-3">
-							<input type="text" name="exam_name" id="exam_name" value="" placeholder="Examination Name" class="form-control">
-						</div>
-
-							
-						
-					
-						
-						</div>
-						<div class="justify-content-center mt-3 text-center">
-						<a href="" class="btn btn-label-primary waves-effect">
-							Reset
-						</a>
-						<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{__('adminstaticword.Search')}}</button>
+							</form>
 						</div>
 					</div>
-					</div>
 				</div>
-				</div>
-			</div> --}}
+			</div>
 
 
 			<div class="card">
