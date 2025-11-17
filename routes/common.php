@@ -541,6 +541,8 @@ use App\Course;
         Route::get('/get-courses-by-schedule', 'AjaxController@getCoursesBySchedule')->name('ajax.getCoursesBySchedule');
         Route::get('/get-courses-by-exam-schedule', 'AjaxController@getCoursesByExamSchedule')->name('ajax.getCoursesByExamSchedule');
         Route::get('/get-courses-by-program-semester', 'AjaxController@getCourseByUnivProgramAndProgram')->name('ajax.getCourseByUnivProgramAndProgram');
+        Route::get('/get-academic-struct-by-type', 'AjaxController@getAcademicStructByType')->name('ajax.getAcademicStructByType');
+        Route::get('/get-states-from-country', 'AjaxController@getStatesFromCountry')->name('ajax.getStatesFromCountry');
 
         Route::get('/getsc_detailsBySchedule', 'AjaxController@getsc_detailsBySchedule')->name('ajax.getsc_detailsBySchedule');
         Route::get('/getsc_detailsByScheduleWithoutSlot', 'AjaxController@getsc_detailsByScheduleWithoutSlot')->name('ajax.getsc_detailsByScheduleWithoutSlot');
@@ -601,7 +603,11 @@ use App\Course;
 
     
 
+        Route::any('/getScheduleExamByTerm','AjaxController@getScheduleExamByTerm')->name('ajax.getScheduleExamByTerm');
+        Route::any('/getUniversityProgramByExamSchedule','AjaxController@getUniversityProgramByExamSchedule')->name('ajax.getUniversityProgramByExamSchedule');
+        Route::any('/getScheduleExamSemesterByUniversityProgram','AjaxController@getScheduleExamSemesterByUniversityProgram')->name('ajax.getScheduleExamSemesterByUniversityProgram');
 
+        
 
 
 

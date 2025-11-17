@@ -23,50 +23,26 @@ window.onload = function () {
     return 'today';
   }
   
-  // Initialize DataTable for each tab
+  // Initialize DataTable for each tab using loadDT
   function initializeDataTable(tabId, filter) {
     var selector = '#' + tabId + ' .datatables-ajax';
     
-    // Destroy existing instance if it exists
-    if ($.fn.DataTable.isDataTable(selector)) {
-      $(selector).DataTable().destroy();
-    }
-    
     console.log('Initializing DataTable for:', tabId, 'with filter:', filter);
     
-    var table = $(selector).DataTable({
-      ajax: {
-        url: ajaxUrl,
-        type: 'GET',
-        data: function(d) {
-          console.log('===== DATATABLE REQUEST =====');
-          console.log('Tab ID:', tabId);
-          console.log('Filter:', filter);
-          console.log('Examination ID:', examination_id);
-          console.log('Exam Type:', exam_type);
-          console.log('Exam Status:', exam_status);
-          
-          // Add custom parameters
-          d.tab_filter = filter;
-          d.examination_id = examination_id;
-          d.exam_type = exam_type;
-          d.exam_status = exam_status;
-          d.datatable = true;
-          
-          console.log('Request data being sent:', d);
-          console.log('============================');
-          
-          return d;
-        },
-        error: function(xhr, error, code) {
-          console.error('DataTables Ajax Error:', error, code);
-          console.error('Response:', xhr.responseText);
-        }
-      },
-      processing: true,
-      serverSide: true,
+    // Configuration for loadDT
+    var config = {
+      url: ajaxUrl,
+      pageLength: 10,
+      order: [[1, 'desc']],
       language: {
         searchPlaceholder: "Search " + page.toLowerCase() + " here",
+      },
+      data: {
+        datatable: true,
+        tab_filter: filter,
+        examination_id: examination_id,
+        exam_type: exam_type,
+        exam_status: exam_status
       },
       columns: [
         {data: 'exam_name', name: 'exam_name', width: '25%'},
@@ -82,15 +58,16 @@ window.onload = function () {
           orderable: false,
           searchable: false
         }
-      ],
-      order: [[1, 'desc']],
-      responsive: true
-    });
+      ]
+    };
     
-    // Store instance
-    dataTableInstances[tabId] = table;
+    // Call the universal loadDT function
+    loadDT(selector, config);
     
-    return table;
+    // Store the table instance
+    dataTableInstances[tabId] = $(selector).DataTable();
+    
+    return dataTableInstances[tabId];
   }
   
   // Initialize all tabs
@@ -116,7 +93,7 @@ window.onload = function () {
     }
   });
 
-  // Filter button click
+  // Filter button click - reinitialize with new filter values
   $(document).on('click','#filter', function(){
     examination_id = $('#exam_id').find(":selected").val();
     exam_type = $('#exam_type').find(":selected").val();
@@ -128,11 +105,14 @@ window.onload = function () {
     console.log('Selected Exam Status:', exam_status);
     console.log('==========================');
 
-    // Reload active tab's DataTable
-    var activeTabId = $('.tab-pane.active').attr('id');
-    if (dataTableInstances[activeTabId]) {
-      console.log('Reloading active tab:', activeTabId);
-      dataTableInstances[activeTabId].ajax.reload();
+    // Reinitialize active tab's DataTable with new filter values
+    var activeTabPane = $('.tab-pane.active');
+    var activeTabId = activeTabPane.attr('id');
+    var filter = activeTabPane.find('.card-datatable').data('filter');
+    
+    if (activeTabId) {
+      console.log('Reinitializing active tab:', activeTabId);
+      initializeDataTable(activeTabId, filter);
     }
   });
 

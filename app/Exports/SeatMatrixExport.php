@@ -19,7 +19,7 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
     protected $rowCount;
     protected $venues;
 
-    public function __construct($role_id, $examinationschedule_id)
+    public function __construct($role_id, $examinationschedule_id, $university_program_id = null, $term_id = null, $program_id = null)
     {
         $client_id = Auth::user()->client_id;
 
@@ -34,8 +34,7 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
             ->toArray();
 
         // ✅ Main data
-        $this->data = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id)
-            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id')
+        $this->data = ExamScheduleDetailsModel::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id')
             ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_examination_schedule_details.mst_courses_id')
             ->join('adm_mst_university_program_course as uc', 'uc.mst_courses_id', '=', 'mc.mst_courses_id')
@@ -50,7 +49,19 @@ class SeatMatrixExport implements FromArray, WithHeadings, WithEvents
                 'mc.course_code',
                 't.term_name'
             )
-            ->groupBy('mc.mst_courses_id', 'es.schedule_title', 'p.name')
+            ->where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id);
+
+            if($university_program_id){
+                $this->data = $this->data->where('up.university_program_id', $university_program_id);
+            }
+            if($term_id){
+                $this->data = $this->data->where('es.term_id', $term_id);
+            }
+            if($program_id){
+                $this->data = $this->data->where('p.program_id', $program_id);
+            }
+
+            $this->data = $this->data->groupBy('mc.mst_courses_id', 'es.schedule_title', 'p.name')
             ->get()
             ->map(function ($item) {
                 return [
