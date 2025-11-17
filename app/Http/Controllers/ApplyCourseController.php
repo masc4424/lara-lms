@@ -16,7 +16,6 @@ use Cookie;
 use Carbon\Carbon;
 
 use App\ProgramModel;
-use App\AcademicGroupModel;
 use App\AcademicStructModel;
 use App\AnnouncementModel;
 use App\Course;
