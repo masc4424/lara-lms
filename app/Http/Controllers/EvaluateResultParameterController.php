@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 use App\Terms;
-use App\AcademicGroupModel;
 use App\AcademicStructModel;
 
 use DataTables;

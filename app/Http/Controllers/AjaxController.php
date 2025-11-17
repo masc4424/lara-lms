@@ -3382,7 +3382,6 @@ class AjaxController extends Controller
         $universityProgramId = $request->input('university_program_id');
         $programId = $request->input('program_id');
 
-        // Validate input
         $request->validate([
             'university_program_id' => 'required|integer',
             'program_id' => 'required|integer'
@@ -3402,12 +3401,64 @@ class AjaxController extends Controller
             ->where('courses.is_active', 'y')
             ->get();
 
-        // Transform the data to the required format
         $formattedCourses = [];
         foreach ($courses as $course) {
             $formattedCourses[$course->course_id] = $course->title;
         }
 
         return response()->json($formattedCourses);
+    }
+
+    public function getAcademicStructByType(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        
+        $academic_type_id = $request->input('academic_type_id');
+        $parent_id = $request->input('parent_id', null);
+
+        $sql = "SELECT * FROM adm_tran_academic_struct 
+                WHERE client_id = ? 
+                AND academic_type_id = ?";
+        
+        $params = [$client_id, $academic_type_id];
+
+        if ($parent_id !== null) {
+            $sql .= " AND parent_academic_struct_id = ?";
+            $params[] = $parent_id;
+        }
+
+        $sql .= " ORDER BY name ASC";
+
+        $results = DB::select($sql, $params);
+
+        $data = [];
+        foreach ($results as $result) {
+            $data[$result->academic_struct_id] = $result->name;
+        }
+
+        return response()->json($data);
+    }
+
+    public function getStatesFromCountry(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+        
+        $parent_academic_struct_id = $request->input('parent_academic_struct_id');
+
+        $sql = "SELECT * FROM adm_tran_academic_struct 
+                WHERE client_id = ? 
+                AND parent_academic_struct_id = ? 
+                ORDER BY name ASC";
+        
+        $params = [$client_id, $parent_academic_struct_id];
+
+        $results = DB::select($sql, $params);
+
+        $data = [];
+        foreach ($results as $result) {
+            $data[$result->academic_struct_id] = $result->name;
+        }
+
+        return response()->json($data);
     }
 } 

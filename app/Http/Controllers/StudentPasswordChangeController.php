@@ -40,7 +40,6 @@ use App\Batch;
 use App\BatchAllowedUsers;
 use App\StudentSessionModel;
 use App\AcademicStructModel;
-use App\AcademicGroupModel;
 use App\SessionModel;
 use Carbon\Carbon;
 use App\AcademicStructureUserRoleModel;
