@@ -391,6 +391,17 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                               </select>
                                             </div>
                                           </div>
+
+                                          <div class="col-md-6">
+                                            <label for="admit_card_number_generate_methode">Admit Card Generate Method</label>
+                                            <div class="list-group">
+                                              <select id="admit_card_number_generate_methode" name="admit_card_number_generate_methode" class="form-select select2" data-allow-clear="true" data-placeholder="Select Admit Card Generate Method" >
+                                                <option value="">Select Admit Card Generate Method</option>
+                                                <option value="d" {{(isset($settings->admit_card_number_generate_methode) && ($settings->admit_card_number_generate_methode=='d')) ? 'selected="selected"' : ''}}> Default</option>
+                                                <option value="rcc" {{(isset($settings->admit_card_number_generate_methode) && ($settings->admit_card_number_generate_methode=='rcc')) ? 'selected="selected"' : ''}}> RCC</option>
+                                              </select>
+                                            </div>
+                                          </div>
                                         </div>    
                                       </div>
                                     </div>
