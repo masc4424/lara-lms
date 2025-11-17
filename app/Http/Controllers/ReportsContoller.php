@@ -51,6 +51,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Helpers\ImageHelper;
 use App\Exports\TodaysAttendanceReportExport;
 use App\Exports\SemesterAttendanceReportExport;
+use App\Exports\CourseCompletionReportExport;
 use App\Models\StudentCertification;
 use App\Models\CertificateParameters;
 use App\Models\CertificateDetails;
@@ -6869,8 +6870,23 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         $this->data['terms'] = Terms::getTermsWithActiveCourses($client_id);
         $this->data['academic_type_id'] = 9;
+        $this->data['route_export'] = route('reports.course_completion.export');
         
         return view(view_admin . '.reports.course_completion', $this->data);
+    }
+
+        public function courseCompletionReportExport(Request $request)
+    {
+        $request->merge([
+            'columns' => ['institute', 'section', 'students', 'completion', 'attendance', 'certificate_issued']
+        ]);
+        
+        ob_end_clean();
+        ob_start();
+        
+        $file_name = "course_completion_report_" . time() . ".xls";
+        
+        return Excel::download(new CourseCompletionReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 
 
