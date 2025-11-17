@@ -21,7 +21,7 @@ use App\Models\ActivityLog;
 use App\ExaminationModel;
 use App\Models\ExamSlotModel;
 use App\CourseUser;
-use App\AssignExamStudentActivity;
+use App\Models\AssignExamStudentActivity;
 
 class StudentSummaryInvigilatorAdminController extends Controller
 {
