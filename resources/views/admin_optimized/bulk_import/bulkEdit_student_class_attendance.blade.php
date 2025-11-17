@@ -50,14 +50,14 @@
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Name</label>
-                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Name" name="c1"   @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif />
+                <input type="text" id="c1" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Name" name="c1"   @if(!empty($row->c1)) value="{{$row->c1}}" @else value="{{old('c1')}}" @endif disabled/>
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">Email</label>
-                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Name" name="c2"  @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif />
+                <input type="text" id="c2" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} Name" name="c2"  @if(!empty($row->c2)) value="{{$row->c2}}" @else value="{{old('c2')}}" @endif disabled/>
               </div>
             </div>
 
@@ -96,5 +96,6 @@
 @endsection
 @section('scripts')
 <script>
+  loadSelect2();
 </script>
 @endsection

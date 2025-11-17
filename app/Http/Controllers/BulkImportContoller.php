@@ -3666,6 +3666,7 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Name',
           'c2' => 'Email',
+          'c4' => 'Attendance Status'
         );
       }
       elseif(($slug == 'exam_routine'))
@@ -4388,6 +4389,7 @@ class BulkImportContoller extends Controller
         $field_name = array(
           'c1' => 'Name',
           'c2' => 'Email',
+          'c4' => 'Attendance Status'
         );
       }
 
@@ -9126,8 +9128,8 @@ class BulkImportContoller extends Controller
         $user = Bulkimportdetail::where('bulk_import_details_id', $id)->first();
      
         $data = [
-          'c1' => 'required',
-          'c2' => 'required',
+          // 'c1' => 'required',
+          // 'c2' => 'required',
           'c4' => 'required'
         ];
         $validator = Validator::make($request->all(),$data, []);
@@ -9137,8 +9139,8 @@ class BulkImportContoller extends Controller
         DB::beginTransaction();
         try {
           $input = $request->all();
-          $insertData['c1'] = $request->c1;
-          $insertData['c2'] = $request->c2;
+          // $insertData['c1'] = $request->c1;
+          // $insertData['c2'] = $request->c2;
           $insertData['c4'] = $request->c4;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
