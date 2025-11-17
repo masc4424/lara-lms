@@ -784,6 +784,8 @@ class AdminController extends Controller
                     ) AS t3;
                     ");
 
+
+
                 $this->data['last_week_course_completion'] = DB::select("
 
                         SELECT
