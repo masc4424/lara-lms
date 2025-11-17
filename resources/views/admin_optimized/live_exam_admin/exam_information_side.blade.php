@@ -11,11 +11,11 @@
       <div class="row">
         <div class="col-6 mb-2">
           <div class="text-muted small">Duration</div>
-          <div class="fw-semibold">{{ \Carbon\Carbon::parse($slot->exam_end_at)->diffInMinutes($slot->exam_start_at) }} min</div>
+          <div class="fw-semibold">{{$slot->exam_configuration_duration}} min</div>
         </div>
         <div class="col-6 mb-2">
           <div class="text-muted small">Exams</div>
-          <div class="fw-semibold">2</div> {{-- Replace with dynamic if needed --}}
+          <div class="fw-semibold">{{$slot->total_examinations}}</div>
         </div>
         <div class="col-6 mb-2">
           <div class="text-muted small">Instruction Page Time</div>
@@ -43,6 +43,7 @@
             <div>
               <div class="text-muted small mb-0">Invigilator Name</div>
               <div class="fw-semibold">{{ $slot->invigilator_full_name }}</div>
+              <div class="text-muted small">{{ $slot->user_email }}</div>
             </div>
           </div>
         </div>
