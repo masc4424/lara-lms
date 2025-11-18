@@ -1766,6 +1766,7 @@ Route::prefix('question')->group(function (){
 
                     Route::any('/examinations','ReportsContoller@examinations')->name('reports.examinations');
                     Route::any('/course-completion','ReportsContoller@courseCompletion')->name('reports.course_completion');
+                    Route::any('/course-completion-export','ReportsContoller@courseCompletionReportExport')->name('reports.course_completion.export');
 
                     Route::any('/dept_program','ReportsContoller@dept_program')->name('reports.dept_program');
                     Route::any('/semester_attendance','ReportsContoller@semester_attendance')->name('reports.semester_attendance');
