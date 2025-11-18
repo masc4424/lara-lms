@@ -1789,4 +1789,6 @@ return [
     'Institute' => 'Institute',
     'Issued' => 'Issued',
     'Nick' => 'Nick',
+    'exclude_existing_data' => 'Exclude Existing Data',
+    'include_existing_data' => 'Include Existing Data',
 ];

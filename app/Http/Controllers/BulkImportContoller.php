@@ -4817,11 +4817,12 @@ class BulkImportContoller extends Controller
       $university_program = $_REQUEST['university_program'];
       $term_id = $_REQUEST['term_id'];
       $program_id = $_REQUEST['program'];
+      $exclude_existing_data = $_REQUEST['exclude_existing_data'];
 
       $blukexport=route('blukexport.export',[$slug]);
       //$blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id, $course_d,$section_d, $group_id]);
       
-      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id.'&university_program='.$university_program.'&term_id='.$term_id.'&program='.$program_id;
+      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id.'&university_program='.$university_program.'&term_id='.$term_id.'&program='.$program_id.'&exclude_existing_data='.$exclude_existing_data;
 
     }
     else if($slug== 'seat_matrix')
@@ -4830,9 +4831,11 @@ class BulkImportContoller extends Controller
       $university_program = $_REQUEST['university_program'];
       $term_id = $_REQUEST['term_id'];
       $program_id = $_REQUEST['program'];
+      $total_room = $_REQUEST['total_room'];
+      
       $blukexport=route('blukexport.export',[$slug]);
       //$blukexport=route('blukexport.export',[$slug,$term_id,$university_program_id,$program_id, $course_d,$section_d, $group_id]);
-      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id.'&university_program='.$university_program.'&term_id='.$term_id.'&program='.$program_id;
+      $blukexport = $blukexport . '?examinationschedule_id='.$examinationschedule_id.'&university_program='.$university_program.'&term_id='.$term_id.'&program='.$program_id.'&total_room='.$total_room;
 
     }
 
@@ -5620,18 +5623,20 @@ class BulkImportContoller extends Controller
         $university_program_id = $_REQUEST['university_program'];
         $term_id = $_REQUEST['term_id'];
         $program_id = $_REQUEST['program'];
+        $exclude_existing_data = $_REQUEST['exclude_existing_data'];
         $file_name="exam_routine".rand()."--.xlsx";
         SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
-        return Excel::download(new ExamRoutineExport($role, $examinationschedule_id,$university_program_id, $term_id, $program_id), $file_name);
+        return Excel::download(new ExamRoutineExport($role, $examinationschedule_id,$university_program_id, $term_id, $program_id,$exclude_existing_data), $file_name);
       }
       else if($slug =='seat_matrix'){
         $examinationschedule_id = $_REQUEST['examinationschedule_id'];
         $university_program_id = $_REQUEST['university_program'];
         $term_id = $_REQUEST['term_id'];
         $program_id = $_REQUEST['program'];
+        $roomCount = $_REQUEST['total_room'];
         $file_name="seat_matrix".rand()."--.xlsx";
         SystemDowloadGnFile::create(['name'=>$file_name,'parm_1'=>$role]);
-        return Excel::download(new SeatMatrixExport($role, $examinationschedule_id, $university_program_id, $term_id, $program_id), $file_name);
+        return Excel::download(new SeatMatrixExport($role, $examinationschedule_id, $university_program_id, $term_id, $program_id, $roomCount), $file_name);
       }
   }
 

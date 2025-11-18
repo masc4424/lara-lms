@@ -1127,27 +1127,107 @@ class Bulkimport implements ToModel, WithHeadingRow, WithMultipleSheets, WithEve
         }
         else if($per_info->module_name == 'seat_matrix')
         {
-           // dd($row);
+           
+            $data = [
+                'bulk_import_header_id' => $bulk_import_header_id,
+                'c1'  => trim($row['schedule']),
+                'c2'  => trim($row['program']),
+                'c3'  => trim($row['semester']),
+                'c4'  => trim($row['paper']),
+            ];            
+            $col = 5;
+            for ($i = 1; $i <= 20; $i++) {
+                if ($col == 15 || $col == 16) {
+                    $col = 17;
+                }
+                $data['c' . $col] = isset($row["room_allocation_$i"])
+                                    ? trim($row["room_allocation_$i"])
+                                    : null;
+                $col++;
+
+                if ($col == 15 || $col == 16) {
+                    $col = 17;
+                }
+
+                $data['c' . $col] = isset($row["number_of_student_room_$i"])
+                                    ? trim($row["number_of_student_room_$i"])
+                                    : null;
+                $col++;
+            }
+
+            // ----------------------------------------------
+            $data['c15'] = trim($row['paper_code']);
+            $data['c16'] = trim($row['term']);
+
+            return new Bulkimportdetail($data);
+
             
-            return new Bulkimportdetail([
+            /*return new Bulkimportdetail([
                 'bulk_import_header_id'=>$bulk_import_header_id,
                 'c1' => trim($row['schedule']),
                 'c2' => trim($row['program']),
                 'c3' => trim($row['semester']),
                 'c4' => trim($row['paper']),
-                'c5' => trim($row['room_allocation_1']),
-                'c6' => trim($row['number_of_student_room_1']),
-                'c7' => trim($row['room_allocation_2']),
-                'c8' => trim($row['number_of_student_room_2']),
+
+                'c5' => isset($row['room_allocation_1']) ? trim($row['room_allocation_1']) : null,
+                'c6' => isset($row['room_allocation_1']) ? trim($row['number_of_student_room_1']) : null,
+
+                'c7' => isset($row['room_allocation_2']) ? trim($row['room_allocation_2']) : null,
+                'c8' => isset($row['number_of_student_room_2']) ? trim($row['number_of_student_room_2']) : null,
+
                 'c9' => trim($row['room_allocation_3']),
                 'c10' => trim($row['number_of_student_room_3']),
+
                 'c11' => trim($row['room_allocation_4']),
                 'c12' => trim($row['number_of_student_room_4']),
+
                 'c13' => trim($row['room_allocation_5']),
                 'c14' => trim($row['number_of_student_room_5']),
+
+                'c17' => trim($row['room_allocation_6']),
+                'c18' => trim($row['number_of_student_room_6']),
+
+                'c19' => trim($row['room_allocation_7']),
+                'c20' => trim($row['number_of_student_room_7']),
+
+                'c21' => trim($row['room_allocation_8']),
+                'c22' => trim($row['number_of_student_room_8']),
+
+                'c23' => trim($row['room_allocation_9']),
+                'c24' => trim($row['number_of_student_room_9']),
+
+                'c25' => trim($row['room_allocation_10']),
+                'c26' => trim($row['number_of_student_room_10']),
+
+                'c27' => trim($row['room_allocation_11']),
+                'c28' => trim($row['number_of_student_room_12']),
+
+                'c29' => trim($row['room_allocation_13']),
+                'c30' => trim($row['number_of_student_room_14']),
+
+                'c31' => trim($row['room_allocation_15']),
+                'c32' => trim($row['number_of_student_room_15']),
+
+                'c33' => trim($row['room_allocation_16']),
+                'c34' => trim($row['number_of_student_room_16']),
+
+                'c35' => trim($row['room_allocation_17']),
+                'c36' => trim($row['number_of_student_room_17']),
+
+                'c37' => trim($row['room_allocation_18']),
+                'c38' => trim($row['number_of_student_room_18']),
+
+                'c39' => trim($row['room_allocation_19']),
+                'c40' => trim($row['number_of_student_room_19']),
+
+                'c41' => trim($row['room_allocation_20']),
+                'c42' => trim($row['number_of_student_room_20']),
+
+
                 'c15' => trim($row['paper_code']),
                 'c16' => trim($row['term'])
-            ]);
+            ]);*/
+
         }
     }
 
