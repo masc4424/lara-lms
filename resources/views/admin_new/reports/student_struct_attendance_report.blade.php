@@ -80,7 +80,7 @@ $attendance_percentage = 0;
               <div class="flex-grow-1">
                 <h6 class="mb-2">Attendance</h6>
                 <p class="text-muted small mb-0">This represents how many of the classes student have you attended.</p>
-                <small class="text-muted">In {{ $total_classes }} classes</small>
+                <small class="text-muted">In {{ $total_routine_classes }} classes</small>
               </div>
               <div class="flex-shrink-0 ms-3">
                 <div id="attendanceChart" style="width: 120px; height: 120px;" data-percentage="{{ $student_performance_data[0]->attendance_percentage ?? 0 }}"></div>
