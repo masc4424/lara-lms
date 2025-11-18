@@ -132,7 +132,7 @@ class VenueAdmitCardPrintController extends Controller
   //   //}
   // }
 
-  public function all_card_print(Request $request, $id, $university_program_id = null, $program_id = null)
+  public function all_card_print_bkp(Request $request, $id, $university_program_id = null, $program_id = null)
   {
     $exam_schedule_students = ExamScheduleStudent::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_exam_schedule_student.examination_schedule_id')
       ->join('users as u', 'u.identification_number', '=', 'adm_tran_exam_schedule_student.registration_no')
@@ -264,6 +264,42 @@ class VenueAdmitCardPrintController extends Controller
     }
 
     return view(view_admin.'.admit_card_print.card_print', $this->data);
+  }
+
+  public function all_card_print(Request $request, $id, $university_program_id = null, $program_id = null)
+  {
+    $this->data['student_admit_cards'] = ExamScheduleStudent::getAdmitCards($id, null, $university_program_id, $program_id);
+    $this->data['examination_schedule_id'] = $id;
+    // $this->data['subjects'] = $subjects;
+    $this->data['client_details'] = ClientModel::find(Auth::user()->client_id);
+    $this->data['programs'] = UniversityProgramModel::getClientProgram();
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    $this->data['university_program_id'] = $university_program_id;
+    $this->data['program_id'] = $program_id;
+    if ($university_program_id) {
+        // Get university program details
+        $program_details = UniversityProgramModel::where('client_id', Auth::user()->client_id)
+            ->where('university_program_id', $university_program_id)
+            ->first();
+
+        if ($program_details && $program_details->duration) {
+            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+                ->where('program_id', '<=', $program_details->duration)
+                ->where('is_active', 'y')
+                ->orderBy('program_id', 'asc')
+                ->get();
+        } else {
+            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+                ->where('is_active', 'y')
+                ->get();
+        }
+    } else {
+        $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->get();
+    }
+    return view(view_admin.'.admit_card_print.all_card_print', $this->data);
   }
 
   public function get_venue_by_schedule_details_id(Request $request)
@@ -412,8 +448,12 @@ class VenueAdmitCardPrintController extends Controller
     
   // }
 
-  public function individual_card_print(Request $request, $id)
+  public function individual_card_print_bkp(Request $request, $id)
   {
+    $this->data['student_admit_cards'] = ExamScheduleStudent::getAdmitCards($id, null, $university_program_id, $program_id);
+
+
+
     $student_schedule = ExamScheduleStudent::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_exam_schedule_student.examination_schedule_id')
       ->join('users as u', 'u.identification_number', '=', 'adm_tran_exam_schedule_student.registration_no')
       ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
@@ -499,6 +539,16 @@ class VenueAdmitCardPrintController extends Controller
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
 
     return view(view_student . '.exam_enrollment.admit_card', $this->data);
+  }
+
+  public function individual_card_print(Request $request, $id)
+  {
+    $examScheduleStudent = ExamScheduleStudent::find($id);
+    $this->data['student_info'] = ExamScheduleStudent::getAdmitCards($examScheduleStudent->exam_schedule_student_id, $id);
+    $this->data['client_details'] = ClientModel::getPerInfo();
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+    return view(view_student . '.exam_enrollment.admit_card_new', $this->data);
   }
   
 }
