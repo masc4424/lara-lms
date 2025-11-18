@@ -121,18 +121,22 @@ window.onload = (function () {
   })
 
   function toggleRowInputs(checkbox) {
-        const row = $(checkbox).closest('tr');
-        const beginAtInput = row.find('input[type="text"]');
-        const durationInput = row.find('input[type="number"]');
-        
-        if ($(checkbox).is(':checked')) {
-            beginAtInput.prop('disabled', false);
-            durationInput.prop('disabled', false);
-        } else {
-            // Clear values when disabling
-            beginAtInput.val('').prop('disabled', true);
-            durationInput.val('').prop('disabled', true);
-        }
+    const row = $(checkbox).closest('tr');
+    const beginAtInput = row.find('input[type="text"]');
+    const durationInput = row.find('input[type="number"]');
+    
+    if ($(checkbox).is(':checked')) {
+      beginAtInput.prop('disabled', false);
+      durationInput.prop('disabled', false);
+    } else {
+      beginAtInput.val('').prop('disabled', true);
+      durationInput.val('').prop('disabled', true);
+
+      beginAtInput.removeClass('is-invalid');
+      durationInput.removeClass('is-invalid');
+      beginAtInput.closest('td').find('.invalid-feedback').remove();
+      durationInput.closest('td').find('.invalid-feedback').remove();
+    }
   }
     
   $('.repetition_week').each(function() {
@@ -193,6 +197,76 @@ window.onload = (function () {
       },
       program_id:{
         required:true
+      },
+      sun_start_time: {
+        required: function(element) {
+            return $('#customCheckboxIconsun').is(':checked');
+        }
+      },
+      sun_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconsun').is(':checked');
+        }
+      },
+      mon_start_time: {
+        required: function(element) {
+            return $('#customCheckboxIconmon').is(':checked');
+        }
+      },
+      mon_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconmon').is(':checked');
+        }
+      },
+      tue_start_time: {
+        required: function(element) {
+            return $('#customCheckboxIcontue').is(':checked');
+        }
+      },
+      tue_duration: {
+        required: function(element) {
+            return $('#customCheckboxIcontue').is(':checked');
+        }
+      },
+      wed_start_time: {
+        required: function(element) {
+            return $('#customCheckboxIconwed').is(':checked');
+        }
+      },
+      wed_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconwed').is(':checked');
+        }
+      },
+      thu_start_time: {
+        required: function(element) {
+            return $('#customCheckboxIconthu').is(':checked');
+        }
+      },
+      thu_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconthu').is(':checked');
+        }
+      },
+      fri_start_time: {
+        required: function(element) {
+            return $('#customCheckboxIconfri').is(':checked');
+        }
+      },
+      fri_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconfri').is(':checked');
+        }
+      },
+      sat_start_time: {
+        required: function(element) {
+            return $('#customCheckboxIconsat').is(':checked');
+        }
+      },
+      sat_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconsat').is(':checked');
+        }
       }
     },
     messages: {
@@ -225,6 +299,48 @@ window.onload = (function () {
       },
       program_id:{
         required: "Please Select semester"
+      },
+      sun_start_time: {
+        required: "Please enter start time for Sunday",
+      },
+      sun_duration: {
+        required: "Please enter duration for Sunday",
+      },
+      mon_start_time: {
+        required: "Please enter start time for Monday",
+      },
+      mon_duration: {
+        required: "Please enter duration for Monday",
+      },
+      tue_start_time: {
+        required: "Please enter start time for Tuesday",
+      },
+      tue_duration: {
+        required: "Please enter duration for Tuesday",
+      },
+      wed_start_time: {
+        required: "Please enter start time for Wednesday",
+      },
+      wed_duration: {
+        required: "Please enter duration for Wednesday",
+      },
+      thu_start_time: {
+        required: "Please enter start time for Thursday",
+      },
+      thu_duration: {
+        required: "Please enter duration for Thursday",
+      },
+      fri_start_time: {
+        required: "Please enter start time for Friday",
+      },
+      fri_duration: {
+        required: "Please enter duration for Friday",
+      },
+      sat_start_time: {
+        required: "Please enter start time for Saturday",
+      },
+      sat_duration: {
+        required: "Please enter duration for Saturday",
       }
     },
     errorElement: 'span',
