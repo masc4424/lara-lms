@@ -67,6 +67,19 @@
               </div>
           </div>
 
+          <div class="col-md-12 mb-2">
+             <label class="form-label" for="formValidationName">{{ __('adminstaticword.exclude_existing_data') }} <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <select id="exclude_existing_data" name="exclude_existing_data" class="form-select select2" 
+                  data-allow-clear="true" 
+                  required
+                  data-placeholder="{{ __('adminstaticword.exclude_existing_data') }}">
+                    <option value="y">YES</option>
+                    <option value="n">NO</option>                   
+                  </select>
+              </div>
+          </div>
+
           <div class="col-md-6">
             <div class="form-group">
               <div class="col-md-12 mb-2">             
