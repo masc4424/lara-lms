@@ -6882,13 +6882,21 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         $this->data['terms'] = Terms::getTermsWithActiveCourses($client_id);
         $this->data['academic_type_id'] = 9;
-        $this->data['route_export'] = route('reports.course_completion.export');
+        if(permissionCheck(['course_completion_export','All Permission'])){
+            $this->data['route_export'] = route('reports.course_completion.export');
+        } else{
+            $this->data['route_export'] = null;
+        }
         
         return view(view_admin . '.reports.course_completion', $this->data);
     }
 
-        public function courseCompletionReportExport(Request $request)
+    public function courseCompletionReportExport(Request $request)
     {
+        if(!permissionCheck(['course_completion_export','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $request->merge([
             'columns' => ['institute', 'section', 'students', 'completion', 'attendance', 'certificate_issued']
         ]);
