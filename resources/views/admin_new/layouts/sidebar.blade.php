@@ -255,7 +255,7 @@
   @if(permissionCheck(['mentors_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons ti ti-users"></i>
+        <i class="menu-icon tf-icons ti ti-vocabulary"></i>
         <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
       </a>
       <ul class="menu-sub">

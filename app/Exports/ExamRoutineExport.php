@@ -16,7 +16,7 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
     protected $data;
     protected $rowCount;
 
-    public function __construct($role_id, $examinationschedule_id,$university_program_id = null, $term_id = null, $program_id = null)
+    public function __construct($role_id, $examinationschedule_id,$university_program_id = null, $term_id = null, $program_id = null, $exclude_existing_data = null)
     {
         $client_id = Auth::user()->client_id;
 
@@ -28,11 +28,16 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
             ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'uc.university_program_course_id')
             ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
             ->leftJoin('adm_tran_examination_schedule_slot as exs', 'exs.examination_schedule_details_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_details_id')
-            ->where(function ($query) {
+            
+            
+            ->where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id);
+
+            if($exclude_existing_data == 'y'){
+                $this->data = $this->data->where(function ($query) {
                 $query->whereNull('exs.examination_schedule_slot_id')
                       ->orWhere('exs.is_deleted', 'y');
-            })
-            ->where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id);
+                });
+            }
 
             if($university_program_id){
                 $this->data = $this->data->where('up.university_program_id', $university_program_id);
@@ -49,7 +54,8 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                 'p.name as semester',
                 'mc.course_name as course_name',
                 'mc.course_code',
-                't.term_name'
+                't.term_name',
+                'exs.examination_schedule_details_id'
             )
             ->groupBy('mc.mst_courses_id', 'es.schedule_title')
             ->get()
@@ -67,6 +73,8 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                 ];
             })
             ->toArray();
+
+            //dd($this->data);
 
         $this->rowCount = count($this->data) + 1;
     }

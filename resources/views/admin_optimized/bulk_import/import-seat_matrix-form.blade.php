@@ -29,7 +29,7 @@
                 required
                 data-allow-clear="true" 
                 data-placeholder="{{__('adminstaticword.Schedule')}}" 
-                data-id="examinationschedule_seatmat_id" data-next-id="university_program" data-next-url="{{ route('ajax.getUniversityProgramByExamSchedule') }}"
+                data-id="examinationschedule_seatmat_id" data-next-id="seat_mat_university_program" data-next-url="{{ route('ajax.getUniversityProgramByExamSchedule') }}"
                 >
               <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}</option>
               
@@ -40,13 +40,13 @@
         <div class="col-md-6 mb-2">
              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Program') }} <span class="text-danger">*</span></label>
               <div class="form-group">
-                <select id="university_program" name="university_program" 
+                <select id="seat_mat_university_program" name="seat_mat_university_program" 
                   class="form-select select2 filter_data"
                   required
                   data-allow-clear="true" 
                   data-placeholder="All Programs"
                   data-id="university_program_id"
-                  data-next-id="program"
+                  data-next-id="seat_mat_program"
                   data-next-url="{{ route('ajax.getScheduleExamSemesterByUniversityProgram') }}">
                   <option value="">{{ __('adminstaticword.Program') }}</option>
                                   
@@ -58,12 +58,23 @@
           <div class="col-md-6 mb-2">
              <label class="form-label" for="formValidationName">{{ __('adminstaticword.Semester') }} <span class="text-danger">*</span></label>
               <div class="form-group">
-                <select id="program" name="program" class="form-select select2" 
+                <select id="seat_mat_program" name="seat_mat_program" class="form-select select2" 
                   data-allow-clear="true" 
                   required
                   data-placeholder="{{ __('adminstaticword.Semester') }}">
                     <option value="">{{ __('adminstaticword.Semester') }}</option>                  
                   </select>
+              </div>
+          </div>
+
+          <div class="col-md-12 mb-2">
+             <label class="form-label" for="formValidationName">{{ __('adminstaticword.Total') }} {{ __('adminstaticword.Room') }} <span class="text-danger">*</span></label>
+              <div class="form-group">
+                <input id="total_room" name="total_room" class="form-control" value="5" min="1" max="20"
+                  data-allow-clear="true" 
+                  Required
+                  
+                  />
               </div>
           </div>
 

@@ -51,6 +51,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Helpers\ImageHelper;
 use App\Exports\TodaysAttendanceReportExport;
 use App\Exports\SemesterAttendanceReportExport;
+use App\Exports\CourseCompletionReportExport;
 use App\Models\StudentCertification;
 use App\Models\CertificateParameters;
 use App\Models\CertificateDetails;
@@ -6618,6 +6619,12 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 'c.title as course_name'
             )->get();
 
+            if(permissionCheck(['reports.certificate_log_view','All Permission'])){
+                $certificate_log_view = true;
+            } else{
+                $certificate_log_view = false;
+            }
+
             // Return to DataTables
             return DataTables::of($certificates)
                 ->addIndexColumn()
@@ -6633,13 +6640,15 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 ->addColumn('publish_date', function ($row) {
                    return \Carbon\Carbon::parse($row->publish_date)->format('jS M Y');
                 })
-                ->addColumn('action', function($row) {
+                ->addColumn('action', function($row) use($certificate_log_view) {
                     $url = route('reports.certificate_logs_view', [
                         'ind_student_certification_id' => $row->ind_student_certification_id
                     ]);
+                if($certificate_log_view){
                     return '<a href="' . $url . '" class="btn btn-sm btn-icon btn-label-primary">
                                 <i class="text-primary ti ti-arrow-right"></i>
                             </a>';
+                }
                 })
                 ->rawColumns(['full_name', 'publish_date', 'action'])
                 ->make(true);
@@ -6653,6 +6662,10 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
     public function certificate_logs_view(Request $request, $ind_student_certification_id)
     {
+        if(!permissionCheck(['reports.certificate_log_view','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
         $per_record_info = StudentCertification::where('ind_student_certification_id', $ind_student_certification_id)->first();
         $template_id = $per_record_info->certificate_header_id;
         $course_id = CourseStudentModel::where('course_student_id', $per_record_info->course_student_id)->value('course_id');
@@ -6869,8 +6882,31 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
 
         $this->data['terms'] = Terms::getTermsWithActiveCourses($client_id);
         $this->data['academic_type_id'] = 9;
+        if(permissionCheck(['course_completion_export','All Permission'])){
+            $this->data['route_export'] = route('reports.course_completion.export');
+        } else{
+            $this->data['route_export'] = null;
+        }
         
         return view(view_admin . '.reports.course_completion', $this->data);
+    }
+
+    public function courseCompletionReportExport(Request $request)
+    {
+        if(!permissionCheck(['course_completion_export','All Permission']))
+        {
+            return redirect()->back()->withErrors(trans('flash.NoPermission'));
+        }
+        $request->merge([
+            'columns' => ['institute', 'section', 'students', 'completion', 'attendance', 'certificate_issued']
+        ]);
+        
+        ob_end_clean();
+        ob_start();
+        
+        $file_name = "course_completion_report_" . time() . ".xls";
+        
+        return Excel::download(new CourseCompletionReportExport($request), $file_name, \Maatwebsite\Excel\Excel::XLS);
     }
 
 
