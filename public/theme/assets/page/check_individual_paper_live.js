@@ -290,4 +290,100 @@ $(document).on('change', '.escalate-toggle:disabled, .change_photo_verification_
         });
         }   
     })
+
+    // Add this to your existing JavaScript file
+
+    $(document).on('click', '.send-exam-link-btn', function(e) {
+        e.preventDefault();
+        
+        const button = $(this);
+        const assignExamStudentId = button.data('assign-exam-student-id');
+        const examinationId = button.data('examination-id');
+        const ajaxUrl = button.data('action');
+        
+        // Disable button to prevent multiple clicks
+        button.prop('disabled', true);
+        const originalText = button.html();
+        button.html('<span class="spinner-border spinner-border-sm me-1"></span>Sending...');
+        
+        $.ajax({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            type: "POST",
+            url: ajaxUrl,
+            dataType: "json",
+            data: {
+                assign_exam_student_id: assignExamStudentId,
+                examination_id: examinationId
+            },
+            success: function(response) {
+                if (response.error) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error!',
+                        text: response.error
+                    });
+                } else {
+                    const countText = response.count > 1 
+                        ? ` (Generated ${response.count} times)` 
+                        : '';
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Success!',
+                        html: `
+                            <p>${response.success}</p>
+                            ${response.link ? `
+                                <div class="mt-3">
+                                    <label class="form-label fw-bold">Generated Link:</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" value="${response.link}" id="generatedLink" readonly>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard()">
+                                            <i class="ti ti-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        `,
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        // Reload DataTable to show updated data
+                        if ($(dt_ajax_table).length > 0) {
+                            $(dt_ajax_table).DataTable().ajax.reload(null, false);
+                        }
+                    });
+                }
+            },
+            error: function(xhr, status, error) {
+                let errorMessage = 'Something went wrong! Please try again';
+                
+                if (xhr.responseJSON && xhr.responseJSON.error) {
+                    errorMessage = xhr.responseJSON.error;
+                } else if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMessage = xhr.responseJSON.message;
+                }
+                
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error!',
+                    text: errorMessage
+                });
+            },
+            complete: function() {
+                // Re-enable button
+                button.prop('disabled', false);
+                button.html(originalText);
+            }
+        });
+    });
+
+    // Helper function to copy link to clipboard
+    function copyToClipboard() {
+        const linkInput = document.getElementById('generatedLink');
+        linkInput.select();
+        document.execCommand('copy');
+        
+        toastr.success('Link copied to clipboard!');
+    }
 });
