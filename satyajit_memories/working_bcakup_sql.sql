@@ -1,612 +1,466 @@
 BEGIN
 
-INSERT INTO `adm_tran_examination_schedule_details`(
- 
-    `examination_schedule_id`,
- 
-    `mst_courses_id`,
- 
-    `shedule_nature_id`,
- 
-    `is_modified_schedule_details`,
- 
-    `examination_schedule_details_dec`,
- 
-    `client_id`,
- 
-    `is_active`,
- 
-    `created_by`
- 
-)
 
+
+    INSERT INTO `courses`(
+    `mst_courses_id`,
+    `is_elective_course`,
+    `course_type_id`,
+    `course_category_id`,
+    `award_id`,
+    `term_id`,
+    `program_id`,
+    `client_id`,
+    `academic_group_id`,
+    `academic_struct_id`,
+    `course_template_header_id`,
+    `language_id`,
+    `course_code`,
+    `title`,
+    `short_detail`,
+    `detail`,
+    `course_credits`,
+    `featured`,
+    `slug`,
+    `type`,
+    `duration`,
+    `created_by`,
+    `duration_type`,
+
+
+    `l`,
+    `p`,
+    `t`,
+    `is_active`
+)
 SELECT
- 
-    es.examination_schedule_id AS `examination_schedule_id`,
- 
-    t1.mst_courses_id AS `mst_courses_id`,
- 
-    t1.shedule_nature_id,
- 
-    'n' AS `is_modified_schedule_details`,
- 
-    null AS `examination_schedule_details_dec`,
- 
-    t1.client_id AS `client_id`,
- 
-    'y' AS `is_active`,
- 
-    t1.client_id  AS created_by
- 
+    c.`mst_courses_id`,
+    c.`is_elective_course`,
+    c.`course_type_id`,
+    c.`course_category_id`,
+    c.`award_id`,
+    t.`term_id`,
+    p.`program_id`,
+    c.`client_id`,
+    c.`academic_group_id`,
+    c.`academic_struct_id`,
+    c.`course_template_header_id`,
+    c.`language_id`,
+    c.`course_code`,
+    c.`name`,
+    c.`short_detail`,
+    c.`detail`,
+    c.`course_credits`,
+    c.`featured`,
+    c.`slug`,
+    c.`type`,
+    c.`duration`,
+    c.client_id as created_by,
+    
+    c.`duration_type`,
+   
+    c.`l`,
+    c.`p`,
+    c.`t`,
+    c.`is_active`
 FROM
+    `adm_trn_term` AS t
+JOIN adm_mst_program AS p
+ON
+    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+
+join adm_mst_university_program_course_semester as upcs
+ON
+    upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+JOIN adm_mst_university_program_course AS upc
+ON
+    upc.university_program_course_id = upcs.university_program_course_id 
+    AND upc.is_active = 'y'
+JOIN adm_mst_courses AS c
+ON
+    c.mst_courses_id = upc.mst_courses_id
+JOIN temp_adm_tran_term_up_program_semester as temp_ps  
+ ON if(var_rean_number,temp_ps.university_program_id = upc.university_program_id 
+ AND temp_ps.program_id = upcs.program_id 
+ AND temp_ps.term_id = t.term_id and temp_ps.rand_number=var_rean_number,1=1)   
+    left JOIN courses as cc on cc.mst_courses_id = c.mst_courses_id and  t.term_id = cc.term_id
+WHERE
+    t.`term_id` = var_term_id and cc.id is  null
+GROUP BY
+    upc.mst_courses_id;
+
+
+
+
+SELECT client_id into @client_id from adm_trn_term 
+WHERE term_id=var_term_id LIMIT 1;    
+
+
+
+
+
+INSERT INTO `adm_mst_section`(`client_id`,`academic_struct_id`, `name`, `description`,`created_by`,`is_program_section`)
+SELECT
+t5.client_id,t5.academic_struct_id,t5.name, t5.name as decription,t5.client_id ascreated_by,'y' as is_program_section
+FROM
+(
+SELECT * FROM
+(
+SELECT t1.client_id,t2.name,t2.academic_struct_id,t1.client_id as created_by
+FROM
+(
+    
+    SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+    ,up.academic_struct_id
+    ,mc.section_create_methode
+    ,up.client_id
+    ,csv.section_create_method
+    ,COUNT(c.mst_courses_id) as num_attach_program
+    FROM
+    `courses` as c
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+
+    JOIN adm_mst_program AS p
+    ON
+    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+
+    join adm_mst_university_program_course_semester as upcs
+    ON
+    upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+    JOIN adm_client_settings_value as csv on csv.client_id = up.client_id
+    WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id
+    GROUP by c.mst_courses_id HAVING num_attach_program >1
+    
+) as t1
+    
+JOIN(
+        
+    SELECT
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+    ,up.academic_struct_id
+    
+    ,mc.section_create_methode
+    ,up.client_id
+   
+    FROM
+    `courses` as c
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
+
+    JOIN adm_mst_program AS p
+    ON
+    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+
+    join adm_mst_university_program_course_semester as upcs
+    ON
+    upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+    and upc.university_program_course_id = upcs.university_program_course_id 
+    AND upc.is_active = 'y'
+
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+    
+    WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id
+    ) as t2 on t2.mst_courses_id = t1.mst_courses_id 
+    and t2.section_create_methode = 's' and t1.section_create_method = 'by_program_name'
+ ) as t4 GROUP BY t4.name) as t5
+    LEFT JOIN adm_mst_section as sss on sss.name = t5.name
+   where sss.section_id is null;
+
+
+
+
+
  
+
+INSERT INTO `adm_trn_course_user`(`client_id`, `course_id`, `section_id`, `term_id`,`created_by`)
+SELECT
+t4.*
+FROM(
+ SELECT @client_id as client_id,t3.id,t3.section_id_defult as section_id,var_term_id as term_id,@client_id as created_by
+
+from
+(
+select c.id
+,t1.mst_courses_id as t1_mst_courses_id
+,s.section_id as section_id_defult
+,up.name
+,sss.section_id
+FROM courses as c
+JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+JOIN adm_trn_term as t on t.term_id = c.term_id
+
+JOIN adm_mst_program AS p
+ON
+t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+
+join adm_mst_university_program_course_semester as upcs
+ON
+upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+and upc.university_program_course_id = upcs.university_program_course_id 
+AND upc.is_active = 'y'
+
+
+JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+JOIN adm_client_settings_value as csv on csv.client_id = up.client_id
+JOIN adm_mst_section as s on s.is_default = 'y' and s.client_id =@client_id and 1=1
+LEFT JOIN
 (
 SELECT
-    c.*,sn_t.shedule_nature_id,es.examination_schedule_id
- 
+    c.id
+    ,c.mst_courses_id
+    ,c.title
+    ,up.name
+   
+    ,mc.section_create_methode
+
+    ,up.client_id
+    ,COUNT(c.mst_courses_id) as num_attach_program
 FROM
- 
     `courses` as c
- 
-    JOIN adm_mst_shedule_nature as sn_t on 1=1
- 
-    JOIN adm_tran_examination_schedule as es on es.term_id = c.term_id
- 
-WHERE
- 
-    sn_t.shedule_nature_id=1
- 
-   ) as t1
- 
-    JOIN
- 
-    (
- 
-    SELECT
- 
-    es_.*,esup.examination_schedule_university_program_id,esup.university_program_id
- 
-    FROM
-    adm_tran_examination_schedule as es_
-    LEFT JOIN adm_tran_examination_schedule_university_program  as esup on es_.examination_schedule_id = esup.examination_schedule_id
-    where es_.examination_schedule_id = var_examination_schedule_id
- 
-
-    ) as es on es.examination_schedule_id = t1.examination_schedule_id
- 
-    JOIN adm_mst_university_program_course  as upc on upc.mst_courses_id = t1.mst_courses_id
- 
-    and if(es.examination_schedule_university_program_id is not null,es.university_program_id = upc.university_program_id,1=1)
- 
-    JOIN adm_mst_university_program_course_semester as upcs on upcs.university_program_course_id = upc.university_program_course_id
- 
-    JOIN(
-    SELECT
- 
-    es_.*,esps.examination_schedule_program_or_semester_id,esps.program_id
- 
-    FROM
-    adm_tran_examination_schedule as es_
-    LEFT JOIN  adm_tran_examination_schedule_program_or_semester  as esps on es_.examination_schedule_id = esps.examination_schedule_id
-    where es_.examination_schedule_id = var_examination_schedule_id
- 
-    ) as t2 on t2.examination_schedule_id = es.examination_schedule_id
- 
-    and if(t2.program_id is not null,t2.program_id = upcs.program_id,1=1)
-
-    LEFT JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_id = es.examination_schedule_id
- 
-    and t1.mst_courses_id = esd.mst_courses_id and t1.shedule_nature_id = esd.shedule_nature_id
- 
-WHERE es.examination_schedule_id = var_examination_schedule_id
- 
-and esd.examination_schedule_details_id is null  GROUP by t1.id;
-
-
-
-
-
-INSERT INTO `adm_mst_examination_configuration`(
-    `map_template_id`,
+    JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+    JOIN adm_trn_term as t on t.term_id = c.term_id
     
-    `examination_name_id`,
-    
-    `examination_schedule_id`,
-    
-    `examination_schedule_details_id`,
-    
-    `course_survey_id`,
-    
-    `rapa_schedule_id`,
-    
-    `rapa_schedule_details_id`,
-    
-    `break_between_pls_gd`,
-    
-    `exam_method`,
-    
-    `is_graded_exam`,
-    
-    `is_live_streaming_required`,
-    
-    `is_photo_verification_required`,
-    
-    `question_type`,
-    
-    `answer_sheet`,
-    
-    `integrated_course_id`,
-    
-    `attachment_allow_for_subjective_exam`,
-    
-    `proctoring_type`,
-    
-    `no_student_per_invigilator`,
-    
-    `no_student_in_gd`,
-    
-    `exam_template_type`,
-    
-    `exam_paper_format`,
-    
-    `configuration_name`,
-    
-    `schedule_type`,
-    
-    `description`,
-    
-    `question_navigation`,
-    
-    `is_course_specific_question`,
-    
-    `shuffle_question`,
-    
-    `shuffle_question_option`,
-    
-    `exam_review_by_student`,
-    
-    `total_marks`,
-    
-    `pass_marks`,
-    
-    `have_grace_time`,
-    
-    `grace_time`,
-    
-    `is_fixed_end_time`,
-    
-    `duration`,
-    
-    `is_end_time_alert`,
-    
-    `endtimealert_duration`,
-    
-    `all_question_one_file_upload`,
-    
-    `individual_question_file_upload`,
-    
-    `client_id`,
-    
-    `erp_id`,
-    
-    `is_default`,
-    
-    `is_active`,
-    
-    `is_testgurad`,
-    
-    `is_pop_quiz`,
-    
-    `publish_date`,
-    
-    `end_date`,
-    
-    `submission_type`,
-    
-    `is_nat_exam_format`,
-    
-    `nat_number_of_q_p_set`,
-    
-    `number_of_set`,
-    
-    `number_of_suffle_set`,
-    
-    `number_of_selective_exam_paper`,
-    
-    `created_by`
-)
-
-SELECT
-    
-    ec.`map_template_id`,
-
-    es.examination_name_id as `examination_name_id`,
-
-    es.`examination_schedule_id`,
-
-    esd.`examination_schedule_details_id`,
-
-    ec.`course_survey_id`,
-
-    ec.`rapa_schedule_id`,
-
-    ec.`rapa_schedule_details_id`,
-
-    ec.`break_between_pls_gd`,
-
-    ec.`exam_method`,
-
-    ec.`is_graded_exam`,
-
-    ec.`is_live_streaming_required`,
-
-    ec.`is_photo_verification_required`,
-
-    ec.`question_type`,
-
-    ec.`answer_sheet`,
-
-    ec.`integrated_course_id`,
-
-    ec.`attachment_allow_for_subjective_exam`,
-
-    ec.`proctoring_type`,
-
-    ec.`no_student_per_invigilator`,
-
-    ec.`no_student_in_gd`,
-
-    ec.`exam_template_type`,
-
-    ec.`exam_paper_format`,
-
-    mc.course_code as `configuration_name`,
-
-    ec.`schedule_type`,
-
-    ec.`description`,
-
-    ec.`question_navigation`,
-
-    ec.`is_course_specific_question`,
-
-    ec.`shuffle_question`,
-
-    ec.`shuffle_question_option`,
-
-    ec.`exam_review_by_student`,
-
-    ec.`total_marks`,
-
-    ec.`pass_marks`,
-
-    ec.`have_grace_time`,
-
-    ec.`grace_time`,
-
-    ec.`is_fixed_end_time`,
-
-    ec.`duration`,
-
-    ec.`is_end_time_alert`,
-
-    ec.`endtimealert_duration`,
-
-    ec.`all_question_one_file_upload`,
-
-    ec.`individual_question_file_upload`,
-
-    ec.`client_id`,
-
-    ec.`erp_id`,
-
-    ec.`is_default`,
-
-    ec.`is_active`,
-
-    ec.`is_testgurad`,
-
-    ec.`is_pop_quiz`,
-
-    ec.`publish_date`,
-
-    ec.`end_date`,
-
-    ec.`submission_type`,
-
-    ec.`is_nat_exam_format`,
-
-    ec.`nat_number_of_q_p_set`,
-
-    ec.`number_of_set`,
-
-    ec.`number_of_suffle_set`,
-
-    ec.`number_of_selective_exam_paper`,
-
-    ec.`created_by`
-
-FROM
-    `adm_tran_examination_schedule` as es
-    JOIN adm_mst_examination_configuration as ec 
-    on ec.examination_configuration_id = es.examination_configuration_id 
-    and ec.exam_paper_format='ff' AND ec.is_template ='y'
-
-    JOIN adm_tran_examination_schedule_details as esd on esd.examination_schedule_id = es.examination_schedule_id
-    JOIN adm_mst_courses as mc on mc.mst_courses_id = esd.mst_courses_id
-  LEFT JOIN adm_mst_examination_configuration as ec_null on ec_null.examination_schedule_id=esd.examination_schedule_id and ec_null.examination_schedule_details_id=esd.examination_schedule_details_id
- 
-    
- WHERE es.examination_schedule_id = var_examination_schedule_id 
-  and ec_null.examination_configuration_id is null
- ORDER BY esd.examination_schedule_details_id ASC;
-
-
-
- 
-
- INSERT INTO `adm_mst_examination_configuration_details`(
-    `examination_configuration_id`,
-    `group_name`,
-    `course_id`,
-    `pass_marks`,
-    `question_marks`,
-    `negative_marks`,
-    `partial_marks`,
-    `total_marks`,
-    `max_attempt_question`,
-    `total_number_question`,
-    `duration_in_minutes`,
-    `note`,
-    `publish_date`,
-    `end_date`,
-    `no_of_attempt`,
-    `submission_type`,
-    `client_id`,
-    `erp_id`,
-    `status`,
-    `created_by`
-)
-SELECT
-    ec.examination_configuration_id,
-    ecd.`group_name`,
-
-ecd.`course_id`,
-
-ecd.`pass_marks`,
-
-ecd.`question_marks`,
-
-ecd.`negative_marks`,
-
-ecd.`partial_marks`,
-
-ecd.`total_marks`,
-
-ecd.`max_attempt_question`,
-
-ecd.`total_number_question`,
-
-ecd.`duration_in_minutes`,
-
-ecd.`note`,
-
-ecd.`publish_date`,
-
-ecd.`end_date`,
-
-ecd.`no_of_attempt`,
-
-ecd.`submission_type`,
-
-ecd.`client_id`,
-
-ecd.`erp_id`,
-
-ecd.`status`,
-
-ecd.`created_by`
-FROM
-    `adm_tran_examination_schedule` AS es
-
-JOIN adm_tran_examination_schedule_details AS esd
-ON
-    esd.examination_schedule_id = es.examination_schedule_id
-    
-JOIN adm_mst_examination_configuration AS ec
-ON
-   ec.examination_schedule_details_id = esd.examination_schedule_details_id
-JOIN adm_mst_examination_configuration as ec_ 
-    on ec_.examination_configuration_id = es.examination_configuration_id 
-    and ec_.exam_paper_format='ff' AND ec_.is_template ='y'
-JOIN adm_mst_examination_configuration_details as ecd on ecd.examination_configuration_id = ec_.examination_configuration_id    
-    
-JOIN adm_mst_courses AS mc
-ON
-    mc.mst_courses_id = esd.mst_courses_id
-LEFT JOIN adm_mst_examination_configuration_details as ecd_ on ecd_.examination_configuration_id=ec.examination_configuration_id   
-WHERE
-    es.examination_schedule_id = var_examination_schedule_id and ecd_.examination_configuration_id is null
-ORDER BY
-    ec.examination_configuration_id,esd.examination_schedule_details_id ASC,ecd.examination_configuration_details_id ASC;
-
-
-
-
-INSERT INTO `adm_tran_examination`(
-     `examination_name_id`,
-    `exam_configuration_id`,
-    `exam_method`,
-    `name`,
-    `set_name_id`,
-    `duration`,
-    `client_id`,
-    `created_by`
-)
-SELECT
-     35 as `examination_name_id`,
-    ec.examination_configuration_id,
-     'off' as `exam_method`,
-     mc.name,
-     1 as `set_name_id`,
-     ec.duration,
-     es.client_id,
-     ec.created_by
-FROM
-    `adm_tran_examination_schedule` AS es
-    
-JOIN adm_tran_examination_schedule_details AS esd
-ON
-    esd.examination_schedule_id = es.examination_schedule_id
-    
-JOIN adm_mst_examination_configuration AS ec
-ON
-   ec.examination_schedule_details_id = esd.examination_schedule_details_id
-       
-JOIN adm_mst_courses AS mc
-ON
-    mc.mst_courses_id = esd.mst_courses_id
-LEFT JOIN adm_tran_examination as e on e.exam_configuration_id=ec.examination_configuration_id   
-  
-WHERE
-    es.examination_schedule_id = var_examination_schedule_id and e.examination_id is null 
-ORDER BY
-    esd.examination_schedule_details_id ASC;
-
-
-
-
-
-INSERT INTO `adm_off_line_question_sl`(
-    `examination_id`,
-    `examination_configuration_details_id`,
-    `created_by`
-)
-SELECT
-    e.examination_id,
-    ecd.examination_configuration_details_id,
-    e.created_by
-FROM adm_tran_examination_schedule AS es
-JOIN adm_tran_examination_schedule_details AS esd
-    ON esd.examination_schedule_id = es.examination_schedule_id
-JOIN adm_mst_examination_configuration AS ec
-    ON ec.examination_schedule_details_id = esd.examination_schedule_details_id
-JOIN adm_mst_examination_configuration_details AS ecd
-    ON ecd.examination_configuration_id = ec.examination_configuration_id
-JOIN adm_tran_examination as e on e.exam_configuration_id=ec.examination_configuration_id
-LEFT JOIN adm_off_line_question_sl as olq_sl on olq_sl.examination_id=e.examination_id and olq_sl.examination_configuration_details_id=ecd.examination_configuration_details_id
-WHERE es.examination_schedule_id = var_examination_schedule_id 
-and olq_sl.off_line_question_sl_id is null
-ORDER BY esd.examination_schedule_details_id ASC;
-
-
-
-INSERT INTO `adm_off_line_question_lebel`(
-    `off_line_question_sl_id`,
-    `created_by`
-)
-SELECT
-    olq_sl.off_line_question_sl_id,
-    e.created_by
-FROM
-    adm_tran_examination_schedule AS es
-JOIN adm_tran_examination_schedule_details AS esd
-ON
-    esd.examination_schedule_id = es.examination_schedule_id
-JOIN adm_mst_examination_configuration AS ec
-ON
-    ec.examination_schedule_details_id = esd.examination_schedule_details_id
-JOIN adm_mst_examination_configuration_details AS ecd
-ON
-    ecd.examination_configuration_id = ec.examination_configuration_id
-JOIN adm_tran_examination AS e
-ON
-    e.exam_configuration_id = ec.examination_configuration_id
-JOIN adm_off_line_question_sl AS olq_sl
-ON
-    olq_sl.examination_id = e.examination_id AND olq_sl.examination_configuration_details_id = ecd.examination_configuration_details_id
-LEFT JOIN adm_off_line_question_lebel AS olql
-ON
-    olql.off_line_question_sl_id = olq_sl.off_line_question_sl_id
-WHERE
-    es.examination_schedule_id = var_examination_schedule_id AND olql.off_line_question_lebel_id IS NULL
-ORDER BY
-    esd.examination_schedule_details_id ASC;
-
-
-
-
-
-INSERT INTO `adm_tran_examination_question`(
-    `examination_configuration_details_id`,
-    `examination_id`,
-    `off_line_question_lebel_id`,
-    `off_line_question_sl`,
-    `question_id`,
-    `weightage`,
-    `client_id`,
-    `created_by`
-)
-SELECT
-    t1.`examination_configuration_details_id`,
-    t1.`examination_id`,
-    t1.`off_line_question_lebel_id`,
-    t1.`off_line_question_sl`,
-    t1.`question_id`,
-    t1.`weightage`,
-    t1.`client_id`,
-    t1.`created_by`
-FROM
-    (
-    SELECT
-        ecd.examination_configuration_details_id,
-        e.examination_id,
-        olql.off_line_question_lebel_id,
-    ROW_NUMBER() OVER(
-        PARTITION BY e.examination_id
-        ORDER BY 
-        esd.examination_schedule_details_id ASC,
-        ecd.examination_configuration_details_id ASC,
-        olq_sl.off_line_question_sl_id ASC,
-        olql.off_line_question_lebel_id ASC,
-        ic.id ASC
-    ) AS off_line_question_sl,
-    1 AS question_id,
-    ecd.question_marks AS weightage,
-    e.client_id,
-    e.created_by
-FROM
-    adm_tran_examination_schedule AS es
-JOIN adm_tran_examination_schedule_details AS esd
-ON
-    esd.examination_schedule_id = es.examination_schedule_id
-JOIN adm_mst_examination_configuration AS ec
-ON
-    ec.examination_schedule_details_id = esd.examination_schedule_details_id
-JOIN adm_mst_examination_configuration_details AS ecd
-ON
-    ecd.examination_configuration_id = ec.examination_configuration_id
-JOIN adm_tran_examination AS e
-ON
-    e.exam_configuration_id = ec.examination_configuration_id
-JOIN adm_off_line_question_sl AS olq_sl
-ON
-    olq_sl.examination_id = e.examination_id AND olq_sl.examination_configuration_details_id = ecd.examination_configuration_details_id
-JOIN adm_off_line_question_lebel AS olql
-ON
-    olql.off_line_question_sl_id = olq_sl.off_line_question_sl_id
-JOIN adm_incr AS ic
-ON
-    ic.id <= ecd.total_number_question
-WHERE
-    es.examination_schedule_id = var_examination_schedule_id
-ORDER BY
-    esd.examination_schedule_details_id ASC) AS t1
-    LEFT JOIN adm_tran_examination_question AS eq
+    JOIN adm_mst_program AS p
     ON
-        eq.examination_configuration_details_id = t1.examination_configuration_details_id AND eq.examination_id = t1.examination_id AND eq.off_line_question_lebel_id = t1.off_line_question_lebel_id AND eq.off_line_question_sl = t1.off_line_question_sl
-    WHERE
-        eq.examination_question_id IS NULL;
-        
+    t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
 
-end
+    join adm_mst_university_program_course_semester as upcs
+    ON
+    upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+    JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id and upc.university_program_course_id = upcs.university_program_course_id AND upc.is_active = 'y'
+
+    JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+ 
+    JOIN adm_client_settings_value as csv on csv.client_id = up.client_id
+    
+WHERE
+    c.`term_id` = var_term_id and c.client_id = @client_id
+     and csv.section_create_method ='by_program_name'
+    GROUP by c.mst_courses_id  HAVING num_attach_program > 1 
+    and section_create_methode='s' ) as t1 on t1.mst_courses_id = c.mst_courses_id
+LEFT JOIN adm_mst_section as sss on sss.name = up.name
+where c.client_id = @client_id and c.term_id = var_term_id 
+and csv.section_create_method != 'by_program_with_section'
+    ) as t3) as t4
+    left JOIN adm_trn_course_user as cu on cu.client_id = t4.client_id 
+    and cu.section_id = t4.section_id 
+    and cu.term_id = t4.term_id 
+    AND cu.course_id = t4.id
+    where cu.course_user_id is null;
+
+
+
+
+
+
+
+INSERT INTO `adm_trn_course_user`(`client_id`, `course_id`,`university_program_id`, `section_id`, `term_id`,`created_by`)
+
+SELECT
+t4.*
+FROM(
+ SELECT @client_id as client_id,t3.id,t3.university_program_id,t3.section_id_defult as section_id,var_term_id as term_id,@client_id as created_by
+
+from
+(
+
+select c.id
+,s.section_id as section_id_defult
+,up.university_program_id    
+,up.name
+
+FROM courses as c
+JOIN adm_mst_courses as mc on c.mst_courses_id = mc.mst_courses_id
+JOIN adm_trn_term as t on t.term_id = c.term_id
+
+JOIN adm_mst_program AS p
+ON
+t.semester_type_id = p.semester_type_id AND t.client_id = p.client_id
+
+join adm_mst_university_program_course_semester as upcs
+ON
+upcs.program_id = p.program_id AND upcs.is_active = 'y'
+
+JOIN adm_mst_university_program_course as upc on upc.mst_courses_id = mc.mst_courses_id 
+and upc.university_program_course_id = upcs.university_program_course_id 
+AND upc.is_active = 'y'
+
+
+JOIN adm_mst_university_program as up on up.university_program_id = upc.university_program_id
+JOIN adm_client_settings_value as csv on csv.client_id = up.client_id
+
+JOIN adm_mst_section as s on  s.manual_order <= upcs.no_of_section AND s.client_id =@client_id and 1=1
+
+where c.client_id = @client_id and c.term_id = var_term_id
+and csv.section_create_method = 'by_program_with_section'
+ORDER by c.id,s.section_id
+) as t3) as t4
+    left JOIN adm_trn_course_user as cu on cu.client_id = t4.client_id 
+    and cu.section_id = t4.section_id 
+    and cu.university_program_id = t4.university_program_id
+    and cu.term_id = t4.term_id 
+    AND cu.course_id = t4.id
+    where cu.course_user_id is null;
+
+
+
+
+
+
+INSERT INTO `adm_mst_result_formate_marks_divition`(`result_formate_header_id`, `course_id`, `marks_from`, `marks_to`, `name`, `credit`, `description`, `client_id`, `created_by`) 
+
+SELECT
+    rfmd_1.result_formate_header_id,
+    c.id,
+    rfmd_1.marks_from,
+    rfmd_1.marks_to,
+    rfmd_1.name,
+    rfmd_1.credit,
+    rfmd_1.description,
+    rfmd_1.client_id,
+    c.created_by
+FROM
+    `courses` AS c
+LEFT JOIN adm_mst_result_formate_marks_divition AS rfmd
+ON
+    c.id = rfmd.course_id
+LEFT JOIN adm_mst_courses AS mc
+ON
+    mc.mst_courses_id = c.mst_courses_id AND mc.result_formate_header_id IS NOT NULL
+LEFT JOIN adm_mst_result_formate_marks_divition AS rfmd_1
+ON
+    rfmd_1.result_formate_header_id = mc.result_formate_header_id AND rfmd_1.course_id IS NULL
+WHERE
+    c.`term_id` = var_term_id AND rfmd.course_id IS NULL AND mc.mst_courses_id IS NOT NULL
+  ORDER by c.id,rfmd_1.marks_from,rfmd_1.marks_to;    
+
+
+
+
+INSERT INTO `adm_tran_course_structure`( `course_template_id`, `course_id`, `is_share_is_unique`, `section_id`, `copy_from_course_id`, `parent_course_structure_id`, `title`, `description`, `estimated_hour`, `is_active`, `ordering`,  `created_by`, `copy_from_course_structure_id`)
+
+SELECT
+    
+    
+   
+    cs.`course_template_id`,
+
+     c.id as course_id,
+    cs.`is_share_is_unique`,
+    cs.`section_id`,
+    cs.`copy_from_course_id`,
+    cs.`parent_course_structure_id`,
+    cs.`title`,
+    cs.`description`,
+    cs.`estimated_hour`,
+    cs.`is_active`,
+    cs.`ordering`,
+    cs.`created_by`,
+
+    cs.`course_structure_id` as copy_from_course_structure_id
+   
+FROM
+    courses AS c
+JOIN adm_trn_term AS t
+ON
+    t.term_id = c.term_id
+JOIN adm_trn_term AS t1
+ON
+    t1.term_id = t.referral_term_id
+JOIN courses AS c1
+ON
+    c1.mst_courses_id = c.mst_courses_id
+    
+JOIN adm_tran_course_structure AS cs
+ON
+    cs.course_id = c1.id  
+LEFT JOIN adm_tran_course_structure as cs1 on cs1.course_id =c.id    
+    
+WHERE
+    t.term_id = var_term_id and cs1.course_structure_id is null;
+
+
+
+UPDATE 
+
+    courses AS c
+JOIN adm_trn_term AS t
+ON
+    t.term_id = c.term_id
+JOIN adm_tran_course_structure AS cs
+ON
+    cs.course_id = c.id 
+JOIN adm_tran_course_structure as cs_p on cs_p.copy_from_course_structure_id = cs.parent_course_structure_id  
+ set cs.parent_course_structure_id = cs_p.course_structure_id 
+WHERE
+    t.term_id = var_term_id;
+    
+    
+INSERT INTO `adm_tran_course_structure_content_session`(
+    `course_structure_id`,
+    `copy_course_structure_content_session_id`,
+    `course_content_id`,
+    `session_id`,
+    `term_id`,
+    `is_share_is_unique`,
+    `section_id`,
+    `ordering`,
+    `is_recent`,
+    `is_first_content`,
+    `created_by`
+)
+SELECT
+    cs.`course_structure_id`,
+    cscs.`copy_course_structure_content_session_id`,
+    cscs.`course_content_id`,
+    cscs.`session_id`,
+    c.`term_id`,
+    cscs.`is_share_is_unique`,
+    cscs.`section_id`,
+    cscs.`ordering`,
+    cscs.`is_recent`,
+    cscs.`is_first_content`,
+    cscs.`created_by`
+FROM
+    courses AS c
+JOIN adm_trn_term AS t
+ON
+    t.term_id = c.term_id
+JOIN adm_tran_course_structure AS cs
+ON
+    cs.course_id = c.id
+JOIN adm_tran_course_structure_content_session AS cscs
+ON
+    cscs.course_structure_id = cs.copy_from_course_structure_id AND cscs.is_first_content = 'y'
+LEFT JOIN adm_tran_course_structure_content_session AS cscs_h
+ON
+    cscs_h.course_structure_id = cs.course_structure_id
+WHERE
+    t.term_id = var_term_id AND cscs_h.course_structure_id IS NULL;
+    
+    
+    
+    
+
+
+
+END
