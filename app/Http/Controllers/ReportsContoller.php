@@ -913,6 +913,8 @@ class ReportsContoller extends Controller
 
         $this->data['overall_completion_percentage'] = $student_performance_data[0]->course_performance ?? 0;
         $this->data['student_performance_data'] = $student_performance_data;
+        $this->data['total_routine_classes'] = $student_performance_data[0]->total_classes ?? 0;
+        // dd($this->data['total_routine_classes']);
 
         // Query 7: Get attendance list with detailed information
         $attendance_list = DB::select("
