@@ -23,13 +23,23 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+
 <div class="row">
-    <div class="col-12">
-        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-            <h5 class="card-header">{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</h5>
-        </div>
+  <div class="col-12">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+      <h5 class="card-header">{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</h5>
+      @if($route_export != null)
+        <button type="button" 
+            class="btn btn-label-primary waves-effect form-export" 
+            data-action="{{ $route_export }}"
+            data-title="Export {{ $title }} as XLS file">
+          <i class="ti ti-file-export me-1"></i> Export {{ $title }}
+        </button>    
+      @endif
     </div>
+  </div>
 </div>
+
 
 <div class="accordion" id="accordionExample">
     <div class="card accordion-item">
@@ -94,6 +104,18 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label" for="institute_id">Institute</label>
+                        <select id="institute_id" name="institute_id" class="form-select select2 filter_multi"
+                            data-allow-clear="true"
+                            data-placeholder="Select Institute">
+                            <option value="">Select</option>
+                            @foreach($institutes as $institute)
+                                <option value="{{ $institute->academic_struct_id }}">{{ $institute->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
                 </div>
                 
                 <div class="justify-content-center mt-3 text-center">

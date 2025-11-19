@@ -45,6 +45,7 @@ ORDER BY qt.courses_id, sl_no) as t1
 SET al_.migration_field = t1.sl_no;
 
 
+<<<<<<< HEAD
 /*
 SELECT
   t1.approval_log_id,
@@ -111,3 +112,7 @@ ORDER BY al.question_id ASC
 ) as t1 on al.approval_log_id = t1.approval_log_id
 JOIN migration_course_user_l2 as mcu on mcu.course_id = t1.courses_id AND t1.migration_field_round = mcu.count_user_inc_1
 SET al.second_level_sanity_check_id = mcu.user_id;
+=======
+) as t6
+ on t6.academic_struct_id = t4.academic_struct_id;
+>>>>>>> ashee_bugfix_20250917

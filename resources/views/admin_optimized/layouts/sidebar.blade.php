@@ -255,7 +255,7 @@
   @if(permissionCheck(['mentors_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons ti ti-users"></i>
+        <i class="menu-icon tf-icons ti ti-vocabulary"></i>
         <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
       </a>
       <ul class="menu-sub">
@@ -874,7 +874,7 @@
     </li>
     @endif
 
-    @if(permissionCheck(['under_development','All Permission']))
+   @if(permissionCheck(['under_development','All Permission']))
       <li class="menu-item {{ Nav::isResource('/provisional_result_check') }}">
           <a href="{{route('reports.provisional_result_check')}}" class="menu-link">
             <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
@@ -882,9 +882,7 @@
           </a>
       </li>
     @endif
-
-
-  <!-- Announcement -->
+    <!-- Announcement -->
   @if(permissionCheck(['announcement_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment('announcement') }}">
     <a href="{{route('announcement.index')}}" class="menu-link">
@@ -1027,7 +1025,15 @@
       </li>
       
       @endif
-      @if(permissionCheck(['under_development','All Permission']))
+     
+      @if(permissionCheck(['reports.certificate_logs','All Permission']))
+        <li class="menu-item {{ Nav::isResource('certificate_logs') }}">
+          <a href="{{route('reports.certificate_logs_index')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}">{{ __('adminstaticword.Certificate') }} {{ __('adminstaticword.Log') }}</div>
+          </a>
+        </li>
+      @endif
+       @if(permissionCheck(['reports.course_completion','All Permission']))
         <li class="menu-item {{ Nav::isResource('report/course-completion') }}">
             <a href="{{route('reports.course_completion')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-calendar-stats"></i>

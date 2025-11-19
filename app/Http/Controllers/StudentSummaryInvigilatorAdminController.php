@@ -21,7 +21,11 @@ use App\Models\ActivityLog;
 use App\ExaminationModel;
 use App\Models\ExamSlotModel;
 use App\CourseUser;
-use App\AssignExamStudentActivity;
+use App\Models\AssignExamStudentActivity;
+use App\Models\SendExamBacklogModel;
+use Illuminate\Support\Str;
+use App\Models\User;
+use App\Helpers\ImageHelper;
 
 class StudentSummaryInvigilatorAdminController extends Controller
 {
@@ -54,6 +58,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           ->on('e.examination_id', '=', 'aes.examination_id');
          })
          ->join('users AS u', 'u.id','aes.student_id')
+         ->leftJoin('adm_tran_examination_lesson_plan_schedule AS elps', 'e.examination_id', '=', 'elps.examination_id')
          ->where('e.examination_id', $id)
          ->select(
             'u.full_name as name',
@@ -67,6 +72,8 @@ class StudentSummaryInvigilatorAdminController extends Controller
             'aes.is_photo_verification_required',
             'aes.is_live_streaming_required',
             'es.exam_end_at as end_time',
+            'elps.start_time as schedule_start_time',
+            'elps.end_time as schedule_end_time'
 
            
           )
@@ -141,7 +148,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
               }
               return $action;
             })
-                  ->addColumn('action', function($row){
+                  ->addColumn('action', function($row) use ($id){
                 $isExamEnded = $row->end_time && now() > $row->end_time;
                 $disabledClass = $isExamEnded ? 'disabled opacity-50' : '';
                 $disabledAttr = $isExamEnded ? 'disabled' : '';
@@ -178,6 +185,23 @@ class StudentSummaryInvigilatorAdminController extends Controller
                     if ($row->is_answer_sheet_upload == 'y' && $row->all_question_one_file_upload != NULL) {
                       $btn .= '<a class="dropdown-item ps-2" href="'.route('admin.answer_sheet.answersheet_paper', $row->assign_exam_student_id).'" target="_blank">View Answer Sheet</a>';
                     }
+                    // Send Link Button - Only show if exam has ended and answer sheet not uploaded
+                    $examEndTime = $row->schedule_end_time ?? $row->end_time; // Use schedule end time if available
+                    $currentTime = now();
+                    $isExamEnded = $examEndTime && $currentTime->greaterThan($examEndTime);
+                    $isAnswerSheetNotUploaded = $row->is_answer_sheet_upload != 'y' || $row->all_question_one_file_upload == NULL;
+                    // Send Link Button
+                    if ($isExamEnded && $isAnswerSheetNotUploaded) {
+                        $btn .= '<button type="button" 
+                                    class="dropdown-item ps-2 send-exam-link-btn" 
+                                    data-assign-exam-student-id="' . $row->assign_exam_student_id . '" 
+                                    data-examination-id="' . $id . '"
+                                    data-action="' . route('sendExamLink.live', [$row->assign_exam_student_id, $id]) . '"
+                                    style="background: none; border: none; cursor: pointer; text-align: left; width: 100%;">
+                                    Send Link
+                                </button>';
+                    }
+        
                     $btn .= '
                     <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
                       <span class="me-2">Escalate</span>
@@ -747,6 +771,264 @@ class StudentSummaryInvigilatorAdminController extends Controller
         }
       }
     }
+  }
+
+  public function sendExamLink(Request $request, $assign_exam_student_id, $examination_id)
+  {
+      try {
+          // Get student_id from AssignExamStudentModel
+          $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
+          
+          if (!$assignExamStudent) {
+              return response()->json([
+                  'error' => 'Student assignment not found!'
+              ], 404);
+          }
+          
+          $studentId = $assignExamStudent->student_id;
+          
+          // Generate unique token
+          $token = base64_encode(Str::random(40) . time());
+          
+          // Create link
+          $link = route('exam.upload.verify', ['token' => $token]);
+          
+          // Set token generation and expiration times
+          $tokenGeneratedAt = Carbon::now('Asia/Kolkata');
+          $tokenExpireAt = Carbon::now('Asia/Kolkata')->addHours(24);
+          
+          // Check if link already exists for this student and examination
+          $existingBacklog = SendExamBacklogModel::where('user_id', $studentId)
+              ->where('examination_id', $examination_id)
+              ->first();
+          
+          if ($existingBacklog) {
+              // Increment the count
+              $newCount = $existingBacklog->send_link_count + 1;
+              
+              // Update existing record
+              $existingBacklog->update([
+                  'link' => $link,
+                  'token' => $token,
+                  'token_generated_at' => $tokenGeneratedAt,
+                  'token_expire_at' => $tokenExpireAt,
+                  'send_link_count' => $newCount,
+                  'is_active' => 'y',
+                  'is_submitted_exam' => 'n', // Reset to 'n' when regenerating link
+                  'updated_by' => Auth::id(),
+                  'updated_at' => now()
+              ]);
+              
+              // Send email
+              $emailSent = $existingBacklog->sendExamUploadLinkToUsers();
+              
+              return response()->json([
+                  'success' => $emailSent 
+                      ? 'Link regenerated and sent to student email successfully!' 
+                      : 'Link regenerated successfully but email sending failed!',
+                  'link' => $link,
+                  'count' => $newCount
+              ]);
+          } else {
+              // Create new record with count = 1
+              $backlog = SendExamBacklogModel::create([
+                  'user_id' => $studentId,
+                  'examination_id' => $examination_id,
+                  'link' => $link,
+                  'token' => $token,
+                  'token_generated_at' => $tokenGeneratedAt,
+                  'token_expire_at' => $tokenExpireAt,
+                  'send_link_count' => 1,
+                  'is_active' => 'y',
+                  'is_submitted_exam' => 'n', // Default 'n' for new links
+                  'created_by' => Auth::id(),
+              ]);
+              
+              // Send email
+              $emailSent = $backlog->sendExamUploadLinkToUsers();
+              
+              return response()->json([
+                  'success' => $emailSent 
+                      ? 'Link generated and sent to student email successfully!' 
+                      : 'Link generated successfully but email sending failed!',
+                  'link' => $link,
+                  'count' => 1
+              ]);
+          }
+          
+      } catch (\Exception $e) {
+          return response()->json([
+              'error' => 'Failed to generate link: ' . $e->getMessage()
+          ], 500);
+      }
+  }
+
+  public function verifyExamUpload($token)
+  {
+      try {
+          // Find the exam link by token
+          $examLink = SendExamBacklogModel::where('token', $token)
+              ->where('is_active', 'y')
+              ->first();
+          
+          if (!$examLink) {
+              abort(404, 'Invalid or expired link');
+          }
+          
+          // Check if token has expired
+          $currentTime = Carbon::now('Asia/Kolkata');
+          
+          if ($currentTime->greaterThan($examLink->token_expire_at)) {
+              abort(403, 'This link has expired. Please contact your administrator for a new link.');
+          }
+          
+          // Get exam details with slot information
+          $examination = ExaminationModel::from('adm_tran_examination as e')
+              ->leftJoin('adm_mst_examination_configuration as ec', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
+              ->leftJoin('adm_tran_exam_slot as es', 'e.exam_slot_id', '=', 'es.exam_slot_id')
+              ->where('e.examination_id', $examLink->examination_id)
+              ->select(
+                  'e.*',
+                  'es.exam_start_at',
+                  'es.exam_end_at',
+                  'ec.duration'
+              )
+              ->first();
+            // dd($examination);
+          
+          // Get student details
+          $student = User::where('id', $examLink->user_id)
+              ->select('id', 'full_name', 'email', 'identification_number')
+              ->first();
+          
+          // dd($student);
+          
+          // Get existing answer sheet if uploaded
+          $assignExamStudent = AssignExamStudentModel::where('student_id', $examLink->user_id)
+              ->where('examination_id', $examLink->examination_id)
+              ->first();
+          
+          if (!$examination || !$student) {
+              abort(404, 'Exam or student information not found');
+          }
+          
+          // Pass data to view
+          $data = [
+              'examination' => $examination,
+              'student' => $student,
+              'exam_link' => $examLink,
+              'assign_exam_student' => $assignExamStudent,
+              'token' => $token
+          ];
+          
+          return view(view_admin . '.answer_sheet_upload.upload_answersheet', $data);
+          
+      } catch (\Exception $e) {
+          dd('Exception: ' . $e->getMessage());
+      }
+  }
+
+  public function submitExamUpload(Request $request)
+  {
+      $request->validate([
+          'token' => 'required',
+          'file' => 'required|file|mimes:pdf|max:10240' // PDF only, 10MB max
+      ]);
+      
+      try {
+          // Verify token again
+          $examLink = SendExamBacklogModel::where('token', $request->token)->first();
+          
+          if (!$examLink) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Invalid or expired token'
+              ], 403);
+          }
+          
+          // Check if link is inactive
+          if ($examLink->is_active == 'n') {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'The link has been deactivated by admin. Please contact the Administrator to reupload your answersheet.'
+              ], 403);
+          }
+          
+          // Check if token has expired
+          $currentTime = Carbon::now('Asia/Kolkata');
+          if ($currentTime->greaterThan($examLink->token_expire_at)) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'The exam submission time is over. Please contact the Administrator to re-upload your answersheet.'
+              ], 403);
+          }
+          
+          // Check if exam is already submitted
+          if ($examLink->is_submitted_exam == 'y') {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'The paper is already submitted. If you want to submit again, please contact the Administrator.'
+              ], 403);
+          }
+          
+          // Handle file upload
+          if ($request->hasFile('file')) {
+              $pdf_file = $request->file('file');
+              
+              // Use the same file upload method as answersheet_view
+              $path = ImageHelper::file_upload_with_prefix($pdf_file, 'student_ans_files', uniqid());
+              
+              // Find the assign_exam_student record
+              $assignExamStudent = AssignExamStudentModel::where('student_id', $examLink->user_id)
+                  ->where('examination_id', $examLink->examination_id)
+                  ->first();
+              
+              if ($assignExamStudent) {
+                  // Update with same parameters as answersheet_view
+                  $assignExamStudent->update([
+                      'all_question_one_file_upload' => $path,
+                      'is_upload_one_pdf' => 'y',
+                      'is_answer_sheet_upload' => 'y',
+                      'updated_by' => $examLink->user_id,
+                      'updated_at' => now()
+                  ]);
+              } else {
+                  // If no assignment record exists, create one
+                  $assignExamStudent = AssignExamStudentModel::create([
+                      'student_id' => $examLink->user_id,
+                      'examination_id' => $examLink->examination_id,
+                      'all_question_one_file_upload' => $path,
+                      'is_upload_one_pdf' => 'y',
+                      'is_answer_sheet_upload' => 'y',
+                      'client_id' => $examLink->client_id ?? null,
+                      'created_by' => $examLink->user_id,
+                      'updated_by' => $examLink->user_id,
+                  ]);
+              }
+              
+              // Update both is_active and is_submitted_exam after successful upload
+              $examLink->update([
+                  'is_active' => 'n',
+                  'is_submitted_exam' => 'y'
+              ]);
+              
+              return response()->json([
+                  'success' => true,
+                  'message' => 'Answer sheet uploaded successfully!'
+              ]);
+          }
+          
+          return response()->json([
+              'success' => false,
+              'message' => 'No file uploaded'
+          ], 400);
+          
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false,
+              'message' => 'Upload failed: ' . $e->getMessage()
+          ], 500);
+      }
   }
 
 }

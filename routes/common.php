@@ -590,7 +590,7 @@ use App\Course;
         Route::any('/getUniversityProgramBySchedule','AjaxController@getUniversityProgramBySchedule')->name('ajax.getUniversityProgramBySchedule');
         Route::any('/getUnivProgrambyExamSchedule','AjaxController@getUnivProgrambyExamSchedule')->name('ajax.getUnivProgrambyExamSchedule');
 
-
+        Route::any('/getUniversityProgramBySemester','AjaxController@getUniversityProgramBySemester')->name('ajax.getUniversityProgramBySemester');
         Route::any('/getUniversityProgramByDepartment','AjaxController@getUniversityProgramByDepartment')->name('ajax.getUniversityProgramByDepartment');
 
         Route::any('/getTermCategoryByProgram_for_assigned_student','AjaxController@getTermCategoryByProgram_for_assigned_student')->name('ajax.getTermCategoryByProgram_for_assigned_student');

@@ -140,6 +140,7 @@ window.onload = (function () {
             var rcountry_id = $('#rcountry_id').val();
             var rstate_id = $('#rstate_id').val();
             var rcity_id = $('#rcity_id').val();
+            var institute_id = $('#institute_id').val();
             
             var queryParams = [];
             
@@ -155,6 +156,9 @@ window.onload = (function () {
             if (rcity_id) {
                 queryParams.push("rcity_id=" + rcity_id);
             }
+            if (institute_id) {
+                queryParams.push("institute_id=" + institute_id);
+            }
             
             var newUrl = ajaxUrl;
             if (queryParams.length > 0) {
@@ -167,4 +171,44 @@ window.onload = (function () {
     if ($("#term_id").val()) {
       $("#term_id").trigger("change");
     }
+
+    $(document).on('click', '.form-export', function(e) {
+        e.preventDefault(); 
+        
+        var $btn = $(this);
+        var formUrl = $btn.data('action');
+        var originalHtml = $btn.html();
+
+        $btn.prop('disabled', true);
+        $btn.html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Exporting...');
+
+        var $form = $('<form>', {
+            action: formUrl,
+            method: 'GET',
+            style: 'display:none'
+        });
+
+        $('#accordionTwo').find('.form-select, .form-control').each(function() {
+            var name = $(this).attr('id');
+            var value = $(this).val();
+            
+            if (value && value !== '') {
+                $form.append($('<input>', { 
+                    type: 'hidden', 
+                    name: name, 
+                    value: value 
+                }));
+            }
+        });
+
+        $('body').append($form);
+        $form.submit();
+        $form.remove();
+
+        setTimeout(function() {
+            $btn.prop('disabled', false);
+            $btn.html(originalHtml);
+        }, 3000);
+    });
+
 });

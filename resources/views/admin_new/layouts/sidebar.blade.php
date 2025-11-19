@@ -255,7 +255,7 @@
   @if(permissionCheck(['mentors_list','All Permission']))
     <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 1, 'active open') }}">
       <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons ti ti-users"></i>
+        <i class="menu-icon tf-icons ti ti-vocabulary"></i>
         <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
       </a>
       <ul class="menu-sub">
@@ -788,13 +788,13 @@
               </li>
               @endif
               
-              @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
+              {{-- @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
               <li class="menu-item {{ Nav::isRoute('student_attendance_sheet_print.attendancesheet_print_view') }}" >
                 <a href="{{route('student_attendance_sheet_print.attendancesheet_print_view')}}" class="menu-link">
                   <div data-i18n="{{ __('adminstaticword.Attandance') }}">{{ __('adminstaticword.Attendance Sheet') }} </div>
                 </a>
               </li>
-              @endif
+              @endif --}}
             </ul>
           </li>
           @endif
@@ -1033,7 +1033,7 @@
           </a>
         </li>
       @endif
-       @if(permissionCheck(['under_development','All Permission']))
+       @if(permissionCheck(['reports.course_completion','All Permission']))
         <li class="menu-item {{ Nav::isResource('report/course-completion') }}">
             <a href="{{route('reports.course_completion')}}" class="menu-link">
               <i class="menu-icon tf-icons ti ti-calendar-stats"></i>

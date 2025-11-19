@@ -50,9 +50,11 @@
 @endif
 <div class="row">
   <div class="d-flex justify-content-between mb-3">
+    @if(permissionCheck(['reports.certificate_logs','All Permission']))
     <a href="{{ route('reports.certificate_logs_index') }}">
       <i class="ti ti-arrow-left text-black"></i>
     </a>
+    @endif
   </div>
 </div>
 <div class="card shadow-sm border-0 rounded-3 mb-3">

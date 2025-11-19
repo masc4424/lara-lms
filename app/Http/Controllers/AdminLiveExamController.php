@@ -238,6 +238,7 @@ class AdminLiveExamController extends Controller
             u.full_name AS invigilator_full_name,
             u.fname AS invigilator_first_name,
             u.lname AS invigilator_last_name,
+            u.email AS invigilator_email,
             COUNT(esis.assign_exam_student_id) AS total_students
             FROM 
                 adm_tran_exam_slot AS es
@@ -307,6 +308,7 @@ class AdminLiveExamController extends Controller
         u.full_name AS invigilator_full_name,
         u.fname AS invigilator_first_name,
         u.lname AS invigilator_last_name,
+        u.email AS invigilator_email,
         COUNT(esis.assign_exam_student_id) AS total_students
         FROM 
             adm_tran_exam_slot AS es
@@ -1440,12 +1442,16 @@ class AdminLiveExamController extends Controller
                     es.ans_sheet_upload_duration,
                     es.exam_start_at,
                     es.exam_end_at,
+                    TIMESTAMPDIFF(MINUTE, es.exam_start_at, es.exam_end_at) AS total_exam_duration,
                     esi.exam_slot_invigilator_id,
                     esi.user_id AS invigilator_user_id,
                     u.full_name AS invigilator_full_name,
                     u.fname AS invigilator_first_name,
                     u.lname AS invigilator_last_name,
-                    COUNT(esis.assign_exam_student_id) AS total_students
+                    u.email AS user_email,
+                    COUNT(esis.assign_exam_student_id) AS total_students,
+                    COUNT(DISTINCT e.examination_id) AS total_examinations,
+                    ec.duration AS exam_configuration_duration
                 FROM 
                     adm_tran_exam_slot AS es
                 JOIN 
@@ -1460,6 +1466,12 @@ class AdminLiveExamController extends Controller
                     adm_tran_exam_slot_invigilator_student AS esis 
                     ON esis.exam_slot_invigilator_id = esi.exam_slot_invigilator_id 
                     AND esis.is_active = 'y'
+                LEFT JOIN
+                    adm_tran_examination AS e
+                    ON e.exam_slot_id = es.exam_slot_id
+                LEFT JOIN
+                    adm_mst_examination_configuration AS ec
+                    ON ec.examination_configuration_id = e.exam_configuration_id
                 WHERE 
                     es.is_active = 'y'
                     AND esi.exam_slot_invigilator_id = ?
@@ -1468,6 +1480,7 @@ class AdminLiveExamController extends Controller
                     esi.exam_slot_invigilator_id
                 ORDER BY es.exam_start_at ASC
             ", [$invigilatorId]);
+            // dd($rawSlot);
             
             $slot = !empty($rawSlot) ? $rawSlot[0] : null;
         }
