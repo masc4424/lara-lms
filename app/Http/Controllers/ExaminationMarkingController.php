@@ -109,6 +109,8 @@ class ExaminationMarkingController extends Controller
             ->get();
             $student_exam_exists = StudentExaminationModel::where('assign_exam_student_id', $exam_summary->assign_exam_student_id)
           ->exists();
+          // dd($question_groups);
+          // dd($student_exam_exists);
       
     
       if ($student_exam_exists) {
@@ -153,6 +155,7 @@ class ExaminationMarkingController extends Controller
           'rd.weightage as student_score'
         )
         ->get();
+      // dd($questions);
     } else {
 
 
@@ -446,6 +449,7 @@ class ExaminationMarkingController extends Controller
 
     $this->data['question_groups'] = $question_groups_array;
     $this->data['questions'] = $serial_questions;
+    $this->data['exam_template_type'] = $exam_summary->exam_template_type;
 
     $this->data['assignExamStudentId'] = $assignExamStudentId;
     if(url()->current() != url()->previous())
