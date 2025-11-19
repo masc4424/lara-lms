@@ -86,11 +86,18 @@ class StudentController extends Controller
 
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
+
+    $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->id)->first()->student_academic_structure_method;
+
+
+
+
     if ($request->ajax()) {
       try
       {
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                      //->join('roles as r','r.id','mhr.role_id')
+                      
                      ->join('roles as r',function($join){
                           $join->on('r.id','mhr.role_id')
                           ->where('student_specific','y');
@@ -112,6 +119,9 @@ class StudentController extends Controller
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id);
+
+
+
                       // ->orderBy('users.id','DESC');
                       if($request->term_id)
                       {
@@ -132,8 +142,17 @@ class StudentController extends Controller
 
                       if(!empty($parentChildAccount))
                       {
-                        $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                        if($student_academic_structure_method == 'sos')
+                        {
+                          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+                        }
+                        else
+                        {
+                          $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                        }
+                        
                       }
+                      
                       if($request->mobile_no)
                       {
                         $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
