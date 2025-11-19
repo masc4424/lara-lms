@@ -202,6 +202,18 @@
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
               </select>
             </div>
+            <div class="col-md-3 mb-3">
+              <select id="academic_struct_id" name="academic_struct_id" 
+                      class="form-select select2" 
+                      data-allow-clear="true" 
+                      data-placeholder="Select Academic Structure">
+                <option value="">Select Academic Structure</option>
+                @foreach($accounts as $account)
+                  <option value="{{$account->academic_struct_id}}">{{$account->name}}</option>
+                @endforeach
+              </select>
+            </div>
+
             @endif
             @if(($is_staff) || ($is_teacher))
             <div class="col-md-3 mb-3">

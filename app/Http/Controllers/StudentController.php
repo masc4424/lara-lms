@@ -95,12 +95,27 @@ class StudentController extends Controller
       $ac_tru = Auth::User()->last_login_auth_struct;
     }
     */
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    if($request->academic_struct_id) {
+        $academic_struct_id = $request->academic_struct_id;
+    } else {
+        $academic_struct_id = Auth::User()->last_login_auth_struct;
+    }
+
+
+    // $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
     $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->id)->first()->student_academic_structure_method;
 
+    if($student_academic_structure_method == 'sos')
+    {
+      $parentChildAccount = CommonModel::childAccountStructure($academic_struct_id);
 
+    }
+    else
+    {
+      $parentChildAccount = CommonModel::parentChildAccountStructure($academic_struct_id);
+    }
 
 
     if ($request->ajax()) {
@@ -376,6 +391,10 @@ class StudentController extends Controller
       $program_id = ProgramModel::getClientProgram();
       $this->data['program_id'] = $program_id;
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $accounts_ids = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $this->data['accounts'] = AcademicStructModel::whereIn('academic_struct_id', $accounts_ids)->get();
+
 
       $updatePasswordSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
       $this->data['update_password_settings'] = $updatePasswordSetting->password_format;
