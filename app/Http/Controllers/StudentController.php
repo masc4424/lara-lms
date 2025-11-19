@@ -134,6 +134,7 @@ class StudentController extends Controller
                       {
                         $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
                       }
+                      
                       if($request->mobile_no)
                       {
                         $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');

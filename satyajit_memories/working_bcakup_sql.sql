@@ -1,91 +1,113 @@
+TRUNCATE TABLE migration_course_user_l2;
+
+INSERT INTO `migration_course_user_l2`(
+    `user_id`,
+    `role_id`,
+    `course_id`,
+    `count_user_inc_1`
+)
 SELECT
-    t4.*,
-    t5.issue_certificate,
-    t6.num_student,
-    t6.num_prasent_student,
-   if(t6.num_student, t6.num_prasent_student * 100/t6.num_student,0) as attendence_percentage
-    
-FROM
-    (
-    SELECT
-        astr.academic_struct_id,
-        cu.section_id,
-        cu.course_id,
-        cu.term_id,
-        astr.name AS institude_name,
-        astr.code AS institude_code,
-        s.name AS section_name,
-        COUNT(cs.user_id) AS num_student
+        u.id,       
+        mhr.role_id,
+        uc.course_id,
+        ROW_NUMBER() OVER (PARTITION BY uc.course_id ORDER BY u.id) AS number_user
     FROM
-        `adm_trn_course_user` AS cu
-    JOIN adm_mst_section AS s
+        users AS u
+    JOIN model_has_roles AS mhr
     ON
-        s.section_id = cu.section_id
-    JOIN adm_tran_academic_struct AS astr
+        u.id = mhr.model_id AND mhr.role_id = 69
+    JOIN adm_trn_user_course AS uc
     ON
-        astr.academic_struct_id = s.academic_struct_id AND astr.academic_type_id = 1
-    LEFT JOIN adm_tran_course_student AS cs
-    ON
-        cs.course_id = cu.course_id AND cs.section_id = cu.section_id
+        uc.user_id = u.id AND uc.status = 'y'
     WHERE
-        cu.term_id = 1
-    GROUP BY
-        cu.course_id,
-        cu.section_id
-) AS t4
-LEFT JOIN(
-    SELECT
-        asur.academic_struct_id,
-        COUNT(DISTINCT cs.user_id) AS issue_certificate
-    FROM
-        `adm_mst_ind_student_certification`
-    INNER JOIN `adm_tran_course_student` AS `cs`
-    ON
-        `cs`.`course_student_id` = `adm_mst_ind_student_certification`.`course_student_id`
-    INNER JOIN `courses` AS `c`
-    ON
-        `c`.`id` = `cs`.`course_id`
-    JOIN adm_trn_academic_structure_user_role AS asur
-    ON
-        asur.user_id = cs.user_id AND cs.course_id = c.id
-    WHERE
-        `c`.`term_id` = 1 AND `is_publish` = 'y'
-    
-  
-    
-    GROUP BY
-        asur.academic_struct_id
-) AS t5
-ON
-    t5.academic_struct_id = t4.academic_struct_id
-LEFT JOIN(
-SELECT
-    asur.academic_struct_id,
-    COUNT(sa.student_attendence_id) AS num_student,
-    COUNT(
-        IF(
-            sa.attendence_type = "1",
-            1,
-            NULL
-        )
-    ) AS num_prasent_student
+        u.status = 1
+        ORDER BY uc.course_id, number_user;
+
+
+
+
+UPDATE 
+adm_trn_approval_log AS al_
+JOIN (SELECT
+     al.approval_log_id, 
+    qt.question_id,
+    qt.courses_id,
+    ROW_NUMBER() OVER (PARTITION BY qt.courses_id ORDER BY al.question_id) AS sl_no
 FROM
-    `adm_trn_student_attendence` AS `sa`
-INNER JOIN `adm_tran_routine` AS `r`
-ON
-    `r`.`routine_id` = `sa`.`routine_id`
-INNER JOIN `courses` AS `c`
-ON
-    `c`.`id` = `r`.`course_id`
+    `adm_tran_question_tagging` as qt
+    JOIN adm_trn_approval_log as al on al.question_id=qt.question_id
+WHERE 
+al.is_ready_for_release='y'
+-- al.forcefully_changed_ready_for_realise = 'y' and al.is_ready_for_release='n'
  
-JOIN adm_trn_academic_structure_user_role AS asur
-ON
-asur.user_id = sa.student_id
+ORDER BY qt.courses_id, sl_no) as t1
+  ON t1.approval_log_id = al_.approval_log_id
+SET al_.migration_field = t1.sl_no;
 
-WHERE
-    `c`.`term_id` = 1 AND `r`.`date` <= CURDATE()
-GROUP BY
-        asur.academic_struct_id
 
-) as t6
- on t6.academic_struct_id = t4.academic_struct_id;
+/*
+SELECT
+  t1.approval_log_id,
+    t1.question_id,
+    t1.courses_id,
+    t1.migration_field,
+    t1.migration_field_round,
+    mcu.user_id,
+    mcu.count_user_inc_1
+    FROM 
+adm_trn_approval_log  as al
+JOIN(
+SELECT
+    al.approval_log_id,
+    al.question_id,
+    qt.courses_id,
+    al.migration_field,
+    m1.max_count,
+    if(al.migration_field%m1.max_count=0,m1.max_count,al.migration_field%m1.max_count) as migration_field_round
+FROM adm_trn_approval_log AS al
+JOIN adm_tran_question_tagging AS qt 
+       ON qt.question_id = al.question_id
+JOIN (
+        SELECT 
+            mcu.course_id,
+            MAX(mcu.count_user_inc_1) AS max_count
+        FROM migration_course_user_l2 AS mcu
+        GROUP BY mcu.course_id
+     ) AS m1 
+       ON m1.course_id = qt.courses_id
+
+WHERE qt.courses_id = 1
+  AND al.migration_field IS NOT NULL
+ORDER BY al.question_id ASC
+) as t1 on al.approval_log_id = t1.approval_log_id
+JOIN migration_course_user_l2 as mcu on mcu.course_id = t1.courses_id AND t1.migration_field_round = mcu.count_user_inc_1
+ORDER BY al.question_id;
+*/
+
+UPDATE
+adm_trn_approval_log  as al
+JOIN(
+SELECT
+    al.approval_log_id,
+    al.question_id,
+    qt.courses_id,
+    al.migration_field,
+    m1.max_count,
+    if(al.migration_field%m1.max_count=0,m1.max_count,al.migration_field%m1.max_count) as migration_field_round
+FROM adm_trn_approval_log AS al
+JOIN adm_tran_question_tagging AS qt 
+       ON qt.question_id = al.question_id
+JOIN (
+        SELECT 
+            mcu.course_id,
+            MAX(mcu.count_user_inc_1) AS max_count
+        FROM migration_course_user_l2 AS mcu
+        GROUP BY mcu.course_id
+     ) AS m1 
+       ON m1.course_id = qt.courses_id
+
+WHERE al.migration_field IS NOT NULL
+ORDER BY al.question_id ASC
+) as t1 on al.approval_log_id = t1.approval_log_id
+JOIN migration_course_user_l2 as mcu on mcu.course_id = t1.courses_id AND t1.migration_field_round = mcu.count_user_inc_1
+SET al.second_level_sanity_check_id = mcu.user_id;
