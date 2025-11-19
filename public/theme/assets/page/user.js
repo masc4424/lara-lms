@@ -690,6 +690,7 @@ window.onload = (function () {
       program_id : $('#program_id').val(),
       account : $('#account').val(),
       identification_number : $('#identification_number').val(),
+      academic_struct_id : $('#academic_struct_id').val(),
       datatable:true
     };
     loadDT(dt_ajax_table, config);
