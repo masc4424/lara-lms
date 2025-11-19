@@ -83,7 +83,18 @@ class StudentController extends Controller
 
   public function index(Request $request)
   { 
+    /* referance code to moupriya
+    
+    if($request->font_chooese_ac_tru)
+    {
 
+    $ac_tru = $request->font_chooese_ac_tru;
+    }
+    else
+    {
+      $ac_tru = Auth::User()->last_login_auth_struct;
+    }
+    */
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
