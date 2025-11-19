@@ -96,6 +96,13 @@ use App\Helpers\ImageHelper;
 </style>
 @endsection
 @section('body')
+{{-- @php 
+    dd([
+        'question_groups' => $question_groups,
+        'questions_count' => count($questions),
+        'exam_template_type' => $exam_template_type
+    ]); 
+@endphp --}}
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
   <span class="alert-icon alert-icon-lg text-success me-2">
@@ -451,42 +458,42 @@ use App\Helpers\ImageHelper;
           <div class="accordion mt-3" id="accordionExample">
             @php $key=0; @endphp
             @foreach($question_groups as $key2 => $value)
-            @if(isset($value->questions))
-            <div class="card accordion-item question-group @if($key==0) active @endif" data-max-attempt-questions="{{$value->max_attempt_question}}" data-section-name="{{$value->group_name}}">
-              <h2 class="accordion-header" id="headingOne">
-                <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{$value->examination_configuration_details_id}}" aria-expanded="false" aria-controls="accordionOne">
-                  {!! strip_tags($value->group_name) !!}
-                </button>
-              </h2>
-              <div id="accordion{{$value->examination_configuration_details_id}}" class="accordion-collapse collapse @if($key==0) show @endif" data-bs-parent="#accordionExample" style="">
-                <div class="accordion-body" style="overflow-y: auto; height: 300px">
-                  @foreach($value->questions as $question)
-                  <div class="align-items-baseline d-flex justify-content-between mb-2">
-                    <div style="width:30%">
-                    <button type="button" class="btn rounded-pill btn-icon {{ is_numeric($question->student_score) ? 'btn-green-ui' : 'btn-outline-secondary' }} waves-effect waves-light btn-question" data-question-id="{{ $question->question_id }}">{!! strip_tags($question->label_text) !!}</button>
+              @if(isset($value['questions']) && count($value['questions']) > 0)
+              <div class="card accordion-item question-group @if($key==0) active @endif" data-max-attempt-questions="{{$value['max_attempt_question']}}" data-section-name="{{$value['group_name']}}">
+                <h2 class="accordion-header" id="headingOne">
+                  <button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#accordion{{$value['examination_configuration_details_id']}}" aria-expanded="false" aria-controls="accordionOne">
+                    {!! strip_tags($value['group_name']) !!}
+                  </button>
+                </h2>
+                <div id="accordion{{$value['examination_configuration_details_id']}}" class="accordion-collapse collapse @if($key==0) show @endif" data-bs-parent="#accordionExample" style="">
+                  <div class="accordion-body" style="overflow-y: auto; height: 300px">
+                    @foreach($value['questions'] as $question)
+                    <div class="align-items-baseline d-flex justify-content-between mb-2">
+                      <div style="width:30%">
+                      <button type="button" class="btn rounded-pill btn-icon {{ is_numeric($question->student_score) ? 'btn-green-ui' : 'btn-outline-secondary' }} waves-effect waves-light btn-question" data-question-id="{{ $question->question_id }}">{!! strip_tags($question->label_text) !!}</button>
+                      </div>
+                      <div class="d-flex justify-content-between">
+                        <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
+                        <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
+                        <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
+                        <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
+                        <div class="input-group">
+                          <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? '') }}" step="any" max="999" data-max="{{ formatNumber($question->weightage) }}" data-question-label="{{$question->label_text}}" maxlength="6" oninput="validateMarksInput(this)" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }} >
+                          <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
+                        </div>
+                        <div class="ms-2">
+                          <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">
+                            <i class="ti ti-letter-q"></i>
+                          </button>
+                        </div>
+                      </div>  
                     </div>
-                    <div class="d-flex justify-content-between">
-                      <input type="hidden" name="questions[{{$key}}][question_id]" value="{{$question->question_id}}">
-                      <input type="hidden" name="questions[{{$key}}][question_type]" value="{{$question->question_type_id}}">
-                      <input type="hidden" name="questions[{{$key}}][examination_configuration_details_id]" value="{{$question->examination_configuration_details_id}}">
-                      <input type="hidden" name="questions[{{$key}}][weightage]" value="{{$question->weightage}}">
-                      <div class="input-group">
-                        <input type="number" class="form-control student-marks" data-question-id="{{$question->question_id}}" name="questions[{{$key}}][question_marks]" value="{{formatNumber($question->student_score ?? '') }}" step="any" max="999" data-max="{{ formatNumber($question->weightage) }}" data-question-label="{{$question->label_text}}" maxlength="6" oninput="validateMarksInput(this)" placeholder="Enter Marks" {{ $exam_summary->result_process_status == 'c' ? 'disabled' : '' }} >
-                        <span class="input-group-text" id="basic-addon13">Out of {{formatNumber($question->weightage)}}</span>
-                      </div>
-                      <div class="ms-2">
-                        <button type="button" class="btn btn-icon btn-label-primary waves-effect view-question" data-title="Question {{$question->label_text}}" data-route="{{route('ajax.getQuestionforevaluation',$question->question_id)}}">
-                          <i class="ti ti-letter-q"></i>
-                        </button>
-                      </div>
-                    </div>  
+                    @php $key++; @endphp
+                    @endforeach
                   </div>
-                  @php $key++; @endphp
-                  @endforeach
                 </div>
               </div>
-            </div>
-            @endif
+              @endif
             @endforeach
           </div>
         @endif

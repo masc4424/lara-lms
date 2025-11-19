@@ -238,6 +238,7 @@ class AdminLiveExamController extends Controller
             u.full_name AS invigilator_full_name,
             u.fname AS invigilator_first_name,
             u.lname AS invigilator_last_name,
+            u.email AS invigilator_email,
             COUNT(esis.assign_exam_student_id) AS total_students
             FROM 
                 adm_tran_exam_slot AS es
@@ -307,6 +308,7 @@ class AdminLiveExamController extends Controller
         u.full_name AS invigilator_full_name,
         u.fname AS invigilator_first_name,
         u.lname AS invigilator_last_name,
+        u.email AS invigilator_email,
         COUNT(esis.assign_exam_student_id) AS total_students
         FROM 
             adm_tran_exam_slot AS es
