@@ -42,3 +42,5 @@ ALTER TABLE `adm_tran_exam_schedule_room_alloted_student` CHANGE `admit_card_num
 ALTER TABLE `adm_mst_courses` CHANGE `non_academic_exam_paper` `is_academic_course` ENUM('y','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'y';
 
 ALTER TABLE `adm_mst_courses` ADD `is_exam_paper` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_academic_course`;
+
+ALTER TABLE `adm_tran_examination_schedule` ADD `result_nature` ENUM('r','c') NOT NULL DEFAULT 'r' COMMENT 'r=Regular,c=Custom' AFTER `is_graded_exam`;
