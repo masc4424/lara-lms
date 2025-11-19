@@ -639,7 +639,7 @@ class LiveExamController extends Controller
                     u.full_name AS `Student Name`,
                     u.email AS `Email`,
                     u.identification_number AS `Student ID`,
-                    IF(aes.all_question_one_file_upload = 1, 'Yes', 'No') AS `Upload Answer Sheet`,
+                    IF(aes.all_question_one_file_upload IS NOT NULL, 'Yes', 'No') AS `Upload Answer Sheet`,
                     IF(aes.start_time IS NOT NULL, 'Present', 'Absent') AS `Attemp Exam`,
                     aes.start_time AS `Student Start`,
                     aes.end_at AS `Student End Time`,
@@ -693,6 +693,7 @@ class LiveExamController extends Controller
             ) as invigilator_data ON invigilator_data.assign_exam_student_id = main_data.assign_exam_student_id
             ORDER BY main_data.`Student Name` ASC
         ", $binding_params);
+        // dd($this->data['running_exam_list']);
 
         // Debug: Count final results
         $this->data['debug_final_count'] = count($this->data['running_exam_list']);
@@ -704,6 +705,24 @@ class LiveExamController extends Controller
                 Custom Condition: {$custom_condition}
                 Binding Parameters: " . json_encode($binding_params);
         }
+
+            $this->data['lable'] = [
+                'c' => 'Completed',
+                'on_going' => 'Ongoing',
+                'na' => 'Not Attempted',
+                'In_com' => 'Incomplete',
+                'a' => 'Absent',
+                'N_start' => 'Not Started'
+            ];
+
+            $this->data['lebale_color'] = [
+                'c' => 'bg-label-success',
+                'on_going' => 'bg-label-primary',
+                'na' => 'bg-label-warning',
+                'In_com' => 'bg-label-danger',
+                'a' => 'bg-label-secondary',
+                'N_start' => 'bg-label-info'
+            ];
 
         return view(theme_admin . '.live_exam.attendence_exam', $this->data);
     }

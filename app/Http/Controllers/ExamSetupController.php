@@ -3746,8 +3746,8 @@ class ExamSetupController extends Controller
           //return redirect(Route('exam_setup',$examination_id));
 
 
-          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.User')]));
-          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.User')]));
+          Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Evaluator')]));
+          Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>__('adminstaticword.Evaluator')]));
 
 
           return redirect()->back();
@@ -3802,7 +3802,7 @@ class ExamSetupController extends Controller
 
         //Session::flash('success',trans('flash.DeletedSuccessfully'));
 
-        Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.User')]));
+        Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.Evaluator')]));
 
 
         return redirect(Route('exam_setup.assignTeacherExam',$per_info->examination_id));
