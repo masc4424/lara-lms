@@ -913,6 +913,8 @@ class ReportsContoller extends Controller
 
         $this->data['overall_completion_percentage'] = $student_performance_data[0]->course_performance ?? 0;
         $this->data['student_performance_data'] = $student_performance_data;
+        $this->data['total_routine_classes'] = $student_performance_data[0]->total_classes ?? 0;
+        // dd($this->data['total_routine_classes']);
 
         // Query 7: Get attendance list with detailed information
         $attendance_list = DB::select("
@@ -6834,6 +6836,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                     )";
                     $params[] = $request->rcountry_id;
                 }
+                if ($request->institute_id) {
+                    $query .= " AND t4.academic_struct_id = ?";
+                    $params[] = $request->institute_id;
+                }
+
                 
                 $dynamicData = DB::select($query, $params);
 
@@ -6879,6 +6886,9 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
         $this->data['cities'] = AllCity::getAll();
         $this->data['states'] = AllState::getAll();
         $this->data['countries'] = AllCountry::getAll();
+        $this->data['institutes'] = DB::table('adm_tran_academic_struct')
+            ->where('academic_type_id', 1) 
+            ->get();
 
         $this->data['terms'] = Terms::getTermsWithActiveCourses($client_id);
         $this->data['academic_type_id'] = 9;

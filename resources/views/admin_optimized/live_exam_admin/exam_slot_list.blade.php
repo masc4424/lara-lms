@@ -24,7 +24,10 @@
               @else
                 {!! default_user_profile_image($slot->invigilator_full_name[0],'avatar me-2 rounded-circle avatar-img','uploadedAvatar') !!}
               @endif
-              <small class="text-muted">{{ $slot->invigilator_full_name }}</small>
+              <div>
+                  <div class="text-muted">{{ $slot->invigilator_full_name }}</div>
+                  <div class="text-muted">{{ $slot->invigilator_email }}</div>
+              </div>
             </div>
           </div>
 

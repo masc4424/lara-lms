@@ -801,4 +801,31 @@ window.onload = (function () {
         });
     });
 
+  $('#signature_img').on('change', function () {
+    const fileInput = this;
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        if ($('#uploadedSignature').length === 0) {
+          $('.avatar-preview').html(
+            '<img id="uploadedSignature" class="d-block w-px-100 h-px-100 rounded" />'
+          );
+        }
+
+        $('#uploadedSignature').attr('src', e.target.result);
+      };
+      reader.readAsDataURL(fileInput.files[0]);
+    }
+  });
 });
+
+function validateFileSize(input) {
+  const file = input.files[0];
+  const maxFileUploadSize = 50; // in KB
+  const maxSize = Number(maxFileUploadSize) * 1024;
+
+  if (file.size > maxSize) {
+    alert("File size exceeds "+maxFileUploadSize+" KB. Please upload a smaller file.");
+    input.value = ''; // Clear the input
+  }
+}

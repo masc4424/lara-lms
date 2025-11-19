@@ -70,17 +70,17 @@ class ExamRoutineController extends Controller
     $exam_event = ExamScheduleSlotModel::from('adm_tran_examination_schedule_slot as slot')
                           ->join('adm_tran_examination_schedule_details as details', 'slot.examination_schedule_details_id', '=', 'details.examination_schedule_details_id')
                           ->join('adm_tran_examination_schedule as schedule', 'details.examination_schedule_id', '=', 'schedule.examination_schedule_id')
-                          ->leftjoin('courses',function($join) use($parentChildAccount)
+                          ->leftjoin('adm_mst_courses',function($join) use($parentChildAccount)
                           {
                             // $join->on('details.courses_id','courses.id');
-                            $join->on('courses.mst_courses_id', '=', 'details.mst_courses_id')
-                              ->on('courses.term_id', '=', 'schedule.term_id');
+                            $join->on('adm_mst_courses.mst_courses_id', '=', 'details.mst_courses_id');
+                              // ->on('courses.term_id', '=', 'schedule.term_id');
 
                             if(!empty($parentChildAccount))
                             {
                               $join->where(function($con) use($parentChildAccount){
-                              $con->whereIn('courses.academic_struct_id',$parentChildAccount)
-                                ->orWhereNull('courses.academic_struct_id');
+                              $con->whereIn('adm_mst_courses.academic_struct_id',$parentChildAccount)
+                                ->orWhereNull('adm_mst_courses.academic_struct_id');
                               });
                             }
 
@@ -106,7 +106,7 @@ class ExamRoutineController extends Controller
 
                           $exam_event =  $exam_event->selectRaw("
                           slot.examination_schedule_slot_id as id,
-                          CONCAT(courses.title, ' (', courses.course_code, ')') as title,                          
+                          CONCAT(adm_mst_courses.course_name, ' (', adm_mst_courses.course_code, ')') as title,                          
                           CONCAT(slot.date, 'T', slot.start_time)  as start,
                           schedule.schedule_title as course_name,
                           'on_exam' as calendar

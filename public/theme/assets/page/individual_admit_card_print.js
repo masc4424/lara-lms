@@ -13,7 +13,7 @@ window.onload = (function () {
       columns: [
         {data: 'examination_schedule_id', width: '20%'},
         {data: 'schedule_title', name: 'schedule_title', width: '20%'},
-        {data: 'registration_no', name: 'registration_no', width: '20%'},
+        {data: 'admit_card_number', name: 'admit_card_number', width: '20%'},
         {data: 'registration_no', name: 'registration_no', width: '20%'},
         {data: 'action', name: 'action', width: '20%', orderable: false, searchable: false, className: "text-center"}
       ],

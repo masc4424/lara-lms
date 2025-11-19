@@ -1390,6 +1390,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/get_elective_data','CourseMasterController@getDetails')->name('course-mst.getDetails');
 
                     Route::post('/change_academic_exam_paper_status','CourseMasterController@change_academic_exam_paper_status')->name('course-mst.change_academic_exam_paper_status');
+                    Route::post('/change_schedule_exam_paper_status','CourseMasterController@change_schedule_exam_paper_status')->name('course-mst.change_schedule_exam_paper_status');
 
                     Route::prefix('course-outcomes')->group(function (){
                         Route::any('/{course_id}','CourseMasterController@co')->name('course.co');
@@ -2412,7 +2413,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/markAllStudentAttendance','VenuePrintAttendanceSheetController@markAllStudentAttendance')->name('attendance_sheet_print.markAllStudentAttendance');
 
                     Route::any('/print/{id}','VenuePrintAttendanceSheetController@print')->name('attendance_sheet_print.print');
-                    
+                    Route::get('/bulk-print', 'VenuePrintAttendanceSheetController@bulkPrint')->name('attendance_sheet_print.bulk_print');
 
                 });
                 
@@ -2813,6 +2814,9 @@ Route::prefix('answer_sheet')->group(function () {
 });
 Route::any('/live-exam-view-admin','AdminLiveExamController@indexLiveExam')->name('examination.index.live.exam');
 Route::get('check-individual-paper-live/{exam_type}/{id}/{slot_invigilator_id}','StudentSummaryInvigilatorAdminController@checkIndividualPaper')->name('checkIndividualPaper.live');
+Route::post('send-exam-link/{student_id}/{examination_id}', 'StudentSummaryInvigilatorAdminController@sendExamLink')->name('sendExamLink.live');
+Route::get('exam/upload/verify/{token}', 'StudentSummaryInvigilatorAdminController@verifyExamUpload')->name('exam.upload.verify');
+Route::post('exam/upload/submit', 'StudentSummaryInvigilatorAdminController@submitExamUpload')->name('exam.upload.submit');
 Route::any('update-escalation-status-live','StudentSummaryInvigilatorAdminController@updateEscalationStatus')->name('update_escalation_status.live');
 Route::get('check-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkBulkPapers')->name('checkBulkPapers.live');
 Route::get('check-edit-bulk-papers-live/{exam_type}/{id}','StudentSummaryInvigilatorAdminController@checkEditBulkPapers')->name('checkEditBulkPapers.live');

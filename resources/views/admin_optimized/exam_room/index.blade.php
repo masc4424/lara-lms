@@ -46,6 +46,59 @@
     </div>
   </div>
 </div>
+<div class="row g-2 mb-2">
+  <div class="accordion mt-2" id="accordionExample">
+    <div class="card accordion-item">
+      <h2 class="accordion-header" id="headingTwo">
+        <button
+          type="button"
+          class="accordion-button"
+          data-bs-toggle="collapse"
+          data-bs-target="#accordionTwo"
+          aria-expanded="true"
+          aria-controls="accordionTwo">
+          {{ __('adminstaticword.Advance') }} {{ __('adminstaticword.Search') }}
+        </button>
+      </h2>
+      <div
+        id="accordionTwo"
+        class="accordion-collapse"
+        aria-labelledby="headingTwo"
+        data-bs-parent="#accordionExample">
+        <div class="accordion-body">
+          <div class="row justify-content-center1">
+            <div class="col-md-3 mb-2">
+              <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2 filter_multi" data-next-id="university_program_id" data-next-url="{{ route('ajax.getUniversityProgramBySchedule') }}" data-allow-clear="true" data-placeholder="Select Schedule" style="width:100%">
+                <option value="">Select Schedule</option>
+                @foreach($schedules as $key=>$value)
+                <option value="{{$value->examination_schedule_id}}">{{$value->schedule_title}}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-md-3 mb-2">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}" style="width:100%">                
+              </select>
+            </div>
+            <div class="col-md-3 mb-2">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-next-id="mst_courses_id" data-next-url="{{ route('ajax.getMstCourseByProgram') }}" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}" style="width:100%">                
+              </select>
+            </div>
+            <div class="col-md-3 mb-3">
+              <select id="mst_courses_id" name="mst_courses_id" class="form-select select2"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Paper')}} {{__('adminstaticword.Name')}}">
+              </select>
+            </div>
+          </div>
+          <div class="justify-content-center mt-3 text-center">
+            <a href="" class="btn btn-label-primary waves-effect">
+              Reset
+            </a>
+            <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="card">
   <div class="card-datatable table-responsive" data-ajax-url="{{route('exam_room.index')}}" data-page="{{__('adminstaticword.Examination')}} {{__('adminstaticword.Room')}}">
     <table class="datatables-ajax table">

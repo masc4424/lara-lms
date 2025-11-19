@@ -862,13 +862,14 @@ class StudentSummaryController extends Controller
                       ->orderBy('ecd.group_name')
                       ->orderBy('se.question_id')
                       ->get();
+                      // dd($questions);
                   
                   // Group questions by section and convert to arrays
-                  $questions_by_section = $questions->groupBy('group_name')->map(function($group) {
-                      return $group->map(function($question) {
-                          return (array) $question;
-                      });
-                  });
+                $questions_by_section = $questions->groupBy('group_name')->map(function($group) {
+                    return $group->map(function($question) {
+                        return $question->getAttributes();
+                    });
+                });
               }
           }
           

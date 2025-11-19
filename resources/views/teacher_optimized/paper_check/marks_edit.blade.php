@@ -34,8 +34,11 @@
     @php $global_question_counter = 1; @endphp
     @foreach($questions_by_section as $section_name => $questions)
     @php
+      // Convert collection to array
       $questions_array = $questions->toArray();
-      $max_attempt = !empty($questions_array) ? $questions_array[0]['max_attempt_question'] : 0;
+      
+      // Get max_attempt_question from first question in the group
+      $max_attempt = !empty($questions_array) ? ($questions_array[0]['max_attempt_question'] ?? 0) : 0;
     @endphp
     
     <div class="border mb-4" data-section="{{$section_name}}" data-max-attempt="{{$max_attempt}}">
@@ -60,21 +63,21 @@
             <input type="number"
                   class="form-control text-center marks-input w-px-75"
                   name="questions[{{$global_question_counter - 1}}][question_marks]"
-                  value="{{ $question['marks_obtain'] !== null ? intval($question['marks_obtain']) : '' }}"
+                  value="{{ isset($question['marks_obtain']) && $question['marks_obtain'] !== null ? intval($question['marks_obtain']) : '' }}"
                   placeholder=""
                   min="0"
-                  max="{{ $question['question_weightage'] }}"
+                  max="{{ $question['question_weightage'] ?? 0 }}"
                   step="1"
                   data-section="{{ $section_name }}"
-                  data-max-marks="{{ $question['question_weightage'] }}">
-            <span class="ms-1">/{{ number_format($question['question_weightage'], 0) }}</span>
+                  data-max-marks="{{ $question['question_weightage'] ?? 0 }}">
+            <span class="ms-1">/{{ number_format($question['question_weightage'] ?? 0, 0) }}</span>
           </div>
 
           <!-- Hidden fields -->
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][question_id]" value="{{ $question['question_id'] }}">
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][weightage]" value="{{ $question['question_weightage'] }}">
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][examination_configuration_details_id]" value="{{ $question['examination_configuration_details_id'] }}">
-          <input type="hidden" name="questions[{{$global_question_counter - 1}}][question_type]" value="{{ $question['question_type_id'] }}">
+          <input type="hidden" name="questions[{{$global_question_counter - 1}}][question_id]" value="{{ $question['question_id'] ?? '' }}">
+          <input type="hidden" name="questions[{{$global_question_counter - 1}}][weightage]" value="{{ $question['question_weightage'] ?? 0 }}">
+          <input type="hidden" name="questions[{{$global_question_counter - 1}}][examination_configuration_details_id]" value="{{ $question['examination_configuration_details_id'] ?? '' }}">
+          <input type="hidden" name="questions[{{$global_question_counter - 1}}][question_type]" value="{{ $question['question_type_id'] ?? '' }}">
         </div>
         @php $global_question_counter++; @endphp
         @endforeach

@@ -95,7 +95,7 @@ class VenueGenerateAdmitController extends Controller
 
     $this->data['schedule'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
     $this->data['examination_name_list'] = ExaminationNameModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    $this->data['terms'] = Terms::getClientTerms();
     $this->data['title'] = __('adminstaticword.Generate').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
     return view(view_admin.'.generate_admit_card.index', $this->data);
   }
