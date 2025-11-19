@@ -20,6 +20,7 @@ use App\AssignExamStudentModel;
 use App\AssignExamTeacherModel;
 use App\StudentExaminationModel;
 use App\Models\Tab2;
+use App\Models\ExaminationResultTabModel;
 use App\ExaminationModel;
 use App\ExaminationQuestionModel;
 use App\CourseUser;
@@ -437,10 +438,11 @@ class StudentSummaryController extends Controller
             u.user_img,
             aes.examination_id,
             e.exam_configuration_id,
+            e.examination_id,
             ec.total_marks,
             aes.assign_exam_student_id,
             se.question_id,
-            rd.result_details_id,
+            rd.result_details_tab_entry_id,
             rd.weightage AS marks_obtain,
             eq.weightage AS question_weightage
           FROM
@@ -451,7 +453,7 @@ class StudentSummaryController extends Controller
           JOIN users AS u ON u.id = aes.student_id AND u.user_type = 's'
           JOIN adm_tran_student_examination AS se ON aes.assign_exam_student_id = se.assign_exam_student_id
           JOIN adm_tran_examination_question AS eq ON eq.question_id = se.question_id AND eq.examination_id = aes.examination_id
-          LEFT JOIN adm_tran_result_details AS rd ON rd.assign_exam_student_id = se.assign_exam_student_id
+          LEFT JOIN adm_tran_result_details_tab_entry AS rd ON rd.assign_exam_student_id = se.assign_exam_student_id
               AND rd.examination_configuration_details_id = se.examination_configuration_details_id
               AND rd.question_id = se.question_id
           WHERE aets.examination_id = :exam_id
@@ -461,6 +463,7 @@ class StudentSummaryController extends Controller
           'exam_id' => $id,
           'assign_exam_teacher_id' => $assign_exam_teacher_id
         ]));
+        // dd($students_given_exam_query);
 
 
         $students_given_exam = $students_given_exam_query->groupBy('assign_exam_student_id')->map(function ($items) {
@@ -806,7 +809,7 @@ class StudentSummaryController extends Controller
           $exam_details = null;
           
           if ($student_id) {
-              // Get student exam data with additional fields needed by save_evaluation
+              // Get student exam data
               $student_data = AssignExamStudentModel::from('adm_tran_assign_exam_student as aes')
                   ->join('users as u', 'u.id', '=', 'aes.student_id')
                   ->join('adm_tran_examination as e', 'e.examination_id', '=', 'aes.examination_id')
@@ -824,19 +827,23 @@ class StudentSummaryController extends Controller
               
               if ($student_data) {
                   // Calculate total score for the student
-                  $total_score = ExaminationResultDetailsModel::where('assign_exam_student_id', $student_id)
+                  $total_score = ExaminationResultTabModel::where('assign_exam_student_id', $student_id)
                       ->sum('weightage');
                   
                   // Add score to student data
                   $student_data->student_score = $total_score ?? 0;
                   
-                  // Get questions and marks for this student
+                  // Get questions and marks for this student - SIMPLIFIED QUERY
                   $questions = StudentExaminationModel::from('adm_tran_student_examination as se')
-                      ->join('adm_tran_examination_question as eq', 'eq.question_id', '=', 'se.question_id')
+                      ->join('adm_tran_examination_question as eq', function($join) use ($student_data) {
+                          $join->on('eq.question_id', '=', 'se.question_id')
+                              ->where('eq.examination_id', $student_data->examination_id);
+                      })
                       ->join('adm_tran_question as q', 'q.question_id', '=', 'se.question_id')
                       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_details_id', '=', 'se.examination_configuration_details_id')
-                      ->leftJoin('adm_tran_result_details as rd', function($join) use ($student_id) {
+                      ->leftJoin('adm_tran_result_details_tab_entry as rd', function($join) use ($student_id) {
                           $join->on('rd.question_id', '=', 'se.question_id')
+                              ->on('rd.examination_configuration_details_id', '=', 'se.examination_configuration_details_id')
                               ->where('rd.assign_exam_student_id', $student_id);
                       })
                       ->where('se.assign_exam_student_id', $student_id)
@@ -845,31 +852,20 @@ class StudentSummaryController extends Controller
                           'se.examination_configuration_details_id',
                           'eq.weightage as question_weightage',
                           'ecd.group_name',
-                          'ecd.max_attempt_question',
                           'q.question_type_id',
                           'rd.weightage as marks_obtain',
-                          'rd.result_details_id'
-                      )
-                      ->groupBy(
-                          'se.question_id',
-                          'se.examination_configuration_details_id',
-                          'ecd.group_name',
-                          'ecd.max_attempt_question',
-                          'q.question_type_id',
-                          'rd.weightage',
-                          'rd.result_details_id'
+                          'rd.result_details_tab_entry_id'
                       )
                       ->orderBy('ecd.group_name')
                       ->orderBy('se.question_id')
                       ->get();
-                      // dd($questions);
                   
-                  // Group questions by section and convert to arrays
-                $questions_by_section = $questions->groupBy('group_name')->map(function($group) {
-                    return $group->map(function($question) {
-                        return $question->getAttributes();
-                    });
-                });
+                  // Group questions by section
+                  $questions_by_section = $questions->groupBy('group_name')->map(function($group) {
+                      return $group->map(function($question) {
+                          return $question->toArray();
+                      });
+                  });
               }
           }
           
@@ -923,7 +919,7 @@ class StudentSummaryController extends Controller
                   'updated_by' => $teacherId
               ];
               
-              $result_object = ExaminationResultDetailsModel::where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
+              $result_object = ExaminationResultTabModel::where('assign_exam_student_id',$assign_exam_student_id)->where('question_id',$question['question_id']);
               
               if($result_object->exists())
               {
@@ -933,7 +929,7 @@ class StudentSummaryController extends Controller
               }
               else
               {
-                  $insertId = ExaminationResultDetailsModel::create($insert_inputs)->result_details_id;
+                  $insertId = ExaminationResultTabModel::create($insert_inputs)->result_details_id;
                   ActivityLog::create_activity_log('create', 'Result Details', $insertId); 
               }
           }
@@ -941,7 +937,7 @@ class StudentSummaryController extends Controller
           /*update status :  p = Partial Complete, c = Complete*/
           AssignExamTeacherStudentModel::where('assign_exam_student_id',$assign_exam_student_id)->where('examination_id',$examination_id)->update(['paper_checking_status'=>$request->action_type]);
           
-          $total_marks = ExaminationResultDetailsModel::select(DB::raw('SUM(weightage) AS total_marks'))
+          $total_marks = ExaminationResultTabModel::select(DB::raw('SUM(weightage) AS total_marks'))
                           ->where('assign_exam_student_id',$assign_exam_student_id)->first('total_marks')->total_marks;
           
           if($total_marks)
