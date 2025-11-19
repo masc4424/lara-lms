@@ -58,6 +58,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           ->on('e.examination_id', '=', 'aes.examination_id');
          })
          ->join('users AS u', 'u.id','aes.student_id')
+         ->leftJoin('adm_tran_examination_lesson_plan_schedule AS elps', 'e.examination_id', '=', 'elps.examination_id')
          ->where('e.examination_id', $id)
          ->select(
             'u.full_name as name',
@@ -71,6 +72,8 @@ class StudentSummaryInvigilatorAdminController extends Controller
             'aes.is_photo_verification_required',
             'aes.is_live_streaming_required',
             'es.exam_end_at as end_time',
+            'elps.start_time as schedule_start_time',
+            'elps.end_time as schedule_end_time'
 
            
           )
@@ -182,16 +185,22 @@ class StudentSummaryInvigilatorAdminController extends Controller
                     if ($row->is_answer_sheet_upload == 'y' && $row->all_question_one_file_upload != NULL) {
                       $btn .= '<a class="dropdown-item ps-2" href="'.route('admin.answer_sheet.answersheet_paper', $row->assign_exam_student_id).'" target="_blank">View Answer Sheet</a>';
                     }
-
+                    // Send Link Button - Only show if exam has ended and answer sheet not uploaded
+                    $examEndTime = $row->schedule_end_time ?? $row->end_time; // Use schedule end time if available
+                    $currentTime = now();
+                    $isExamEnded = $examEndTime && $currentTime->greaterThan($examEndTime);
+                    $isAnswerSheetNotUploaded = $row->is_answer_sheet_upload != 'y' || $row->all_question_one_file_upload == NULL;
                     // Send Link Button
-                    $btn .= '<button type="button" 
-                                class="dropdown-item ps-2 send-exam-link-btn" 
-                                data-assign-exam-student-id="' . $row->assign_exam_student_id . '" 
-                                data-examination-id="' . $id . '"
-                                data-action="' . route('sendExamLink.live', [$row->assign_exam_student_id, $id]) . '"
-                                style="background: none; border: none; cursor: pointer; text-align: left; width: 100%;">
-                                Send Link
-                            </button>';
+                    if ($isExamEnded && $isAnswerSheetNotUploaded) {
+                        $btn .= '<button type="button" 
+                                    class="dropdown-item ps-2 send-exam-link-btn" 
+                                    data-assign-exam-student-id="' . $row->assign_exam_student_id . '" 
+                                    data-examination-id="' . $id . '"
+                                    data-action="' . route('sendExamLink.live', [$row->assign_exam_student_id, $id]) . '"
+                                    style="background: none; border: none; cursor: pointer; text-align: left; width: 100%;">
+                                    Send Link
+                                </button>';
+                    }
         
                     $btn .= '
                     <div class="px-3 py-2 d-flex align-items-center justify-content-between gap-2">
