@@ -79,22 +79,31 @@
       </div>
 
       <!-- Card 2: Course Completion -->
-      <div class="col-lg-4 col-md-4 col-sm-12">
-        <div class="card h-100">
-          <div class="card-body py-2 px-3 d-flex flex-column">
-            <div class="d-flex justify-content-between align-items-start">
-              <div class="d-flex flex-column flex-grow-1">
-                <h6 class="mb-1">Course Completion</h6>
-                <small class="text-muted">{{!empty($lest_term_details) ? $lest_term_details->term_name : ''}}</small>
+       <div class="col-lg-4 col-md-4 col-sm-12">
+          <div class="card h-100">
+              <div class="card-body py-2 px-3 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-center w-100">
+                      <h6 class="mb-1">Course Completion</h6>
+                    @if(permissionCheck(['reports.course_completion','All Permission']))
+                      <a href="{{route('reports.course_completion')}}" 
+                        class="text-primary fw-semibold" 
+                        style="white-space: nowrap;">
+                          View All <i class="fa-solid fa-angle-right"></i>
+                      </a>
+                    @endif
+                  </div>
+                  <small class="text-muted">
+                      {{ !empty($lest_term_details) ? $lest_term_details->term_name : '' }}
+                  </small>
+                  <div class="d-flex justify-content-end mt-1">
+                      <div id="courseCompletionChart"></div>
+                  </div>
+                  <small class="text-success mt-auto">
+                      <i class="fa-solid fa-angle-up"></i>
+                      {{ number_format($last_week_course_completion[0]->total_conducted_percentage ?? 0, 0) }}%
+                  </small>
               </div>
-              <div id="courseCompletionChart"></div>
-            </div>
-            <small class="text-success mt-auto">
-              <i class="fa-solid fa-angle-up"></i>
-              {{ number_format($last_week_course_completion[0]->total_conducted_percentage ?? 0, 0) }}%
-            </small>
           </div>
-        </div>
       </div>
 
       <!-- Card 3: Certificate Issued -->

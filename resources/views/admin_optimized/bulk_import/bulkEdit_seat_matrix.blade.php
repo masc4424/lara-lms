@@ -49,33 +49,135 @@
           <div class="row">
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Room 1</label>
-                <input type="text" id="c5" class="form-control" placeholder="{{ __('adminstaticword.Room') }} Name" name="c5"   @if(!empty($row->c5)) value="{{$row->c5}}" @else value="{{old('c5')}}" @endif />
+                <label>Course Name</label>
+                <input type="text" class="form-control" value="{{ $row->c1 }}" disabled>
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Total Student</label>
-                <input type="text" id="c6" class="form-control" placeholder="{{ __('adminstaticword.Student') }} Name" name="c6"  @if(!empty($row->c6)) value="{{$row->c6}}" @else value="{{old('c6')}}" @endif />
+                <label>Program</label>
+                <input type="text" class="form-control" value="{{ $row->c2 }}" disabled>
               </div>
             </div>
 
             <div class="col-md-6">
               <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Room 2</label>
-                <input type="text" id="c7" class="form-control" placeholder="{{ __('adminstaticword.Room') }} Name" name="c7"  @if(!empty($row->c7)) value="{{$row->c7}}" @else value="{{old('c7')}}" @endif />
-              </div>
-            </div>
-            <div class="col-md-6">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">Total Student</label>
-                <input type="text" id="c8" class="form-control" placeholder="{{ __('adminstaticword.Student') }} Name" name="c8"  @if(!empty($row->c8)) value="{{$row->c8}}" @else value="{{old('c8')}}" @endif />
+                <label>Semester</label>
+                <input type="text" class="form-control" value="{{ $row->c3 }}" disabled>
               </div>
             </div>
 
-              
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Subject</label>
+                <input type="text" class="form-control" value="{{ $row->c4 }}" disabled>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Term</label>
+                <input type="text" class="form-control" value="{{ $row->c16 }}" disabled>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Room Allocation 1</label>
+                <select id="c5" name="c5" class="form-select select2" data-allow-clear="true">
+                  <option value="">Select Room</option>
+                  @foreach($venues as $venue)
+                    <option value="{{ $venue }}" {{ $row->c5 == $venue ? 'selected' : '' }}>{{ $venue }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Number Of Student (Room 1)</label>
+                <input type="text" class="form-control" name="c6" value="{{ $row->c6 }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Room Allocation 2</label>
+                <select id="c7" name="c7" class="form-select select2" data-allow-clear="true">
+                  <option value="">Select Room</option>
+                  @foreach($venues as $venue)
+                    <option value="{{ $venue }}" {{ $row->c7 == $venue ? 'selected' : '' }}>{{ $venue }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Number Of Student (Room 2)</label>
+                <input type="text" class="form-control" name="c8" value="{{ $row->c8 }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Room Allocation 3</label>
+                <select id="c9" name="c9" class="form-select select2" data-allow-clear="true">
+                  <option value="">Select Room</option>
+                  @foreach($venues as $venue)
+                    <option value="{{ $venue }}" {{ $row->c9 == $venue ? 'selected' : '' }}>{{ $venue }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Number Of Student (Room 3)</label>
+                <input type="text" class="form-control" name="c10" value="{{ $row->c10 }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Room Allocation 4</label>
+                <select id="c11" name="c11" class="form-select select2" data-allow-clear="true">
+                  <option value="">Select Room</option>
+                  @foreach($venues as $venue)
+                    <option value="{{ $venue }}" {{ $row->c11 == $venue ? 'selected' : '' }}>{{ $venue }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Number Of Student (Room 4)</label>
+                <input type="text" class="form-control" name="c12" value="{{ $row->c12 }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Room Allocation 5</label>
+                <select id="c13" name="c13" class="form-select select2" data-allow-clear="true">
+                  <option value="">Select Room</option>
+                  @foreach($venues as $venue)
+                    <option value="{{ $venue }}" {{ $row->c13 == $venue ? 'selected' : '' }}>{{ $venue }}</option>
+                  @endforeach
+                </select>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label>Number Of Student (Room 5)</label>
+                <input type="text" class="form-control" name="c14" value="{{ $row->c14 }}">
+              </div>
+            </div>
           </div>
+
         </div>
       </div>
       <div class="col-12">
@@ -90,5 +192,6 @@
 @endsection
 @section('scripts')
 <script>
+  loadSelect2();
 </script>
 @endsection

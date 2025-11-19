@@ -34,14 +34,6 @@
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">     
       <h5 class="card-header">{{__('adminstaticword.Result')}} {{__('adminstaticword.Publish')}}</h5>
-      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
-        <form method="post" class="form-publish-all d-none" action="{{route('grading-certificate.result_publish.publish_all')}}">
-          {{ csrf_field() }}
-          <button type="submit" class="btn btn-primary waves-effect waves-light publish-user btn-publish">
-            {{__('adminstaticword.Publish')}}
-          </button>
-        </form>
-      </div>
     </div>
   </div>
 </div>
@@ -110,6 +102,20 @@
             <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-12">
+    <div class="d-flex justify-content-end mb-2 mt-1">     
+      <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
+        <form method="post" class="form-publish-all d-none" action="{{route('grading-certificate.result_publish.publish_all')}}">
+          {{ csrf_field() }}
+          <button type="submit" class="btn btn-primary waves-effect waves-light publish-user btn-publish">
+            {{__('adminstaticword.Publish')}}
+          </button>
+        </form>
       </div>
     </div>
   </div>

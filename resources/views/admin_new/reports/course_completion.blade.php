@@ -23,91 +23,113 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
+
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
       <h5 class="card-header">{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</h5>
-      
+      @if($route_export != null)
+        <button type="button" 
+            class="btn btn-label-primary waves-effect form-export" 
+            data-action="{{ $route_export }}"
+            data-title="Export {{ $title }} as XLS file">
+          <i class="ti ti-file-export me-1"></i> Export {{ $title }}
+        </button>    
+      @endif
     </div>
   </div>
 </div>
+
+
 <div class="accordion" id="accordionExample">
-  <div class="card accordion-item">
-    <h6 class="accordion-header" id="headingTwo">
-      <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
-        Search
-      </button>
-    </h6>
-    <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
-        <div class="accordion-body">
-            <div class="row justify-content-center1">
-              
-              <div class="col-md-3 mb-2">
-                   <label for="term_id">{{__('adminstaticword.Term')}}<span class="text-danger">*</span></label>
-                  <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}">
-                    <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
-                    @foreach($terms as $key=>$value)
-                      <option value="{{$value->term_id}}" {{request()->term_id == $value->term_id ? 'selected' : ''}}>{{$value->term_name}}</option>
-                    @endforeach
-                  </select>
-              </div>
-
-              <div class="col-md-3 mb-2">
-                  <label class="form-label" for="formValidationName">{{ __('adminstaticword.Country') }} </label>
-                  <select id="rcountry_id" data-id="catId" name="rcountry_id" class="form-select select2 filter_data" data-next-url="{{ url('country/dropdown') }}" data-next-id="rstate_id" data-next-value="{{isset($row) ? $row->state_id : ''}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
-                    <option value="">{{ __('adminstaticword.Select') }}</option>
-                    @foreach ($countries as $coun)
-                    <option value="{{ $coun->id }}">{{ $coun->nicename }}</option>
-                    @endforeach
-                  </select>
-              </div>
-
-              <div class="col-md-3 mb-2">
-                  <label class="form-label" for="formValidationName">{{ __('adminstaticword.State') }} </label>
-                  <select id="rstate_id" data-id="catId" name="rstate_id" class="form-select select2 filter_data" data-next-url="{{ url('country/gcity') }}" data-next-id="rcity_id"  data-next-value="{{isset($row) ? $row->city_id : ''}}" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
-                  <option value="">{{ __('adminstaticword.Select') }}</option>
-                  @foreach ($states as $s)
-                  <option value="{{ $s->id}}">{{ $s->name}}</option>
-                  @endforeach
-                </select>
-              </div>
-
-              <div class="col-md-3 mb-2">
-                  <label class="form-label" for="formValidationName">{{ __('adminstaticword.City') }} </label>
-                  <select id="rcity_id" name="rcity_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
-                    <option value="">{{ __('adminstaticword.Select') }}</option>
-                    @foreach ($cities as $c)
-                      <option value="{{ $c->id }}">{{ $c->name }}</option>
-                    @endforeach
-                  </select>
-              
-              </div>
-           
-            </div>
-            <div class="justify-content-center mt-3 text-center">
-                <a href="{{route('reports.provisional_result_check')}}" class="btn btn-label-primary waves-effect">Reset</a>
-                <button type="submit" id="search" name="search" class="btn btn-primary waves-effect waves-light text-white m-1">Search</button>
+    <div class="card accordion-item">
+        <h6 class="accordion-header" id="headingTwo">
+            <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#accordionTwo" aria-expanded="true" aria-controls="accordionTwo">
+                Search
+            </button>
+        </h6>
+        <div id="accordionTwo" class="accordion-collapse show" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+            <div class="accordion-body">
+                <div class="row justify-content-center1">
+                    <select id="academic_type_id" style="display:none;" class="filter_multi">
+                        <option value="{{$academic_type_id}}" selected>{{$academic_type_id}}</option>
+                    </select>
+                    <div class="col-md-3 mb-2">
+                        <label for="term_id">{{__('adminstaticword.Term')}}<span class="text-danger">*</span></label>
+                        <select id="term_id" name="term_id" 
+                            class="form-select select2 filter_multi" 
+                            data-allow-clear="true" 
+                            data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}" 
+                            data-next-id="rcountry_id" 
+                            data-next-url="{{route('ajax.getAcademicStructByType')}}">
+                            <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
+                            @foreach($terms as $index => $term)
+                                <option value="{{$term->term_id}}" {{$index == 0 ? 'selected' : ''}}>{{$term->term_name}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label" for="rcountry_id">{{ __('adminstaticword.Country') }}</label>
+                        <select id="rcountry_id" name="rcountry_id" class="form-select select2 filter_data" 
+                            data-id="parent_academic_struct_id"
+                            data-next-url="{{ route('ajax.getStatesFromCountry') }}" 
+                            data-next-id="rstate_id" 
+                            data-allow-clear="true" 
+                            data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Country') }}">
+                            <option value="">{{ __('adminstaticword.Select') }}</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label" for="rstate_id">{{ __('adminstaticword.State') }}</label>
+                        <select id="rstate_id" name="rstate_id" class="form-select select2 filter_data" 
+                            data-id="parent_academic_struct_id"
+                            data-next-url="{{ route('ajax.getStatesFromCountry') }}" 
+                            data-next-id="rcity_id" 
+                            data-allow-clear="true" 
+                            data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.State') }}">
+                            <option value="">{{ __('adminstaticword.Select') }}</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label" for="rcity_id">{{ __('adminstaticword.City') }}</label>
+                        <select id="rcity_id" name="rcity_id" class="form-select select2" 
+                            data-allow-clear="true" 
+                            data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
+                            <option value="">{{ __('adminstaticword.Select') }}</option>
+                            @foreach ($cities as $c)
+                                <option value="{{ $c->id }}">{{ $c->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="justify-content-center mt-3 text-center">
+                    <a href="{{route('reports.course_completion')}}" class="btn btn-label-primary waves-effect">Reset</a>
+                    <button type="submit" id="search" name="search" class="btn btn-primary waves-effect waves-light text-white m-1">Search</button>
+                </div>
             </div>
         </div>
     </div>
-  </div>
 </div>
 
 <div class="card mt-3">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('reports.course_completion')}}" data-page="Student Grade Report">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th>{{__('adminstaticword.Institute')}}</th>
-          <th>{{__('adminstaticword.Section')}}</th>
-          <th>{{__('adminstaticword.Students')}}</th>
-          <th>{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</th>
-           <th>{{__('adminstaticword.Attendance')}}</th>
-          <th>{{__('adminstaticword.Certificate')}} {{__('adminstaticword.Issued')}}</th>
-        </tr>
-      </thead>
-    </table>
-  </div>
+    <div class="card-datatable table-responsive" data-ajax-url="{{route('reports.course_completion')}}" data-page="Course Completion Report">
+        <table class="datatables-ajax table">
+            <thead>
+                <tr>
+                    <th>{{__('adminstaticword.Institute')}}</th>
+                    <th>{{__('adminstaticword.Section')}}</th>
+                    <th>{{__('adminstaticword.Students')}}</th>
+                    <th>{{__('adminstaticword.Course')}} {{__('adminstaticword.Completion')}}</th>
+                    <th>{{__('adminstaticword.Attendance')}}</th>
+                    <th>{{__('adminstaticword.Certificate')}} {{__('adminstaticword.Issued')}}</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
 </div>
 
 @endsection

@@ -16,12 +16,11 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
     protected $data;
     protected $rowCount;
 
-    public function __construct($role_id, $examinationschedule_id)
+    public function __construct($role_id, $examinationschedule_id,$university_program_id = null, $term_id = null, $program_id = null, $exclude_existing_data = null)
     {
         $client_id = Auth::user()->client_id;
 
-        $this->data = ExamScheduleDetailsModel::where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id)
-            ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id')
+        $this->data = ExamScheduleDetailsModel::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_id')
             ->join('adm_trn_term as t', 't.term_id', '=', 'es.term_id')
             ->join('adm_mst_courses as mc', 'mc.mst_courses_id', '=', 'adm_tran_examination_schedule_details.mst_courses_id')
             ->join('adm_mst_university_program_course as uc', 'uc.mst_courses_id', '=', 'mc.mst_courses_id')
@@ -29,17 +28,34 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
             ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', '=', 'uc.university_program_course_id')
             ->join('adm_mst_program as p', 'p.program_id', '=', 'upcs.program_id')
             ->leftJoin('adm_tran_examination_schedule_slot as exs', 'exs.examination_schedule_details_id', '=', 'adm_tran_examination_schedule_details.examination_schedule_details_id')
-            ->where(function ($query) {
+            
+            
+            ->where('adm_tran_examination_schedule_details.examination_schedule_id', $examinationschedule_id);
+
+            if($exclude_existing_data == 'y'){
+                $this->data = $this->data->where(function ($query) {
                 $query->whereNull('exs.examination_schedule_slot_id')
                       ->orWhere('exs.is_deleted', 'y');
-            })
-            ->select(
+                });
+            }
+
+            if($university_program_id){
+                $this->data = $this->data->where('up.university_program_id', $university_program_id);
+            }
+            if($term_id){
+                $this->data = $this->data->where('es.term_id', $term_id);
+            }
+            if($program_id){
+                $this->data = $this->data->where('p.program_id', $program_id);
+            }
+            $this->data = $this->data->select(
                 'es.schedule_title as schedule',
                 DB::raw("GROUP_CONCAT(up.name SEPARATOR ', ') AS program"),
                 'p.name as semester',
                 'mc.course_name as course_name',
                 'mc.course_code',
-                't.term_name'
+                't.term_name',
+                'exs.examination_schedule_details_id'
             )
             ->groupBy('mc.mst_courses_id', 'es.schedule_title')
             ->get()
@@ -57,6 +73,8 @@ class ExamRoutineExport implements FromArray, WithHeadings, WithEvents
                 ];
             })
             ->toArray();
+
+            //dd($this->data);
 
         $this->rowCount = count($this->data) + 1;
     }

@@ -3,11 +3,11 @@
 @section('body')
 
 <!-- Filter Start -->
-<div class="container-fluid bg-white mb-5" id="filters">
+<div class="container-fluid bg-white mb-5">
   <div class="row g-2 mb-2">
     <div class="col-12">
       <div class="accordion" id="accordionExample">
-        <div class="accordion-item">
+        <div class="accordion-item"> <!-- removed .card -->
           <h6 class="accordion-header d-flex align-items-center" id="headingTwo">
             <a href="{{ route('admit_card_print.index') }}" 
                class="btn p-0" 

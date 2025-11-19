@@ -965,14 +965,17 @@ class ReportsContoller extends Controller
 
     public function attendance_report(Request $request)
     {
+        $this->data['programs'] = ProgramModel::getStudentPrograms();
+        $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
+        $program = $this->data['programs']->first();
+        $terms = $this->data['terms']->first();
 
-      $this->data['program_id'] = $program_id = isset($request->program_id) ? $request->program_id : NULL;
-      $this->data['term_id'] = $term_id=  isset($request->term_id) ? $request->term_id : NULL;
-      
-      $this->data['programs'] = ProgramModel::getStudentPrograms();
-      $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
+        $program_id = isset($request->program_id) ? $request->program_id : $program->program_id;
+        $term_id = isset($request->term_id) ? $request->term_id : $terms->term_id;
 
+        $this->data['program_id'] = $program_id; //$program_id = isset($request->program_id) ? $request->program_id : NULL;
+        $this->data['term_id'] = $term_id; //=  isset($request->term_id) ? $request->term_id : NULL;
 
 
       if($program_id && $term_id)
@@ -980,7 +983,7 @@ class ReportsContoller extends Controller
 
 
 
-        $sql = DB::select('
+        /*$sql = DB::select('
         SELECT
         t1.title
         ,t1.course_code
@@ -1005,15 +1008,48 @@ class ReportsContoller extends Controller
             ,IF(sa.attendence_type,0,1) no_mark
             ,r.date
         FROM
-            `adm_tran_routine` as r
+            `adm_tran_routine121212` as r
+            Join adm_tran_routine_header as rh on rh.routine_header_id = r.routine_header_id
+
             JOIN courses as c on c.id=r.course_id
             LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id 
             and sa.student_id = '.Auth::User()->id.'
         WHERE
-            NOW() >= r.`date` and c.program_id = '.$program_id.' and c.term_id = '.$term_id.') as t1
+            NOW() >= r.`date` and c.program_id = '.$program_id.' and c.term_id = '.$term_id.' and rh.is_deleted = "n") as t1
             GROUP BY t1.id;
 
-        ');
+        ');*/
+
+       $sql = DB::select('SELECT
+        r.routine_id,
+        c.title,
+        c.course_code,
+        c.id,
+        COUNT(
+            if(sa.attendence_type = 1,
+            1,
+            null)
+        ) prasent,
+        COUNT(
+            IF(COALESCE(sa.attendence_type) = 0,
+            1,
+            null)
+        ) absent,
+       	COUNT(sa.student_attendence_id) as total_class
+        FROM
+            `adm_tran_routine` AS r
+        JOIN adm_tran_routine_header AS rh
+        ON
+            rh.routine_header_id = r.routine_header_id
+        JOIN courses AS c
+        ON
+            c.id = r.course_id
+        LEFT JOIN adm_trn_student_attendence AS sa
+        ON
+            sa.routine_id = r.routine_id AND sa.student_id = '.Auth::User()->id.'
+        WHERE
+            NOW() >= r.`date` AND c.program_id = '.$program_id.' AND c.term_id = '.$term_id.' 
+            GROUP BY c.id;');
 
         $this->data['result_list'] = $sql;
 
@@ -1021,39 +1057,35 @@ class ReportsContoller extends Controller
 
 
 
-        $sql_overall = DB::select('
-        SELECT
-        t1.title
-        ,t1.course_code
-        ,t1.id
-        ,t1.attendence_type
-        ,count(t1.date) as total_class
-        ,sum(t1.prasent) as prasent
-        ,sum(t1.absent) as absent
-        ,sum(t1.no_mark) as no_mark
-
+        $sql_overall = DB::select('SELECT
+        r.routine_id,
+        c.title,
+        c.course_code,
+        c.id,
+        COUNT(
+            if(sa.attendence_type = 1,
+            1,
+            null)
+        ) prasent,
+        COUNT(
+            IF(COALESCE(sa.attendence_type) = 0,
+            1,
+            null)
+        ) absent,
+       	COUNT(sa.student_attendence_id) as total_class
         FROM
-        (
-
-        SELECT
-            r.routine_id
-            ,c.title
-            ,c.course_code
-            ,c.id
-            ,sa.attendence_type
-            ,IF(COALESCE(sa.attendence_type) = 1,1,0) prasent
-            ,IF(COALESCE(sa.attendence_type) = 0,1,0) absent
-            ,IF(sa.attendence_type,0,1) no_mark
-            ,r.date
-        FROM
-            `adm_tran_routine` as r
-            JOIN courses as c on c.id=r.course_id
-            LEFT JOIN adm_trn_student_attendence as sa on sa.routine_id = r.routine_id 
-            and sa.student_id = '.Auth::User()->id.'
+            `adm_tran_routine` AS r
+        JOIN adm_tran_routine_header AS rh
+        ON
+            rh.routine_header_id = r.routine_header_id
+        JOIN courses AS c
+        ON
+            c.id = r.course_id
+        LEFT JOIN adm_trn_student_attendence AS sa
+        ON
+            sa.routine_id = r.routine_id AND sa.student_id = '.Auth::User()->id.'
         WHERE
-            NOW() >= r.`date` and c.program_id = '.$program_id.' and c.term_id = '.$term_id.') as t1;
-
-        ');
+            NOW() >= r.`date` AND c.program_id = '.$program_id.' AND c.term_id = '.$term_id);
 
 
         $this->data['sql_overall'] = $sql_overall[0];

@@ -81,7 +81,7 @@
 
 
 <div class="card mt-3" id="image-view-section">
-  <div class="card-datatable table-responsive">
+  <div class="card-datatable table-responsive overflow-visible">
     <table class="datatables-ajax table">
       <thead>
         <tr>

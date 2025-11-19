@@ -1791,4 +1791,6 @@ return [
     'Nick' => 'Nick',
     'Unallocated' => 'Unallocated',
     'Examiner' => 'Examiner',
+    'exclude_existing_data' => 'Exclude Existing Data',
+    'include_existing_data' => 'Include Existing Data',
 ];
