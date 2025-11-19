@@ -43,12 +43,12 @@ $(document).ready(function() {
             },
             signature: {
                 title: 'Crop Signature',
-                info: 'Crop signature to recommended size (300x200px)'
+                info: 'Crop signature to recommended size (300x100px)'
             }
         };
 
         Object.keys(defaultConfigs).forEach(fieldName => {
-            const dimensions = parseDimensions(window.imageDimensions?.[fieldName] || '300x200');
+            const dimensions = parseDimensions(window.imageDimensions?.[fieldName] || '300x100');
 
             configs[fieldName] = {
                 width: dimensions.width,
@@ -327,7 +327,7 @@ $(document).ready(function() {
 
         if (currentFieldName === 'signature') {
             cropWidth = 300;
-            cropHeight = 200;
+            cropHeight = 100;
         }
 
         const canvasOptions = {

@@ -81,7 +81,7 @@
     $student_info = $student_courses->first();
   @endphp
 
-  <div class="container-fluid bg-white p-3 p-md-4 mb-5">
+  <div class="admit-card container-fluid bg-white p-3 p-md-4 mb-5">
     <!-- ===== Header Section ===== -->
     <div class="border border-dark p-3 p-md-4">
       <div class="text-center pb-2">
@@ -100,12 +100,12 @@
 
           <!-- Center Text -->
           <div class="col-9 col-md-8 text-center">
-            <h4 class="mb-1 text-uppercase fw-bold">{{ $client_details->name }}</h4>
-            <h6 class="mb-0">(Autonomous w.e.f Academic Year: {{ $student_info->academic_year }})</h6>
+            <h4 class="mb-1 text-uppercase fw-bold">{{ $client_details->name ?? 'N/A' }}</h4>
+            <h6 class="mb-0">(Autonomous w.e.f Academic Year: {{ $student_info->academic_year ?? 'N/A' }})</h6>
             <h6 class="fw-light mb-0">Run by a Society of Higher Education Department, Govt. of West Bengal</h6>
             <h6 class="fw-light mb-0">All Courses Approved by AICTE and Affiliated to MAKAUT</h6>
             <h4 class="mt-2 mb-0">ADMIT CARD</h4>
-            <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->academic_year }})</h6>
+            <h6 class="mb-0">(REGULAR EVEN Semester Examinations {{ $student_info->academic_year ?? 'N/A' }})</h6>
             <h6 class="mb-0">(For Confidential and Individual Use Only)</h6>
           </div>
 
@@ -127,8 +127,8 @@
                 <tr><td class="px-2 fw-bold">Srl. No.:</td><td>{{ $student_info->admit_card_no ?? 'N/A' }}</td></tr>
                 <tr><td class="px-2 fw-bold">Name of the Candidate:</td><td>{{ $student_info->full_name ?? 'N/A' }}</td></tr>
                 <tr><td class="px-2 fw-bold">Roll Number:</td><td class="fw-bold">{{ $student_info->admit_card_number  ?? 'N/A' }}</td></tr>
-                <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->identification_number_of }}</td></tr>
-                <tr><td class="px-2 fw-bold">To be Examination for:</td><td>{{ $student_info->program_name ?? 'N/A' }}</td></tr>
+                <tr><td class="px-2 fw-bold">Registration No.:</td><td>{{ $student_info->registration_no ?? 'N/A' }} OF {{ $student_info->identification_number_of ?? 'N/A' }}</td></tr>
+                <tr><td class="px-2 fw-bold">To be Examination for:</td><td>{{ $student_info->university_program_name ?? 'N/A' }}</td></tr>
                 <tr><td class="px-2 fw-bold">Semester:</td><td>{{ $student_info->semester_name ?? 'N/A' }}</td></tr>
               </table>
             </div>
@@ -167,16 +167,6 @@
         </div>
 
         <!-- ===== Signatures Section ===== -->
-        {{-- <div class="row mt-5 justify-content-center text-center">
-          <div class="col-4 mx-4">
-            <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
-            <p class="border-top border-dark w-100">Asst. Controller of Examinations</p>
-          </div>
-          <div class="col-4 mx-4">
-            <img src="{{ url('images/default/signature.png') }}" alt="Signature" class="img-fluid mb-1" style="max-height: 50px;">
-            <p class="border-top border-dark w-100">Controller of Examinations</p>
-          </div>
-        </div> --}}
         <div class="row mt-4 justify-content-center text-center">
           {{-- Assistant Controller --}}
           <div class="col-4 mx-4 mb-3">
@@ -225,20 +215,26 @@
             </tr>
           </thead>
           <tbody>
-            @foreach($student_courses as $index => $course)
+            @if(isset($student_info->subject_list) && count($student_info->subject_list) > 0)
+              @foreach($student_info->subject_list as $index => $subject)
+                <tr>
+                  <td class="text-center">{{ $index + 1 }}</td>
+                  <td>{{ $subject['code'] ?? '-' }}</td>
+                  <td>{{ $subject['name'] ?? '-' }}</td>
+                  <td></td>
+                </tr>
+              @endforeach
+            @else
               <tr>
-                <td class="text-center">{{ $index + 1 }}</td>
-                <td>{{ $course->course_code ?? '-' }}</td>
-                <td>{{ $course->course_name ?? '-' }}</td>
-                <td></td>
+                <td colspan="4" class="text-center">No subjects assigned</td>
               </tr>
-            @endforeach
+            @endif
           </tbody>
         </table>
       </div>
 
       <!-- ===== Footer Note ===== -->
-      <p class="small mt-5 mb-0 text-wrap">
+      <p class="footer small mt-5 mb-0 text-wrap">
         Invigilator Signature is mandatory during all the examinations.<br>
         For discrepancies contact the Examination Office immediately.<br>
         Please keep a copy of this Admit Card for future reference. After the Examination, Admit Cards will not be available on the Portal.
@@ -249,8 +245,8 @@
 @endforeach
 
 <!-- Print Button -->
-<div class="layout-demo-info">
- <button class="btn btn-primary mt-3 waves-effect waves-light float-right" id="print_button">
+<div class="layout-demo-info mt-xl-n4">
+  <button class="btn btn-primary waves-effect waves-light float-right" id="printbutton">
     {{__('adminstaticword.Print')}} {{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}}
   </button>
 </div>

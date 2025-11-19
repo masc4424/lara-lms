@@ -32,3 +32,13 @@ ALTER TABLE `adm_mst_courses` CHANGE `course_code` `course_code` VARCHAR(100) CH
 ALTER TABLE `adm_trn_term` ADD `academic_year` VARCHAR(16) NOT NULL AFTER `end_date`;
 
 ALTER TABLE `adm_tran_exam_schedule_room_allocation` DROP `from_roll_number`;
+
+ALTER TABLE adm_tran_venue MODIFY total_capacity VARCHAR(50) NULL;
+
+ALTER TABLE adm_tran_venue MODIFY code VARCHAR(30) NULL;
+
+ALTER TABLE `adm_tran_exam_schedule_room_alloted_student` CHANGE `admit_card_number` `admit_card_number` BIGINT NOT NULL;
+
+ALTER TABLE `adm_mst_courses` CHANGE `non_academic_exam_paper` `is_academic_course` ENUM('y','n') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'y';
+
+ALTER TABLE `adm_mst_courses` ADD `is_exam_paper` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_academic_course`;

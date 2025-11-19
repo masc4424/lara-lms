@@ -140,6 +140,7 @@ window.onload = (function () {
             var rcountry_id = $('#rcountry_id').val();
             var rstate_id = $('#rstate_id').val();
             var rcity_id = $('#rcity_id').val();
+            var institute_id = $('#institute_id').val();
             
             var queryParams = [];
             
@@ -154,6 +155,9 @@ window.onload = (function () {
             }
             if (rcity_id) {
                 queryParams.push("rcity_id=" + rcity_id);
+            }
+            if (institute_id) {
+                queryParams.push("institute_id=" + institute_id);
             }
             
             var newUrl = ajaxUrl;

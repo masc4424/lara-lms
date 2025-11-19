@@ -18,7 +18,8 @@ window.onload = (function () {
         {data: 'account_name', name: 'account_name', width: '30%'},
         {data: 'marking_scheme', name: 'marking_scheme', width: '30%'},
         {data: 'grading_scheme', name: 'grading_scheme', width: '20%'},
-        {data: 'academic_exampaper', name: 'academic_exampaper', width: '20%'},
+        {data: 'academic_course', name: 'academic_course', width: '20%'},
+        {data: 'exam_paper', name: 'exam_paper', width: '20%'},
         {data: 'is_active', name: 'is_active', width: '5%'},
         {data: 'action', name: 'action', width: '5%', orderable: false, searchable: false, className: "text-center"}
       ],
@@ -36,7 +37,7 @@ window.onload = (function () {
         //   }
         // },
         {
-          targets: 7,
+          targets: 8,
           searchable: false,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
@@ -53,7 +54,7 @@ window.onload = (function () {
           }
         },
         { 
-          targets: 8, 
+          targets: 9, 
           orderable:  false
         }
       ],
@@ -111,7 +112,7 @@ window.onload = (function () {
   });
 
   // Change Status
-  $(document).on('click', '.change-academic-exam-paper', function() {
+  $(document).on('click', '.change-academic-course', function() {
     var id = $(this).data('id');
     var status = $(this).data('inverse-status');
     if(id && status)
@@ -121,7 +122,35 @@ window.onload = (function () {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
         type:"post",
-        url: ajaxUpdateAcademicExamPaperUrl,
+        url: ajaxUpdateAcademicCourseUrl,
+        dataType : "json",
+        data: {id:id,status:status},
+        success:function(response){
+          if(response.error) {
+            toastr.error(response.error);
+          } else { 
+            toastr.success(response.success);
+            loadDT(dt_ajax_table, config);
+          }
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown) {
+          toastr.error("Something went wrong! Please try again");
+        }
+      });
+    }   
+  });
+
+  $(document).on('click', '.change-exam-paper', function() {
+    var id = $(this).data('id');
+    var status = $(this).data('inverse-status');
+    if(id && status)
+    {
+      $.ajax({
+        headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type:"post",
+        url: ajaxUpdateExamPaperUrl,
         dataType : "json",
         data: {id:id,status:status},
         success:function(response){

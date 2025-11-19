@@ -126,12 +126,13 @@
       <thead>
         <tr>
           <th>{{ __('adminstaticword.SlNo') }}</th>
-          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}</th>
-          <th>{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}</th>
+          <th>{{ __('adminstaticword.Code') }}</th>
+          <th>{{ __('adminstaticword.Name') }}</th>
           <th>{{ __('adminstaticword.Account') }}</th>
           <th>{{ __('adminstaticword.MarkingScheme') }}</th>
           <th>{{ __('adminstaticword.Grading_Scheme') }}</th>
-          <th>{{ __('adminstaticword.Academic') }} {{ __('adminstaticword.Paper') }}</th>
+          <th>{{ __('adminstaticword.Academic') }} {{ __('adminstaticword.Course') }}</th>
+          <th>{{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }}</th>
           <th>{{ __('adminstaticword.Status') }}</th>
           <th class="text-center">{{ __('adminstaticword.Action') }}</th>
         </tr>
@@ -152,7 +153,8 @@ var page = "{{__('adminstaticword.Course')}}",
     ajaxUrl = "{{route('course-mst.index')}}",
     ajaxUpdateStatusUrl = "{{route('course-mst.change_status')}}";
     ajaxElectivedata = "{{route('course-mst.getDetails')}}";
-    ajaxUpdateAcademicExamPaperUrl = "{{route('course-mst.change_academic_exam_paper_status')}}";
+    ajaxUpdateAcademicCourseUrl = "{{route('course-mst.change_academic_exam_paper_status')}}";
+    ajaxUpdateExamPaperUrl = "{{route('course-mst.change_schedule_exam_paper_status')}}";
 </script>
 <script src='{{asset(theme."assets/page/course_master.js?v=".RELEASE_VERSION)}}'></script>
 <script src='{{asset(theme."assets/page/bulk_import/bulk_upload_course_master.js?v=".RELEASE_VERSION)}}'></script>

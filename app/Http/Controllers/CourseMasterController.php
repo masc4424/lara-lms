@@ -103,7 +103,7 @@ class CourseMasterController extends Controller
           $courses =$courses->where('adm_mst_courses.course_category_id',$request->course_category_id);
         }
 
-        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.non_academic_exam_paper', 'adm_mst_courses.course_name', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name','gmsh.name as marking_scheme','rfh.name as grading_scheme','gmsh.gc_marking_scheme_header_id','rfh.result_formate_header_id',])
+        $courses = $courses->select(['adm_mst_courses.mst_courses_id', 'adm_mst_courses.course_code', 'adm_mst_courses.is_academic_course', 'adm_mst_courses.is_exam_paper', 'adm_mst_courses.course_name', 'adm_mst_courses.is_active','adm_mst_courses.academic_struct_id','atas.name as account_name','gmsh.name as marking_scheme','rfh.name as grading_scheme','gmsh.gc_marking_scheme_header_id','rfh.result_formate_header_id',])
                           ->selectRaw('ROW_NUMBER() OVER(ORDER BY adm_mst_courses.created_at DESC) as Serial');
                            
         $sl = 1;  
@@ -142,8 +142,11 @@ class CourseMasterController extends Controller
           return $row->grading_scheme != null ? '<a href="'.route('master_setup.details', [11, $row->result_formate_header_id]).'">'.$row->grading_scheme.'</a>' : '--';
         })
 
-        ->addColumn('academic_exampaper', function($row){          
-          return $row->non_academic_exam_paper === 'y' ? '<span class="badge  bg-label-success">Yes</span>' : '<span class="badge  bg-label-warning">No</span>';
+        ->addColumn('academic_course', function($row){          
+          return $row->is_academic_course === 'y' ? '<span class="badge  bg-label-warning">Yes</span>' : '<span class="badge  bg-label-success">No</span>';
+        })
+        ->addColumn('exam_paper', function($row){          
+          return $row->is_exam_paper === 'y' ? '<span class="badge  bg-label-warning">Yes</span>' : '<span class="badge  bg-label-success">No</span>';
         })
         ->addColumn('action', function($row) use($ChildAccount,$ParentAccount, $course_master_update, $co_view, $course_master_delete){
           $btn = '';
@@ -169,7 +172,10 @@ class CourseMasterController extends Controller
 
                     //  if(permissionCheck(['course_master_update','All Permission'])) {
 
-                      $btn.= '<a href="javascript:;" class="dropdown-item change-academic-exam-paper" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->non_academic_exam_paper=='n' ? "y" : "n").'">'.($row->non_academic_exam_paper=='n' ? "Mark as Academic Paper" : "Mark as Non Academic Paper").'</a>
+                      $btn.= '<a href="javascript:;" class="dropdown-item change-academic-course" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_academic_course=='n' ? "y" : "n").'">'.($row->is_academic_course=='n' ? "Mark as Academic Course" : "Mark as Non Academic Course").'</a>
+                      <div class="dropdown-divider"></div>';
+
+                      $btn.= '<a href="javascript:;" class="dropdown-item change-exam-paper" data-id="'.$row->mst_courses_id.'" data-inverse-status="'.($row->is_exam_paper=='n' ? "y" : "n").'">'.($row->is_exam_paper=='n' ? "Mark as Exam Paper" : "Mark as Non Exam Paper").'</a>
                       <div class="dropdown-divider"></div>';
                       
                     //  }
@@ -189,7 +195,7 @@ class CourseMasterController extends Controller
         }
           return $btn;
         })
-        ->rawColumns(['sl_no','action','account_name','marking_scheme','grading_scheme','academic_exampaper'])
+        ->rawColumns(['sl_no','action','account_name','marking_scheme','grading_scheme','academic_course','exam_paper'])
         ->make(true);
 
 
@@ -667,7 +673,7 @@ class CourseMasterController extends Controller
   }
 
 
-   public function change_academic_exam_paper_status(Request $request)
+  public function change_academic_exam_paper_status(Request $request)
   {
     // if(!permissionCheck(['course_master_update','All Permission'])) {
     //   return response()->json(['error' => trans('flash.NoPermission')]);
@@ -683,13 +689,45 @@ class CourseMasterController extends Controller
           DB::beginTransaction();
           try {
               $data = MstCourse::findOrFail($request->id);
-              $data->non_academic_exam_paper = $request->status;
+              $data->is_academic_course = $request->status;
               $data->save();
-              ActivityLog::create_activity_log('change status', 'Academic Exam Paper', $request->id);
+              ActivityLog::create_activity_log('change status', 'Academic Course', $request->id);
 
               DB::commit();
-              $status_change = __('adminstaticword.Academic'). ' ' .__('adminstaticword.Exam'). ' ' .__('adminstaticword.Paper'). ' ' .__('adminstaticword.Status');
-              return response()->json(['success' => ($data->non_academic_exam_paper == 'y') ? $status_change.' : '.__('adminstaticword.Yes') : $status_change.' : '.__('adminstaticword.No')]);
+              $status_change = __('adminstaticword.Academic'). ' ' .__('adminstaticword.Course'). ' ' .__('adminstaticword.Status');
+              return response()->json(['success' => ($data->is_academic_course == 'y') ? $status_change.' : '.__('adminstaticword.Yes') : $status_change.' : '.__('adminstaticword.No')]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+  public function change_schedule_exam_paper_status(Request $request)
+  {
+    // if(!permissionCheck(['course_master_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = MstCourse::findOrFail($request->id);
+              $data->is_exam_paper = $request->status;
+              $data->save();
+              ActivityLog::create_activity_log('change status', 'Exam Paper', $request->id);
+
+              DB::commit();
+              $status_change = __('adminstaticword.Exam'). ' ' .__('adminstaticword.Paper'). ' ' .__('adminstaticword.Status');
+              return response()->json(['success' => ($data->is_exam_paper == 'y') ? $status_change.' : '.__('adminstaticword.Yes') : $status_change.' : '.__('adminstaticword.No')]);
           }   
           catch(Exception $e) {   
               DB::rollback(); 

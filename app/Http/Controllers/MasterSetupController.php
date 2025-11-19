@@ -381,7 +381,7 @@ class MasterSetupController extends Controller
       $ParentAccount = CommonModel::parentAccountStructure(Auth::User()->last_login_auth_struct);
       //dd($results);
 
-      $index = 0;
+      $index = 1;
       return DataTables::of($results)
         ->addIndexColumn()
         ->filter(function ($query) use ($request, $header_code) {
