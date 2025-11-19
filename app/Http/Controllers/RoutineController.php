@@ -452,8 +452,8 @@ class RoutineController extends Controller
         'online_platform' => 'required_if:class_mode,on',
         'class_joining_link' => 'required_if:online_platform,3',
         'start_date'=>'required',
-        'begin_at'=>'required',
-        'duration'=>'required'
+        // 'begin_at'=>'required',
+        // 'duration'=>'required'
       ];
       $validator = Validator::make($request->all(),$data, []);
       $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->online_platform)->count();
@@ -547,9 +547,9 @@ class RoutineController extends Controller
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
-          'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
+          //'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
           //'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
-          'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes -1 seconds', $time)),
+          //'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes -1 seconds', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
           'description'=>$description,
@@ -557,15 +557,59 @@ class RoutineController extends Controller
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
         ];//dd($saveData);
+
+        if ($request->begin_at) {
+          $time = strtotime($request->input('begin_at'));
+          $saveData['start_time'] = date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds'));
+        } 
+        if ($request->duration) {
+          $saveData['end_time'] = date("H:i:s", strtotime('+' . $request->input('duration') . ' minutes -1 seconds', $time));
+        }
+
         if($request->isRepetition)
         {
-          $saveData['sun']=$request->input('sun') == 'y' ? 'y' : 'n';
-          $saveData['mon']=$request->input('mon') == 'y' ? 'y' : 'n';
-          $saveData['tue']=$request->input('tue') == 'y' ? 'y' : 'n';
-          $saveData['wed']=$request->input('wed') == 'y' ? 'y' : 'n';
-          $saveData['thu']=$request->input('thu') == 'y' ? 'y' : 'n';
-          $saveData['fri']=$request->input('fri') == 'y' ? 'y' : 'n';
-          $saveData['sat']=$request->input('sat') == 'y' ? 'y' : 'n';
+            // Sunday
+            $saveData['sun'] = $request->input('sun') == 'y' ? 'y' : 'n';
+            if($request->input('sun') == 'y') {
+                $saveData['sun_start_time'] = date("H:i:s", strtotime($request->input('sun_start_time')));
+                $saveData['sun_duration'] = $request->input('sun_duration');
+            }
+            
+            $saveData['mon'] = $request->input('mon') == 'y' ? 'y' : 'n';
+            if($request->input('mon') == 'y') {
+                $saveData['mon_start_time'] = date("H:i:s", strtotime($request->input('mon_start_time')));
+                $saveData['mon_duration'] = $request->input('mon_duration');
+            }
+            
+            $saveData['tue'] = $request->input('tue') == 'y' ? 'y' : 'n';
+            if($request->input('tue') == 'y') {
+                $saveData['tue_start_time'] = date("H:i:s", strtotime($request->input('tue_start_time')));
+                $saveData['tue_duration'] = $request->input('tue_duration');
+            }
+            
+            $saveData['wed'] = $request->input('wed') == 'y' ? 'y' : 'n';
+            if($request->input('wed') == 'y') {
+                $saveData['wed_start_time'] = date("H:i:s", strtotime($request->input('wed_start_time')));
+                $saveData['wed_duration'] = $request->input('wed_duration');
+            }
+            
+            $saveData['thu'] = $request->input('thu') == 'y' ? 'y' : 'n';
+            if($request->input('thu') == 'y') {
+                $saveData['thu_start_time'] = date("H:i:s", strtotime($request->input('thu_start_time')));
+                $saveData['thu_duration'] = $request->input('thu_duration');
+            }
+            
+            $saveData['fri'] = $request->input('fri') == 'y' ? 'y' : 'n';
+            if($request->input('fri') == 'y') {
+                $saveData['fri_start_time'] = date("H:i:s", strtotime($request->input('fri_start_time')));
+                $saveData['fri_duration'] = $request->input('fri_duration');
+            }
+            
+            $saveData['sat'] = $request->input('sat') == 'y' ? 'y' : 'n';
+            if($request->input('sat') == 'y') {
+                $saveData['sat_start_time'] = date("H:i:s", strtotime($request->input('sat_start_time')));
+                $saveData['sat_duration'] = $request->input('sat_duration');
+            }
         }
         else
         {

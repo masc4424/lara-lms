@@ -202,27 +202,7 @@
               </label>
             </div>
           </div>
-          <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
-            @foreach($weekdays as $key => $weekday)
-            <div class="col-md mb-md-0">
-              <div class="form-check custom-option custom-option-icon mb-2">
-                <label class="form-check-label custom-option-content" for="customCheckboxIcon{{$key}}">
-                  <span class="custom-option-body">
-                    <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
-                  </span>
-                  <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}"  
-                  @if(empty(old($weekday)))
-                    ""
-                  @elseif(!empty(old($weekday)) && old($weekday) == 'y')
-                    checked = "checked"
-                  @endif
-                  >
-                </label>
-              </div>
-            </div>
-            @endforeach
-          </div>
-          <div class="row">
+          <div class="row mb-2">
             <div class="col-md-6 mb-2">
               <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
               <div class="form-group">
@@ -242,7 +222,67 @@
               </div>
             </div>
           </div>
-          <div class="row">
+          <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Weekdays</th>
+                    <th>Start Time</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach($weekdays as $key => $weekday)
+                    <tr>
+                      <td>
+                        <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$weekday}}" 
+                          @if(empty(old($weekday)))
+                            ""
+                          @elseif(!empty(old($weekday)) && old($weekday) == 'y')
+                            checked="checked"
+                          @endif
+                        > 
+                      </td>
+                      <td>
+                        {{ucfirst($weekday)}}
+                      </td>
+                      <td>
+                        <div class="form-group">
+                          <input type="text" id="{{$weekday}}_start_time" name="{{$weekday}}_start_time" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old($weekday.'_start_time') }}" disabled>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="form-group">
+                          <input type="number" id="{{$weekday}}_duration" name="{{$weekday}}_duration" class="form-control" placeholder="60" value="{{ old($weekday.'_duration') }}" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" disabled>
+                        </div>
+                      </td>
+                    </tr>
+                  @endforeach
+                </tbody>
+              </table>
+            </div>
+            {{-- @foreach($weekdays as $key => $weekday)
+            <div class="col-md mb-md-0">
+              <div class="form-check custom-option custom-option-icon mb-2">
+                <label class="form-check-label custom-option-content" for="customCheckboxIcon{{$key}}">
+                  <span class="custom-option-body">
+                    <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
+                  </span>
+                  <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}"  
+                  @if(empty(old($weekday)))
+                    ""
+                  @elseif(!empty(old($weekday)) && old($weekday) == 'y')
+                    checked = "checked"
+                  @endif
+                  >
+                </label>
+              </div>
+            </div>
+            @endforeach --}}
+          </div>
+          <div class="row non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
             <div class="col-md mb-md-0">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
@@ -252,7 +292,7 @@
             <div class="col-md mb-md-0">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
-                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="60" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
               </div>
             </div>
           </div>
