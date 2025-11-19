@@ -104,6 +104,18 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="col-md-3 mb-2">
+                        <label class="form-label" for="institute_id">Institute</label>
+                        <select id="institute_id" name="institute_id" class="form-select select2 filter_multi"
+                            data-allow-clear="true"
+                            data-placeholder="Select Institute">
+                            <option value="">Select</option>
+                            @foreach($institutes as $institute)
+                                <option value="{{ $institute->academic_struct_id }}">{{ $institute->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
                 </div>
                 
                 <div class="justify-content-center mt-3 text-center">

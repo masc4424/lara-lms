@@ -43,7 +43,7 @@ class ExaminationEvaluationController extends Controller
                 count(adm_tran_exam_schedule_foil.exam_schedule_foil_id) as total_foil_student,
                 count(aes.assign_exam_student_id) as present_student,
                 v.name as venue_name,
-                c.title as course_name,
+                c.course_name,
                 c.course_code as c_code,
                 adm_tran_exam_schedule_foil.foil_no,
                 CONCAT(en.name," (",es.schedule_title,")") as name,
@@ -75,9 +75,7 @@ class ExaminationEvaluationController extends Controller
               JOIN adm_tran_assign_exam_student as aes on aes.foil_registration_question_papper_id = frqp.foil_registration_question_papper_id and aes.attendence_status ="p"
               JOIN adm_tran_assign_exam_teacher as aet on aet.examination_id = aes.examination_id and aet.teacher_id = '.$teacherId.'
               JOIN adm_tran_examination as ate on ate.examination_id = aes.examination_id
-              JOIN courses AS c
-              ON c.mst_courses_id = esd.mst_courses_id and c.term_id = es.term_id
-
+              JOIN adm_mst_courses AS c ON c.mst_courses_id = esd.mst_courses_id
               JOIN adm_tran_venue as v on v.venue_id = adm_tran_exam_schedule_foil.venue_id
               WHERE `es`.`client_id` = '.Auth::user()->client_id.'
               AND (
@@ -1060,11 +1058,41 @@ class ExaminationEvaluationController extends Controller
                             }
                         }
                         
+                        // Calculate student_score based on max-attempt logic (respecting fallback)
+                        $calc_student_score = 0;
+                        
+                        if ($questions_by_section && $questions_by_section->count() > 0) {
+                            foreach ($questions_by_section as $section_questions) {
+                                $arr = $section_questions->toArray();
+                                $max = $arr[0]['max_attempt_question'] ?? 0;
+                                
+                                if ($max > 0) {
+                                    // Sort by marks obtained (descending) to get highest marks first
+                                    usort($arr, function($a, $b) {
+                                        return ($b['marks_obtain'] ?? 0) <=> ($a['marks_obtain'] ?? 0);
+                                    });
+                                    
+                                    // Take only top N questions based on max_attempt and sum them
+                                    foreach (array_slice($arr, 0, $max) as $q) {
+                                        $calc_student_score += floatval($q['marks_obtain'] ?? 0);
+                                    }
+                                } else {
+                                    // If no max_attempt, sum all marks in section
+                                    foreach ($arr as $q) {
+                                        $calc_student_score += floatval($q['marks_obtain'] ?? 0);
+                                    }
+                                }
+                            }
+                        }
+                        
                         // Set student_data
                         $student_data = $exam_summary;
                         $student_data->exam_method = $exam_method;
                         $student_data->current_assign_exam_teacher_student_id = $current_assign_exam_teacher_student_id;
                         $student_data->current_role_id = $current_role_id;
+                        
+                        // Override student_score with correctly calculated value
+                        $student_data->student_score = $calc_student_score;
                     }
                 } else {
                     return response()->json(['error' => 'This function is only for offline exams']);

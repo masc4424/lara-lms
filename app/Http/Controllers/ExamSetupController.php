@@ -2875,7 +2875,8 @@ class ExamSetupController extends Controller
               //Session::flash('success',trans('flash.Added',['module'=>__('adminstaticword.Assigned')]));
              // Session::flash('success_details',trans('flash.AddedSuccessfully',['title'=>$this->data['per_info']->name]));
               Session::flash('success',trans('flash.DeletedSuccessfully',['title'=>__('adminstaticword.ShowFilesstudent') .' from '. __('adminstaticword.Assign_student')]));
-              return redirect(Route('exam_setup'));
+              // return redirect(Route('exam_setup'));
+              return redirect(Route('exam_setup.assignStudentExam', $examination_id));
               //return redirect(Route('exam_setup.assignQuestionSelection',$per_info->examination_id));
             }
             else

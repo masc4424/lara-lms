@@ -788,13 +788,13 @@
               </li>
               @endif
               
-              @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
+              {{-- @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
               <li class="menu-item {{ Nav::isRoute('student_attendance_sheet_print.attendancesheet_print_view') }}" >
                 <a href="{{route('student_attendance_sheet_print.attendancesheet_print_view')}}" class="menu-link">
                   <div data-i18n="{{ __('adminstaticword.Attandance') }}">{{ __('adminstaticword.Attendance Sheet') }} </div>
                 </a>
               </li>
-              @endif
+              @endif --}}
             </ul>
           </li>
           @endif
