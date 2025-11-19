@@ -964,7 +964,10 @@ function AttendanceBarChartConfig(responseData) {
     dailyData.forEach(item => {
       categories.push(moment(item.date).format('DD/M'));
       // FIX: Use total_routines instead of percentage
-      series.push(parseInt(item.total_routines) || 0);
+      //series.push(parseInt(item.total_routines) || 0);
+      series.push(parseInt(item.present) || 0);
+
+      console.log("Datweee"+item.present);
     });
   } else {
     console.warn('No daily_attendance data found, generating empty chart');
@@ -1031,12 +1034,12 @@ function AttendanceBarChartConfig(responseData) {
         fontFamily: fontFamily
       }
     },
-    series: [{ name: 'Total Routines', data: series }],
+    series: [{ name: 'Total Present Student', data: series }],
     legend: { show: false },
     tooltip: {
       enabled: true,
       // FIX: Update tooltip to show total routines
-      y: { formatter: val => Math.round(val) + ' Routines' },
+      y: { formatter: val => Math.round(val) + ' Students' },
       x: {
         formatter: (value, { dataPointIndex }) =>
           dailyData[dataPointIndex]?.date || categories[dataPointIndex]
@@ -1131,6 +1134,7 @@ function renderAttendanceBarChart(responseData) {
   }
 }
 
+//===========Attendance===========================/
 
 // function renderAttendanceBarChart(responseData) {
 //   let cardColor, headingColor, labelColor, borderColor;
