@@ -256,13 +256,20 @@ class CourseMasterController extends Controller
       $validator = Validator::make($request->all(),$rule,$messages);
       $course_code =$request->course_code;
       /*Unique course code check*/
-      $haveCode = Course::where('course_code',$request->course_code)->where('client_id',Auth::User()->client_id)->count();
-      if($haveCode)
-      {
-        $validator->after(function ($validator) use ($course_code){
-          $validator->errors()->add('Duplicate_course_code', $course_code.' course code already exist in system');
-        });
+      
+      $haveCode = MstCourse::where('course_code', $request->course_code)
+          ->where('client_id', Auth::User()->client_id)
+          ->exists();
+
+      if($haveCode){
+          $validator->after(function ($validator) use ($request){
+              $validator->errors()->add(
+                  'Duplicate_course_code',
+                  $request->course_code.' course code already exist in system'
+              );
+          });
       }
+
       if($validator->fails()) {
         return \Response::json(['errors'=>$validator->errors()]);
       } else {
@@ -369,15 +376,20 @@ class CourseMasterController extends Controller
       $validator = Validator::make($request->all(),$rule);
       $course_code =$request->course_code;
       /*Unique course code check*/
-      $haveCode = Course::where('course_code',$request->course_code)
-      ->where('client_id',Auth::User()->client_id)
-      ->where('mst_courses_id','!=',$id)
-      ->count();
-      if($haveCode)
-      {
-        $validator->after(function ($validator) use ($course_code){
-          $validator->errors()->add('Duplicate_course_code', $course_code.' course code already exist in system');
-        });
+      if ($request->course_code != $MstCourse->course_code) {
+          $haveCode = MstCourse::where('course_code', $request->course_code)
+              ->where('client_id', Auth::user()->client_id)
+              ->where('mst_courses_id', '!=', $id)
+              ->exists();
+
+          if ($haveCode) {
+              $validator->after(function ($validator) use ($request) {
+                  $validator->errors()->add(
+                      'Duplicate_course_code',
+                      $request->course_code . ' course code already exists in the system'
+                  );
+              });
+          }
       }
       if($validator->fails()) {
         return \Response::json(['errors'=>$validator->errors()]);
