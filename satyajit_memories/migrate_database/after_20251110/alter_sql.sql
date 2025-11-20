@@ -65,7 +65,7 @@ ALTER TABLE `adm_tran_examination_schedule` ADD `result_nature` ENUM('r','c') NO
 
 ALTER TABLE `adm_client_settings_value` ADD `student_academic_structure_method` ENUM('up','sos') NOT NULL DEFAULT 'up' COMMENT '\'up\'->univercity program acadimic structure,\'sos\'->\'student onbording academic struture\'' AFTER `over_all_result_process_method`;
 
-
+ALTER TABLE `adm_tran_routine_header` ADD `sun_user_id` INT NULL DEFAULT NULL AFTER `sat_duration`, ADD `mon_user_id` INT NULL DEFAULT NULL AFTER `sun_user_id`, ADD `tue_user_id` INT NULL DEFAULT NULL AFTER `mon_user_id`, ADD `wed_user_id` INT NULL DEFAULT NULL AFTER `tue_user_id`, ADD `thu_user_id` INT NULL DEFAULT NULL AFTER `wed_user_id`, ADD `fri_user_id` INT NULL DEFAULT NULL AFTER `thu_user_id`, ADD `sat_user_id` INT NULL DEFAULT NULL AFTER `fri_user_id`;
 
 -- +++++++ only for piqure ++++
 UPDATE `adm_client_settings_value` SET `student_academic_structure_method` = 'sos' WHERE `adm_client_settings_value`.`settings_value_id` = 1;
