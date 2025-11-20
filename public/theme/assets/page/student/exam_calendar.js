@@ -192,7 +192,7 @@ $( document ).ready(function() {
     }
 
     let calendar = new Calendar(calendarEl, {
-      initialView: 'dayGridMonth',
+      initialView: 'listMonth',
       events: fetchEvents,
       plugins: [dayGridPlugin, interactionPlugin, listPlugin, timegridPlugin],
       editable: false,
