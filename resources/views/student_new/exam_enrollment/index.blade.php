@@ -61,7 +61,7 @@
           </div>
         </div>
         <div class="card-datatable table-responsive">
-            <table id="studentTable" class="datatables-basic table">
+            <table id="studentTable" class="datatables-ajax table">
                 <thead>
                     <tr>
                         <th>Exam Type</th>
@@ -87,5 +87,9 @@
   <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
+<script>
+  var page = "Exam Enrollment",
+      ajaxUrl = "{{ route('student.exam-enrollment.index') }}",
+</script>
 <script src='{{asset(theme."assets/page/student/exam_enrollment.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

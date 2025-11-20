@@ -370,6 +370,10 @@ function showCapturedImageAndVerify() {
 
 function retryWebcamCapture() {
     capturedImageData = null;
+    $('#auth-status-badge')
+        .removeClass('bg-success bg-danger')
+        .addClass('bg-warning')
+        .text('Pending');
     startWebcamCapture();
 }
 
@@ -411,6 +415,11 @@ function submitForVerification() {
 
 function handleVerificationSuccess(message = 'Authentication successful!') {
     isVerified = true;
+
+    $('#auth-status-badge')
+        .removeClass('bg-warning')
+        .addClass('bg-success')
+        .text('Success');
     
     $('#verification-status').html(`
         <div class="alert alert-success">
@@ -430,6 +439,12 @@ function handleVerificationSuccess(message = 'Authentication successful!') {
 }
 
 function handleVerificationError(message) {
+
+    $('#auth-status-badge')
+        .removeClass('bg-warning')
+        .addClass('bg-danger')
+        .text('Failed');
+
     $('#verification-status').html(`
         <div class="alert alert-danger">
             <i class="fas fa-exclamation-triangle me-2"></i>

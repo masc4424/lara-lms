@@ -30,7 +30,10 @@ window.onload = (function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
-      name: $('#name').val(),
+      university_program_id: $('#university_program_id').val(),
+      program_id: $('#program_id').val(),
+      course_id: $('#course_id').val(),
+      // name: $('#name').val(),
       code: $('#code').val(),
       course_type: $('#course_type').val(),
       course_category_id: $('#course_category_id').val(),
