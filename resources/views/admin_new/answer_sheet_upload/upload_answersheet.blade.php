@@ -113,7 +113,7 @@
                             <div class="col-md-3 border-end">
                                 <h6 class="text-primary mb-3">Student Details:</h6>
                                 <div class="mb-2">
-                                    <strong>{{ $student->full_name ?? 'N/A' }}</strong>
+                                    <strong>{{ trim(($student->fname ?? '') . ' ' . ($student->mname ?? '') . ' ' . ($student->lname ?? '')) ?: 'N/A' }}</strong>
                                 </div>
                                 <div class="text-muted small mb-1">
                                     {{ $student->email ?? 'N/A' }}
