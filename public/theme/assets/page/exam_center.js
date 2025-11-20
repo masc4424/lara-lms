@@ -492,6 +492,11 @@ window.onload = (function () {
           $('.modal[data-id="commonModal"] .modal-body').html(data.html);
           $('.modal[data-id="commonModal"]').modal('show');
           loadDatePicker();
+          $('.modal[data-id="commonModal"] select').each(function() {
+            $(this).select2({
+              dropdownParent: $('.modal[data-id="commonModal"]')
+            });
+          });
         }
       },
       error: function(XMLHttpRequest, textStatus, errorThrown) {
