@@ -759,6 +759,9 @@ class StudentSummaryInvigilatorAdminController extends Controller
             $data = AssignExamStudentModel::findOrFail($request->id);
             $data->is_apply_for_reupload_answersheet = $request->status;
             $data->is_answer_sheet_upload = 'n';
+            $data->all_question_one_file_upload = null;
+            $data->annoted_file = null;
+            $data->is_upload_one_pdf = 'n';
 
             $data->save();
             DB::commit();
@@ -898,7 +901,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
           
           // Get student details
           $student = User::where('id', $examLink->user_id)
-              ->select('id', 'full_name', 'email', 'identification_number')
+              ->select('id', 'fname', 'mname', 'lname', 'full_name', 'email', 'identification_number')
               ->first();
           
           // dd($student);
