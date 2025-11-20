@@ -120,22 +120,28 @@ window.onload = (function () {
     (op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
 
-  function toggleRowInputs(checkbox) {
+function toggleRowInputs(checkbox) {
     const row = $(checkbox).closest('tr');
     const beginAtInput = row.find('input[type="text"]');
     const durationInput = row.find('input[type="number"]');
+    const teacherSelect = row.find('select[name$="_user_id"]'); 
     
     if ($(checkbox).is(':checked')) {
       beginAtInput.prop('disabled', false);
       durationInput.prop('disabled', false);
-    } else {
+      teacherSelect.prop('disabled', false);
+    } else{
       beginAtInput.val('').prop('disabled', true);
       durationInput.val('').prop('disabled', true);
+      teacherSelect.val('').prop('disabled', true);
 
       beginAtInput.removeClass('is-invalid');
       durationInput.removeClass('is-invalid');
+      teacherSelect.removeClass('is-invalid');
+      
       beginAtInput.closest('td').find('.invalid-feedback').remove();
       durationInput.closest('td').find('.invalid-feedback').remove();
+      teacherSelect.closest('.form-group').find('.invalid-feedback').remove();
     }
   }
     
@@ -208,12 +214,22 @@ window.onload = (function () {
             return $('#customCheckboxIconsun').is(':checked');
         }
       },
+      sun_user_id: {
+        required: function(element) {
+            return $('#customCheckboxIconsun').is(':checked');
+        }
+      },
       mon_start_time: {
         required: function(element) {
             return $('#customCheckboxIconmon').is(':checked');
         }
       },
       mon_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconmon').is(':checked');
+        }
+      },
+      mon_user_id: {
         required: function(element) {
             return $('#customCheckboxIconmon').is(':checked');
         }
@@ -228,12 +244,22 @@ window.onload = (function () {
             return $('#customCheckboxIcontue').is(':checked');
         }
       },
+      tue_user_id: {
+        required: function(element) {
+            return $('#customCheckboxIcontue').is(':checked');
+        }
+      },
       wed_start_time: {
         required: function(element) {
             return $('#customCheckboxIconwed').is(':checked');
         }
       },
       wed_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconwed').is(':checked');
+        }
+      },
+      wed_user_id: {
         required: function(element) {
             return $('#customCheckboxIconwed').is(':checked');
         }
@@ -248,6 +274,11 @@ window.onload = (function () {
             return $('#customCheckboxIconthu').is(':checked');
         }
       },
+      thu_user_id: {
+        required: function(element) {
+            return $('#customCheckboxIconthu').is(':checked');
+        }
+      },
       fri_start_time: {
         required: function(element) {
             return $('#customCheckboxIconfri').is(':checked');
@@ -258,12 +289,22 @@ window.onload = (function () {
             return $('#customCheckboxIconfri').is(':checked');
         }
       },
+      fri_user_id: {
+        required: function(element) {
+            return $('#customCheckboxIconfri').is(':checked');
+        }
+      },
       sat_start_time: {
         required: function(element) {
             return $('#customCheckboxIconsat').is(':checked');
         }
       },
       sat_duration: {
+        required: function(element) {
+            return $('#customCheckboxIconsat').is(':checked');
+        }
+      },
+      sat_user_id: {
         required: function(element) {
             return $('#customCheckboxIconsat').is(':checked');
         }
@@ -306,11 +347,17 @@ window.onload = (function () {
       sun_duration: {
         required: "Please enter duration for Sunday",
       },
+      sun_user_id: {
+        required: "Please select a teacher for Sunday",
+      },
       mon_start_time: {
         required: "Please enter start time for Monday",
       },
       mon_duration: {
         required: "Please enter duration for Monday",
+      },
+      mon_user_id: {
+        required: "Please select a teacher for Monday",
       },
       tue_start_time: {
         required: "Please enter start time for Tuesday",
@@ -318,11 +365,17 @@ window.onload = (function () {
       tue_duration: {
         required: "Please enter duration for Tuesday",
       },
+      tue_user_id: {
+        required: "Please select a teacher for Tuesday",
+      },
       wed_start_time: {
         required: "Please enter start time for Wednesday",
       },
       wed_duration: {
         required: "Please enter duration for Wednesday",
+      },
+      wed_user_id: {
+        required: "Please select a teacher for Wednesday",
       },
       thu_start_time: {
         required: "Please enter start time for Thursday",
@@ -330,18 +383,27 @@ window.onload = (function () {
       thu_duration: {
         required: "Please enter duration for Thursday",
       },
+      thu_user_id: {
+        required: "Please select a teacher for Thursday",
+      },
       fri_start_time: {
         required: "Please enter start time for Friday",
       },
       fri_duration: {
         required: "Please enter duration for Friday",
       },
+      fri_user_id: {
+        required: "Please select a teacher for Friday",
+      },
       sat_start_time: {
         required: "Please enter start time for Saturday",
       },
       sat_duration: {
         required: "Please enter duration for Saturday",
-      }
+      },
+      sat_user_id: {
+        required: "Please select a teacher for Saturday",
+      },
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {

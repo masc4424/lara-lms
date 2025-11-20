@@ -447,7 +447,7 @@ class RoutineController extends Controller
         'course_id' => 'required',
         'allow_for_all_sections' => 'required',
         'section_id'=>'required_if:allow_for_all_sections,n',
-        'instructor_id'=>'required',
+        //'instructor_id'=>'required',
         'class_mode' => 'required',
         'online_platform' => 'required_if:class_mode,on',
         'class_joining_link' => 'required_if:online_platform,3',
@@ -542,7 +542,7 @@ class RoutineController extends Controller
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
-          'user_id'=>$request->instructor_id,
+          //'user_id'=>$request->instructor_id,
           'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
@@ -566,6 +566,10 @@ class RoutineController extends Controller
           $saveData['end_time'] = date("H:i:s", strtotime('+' . $request->input('duration') . ' minutes -1 seconds', $time));
         }
 
+        if($request->instructor_id){
+          $saveData['user_id'] = $request->instructor_id;
+        }
+
         if($request->isRepetition)
         {
             // Sunday
@@ -573,42 +577,49 @@ class RoutineController extends Controller
             if($request->input('sun') == 'y') {
                 $saveData['sun_start_time'] = date("H:i:s", strtotime($request->input('sun_start_time')));
                 $saveData['sun_duration'] = $request->input('sun_duration');
+                $saveData['sun_user_id'] = $request->input('sun_user_id');
             }
             
             $saveData['mon'] = $request->input('mon') == 'y' ? 'y' : 'n';
             if($request->input('mon') == 'y') {
                 $saveData['mon_start_time'] = date("H:i:s", strtotime($request->input('mon_start_time')));
                 $saveData['mon_duration'] = $request->input('mon_duration');
+                $saveData['mon_user_id'] = $request->input('mon_user_id');
             }
             
             $saveData['tue'] = $request->input('tue') == 'y' ? 'y' : 'n';
             if($request->input('tue') == 'y') {
                 $saveData['tue_start_time'] = date("H:i:s", strtotime($request->input('tue_start_time')));
                 $saveData['tue_duration'] = $request->input('tue_duration');
+                $saveData['tue_user_id'] = $request->input('tue_user_id');
             }
             
             $saveData['wed'] = $request->input('wed') == 'y' ? 'y' : 'n';
             if($request->input('wed') == 'y') {
                 $saveData['wed_start_time'] = date("H:i:s", strtotime($request->input('wed_start_time')));
                 $saveData['wed_duration'] = $request->input('wed_duration');
+                $saveData['wed_user_id'] = $request->input('wed_user_id');
             }
             
             $saveData['thu'] = $request->input('thu') == 'y' ? 'y' : 'n';
             if($request->input('thu') == 'y') {
                 $saveData['thu_start_time'] = date("H:i:s", strtotime($request->input('thu_start_time')));
                 $saveData['thu_duration'] = $request->input('thu_duration');
+                $saveData['thu_user_id'] = $request->input('thu_user_id');
             }
             
             $saveData['fri'] = $request->input('fri') == 'y' ? 'y' : 'n';
             if($request->input('fri') == 'y') {
                 $saveData['fri_start_time'] = date("H:i:s", strtotime($request->input('fri_start_time')));
                 $saveData['fri_duration'] = $request->input('fri_duration');
+                $saveData['fri_user_id'] = $request->input('fri_user_id');
             }
             
             $saveData['sat'] = $request->input('sat') == 'y' ? 'y' : 'n';
             if($request->input('sat') == 'y') {
                 $saveData['sat_start_time'] = date("H:i:s", strtotime($request->input('sat_start_time')));
                 $saveData['sat_duration'] = $request->input('sat_duration');
+                $saveData['sat_user_id'] = $request->input('sat_user_id');
             }
         }
         else

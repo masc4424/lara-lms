@@ -149,14 +149,14 @@
             </div>
 
 
-            <div class="col-md-3">
+            {{-- <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
                 <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
                 </select>
               </div>
-            </div>
+            </div> --}}
           </div>
         </div>
       </div>
@@ -231,6 +231,7 @@
                     <th>Weekdays</th>
                     <th>Start Time</th>
                     <th>Duration</th>
+                    <th>Teacher</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -258,6 +259,13 @@
                           <input type="number" id="{{$weekday}}_duration" name="{{$weekday}}_duration" class="form-control" placeholder="60" value="{{ old($weekday.'_duration') }}" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" disabled>
                         </div>
                       </td>
+                      <td>
+                        <div class="form-group">
+                          <select id="{{$weekday}}_user_id" name="{{ $weekday }}_user_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}" disabled>
+                            <option value="">{{ __('adminstaticword.Teacher') }}</option>
+                          </select>
+                        </div>
+                      </td>
                     </tr>
                   @endforeach
                 </tbody>
@@ -283,16 +291,24 @@
             @endforeach --}}
           </div>
           <div class="row non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
-            <div class="col-md mb-md-0">
+            <div class="col-md-4 mb-md-0">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
                 <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
               </div>
             </div>
-            <div class="col-md mb-md-0">
+            <div class="col-md-4 mb-md-0">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
                 <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+              </div>
+            </div>
+            <div class="col-md-4 mb-md-0">
+              <div class="form-group mb-3">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
+                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
+                  <option value="">{{ __('adminstaticword.Teacher') }}</option>
+                </select>
               </div>
             </div>
           </div>
