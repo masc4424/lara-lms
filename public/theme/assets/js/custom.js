@@ -1,18 +1,31 @@
 
 
 'use strict';
+
 (function () {
   $(document).on('change', 'select.filter_data', function() {
     var data = {};
 
-    var nextElement = $('select#'+$(this).data('next-id')),
+    var identifier = $(this).data('identifier');
+    if (typeof identifier === "undefined" || identifier === null || identifier === "") {
+      identifier = 'id';
+    }
+    var identifierValue = identifier=='class' ? '.' : '#';
+
+    var nextElement = $('select'+identifierValue+$(this).data('next-id')),
         nextElementId = $(this).attr('data-next-value'),
         ajaxUrl = $(this).data('next-url');
-        if($(this).attr('data-id')) {
-          data[$(this).attr('data-id')] = $(this).val();
-        } else {
-          data[$(this).attr('id')] = $(this).val();
-        }
+
+    var successNextElement = $('select'+identifierValue+$(this).data('success-next-id')),
+        successNextElementId = $(this).data('success-next-value'),
+        successAjaxUrl = $(this).data('success-next-url');
+
+    if($(this).attr('data-id')) {
+      data[$(this).attr('data-id')] = $(this).val();
+    } else {
+      data[$(this).attr('id')] = $(this).val();
+    }
+
     if(nextElement.length>0 && $(this).val()) 
     {
       $.ajax({
@@ -22,10 +35,10 @@
         url: ajaxUrl,
         dataType: "json",
         data: data,
-        success:function(data){
+        success:function(responseNextData){
           var isFirst = true;
           var html = "<option value=''>Select</option>";
-          $.each(data, function(id, value) {
+          $.each(responseNextData, function(id, value) {
             html+= "<option value='"+id+"'"
             if(nextElementId && (id==nextElementId || (nextElementId=='first' && isFirst==true))) {
               html+= " selected"
@@ -37,7 +50,39 @@
           if(nextElementId) {
             nextElement.change();
           }
-          
+          if(successNextElement.length>0) 
+          {
+            $.ajax({
+              headers: {
+              'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+              },
+              url: successAjaxUrl,
+              dataType: "json",
+              data: data,
+              success:function(responseSuccessNextData){
+                var isFirst = true;
+                var html = "<option value=''>Select</option>";
+                $.each(responseSuccessNextData, function(id, value) {
+                  html+= "<option value='"+id+"'"
+                  if(successNextElementId && (id==successNextElementId || (successNextElementId=='first' && isFirst==true))) {
+                    html+= " selected"
+                  }
+                  html+= ">"+value+"</option>"
+                  isFirst = false;
+                })
+                successNextElement.html(html);
+                if(successNextElementId) {
+                  successNextElement.change();
+                }
+                
+              }
+            });
+          }
+          else
+          {
+            successNextElement.empty();
+            successNextElement.val('').change();
+          } 
         }
       });
     }
@@ -54,11 +99,18 @@
     } else {
       var filter_multi = $('.filter_multi');
     }
-    var nextElement = $('select#'+$(this).data('next-id')),
+
+    var identifier = $(this).data('identifier');
+    if (typeof identifier === "undefined" || identifier === null || identifier === "") {
+      identifier = 'id';
+    }
+    var identifierValue = identifier=='class' ? '.' : '#';
+
+    var nextElement = $('select'+identifierValue+$(this).data('next-id')),
         nextElementId = $(this).data('next-value'),
         ajaxUrl = $(this).data('next-url');
 
-    var successNextElement = $('select#'+$(this).data('success-next-id')),
+    var successNextElement = $('select'+identifierValue+$(this).data('success-next-id')),
         successNextElementId = $(this).data('success-next-value'),
         successAjaxUrl = $(this).data('success-next-url');
 
@@ -79,10 +131,10 @@
         url: ajaxUrl,
         dataType: "json",
         data: data,
-        success:function(data){
+        success:function(responseNextData){
           var isFirst = true;
           var html = "<option value=''>Select</option>";
-          $.each(data, function(id, value) {
+          $.each(responseNextData, function(id, value) {
             html+= "<option value='"+id+"'"
             if(typeof nextElementId === 'string' && nextElementId.includes(',')) {
                 // nextElementId is a comma-separated string
