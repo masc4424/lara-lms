@@ -123,7 +123,7 @@
             <div class="col-md-4">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Section') }} <span class="text-danger">*</span></label>
-                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-next-id="instructor_id" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" 
+                <select id="section_id" name="section_id[]" class="form-select filter_multi select2" data-identifier="class" data-next-id="faculty" data-next-url="{{route('ajax.get_teacher_bysections')}}" data-next-value="{{old('instructor_id')}}" 
                 
                 data-success-next-id="group_id" data-success-next-url="{{route('ajax.get_group_bysections')}}" 
                 
@@ -261,7 +261,7 @@
                       </td>
                       <td>
                         <div class="form-group">
-                          <select id="{{$weekday}}_user_id" name="{{ $weekday }}_user_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}" disabled>
+                          <select id="{{$weekday}}_user_id" name="{{ $weekday }}_user_id" class="form-select select2 faculty" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}" disabled>
                             <option value="">{{ __('adminstaticword.Teacher') }}</option>
                           </select>
                         </div>
@@ -306,7 +306,7 @@
             <div class="col-md-4 mb-md-0">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
-                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
+                <select id="instructor_id" name="instructor_id" class="form-select select2 faculty" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
                 </select>
               </div>

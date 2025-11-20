@@ -106,21 +106,30 @@ window.onload = (function () {
     (cm=='on' && op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
 
-  $('input[name="isRepetition"]').on('change', function (e) {
-    ($(this).is(':checked')) ? $(".repetition-fields").removeClass('d-none') : $(".repetition-fields").addClass('d-none');
-    // ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', ''); // Close for product requirement (Prashant + Satyajit)
-  });
+$('input[name="isRepetition"]').on('change', function (e) {
+    if ($(this).is(':checked')) {
+        $(".repetition-fields").removeClass('d-none');
+        $(".non-repetition-fields").addClass('d-none').find('input, textarea').val('');
+        $(".non-repetition-fields").find('select').val('').trigger('change'); 
+    } else {
+        $(".repetition-fields").addClass('d-none').find('input, textarea').val('');
+        $(".non-repetition-fields").removeClass('d-none');
+        $(".repetition-fields").find('select').val('').trigger('change'); 
 
-  $('input[name="isRepetition"]').on('change', function (e) {
-    ($(this).is(':checked')) ? $(".non-repetition-fields").addClass('d-none') : $(".non-repetition-fields").removeClass('d-none');
-  });
+        $(".repetition-fields").find('input[type="checkbox"].repetition_week').prop('checked', false);
+
+         $('.repetition_week').each(function() {
+            toggleRowInputs(this);
+        });
+    }
+});
 
   $('input[name="online_platform"]').on('change', function (e) {
     var op = $('input[name="online_platform"]:checked').val();
     (op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
 
-function toggleRowInputs(checkbox) {
+  function toggleRowInputs(checkbox) {
     const row = $(checkbox).closest('tr');
     const beginAtInput = row.find('input[type="text"]');
     const durationInput = row.find('input[type="number"]');
@@ -133,7 +142,7 @@ function toggleRowInputs(checkbox) {
     } else{
       beginAtInput.val('').prop('disabled', true);
       durationInput.val('').prop('disabled', true);
-      teacherSelect.val('').prop('disabled', true);
+      teacherSelect.val('').trigger('change').prop('disabled', true);
 
       beginAtInput.removeClass('is-invalid');
       durationInput.removeClass('is-invalid');
