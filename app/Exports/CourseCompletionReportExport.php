@@ -113,6 +113,10 @@ class CourseCompletionReportExport implements
             )";
             $params[] = $request->input('rcountry_id');
         }
+        if ($request->institute_id) {
+            $query .= " AND t4.academic_struct_id = ?";
+            $params[] = $request->institute_id;
+        }
         
         $rows = DB::select($query, $params);
 
