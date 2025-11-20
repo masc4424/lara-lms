@@ -95,25 +95,30 @@
                     
                     <div class="col-md-3 mb-2">
                         <label class="form-label" for="rcity_id">{{ __('adminstaticword.City') }}</label>
-                        <select id="rcity_id" name="rcity_id" class="form-select select2" 
-                            data-allow-clear="true" 
-                            data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.City') }}">
-                            <option value="">{{ __('adminstaticword.Select') }}</option>
+                       
+                        <select id="rcity_id" name="rcity_id" 
+                            class="form-select select2 filter_data"
+                            data-id="parent_academic_struct_id"
+                            data-next-url="{{ route('ajax.getInstitutesFromCity') }}"
+                            data-next-id="institute_id"
+                            data-allow-clear="true"
+                            data-placeholder="Select City">
+                            <option value="">Select</option>
                             @foreach ($cities as $c)
-                                <option value="{{ $c->id }}">{{ $c->name }}</option>
+                                <option value="{{ $c->academic_struct_id }}">{{ $c->name }}</option>
                             @endforeach
                         </select>
+
                     </div>
                     <div class="col-md-3 mb-2">
                         <label class="form-label" for="institute_id">Institute</label>
-                        <select id="institute_id" name="institute_id" class="form-select select2 filter_multi"
+                        <select id="institute_id" name="institute_id"
+                            class="form-select select2 filter_data"
                             data-allow-clear="true"
                             data-placeholder="Select Institute">
                             <option value="">Select</option>
-                            @foreach($institutes as $institute)
-                                <option value="{{ $institute->academic_struct_id }}">{{ $institute->name }}</option>
-                            @endforeach
                         </select>
+
                     </div>
 
                 </div>
