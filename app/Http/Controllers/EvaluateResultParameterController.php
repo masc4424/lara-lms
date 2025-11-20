@@ -42,17 +42,25 @@ class EvaluateResultParameterController extends Controller
     }
     $this->data['academic_structure'] = AcademicStructModel::get_acccount_structure();   
     $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-
+    $program_id = $request->input('program_id');
     if ($request->ajax()) {
       try {
-        $courses = Course::leftJoin('adm_mst_result_formate_marks_divition as rfmd', 'rfmd.course_id', '=', 'courses.id')
+        $courses = Course::join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'courses.mst_courses_id')
+          ->leftjoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
+          ->leftJoin('adm_mst_result_formate_marks_divition as rfmd', 'rfmd.course_id', '=', 'courses.id')
           ->leftJoin('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
           ->leftJoin('adm_gc_marking_scheme_mst_course as msc', 'msc.mst_course_id', '=', 'courses.mst_courses_id')
           ->leftJoin('adm_mst_gc_marking_scheme_header as msh', 'msh.gc_marking_scheme_header_id', '=', 'msc.gc_marking_scheme_header_id')
           ->where('courses.client_id', Auth::User()->client_id);
     
-        if($request->name) {
-          $courses = $courses->where('courses.title','like','%'.$request->name.'%');
+        if ($request->university_program_id) {
+          $courses->where('upc.university_program_id', $request->university_program_id);
+        }
+        if ($request->program_id) {
+          $courses->where('upcs.program_id', $request->program_id);
+        }
+        if($request->course_id) {
+          $courses = $courses->where('courses.id', $request->course_id);
         }
         if($request->code) {
           $courses = $courses->where('courses.course_code','like','%'.$request->code.'%');
@@ -135,6 +143,7 @@ class EvaluateResultParameterController extends Controller
       }     
     }
     else {
+      $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['course_types'] = CourseTypeModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $this->data['grding_scheme'] = ResultFormateHeaderModel::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
       $this->data['marking_scheme'] = MarkingSchemeHeader::where('client_id', '=' ,Auth::User()->client_id)->where('is_active', 'y')->get();
@@ -149,6 +158,7 @@ class EvaluateResultParameterController extends Controller
           ->where('courses.client_id', Auth::user()->client_id)
           ->whereNull('msc.gc_marking_scheme_header_id')
           ->count();
+      $this->data['program_id'] = $program_id;
       return view(theme_admin.'.evaluate_result_parameter.index', $this->data);
     }
   }
