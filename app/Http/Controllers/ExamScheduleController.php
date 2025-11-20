@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Gate;
 
@@ -262,13 +263,16 @@ class ExamScheduleController extends Controller
   {
     if($request->isMethod('post')) {
       $validator = Validator::make($request->all(), [
-        'schedule_title' => 'required',
+        'schedule_title' => [
+          'required',
+          Rule::unique('adm_tran_examination_schedule', 'schedule_title')
+            ->where(fn($q) => $q->where('client_id', Auth::user()->client_id)),
+        ],
         'start_date' => 'required',
         'end_date' => 'required',
         'application_end_date' => 'required',
         'term_id' => 'required',
         'is_graded' => 'required',
-        // 'examination_configuration_id' => 'required'
       ]);
       if($validator->fails()) {
         return back()->withErrors($validator)->withInput();
@@ -290,6 +294,7 @@ class ExamScheduleController extends Controller
           $input = [
             'examination_name_id' => $request->examination_name_id,
             'is_graded_exam' => $request->is_graded,
+            'result_nature' => $request->result_nature,
             'schedule_title' => $request->schedule_title,
             'start_date' => Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
             'end_date' => Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d'),
@@ -298,7 +303,7 @@ class ExamScheduleController extends Controller
                 ? $request->is_rejected_application_completion_allow
                 : 'n',
             'term_id' => $request->term_id,
-            'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
+            // 'degree_type_id' => (($request->degree_type_id) ? $request->degree_type_id : NULL),
             'schedule_dec' => (($request->schedule_dec) ? $request->schedule_dec : NULL),
             'publish_date' => (($request->publish_date) ? Carbon::createFromFormat('d-m-Y',$request->publish_date)->format('Y-m-d') : NULL),
             'is_modified_schedule' => $request->has('is_modified_schedule')
@@ -313,17 +318,17 @@ class ExamScheduleController extends Controller
           ];
           $ExamScheduleId = ExamScheduleModel::insertGetId($input);
 
-          if ($request->has('award_ids')) {
-            foreach ($request->award_ids as $award_id) {
-                ExamScheduleAwardModel::create([
-                    'examination_schedule_id' => $ExamScheduleId,
-                    'award_id' => $award_id,  
-                    'client_id' => Auth::user()->client_id,
-                    'is_active' => 'y',
-                    'created_by' => Auth::user()->id
-                ]);
-            }
-          }
+          // if ($request->has('award_ids')) {
+          //   foreach ($request->award_ids as $award_id) {
+          //       ExamScheduleAwardModel::create([
+          //           'examination_schedule_id' => $ExamScheduleId,
+          //           'award_id' => $award_id,  
+          //           'client_id' => Auth::user()->client_id,
+          //           'is_active' => 'y',
+          //           'created_by' => Auth::user()->id
+          //       ]);
+          //   }
+          // }
 
 
           if ($request->has('program_ids')) {
