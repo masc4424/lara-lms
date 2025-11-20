@@ -44,3 +44,28 @@ ALTER TABLE `adm_mst_courses` CHANGE `non_academic_exam_paper` `is_academic_cour
 ALTER TABLE `adm_mst_courses` ADD `is_exam_paper` ENUM('y','n') NOT NULL DEFAULT 'y' AFTER `is_academic_course`;
 
 ALTER TABLE `adm_tran_examination_schedule` ADD `result_nature` ENUM('r','c') NOT NULL DEFAULT 'r' COMMENT 'r=Regular,c=Custom' AFTER `is_graded_exam`;
+
+ALTER TABLE
+    `adm_tran_routine_header` ADD `sun_start_time` TIME NULL DEFAULT NULL AFTER `end_time`,
+    ADD `sun_duration` INT NULL DEFAULT NULL AFTER `sun_start_time`,
+    ADD `mon_start_time` TIME NULL DEFAULT NULL AFTER `sun_duration`,
+    ADD `mon_duration` INT NULL DEFAULT NULL AFTER `mon_start_time`,
+    ADD `tue_start_time` TIME NULL DEFAULT NULL AFTER `mon_duration`,
+    ADD `tue_duration` INT NULL DEFAULT NULL AFTER `tue_start_time`,
+    ADD `wed_start_time` TIME NULL DEFAULT NULL AFTER `tue_duration`,
+    ADD `wed_duration` INT NULL DEFAULT NULL AFTER `wed_start_time`,
+    ADD `thu_start_time` TIME NULL DEFAULT NULL AFTER `wed_duration`,
+    ADD `thu_duration` INT NULL DEFAULT NULL AFTER `thu_start_time`,
+    ADD `fri_start_time` TIME NULL DEFAULT NULL AFTER `thu_duration`,
+    ADD `fri_duration` INT NULL DEFAULT NULL AFTER `fri_start_time`,
+    ADD `sat_start_time` TIME NULL DEFAULT NULL AFTER `fri_duration`,
+    ADD `sat_duration` INT NULL DEFAULT NULL AFTER `sat_start_time`;
+
+ALTER TABLE `adm_tran_examination_schedule` ADD `result_nature` ENUM('r','c') NOT NULL DEFAULT 'r' COMMENT 'r=Regular,c=Custom' AFTER `is_graded_exam`;
+
+ALTER TABLE `adm_client_settings_value` ADD `student_academic_structure_method` ENUM('up','sos') NOT NULL DEFAULT 'up' COMMENT '\'up\'->univercity program acadimic structure,\'sos\'->\'student onbording academic struture\'' AFTER `over_all_result_process_method`;
+
+
+
+-- +++++++ only for piqure ++++
+UPDATE `adm_client_settings_value` SET `student_academic_structure_method` = 'sos' WHERE `adm_client_settings_value`.`settings_value_id` = 1;
