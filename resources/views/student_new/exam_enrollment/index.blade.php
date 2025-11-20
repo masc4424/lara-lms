@@ -89,7 +89,7 @@
 @section('scripts')
 <script>
   var page = "Exam Enrollment",
-      ajaxUrl = "{{ route('student.exam-enrollment.index') }}",
+      ajaxUrl = "{{ route('student.exam-enrollment.index') }}";
 </script>
 <script src='{{asset(theme."assets/page/student/exam_enrollment.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
