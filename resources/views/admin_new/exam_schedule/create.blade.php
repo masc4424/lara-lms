@@ -40,7 +40,16 @@
 </div>
 @php Session::forget('success'); @endphp
 @endif
-
+@if ($errors->any())
+<div class="alert alert-danger">
+    <strong>Whoops!</strong> There were some problems.<br><br>
+    <ul>
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mt-2 mb-2">
@@ -61,14 +70,25 @@
             <hr class="mt-0" />
           </div>
           <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label class="form-label" for="is_graded">Is Graded <span class="text-danger">*</span></label>
               <div class="form-group mt-1 mb-3">
                 <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
-                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_yes" value="y" checked>
+                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_yes" value="y" {{ old('is_graded', 'y') == 'y' ? 'checked' : '' }}>
                   <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_yes">{{ __('adminstaticword.Yes') }}</label>
-                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_no" value="n">
+                  <input type="radio" class="btn-check" name="is_graded" id="is_graded_no" value="n" {{ old('is_graded') == 'n' ? 'checked' : '' }}>
                   <label class="btn btn-outline-primary btn-sm waves-effect" for="is_graded_no">{{ __('adminstaticword.No') }}</label>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="result_nature">Result Process Applicable for <span class="text-danger">*</span></label>
+              <div class="form-group mt-1 mb-3">
+                <div class="btn-group" role="group" aria-label="Basic radio toggle button group">
+                  <input type="radio" class="btn-check" name="result_nature" id="regular_result" value="r" {{ old('result_nature', 'r') == 'r' ? 'checked' : '' }}>
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="regular_result">Regular</label>
+                  <input type="radio" class="btn-check" name="result_nature" id="custom_marks_result" value="c" {{ old('result_nature') == 'c' ? 'checked' : '' }}>
+                  <label class="btn btn-outline-primary btn-sm waves-effect" for="custom_marks_result">Custom Marks</label>
                 </div>
               </div>
             </div>
@@ -80,74 +100,49 @@
                 <option value="mf">{{ __('adminstaticword.Manually') }} {{ __('adminstaticword.Formate') }}</option>
               </select>
             </div> !--}}
-            <div class="col-md-4">
+            <div class="col-md-3">
               <div class="form-group" id="from_template">
                 <label class="form-label" for="template_name">Select Template </label>
                 <select id="examination_configuration_id" name="examination_configuration_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select Template">
                   <option value="">Select Template</option>
                   @foreach($template_list as $key=>$value)
-                  <option value="{{$value->id}}">{{$value->name}}</option>
+                  <option value="{{$value->id}}" {{ old('examination_configuration_id') == $value->id ? 'selected' : '' }}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
 						</div>
-            <div class="col-md-4 position-relative z-3">
+            <div class="col-md-3 position-relative z-3">
               <label for="emailBackdrop" class="form-label">
-                {{ __('adminstaticword.Examination') }} <span class="text-danger">*</span>
+                {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Module') }} <span class="text-danger">*</span>
               </label>
               <div class="form-group mb-3">
                 <select id="examination_name_id" name="examination_name_id"
                   class="form-select select2"
                   data-allow-clear="true"
-                  data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }}">
+                  data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Module') }}">
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}</option>
                   @foreach($schedule_names as $value)
-                    <option value="{{$value->examination_name_id}}">{{$value->name}}</option>
+                    <option value="{{$value->examination_name_id}}" {{ old('examination_name_id') == $value->examination_name_id ? 'selected' : '' }}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }} <span class="text-danger">*</span></label>
-                <input type="text" id="schedule_title" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}" name="schedule_title" />
+                <input type="text" id="schedule_title" class="form-control" maxlength="150" required placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Title') }}" name="schedule_title" value="{{ old('schedule_title') }}" />
               </div>
             </div>
-            <!-- 1. Student Application End Date -->
-            {{-- Application End Date --}}
-            <div class="col-md-4">
+            <!-- 1. Start Date -->
+            {{-- Start Date --}}
+            <div class="col-md-3">
               <label for="application_end_date" class="form-label">
-                Student Application End Date <span class="text-danger">*</span>
+                Schedule Starts On <span class="text-danger">*</span>
               </label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker datepicker-disable-past has-end-datepicker"
                     id="datepickerApplication"
                     data-enddatepicker="#datepickerStart">
-                  <input type="text"
-                        id="application_end_date"
-                        name="application_end_date"
-                        class="form-control"
-                        placeholder="DD-MM-YYYY"
-                        value="{{ old('application_end_date') }}"
-                        autocomplete="off"
-                        data-input>
-                  <span class="input-group-text cursor-pointer" data-toggle>
-                    <i class="ti ti-calendar ti-sm"></i>
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {{-- Start Date --}}
-            <div class="col-md-4">
-              <label for="start_date" class="form-label">
-                Schedule Starts On <span class="text-danger">*</span>
-              </label>
-              <div class="form-group mb-3">
-                <div class="input-group datepicker has-end-datepicker"
-                    id="datepickerStart"
-                    data-startafter="#application_end_date"
-                    data-enddatepicker="#datepickerEnd">
                   <input type="text"
                         id="start_date"
                         name="start_date"
@@ -163,15 +158,40 @@
               </div>
             </div>
 
+            {{-- Application End Date --}}
+            <div class="col-md-3">
+              <label for="application_end_date" class="form-label">
+                Student Application End Date <span class="text-danger">*</span>
+              </label>
+              <div class="form-group mb-3">
+                <div class="input-group datepicker has-end-datepicker"
+                    id="datepickerStart"
+                    data-startafter="#start_date"
+                    data-enddatepicker="#datepickerEnd">
+                  <input type="text"
+                        id="application_end_date"
+                        name="application_end_date"
+                        class="form-control"
+                        placeholder="DD-MM-YYYY"
+                        value="{{ old('application_end_date') }}"
+                        autocomplete="off"
+                        data-input>
+                  <span class="input-group-text cursor-pointer" data-toggle>
+                    <i class="ti ti-calendar ti-sm"></i>
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {{-- End Date --}}
-            <div class="col-md-4">
+            <div class="col-md-3">
               <label for="end_date" class="form-label">
                 Schedule Ends On <span class="text-danger">*</span>
               </label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker"
                     id="datepickerEnd"
-                    data-startafter="#start_date">
+                    data-startafter="#application_end_date">
                   <input type="text"
                         id="end_date"
                         name="end_date"
@@ -192,7 +212,7 @@
                 <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Term') }}</option>
                   @foreach($terms as $key => $value)
-                  <option value="{{ $value->term_id }}">{{ $value->term_name }}</option>
+                  <option value="{{ $value->term_id }}" {{ old('term_id') == $value->term_id ? 'selected' : '' }}>{{ $value->term_name }}</option>
                   @endforeach
                 </select>
               </div>
@@ -204,14 +224,14 @@
                 <select id="program_id" name="program_ids[]" class="form-select filter_data select2" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramBySemester')}}" data-next-value="" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}" multiple>
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
                   @foreach($programs as $value)
-                  <option value="{{$value->program_id}}">{{$value->name}}</option>
+                  <option value="{{$value->program_id}}" {{ (collect(old('program_ids'))->contains($value->program_id)) ? 'selected':'' }}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
             </div>
 
 
-            <div class="col-md-4">
+            <!-- <div class="col-md-4">
               <label for="emailBackdrop" class="form-label">{{ __('adminstaticword.Award') }} </label>
               <div class="form-group mb-3">
                 <select id="award_id" name="award_ids[]" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}" multiple>                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Award') }}</option>
@@ -232,7 +252,7 @@
                   @endforeach
                 </select>
               </div>
-            </div>
+            </div> -->
         
             <div class="col-md-4">
               <label for="university_program_id" class="form-label">
@@ -242,7 +262,7 @@
                 <select id="university_program_id" name="university_program_ids[]" class="form-select select2" multiple="multiple" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" aria-label="{{ __('adminstaticword.Program') }}">
                 <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @foreach($university_program_list as $value)
-                  <option value="{{$value->university_program_id}}">{{$value->name}}</option>
+                  <option value="{{$value->university_program_id}}" {{ (collect(old('university_program_ids'))->contains($value->university_program_id)) ? 'selected':'' }}>{{$value->name}}</option>
                   @endforeach
                 </select>
               </div>
@@ -265,7 +285,7 @@
               <label for="publish_date" class="form-label">{{ __('adminstaticword.Publish') }} {{ __('adminstaticword.Date') }} <span class="text-danger">*</span></label>
               <div class="form-group mb-3">
                 <div class="input-group datepicker-disable-past datepicker" id="datepickerStart">
-                  <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="" autocomplete="off" data-input>
+                  <input type="text" id="publish_date" name="publish_date" class="form-control" placeholder="DD-MM-YYYY" value="{{ old('publish_date') }}" autocomplete="off" data-input>
                   <span class="input-group-text cursor-pointer" data-toggle><i class="ti ti-calendar ti-sm"></i></span>
                 </div>
               </div>

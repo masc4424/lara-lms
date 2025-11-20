@@ -14,6 +14,7 @@ class ExamScheduleModel extends Model
   protected $fillable = [
         'examination_name_id',
         'is_graded_exam',
+        'result_nature',
         'schedule_title',
         'start_date',
         'end_date',

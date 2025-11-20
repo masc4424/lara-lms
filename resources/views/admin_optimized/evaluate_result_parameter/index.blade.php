@@ -81,13 +81,29 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-4 mb-4">
-              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
+            <div class="col-md-4 mb-3">
+						  <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}" data-next-id="program_id" data-next-url="{{route('ajax.getTermCategoryByProgram')}}" data-next-value="{{$program_id}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
+                @foreach($university_programs as $program)
+                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                @endforeach
+              </select>
             </div>
-            <div class="col-md-4 mb-4">
-              <input type="text" name="code" id="code" value="" placeholder="Code" class="form-control" maxlength="15">
+            <div class="col-md-4 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.semester')}}" data-next-id="course_id" data-next-url="{{route('ajax.getCourseByUnivProgramAndProgram')}}">
+              </select>
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-4 mb-3">
+              <select id="course_id" class="form-select select2" name="mst_courses_id" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Course')}}">
+              </select>
+            </div>
+            {{-- <div class="col-md-4 mb-4">
+              <input type="text" name="name" id="name" value="" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Name') }}" class="form-control" maxlength="30">
+            </div> --}}
+            <div class="col-md-4 mb-3">
+              <input type="text" name="code" id="code" value="" placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.Code') }}" class="form-control" maxlength="15">
+            </div>
+            <div class="col-md-4 mb-3">
               <select id="course_type" name="course_type" data-allow-clear="true" data-placeholder="Course Types" class="form-select select2">
                 <option value="">All Course Types</option>
                 @foreach ($course_types as $courseType)
@@ -95,7 +111,7 @@
                 @endforeach
               </select>
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-4 mb-3">
               <select id="course_category_id" name="course_category_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}">
                 <option value="">{{ __('adminstaticword.Course') }} {{ __('adminstaticword.category') }}</option> 
                 @foreach($course_category_list as $course_category)
@@ -103,7 +119,7 @@
                 @endforeach
               </select>
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-4 mb-3">
               <select id="result_formate_header_id" name="result_formate_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Grading_Scheme') }}" required>
                 <option value="">{{ __('adminstaticword.Grading_Scheme') }}</option>
                 @foreach($grding_scheme as $key=>$value)
@@ -112,7 +128,7 @@
                 <option value="no_grading_scheme_applied">{{ __('adminstaticword.No') }} {{ __('adminstaticword.Grading_Scheme') }} applied to course</option>
               </select>
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-4 mb-3">
               <select id="gc_marking_scheme_header_id" name="gc_marking_scheme_header_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.MarkingScheme') }}" required>
                 <option value="">{{ __('adminstaticword.MarkingScheme') }}</option>
                 @foreach($marking_scheme as $key=>$value)
