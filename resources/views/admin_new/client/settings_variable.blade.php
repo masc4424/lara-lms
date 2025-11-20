@@ -886,17 +886,25 @@ $details = old('details') ? old('details') : ($client_per_info ? $client_per_inf
                                 data-bs-parent="#accordionExample">
                                 <div class="accordion-body">
                                   <div class="row justify-content-center1">
-                                    <div class="demo-inline-spacing mt-1">
-                                      <div class="demo-inline-spacing mt-1">
-                                        <label for="password_format">Default Password Format</label>
-                                        <div class="list-group">
-                                          <select id="password_format" name="password_format" class="form-select select2" data-allow-clear="true" data-placeholder="Select Password Format" >
-                                            <option value="">Select Password Format</option>
-                                            <option value="NULL" {{(isset($settings->password_format) && ($settings->password_format=='NULL')) ? 'selected="selected"' : ''}}>Test@123</option>
-                                            <option value="dob" {{(isset($settings->password_format) && ($settings->password_format=='dob')) ? 'selected="selected"' : ''}}> By Date of Birth</option>
-                                            <option value="id" {{(isset($settings->password_format) && ($settings->password_format=='id')) ? 'selected="selected"' : ''}}> By Identification Number</option>
-                                          </select>
-                                        </div>
+                                    <div class="col-md-6">
+                                      <label for="password_format">Default Password Format</label>
+                                      <div class="list-group">
+                                        <select id="password_format" name="password_format" class="form-select select2" data-allow-clear="true" data-placeholder="Select Password Format" >
+                                          <option value="">Select Password Format</option>
+                                          <option value="NULL" {{(isset($settings->password_format) && ($settings->password_format=='NULL')) ? 'selected="selected"' : ''}}>Test@123</option>
+                                          <option value="dob" {{(isset($settings->password_format) && ($settings->password_format=='dob')) ? 'selected="selected"' : ''}}> By Date of Birth</option>
+                                          <option value="id" {{(isset($settings->password_format) && ($settings->password_format=='id')) ? 'selected="selected"' : ''}}> By Identification Number</option>
+                                        </select>
+                                      </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                      <label for="student_academic_structure_method">Academic Structure Method</label>
+                                      <div class="list-group">
+                                        <select id="student_academic_structure_method" name="student_academic_structure_method" class="form-select select2" data-allow-clear="true" data-placeholder="Select Academic Structure Method">
+                                          <option value="">Select Academic Structure Method</option>
+                                          <option value="up" {{(isset($settings->student_academic_structure_method) && ($settings->student_academic_structure_method=='up')) ? 'selected="selected"' : ''}}> University Program Academic Structure</option>
+                                          <option value="sos" {{(isset($settings->student_academic_structure_method) && ($settings->student_academic_structure_method=='sos')) ? 'selected="selected"' : ''}}> Student Onboarding Academic Structure</option>
+                                        </select>
                                       </div>
                                     </div>
                                   </div>

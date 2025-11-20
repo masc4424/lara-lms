@@ -83,14 +83,47 @@ class StudentController extends Controller
 
   public function index(Request $request)
   { 
+    /* referance code to moupriya
+    
+    if($request->font_chooese_ac_tru)
+    {
 
-    $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+    $ac_tru = $request->font_chooese_ac_tru;
+    }
+    else
+    {
+      $ac_tru = Auth::User()->last_login_auth_struct;
+    }
+    */
+    if($request->academic_struct_id) {
+        $academic_struct_id = $request->academic_struct_id;
+    } else {
+        $academic_struct_id = Auth::User()->last_login_auth_struct;
+    }
+
+
+    // $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+
+    $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->id)->first()->student_academic_structure_method;
+
+    if($student_academic_structure_method == 'sos') //as instructed by Satyajit jana
+    {
+      $parentChildAccount = CommonModel::childAccountStructure($academic_struct_id);
+
+    }
+    else
+    {
+      $parentChildAccount = CommonModel::parentChildAccountStructure($academic_struct_id);
+    }
+
 
     if ($request->ajax()) {
       try
       {
         $users = User::join('model_has_roles as mhr','mhr.model_id','users.id')
                      //->join('roles as r','r.id','mhr.role_id')
+                      
                      ->join('roles as r',function($join){
                           $join->on('r.id','mhr.role_id')
                           ->where('student_specific','y');
@@ -112,6 +145,9 @@ class StudentController extends Controller
                       ->leftJoin('adm_trn_client_role as cr','cr.client_role_id','r.client_role_id')
                       ->where('users.is_deleted','n')
                       ->where('users.client_id',Auth::User()->client_id);
+
+
+
                       // ->orderBy('users.id','DESC');
                       if($request->term_id)
                       {
@@ -132,8 +168,17 @@ class StudentController extends Controller
 
                       if(!empty($parentChildAccount))
                       {
-                        $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                        if($student_academic_structure_method == 'sos')
+                        {
+                          $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
+                        }
+                        else
+                        {
+                          $users = $users->whereIn('up.academic_struct_id',$parentChildAccount);
+                        }
+                        
                       }
+                      
                       if($request->mobile_no)
                       {
                         $users =$users->where('users.mobile','like','%'.$request->mobile_no.'%');
@@ -346,6 +391,10 @@ class StudentController extends Controller
       $program_id = ProgramModel::getClientProgram();
       $this->data['program_id'] = $program_id;
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
+      $accounts_ids = CommonModel::childAccountStructure(Auth::User()->last_login_auth_struct);
+
+      $this->data['accounts'] = AcademicStructModel::whereIn('academic_struct_id', $accounts_ids)->get();
+
 
       $updatePasswordSetting = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
       $this->data['update_password_settings'] = $updatePasswordSetting->password_format;

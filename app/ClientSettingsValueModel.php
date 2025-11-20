@@ -60,6 +60,7 @@ class ClientSettingsValueModel extends Model
         'routine_start_time',
         'routine_end_time',
         'over_all_result_process_method',
+        'student_academic_structure_method',
         'admit_card_number_generate_methode',
         'organization_code',
         'created_at',

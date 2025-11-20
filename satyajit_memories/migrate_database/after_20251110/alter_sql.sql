@@ -33,6 +33,21 @@ ALTER TABLE `adm_trn_term` ADD `academic_year` VARCHAR(16) NOT NULL AFTER `end_d
 
 ALTER TABLE `adm_tran_exam_schedule_room_allocation` DROP `from_roll_number`;
 
+ALTER TABLE
+    `adm_tran_routine_header` ADD `sun_start_time` TIME NULL DEFAULT NULL AFTER `end_time`,
+    ADD `sun_duration` INT NULL DEFAULT NULL AFTER `sun_start_time`,
+    ADD `mon_start_time` TIME NULL DEFAULT NULL AFTER `sun_duration`,
+    ADD `mon_duration` INT NULL DEFAULT NULL AFTER `mon_start_time`,
+    ADD `tue_start_time` TIME NULL DEFAULT NULL AFTER `mon_duration`,
+    ADD `tue_duration` INT NULL DEFAULT NULL AFTER `tue_start_time`,
+    ADD `wed_start_time` TIME NULL DEFAULT NULL AFTER `tue_duration`,
+    ADD `wed_duration` INT NULL DEFAULT NULL AFTER `wed_start_time`,
+    ADD `thu_start_time` TIME NULL DEFAULT NULL AFTER `wed_duration`,
+    ADD `thu_duration` INT NULL DEFAULT NULL AFTER `thu_start_time`,
+    ADD `fri_start_time` TIME NULL DEFAULT NULL AFTER `thu_duration`,
+    ADD `fri_duration` INT NULL DEFAULT NULL AFTER `fri_start_time`,
+    ADD `sat_start_time` TIME NULL DEFAULT NULL AFTER `fri_duration`,
+    ADD `sat_duration` INT NULL DEFAULT NULL AFTER `sat_start_time`;
 ALTER TABLE adm_tran_venue MODIFY total_capacity VARCHAR(50) NULL;
 
 ALTER TABLE adm_tran_venue MODIFY code VARCHAR(30) NULL;
