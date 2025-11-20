@@ -21,7 +21,7 @@ DELETE esra.* FROM
         adm_incr.id AS incr_id
     FROM
         `adm_tran_bulk_import_details` AS bid
-    JOIN adm_incr ON adm_incr.id < 6
+    JOIN adm_incr ON adm_incr.id < 21
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock AND(
             (
@@ -34,6 +34,37 @@ DELETE esra.* FROM
                 adm_incr.id = 4 AND bid.c11 IS NOT NULL
             ) OR(
                 adm_incr.id = 5 AND bid.c13 IS NOT NULL
+
+            ) OR(
+                adm_incr.id = 6 AND bid.c17 IS NOT NULL
+            ) OR(
+                adm_incr.id = 7 AND bid.c19 IS NOT NULL
+            ) OR(
+                adm_incr.id = 8 AND bid.c21 IS NOT NULL
+            ) OR(
+                adm_incr.id = 9 AND bid.c23 IS NOT NULL
+            ) OR(
+                adm_incr.id = 10 AND bid.c25 IS NOT NULL
+            ) OR(
+                adm_incr.id = 11 AND bid.c27 IS NOT NULL
+            ) OR(
+                adm_incr.id = 12 AND bid.c29 IS NOT NULL
+            ) OR(
+                adm_incr.id = 13 AND bid.c31 IS NOT NULL
+            ) OR(
+                adm_incr.id = 14 AND bid.c33 IS NOT NULL
+            ) OR(
+                adm_incr.id = 15 AND bid.c35 IS NOT NULL
+            ) OR(
+                adm_incr.id = 16 AND bid.c37 IS NOT NULL
+            ) OR(
+                adm_incr.id = 17 AND bid.c39 IS NOT NULL
+            ) OR(
+                adm_incr.id = 18 AND bid.c41 IS NOT NULL
+            ) OR(
+                adm_incr.id = 19 AND bid.c43 IS NOT NULL
+            ) OR(
+                adm_incr.id = 20 AND bid.c45 IS NOT NULL
             )
         )
 ) AS bid_
@@ -65,6 +96,42 @@ ON
             v.name = bid_.c11 AND bid_.incr_id = 4
         ) OR(
             v.name = bid_.c13 AND bid_.incr_id = 5
+        ) 
+
+        OR(
+            v.name = bid_.c17 AND bid_.incr_id = 6
+        ) OR(
+            v.name = bid_.c19 AND bid_.incr_id = 7
+        ) OR(
+            v.name = bid_.c21 AND bid_.incr_id = 8
+        ) OR(
+            v.name = bid_.c23 AND bid_.incr_id = 9
+        ) OR(
+            v.name = bid_.c25 AND bid_.incr_id = 10
+        )
+
+        OR(
+            v.name = bid_.c27 AND bid_.incr_id = 11
+        ) OR(
+            v.name = bid_.c29 AND bid_.incr_id = 12
+        ) OR(
+            v.name = bid_.c31 AND bid_.incr_id = 13
+        ) OR(
+            v.name = bid_.c33 AND bid_.incr_id = 14
+        ) OR(
+            v.name = bid_.c35 AND bid_.incr_id = 15
+        )
+
+        OR(
+            v.name = bid_.c37 AND bid_.incr_id = 16
+        ) OR(
+            v.name = bid_.c39 AND bid_.incr_id = 17
+        ) OR(
+            v.name = bid_.c41 AND bid_.incr_id = 18
+        ) OR(
+            v.name = bid_.c43 AND bid_.incr_id = 19
+        ) OR(
+            v.name = bid_.c45 AND bid_.incr_id = 20
         )
     )
 JOIN adm_tran_exam_schedule_room_allocation AS esra
@@ -84,7 +151,32 @@ INSERT INTO `adm_tran_exam_schedule_room_allocation`(
 SELECT
     sed.`examination_schedule_details_id`,
     v.venue_id,
-    CASE WHEN bid_.incr_id = 1 THEN bid_.c6 WHEN bid_.incr_id = 2 THEN bid_.c8 WHEN bid_.incr_id = 3 THEN bid_.c10 WHEN bid_.incr_id = 4 THEN bid_.c12 WHEN bid_.incr_id = 5 THEN bid_.c14 ELSE NULL
+    CASE 
+    WHEN bid_.incr_id = 1 THEN bid_.c6 
+    WHEN bid_.incr_id = 2 THEN bid_.c8 
+    WHEN bid_.incr_id = 3 THEN bid_.c10 
+    WHEN bid_.incr_id = 4 THEN bid_.c12 
+    WHEN bid_.incr_id = 5 THEN bid_.c14 
+
+    WHEN bid_.incr_id = 6 THEN bid_.c18 
+    WHEN bid_.incr_id = 7 THEN bid_.c20 
+    WHEN bid_.incr_id = 8 THEN bid_.c22 
+    WHEN bid_.incr_id = 9 THEN bid_.c24 
+    WHEN bid_.incr_id = 10 THEN bid_.c26
+
+    WHEN bid_.incr_id = 11 THEN bid_.c28
+    WHEN bid_.incr_id = 12 THEN bid_.c30 
+    WHEN bid_.incr_id = 13 THEN bid_.c32
+    WHEN bid_.incr_id = 14 THEN bid_.c34
+    WHEN bid_.incr_id = 15 THEN bid_.c36 
+
+    WHEN bid_.incr_id = 16 THEN bid_.c38
+    WHEN bid_.incr_id = 17 THEN bid_.c40
+    WHEN bid_.incr_id = 18 THEN bid_.c42
+    WHEN bid_.incr_id = 19 THEN bid_.c44 
+    WHEN bid_.incr_id = 20 THEN bid_.c46
+    
+    ELSE NULL
 END AS total_students,
 bih.`client_id` AS client_id,
 bih.`created_by` AS created_by
@@ -98,6 +190,7 @@ FROM
     JOIN adm_incr ON adm_incr.id < 6
     WHERE
         bid.rand_upload_lock = var_rand_upload_lock AND(
+            
             (
                 adm_incr.id = 1 AND bid.c5 IS NOT NULL
             ) OR(
@@ -108,7 +201,39 @@ FROM
                 adm_incr.id = 4 AND bid.c11 IS NOT NULL
             ) OR(
                 adm_incr.id = 5 AND bid.c13 IS NOT NULL
+
+            ) OR(
+                adm_incr.id = 6 AND bid.c17 IS NOT NULL
+            ) OR(
+                adm_incr.id = 7 AND bid.c19 IS NOT NULL
+            ) OR(
+                adm_incr.id = 8 AND bid.c21 IS NOT NULL
+            ) OR(
+                adm_incr.id = 9 AND bid.c23 IS NOT NULL
+            ) OR(
+                adm_incr.id = 10 AND bid.c25 IS NOT NULL
+            ) OR(
+                adm_incr.id = 11 AND bid.c27 IS NOT NULL
+            ) OR(
+                adm_incr.id = 12 AND bid.c29 IS NOT NULL
+            ) OR(
+                adm_incr.id = 13 AND bid.c31 IS NOT NULL
+            ) OR(
+                adm_incr.id = 14 AND bid.c33 IS NOT NULL
+            ) OR(
+                adm_incr.id = 15 AND bid.c35 IS NOT NULL
+            ) OR(
+                adm_incr.id = 16 AND bid.c37 IS NOT NULL
+            ) OR(
+                adm_incr.id = 17 AND bid.c39 IS NOT NULL
+            ) OR(
+                adm_incr.id = 18 AND bid.c41 IS NOT NULL
+            ) OR(
+                adm_incr.id = 19 AND bid.c43 IS NOT NULL
+            ) OR(
+                adm_incr.id = 20 AND bid.c45 IS NOT NULL
             )
+
         )
 ) AS bid_
 JOIN adm_tran_bulk_import_header AS bih
@@ -129,6 +254,7 @@ ON
 JOIN adm_tran_venue AS v
 ON
     v.is_active = 'y' AND(
+       
         (
             v.name = bid_.c5 AND bid_.incr_id = 1
         ) OR(
@@ -139,7 +265,44 @@ ON
             v.name = bid_.c11 AND bid_.incr_id = 4
         ) OR(
             v.name = bid_.c13 AND bid_.incr_id = 5
+        ) 
+
+        OR(
+            v.name = bid_.c17 AND bid_.incr_id = 6
+        ) OR(
+            v.name = bid_.c19 AND bid_.incr_id = 7
+        ) OR(
+            v.name = bid_.c21 AND bid_.incr_id = 8
+        ) OR(
+            v.name = bid_.c23 AND bid_.incr_id = 9
+        ) OR(
+            v.name = bid_.c25 AND bid_.incr_id = 10
         )
+
+        OR(
+            v.name = bid_.c27 AND bid_.incr_id = 11
+        ) OR(
+            v.name = bid_.c29 AND bid_.incr_id = 12
+        ) OR(
+            v.name = bid_.c31 AND bid_.incr_id = 13
+        ) OR(
+            v.name = bid_.c33 AND bid_.incr_id = 14
+        ) OR(
+            v.name = bid_.c35 AND bid_.incr_id = 15
+        )
+
+        OR(
+            v.name = bid_.c37 AND bid_.incr_id = 16
+        ) OR(
+            v.name = bid_.c39 AND bid_.incr_id = 17
+        ) OR(
+            v.name = bid_.c41 AND bid_.incr_id = 18
+        ) OR(
+            v.name = bid_.c43 AND bid_.incr_id = 19
+        ) OR(
+            v.name = bid_.c45 AND bid_.incr_id = 20
+        )
+
     )
 LEFT JOIN adm_tran_exam_schedule_room_allocation AS esra
 ON
