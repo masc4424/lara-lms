@@ -216,16 +216,13 @@ window.onload = (function () {
     });   
   });
 
-  var dt_basic_table = $('#studentTable'),
-    dt_basic;
+  var dt_ajax_table = $('.datatables-ajax');
 
-  if (dt_basic_table.length) {
-    dt_basic = dt_basic_table.DataTable({
-      processing: true,
-
-      ajax: {
-        url: '/student/exam-enrollment',
-        type: 'GET'
+  if (dt_ajax_table.length) {
+    var config = {
+      url: ajaxUrl,
+      language: {
+        searchPlaceholder: "Search "+page.toLowerCase()+" here",
       },
       columns: [
         { data: 'exam_type', name: 'exam_type' },
@@ -239,11 +236,9 @@ window.onload = (function () {
       order: [[1, 'asc']],
       displayLength: 10,
       lengthMenu: [10, 25, 50, 75, 100],
-      language: {
-        search: "",
-        searchPlaceholder: "Search exam enrollments..."
-      }
-    });
+    };
+    loadDT(dt_ajax_table, config);
+    loadSelect2();
   }
 
   function initializeCourseSelectionScript() {
