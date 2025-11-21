@@ -292,6 +292,8 @@ class RoutineController extends Controller
                           {
                             $sec_up = explode(',',$request->section);
 
+                            //dd($sec_up['0']);
+
                             if(isset($sec_up) && !empty($sec_up['0'])){ //  Section 
                               $class_event =  $class_event->where('rhs.section_id',$sec_up['0']);
                             }
