@@ -168,7 +168,7 @@ class StudentController extends Controller
 
                       if(!empty($parentChildAccount))
                       {
-                        if($student_academic_structure_method == 'sos')
+                        if(isset($student_academic_structure_method->student_academic_structure_method) && $student_academic_structure_method->student_academic_structure_method == 'sos') //as instructed by Satyajit jana then Amit Shee
                         {
                           $users = $users->whereIn('asur.academic_struct_id',$parentChildAccount);
                         }
