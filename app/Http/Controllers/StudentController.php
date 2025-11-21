@@ -105,9 +105,9 @@ class StudentController extends Controller
     // $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
-    $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->id)->first()->student_academic_structure_method;
+    $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first(); //as instructed by amit shee
 
-    if($student_academic_structure_method == 'sos') //as instructed by Satyajit jana
+    if(isset($student_academic_structure_method->student_academic_structure_method) && $student_academic_structure_method->student_academic_structure_method == 'sos') //as instructed by Satyajit jana then Amit Shee
     {
       $parentChildAccount = CommonModel::childAccountStructure($academic_struct_id);
 
