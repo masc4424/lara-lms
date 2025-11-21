@@ -579,19 +579,35 @@
             </a>
           </li>
           @endif
-          @if(permissionCheck(['exam_enrollment','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('exam-enrollment') }}">
-            <a href="{{route('exam-enrollment.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Exam') }} Enrollment">{{ __('adminstaticword.Exam') }} Enrollment</div>
-            </a>
-          </li>
-          @endif
-          @if(permissionCheck(['review_exam_enrollment','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('review-exam-enrollment') }}">
-            <a href="{{route('review-exam-enrollment.index')}}" class="menu-link">
-              <div data-i18n="Review {{ __('adminstaticword.Exam') }} Enrollment">Review {{ __('adminstaticword.Exam') }} Enrollment</div>
-            </a>
-          </li>
+          @if(permissionCheck(['exam_enrollment','review_exam_enrollment','exam_schedule_allow_for_enrollment','All Permission']))
+            <li class="menu-item {{ Nav::hasSegment(['exam-enrollment','review-exam-enrollment','exam-schedule-allow-for-enrollment'], 1, 'active open') }}">
+              <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <div data-i18n="{{ __('adminstaticword.Exam') }} Enrollment">{{ __('adminstaticword.Exam') }} Enrollment</div>
+              </a>
+              <ul class="menu-sub">
+                @if(permissionCheck(['exam_schedule_allow_for_enrollment','All Permission']))
+                <li class="menu-item {{ Nav::hasSegment('exam-schedule-allow-for-enrollment') }}">
+                  <a href="{{route('exam_schedule_allow_for_enrollment')}}" class="menu-link">
+                    <div data-i18n="Allow for {{ __('adminstaticword.Exam') }} Enrollment">Allow for {{ __('adminstaticword.Exam') }} Enrollment</div>
+                  </a>
+                </li>
+                @endif
+                @if(permissionCheck(['exam_enrollment','All Permission']))
+                <li class="menu-item {{ Nav::hasSegment('exam-enrollment') }}">
+                  <a href="{{route('exam-enrollment.index')}}" class="menu-link">
+                    <div data-i18n="{{ __('adminstaticword.Exam') }} Enrollment">{{ __('adminstaticword.Exam') }} Enrollment</div>
+                  </a>
+                </li>
+                @endif
+                @if(permissionCheck(['review_exam_enrollment','All Permission']))
+                <li class="menu-item {{ Nav::hasSegment('review-exam-enrollment') }}">
+                  <a href="{{route('review-exam-enrollment.index')}}" class="menu-link">
+                    <div data-i18n="Review {{ __('adminstaticword.Exam') }} Enrollment">Review {{ __('adminstaticword.Exam') }} Enrollment</div>
+                  </a>
+                </li>
+                @endif
+              </ul>
+            </li>
           @endif
           @php
             $minimise_exam = \App\ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->value('minimise_exam_implementation');
