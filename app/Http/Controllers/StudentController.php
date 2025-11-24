@@ -105,7 +105,7 @@ class StudentController extends Controller
     // $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
 
 
-    $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->id)->first()->student_academic_structure_method;
+    $student_academic_structure_method = ClientSettingsValueModel::where('client_id',Auth::user()->client_id)->first()->student_academic_structure_method;
 
     if($student_academic_structure_method == 'sos') //as instructed by Satyajit jana
     {
@@ -1775,7 +1775,7 @@ class StudentController extends Controller
 
           ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_2')
 
-          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no',DB::raw("CONCAT(program.name, ' (', program.code, ')') AS program_name"),'school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
           ->where('adm_tran_program_student.user_id', '=' , $id)
           ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
           ->get();
@@ -2587,6 +2587,7 @@ class StudentController extends Controller
             foreach ($filteredCourses as $course) {
                 $this->data['course_data'][$ps_id][] = [
                     'title' => $course->course_name,
+                    'course_code'    => $course->course_code ?? '',
                     'section_name' => $course->section_name ?? 'N/A',
                     'program_name' => $course->university_program_name ?? 'N/A',
                     'is_enrolled' => true
@@ -2594,6 +2595,7 @@ class StudentController extends Controller
 
                 $this->data['result'][$ps_id][] = (object)[
                     'title' => $course->course_name,
+                    'course_code'    => $course->course_code ?? '',
                     'section_name' => $course->section_name ?? 'N/A',
                     'program_name' => $course->university_program_name ?? 'N/A',
                     'is_enrolled' => true

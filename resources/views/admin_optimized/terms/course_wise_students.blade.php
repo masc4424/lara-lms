@@ -58,7 +58,7 @@
                   @foreach($course_list as $course)
                   <tr>
                     <td>{{$j}}</td>
-                    <td>{{$course->title}}</td>
+                    <td>{{$course->title}} ({{$course->course_code}})</td>
                     <td>{{$course->course_n_student}}</td>
                     <td>{{$course->unallocated_student}}</td>
                     <td class="text-center">

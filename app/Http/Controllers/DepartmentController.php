@@ -117,7 +117,7 @@ class DepartmentController extends Controller
       }
       $sql = 'SELECT
               up.university_program_id
-              ,up.name as up_name
+              ,CONCAT(up.name, " (", up.code, ")") AS up_name
               ,up.academic_struct_id as department_id
               ,upc.university_program_course_id
               ,upc.mst_courses_id

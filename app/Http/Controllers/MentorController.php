@@ -320,7 +320,7 @@ class MentorController extends Controller
           'ps.term_id',
           'ps.program_id',
           'up.university_program_id as university_program_id1',
-          'up.name as program_name',
+          DB::raw("CONCAT(up.name, ' (', up.code, ')') AS program_name"),
           'p.name as semester_name',
           DB::raw('ast.name as account_name'),
           DB::raw("CONCAT(SUBSTRING(users.fname, 1, 1), SUBSTRING(users.lname, 1, 1)) AS student_short_name"),

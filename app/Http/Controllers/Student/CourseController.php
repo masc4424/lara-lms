@@ -126,6 +126,9 @@ class CourseController extends Controller
 
       return DataTables::of($courses)
             ->addIndexColumn()
+            ->addColumn('title', function($row) {
+                return $row->title . ' (' . $row->course_code . ')';
+            })
             ->addColumn('instructors', function($row) {
     
 
@@ -234,7 +237,7 @@ class CourseController extends Controller
           
                 return $btn;
             })
-            ->rawColumns(['instructors','action','progress','title_link'])
+            ->rawColumns(['instructors','action','progress','title_link','title'])
             ->make(true);
     } else {
 
