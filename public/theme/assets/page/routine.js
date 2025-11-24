@@ -1,5 +1,5 @@
 'use strict';
-
+var totalRepetitions = $('.repetition-item').length;
 window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
@@ -177,6 +177,7 @@ $('input[name="isRepetition"]').on('change', function (e) {
   loadSelect2();
   loadDatePicker();
   loadTimePicker();
+  loadTimePicker24format();
 
   // validation
   $.validator.setDefaults({
@@ -474,5 +475,33 @@ $('input[name="isRepetition"]').on('change', function (e) {
       }
     });    
   });
+
+  $(function () {
+  $('#add-repetition-row').on('click', function () {
+    $.ajax({
+      url: incidentRow+'?index=' + totalRepetitions,
+      method: 'GET',
+      dataType: 'json',
+      success: function (response) {
+        const $newItem = $(response.html);
+        $('#repetition-container').append($newItem);
+        //loadDatePicker();
+        //validateDynamicFields();
+        totalRepetitions++;
+      },
+      error: function () {
+        alert('Unable to add');
+      }
+    });
+  });
+
+  // Remove
+  $(document).on('click', '.remove-repetition', function (e) {
+    e.preventDefault();
+    var $row = $(this).closest('.repetition-item');
+    $row.remove();
+    //$('#validation-form').validate().resetForm();
+  });
+});
 
 });

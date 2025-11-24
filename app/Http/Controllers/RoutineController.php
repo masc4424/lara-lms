@@ -838,6 +838,15 @@ class RoutineController extends Controller
     return view(theme_admin.'.routine.form',$this->data);
   }
 
+  public function addRepetitionRow(Request $request)
+  {
+    $this->data['index'] = $request->index;
+    $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
+    return response()->json([
+      'html' => view(theme_admin.'.routine.add_repetition',$this->data)->render()
+    ]);
+  }
+
   public function CreateRoutineByInsertId($routineInsertId)
   {
 

@@ -152,7 +152,7 @@
             <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
-                <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
+                <select id="instructor_id" name="instructor_id" class="form-select select2 faculty" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
                 </select>
               </div>
@@ -221,102 +221,15 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-4 mb-md-0 non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
+            <div class="col-md-4 mb-md-0 non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}} form-group">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
-              <div class="form-group mb-2">
-                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
-              </div>
+              <input type="text" id="begin_at" name="begin_at" class="form-control timepicker-24" placeholder="00:00 hrs" value="{{ old('begin_at') }}">              
             </div>
-            <div class="col-md-4 mb-md-0">
+            <div class="col-md-4 mb-md-0 form-group">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
-              <div class="form-group mb-2">
-                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
-              </div>
+              <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
             </div>
           </div>
-            
-          <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
-            <div class="table-responsive">
-              <table class="table table-bordered table-striped">
-                <thead>
-                  <tr>
-                    <th></th>
-                    <th>Weekdays</th>
-                    <th>Start Time</th>
-                    <th>Duration</th>
-                    <th>Teacher</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @foreach($weekdays as $key => $weekday)
-                    <tr>
-                      <td>
-                        <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$weekday}}" 
-                          @if(empty(old($weekday)))
-                            ""
-                          @elseif(!empty(old($weekday)) && old($weekday) == 'y')
-                            checked="checked"
-                          @endif
-                        > 
-                      </td>
-                      <td>
-                        {{ucfirst($weekday)}}
-                      </td>
-                      <td>
-                        <div class="form-group">
-                          <input type="text" id="{{$weekday}}_start_time" name="{{$weekday}}_start_time" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old($weekday.'_start_time') }}" disabled>
-                        </div>
-                      </td>
-                      <td>
-                        <div class="form-group">
-                          <input type="number" id="{{$weekday}}_duration" name="{{$weekday}}_duration" class="form-control" placeholder="60" value="{{ old($weekday.'_duration') }}" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)" disabled>
-                        </div>
-                      </td>
-                      <td>
-                        <div class="form-group">
-                          <select id="{{$weekday}}_user_id" name="{{ $weekday }}_user_id" class="form-select select2 faculty" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}" disabled>
-                            <option value="">{{ __('adminstaticword.Teacher') }}</option>
-                          </select>
-                        </div>
-                      </td>
-                    </tr>
-                  @endforeach
-                </tbody>
-              </table>
-            </div>
-            {{-- @foreach($weekdays as $key => $weekday)
-            <div class="col-md mb-md-0">
-              <div class="form-check custom-option custom-option-icon mb-2">
-                <label class="form-check-label custom-option-content" for="customCheckboxIcon{{$key}}">
-                  <span class="custom-option-body">
-                    <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
-                  </span>
-                  <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}"  
-                  @if(empty(old($weekday)))
-                    ""
-                  @elseif(!empty(old($weekday)) && old($weekday) == 'y')
-                    checked = "checked"
-                  @endif
-                  >
-                </label>
-              </div>
-            </div>
-            @endforeach --}}
-          </div>
-          {{-- <div class="row non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
-            <div class="col-md-6 mb-md-0">
-              <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
-              <div class="form-group mb-2">
-                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
-              </div>
-            </div>
-            <div class="col-md-6 mb-md-0">
-              <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
-              <div class="form-group mb-2">
-                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
-              </div>
-            </div>
-          </div> --}}
           <div class="row custom-platform {{(old('online_platform') != '3' || old('class_mode') == 'off') ? 'd-none' : ''}}">
             <div class="col-md mb-md-0 mb-2">
               <label for="duration" class="form-label">{{ __('adminstaticword.class_joining_link') }} <span class="text-danger">*</span></label>
@@ -341,6 +254,46 @@
             </div>  
           </div>
         </div>
+      </div>
+      <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}" id="repetition-container">
+        <div class="card mt-2">
+          <div class="card-body">
+            <div class="row mb-2">
+              <div class="col-md-12">
+                <label for="" class="form-label">Start Time <span class="text-danger">*</span></label>
+                <div class="form-group mb-2">
+                  <input type="text" id="" name="" class="form-control timepicker-24" placeholder="00:00 hrs" value="">
+                </div>
+              </div>
+            </div>
+            <div class="row repetition-item">
+              @foreach($weekdays as $key => $weekday)
+              <div class="col-md mb-md-0">
+                <div class="form-check custom-option custom-option-icon mb-2">
+                  <label class="form-check-label custom-option-content" for="customCheckboxIcon{{$key}}">
+                    <span class="custom-option-body">
+                      <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
+                    </span>
+                    <input class="form-check-input repetition_week" type="checkbox" name="{{$weekday}}" value="y" id="customCheckboxIcon{{$key}}"  
+                    @if(empty(old($weekday)))
+                      ""
+                    @elseif(!empty(old($weekday)) && old($weekday) == 'y')
+                      checked = "checked"
+                    @endif
+                    >
+                  </label>
+                </div>
+              </div>
+              @endforeach
+            </div>
+            {{-- <div class="col-12 mt-2">
+              <button type="button" class="btn btn-sm btn-outline-danger remove-repetition"><i class="ti ti-trash"></i> Delete</button>
+            </div> --}}
+          </div>
+        </div>
+      </div>
+      <div class="mt-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+        <button type="button" class="btn btn-sm text-primary" id="add-repetition-row"><i class="ti ti-plus"></i> {{ __('adminstaticword.Add') }} {{ __('adminstaticword.More') }}</button>
       </div>
       <div class="col-12">
         @if(permissionCheck(['route_schedule.form']))
@@ -371,6 +324,7 @@ $( document ).ready(function() {
         $("#term_id").trigger("change");
     }
 });
+  var incidentRow = "{{ route('routine.addRepetitionRow') }}";
 </script>
 <script src='{{asset(theme."assets/page/routine.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

@@ -1660,6 +1660,7 @@ Route::prefix('question')->group(function (){
                     Route::any('/', 'RoutineController@index')->name('routine.index');
                     Route::any('/fetch-events', 'RoutineController@fetch_events')->name('routine.fetch_events');
                     Route::any('/create', 'RoutineController@create')->name('routine.create');
+                    Route::any('/add-repetition-row', 'RoutineController@addRepetitionRow')->name('routine.addRepetitionRow');
                     Route::post('/delete','RoutineController@deleteRoutine')->name('routine.delete');
                     Route::any('/route_schedule', 'RoutineController@routeSchedule')->name('routine.route_schedule');
                     Route::any('/route_schedule/modify-delete/{id}','RoutineController@routeScheduleModifyDelete')->name('routine.routeScheduleModifyDelete');

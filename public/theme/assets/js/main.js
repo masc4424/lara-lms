@@ -1552,6 +1552,23 @@ function loadTimePicker()
   }
 }
 
+function loadTimePicker24format() //instructed by Avik da
+{
+  var timepicker = $('.timepicker-24')
+  if(timepicker.length>0)
+  {
+    timepicker.each(function() {
+      $(this).flatpickr({
+        enableTime: true,
+        noCalendar: true,
+        time_24hr: true,     // ENABLE 24-HOUR FORMAT
+        dateFormat: "H:i",   // 24-HOUR FORMAT
+        orientation: isRtl ? 'r' : 'l'
+      });
+    })
+  }
+}
+
 function loadSelect2()
 {
   if($(".select2").length>0)
