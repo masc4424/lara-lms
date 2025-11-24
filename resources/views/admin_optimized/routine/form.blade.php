@@ -149,14 +149,14 @@
             </div>
 
 
-            {{-- <div class="col-md-3">
+            <div class="col-md-3">
               <div class="form-group mb-3">
                 <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
                 <select id="instructor_id" name="instructor_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
                   <option value="">{{ __('adminstaticword.Teacher') }}</option>
                 </select>
               </div>
-            </div> --}}
+            </div>
           </div>
         </div>
       </div>
@@ -194,7 +194,7 @@
             <div class="col-md-2">
               <label class="align-items-md-center switch">
                 <input type="checkbox" class="switch-input" name="isRepetition" id="isRepetition" value="1" {{(old('isRepetition') == '1') ? 'checked' : ''}}>
-                <span class="switch-label px-0">Repetitions</span>
+                <span class="switch-label px-0">Repetition</span>
                 <span class="switch-toggle-slider mx-1">
                   <span class="switch-on"></span>
                   <span class="switch-off"></span>
@@ -203,8 +203,8 @@
             </div>
           </div>
           <div class="row mb-2">
-            <div class="col-md-6 mb-2">
-              <label for="start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+            <div class="col-md-4 mb-2">
+              <label for="start_date" class="form-label">Starts From <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group {{($back_log_routine_enabled_data->back_log_routine_enabled == 'n') ? 'datepicker-disable-past' : 'datepicker'}}  has-end-datepicker" id="datepickerStart" data-enddatepicker=".end-datepicker">
                   <input type="text" id="start_date" name="start_date" class="form-control" placeholder="DD-MM-YYYY" value="{{ old('start_date') }}" autocomplete="off" data-input>
@@ -212,8 +212,8 @@
                 </div>
               </div>
             </div>
-            <div class="col-md-6 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
-              <label for="end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+            <div class="col-md-4 mb-2 repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
+              <label for="end_date" class="form-label">Ends On <span class="text-danger">*</span></label>
               <div class="form-group">
                 <div class="input-group {{($back_log_routine_enabled_data->back_log_routine_enabled == 'n') ? 'datepicker-disable-past' : 'datepicker'}} end-datepicker" id="datepickerEnd">
                   <input type="text" id="end_date" name="end_date" class="form-control datepicker" placeholder="DD-MM-YYYY" value="{{ old('end_date') }}" autocomplete="off" data-input required>
@@ -221,7 +221,20 @@
                 </div>
               </div>
             </div>
+            <div class="col-md-4 mb-md-0 non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
+              <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
+              <div class="form-group mb-2">
+                <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
+              </div>
+            </div>
+            <div class="col-md-4 mb-md-0">
+              <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
+              <div class="form-group mb-2">
+                <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
+              </div>
+            </div>
           </div>
+            
           <div class="row repetition-fields {{(old('isRepetition') === null) || (old('isRepetition') != '1') ? 'd-none' : ''}}">
             <div class="table-responsive">
               <table class="table table-bordered table-striped">
@@ -290,28 +303,20 @@
             </div>
             @endforeach --}}
           </div>
-          <div class="row non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
-            <div class="col-md-4 mb-md-0">
+          {{-- <div class="row non-repetition-fields {{(old('isRepetition') == '1') ? 'd-none' : ''}}">
+            <div class="col-md-6 mb-md-0">
               <label for="begin_at" class="form-label">Start Time <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
                 <input type="text" id="begin_at" name="begin_at" class="form-control timepicker" placeholder="HH:MM AM" value="{{ old('begin_at') }}">
               </div>
             </div>
-            <div class="col-md-4 mb-md-0">
+            <div class="col-md-6 mb-md-0">
               <label for="duration" class="form-label">Duration (in minutes) <span class="text-danger">*</span></label>
               <div class="form-group mb-2">
                 <input type="number" id="duration" name="duration" class="form-control" placeholder="60" value="" min="1" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)">
               </div>
             </div>
-            <div class="col-md-4 mb-md-0">
-              <div class="form-group mb-3">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Teacher') }} <span class="text-danger">*</span></label>
-                <select id="instructor_id" name="instructor_id" class="form-select select2 faculty" data-allow-clear="true" data-placeholder="Select {{ __('adminstaticword.Teacher') }}">
-                  <option value="">{{ __('adminstaticword.Teacher') }}</option>
-                </select>
-              </div>
-            </div>
-          </div>
+          </div> --}}
           <div class="row custom-platform {{(old('online_platform') != '3' || old('class_mode') == 'off') ? 'd-none' : ''}}">
             <div class="col-md mb-md-0 mb-2">
               <label for="duration" class="form-label">{{ __('adminstaticword.class_joining_link') }} <span class="text-danger">*</span></label>
