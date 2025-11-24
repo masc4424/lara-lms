@@ -39,18 +39,6 @@
 		<div class="tab-pane fade show active" id="examination_list" role="tabpanel">
 			<div class="row">
 				<div class="col-12">
-					<div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-						<div class="col-md-6">
-						
-						</div>
-						
-					</div>
-				</div>
-			</div>
-
-
-			<div class="row">
-				<div class="col-12">
 					<div class="d-flex align-items-end justify-content-between flex-row gap-3 mb-3">
 						<h5 class="card-header m-0">Schedule Examination Centre</h5>
 
@@ -135,7 +123,7 @@
 											<select id="university_program_id" name="university_program_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}">
 												<option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
 												@foreach($programs as $program)
-													<option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+													<option value="{{ $program->university_program_id }}">{{ $program->name }} ({{ $program->code }})</option>
 												@endforeach
 											</select>
 										</div>

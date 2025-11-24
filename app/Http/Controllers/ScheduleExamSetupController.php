@@ -4763,7 +4763,7 @@ class ScheduleExamSetupController extends Controller
                     ->select(['esa.*','ess.full_name','ess.district_id','ess.pincode','ess.registration_no','esac.examination_schedule_applicnt_course_id']); */
 
         $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
-        ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
+        ->select('es.*', 'esd.examination_schedule_details_id', DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as title"))
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
             $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')
@@ -4894,7 +4894,7 @@ class ScheduleExamSetupController extends Controller
 
         //dd($request);
         $result = ExamScheduleModel::from('adm_tran_examination_schedule as es')
-        ->select('es.*', 'c.title', 'esd.examination_schedule_details_id')
+        ->select('es.*', 'esd.examination_schedule_details_id', DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as title"))
         ->join('adm_tran_examination_schedule_details as esd', 'es.examination_schedule_id', '=', 'esd.examination_schedule_id')
         ->join('courses as c', function ($join) {
             $join->on('c.mst_courses_id', '=', 'esd.mst_courses_id')

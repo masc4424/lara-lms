@@ -8,7 +8,7 @@
   <div class="col-md-6">
     <div class="form-group mb-3">
       <label class="form-label" for="formValidationName">{{ __('adminstaticword.Nick') }} {{ __('adminstaticword.Name') }} </label>
-      <input type="text" id="naick_name" class="form-control" placeholder="{{ __('adminstaticword.Nick') }} {{ __('adminstaticword.Name') }}" name="naick_name" @if(!empty($row->naick_name)) value="{{$row->naick_name}}" @endif />
+      <input type="text" id="naick_name" class="form-control" placeholder="{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.Nick') }} {{ __('adminstaticword.Name') }}" name="naick_name" @if(!empty($row->naick_name)) value="{{$row->naick_name}}" @endif />
     </div>
   </div>
   <div class="col-md-6">

@@ -506,7 +506,7 @@ class ExamTemplateController extends Controller
     $this->data['exam_type'] = 'e';
     $this->data['exam_type_arr'] = ['e'=>'e','q'=>'q','a'=>'a'];
 
-    $this->data['exam_type_text'] = __('adminstaticword.exam');
+    $this->data['exam_type_text'] = __('adminstaticword.Exam');
 
    
     $this->data['exam_config_ajax_url'] = route('exam_template.examConfiguationAjax');

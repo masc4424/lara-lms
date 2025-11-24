@@ -215,7 +215,10 @@ public function create(Request $request)
 
             $programs = $query->whereNull('tc.term_calender_id')
                 ->groupBy('up.university_program_id')
-                ->select('up.university_program_id', 'up.name')
+                ->select(
+                    'up.university_program_id',
+                    DB::raw("CONCAT(up.name, ' (', up.code, ')') AS name")
+                )
                 ->get();
 
             return DataTables::of($programs)

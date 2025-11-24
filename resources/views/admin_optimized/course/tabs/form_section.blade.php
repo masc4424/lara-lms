@@ -20,7 +20,7 @@
       <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a Program">
         <option value="">Select a Program</option>
         @foreach($programs_list as $program)
-        <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+        <option value="{{$program->university_program_id}}">{{$program->name}} ({{$program->code}})</option>
         @endforeach
       </select>
     </div>

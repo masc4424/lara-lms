@@ -93,7 +93,7 @@ class ExaminationEvaluationController extends Controller
               AND ates.examination_id = ate.examination_id
               AND ates.attendence_status = "p") as present_student'),
           'v.name as venue_name',
-          'c.title as course_name',
+          DB::raw('CONCAT(c.title, " (", c.course_code, ")") as course_name'),
           'adm_tran_exam_schedule_foil.foil_no',
           DB::raw('CONCAT(en.name," (",es.schedule_title,")") as name'),
           'es.start_date as schedule',

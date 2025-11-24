@@ -78,6 +78,9 @@ window.onload = (function () {
 
   $(document).on('click', '#search', function() {
     config.data = {
+      term_id: $('#term_id').val(),
+      university_program_id: $('#university_program_id').val(),
+      program_id: $('#program_id').val(),
       name: $('#name').val(),
       status : $('#status').val(),
       datatable:true
@@ -634,3 +637,9 @@ $(document).on('click', '.process-exam-auto', function(e) {
     }
   });
 });
+
+if($('#university_program_id').val()) {
+  $('#university_program_id').change()
+} else if($('#term_id').val()) {
+  $('#term_id').change()
+}

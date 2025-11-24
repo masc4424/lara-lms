@@ -73,7 +73,7 @@
             data-bs-target="#collapse-{{ $index }}"
             aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
             aria-controls="collapse-{{ $index }}">
-            {{ $core_student['university_program_name'] ?? '' }} 
+            {{ $core_student['university_program_name'] ?? '' }} ({{ $core_student['university_program_code'] ?? '' }}) 
             ({{ $core_student['program_name'] ?? '' }})   
             @if(permissionCheck(['under_development','All Permission']))
               <a href="javascript:void(0);" class="form-open" data-action="{{ route('student.semester_subject_application.show') }}" data-title="{{ __('adminstaticword.New') }}">
