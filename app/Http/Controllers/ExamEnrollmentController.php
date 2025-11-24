@@ -899,9 +899,6 @@ class ExamEnrollmentController extends Controller
             $exam_schedules = $exam_schedules->get();
             }
 
-            // Get the minimise_exam_implementation setting for the current client
-            $minimiseExamSetting = ClientSettingsValueModel::where('client_id', Auth::User()->client_id)
-                                    ->value('minimise_exam_implementation');
             if(permissionCheck(['exam_schedule_allow_for_enrollment','All Permission'])){
                 $exam_schedule_allow_for_enrollment = true;
             } else{
@@ -920,7 +917,7 @@ class ExamEnrollmentController extends Controller
                 ->addColumn('degree_type_id', function($row) {
                     return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
                 })
-                ->addColumn('action', function($row) use ($minimiseExamSetting, $exam_schedule_allow_for_enrollment){
+                ->addColumn('action', function($row) use ($exam_schedule_allow_for_enrollment){
                                 $btn = '';
                                 if($exam_schedule_allow_for_enrollment){
                                     if($row->is_enrollment_finalise === 'y') {
@@ -940,10 +937,10 @@ class ExamEnrollmentController extends Controller
             return null;
         }        
         } else {
-        if(!permissionCheck(['exam_schedule', 'All Permission'])){
+        if(!permissionCheck(['exam_schedule_allow_for_enrollment', 'All Permission'])){
             return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }
-        return view(view_admin.'.exam_schedule.index');
+        return view(view_admin.'.exam_schedule.allow_for_enrollment');
         }
     }
 }
