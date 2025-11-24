@@ -96,7 +96,7 @@
                 <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-action="{{route('student.course.getsemesterbyprogram')}}">
                   <option value="">Select Program</option>
                   @foreach ($programs as $program)
-                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                    <option value="{{ $program->university_program_id }}">{{ $program->name }} ({{ $program->code }})</option>
                   @endforeach
                 </select>
               </div>
@@ -118,7 +118,7 @@
                <select id="course_id" name="course_id" class="form-select select2 filter_data" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Course')}}" data-next-id="teacher" data-next-url="{{route('ajax.getTeacherByCourseId')}}" data-next-value="teacher">
                   <option value="">{{__('adminstaticword.Course')}}</option>
                   @foreach($courses as $key=>$value)
-                  <option value="{{$value->id}}">{{$value->title}}</option>
+                  <option value="{{$value->id}}">{{$value->title}} ({{$value->course_code}})</option>
                   @endforeach
                 </select>
               </div>

@@ -46,7 +46,7 @@ class CourseSectionController extends Controller
                                 'cu.section_id',
                                 'sec.name as section_name',
                                 DB::raw('GROUP_CONCAT(DISTINCT CONCAT(u.fname, " ", u.lname) SEPARATOR ",") AS teacher_names'),
-                                DB::raw('GROUP_CONCAT(DISTINCT up.name SEPARATOR ",") AS university_program_names')
+                                DB::raw('GROUP_CONCAT(DISTINCT CONCAT(up.name, " (", up.code, ")") SEPARATOR ",") as university_program_names')
                               )
                               ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
                                   $join->on('cu.section_id', '=', 'sec.section_id');
@@ -240,7 +240,7 @@ class CourseSectionController extends Controller
         $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$parentChildAccount);
       }
       
-      $this->data['programs_list'] = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name'])->get();
+      $this->data['programs_list'] = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'adm_mst_university_program.code'])->get();
     
       $section_list = SectionModel::where('client_id',Auth::user()->client_id)->where('is_active','y');
 

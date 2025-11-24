@@ -110,26 +110,6 @@ class VenueAdmitCardPrintController extends Controller
         return view(view_admin.'.admit_card_print.index', $this->data);
       }
   }
-  // public function all_card_print(Request $request, $id)
-  // { 
-  //     $this->data['schedule_array'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
-  //       // ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
-  //       // ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
-  //       // ->leftJoin('users as u','u.id','ast.user_id')
-  //       ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
-  //       ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
-  //       ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
-  //       ->where('ess.examination_schedule_id', $id)
-  //       ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name','u.dob as student_dob')
-  //       ->get();
-
-  //     $this->data['client_details'] = ClientModel::find(Auth::User()->client_id);
-  //  // if($request->isMethod('post')) {     
-  //       $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-  //       // dd();
-  //       return view(view_admin.'.admit_card_print.card_print', $this->data);
-  //   //}
-  // }
 
   public function all_card_print_bkp(Request $request, $id, $university_program_id = null, $program_id = null)
   {
@@ -267,37 +247,30 @@ class VenueAdmitCardPrintController extends Controller
 
   public function all_card_print(Request $request, $id, $university_program_id = null, $program_id = null)
   {
+    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
     $this->data['student_admit_cards'] = ExamScheduleStudent::getAdmitCards($id, null, $university_program_id, $program_id);
     $this->data['examination_schedule_id'] = $id;
-    // $this->data['subjects'] = $subjects;
-    $this->data['client_details'] = ClientModel::find(Auth::user()->client_id);
-    $this->data['programs'] = UniversityProgramModel::getClientProgram();
-    $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-
     $this->data['university_program_id'] = $university_program_id;
     $this->data['program_id'] = $program_id;
-    if ($university_program_id) {
-        // Get university program details
-        $program_details = UniversityProgramModel::where('client_id', Auth::user()->client_id)
-            ->where('university_program_id', $university_program_id)
-            ->first();
+    $this->data['client_details'] = ClientModel::getPerInfo();;
+    $this->data['programs'] = UniversityProgramModel::getClientProgram();
 
-        if ($program_details && $program_details->duration) {
-            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
-                ->where('program_id', '<=', $program_details->duration)
-                ->where('is_active', 'y')
-                ->orderBy('program_id', 'asc')
-                ->get();
-        } else {
-            $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
-                ->where('is_active', 'y')
-                ->get();
-        }
-    } else {
+    if ($university_program_id) {
+      $program_details = UniversityProgramModel::where('client_id', Auth::user()->client_id)->where('university_program_id', $university_program_id)->first();
+      if ($program_details && $program_details->duration) {
         $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)
-            ->where('is_active', 'y')
-            ->get();
+          ->where('program_id', '<=', $program_details->duration)
+          ->where('is_active', 'y')
+          ->orderBy('program_id', 'asc')
+          ->get();
+      } else {
+          $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->get();
+      }
+    } else {
+        $this->data['term_categories'] = ProgramModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->get();
     }
+
+    $this->data['client_code'] = 'L00015';
     return view(view_admin.'.admit_card_print.all_card_print', $this->data);
   }
 
@@ -417,36 +390,6 @@ class VenueAdmitCardPrintController extends Controller
       }
   }
 
-  // public function individual_card_print(Request $request, $id)
-  // { 
-  //   // $this->data['schedule'] = DB::table('adm_tran_exam_schedule_student as ess')->join('adm_tran_examination_schedule as es','es.examination_schedule_id','ess.examination_schedule_id')
-  //   //   ->leftJoin('adm_mst_gender as g','g.gender_id','ess.gender')
-  //   //   ->leftJoin('adm_student as ast','ast.system_generte_id','ess.registration_no')
-  //   //   ->leftJoin('users as u','u.id','ast.user_id')
-  //   //   ->leftJoin('adm_sync_student_profile_data as spd','spd.enrollment_no','u.identification_number')
-  //   //   ->where('ess.exam_schedule_student_id', $id)
-  //   //   ->select('ess.*','es.*','g.name as gender_name','spd.fathers_name')
-  //   //   ->first();
-
-  //   $this->data['schedule'] = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-  //   ->join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', 'ess.examination_schedule_id')
-  //   ->leftJoin('users as u', 'u.identification_number', 'ess.registration_no')
-  //   ->leftJoin('adm_mst_gender as g', 'g.gender_id', 'u.gender_id')
-  //   ->leftJoin('adm_sync_student_profile_data as spd', 'spd.enrollment_no', 'u.identification_number')
-  //   ->where('ess.exam_schedule_student_id', $id)
-  //   ->select('ess.*', 'es.*', 'g.name as gender_name', 'spd.fathers_name', 'u.dob as student_dob')
-  //   ->first();
-
-    
-  //   $this->data['client_details'] = ClientModel::getPerInfo();
-          
-  //   //$this->data['registration_no'] = $this->data['schedule']->registration_no ?? 'N/A';
-
-  //   $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
-  //   return view(view_admin.'.admit_card_print.individual_card_print', $this->data);
-    
-  // }
-
   public function individual_card_print_bkp(Request $request, $id)
   {
     $this->data['student_admit_cards'] = ExamScheduleStudent::getAdmitCards($id, null, $university_program_id, $program_id);
@@ -547,7 +490,8 @@ class VenueAdmitCardPrintController extends Controller
     $this->data['client_details'] = ClientModel::getPerInfo();
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
 
+    $this->data['client_code'] = 'L00015';
+
     return view(view_student . '.exam_enrollment.admit_card_new', $this->data);
   }
-  
 }

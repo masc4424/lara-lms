@@ -86,10 +86,27 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-6 mb-4">
-              <input type="text" name="name" id="name" value="" placeholder="Name" class="form-control" maxlength="30">
+            <div class="col-md-4 mb-2">
+              <select id="term_id" name="term_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select a Term" data-next-id="university_program_id" data-next-url="{{route('ajax.getUniversityProgramByTerm')}}">
+                @foreach($terms as $term)
+                <option value="{{$term->term_id}}" >{{$term->term_name}} @if($term->is_admission=='y') - Current @endif</option>
+                @endforeach
+              </select>
             </div>
-            <div class="col-md-6 mb-4">
+            <div class="col-md-4 mb-2">
+              <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Program" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}">
+                <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <select id="program_id" name="program_id" class="form-select select2 filter_multi" data-allow-clear="true" data-placeholder="Select Semester">
+                <option value="">Select {{ __('adminstaticword.Semester') }}</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-4">
+              <input type="text" name="name" id="name" value="" placeholder="Schedule Name" class="form-control" maxlength="30">
+            </div>
+            <div class="col-md-4 mb-4">
               <select id="status" name="status" class="form-select select2" data-allow-clear="true" data-placeholder="All Statuses">
                 <option value="">All Statuses</option>
                 <option value="y">Active</option>

@@ -223,7 +223,7 @@ class ExamRoomController extends Controller
                       ->selectRaw(
                         "esd.examination_schedule_details_id,
                         es.schedule_title,
-                        mc.course_name,
+                        CONCAT(mc.course_name, ' (', mc.course_code, ')') AS course_name,
                         IF(ess.date IS NOT NULL, DATE_FORMAT(ess.date, '%d-%m-%Y'), '') as exam_date,
                         IF(ess.start_time IS NOT NULL, DATE_FORMAT(ess.start_time, '%h:%i %p'), '') as exam_time"
                       )
@@ -332,7 +332,7 @@ class ExamRoomController extends Controller
                                                                     esra.examiner_5,
                                                                     esd.examination_schedule_details_id,
                                                                     es.schedule_title,
-                                                                    mc.course_name,
+                                                                    CONCAT(mc.course_name, ' (', mc.course_code, ')') AS course_name,
                                                                     v.name as venue_name,
                                                                     IF(ess.date IS NOT NULL, DATE_FORMAT(ess.date, '%d-%m-%Y'), '') as exam_date,
                                                                     IF(ess.start_time IS NOT NULL, DATE_FORMAT(ess.start_time, '%h:%i %p'), '') as exam_time,
