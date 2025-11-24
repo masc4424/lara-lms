@@ -84,7 +84,7 @@
                 </div>
               </div>
               <div class="gap-0 d-flex flex-column user-profile-details">
-                <small>{{$university_program->name}}</small>
+                <small>{{$university_program->name}} ({{$university_program->code}})</small>
               </div>
             </div>
             <div class="d-flex align-items-center gap-2 mb-3">

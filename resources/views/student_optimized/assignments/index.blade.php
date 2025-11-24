@@ -84,7 +84,7 @@
                   @foreach ($university_program as $program)
                     <option value="{{ $program->university_program_id }}" 
                       {{ count($university_program) === 1 ? 'selected' : '' }}>
-                      {{ $program->name }}
+                      {{ $program->name }} ({{ $program->code }})
                     </option>
                   @endforeach
                 </select>

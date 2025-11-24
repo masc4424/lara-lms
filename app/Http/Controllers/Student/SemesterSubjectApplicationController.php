@@ -308,7 +308,7 @@ class SemesterSubjectApplicationController extends Controller
                 'amc.name as course_name',
                 'amc.course_code as course_code',
                 'p.name as program_name',
-                'up.name as university_program_name',
+                DB::raw("CONCAT(up.name, ' (', up.code, ')') AS university_program_name"),
                 'cs.course_student_id',
                 'amc.is_elective_course',
                 'c.id as course_id',
