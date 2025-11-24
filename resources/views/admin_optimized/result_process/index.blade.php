@@ -86,7 +86,7 @@
             </div>
 
             <div class="col-md-4 mb-3">
-              <label for="course_code" class="form-label">{{ __('adminstaticword.Semester') }}</label>
+              <label for="course_code" class="form-label">{{ __('adminstaticword.Section') }}</label>
               <select id="section_id" name="section_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} a {{__('adminstaticword.Section')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Section')}}</option>
                 @foreach($sections as $section)

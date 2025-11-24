@@ -233,9 +233,8 @@ class ReportsContoller extends Controller
                         return $row->dept_name ? $row->dept_name : 'N/A';
                     })
                     ->addColumn('program_name', function($row) {
-                        return $row->name;
-                    })
-                   
+                        return $row->name . ' (' . $row->code . ')';
+                    })        
                     ->addColumn('action', function($row) {
                         $btn = '<div class="d-inline-block">
                             <a href="javascript:void(0);" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots-vertical"></i></a>
@@ -1578,6 +1577,7 @@ ON
                 SELECT
                     cs.course_id,
                     c.title as course_name,
+                    c.course_code as course_code,
                     cs.section_id,
                     s.name as section_name,
                     COUNT(cs.user_id) AS total_students
@@ -1634,7 +1634,7 @@ ON
             $report_query .=  " AND cs.section_id = ".$request->section_id;
         }
         $this->data['report_data'] = DB::select($report_query);
-        $this->data['course_title'] = Course::where('id', $course_id)->value('title');
+        $this->data['course'] = Course::select('title', 'course_code')->where('id', $course_id)->first();
         return view(view_admin.'.reports.course_student_lists', $this->data);
     }
 
@@ -3458,7 +3458,7 @@ ON
             }
     
             $running_exam_list = DB::Select("SELECT 
-                c.title as course_name,
+                CONCAT(c.title, ' (', c.course_code, ')') AS course_name,
                 GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
                 GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
                 r.routine_id,
@@ -3605,7 +3605,7 @@ ON
             }
     
             $running_exam_list = DB::Select("SELECT 
-                c.title as course_name,
+                CONCAT(c.title, ' (', c.course_code, ')') AS course_name,
                 GROUP_CONCAT(DISTINCT s.name , ' ') as section_name,
                 GROUP_CONCAT(DISTINCT g.name , ' ') as group_name,
                 r.routine_id,
@@ -3776,6 +3776,7 @@ ON
       SELECT 
         c.id
         ,c.title
+        ,c.course_code
         -- ,se.name as section
         ,p.name as program
         ,count(DISTINCT cs.user_id) as student
@@ -3863,7 +3864,7 @@ ON
     }
 
 
-    $this->data['running_exam_list'] = DB::Select("SELECT c.title ,se.name as section ,p.name as program ,count(cs.user_id) as teacher ,GROUP_CONCAT(CONCAT(u.fname,' ',u.lname)) as teacher_name FROM `courses` as c JOIN adm_trn_course_user as cs on cs.course_id = c.id JOIN adm_mst_section as se on se.section_id = cs.section_id JOIN adm_mst_program 
+    $this->data['running_exam_list'] = DB::Select("SELECT c.title ,c.course_code,se.name as section ,p.name as program ,count(cs.user_id) as teacher ,GROUP_CONCAT(CONCAT(u.fname,' ',u.lname)) as teacher_name FROM `courses` as c JOIN adm_trn_course_user as cs on cs.course_id = c.id JOIN adm_mst_section as se on se.section_id = cs.section_id JOIN adm_mst_program 
         as p on p.program_id = c.program_id JOIN users as u on u.id = cs.user_id WHERE c.client_id = ".Auth::User()->client_id." ".$costom_condition." GROUP by c.id,c.term_id,c.program_id,se.section_id;");
 
     //dd($this->data['running_exam_list']);
@@ -3914,7 +3915,8 @@ ON
 
     $this->data['running_exam_list'] = DB::Select("SELECT c.id ,
     se.section_id 
-    ,c.title 
+    ,c.title
+    ,c.course_code
     ,se.name as section 
     ,p.name as program 
     ,count(DISTINCT sa.student_id) as number_student 
@@ -4060,7 +4062,9 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
     ->select('c.*','adm_tran_routine.date','routine_id')->find($routine_id);
 
 
-    $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
+    // $this->data['title'] = $per_info->date." Attendence of ".$per_info->title;
+    $this->data['title'] = $per_info->date . " Attendance of " . $per_info->title . " (" . $per_info->course_code . ")";
+
 
 
 
@@ -5670,11 +5674,11 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
             'sch.name as school_type',
             //'sec.name as section',
             //'str.name as stream',
-            'up.name as class', 
+            DB::raw("CONCAT(up.name, ' (', up.code, ')') AS class"),
             't.term_name', 
             'p.name as sem_name',
             'c.id as course_id',
-            'mc.course_name',
+            DB::raw("CONCAT(mc.course_name, ' (', mc.course_code, ')') AS course_name"),
             'csec.name as section_name'
         )->get();
 
@@ -5767,7 +5771,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                     SELECT
                         COUNT(DISTINCT upcs.program_id) AS number_semester,
                         COUNT(DISTINCT upc.mst_courses_id) AS number_course,
-                        up.name as university_program,
+                        CONCAT(up.name, ' (', up.code, ')') AS university_program,
                         up.university_program_id,
                         aw.name as level_of_study
                     FROM
@@ -6618,7 +6622,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 'u.identification_number',
                 'u.email',
                 't.term_name',
-                'c.title as course_name'
+                DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as course_name")
             )->get();
 
             if(permissionCheck(['reports.certificate_log_view','All Permission'])){

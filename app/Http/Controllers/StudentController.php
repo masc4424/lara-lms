@@ -1968,7 +1968,7 @@ class StudentController extends Controller
         'u.full_name AS student_name',
         'u.email AS email',
         'u.identification_number AS identification_number',
-        'mup.name AS program_name',
+        DB::raw("CONCAT(mup.name, ' (', mup.code, ')') AS program_name"),
         'p.name as semester_name',
         't.term_name as term_name'
         

@@ -689,6 +689,7 @@ class LessonPlan extends Model
             cu.term_id,
             t.term_name,
             c.title,
+            c.course_code,
             COUNT(
                 DISTINCT rlps.teacher_lesson_plan_course_session_id
             ) AS num_lesson_plan
@@ -728,7 +729,7 @@ class LessonPlan extends Model
         $details = collect($result_raw)->map(function ($row) {
 
             return [
-                'course_name' => $row->title,
+                'course_name' => $row->title . ' (' . $row->course_code . ')',
                 'lesson_plans_count' => $row->num_lesson_plan,
                 'course_id' => $row->course_id
             ];

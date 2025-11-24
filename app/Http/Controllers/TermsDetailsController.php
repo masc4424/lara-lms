@@ -98,6 +98,7 @@ class TermsDetailsController extends Controller
           $programs = $programs ->select([
         'adm_mst_university_program.university_program_id',
         'adm_mst_university_program.name',
+        'adm_mst_university_program.code',
         'as.name as department',
         'adm_mst_university_program.is_active',
         'a.name as award_name',
@@ -161,6 +162,7 @@ class TermsDetailsController extends Controller
       'p.name as p_name',
       'p.program_id',
       'c.title',
+      'c.course_code',
       'c.id as course_id',
       'c.term_id'
       )
@@ -203,7 +205,7 @@ class TermsDetailsController extends Controller
         $this->data['semester_wise_courses'][$semester_wise_course->semester_id]['semester_name'] = $semester_wise_course->semester_name;
         $this->data['semester_wise_courses'][$semester_wise_course->semester_id]['courses'][] = array(
           'course_id' => $semester_wise_course->id,
-          'course_title' => $semester_wise_course->title,
+          'course_title' => $semester_wise_course->title . ' (' . $semester_wise_course->course_code . ')',
         );
       }
 

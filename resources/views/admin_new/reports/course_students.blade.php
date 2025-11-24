@@ -72,7 +72,7 @@
       <tbody>
         @foreach($report_data as $r_data)
         <tr>
-          <td>{{$r_data->course_name}}</td>
+          <td>{{$r_data->course_name}} ({{$r_data->course_code}})</td>
           <td>{{$r_data->section_name}}</td>
           <td>{{$r_data->total_students}}</td>
           <td>
