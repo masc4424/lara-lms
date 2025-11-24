@@ -1911,7 +1911,10 @@ class AjaxController extends Controller
                     $course = $course->where('cs.user_id', Auth::User()->id);
                 }
                 
-                $course = $course->pluck('courses.title','courses.id')->all();
+                $course = $course
+                ->selectRaw("courses.id, CONCAT(courses.title, ' (', courses.course_code, ')') AS course_name")
+                ->pluck('course_name', 'courses.id');
+                // $course = $course->pluck('courses.title','courses.id')->all();
                 
         return response()->json($course);
     }

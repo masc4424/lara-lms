@@ -1980,6 +1980,7 @@ public function todays_course(Request $request)
     SELECT
     c.id
     ,c.title
+    ,c.course_code
     -- ,se.name as section
     ,p.name as program
     ,COUNT(DISTINCT cs.user_id) as student
@@ -2084,6 +2085,7 @@ public function todays_course(Request $request)
 
     $this->data['running_exam_list'] = DB::Select("SELECT
     c.title,
+    c.course_code,
     se.name AS section,
     p.name AS program,
     COUNT(cs.user_id) AS teacher,
@@ -2419,9 +2421,9 @@ WHERE
                             ->orderBy('p.name','asc')
                             ->selectRaw("
                                 t.term_name AS term,
-                                up.name AS program,
+                                CONCAT(up.name, ' (', up.code, ')') as program,
                                 p.name AS semester,
-                                courses.title,
+                                CONCAT(courses.title, ' (', courses.course_code, ')') as title,
                                 courses.id AS course_id,
                                 t.term_id
                             ")

@@ -469,7 +469,7 @@ class NotificationPanelController extends Controller
         $course_html = '<option value="">Select a Course</option>';
         if($courses->isNotEmpty()){
             foreach($courses as $key=> $value){
-                $course_html .= '<option value="'.$value->id.'" >'.$value->title.'</option>';
+                $course_html .= '<option value="'.$value->id.'">'.$value->title.' ('.$value->course_code.')</option>';
             }
         }
         

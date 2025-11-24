@@ -54,7 +54,7 @@
         <select id="university_program_id" data-id="university_program_id" name="university_program_id" class="form-select filter_multi select2" data-allow-clear="true" data-next-id="program_id" data-next-url="{{route('ajax.getSemesterTypeSemListByProgram')}}" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
           <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
           @foreach($university_programs as $program)
-          <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+          <option value="{{$program->university_program_id}}">{{$program->name}} ({{$program->code}})</option>
           @endforeach
         </select>
       </div>

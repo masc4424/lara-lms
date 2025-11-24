@@ -353,7 +353,7 @@ class Course extends Model
         ->where('courses.client_id', Auth::User()->client_id)
         ->where('cs.user_id', Auth::User()->id)
         ->groupBy('courses.id')
-        ->get(['courses.id','courses.title']);
+        ->get(['courses.id','courses.title','courses.course_code']);
     }
 
 

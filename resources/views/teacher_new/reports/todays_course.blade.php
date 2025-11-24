@@ -47,7 +47,7 @@
               <option value="">Select Course</option>
 
               @foreach($course_list as $key=>$value)
-              <option value="{{$value->id}}" {{request()->course_id == $value->id ? 'selected' : ''}}>{{$value->title}}</option>
+              <option value="{{$value->id}}" {{request()->course_id == $value->id ? 'selected' : ''}}>{{$value->title}} ({{$value->course_code}})</option>
               @endforeach
           
             </select>
