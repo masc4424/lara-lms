@@ -475,6 +475,8 @@ class ExamScheduleController extends Controller
 
     $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
 
+    $schedule_details_hierarchy = ExamScheduleModel::getScheduleDetailsHierarchy($schedule_details_result);
+
 
     $final_result = array();
 
@@ -489,6 +491,8 @@ class ExamScheduleController extends Controller
 
     
       $this->data['final_result']=$final_result;
+
+      $this->data['final_hresult']=$schedule_details_hierarchy;
 
       $this->data['schedule_id'] = $sid;
 

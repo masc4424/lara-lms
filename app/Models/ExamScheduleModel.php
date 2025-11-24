@@ -58,7 +58,9 @@ class ExamScheduleModel extends Model
         'adm_mst_courses.mst_courses_id as course_id',
         'adm_mst_university_program.university_program_id as u_program_id',
         'adm_mst_university_program.name as program_name',
+        'adm_tran_academic_struct.academic_struct_id as dept_id',
         'adm_tran_academic_struct.name as dept_name',
+        'adm_mst_program.program_id as semester_id',
         'adm_mst_program.name as semester',
         'adm_tran_examination_schedule.*'
     )
@@ -77,6 +79,55 @@ class ExamScheduleModel extends Model
 
     return $result;
   }
+
+  public static function getScheduleDetailsHierarchy($array)
+  {
+    // GLOBAL COUNT of every course_id across ENTIRE dataset
+    $globalCourseCount = $array->groupBy('course_id')->map->count();
+
+    // BUILD HIERARCHY
+    return $array->groupBy('dept_name')->map(function ($schedule) use ($globalCourseCount) {
+        $first = $schedule->first();
+        return [
+          'department_id'   => $first->dept_id,
+          'department_name' => $first->dept_name,
+          'program_list' => $schedule->groupBy('program_name')->map(function ($program) use ($globalCourseCount) {
+            $firstProgram = $program->first();
+            return [
+              'program_id'      => $firstProgram->u_program_id,
+              'program_name'    => $firstProgram->program_name,
+              'semester_list' => $program->groupBy('semester')->map(function ($semester) use ($globalCourseCount) {
+                $firstSemester = $semester->first();
+                $sem_courses  = $semester->pluck('course_id');
+                // SEMESTER-WISE duplicate count (global duplicates)
+                // Count courses that appear MORE THAN ONCE in entire dataset
+                $semester_duplicate_count = $sem_courses->sum(function ($cid) use ($globalCourseCount) {
+                  return $globalCourseCount[$cid] > 1 ? 1 : 0;
+                });
+                return [
+                  'semester_id'   => $firstSemester->semester_id,
+                  'semester_name' => $firstSemester->semester,
+                  // 1) Semester-level duplicate count
+                  'semester_duplicate_count' => $semester_duplicate_count,
+                  // 2) Course-level duplicate count
+                  'course_list' => $semester->map(function ($course) use ($globalCourseCount) {
+                    return [
+                      'course_id'   => $course->course_id,
+                      'course_name' => $course->course_name,
+                      // GLOBAL duplicate count for this course
+                      // (Occurs outside this specific semester)
+                      'course_duplicate_count' => max(0, $globalCourseCount[$course->course_id] - 1),
+                    ];
+                  })->values(),
+                ];
+              })->values()
+            ];
+          })->values()
+        ];
+
+    });
+  }
+
 
   public static function getExamSheduleResultProcessStudent($schedule_id,$exam_schedule_student_id=null)
   {
