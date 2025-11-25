@@ -101,10 +101,10 @@ class AssignmentExamController extends Controller
         }
       }
 
-      if($request->sortby){
-        if($request->sortby == 'date_asc') {
+      if($request->sort_by){
+        if($request->sort_by == 'date_asc') {
           $results = $results->orderBy('elps.start_time', 'asc');
-        } else if($request->sortby == 'date_dsc') {
+        } else if($request->sort_by == 'date_desc') {
           $results = $results->orderBy('elps.start_time', 'desc');
         } else {
           $results = $results->orderBy('elps.start_time', 'desc');

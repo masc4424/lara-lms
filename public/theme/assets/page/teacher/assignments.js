@@ -45,7 +45,7 @@ window.onload = (function () {
     config.data = {
  
       exam_name: $('#exam_name').val(),
-      sortby: $('#sort_by').val(),
+      sort_by: $('#sort_by').val(),
       status : $('#status').val(),
     
       datatable:true

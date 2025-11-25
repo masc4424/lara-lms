@@ -117,10 +117,32 @@ $(function () {
     });   
   });
 
+  function validateApprove() {
+    const mentorSelect = document.querySelector('select[name="mentor_id"]');
+    if (!mentorSelect || !mentorSelect.value) {
+      toastr.error('Please select a teacher before approving');
+      return false;
+    }
+    return true;
+  }
+
+  function validateReject() {
+    const reasonInput = document.querySelector('textarea[name="rejection_reason"], input[name="rejection_reason"]');
+    if (!reasonInput || !reasonInput.value.trim()) {
+      toastr.error('Please provide a rejection reason');
+      return false;
+    }
+    return true;
+  }
 
   // Approve
   $(document).on('click', '.btn-approve', function (e) {
     e.preventDefault();
+
+    if (!validateApprove()) {
+      return;
+    }
+
     let $form = $('.modal[data-id="commonModal"] form');
 
     Swal.fire({
@@ -150,6 +172,11 @@ $(function () {
   // Reject
   $(document).on('click', '.btn-reject', function (e) {
     e.preventDefault();
+
+    if (!validateReject()) {
+      return;
+    }
+    
     let $form = $('.modal[data-id="commonModal"] form');
 
     Swal.fire({
