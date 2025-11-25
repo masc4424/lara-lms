@@ -84,7 +84,7 @@
                   <select id="university_program_id_for_assigned" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram_for_assigned_student') }}" data-next-id="program_id_for_assigned" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
                     @foreach($university_programs as $program)
-                    <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                    <option value="{{$program->university_program_id}}">{{$program->name}} ({{$program->code}})</option>
                     @endforeach
                   </select>
                 </div>
@@ -95,7 +95,7 @@
                   <select id="program_id_for_assigned" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}</option>
                     @foreach($programs as $program)
-                    <option value="{{$program->program_id}}">{{$program->name}}</option>
+                    <option value="{{$program->program_id}}">{{$program->name}} ({{$program->code}})</option>
                     @endforeach
                   </select>
                 </div>
@@ -108,7 +108,7 @@
                     @foreach($course_list as $key=>$value)
 
 
-                    <option value="{{$value->id}}">{{$value->course_name}}</option>
+                    <option value="{{$value->id}}">{{$value->course_name}} ({{$value->course_code}})</option>
 
 
                     @endforeach
@@ -124,7 +124,7 @@
                     @foreach($course_list as $key=>$value)
 
 
-                    <option value="{{$value->id}}">{{$value->course_name}}</option>
+                    <option value="{{$value->id}}">{{$value->course_name}} ({{$value->course_code}})</option>
 
 
                     @endforeach
@@ -230,7 +230,7 @@
                   <select id="university_program_id" name="university_program_id" class="form-select select2 filter_data"  data-next-url="{{ route('ajax.getTermCategoryByProgram') }}" data-next-id="program_id" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
                     @foreach($university_programs as $program)
-                    <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                    <option value="{{$program->university_program_id}}">{{$program->name}} ({{$program->code}})</option>
                     @endforeach
                   </select>
                 </div>
@@ -241,7 +241,7 @@
                   <select id="program_id" name="program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}">
                     <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semesters')}}</option>
                     @foreach($programs as $program)
-                    <option value="{{$program->program_id}}">{{$program->name}}</option>
+                    <option value="{{$program->program_id}}">{{$program->name}} ({{$program->code}})</option>
                     @endforeach
                   </select>
                 </div>
@@ -252,7 +252,7 @@
                   <select id="course_id" name="course_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}}</option>
                     @foreach($course_list as $key=>$value)
-                    <option value="{{$value->id}}">{{$value->course_name}}</option>
+                    <option value="{{$value->id}}">{{$value->course_name}} ({{$value->course_code}})</option>
                     @endforeach
                   </select>
                 </div>
@@ -264,7 +264,7 @@
                   <select id="course_id_two" name="course_id_two" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} Two" data-next-id="section_id" data-next-url="{{route('teacher.section_by_course')}}" data-next-value="section_id">
                     <option value="">{{__('adminstaticword.All')}} {{__('adminstaticword.Course')}} Two</option>
                     @foreach($course_list as $key=>$value)
-                    <option value="{{$value->id}}">{{$value->course_name}}</option>
+                    <option value="{{$value->id}}">{{$value->course_name}} ({{$value->course_code}})</option>
                     @endforeach
                   </select>
                 </div>

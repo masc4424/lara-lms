@@ -23,7 +23,7 @@
     </div>
   </div>
   <div class="gap-0 d-flex flex-column user-profile-details">
-    <p class="mb-0 fw-medium">{{$user->program_name}}</p>
+    <p class="mb-0 fw-medium">{{$user->program_name}} ({{$user->code}})</p>
     <small>{{$user->semester_name}}</small>
   </div>
 </div>
