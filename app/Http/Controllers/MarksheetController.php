@@ -38,7 +38,7 @@ class MarksheetController extends Controller
         'acsg.term_id', 
         'acsg.university_program_id', 
         'acsg.program_id', 
-        'up.name as program_name',
+				DB::raw("CONCAT(up.name, ' (', up.code, ')') as program_name"),
         't.term_name',
         'p.name as semester_name'
     )

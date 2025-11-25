@@ -40,7 +40,7 @@
       <div class="mx-4 text-black mt-xxl-n2">
         <small>{{$term->term_name}}</small> 
         <small>&bull;</small>
-        <small>{{$university_program->name}}</small> 
+        <small>{{$university_program->name}} ({{$university_program->code}})</small> 
         <small>&bull;</small>
         <small>{{$program->name}}</small>
       </div>

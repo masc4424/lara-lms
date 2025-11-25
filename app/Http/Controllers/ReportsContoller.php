@@ -6321,7 +6321,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 $query = "
                     SELECT 
                         up.university_program_id,
-                        up.name AS program_name,
+                        CONCAT(up.name, ' (', up.code, ')') AS program_name,
                         p.name AS semester_name,
                         upcs.university_program_course_semester_id,
                         'Pending' AS checking_status
@@ -6464,7 +6464,7 @@ LEFT JOIN `adm_trn_student_attendence` as sa  on r.routine_id = sa.routine_id
                 ->join('adm_mst_university_program AS up', 'up.university_program_id', '=', 'upc.university_program_id')
                 ->join('adm_mst_program AS p', 'p.program_id', '=', 'upcs.program_id')
                 ->where('upcs.university_program_course_semester_id', $upcs_id)
-                ->select('up.name AS university_program_name', 'p.name AS program_name', 'upc.university_program_id')
+                ->select( DB::raw("CONCAT(up.name, ' (', up.code, ')') as university_program_name"), 'p.name AS program_name', 'upc.university_program_id')
                 ->first();
 
             $subjects = collect();
