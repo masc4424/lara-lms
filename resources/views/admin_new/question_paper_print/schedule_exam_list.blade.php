@@ -72,6 +72,43 @@
 				</div>
 			</div>
 
+			<div class="row g-2 mb-2">
+				<div class="accordion mt-2" id="accordionExample">
+					<div class="card accordion-item">
+						<h2 class="accordion-header" id="headingTwo">
+							<button
+								type="button"
+								class="accordion-button collapsed"
+								data-bs-toggle="collapse"
+								data-bs-target="#accordionTwo"
+								aria-expanded="true"
+								aria-controls="accordionTwo">
+								{{__('adminstaticword.Advance')}} {{__('adminstaticword.Search')}}
+							</button>
+						</h2>
+						<div
+							id="accordionTwo"
+							class="accordion-collapse collapse"
+							aria-labelledby="headingTwo"
+							data-bs-parent="#accordionExample">
+							<div class="accordion-body">
+								<div class="row justify-content-center1">
+									<div class="col-md-4 mb-4">
+										<input type="text" name="exam_name" id="exam_name" value="" placeholder="{{__('adminstaticword.Exam')}} {{__('adminstaticword.Name')}}" class="form-control">
+									</div>
+								</div>
+								<div class="justify-content-center mt-3 text-center">
+									<a href="" class="btn btn-label-primary waves-effect">
+										Reset
+									</a>
+									<button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1">Search</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<div class="card">
 				<div class="card-datatable table-responsive" data-ajax-url="{{route('question_paper_print.schedule_details_wise_paper_list')}}" data-exam-type="e" data-page="{{ __('adminstaticword.Exam') }}">
 					<table class="datatables-ajax-e table">
