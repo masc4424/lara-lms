@@ -67,6 +67,7 @@ window.onload = (function () {
   $(document).on('click', '#search', function() {
     config.data = {
       examination_schedule_id : $('#examination_schedule_id').val(),
+      university_program_id : $('#university_program_id').val(),
       // code : $('#code').val(),
       // term_id : $('#term_id').val(),
       // program_id : $('#program_id').val(),

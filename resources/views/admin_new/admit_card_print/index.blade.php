@@ -48,7 +48,6 @@
     </div>
   </div>
 </div>
-
 <!-- <form action="{{route('admit_card_print.block_wise_admin_card_print')}}" method="post">
   {{csrf_field()}}
   <div class="row g-2 mb-2">
@@ -78,8 +77,10 @@
           <div class="accordion-body">
             <div class="row justify-content-center1">
               <div class="col-md-6 mb-4">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
-                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text
+danger">*</span></label>
+                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allo
+w-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
                       @foreach($schedule_list as $schedule)
                       <option value="{{$schedule->examination_schedule_id }}">{{$schedule->schedule_title}}</option>
@@ -87,21 +88,27 @@
                 </select>
               </div>
               {{-- <div class="col-md-6 mb-4">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
-                <select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text
+danger">*</span></label>
+                <select id="examination_schedule_details_id" name="examination_schedule_details_id" class="form-select se
+lect2" data-allow-clear="true" data-placeholder="Select">
                   <option value="">Select</option>
                 </select>
               </div>
 
               <div class="col-md-6 mb-4">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }}<span class="text-danger">*</span></label>
-                <select id="venue_id" name="venue_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }}<span class="text-dan
+ger">*</span></label>
+                <select id="venue_id" name="venue_id" class="form-select select2" data-allow-clear="true" data-placeholde
+r="Select">
                   <option value="">Select</option>
                 </select>
               </div>
               <div class="col-md-6 mb-4">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticword.Foil') }}<span class="text-danger">*</span></label>
-                <select id="foil_id" name="foil_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
+                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Venue') }} {{ __('adminstaticwo
+rd.Foil') }}<span class="text-danger">*</span></label>
+                <select id="foil_id" name="foil_id" class="form-select select2" data-allow-clear="true" data-placeholder=
+"Select">
                   <option value="">Select</option>
                 </select>
               </div> --}}
@@ -110,7 +117,8 @@
               <a href="" class="btn btn-label-primary waves-effect">
                 Reset
               </a>
-              <button type="submit" name="print" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('adminstaticword.Search') }}</button>
+              <button type="submit" name="print" id="search" class="btn btn-primary waves-effect waves-light m-1">{{ __('
+adminstaticword.Search') }}</button>
             </div>
           </div>
         </div>
@@ -118,7 +126,6 @@
     </div>
   </div>
 </form> -->
-
 @if(permissionCheck(['print_admit_card', 'All Permission']))
   <div class="row g-2 mb-2">
     <!-- <div class="col-md-2 mb-2">
@@ -148,12 +155,21 @@
           <div class="accordion-body">
             <div class="row justify-content-center1">
               <div class="col-md-6 mb-4">
-                <label class="form-label" for="formValidationName">{{ __('adminstaticword.Schedule') }} <span class="text-danger">*</span></label>
-                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select">
-                  <option value="">Select</option>
-                      @foreach($schedule_list as $schedule)
+                <label for="examination_schedule_id" class="form-label">{{ __('adminstaticword.Schedule') }}</label>
+                <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
+                  <option value="">{{__('adminstaticword.Select')}}</option>
+                    @foreach($schedule_list as $schedule)
                       <option value="{{$schedule->examination_schedule_id }}">{{$schedule->schedule_title}}</option>
-                      @endforeach
+                    @endforeach
+                </select>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label for="university_program_id" class="form-label">{{__('adminstaticword.Program')}}</label>
+                <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
+                  @foreach($program_list as $program)
+                    <option value="{{$program->university_program_id }}">{{$program->name}} ({{$program->code}})</option>
+                  @endforeach
                 </select>
               </div>
               {{-- <div class="col-md-6 mb-4">

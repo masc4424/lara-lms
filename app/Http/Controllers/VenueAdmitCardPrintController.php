@@ -52,6 +52,7 @@ class VenueAdmitCardPrintController extends Controller
             //$schedule = ExamScheduleModel::all();
           $schedule = ExamScheduleModel::from('adm_tran_examination_schedule as es')
           ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
+          ->leftJoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', '=', 'es.examination_schedule_id')
           ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
           ->where('es.client_id', Auth::user()->client_id)
           ->groupBy('es.examination_schedule_id', 'es.schedule_title')
@@ -60,6 +61,10 @@ class VenueAdmitCardPrintController extends Controller
           if($request->input('examination_schedule_id'))
           {
             $schedule = $schedule->where('es.examination_schedule_id', $request->input('examination_schedule_id'));
+          }
+          if($request->input('university_program_id'))
+          {
+            $schedule = $schedule->where('esup.university_program_id', $request->input('university_program_id'));
           }
           
           if ($request->input('search.value')) {
@@ -104,7 +109,8 @@ class VenueAdmitCardPrintController extends Controller
         if(!permissionCheck(['print_admit_card', 'All Permission'])){
           return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
         }
-        $this->data['schedule_list'] = ExamScheduleModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+        $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
+        $this->data['program_list'] = UniversityProgramModel::getClientProgram();
 
         $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
         return view(view_admin.'.admit_card_print.index', $this->data);
@@ -340,12 +346,27 @@ class VenueAdmitCardPrintController extends Controller
             //$schedule = ExamScheduleModel::all();
 
           $schedule = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-          ->join('adm_tran_examination_schedule as es', 'ess.examination_schedule_id', '=', 'es.examination_schedule_id')
-          ->join('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'ess.registration_no')
-          ->select('ess.*', 'es.schedule_title','atsac.admit_card_number')
-          ->where('ess.examination_schedule_id', $id)
-          ->get();
+            ->join('adm_tran_examination_schedule as es', 'ess.examination_schedule_id', '=', 'es.examination_schedule_id')
+            ->join('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'ess.registration_no')
+            ->join('users as u', 'u.identification_number', 'atsac.registration_no')
+            ->select('ess.*', 'es.schedule_title','atsac.admit_card_number','u.full_name')
+            ->where('ess.examination_schedule_id', $id);
 
+          if($request->full_name) {
+            $schedule = $schedule->where('u.full_name','like','%'.$request->full_name.'%');
+          }
+
+          if($request->registration_no) {
+            $schedule = $schedule->where('atsac.registration_no', $request->registration_no);
+          }
+
+          if($request->admit_card_number) {
+            $schedule = $schedule->where('atsac.admit_card_number', $request->admit_card_number);
+          }
+
+          if($request->input('search.value')){
+            $schedule = $schedule->get();
+          }
 
           // $schedule = DB::table('adm_tran_examination_schedule as es')
           // ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
@@ -385,7 +406,7 @@ class VenueAdmitCardPrintController extends Controller
 
         $this->data['id'] = $id;
 
-        $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
+        $this->data['title'] = __('adminstaticword.Individual').' '.__('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
         return view(view_admin.'.admit_card_print.individual_admin_card_print', $this->data);
       }
   }
