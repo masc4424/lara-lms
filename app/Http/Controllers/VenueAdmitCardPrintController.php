@@ -53,6 +53,7 @@ class VenueAdmitCardPrintController extends Controller
           $schedule = ExamScheduleModel::from('adm_tran_examination_schedule as es')
           ->leftJoin('adm_tran_exam_schedule_student as ess', 'es.examination_schedule_id', '=', 'ess.examination_schedule_id')
           ->leftJoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', '=', 'es.examination_schedule_id')
+          ->leftJoin('adm_tran_examination_schedule_program_or_semester as espos', 'espos.examination_schedule_id', '=', 'es.examination_schedule_id')
           ->select('es.examination_schedule_id', 'es.schedule_title','es.is_active', DB::raw('COUNT(ess.exam_schedule_student_id) as student_count'))
           ->where('es.client_id', Auth::user()->client_id)
           ->groupBy('es.examination_schedule_id', 'es.schedule_title')
@@ -65,6 +66,10 @@ class VenueAdmitCardPrintController extends Controller
           if($request->input('university_program_id'))
           {
             $schedule = $schedule->where('esup.university_program_id', $request->input('university_program_id'));
+          }
+          if($request->input('program_id'))
+          {
+            $schedule = $schedule->where('espos.program_id', $request->input('program_id'));
           }
           
           if ($request->input('search.value')) {
@@ -111,6 +116,7 @@ class VenueAdmitCardPrintController extends Controller
         }
         $this->data['schedule_list'] = ExamScheduleModel::getScheduleList();
         $this->data['program_list'] = UniversityProgramModel::getClientProgram();
+        $this->data['semester_list'] = ProgramModel::getClientProgram();
 
         $this->data['title'] = __('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
         return view(view_admin.'.admit_card_print.index', $this->data);
@@ -406,7 +412,7 @@ class VenueAdmitCardPrintController extends Controller
 
         $this->data['id'] = $id;
 
-        $this->data['title'] = __('adminstaticword.Individual').' '.__('adminstaticword.Print').' '.__('adminstaticword.Admin').' '.__('adminstaticword.Card');
+        $this->data['title'] = __('adminstaticword.Individual').' '.__('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
         return view(view_admin.'.admit_card_print.individual_admin_card_print', $this->data);
       }
   }

@@ -34,8 +34,9 @@
 
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{ __('adminstaticword.Individual') }} {{ __('adminstaticword.Print') }} {{ __('adminstaticword.Admit') }} {{__('adminstaticword.Card') }}</h5>
+    <div class="d-flex flex-column">
+      <h4 class="card-header">{{ __('adminstaticword.Individual') }} {{ __('adminstaticword.Admit') }} {{__('adminstaticword.Card') }} {{ __('adminstaticword.Print') }}</h4>
+      <h6 class="text-muted">{{ __('adminstaticword.Schedule') }} {{ __('adminstaticword.Name') }}: {{$schedule_details->schedule_title}}</h6>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
     {{--    <a href="" class="btn btn-primary waves-effect waves-light form-open" 
           data-bs-toggle="popover"
@@ -92,7 +93,6 @@
   </div>
 </div>
 
-
 <div class="card">
   <div class="card-datatable table-responsive">
     <table class="datatables-ajax table">
@@ -113,16 +113,12 @@
     </table>
   </div>
 </div>
-
-
 @endsection
 
 @section('scripts')
 <script>
-var page = "Schedule",
+  var page = "Schedule",
     ajaxUrl = "{{route('admit_card_print.individual_admin_card_print',$id)}}";
-
-   
 </script>
 <script src='{{asset(theme."assets/page/individual_admit_card_print.js?v=".time())}}'></script>
 @endsection

@@ -154,7 +154,7 @@ adminstaticword.Search') }}</button>
           data-bs-parent="#accordionExample">
           <div class="accordion-body">
             <div class="row justify-content-center1">
-              <div class="col-md-6 mb-4">
+              <div class="col-md-4 mb-2">
                 <label for="examination_schedule_id" class="form-label">{{ __('adminstaticword.Schedule') }}</label>
                 <select id="examination_schedule_id" name="examination_schedule_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Schedule')}}">
                   <option value="">{{__('adminstaticword.Select')}}</option>
@@ -163,12 +163,21 @@ adminstaticword.Search') }}</button>
                     @endforeach
                 </select>
               </div>
-              <div class="col-md-6 mb-2">
+              <div class="col-md-4 mb-2">
                 <label for="university_program_id" class="form-label">{{__('adminstaticword.Program')}}</label>
                 <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}">
                   <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
                   @foreach($program_list as $program)
                     <option value="{{$program->university_program_id }}">{{$program->name}} ({{$program->code}})</option>
+                  @endforeach
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <label for="program_id" class="form-label">{{__('adminstaticword.Semester')}}</label>
+                <select id="program_id" name="program_id" class="form-select select2" data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}">
+                  <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Semester')}}</option>
+                  @foreach($semester_list as $sem)
+                    <option value="{{$sem->program_id }}">{{$sem->name}}</option>
                   @endforeach
                 </select>
               </div>
