@@ -99,7 +99,7 @@ class StudentSummaryController extends Controller
               DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
               'u.email',
               'u.identification_number as student_id',
-              'up.name as program_name',
+              DB::raw("CONCAT(up.name, ' (', up.code, ')') as program_name"),
               'tc_al.paper_checking_status as is_active',
               DB::raw("'-' as ranking"),
               't_s_status.marks as total_marks',
