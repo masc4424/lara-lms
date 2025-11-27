@@ -79,7 +79,7 @@ class SendExamBacklogModel extends Model
             // Get logo URL from client table
             $logo_url = DB::table('adm_mst_client')
                 ->where('client_id', $client_id)
-                ->value('logomark');
+                ->value('logo_2');
 
             Log::info('Logo URL retrieved', ['logo_url' => $logo_url, 'client_id' => $client_id]);
 
