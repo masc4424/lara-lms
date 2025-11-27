@@ -523,13 +523,22 @@ class CertificatesController extends Controller
         $certificate_parameters = CertificateParameters::from('adm_mst_certificate_parameter as cp')
           ->join('adm_mst_ind_student_certification as isc', DB::raw('1'), DB::raw('1'))
           ->join('adm_tran_course_student as cs', 'cs.course_student_id', '=', 'isc.course_student_id')
+          ->join('courses as c', 'c.id','cs.course_id')
           ->join('users as u', 'u.id', '=', 'cs.user_id')
+          ->join('adm_tran_course_student_grade as acsg', function($join) {
+              $join->on('acsg.mst_course_id', '=', 'c.mst_courses_id')
+                  ->on('cs.user_id', '=', 'acsg.student_id');
+          })
           ->select(
               'cp.certificate_parameter_id',
               'cp.name',
               'cp.type',
               DB::raw("CASE 
                           WHEN cp.name = 'STUDENT-NAME' THEN u.full_name
+                          WHEN cp.name = 'COURSE-TITLE' THEN CONCAT(c.title, ' (', c.course_code, ')') 
+                          WHEN cp.name = 'COURSE-ID' THEN c.course_code
+                          WHEN cp.name = 'GRADE' THEN CONCAT('GRADE - ',acsg.name)
+                          WHEN cp.name = 'ISSUE-DATE' THEN DATE_FORMAT(isc.created_at, '%d-%m-%Y')
                           ELSE cp.default_value
                       END as default_value")
           )
@@ -537,6 +546,8 @@ class CertificatesController extends Controller
           // ->where('cp.client_id', $client_id)
           ->where('cp.is_active', 'y')
           ->get();
+
+          //dd($certificate_parameters->toArray());
 
         $certificate_detail = CertificateDetails::where('client_id', $client_id)->where('certificate_header_id', $template_id)->first();
         $original = $preview = $certificate_detail ? $certificate_detail->sty_1 : '';
