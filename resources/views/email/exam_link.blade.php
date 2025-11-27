@@ -1,184 +1,107 @@
-@component('mail::message')
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="padding:20px 0;">
+  <tr>
+    <td align="center">
+      <!-- Outer Container -->
+      <table width="650" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+        <!-- Header -->
+        <tr>
+          <td align="center" style="background: #6C63FF; padding:20px;">
+            <img src="{{ url('images/logo/'.$logo_url) }}" alt="Logo" height="35" style="display:block; margin:0 auto;">
+          </td>
+        </tr>
+        
+        <!-- Hero Section -->
+        <tr>
+          <td align="center" style="background-color:#6C63FF; color:#fff; padding:40px 20px;">
+            <h3 style="margin:0; font-weight:400; font-size:18px; color:#B1AED1;">Exam Answer Sheet Upload</h3>
+            <p style="margin:10px 0; font-size:28px; font-weight:400;">Dear {{ $student_name }},</p>
+            <p style="color:#E0DDFF; font-size:14px; margin:0;">Your personalized upload link is ready</p>
+          </td>
+        </tr>
+        
+        <!-- Body Content -->
+        <tr>
+          <td style="padding:30px 40px; color:#333; line-height:1.6;">
+            <h2 style="color:#6C63FF; font-size:24px; margin-top:0; margin-bottom:20px;">Upload Your Answer Sheet</h2>
+            
+            <p style="margin-top:0; color:#454562; font-size:15px;">
+              Your personalized upload link for <strong>{{ $exam_name }}</strong> is ready.
+            </p>
+            
+            <p style="color:#454562; font-size:15px;">
+              Please click the button below to upload your answer sheet.
+            </p>
 
-  {{-- Header Message --}}
-  <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-2" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
-    <tbody>
-      <tr>
-        <td>
-          <table align="center" border="0" cellpadding="0" cellspacing="0" class="row-content stack" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; color: #000000; width: 650px; margin: 0 auto;" width="650">
-            <tbody>
+            <div style="background-color:#F8F7FF; border-left:4px solid #6C63FF; padding:15px 20px; margin:25px 0;">
+              <p style="margin:0; color:#454562; font-size:14px;">
+                <strong style="color:#6C63FF;">⏰ Link expires:</strong> {{ $expire_at }}
+              </p>
+            </div>
+
+            <div style="margin:30px 0; text-align:center;">
+              <a href="{{ $link }}" style="background-color:#C362FF; color:#fff; text-decoration:none; padding:14px 40px; border-radius:50px; display:inline-block; font-weight:600; font-size:16px; box-shadow:0 4px 12px rgba(195,98,255,0.3);">
+                Upload Answer Sheet
+              </a>
+            </div>
+
+            <p style="color:#666; font-size:13px; margin-top:30px; padding-top:20px; border-top:1px solid #E0E0E0;">
+              <strong>Important Notes:</strong>
+            </p>
+            <ul style="margin:10px 0 25px 20px; padding:0; color:#666; font-size:13px; line-height:1.8;">
+              <li style="margin-bottom:8px;">Make sure your answer sheet is clear and readable</li>
+              <li style="margin-bottom:8px;">Upload only PDF or image files (JPG, PNG)</li>
+              <li style="margin-bottom:8px;">Complete the upload before the link expires</li>
+              <li style="margin-bottom:8px;">You will receive a confirmation once uploaded successfully</li>
+              <li style="margin-bottom:8px;">Make Sure the PDF file should be of Max 100 MB</li>
+            </ul>
+          </td>
+        </tr>
+        
+        <!-- Image Section -->
+        <tr>
+          <td align="center" style="padding:20px 20px 40px 20px;">
+            <img src="{{ url('/images/mail/webinar_bg_student.jpg') }}" alt="Upload Illustration" width="400" style="max-width: 400px; width:100%; display:block; margin:0 auto; border-radius:8px;">
+          </td>
+        </tr>
+        
+        <!-- Support Section -->
+        <tr>
+          <td align="center" style="padding:20px 40px; background-color:#F9F9F9;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td class="column column-1" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; padding-bottom: 25px; padding-top: 5px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="100%">
-                  <table border="0" cellpadding="0" cellspacing="0" class="paragraph_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;" width="100%">
-                    <tbody>
-                      <tr>
-                        <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:10px;padding-top:10px;">
-                          <div style="color:#B1AED1;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:20px;line-height:120%;text-align:center;mso-line-height-alt:24px;">
-                            <p style="margin: 0; word-break: break-word;">Exam Answer Sheet Upload</p>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <table border="0" cellpadding="0" cellspacing="0" class="paragraph_block block-2" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;" width="100%">
-                    <tbody>
-                      <tr>
-                        <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
-                          <div style="color:#454562;font-family:'Roboto',Tahoma,Verdana,Segoe,sans-serif;font-size:34px;line-height:120%;text-align:center;mso-line-height-alt:40.8px;">
-                            <p style="margin: 0; word-break: break-word;">Dear {{ $student_name }},</p>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+                <td align="left" style="color:#333; font-family:Arial, sans-serif; font-size:14px; line-height:20px;">
+                  @if(!empty($help_email))
+                    <p style="margin:0 0 5px; color:#666;">
+                      Need help? Write to 
+                      <a href="mailto:{{ $help_email }}" style="color:#6C63FF; text-decoration:none; font-weight:600;">
+                        {{ $help_email }}
+                      </a>
+                    </p>
+                  @endif
+                  <p style="margin:5px 0 0; color:#666;">Good luck with your exam! 📝</p>
+                </td>
+
+                <td align="right" style="white-space:nowrap;">
+                  <a href="https://apps.apple.com/in/app/arivoo-lms/id6478858129" style="display:inline-block; margin:0 5px;">
+                    <img src="{{ asset('images/default/app-store.png') }}" alt="App Store" width="100" style="display:inline-block; border:0;">
+                  </a>
+                  <a href="https://play.google.com/store/apps/details?id=com.app.arivoolms&hl=en_IN" style="display:inline-block; margin:0 5px;">
+                    <img src="{{ asset('images/default/google-play.png') }}" alt="Google Play" width="100" style="display:inline-block; border:0;">
+                  </a>
                 </td>
               </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  {{-- Top Background --}}
-  <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-3" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
-    <tbody>
-      <tr>
-        <td>
-          <table align="center" border="0" cellpadding="0" cellspacing="0" class="row-content stack" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; color: #000000; width: 650px; margin: 0 auto;" width="650">
-            <tbody>
-              <tr>
-                <td class="column column-1" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="100%">
-                  <table border="0" cellpadding="0" cellspacing="0" class="image_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
-                    <tr>
-                      <td class="pad" style="width:100%;">
-                        <div align="center" class="alignment" style="line-height:10px">
-                          <div style="max-width: 650px;">
-                            <img alt="Image" height="auto" src="{{ url('/images/mail/Top_blu.png') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="650" />
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  {{-- Body --}}
-  <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-4" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-image: url('images/Background_icons_animated.gif'); background-position: top center; background-repeat: no-repeat;" width="100%">
-    <tbody>
-      <tr>
-        <td>
-          <table align="center" border="0" cellpadding="0" cellspacing="0" class="row-content stack" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; background-color: #6C63FF; color: #333; width: 650px; margin: 0 auto;" width="650">
-            <tbody>
-              <tr>
-                <td class="column column-1" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; background-color: #6C63FF; padding-bottom: 21px; padding-left: 30px; padding-right: 30px; padding-top: 5px; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="50%">
-                  <table border="0" cellpadding="0" cellspacing="0" class="paragraph_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;" width="100%">
-                    <tr>
-                      <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
-                        <div style="color:#FFFFFF;font-family:'Roboto',Tahoma,Verdana,Segoe,sans-serif;font-size:34px;line-height:120%;text-align:left;mso-line-height-alt:40.8px;">
-                          <p style="margin: 0; word-break: break-word;">
-                            Upload Your Answer Sheet
-                          </p>
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                  <table border="0" cellpadding="0" cellspacing="0" class="paragraph_block block-2" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; word-break: break-word;" width="100%">
-                    <tr>
-                      <td class="pad" style="padding-bottom:10px;padding-left:10px;padding-right:10px;">
-                        <div style="color:#FFFFFF;font-family:Arial, 'Helvetica Neue', Helvetica, sans-serif;font-size:14px;line-height:150%;text-align:left;mso-line-height-alt:21px;">
-                          <p style="margin: 0; word-break: break-word;">Your personalized upload link for <strong>{{ $exam_name }}</strong> is ready.</p>
-                          <p style="margin: 0; word-break: break-word;"><br></p>
-                          <p style="margin: 0; word-break: break-word;">Please click the button below to upload your answer sheet.</p>
-                          <p style="margin: 0; word-break: break-word;">____________________________</p>
-                          <p style="margin: 0; word-break: break-word;"><strong>Link expires:</strong> {{ $expire_at }}</p>
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                  <table border="0" cellpadding="10" cellspacing="0" class="button_block block-3" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
-                    <tr>
-                      <td class="pad">
-                        <div align="left" class="alignment">
-                          <!--[if mso]>
-                          <v:roundrect
-                            xmlns:v="urn:schemas-microsoft-com:vml"
-                            xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ $link }}" style="height:42px;width:234px;v-text-anchor:middle;" arcsize="120%" stroke="false" fillcolor="#C362FF">
-                            <w:anchorlock/>
-                            <v:textbox inset="0px,0px,0px,0px">
-                              <center dir="false" style="color:#ffffff;font-family:Tahoma, Verdana, sans-serif;font-size:16px">
-                                <![endif]-->
-                              <a href="{{ $link }}" style="background-color:#C362FF;border-bottom:0px solid transparent;border-left:0px solid transparent;border-radius:50px;border-right:0px solid transparent;border-top:0px solid transparent;color:#ffffff;display:inline-block;font-family:'Roboto', Tahoma, Verdana, Segoe, sans-serif;font-size:16px;font-weight:undefined;mso-border-alt:none;padding-bottom:5px;padding-top:5px;text-align:center;text-decoration:none;width:auto;word-break:keep-all;" target="_blank">
-                                <span style="word-break: break-word; padding-left: 50px; padding-right: 50px; font-size: 16px; display: inline-block; letter-spacing: normal;">
-                                  <span style="word-break: break-word; line-height: 32px;">
-                                    <strong>Upload Answer Sheet</strong>
-                                  </span>
-                                </span>
-                              </a>
-                          <!--[if mso]>
-                              </center>
-                            </v:textbox>
-                          </v:roundrect>
-                          <![endif]-->
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-                <td class="column column-2" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; background-color: #6C63FF; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="50%">
-                  <table border="0" cellpadding="0" cellspacing="0" class="image_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
-                    <tr>
-                      <td class="pad" style="padding-bottom:5px;padding-left:10px;padding-right:15px;padding-top:5px;width:100%;">
-                        <div align="center" class="alignment" style="line-height:10px">
-                          <div style="max-width: 300px;">
-                            <img alt="Image" height="auto" src="{{ url('/images/mail/webinar_bg_student.jpg') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="300" />
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-
-  {{-- Bottom Background --}}
-  <table align="center" border="0" cellpadding="0" cellspacing="0" class="row row-5" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
-    <tbody>
-      <tr>
-        <td>
-          <table align="center" border="0" cellpadding="0" cellspacing="0" class="row-content stack" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; color: #000000; width: 650px; margin: 0 auto;" width="650">
-            <tbody>
-              <tr>
-                <td class="column column-1" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt; font-weight: 400; text-align: left; vertical-align: top; border-top: 0px; border-right: 0px; border-bottom: 0px; border-left: 0px;" width="100%">
-                  <table border="0" cellpadding="0" cellspacing="0" class="image_block block-1" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
-                    <tr>
-                      <td class="pad" style="width:100%;">
-                        <div align="center" class="alignment" style="line-height:10px">
-                          <div style="max-width: 650px;">
-                            <img alt="Image" height="auto" src="{{ url('/images/mail/Btm_blu.png') }}" style="display: block; height: auto; border: 0; width: 100%;" title="Image" width="650" />
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  </table>
-                  <div class="spacer_block block-2" style="height:35px;line-height:35px;font-size:1px;"></div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-@endcomponent
+            </table>
+          </td>
+        </tr>
+        
+        <!-- Footer -->
+        <tr>
+          <td align="left" style="background-color:#2D2D2D; color:#fff; padding:25px 40px;">
+            <img src="{{ asset('images/logo/logo_arivoo_back.png') }}" alt="Arivoo" height="30" style="margin-bottom:10px;">
+            <p style="font-size:12px; margin:0; color:#999;">Adamas Tech Consulting / All rights reserved</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
