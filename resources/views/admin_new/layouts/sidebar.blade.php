@@ -252,31 +252,6 @@
   </li>
   @endif
 
-  @if(permissionCheck(['mentors_list','All Permission']))
-    <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 1, 'active open') }}">
-      <a href="javascript:void(0);" class="menu-link menu-toggle">
-        <i class="menu-icon tf-icons ti ti-vocabulary"></i>
-        <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
-      </a>
-      <ul class="menu-sub">
-        @if(permissionCheck(['mentors_list','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('mentors', 2) }}">
-            <a href="{{route('mentors.index')}}" class="menu-link">
-              <div data-i18n="{{ __('adminstaticword.Mentors') }}">{{ __('adminstaticword.Mentors') }}</div>
-            </a>
-          </li>
-        @endif  
-        @if(permissionCheck(['mentors_student_request','All Permission']))  
-        <li class="menu-item {{ Nav::hasSegment('change-mentor-request', 2) }}">
-          <a href="{{route('mentors.change_mentor_request')}}" class="menu-link">
-            <div data-i18n="{{ __('adminstaticword.StudentRequest') }}">{{ __('adminstaticword.StudentRequest') }}</div>
-          </a>
-        </li>
-        @endif
-      </ul>
-    </li>
-  @endif
-
   <!-- Curriculum -->
   @if(permissionCheck(['course_template_list','course_master_list','active_course_list','student_registration','application_course_list','student_enroll','course_enrollment_list','All Permission']))
   <li class="menu-item {{ Nav::hasSegment(['course-template','course-mgt','course-structure','course-mst','course_contain_exam_setup','student-registration','student-program-swapping','course-enrollment', 'semester_subject_application'], 1, 'active open') }}">
@@ -832,6 +807,31 @@
 
     </ul>
   </li>
+  @endif
+
+    @if(permissionCheck(['mentors_list','All Permission']))
+    <li class="menu-item {{ Nav::hasSegment(['mentorship-diary'], 1, 'active open') }}">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons ti ti-vocabulary"></i>
+        <div data-i18n="{{ __('adminstaticword.MentorshipDiary') }}">{{ __('adminstaticword.MentorshipDiary') }}</div>
+      </a>
+      <ul class="menu-sub">
+        @if(permissionCheck(['mentors_list','All Permission']))
+          <li class="menu-item {{ Nav::hasSegment('mentors', 2) }}">
+            <a href="{{route('mentors.index')}}" class="menu-link">
+              <div data-i18n="{{ __('adminstaticword.Mentors') }}">{{ __('adminstaticword.Mentors') }}</div>
+            </a>
+          </li>
+        @endif  
+        @if(permissionCheck(['mentors_student_request','All Permission']))  
+        <li class="menu-item {{ Nav::hasSegment('change-mentor-request', 2) }}">
+          <a href="{{route('mentors.change_mentor_request')}}" class="menu-link">
+            <div data-i18n="{{ __('adminstaticword.StudentRequest') }}">{{ __('adminstaticword.StudentRequest') }}</div>
+          </a>
+        </li>
+        @endif
+      </ul>
+    </li>
   @endif
 
   <!-- Certificate and grading  -->

@@ -779,11 +779,6 @@ class StudentSummaryInvigilatorAdminController extends Controller
   public function sendExamLink(Request $request, $assign_exam_student_id, $examination_id)
   {
       try {
-          \Log::info('Send Exam Link Started', [
-              'assign_exam_student_id' => $assign_exam_student_id,
-              'examination_id' => $examination_id
-          ]);
-
           // Get student_id from AssignExamStudentModel
           $assignExamStudent = AssignExamStudentModel::where('assign_exam_student_id', $assign_exam_student_id)->first();
           
@@ -811,12 +806,10 @@ class StudentSummaryInvigilatorAdminController extends Controller
               ->first();
           
           if ($existingBacklog) {
-              \Log::info('Existing backlog found, updating record');
-              
               // Increment the count
               $newCount = $existingBacklog->send_link_count + 1;
               
-              // Update existing record (removed logo_url from here)
+              // Update existing record
               $existingBacklog->update([
                   'link' => $link,
                   'token' => $token,
@@ -824,17 +817,13 @@ class StudentSummaryInvigilatorAdminController extends Controller
                   'token_expire_at' => $tokenExpireAt,
                   'send_link_count' => $newCount,
                   'is_active' => 'y',
-                  'is_submitted_exam' => 'n',
+                  'is_submitted_exam' => 'n', // Reset to 'n' when regenerating link
                   'updated_by' => Auth::id(),
                   'updated_at' => now()
               ]);
               
-              \Log::info('Attempting to send email');
-              
               // Send email
               $emailSent = $existingBacklog->sendExamUploadLinkToUsers();
-              
-              \Log::info('Email send result', ['success' => $emailSent]);
               
               return response()->json([
                   'success' => $emailSent 
@@ -844,9 +833,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
                   'count' => $newCount
               ]);
           } else {
-              \Log::info('Creating new backlog record');
-              
-              // Create new record with count = 1 (removed logo_url from here)
+              // Create new record with count = 1
               $backlog = SendExamBacklogModel::create([
                   'user_id' => $studentId,
                   'examination_id' => $examination_id,
@@ -856,16 +843,12 @@ class StudentSummaryInvigilatorAdminController extends Controller
                   'token_expire_at' => $tokenExpireAt,
                   'send_link_count' => 1,
                   'is_active' => 'y',
-                  'is_submitted_exam' => 'n',
+                  'is_submitted_exam' => 'n', // Default 'n' for new links
                   'created_by' => Auth::id(),
               ]);
               
-              \Log::info('Attempting to send email');
-              
               // Send email
               $emailSent = $backlog->sendExamUploadLinkToUsers();
-              
-              \Log::info('Email send result', ['success' => $emailSent]);
               
               return response()->json([
                   'success' => $emailSent 
@@ -877,11 +860,6 @@ class StudentSummaryInvigilatorAdminController extends Controller
           }
           
       } catch (\Exception $e) {
-          \Log::error('Send exam link failed', [
-              'error' => $e->getMessage(),
-              'trace' => $e->getTraceAsString()
-          ]);
-          
           return response()->json([
               'error' => 'Failed to generate link: ' . $e->getMessage()
           ], 500);
