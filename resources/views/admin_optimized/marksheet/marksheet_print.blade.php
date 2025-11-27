@@ -7,7 +7,7 @@ $client_info = App\ClientModel::getPerInfo();
 $marksheet = $marksheets->first();
 @endphp
 
-<div class="container">
+<div class="container bg-white p-3 p-md-4">
   <div class="text-center mb-4">
     <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" class="w-px-100" alt="Bulb in hand" data-app-light-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" data-app-dark-img="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" style="border-radius: 38%;">
     <h2>{{ $client_info->name }}</h2>
@@ -18,17 +18,18 @@ $marksheet = $marksheets->first();
   <table class="table table-bordered">
     <tbody>
       <tr>
-        <td colspan="2"><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
+        <td><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
         <td><b>{{ __('adminstaticword.Semester') }}:</b> {{ $semester->name ?? 'N/A' }}</td>
       </tr>
       <tr>
-        <td colspan="2"><b>Name:</b> {{ $marksheet->user_name ?? 'N/A' }}</td>
-        <td><b>Enrollment ID:</b> {{ $marksheet->enroll_no ?? 'N/A' }}</td>
+        <td><b>Name:</b> {{ $marksheet->user_name ?? 'N/A' }}</td>
+        <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td>
+        {{-- <td><b>Enrollment ID:</b> {{ $marksheet->enroll_no ?? 'N/A' }}</td> --}}
       </tr>
       <tr>
         <td><b>Exam Held In:</b> {{ $marksheet->exam_held_in ?? 'N/A' }}</td>
         <td><b>Session:</b> {{ $marksheet->name ?? 'N/A' }}</td>
-        <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td>
+        {{-- <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td> --}}
       </tr>
     </tbody>
   </table>

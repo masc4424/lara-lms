@@ -1,9 +1,9 @@
 @extends(theme_admin.'/layouts.master')
-@section('breadcrumbs')
+{{-- @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="{{route('terms.index')}}"> {{ __('adminstaticword.Terms')}}</a>
-</li>
-@endsection
+</li> 
+@endsection --}}
 @section('title', __('adminstaticword.Result') . ' ' . __('adminstaticword.Process'))
 @section('stylesheets')
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
