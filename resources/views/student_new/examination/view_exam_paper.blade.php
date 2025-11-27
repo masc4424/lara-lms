@@ -76,6 +76,7 @@
                 </li> !--}}               
               </ul>
               <div class="tab-content">
+              @php $sequence_number = 1; @endphp
               @foreach($examination_question_groups as $group_key => $examination_question_group)            
                 <div class="tab-pane  @if($group_key==0) active @endif" id="subject-group-{{$examination_question_group->examination_configuration_details_id}}" role="tabpanel">
                   <div class="sv-tab-panel">
@@ -100,7 +101,7 @@
                                 <div class="col-sm-12 mt-3"><button type="button" class="btn btn-question-number-block-static btn-marked btn-answered">0</button> {{ __('frontstaticword.Marked') }} &amp; {{ __('frontstaticword.Answered') }}</div>
                               </div>
                             </div>
-                           
+                          
 
                             @if($exam_settings->question_navigation=='y')
                             <div class="row question-navigation">
@@ -110,12 +111,13 @@
                               </div>
                             </div>
                             <div class="row question-navigation">
-                              @php $sn = 1; @endphp
-                              @foreach($examination_question_group->examination_questions as $question)
+                              @foreach($examination_question_group->examination_questions as $q_index => $question)
+                              @php 
+                                $current_question_number = $sequence_number + $q_index;
+                              @endphp
                               <div class="col-sm-2">
-                                <button type="button" data-question-btn-id="{{$sn}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$sn}}</button>
+                                <button type="button" data-question-btn-id="{{$current_question_number}}" class="btn btn-question-number-block @if($question->is_student_answered=='y') btn-answered @else btn-not-answered @endif @if(!empty($question->student_remark)) btn-marked @endif mb-2">{{$current_question_number}}</button>
                               </div>
-                              @php $sn++; @endphp
                               @endforeach
                             </div>
                             @endif
@@ -135,7 +137,6 @@
                             <div class="clearfix"></div>
                           </div>
                         @endif
-                        @php $sequence_number = 1; @endphp
                         @foreach($examination_question_group->examination_questions as $key => $question)
                         <div class="exam_question_container @if($question->is_student_answered=='y') qtn-answered @else qtn-not-answered @endif @if($sequence_number==1) active @endif @if(!empty($question->student_remark)) qtn-marked @endif" data-question-id="{{$sequence_number}}" data-question-type="{{$question->question_type_id}}" data-question-group="{{$examination_question_group->examination_configuration_details_id}}">
 
