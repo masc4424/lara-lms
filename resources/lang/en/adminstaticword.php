@@ -1775,11 +1775,10 @@ return [
     'NonQualified' => 'Non-Qualified',
     'Credit' => 'Credit',
     'exam_routine' => 'Examination Routine',
-    'seat_matrix' => 'Seat Matrix',
+    'seat_matrix' => 'Allotment',
     'ShowFilesseat_matrix'=> 'Seat Matrix',
     'Signature' => 'Signature',
     'Sr' => 'Sr.',
-    'ShowFilesseat_matrix' => 'Seat Matrix',
     'Log' => 'Log',
     'Instructed' => 'Instructed',
     'exam_routine' => 'Examination Routine',
@@ -1794,4 +1793,5 @@ return [
     'exclude_existing_data' => 'Exclude Existing Data',
     'include_existing_data' => 'Include Existing Data',
     'Module'=>'Module',
+    'ShowFilesexam_routine' => 'Show Files Exam Routine',
 ];

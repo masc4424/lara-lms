@@ -121,6 +121,7 @@ class CertificateController extends Controller
           'isc.course_student_id',
           'c.mst_courses_id as course_id',
           'c.title as course_name',
+          'c.course_code',
           'cs.section_id',
           'isc.publish_date',
           'mcs.marksheet_type',

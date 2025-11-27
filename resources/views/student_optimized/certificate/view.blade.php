@@ -63,7 +63,7 @@
 
     <div class="row align-items-center">
       <div class="col-md-3">
-        <span class="text-dark">{{ $certificate->course_name }}</span>
+        <span class="text-dark">{{ $certificate->course_name }} ({{ $certificate->course_code }})</span>
       </div>
       <div class="col-md-2">
         <span class="text-dark">{{ $certificate->certificate_no }}</span>

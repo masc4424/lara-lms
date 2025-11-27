@@ -118,7 +118,8 @@
                 </td>
                 
                 <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
-                    {{formatNumber(collect($results[$student->assign_exam_teacher_student_id])->sum('weightage'))}}/{{formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks)}}
+                    {{ formatNumber($evaluator_max_weightage[$student->assign_exam_teacher_student_id]) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
+
                 </td>
                 
                 @foreach($questions as $key => $question)
