@@ -62,7 +62,7 @@
                 {{ __('adminstaticword.View') }} {{ __('adminstaticword.Exam') }} {{ __('adminstaticword.Paper') }}
                 </a> --}}
                 <a id="view-exam-paper" href="{{route('myexams.view_exam_paper',$id)}}" class="btn btn-primary waves-effect waves-light form-open" target="_blank">
-                {{ __('adminstaticword.My') }} {{ __('adminstaticword.Result') }}
+                {{ __('adminstaticword.My') }} {{ __('frontstaticword.Response') }}
                 </a>
                 @endif
                 
