@@ -769,7 +769,7 @@
           @endif --}}
           @if(permissionCheck(['result_process','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['result_process'], 1) }}">
-            <a href="{{route('result_process.index')}}" class="menu-link">
+            <a href="{{route('result_process')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}</div>
             </a>
           </li>
