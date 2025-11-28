@@ -935,7 +935,7 @@ class StudentSummaryInvigilatorAdminController extends Controller
   {
       $request->validate([
           'token' => 'required',
-          'file' => 'required|file|mimes:pdf|max:10240' // PDF only, 10MB max
+          'file' => 'required|file|mimes:pdf|max:102400' // PDF only, 100MB max (100 * 1024 = 102400 KB)
       ]);
       
       try {
@@ -978,8 +978,32 @@ class StudentSummaryInvigilatorAdminController extends Controller
           if ($request->hasFile('file')) {
               $pdf_file = $request->file('file');
               
-              // Use the same file upload method as answersheet_view
-              $path = ImageHelper::file_upload_with_prefix($pdf_file, 'student_ans_files', uniqid());
+              // Get user first
+              $user = User::where('id', $examLink->user_id)->first();
+              
+              if (!$user) {
+                  return response()->json([
+                      'success' => false,
+                      'message' => 'Student record not found. Please contact the Administrator.'
+                  ], 404);
+              }
+              
+              $clientId = $user->client_id;
+              
+              // Manual file upload without helper
+              $extension = $pdf_file->getClientOriginalExtension();
+              $filename = time() . uniqid() . rand(1, 99) . '.' . $extension;
+              $directory = 'student_ans_files';
+              $location = public_path('lms_media') . '/' . $directory . '/';
+              
+              // Create directory if it doesn't exist
+              if (!file_exists($location)) {
+                  mkdir($location, 0755, true);
+              }
+              
+              // Move the file
+              $pdf_file->move($location, $filename);
+              $path = $filename;
               
               // Find the assign_exam_student record
               $assignExamStudent = AssignExamStudentModel::where('student_id', $examLink->user_id)
@@ -987,23 +1011,24 @@ class StudentSummaryInvigilatorAdminController extends Controller
                   ->first();
               
               if ($assignExamStudent) {
-                  // Update with same parameters as answersheet_view
+                  // Update existing record
                   $assignExamStudent->update([
                       'all_question_one_file_upload' => $path,
                       'is_upload_one_pdf' => 'y',
                       'is_answer_sheet_upload' => 'y',
+                      'client_id' => $clientId,
                       'updated_by' => $examLink->user_id,
                       'updated_at' => now()
                   ]);
               } else {
-                  // If no assignment record exists, create one
+                  // Create new record
                   $assignExamStudent = AssignExamStudentModel::create([
                       'student_id' => $examLink->user_id,
                       'examination_id' => $examLink->examination_id,
                       'all_question_one_file_upload' => $path,
                       'is_upload_one_pdf' => 'y',
                       'is_answer_sheet_upload' => 'y',
-                      'client_id' => $examLink->client_id ?? null,
+                      'client_id' => $clientId,
                       'created_by' => $examLink->user_id,
                       'updated_by' => $examLink->user_id,
                   ]);
@@ -1017,7 +1042,8 @@ class StudentSummaryInvigilatorAdminController extends Controller
               
               return response()->json([
                   'success' => true,
-                  'message' => 'Answer sheet uploaded successfully!'
+                  'message' => 'Answer sheet uploaded successfully!',
+                  'redirect' => route('dashboard') // Or use url('/dashboard') or your specific dashboard route
               ]);
           }
           
@@ -1027,6 +1053,13 @@ class StudentSummaryInvigilatorAdminController extends Controller
           ], 400);
           
       } catch (\Exception $e) {
+          \Log::error('Exam upload error: ' . $e->getMessage(), [
+              'token' => $request->token,
+              'user_id' => $examLink->user_id ?? 'unknown',
+              'file' => $request->file('file') ? $request->file('file')->getClientOriginalName() : 'no file',
+              'trace' => $e->getTraceAsString()
+          ]);
+          
           return response()->json([
               'success' => false,
               'message' => 'Upload failed: ' . $e->getMessage()
