@@ -373,14 +373,49 @@
 	<div class="question_review mt-2"></div>
 
 	<div class="question-hint mb-3">
-		@if($question->question_hint_txt)
+		@php
+			// Get correct answer(s) from question options
+			$correctAnswers = [];
+			for($i = 1; $i <= $question->maxoption; $i++) {
+				$is_correct = 'is_correct_' . $i;
+				$option_value = 'option_' . $i;
+				
+				if(isset($question->$is_correct) && $question->$is_correct == 'on' && isset($question->$option_value)) {
+					// Strip block-level tags and clean up the answer
+					$cleanAnswer = App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question->$option_value);
+					$cleanAnswer = strip_tags($cleanAnswer, '<b><strong><i><em><u><span><img>');
+					$cleanAnswer = trim($cleanAnswer);
+					$correctAnswers[] = $cleanAnswer;
+				}
+			}
+			
+			$hasHint = !empty($question->question_hint_txt);
+			$hasAnswer = !empty($correctAnswers);
+		@endphp
+		
+		@if($hasHint || $hasAnswer)
 			<small class="text-muted">
-				<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
-				<strong>Hint:</strong> <b>{!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade( $question->question_hint_txt ) !!}</p>
+				@if($hasHint)
+					<div class="mb-2">
+						<i class="fa fa-lightbulb-o" aria-hidden="true"></i>
+						<strong>Hint:</strong> {!! App\Helpers\ImageHelper::regenerateCKEditorURLsInBlade($question->question_hint_txt) !!}
+					</div>
+				@endif
+				
+				@if($hasAnswer)
+					<div class="mb-2">
+						<i class="fa fa-check-circle" aria-hidden="true"></i>
+						<strong>Correct Answer{{ count($correctAnswers) > 1 ? 's' : '' }}:</strong>
+						@foreach($correctAnswers as $index => $answer)
+							<span style="margin-left: 5px;">{{ chr(65 + $index) }}. {!! $answer !!}</span>
+						@endforeach
+					</div>
+				@endif
 			</small>
 		@else
 			<small class="text-muted">
-				<strong>No answer available</strong>
+				<i class="fa fa-info-circle" aria-hidden="true"></i>
+				<strong>No hint or answer available</strong>
 			</small>
 		@endif
 	</div>
