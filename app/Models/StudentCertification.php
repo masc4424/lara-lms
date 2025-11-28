@@ -64,7 +64,7 @@ class StudentCertification extends Model
       ->join('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'mc.result_formate_header_id')
       ->select(
           'c.id as course_id',
-          'c.title as course_title',
+          DB::raw("CONCAT(c.title, ' (', c.course_code, ')') as course_title"),
           DB::raw('COUNT(isc.course_student_id) as number_of_students'),
           DB::raw("MIN(isc.is_publish) as is_publish"),
           'rfh.name as result_formate_name',

@@ -161,7 +161,7 @@ class CertificatesController extends Controller
           'rfmd.credit',
           'rfmd.description',
           'rfh.name as result_formate_name',
-          'mc.course_name'
+          DB::raw("CONCAT(mc.course_name, ' (', mc.course_code, ')') as course_name")
       )
       ->where('rfmd.result_formate_header_id', $result_formate_header_id)
       ->where('mc.mst_courses_id', $mst_course_id)
