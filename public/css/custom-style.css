@@ -449,10 +449,11 @@ label.modal-title {
     padding: 5px 6px;
 }
 
-.exam-instruction .logo .img-fluid {
+/* commented for loyla demo */
+/* .exam-instruction .logo .img-fluid {
     width:75px;
     height:30px;
-}
+} */
 
 .exam-instruction .student-information p {
     line-height: 11px;

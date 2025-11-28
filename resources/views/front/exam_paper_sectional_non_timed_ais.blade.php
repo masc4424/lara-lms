@@ -6,10 +6,11 @@
     cursor: pointer;
     display: flex;
 }
-.exam-instruction .logo .img-fluid {
+/* commented for loyla demo */
+/* .exam-instruction .logo .img-fluid {
     width: 99px;
     height: 51px;
-}
+} */
 .border-end {
     border-right: 1px solid #dbdade !important;
 }
