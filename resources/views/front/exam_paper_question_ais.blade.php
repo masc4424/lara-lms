@@ -115,24 +115,36 @@
 						</div>
 						@break
 					@case(5)
-            @if($question->is_numeric_or_single_word=='n')
-						<div class="row">
-							<div class="col-md-8">
-								<div class="form-group mt-3">
-									<input type="text" class="answer-option form-control input-text" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
-								</div>
-							</div>
-						</div>
-            @else
-            <div class="row">
-							<div class="col-md-8">
-								<div class="form-group mt-3">
-									<input type="number" class="answer-option form-control input-text" step="any" id="answer_option{{$sequence_number}}" name="answer_option[{{$sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
-								</div>
-							</div>
-						</div>
-            @endif
-						@break
+							@if($question->is_numeric_or_single_word == 'y')
+									{{-- Simple text input for numeric or single word answers --}}
+									<div class="row">
+											<div class="col-md-8">
+													<div class="form-group mt-3">
+															<input type="text" 
+																		class="answer-option form-control input-text" 
+																		id="answer_option{{$sequence_number}}" 
+																		name="answer_option[{{$sequence_number}}]" 
+																		value="{{$question->ans1}}" 
+																		placeholder="Write your answer here" 
+																		autocomplete="off">
+													</div>
+											</div>
+									</div>
+							@else
+									{{-- CKEditor for descriptive answers --}}
+									<div class="row">
+											<div class="col-md-12">
+													<div class="form-group mt-3">
+															<textarea id="answer_option{{$sequence_number}}" 
+																				name="answer_option[{{$sequence_number}}]" 
+																				rows="4" 
+																				class="answer-option form-control editor" 
+																				placeholder="Write your detailed answer here">{{$question->desc_ans1}}</textarea>
+													</div>
+											</div>
+									</div>
+							@endif
+							@break
 					@case(6)
 						<div class="row">
 							<div class="col-md-12">
