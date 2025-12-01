@@ -29,37 +29,9 @@ class RoutineHeaderModel extends Model
         'is_repeat',
         'start_date',
         'end_date',
-        'sun',
-        'mon',
-        'tue',
-        'wed',
-        'thu',
-        'fri',
-        'sat',
         'start_time',
         'duration',
         'end_time',
-        'sun_start_time',
-        'sun_duration',
-        'mon_start_time',
-        'mon_duration',
-        'tue_start_time',
-        'tue_duration',
-        'wed_start_time',
-        'wed_duration',
-        'thu_start_time',
-        'thu_duration',
-        'fri_start_time',
-        'fri_duration',
-        'sat_start_time',
-        'sat_duration',
-        'sun_user_id',
-        'mon_user_id',
-        'tue_user_id',
-        'wed_user_id',
-        'thu_user_id',
-        'fri_user_id',
-        'sat_user_id',
         'location',
         'description',
         'param1',
@@ -145,19 +117,11 @@ class RoutineHeaderModel extends Model
           ,DATE_ADD(t1.start_time,INTERVAL 1 MINUTE) as start_time
           ,t1.end_time
           ,t1.created_by
-          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
-          else 0
-          end  as active_day
+        
           FROM `adm_tran_routine_header` as t1
           join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
           WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1 where active_day=1;"
+          ) as t1;"
       );
 
 
@@ -280,19 +244,11 @@ join(
           ,DATE_ADD(t1.start_time,INTERVAL 1 MINUTE) as start_time
           ,t1.end_time
           ,t1.created_by
-          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
-          else 0
-          end  as active_day
+        
           FROM `adm_tran_routine_header` as t1
           join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
           WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1 where active_day=1;"
+          ) as t1;"
       );
 
 

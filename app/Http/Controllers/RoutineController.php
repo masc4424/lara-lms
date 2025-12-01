@@ -23,6 +23,7 @@ use App\RoutineHeaderModel;
 use App\OMPDetailsModel;
 use App\Terms;
 use App\RoutineModel;
+use App\RoutineDayModel;
 use App\OMPRoutineModel;
 use App\ExaminationModel;
 use App\City;
@@ -447,13 +448,13 @@ class RoutineController extends Controller
         'course_id' => 'required',
         'allow_for_all_sections' => 'required',
         'section_id'=>'required_if:allow_for_all_sections,n',
-        //'instructor_id'=>'required',
+        'instructor_id'=>'required',
         'class_mode' => 'required',
         'online_platform' => 'required_if:class_mode,on',
         'class_joining_link' => 'required_if:online_platform,3',
         'start_date'=>'required',
         // 'begin_at'=>'required',
-        // 'duration'=>'required'
+        'duration'=>'required'
       ];
       $validator = Validator::make($request->all(),$data, []);
       $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->online_platform)->count();
@@ -542,7 +543,7 @@ class RoutineController extends Controller
           'routine_categories'=>'Classes',
           'term_id'=>$request->term_id,
           'course_id'=>$request->course_id,
-          //'user_id'=>$request->instructor_id,
+          'user_id'=>$request->instructor_id,
           'class_joining_link' => $request->class_joining_link,
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
@@ -562,78 +563,61 @@ class RoutineController extends Controller
           $time = strtotime($request->input('begin_at'));
           $saveData['start_time'] = date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds'));
         } 
-        if ($request->duration) {
-          $saveData['end_time'] = date("H:i:s", strtotime('+' . $request->input('duration') . ' minutes -1 seconds', $time));
-        }
+        // if ($request->duration) {
+        //   $saveData['end_time'] = date("H:i:s", strtotime('+' . $request->input('duration') . ' minutes -1 seconds', $time));
+        // }
 
-        if($request->instructor_id){
-          $saveData['user_id'] = $request->instructor_id;
-        }
+        // if($request->instructor_id){
+        //   $saveData['user_id'] = $request->instructor_id;
+        // }
 
-        if($request->isRepetition)
-        {
-            // Sunday
-            $saveData['sun'] = $request->input('sun') == 'y' ? 'y' : 'n';
-            if($request->input('sun') == 'y') {
-                $saveData['sun_start_time'] = date("H:i:s", strtotime($request->input('sun_start_time')));
-                $saveData['sun_duration'] = $request->input('sun_duration');
-                $saveData['sun_user_id'] = $request->input('sun_user_id');
-            }
-            
-            $saveData['mon'] = $request->input('mon') == 'y' ? 'y' : 'n';
-            if($request->input('mon') == 'y') {
-                $saveData['mon_start_time'] = date("H:i:s", strtotime($request->input('mon_start_time')));
-                $saveData['mon_duration'] = $request->input('mon_duration');
-                $saveData['mon_user_id'] = $request->input('mon_user_id');
-            }
-            
-            $saveData['tue'] = $request->input('tue') == 'y' ? 'y' : 'n';
-            if($request->input('tue') == 'y') {
-                $saveData['tue_start_time'] = date("H:i:s", strtotime($request->input('tue_start_time')));
-                $saveData['tue_duration'] = $request->input('tue_duration');
-                $saveData['tue_user_id'] = $request->input('tue_user_id');
-            }
-            
-            $saveData['wed'] = $request->input('wed') == 'y' ? 'y' : 'n';
-            if($request->input('wed') == 'y') {
-                $saveData['wed_start_time'] = date("H:i:s", strtotime($request->input('wed_start_time')));
-                $saveData['wed_duration'] = $request->input('wed_duration');
-                $saveData['wed_user_id'] = $request->input('wed_user_id');
-            }
-            
-            $saveData['thu'] = $request->input('thu') == 'y' ? 'y' : 'n';
-            if($request->input('thu') == 'y') {
-                $saveData['thu_start_time'] = date("H:i:s", strtotime($request->input('thu_start_time')));
-                $saveData['thu_duration'] = $request->input('thu_duration');
-                $saveData['thu_user_id'] = $request->input('thu_user_id');
-            }
-            
-            $saveData['fri'] = $request->input('fri') == 'y' ? 'y' : 'n';
-            if($request->input('fri') == 'y') {
-                $saveData['fri_start_time'] = date("H:i:s", strtotime($request->input('fri_start_time')));
-                $saveData['fri_duration'] = $request->input('fri_duration');
-                $saveData['fri_user_id'] = $request->input('fri_user_id');
-            }
-            
-            $saveData['sat'] = $request->input('sat') == 'y' ? 'y' : 'n';
-            if($request->input('sat') == 'y') {
-                $saveData['sat_start_time'] = date("H:i:s", strtotime($request->input('sat_start_time')));
-                $saveData['sat_duration'] = $request->input('sat_duration');
-                $saveData['sat_user_id'] = $request->input('sat_user_id');
-            }
-        }
-        else
-        {
-          $saveData['sun']='y';
-          $saveData['mon']='y';
-          $saveData['tue']='y';
-          $saveData['wed']='y';
-          $saveData['thu']='y';
-          $saveData['fri']='y';
-          $saveData['sat']='y';
-        }
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
 
+        if($request->isRepetition && $routineInsertId)
+        {
+            // Handle repetition data - multiple time slots with different weekdays
+            $repetitionData = [];
+            
+            // Get all repetition rows from request
+            // Assuming the form sends arrays like: repetition_start_time[], repetition_weekdays[][]
+            $repetitionStartTimes = $request->input('repetition_start_time', []);
+            
+            foreach($repetitionStartTimes as $index => $startTime) {
+                // Get weekdays for this repetition row
+                $weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+                
+                foreach($weekdays as $day) {
+                    // Check if this day is checked for this repetition row
+                    $dayFieldName = "repetition_{$index}_{$day}";
+                    
+                    if($request->input($dayFieldName) == 'y') {
+                        $time = strtotime($startTime);
+                        $startTimeFormatted = date("H:i:s", strtotime($startTime . ' +1 seconds'));
+                        $endTimeFormatted = date("H:i:s", strtotime('+' . $request->input('duration') . ' minutes -1 seconds', $time));
+                        
+                        $repetitionData[] = [
+                            'routine_header_id' => $routineInsertId,
+                            'day_name' => $day,
+                            'start_time' => $startTimeFormatted,
+                            'duration' => $request->input('duration'),
+                            'end_time' => $endTimeFormatted,
+                            'user_id' => $request->instructor_id,
+                            'client_id' => Auth::User()->client_id,
+                            'description' => $description,
+                            'is_active' => 'y',
+                            'created_by' => Auth::User()->id,
+                            'created_at' => now(),
+                        ];
+                    }
+                }
+            }
+            
+            // Bulk insert all repetition days
+            if(!empty($repetitionData)) {
+                RoutineDayModel::insert($repetitionData);
+                ActivityLog::create_activity_log('create', 'Routine Day', '-100');
+            }
+        }
 
         if($routineInsertId)
         {
@@ -911,19 +895,11 @@ class RoutineController extends Controller
           ,t1.start_time
           ,t1.end_time
           ,t1.created_by
-          ,case when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 6 and t1.sun = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 0 and t1.mon = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 1 and t1.tue = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 2 and t1.wed = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 3 and t1.thu = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 4 and t1.fri = 'y' then 1
-          when WEEKDAY(date_add(start_date, interval (t2.id-1) day)) = 5 and t1.sat = 'y' then 1
-          else 0
-          end  as active_day
+          
           FROM `adm_tran_routine_header` as t1
           join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
           WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1 where active_day=1;"
+          ) as t1 ;"
       );
 
       return true;

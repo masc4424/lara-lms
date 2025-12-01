@@ -477,31 +477,57 @@ $('input[name="isRepetition"]').on('change', function (e) {
   });
 
   $(function () {
+  // $('#add-repetition-row').on('click', function () {
+  //   $.ajax({
+  //     url: incidentRow+'?index=' + totalRepetitions,
+  //     method: 'GET',
+  //     dataType: 'json',
+  //     success: function (response) {
+  //       const $newItem = $(response.html);
+  //       $('#repetition-container').append($newItem);
+  //       //loadDatePicker();
+  //       //validateDynamicFields();
+  //       totalRepetitions++;
+  //     },
+  //     error: function () {
+  //       alert('Unable to add');
+  //     }
+  //   });
+  // });
+
   $('#add-repetition-row').on('click', function () {
     $.ajax({
-      url: incidentRow+'?index=' + totalRepetitions,
+      url: incidentRow + '?index=' + totalRepetitions,
       method: 'GET',
       dataType: 'json',
       success: function (response) {
         const $newItem = $(response.html);
         $('#repetition-container').append($newItem);
-        //loadDatePicker();
-        //validateDynamicFields();
+        
+        loadTimePicker24format();
+        
         totalRepetitions++;
       },
       error: function () {
-        alert('Unable to add');
+        alert('Unable to add repetition row');
       }
     });
   });
 
   // Remove
+  // $(document).on('click', '.remove-repetition', function (e) {
+  //   e.preventDefault();
+  //   var $row = $(this).closest('.repetition-item');
+  //   $row.remove();
+  //   //$('#validation-form').validate().resetForm();
+  // });
   $(document).on('click', '.remove-repetition', function (e) {
     e.preventDefault();
     var $row = $(this).closest('.repetition-item');
     $row.remove();
-    //$('#validation-form').validate().resetForm();
+    // Recalculate total after removal
+    totalRepetitions = $('.repetition-item').length;
   });
-});
+  });
 
 });
