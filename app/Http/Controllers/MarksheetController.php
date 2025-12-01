@@ -684,7 +684,7 @@ class MarksheetController extends Controller
 				    ->get();
 
 				$this->data['term'] = Terms::where('term_id', $course_student_grade->term_id)->select('term_name')->first();
-				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name')->first();
+				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name', 'code')->first();
 				$this->data['program'] = ProgramModel::where('program_id', $course_student_grade->program_id)->select('name')->first();	
 
 				return view(theme_admin.'.marksheet.student_marksheet_profile', $this->data);

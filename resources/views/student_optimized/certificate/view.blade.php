@@ -95,7 +95,7 @@
             </div>
           @endif
         </div>
-        <span class="text-dark fw-semibold">{{ $instructorName }}</span>
+        <span class="text-dark">{{ $instructorName }}</span>
       </div>
       <div class="col-md-2 text-end mt-xl-n3">
         <button type="button" id="downloadBtn" class="btn btn-outline-primary btn-sm">
