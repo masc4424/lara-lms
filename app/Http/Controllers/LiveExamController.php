@@ -728,38 +728,58 @@ class LiveExamController extends Controller
     }
 
     public function exam_details(Request $request, $examination_id){
-      try {
-        $this->data['examinations'] = ExaminationModel::join('adm_mst_examination_name as en','en.examination_name_id', 'adm_tran_examination.examination_name_id')
-        ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
-        ->join('adm_mst_examination_configuration_details as cd', 'cd.examination_configuration_id', 'ec.examination_configuration_id')
-        ->where('adm_tran_examination.examination_id', $examination_id)
-        ->select(
-            'adm_tran_examination.name as exam_name',
-            'en.name as exam_type',
-            'ec.duration as duration',
-            //DB::raw('SUM(cd.total_marks) as total_marks'),
-            'ec.total_marks as total_marks',
-            DB::raw('SUM(cd.total_number_question) as total_number_question')
-        )
-        ->first(); 
+        try {
+            $this->data['examinations'] = ExaminationModel::join('adm_mst_examination_name as en','en.examination_name_id', 'adm_tran_examination.examination_name_id')
+            ->join('adm_mst_examination_configuration as ec','ec.examination_configuration_id', 'adm_tran_examination.exam_configuration_id')
+            ->join('adm_mst_examination_configuration_details as cd', 'cd.examination_configuration_id', 'ec.examination_configuration_id')
+            ->where('adm_tran_examination.examination_id', $examination_id)
+            ->select(
+                'adm_tran_examination.name as exam_name',
+                'adm_tran_examination.exam_slot_id',
+                'en.name as exam_type',
+                'ec.duration as duration',
+                'ec.total_marks as total_marks',
+                DB::raw('SUM(cd.total_number_question) as total_number_question')
+            )
+            ->first(); 
 
-        $this->data['teachers'] = AssignExamTeacherStudentModel::join('adm_tran_assign_exam_teacher as aet','aet.assign_exam_teacher_id','adm_tran_assign_exam_teacher_student.assign_exam_teacher__id')
-                                                                ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id','adm_tran_assign_exam_teacher_student.assign_exam_student_id')
-                                                                ->join('users as u','u.id','aet.teacher_id')
-                                                                ->where('adm_tran_assign_exam_teacher_student.examination_id', $examination_id)
-                                                                ->select(
-                                                                    'u.id as teacher_id',
-                                                                    'u.full_name as teacher_name',
-                                                                    'u.user_img as teacher_img',
-                                                                    DB::raw('COUNT(aes.assign_exam_student_id) as student_count')
-                                                                )
-                                                                ->groupBy('u.id')
-                                                                ->get();
-        $returnHTML = view(theme_admin.'.live_exam.exam_details_side_modal', $this->data)->render();
-        return response()->json(array('success' => true, 'html'=>$returnHTML) );
-      } catch (\Throwable $e) {   
-        dd($e);
-        return response()->json(['errors' => "Some error occurred!"]);
-      }
+            // Get Invigilators
+            $exam_slot_id = $this->data['examinations']->exam_slot_id;
+            
+            $this->data['invigilators'] = DB::table('adm_tran_exam_slot_invigilator as esi')
+                ->join('users as u', 'u.id', 'esi.user_id')
+                ->leftJoin('adm_tran_exam_slot_invigilator_student as esis', 'esis.exam_slot_invigilator_id', 'esi.exam_slot_invigilator_id')
+                ->where('esi.exam_slot_id', $exam_slot_id)
+                ->where('esi.is_active', 'y')
+                ->select(
+                    'u.id as teacher_id',
+                    'u.full_name as teacher_name',
+                    'u.user_img as teacher_img',
+                    DB::raw('COUNT(DISTINCT esis.assign_exam_student_id) as student_count')
+                )
+                ->groupBy('u.id', 'u.full_name', 'u.user_img')
+                ->get();
+
+            // Get Evaluators (existing teachers query)
+            $this->data['evaluators'] = AssignExamTeacherStudentModel::join('adm_tran_assign_exam_teacher as aet','aet.assign_exam_teacher_id','adm_tran_assign_exam_teacher_student.assign_exam_teacher__id')
+                                                                    ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id','adm_tran_assign_exam_teacher_student.assign_exam_student_id')
+                                                                    ->join('users as u','u.id','aet.teacher_id')
+                                                                    ->where('adm_tran_assign_exam_teacher_student.examination_id', $examination_id)
+                                                                    ->select(
+                                                                        'u.id as teacher_id',
+                                                                        'u.full_name as teacher_name',
+                                                                        'u.user_img as teacher_img',
+                                                                        DB::raw('COUNT(aes.assign_exam_student_id) as student_count')
+                                                                    )
+                                                                    ->groupBy('u.id', 'u.full_name', 'u.user_img')
+                                                                    ->get();
+            // dd($this->data['invigilators']);
+            
+            $returnHTML = view(theme_admin.'.live_exam.exam_details_side_modal', $this->data)->render();
+            return response()->json(array('success' => true, 'html'=>$returnHTML) );
+        } catch (\Throwable $e) {   
+            dd($e);
+            return response()->json(['errors' => "Some error occurred!"]);
+        }
     }
 }
