@@ -233,19 +233,23 @@ class AnswerSheetUploadAdminController extends Controller
         $answer_sheet_page_remaining_seconds = $assign_exam_student_data->answer_sheet_page_remaining_seconds;
 
         if($assign_exam_student_data->is_answer_sheet_upload == 'y') {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['email' => 'You have already uploaded your answer sheets']);
+            // Check if user is admin/invigilator (they should have access)
+            if(Auth::user()->user_type != 'admin' && Auth::user()->user_type != 'invigilator') {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return redirect()->route('login')->withErrors(['email' => 'You have already uploaded your answer sheets']);
+            }
+            // If admin/invigilator, redirect them back to the exam list
+            return redirect()->route('checkIndividualPaper.live', [
+                'exam_type' => 'e', 
+                'id' => $examination_id, 
+                'slot_invigilator_id' => $slot_invigilator_id 
+            ])->with('info', 'Answer sheet already uploaded for this student.');
         }
 
-        if(!is_null($answer_sheet_page_remaining_seconds)) {
-            if($answer_sheet_page_remaining_seconds == 0) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            return redirect()->route('login')->withErrors(['email' => 'Answer Sheet uploading time expires']);
-            }
+        // Reset timer if it's zero or null to allow upload
+        if(!is_null($answer_sheet_page_remaining_seconds) && $answer_sheet_page_remaining_seconds > 0) {
             $max_answer_sheet_upload_time = $answer_sheet_page_remaining_seconds;
         } else {
             $max_answer_sheet_upload_time = ($exam_info->max_answer_sheet_upload_time) ?  (int)$exam_info->max_answer_sheet_upload_time*60 : 300;
@@ -262,7 +266,7 @@ class AnswerSheetUploadAdminController extends Controller
         $this->data['examination_group'] = $examination_group;
         $this->data['assign_exam_student_id'] = $assign_exam_student_id;
         $this->data['ins_duration'] = $ins_duration;
-        return view(view_admin . '.answer_sheet_upload.result_view',$this->data); 
+        return view(view_admin . '.answer_sheet_upload_admin.result_view',$this->data); 
         }
     }
     
