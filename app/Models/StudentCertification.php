@@ -27,7 +27,7 @@ class StudentCertification extends Model
       ->join('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
       ->select(
           'up.university_program_id as program_id',
-          'up.name as program_name',
+          DB::raw("CONCAT(up.name, ' (', up.code, ')') AS program_name"),
           DB::raw('COUNT(ps.program_student_id) as number_of_students'),
           'isc.is_publish'
       )

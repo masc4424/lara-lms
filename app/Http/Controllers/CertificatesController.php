@@ -585,7 +585,8 @@ class CertificatesController extends Controller
       )
       ->get();
 
-      $university_program = UniversityProgramModel::where('university_program_id', $university_program_id)->select('name')->first();
+      $university_program = UniversityProgramModel::where('university_program_id', $university_program_id)->select('name', 'code')->first();
+      $university_program_name = $university_program->name . ' (' . $university_program->code . ')';
       $term = ProgramStudentModel::from('adm_tran_program_student as ps')->join('adm_trn_term as t', 'ps.term_id', '=', 't.term_id')->where('ps.university_program_id', $university_program_id)->select('t.term_name')->first();
 
       if ($request->ajax()) {
@@ -593,18 +594,25 @@ class CertificatesController extends Controller
           return Datatables::of($data)
             ->addIndexColumn()
             ->addColumn('full_name', function($row) {
-                $students = explode(',', $row->full_name);
-                $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
-                $image_path = default_user_profile_image($shortname, "rounded-circle");
+                // $students = explode(',', $row->full_name);
+                // $shortname = !empty($students[1]) ? strtoupper(substr($students[1], 0, 1)) : strtoupper(substr($row->full_name, 0, 1)); 
+                // $image_path = default_user_profile_image($shortname, "rounded-circle");
     
-                if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
-                    $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
-                } else {
-                    $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
-                }
+                // if (!empty($row->user_img) && ImageHelper::file_exists_check('profile_img/'.$row->user_img)) {
+                //     $image_path = '<img src="'.ImageHelper::file_get_path('profile_img/'.$row->user_img).'" alt="Avatar" class="rounded-circle">';
+                // } else {
+                //     $image_path = '<span class="avatar-initial rounded-circle">'.$shortname.'</span>';
+                // }
     
+                // return '<div class="d-flex align-items-center gap-2">
+                //           <div class="avatar me-2">'.$image_path.'</div>
+                //           <div class="d-flex flex-column">
+                //             <a href="'.route('student.program_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
+                //             <small class="text-muted">'.$row->identification_number.'</small>
+                //           </div>
+                //         </div>';
+
                 return '<div class="d-flex align-items-center gap-2">
-                          <div class="avatar me-2">'.$image_path.'</div>
                           <div class="d-flex flex-column">
                             <a href="'.route('student.program_details', $row->user_id).'" class="fw-semibold text-decoration-none">'.$row->full_name.'</a>
                             <small class="text-muted">'.$row->identification_number.'</small>
@@ -644,7 +652,7 @@ class CertificatesController extends Controller
             ->make(true);
         }  
       }
-    return view(theme_admin . '.certificates.program.view_students')->with(['university_program_id' => $university_program_id, 'university_program_name' => $university_program->name, 'term_name' => $term->term_name]);
+    return view(theme_admin . '.certificates.program.view_students')->with(['university_program_id' => $university_program_id, 'university_program_name' => $university_program_name, 'term_name' => $term->term_name]);
   }
 
   public function program_certificate_preview(Request $request, $ind_student_certification_id)
