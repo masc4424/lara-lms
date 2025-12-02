@@ -30,7 +30,10 @@
     font-size: 12px !important;
 }
 </style>
-@php $nagative_marks = $exam_settings->negative_marks; @endphp
+@php 
+$nagative_marks = $exam_settings->negative_marks; 
+$file_path = $all_question_one_file_upload ? App\Helpers\ImageHelper::file_get_path('student_ans_files/' . $all_question_one_file_upload) : null;
+@endphp
 <section class="exam-instruction pb-3" id="exam_panel" data-exam-route="{{$exam_session['route_exam']}}" data-qnavigation="{{$exam_settings->question_navigation}}" data-exam-id="{{$exam_session['examination_id']}}" data-assign-exam-id="{{$exam_session['assign_exam_student_id']}}" data-exam-type="ns" data-paused="{{$exam_session['is_paused']}}" data-proctoring="{{$exam_session['is_proctoring_exam']}}" data-manual-submit="{{$exam_session['has_manual_submit']}}">
 	<div class="bg-white">
 		<div class="card">
@@ -74,14 +77,26 @@
                   <hr class="d-none d-sm-block d-lg-none me-4">
                 </div>
                 <div class="col-md-4">
-                  <div class="upload-btn-wrapper d-none pull-right">
-                   {{-- <button type="button" class="btn btn-primary btn-question-action" id="btn_upload_modal" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
-											@if($all_question_one_file_upload)
-											<i class="fa fa-exchange mr-2"></i> Change file
-											@else
-											<i class="fa fa-upload mr-2"></i> Answer File
-											@endif	
-											</button> --}}
+                  <div class="upload-btn-wrapper d-flex">
+                    @if(isset($exam_config_details->is_fileupload) && $exam_config_details->is_fileupload == 'y')
+                      <button type="button" class="btn btn-primary btn-question-action" style="position: relative;left: 32px;" id="btn_upload_modal" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Uploading">
+                        @if($all_question_one_file_upload)
+                        <i class="fa fa-exchange mr-2"></i> Change file
+                        @else
+                        <i class="fa fa-upload mr-2"></i> Answer File
+                        @endif	
+											</button>
+                      @if($all_question_one_file_upload && $file_path)
+                        <div class="preview-link ml-2" style="position: relative;left: 37px;">
+                            <a href="{{ $file_path }}" 
+                              class="btn btn-success btn-sm p-2" 
+                              target="_blank"
+                              title="Preview/Download uploaded file">
+                                <i class="fa fa-eye mr-1"></i> Preview
+                            </a>
+                        </div>
+                      @endif
+                    @endif
 									</div>
                 </div>
               </div>
