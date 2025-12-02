@@ -456,7 +456,92 @@ class RoutineController extends Controller
         // 'begin_at'=>'required',
         'duration'=>'required'
       ];
+
+      if($request->isRepetition == '1') {
+        $data['end_date'] = 'required';
+        $data['repetition_start_time'] = 'required|array|min:1';
+        $data['repetition_start_time.*'] = 'required';
+        } else {
+            $data['begin_at'] = 'required';
+        }
+
       $validator = Validator::make($request->all(),$data, []);
+
+      if($request->isRepetition == '1') {
+        $repetitionStartTimes = $request->input('repetition_start_time', []);
+        
+        foreach($repetitionStartTimes as $index => $startTime) {
+            $hasWeekday = false;
+            $weekdays = ['mon','tue','wed','thu','fri','sat','sun'];
+            
+            foreach($weekdays as $day) {
+                $dayFieldName = "repetition_{$index}_{$day}";
+                if($request->input($dayFieldName) == 'y') {
+                    $hasWeekday = true;
+                    break;
+                }
+            }
+            
+            if(!$hasWeekday) {
+                $validator->after(function ($validator) use ($index) {
+                    $validator->errors()->add('repetition_start_time.' . $index, 'Please select at least one weekday for repetition row ' . ($index + 1));
+                });
+            }
+        }
+      }
+
+      if($request->isRepetition == '1') {
+          $repetitionStartTimes = $request->input('repetition_start_time', []);
+          $duration = intval($request->input('duration'));
+          
+          $daySchedule = [];
+          
+          foreach($repetitionStartTimes as $index => $startTime) {
+              $weekdays = ['mon','tue','wed','thu','fri','sat','sun'];
+              
+              foreach($weekdays as $day) {
+                  $dayFieldName = "repetition_{$index}_{$day}";
+                  
+                  if($request->input($dayFieldName) == 'y') {
+                      $startTimestamp = strtotime($startTime);
+                      if ($startTimestamp === false) {
+                          $validator->after(function ($validator) use ($index, $startTime) {
+                              $validator->errors()->add('repetition_start_time.' . $index, 'Invalid time format for row ' . ($index + 1) . ': ' . $startTime);
+                          });
+                          continue;
+                      }
+                      
+                      $endTimestamp = strtotime('+' . $duration . ' minutes', $startTimestamp);
+                      
+                      if(isset($daySchedule[$day])) {
+                          foreach($daySchedule[$day] as $existing) {
+                              if(($startTimestamp >= $existing['start'] && $startTimestamp < $existing['end']) ||
+                                  ($endTimestamp > $existing['start'] && $endTimestamp <= $existing['end']) ||
+                                  ($startTimestamp <= $existing['start'] && $endTimestamp >= $existing['end'])) {
+                                  
+                                  $validator->after(function ($validator) use ($index, $existing, $day, $startTime) {
+                                      $dayName = ucfirst($day);
+                                      $existingTime = date('H:i', $existing['start']);
+                                      $validator->errors()->add(
+                                          'repetition_start_time.' . $index, 
+                                          "Time overlap! Row " . ($index + 1) . " ($startTime on $dayName) overlaps with existing time ($existingTime on $dayName)"
+                                      );
+                                  });
+                              }
+                          }
+                      }
+                      
+                      $daySchedule[$day][] = [
+                          'row' => $index,
+                          'start' => $startTimestamp,
+                          'end' => $endTimestamp,
+                          'time' => $startTime
+                      ];
+                  }
+              }
+          }
+      }
+
       $omp_details_id=OMPDetailsModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->where('omp_id',$request->online_platform)->count();
       if(($request->input('class_mode') != 'off' && $request->input('online_platform') == '1') && ($omp_details_id == 0))
       {
@@ -474,6 +559,21 @@ class RoutineController extends Controller
               $validator->errors()->add('time', 'Routine cannot end on the next day. Please adjust the time or duration.');
           });
       }
+
+      if($request->isRepetition == '1') {
+        $repetitionStartTimes = $request->input('repetition_start_time', []);
+        foreach($repetitionStartTimes as $index => $startTime) {
+            $startCarbon = Carbon::parse($startTime);
+            $duration = intval($request->input('duration'));
+            $endCarbon = $startCarbon->copy()->addMinutes($duration);
+            
+            if ($endCarbon->day != $startCarbon->day) {
+                $validator->after(function ($validator) use ($index) {
+                    $validator->errors()->add('repetition_start_time.' . $index, 'Routine cannot end on the next day. Please adjust the time or duration for row ' . ($index + 1));
+                });
+            }
+        }
+      }
  
       $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
       if ($clientSettings && $clientSettings->routine_start_time && $clientSettings->routine_end_time) {
@@ -489,7 +589,25 @@ class RoutineController extends Controller
               });
           }
       }
-      
+
+      if($request->isRepetition == '1') {
+        $repetitionStartTimes = $request->input('repetition_start_time', []);
+        foreach($repetitionStartTimes as $index => $startTime) {
+          $routineStartTime = strtotime($startTime);
+          $routineEndTime = strtotime('+' . $request->input('duration') . ' minutes', $routineStartTime);
+          $allowedStartTime = strtotime($clientSettings->routine_start_time);
+          $allowedEndTime = strtotime($clientSettings->routine_end_time);
+          
+          if ($routineStartTime < $allowedStartTime || $routineEndTime > $allowedEndTime) {
+              $validator->after(function ($validator) use ($index, $allowedStartTime, $allowedEndTime) {
+                  $validator->errors()->add('repetition_start_time.' . $index, 
+                      'Routine time must be between ' . date('h:i A', $allowedStartTime) . 
+                      ' and ' . date('h:i A', $allowedEndTime) . ' for row ' . ($index + 1));
+              });
+          }
+        }
+      }
+    
       // CUSTOM VALIDATION: Prevent duplicate routines at same datetime & location
       $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date)->format('Y-m-d');
       $startTime = date("H:i:s", strtotime($request->input('begin_at')));
@@ -575,19 +693,14 @@ class RoutineController extends Controller
  
         if($request->isRepetition && $routineInsertId)
         {
-            // Handle repetition data - multiple time slots with different weekdays
             $repetitionData = [];
             
-            // Get all repetition rows from request
-            // Assuming the form sends arrays like: repetition_start_time[], repetition_weekdays[][]
             $repetitionStartTimes = $request->input('repetition_start_time', []);
             
             foreach($repetitionStartTimes as $index => $startTime) {
-                // Get weekdays for this repetition row
                 $weekdays = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
                 
                 foreach($weekdays as $day) {
-                    // Check if this day is checked for this repetition row
                     $dayFieldName = "repetition_{$index}_{$day}";
                     
                     if($request->input($dayFieldName) == 'y') {
@@ -612,7 +725,6 @@ class RoutineController extends Controller
                 }
             }
             
-            // Bulk insert all repetition days
             if(!empty($repetitionData)) {
                 RoutineDayModel::insert($repetitionData);
                 ActivityLog::create_activity_log('create', 'Routine Day', '-100');

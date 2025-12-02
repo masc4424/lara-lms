@@ -203,61 +203,69 @@ $('input[name="isRepetition"]').on('change', function (e) {
         processData: false,
         contentType: false,
         success: function(response) {
-          $submitBtn.prop('disabled', false).html('Save');
-          if (response.success) {
-            Swal.fire({
-              title: 'Success!',
-              text: response.message || 'Routine created successfully',
-              icon: 'success',
-              confirmButtonText: 'OK',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              }
-            }).then((result) => {
-              if (result.isConfirmed) {
-                window.location.href = ajaxUrl;
-              }
-            });
-          } else {
-            Swal.fire({
-              title: 'Error!',
-              text: response.message || 'Something went wrong',
-              icon: 'error',
-              confirmButtonText: 'OK',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              }
-            });
-          }
+            $('button[type="submit"]').prop('disabled', false).html('Save');
+            
+            if (response.success) {
+                Swal.fire({
+                    title: 'Success!',
+                    text: response.message || 'Routine created successfully',
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = response.redirect_url || ajaxUrl;
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: response.message || 'Something went wrong',
+                    icon: 'error',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    }
+                });
+            }
         },
         error: function(xhr) {
-          $submitBtn.prop('disabled', false).html('Save');
+          $('button[type="submit"]').prop('disabled', false).html('Save');
           
-          console.error('AJAX Error:', xhr);
-          
-          if(xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
-            var errors = xhr.responseJSON.errors;
-            var errorMsg = Object.values(errors).flat().join('<br>');
-            Swal.fire({
-              title: 'Validation Error!',
-              html: errorMsg,
-              icon: 'error',
-              confirmButtonText: 'OK',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              }
-            });
+          if (xhr.status === 422) {
+              var errors = xhr.responseJSON.errors;
+              var errorMessages = [];
+              
+              $.each(errors, function(key, value) {
+                  if (key.startsWith('repetition_start_time.')) {
+                      var rowNum = key.split('.')[1];
+                      errorMessages.push('Row ' + (parseInt(rowNum) + 1) + ': ' + value[0]);
+                  } else {
+                      errorMessages.push(value[0]);
+                  }
+              });
+              
+              Swal.fire({
+                  title: 'Validation Error!',
+                  html: errorMessages.join('<br>'),
+                  icon: 'error',
+                  confirmButtonText: 'OK',
+                  customClass: {
+                      confirmButton: 'btn btn-primary'
+                  }
+              });
           } else {
-            Swal.fire({
-              title: 'Error!',
-              text: 'Something went wrong. Please try again.',
-              icon: 'error',
-              confirmButtonText: 'OK',
-              customClass: {
-                confirmButton: 'btn btn-primary'
-              },
-              allowOutsideClick: false
-            });
+              Swal.fire({
+                  title: 'Error!',
+                  text: 'Something went wrong. Please try again.',
+                  icon: 'error',
+                  confirmButtonText: 'OK',
+                  customClass: {
+                      confirmButton: 'btn btn-primary'
+                  }
+              });
           }
         }
       });
