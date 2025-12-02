@@ -373,6 +373,11 @@ Route::prefix('question')->group(function (){
                     Route::prefix('global-settings')->group(function (){
                         Route::any('/', 'ClientGlobalSettingsController@create')->name('global-settings.create');
                     });
+                    Route::prefix('time-table-template')->group(function (){
+                        Route::any('/', 'TimeTableTemplateController@index')->name('time_table_template.index');
+                        Route::any('/create', 'TimeTableTemplateController@create')->name('time_table_template.create');
+
+                    });
                 });
 
                 /*==== Account Management ===*/

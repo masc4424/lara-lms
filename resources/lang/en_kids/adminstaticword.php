@@ -1260,4 +1260,6 @@ return [
     'Institute' => 'Institute',
     'Issued' => 'Issued',
     'Nick' => 'Nick',
+    'TimeTable' => 'TimeTable',
+    'Table' => 'Table',
 ];

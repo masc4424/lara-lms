@@ -98,6 +98,12 @@
         </a>
       </li>
       @endif
+      <li class="menu-item {{ Nav::hasSegment('time-table-template', 2, 'active open') }}">
+        <a href="{{route('time_table_template.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-list-check"></i>
+          <div data-i18n="{{ __('adminstaticword.Settings') }}"> {{ __('adminstaticword.TimeTable') }} {{ __('adminstaticword.Template') }}</div>
+        </a>
+      </li>
     </ul>
   </li>
   @endif
