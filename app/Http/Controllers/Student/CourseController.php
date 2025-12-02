@@ -19,7 +19,7 @@ use App\Models\UniversityProgramCourseModel;
 use App\Models\CourseSurveyHeaderModel;
 use App\Models\SurveyExam;
 use App\CourseStudentModel;
-
+use App\Models\StudentCertification;
 use App\Helpers\ImageHelper;
 
 
@@ -316,6 +316,15 @@ class CourseController extends Controller
             ->rawColumns(['publish_on','action'])
             ->make(true);
     } else {
+      $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', Auth::User()->id)->first();
+      $this->data['certificate'] = null;
+
+      if ($courseStudent) {
+        $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+        if ($certificate) {
+          $this->data['certificate'] = $certificate;
+        }
+      }
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.Pages');
       $this->data['custom_js'] = 'course_pages.js';

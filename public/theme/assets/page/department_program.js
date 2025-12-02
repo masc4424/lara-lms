@@ -34,6 +34,12 @@ window.onload = (function () {
         //   }
         // },
         {
+          targets: 3,
+            render: function (data, type, full, meta) {
+              return data ? data : '-';
+          }
+        },
+        {
           targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];

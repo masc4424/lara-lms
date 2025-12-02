@@ -57,7 +57,7 @@ class ExamScheduleModel extends Model
         DB::raw("CONCAT(adm_mst_courses.course_name, ' (', adm_mst_courses.course_code, ')') as course_name"),
         'adm_mst_courses.mst_courses_id as course_id',
         'adm_mst_university_program.university_program_id as u_program_id',
-        'adm_mst_university_program.name as program_name',
+        DB::raw("CONCAT(adm_mst_university_program.name, ' (', adm_mst_university_program.code, ')') as program_name"),
         'adm_tran_academic_struct.academic_struct_id as dept_id',
         'adm_tran_academic_struct.name as dept_name',
         'adm_mst_program.program_id as semester_id',

@@ -43,6 +43,8 @@ use App\CommonModel;
 use App\Models\UniversityProgramCourseSemesterModel;
 use App\Models\ActivityLog;
 use App\Helpers\ImageHelper;
+use App\CourseStudentModel;
+use App\Models\StudentCertification;
 
 
 class CourseDiscussionController extends Controller
@@ -194,6 +196,15 @@ class CourseDiscussionController extends Controller
           ])->render();
       }
 
+        $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->first();
+        $this->data['certificate'] = null;
+
+        if ($courseStudent) {
+            $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+            if ($certificate) {
+                $this->data['certificate'] = $certificate;
+            }
+        }
       $this->data['discussions'] = $discussions; 
       $this->data['custom_js'] = 'course_discussions.js';
       $this->data['row'] = $course;

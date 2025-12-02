@@ -17,7 +17,8 @@ use Auth;
 use Redirect;
 use Session;
 use Cookie;
-
+use App\CourseStudentModel;
+use App\Models\StudentCertification;
 use App\CoursePageModel;
 use App\Course;
 use App\Terms;
@@ -104,6 +105,15 @@ class CourseQuizzesController extends Controller
         ->rawColumns(['action'])
         ->make(true);
     } else {
+      $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', Auth::User()->id)->first();
+      $this->data['certificate'] = null;
+
+      if ($courseStudent) {
+        $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+        if ($certificate) {
+          $this->data['certificate'] = $certificate;
+        }
+      }
       $this->data['row'] = Course::find($id);
       $this->data['id'] = $id;
       $this->data['title'] = __('adminstaticword.Quizzes');

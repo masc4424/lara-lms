@@ -129,7 +129,7 @@ class MarksheetController extends Controller
 			})
 		->where('csg.student_id', $student_id)
 		->select(
-				'mc.name as course_name',
+				DB::raw("CONCAT(mc.name, ' (', mc.course_code, ')') as course_name"),
 				'mc.is_elective_course as type',
 				'mcs.actual_get_score as marks',
 				'mcs.course_credits as credit',
@@ -209,7 +209,7 @@ class MarksheetController extends Controller
 				    ->get();
 				
 				$this->data['term'] = Terms::where('term_id', $course_student_grade->term_id)->select('term_name')->first();
-				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name')->first();
+				$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name', 'code')->first();
 				$this->data['program'] = ProgramModel::where('program_id', $course_student_grade->program_id)->select('name')->first();	
 
 				return view(view_teacher.'.marksheet.student_marksheet_profile', $this->data);

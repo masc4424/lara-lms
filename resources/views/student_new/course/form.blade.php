@@ -61,10 +61,17 @@
 <div class="row">
   <div class="col-12">
     <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h5 class="card-header">{{$row->title}}</h5>
+      <h5 class="card-header">{{$row->title}} ({{$row->course_code}})</h5>
     </div>
   </div>
 </div>
+
+@if(!empty($certificate))
+  <div class="d-flex justify-content-between bg-label-success p-3 mb-2 rounded">
+    <p class="my-2 text-center">Your Certificate for this course has been generated.</p>
+    <a href="{{ route('student.certificate.view', $certificate->ind_student_certification_id) }}" class="btn btn-outline-success">View</a>
+  </div>
+@endif
 
 <div class="col-xl-12">
   <div class="nav-align-top nav-tabs-shadow">

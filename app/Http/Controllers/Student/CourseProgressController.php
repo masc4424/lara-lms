@@ -11,6 +11,7 @@ use Artesaos\SEOTools\Facades\OpenGraph;
 use App\CourseStudentModel;
 use App\ClientSettingsValueModel;
 
+use App\Models\StudentCertification;
 use DataTables;
 use Validator;
 use DB;
@@ -36,7 +37,15 @@ class CourseProgressController extends Controller
 
   public function index(Request $request, $id)
   {
+    $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', Auth::User()->id)->first();
+    $this->data['certificate'] = null;
 
+    if ($courseStudent) {
+      $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+      if ($certificate) {
+        $this->data['certificate'] = $certificate;
+      }
+    }
     $this->data['row'] = Course::find($id);
     $this->data['student_id'] = Auth::user()->id;
     $this->data['cid'] = $id;

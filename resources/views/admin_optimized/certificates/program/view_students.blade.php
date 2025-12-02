@@ -22,13 +22,13 @@
 @section('body')
 <div class="row">
   <div class="col-12">
-    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
-      <h4 class="card-header">
+    <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4">
+      <div class="d-flex align-items-sm-start gap-2">
         <a href="{{ route('grading-certificate.certificates.index') }}">
           <i class="fas fa-arrow-left mt-2 text-muted"></i>
-        </a>  
-        View Certificates
-      </h4>
+        </a>    
+        <h4 class="card-header">View Certificates</h4>
+      </div>
       <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-2">
         <div class="dropdown">
           <button class="btn btn-primary dropdown-toggle waves-effect waves-light" type="button" id="addAssessmentDropdown" data-bs-toggle="dropdown" aria-expanded="false">
@@ -41,8 +41,8 @@
         </div> 
       </div>
     </div>
-    <div class="d-flex my-xl-n2 gap-1 mx-4">
-      <p class="fs-tiny">{{ $term_name }}</p> 
+    <div class="d-flex mx-4">
+      <h6>{{ $term_name }}</h6> 
     </div>
   </div>
 </div>
