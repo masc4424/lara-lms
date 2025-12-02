@@ -464,6 +464,7 @@ class CourseContainExamSetupController extends Controller
           'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
+          'is_fileupload' => ($request->type == 'quiz') ? 'n' : $request->input('is_fileupload'),
 
 
     			'client_id'=>Auth::User()->client_id,
@@ -734,6 +735,7 @@ class CourseContainExamSetupController extends Controller
     			'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
           'is_graded_exam' => $request->input('is_graded_exam', 'n'),
+          'is_fileupload' => 'y',
           'attachment_allow_for_subjective_exam' => !empty($request->input('attachment_allow_for_subjective_exam')) ? 'y' : 'n',
 
     		];

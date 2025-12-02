@@ -975,6 +975,7 @@ class ExamSetupController extends Controller
           'is_photo_verification_required' => $request->input('is_photo_verification_required', 'n'),
           // 'question_type' => $request->input('question_type', 'at'),
           'answer_sheet' => $request->input('answer_sheet', 'onf'),
+          'is_fileupload' => !empty($request->input('is_fileupload')) ? 'y' : 'n',
 
     		];
         //Insert exam configuration data and return insert id

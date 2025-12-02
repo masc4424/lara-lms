@@ -487,9 +487,10 @@ class OnlineExaminationController extends Controller
                                     'ec.total_marks',
                                     'ec.question_type',
                                     'c.title',
-                                    'ec.is_live_streaming_required'
+                                    'ec.is_live_streaming_required',
+                                    'ec.is_fileupload'
                                   ]);
-      //dd($exam_config_details);
+      // dd($exam_config_details);
       if($exam_session['exam_type'] == 'a') {
         return view('front.assignment_paper_no_section_ais',compact('exam_session','exam_settings','examination_questions','all_question_one_file_upload','exam_info','general_instruction', 'exam_config_details','exam_id', 'assign_exam_data_id', 'examination_name', 'formate_duration','exam_screen_name'));
       } else {
