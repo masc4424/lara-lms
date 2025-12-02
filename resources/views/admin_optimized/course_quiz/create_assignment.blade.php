@@ -8,7 +8,7 @@
 </li>
 @if(isset($course_details))
 <li class="breadcrumb-item">
-  <a href="{{route('course.content',$cid)}}">{{$course_details->title}}</a>
+  <a href="{{route('course.content',$cid)}}">{{$course_details->title}} ({{$course_details->course_code}})</a>
 </li>
 @endif
 @endsection
