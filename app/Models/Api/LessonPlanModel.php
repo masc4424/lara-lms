@@ -226,6 +226,7 @@ class LessonPlanModel extends Model
         $unitBTL = $lessonPlansUnitsBTL->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($item) => !is_null($item->blooms_taxonomy_level_id));
   
         return [
+          'unitId'  => (int)$unit->lesson_plan_units_id,
           'unitTitle' => (string)$unit->unit_title,
           'unitLearingOutcomes' => (string)$unit->unit_learning_outcome,
           'classOutcomes' => $unitClassOutcomes->map(fn($item) => [
@@ -323,52 +324,89 @@ class LessonPlanModel extends Model
     }
 
     $lessonPlanId = $lessonPlan->lesson_plan_id;
-    $routineLessonPlanSessionId = $lessonPlan->routine_lesson_plan_session_id;
-    $teacherLessonPlanCourseSessionId = $lessonPlan->teacher_lesson_plan_course_session_id;
+    // $routineLessonPlanSessionId = $lessonPlan->routine_lesson_plan_session_id;
+    // $teacherLessonPlanCourseSessionId = $lessonPlan->teacher_lesson_plan_course_session_id;
 
     // Class Outcomes (without units)
     $coList = collect(DB::select("
-        SELECT 
-            lpc.co_id, co.co_order, co.description
-        FROM adm_tran_lesson_plan_cos AS lpc
-        LEFT JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
-        WHERE lpc.lesson_plan_id = ? AND lpc.lesson_plan_units_id IS NULL
-    ", [$lessonPlanId]));
+        SELECT DISTINCT
+          lpc.co_id,
+          co.co_order, 
+          co.description
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+        JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+        JOIN adm_tran_lesson_plan_cos AS lpc ON lpc.lesson_plan_id = lp.lesson_plan_id AND lpc.lesson_plan_units_id IS NULL
+        JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
+        WHERE rlps.routine_id = ?
+        ORDER BY co.co_order
+    ", [$classId]));
 
     // Bloom's Taxonomy (without units)
     $btlList = collect(DB::select("
-        SELECT 
-            lpbt.blooms_taxonomy_level_id, btl.name as btl_name
-        FROM adm_tran_lesson_plan_blooms_taxonomy AS lpbt
-        LEFT JOIN adm_mst_blooms_taxonomy_level AS btl ON btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
-        WHERE lpbt.lesson_plan_id = ? AND lpbt.lesson_plan_units_id IS NULL
-    ", [$lessonPlanId]));
+        SELECT DISTINCT 
+          lpbt.blooms_taxonomy_level_id,
+          btl.name as btl_name
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+        JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+        JOIN adm_tran_lesson_plan_blooms_taxonomy AS lpbt ON lpbt.lesson_plan_id = lp.lesson_plan_id AND lpbt.lesson_plan_units_id IS NULL 
+        JOIN adm_mst_blooms_taxonomy_level AS btl ON btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
+        WHERE rlps.routine_id = ?
+        ORDER BY lpbt.blooms_taxonomy_level_id
+    ", [$classId]));
 
     // Units
     $units = collect(DB::select("
         SELECT 
-            lpu.lesson_plan_units_id, lpu.order_of_units, lpu.unit_title, lpu.learning_outcome
-        FROM adm_tran_lesson_plan_units AS lpu
-        WHERE lpu.lesson_plan_id = ?
-    ", [$lessonPlanId]));
+          lpu.lesson_plan_units_id, 
+          lpu.order_of_units, 
+          lpu.unit_title, 
+          lpu.learning_outcome
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+        JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+        JOIN adm_tran_lesson_plan_units AS lpu ON lpu.lesson_plan_id = lp.lesson_plan_id AND rlps.lesson_plan_units_id = lpu.lesson_plan_units_id
+        WHERE rlps.routine_id = ?
+    ", [$classId]));
 
     // Units COs
     $unitsCO = collect(DB::select("
         SELECT 
-            lpc.lesson_plan_units_id, lpc.co_id, co.co_order, co.description
-        FROM adm_tran_lesson_plan_cos AS lpc
-        LEFT JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
-        WHERE lpc.lesson_plan_id = ? AND lpc.lesson_plan_units_id IS NOT NULL
-    ", [$lessonPlanId]));
+          lpc.lesson_plan_units_id, 
+          lpc.co_id, 
+          co.co_order, 
+          co.description
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+        JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+        JOIN adm_tran_lesson_plan_units AS lpu ON lpu.lesson_plan_id = lp.lesson_plan_id AND rlps.lesson_plan_units_id = lpu.lesson_plan_units_id
+        JOIN adm_tran_lesson_plan_cos AS lpc ON lpu.lesson_plan_units_id = lpc.lesson_plan_units_id
+        JOIN adm_mst_co AS co ON co.co_id = lpc.co_id
+        WHERE rlps.routine_id = ?
+        ORDER BY co.co_order
+    ", [$classId]));
 
     // Units Bloom's
     $unitsBTL = collect(DB::select("
         SELECT 
-            lpbt.lesson_plan_units_id, lpbt.blooms_taxonomy_level_id, btl.name as btl_name
-        FROM adm_tran_lesson_plan_blooms_taxonomy AS lpbt
-        LEFT JOIN adm_mst_blooms_taxonomy_level AS btl ON btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
-        WHERE lpbt.lesson_plan_id = ? AND lpbt.lesson_plan_units_id IS NOT NULL
-    ", [$lessonPlanId]));
+          lpbt.lesson_plan_units_id, 
+          lpbt.blooms_taxonomy_level_id, 
+          btl.name as btl_name
+        FROM adm_mst_routine_lesson_plan_session AS rlps
+        JOIN adm_tran_teacher_lesson_plan_course_session AS tlpcs ON tlpcs.teacher_lesson_plan_course_session_id = rlps.teacher_lesson_plan_course_session_id
+        JOIN adm_tran_teacher_lesson_plan_course AS tlpc ON tlpc.teacher_lesson_plan_course_id = tlpcs.teacher_lesson_plan_course_id
+        JOIN adm_tran_lesson_plan AS lp ON lp.lesson_plan_id = tlpcs.lesson_plan_id
+        JOIN adm_tran_lesson_plan_units AS lpu ON lpu.lesson_plan_id = lp.lesson_plan_id AND rlps.lesson_plan_units_id = lpu.lesson_plan_units_id
+        JOIN adm_tran_lesson_plan_blooms_taxonomy AS lpbt ON lpu.lesson_plan_units_id = lpbt.lesson_plan_units_id
+        JOIN adm_mst_blooms_taxonomy_level AS btl ON btl.blooms_taxonomy_level_id = lpbt.blooms_taxonomy_level_id
+        WHERE rlps.routine_id = ?
+        ORDER BY lpbt.blooms_taxonomy_level_id
+    ", [$classId]));
 
     $lessonPlansExams = collect(DB::select("
         SELECT t2.*, rlps.routine_id, elps.start_time, elps.duration, COUNT(aes1.assign_exam_student_id) as total_assigned_count
@@ -407,6 +445,7 @@ class LessonPlanModel extends Model
         $unitCOs = $unitsCO->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($c) => !is_null($c->co_id));
         $unitBTLs = $unitsBTL->where('lesson_plan_units_id', $unit->lesson_plan_units_id)->filter(fn($b) => !is_null($b->blooms_taxonomy_level_id));
         return [
+            'unitId'  => (int)$unit->lesson_plan_units_id,
             'unitTitle' => (string) $unit->unit_title,
             'unitLearingOutcomes' => (string) $unit->learning_outcome,
             'classOutcomes' => $unitCOs->map(fn($c) => [

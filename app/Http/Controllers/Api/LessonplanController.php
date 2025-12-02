@@ -18,6 +18,7 @@ use App\Models\Api\RoutineLessonPlanSession;
 use App\Models\Api\LessonPlanReason;
 use App\Models\Api\ExaminationModel;
 use App\Models\Api\CourseModel;
+use App\Models\TeacherLessonPlanCourseSession;
 
 class LessonplanController extends BaseController
 {
@@ -61,6 +62,9 @@ class LessonplanController extends BaseController
 			}
 			$courseId = $request->get('courseId');
       $course = CourseModel::find($courseId);
+      if(empty($course)) {
+        return $this->sendError('Invalid Course ID', 403);
+      }
       $getAllLessonPlan = LessonPlanModel::getAllLessonPlans(Auth::User()->id,$course->mst_courses_id,$courseId);
       return $this->sendResponse($getAllLessonPlan,'','object');
     } catch (Exception $e) {
@@ -75,43 +79,113 @@ class LessonplanController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$validator = Validator::make($request->all(), [
-				'lessonPlanCourseSessionId' => 'required',
-				'classId' => 'required',
-			]);
-			if($validator->fails()) 
-			{
-				return $this->sendError('Invalid Input', 403);
-			}
-			else
-			{
-				$existingLessonPlan = RoutineLessonPlanSession::where('routine_id', $request->classId)
-					->where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
-					->where('partial_status', 'c')
-					->first();
+			// ------------------------------------------------------------
+      // 1. Basic validation
+      // ------------------------------------------------------------
+      $validator = Validator::make($request->all(), [
+          'lessonPlanCourseSessionId' => 'required|integer',
+          'classId' => 'required|integer',
+          'unitIds' => 'array', // validated later conditionally
+      ]);
 
-				if ($existingLessonPlan) { 
-						return $this->sendError('This lesson plan is already added to this routine', 400); 
-				} else {
-					$lessonplan = new RoutineLessonPlanSession();
-					$lessonplan->teacher_lesson_plan_course_session_id = $request->lessonPlanCourseSessionId;
-					$lessonplan->routine_id = $request->classId;
-					$lessonplan->client_id = Auth::user()->client_id;
-					$lessonplan->created_by = Auth::id();
-				}
+      if ($validator->fails()) {
+          return $this->sendError('Invalid Input', 403);
+      }
 
-				if ($lessonplan->save()) {
-          /*Activity Log Start*/
-          $logInfo['referral_id'] = Auth::user()->id;
-          $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
-          $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
-          ActivityLog::create_activity_logAPI('insert', 'Lesson Plan', $logInfo);
-          /*Activity Log End*/
-					return $this->sendResponse('','', 'array');
-				} else {
-						return $this->sendError('Something went wrong', 403);
-				}
-			}
+      $clientId = Auth::user()->client_id;
+
+      // ------------------------------------------------------------
+      // 2. Check lesson plan + class existence
+      // ------------------------------------------------------------
+      $hasLessonPlan = TeacherLessonPlanCourseSession::from('adm_tran_teacher_lesson_plan_course_session as tlpcs')
+          ->join('adm_tran_lesson_plan as lp', 'lp.lesson_plan_id', '=', 'tlpcs.lesson_plan_id')
+          ->where('tlpcs.client_id', $clientId)
+          ->where('tlpcs.teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+          ->exists();
+
+      $hasClass = RoutineModel::where('client_id', $clientId)
+          ->where('routine_id', $request->classId)
+          ->exists();
+
+      if (!$hasLessonPlan || !$hasClass) {
+          return $this->sendError('Invalid Lesson Plan ID or Class ID', 403);
+      }
+
+      // ------------------------------------------------------------
+      // 3. Count units under this lesion plan
+      // ------------------------------------------------------------
+      $unitsCount = DB::table('adm_tran_lesson_plan_units as lpu')
+          ->join('adm_tran_teacher_lesson_plan_course_session as tlpcs', 'tlpcs.lesson_plan_id', '=', 'lpu.lesson_plan_id')
+          ->where('tlpcs.teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+          ->count();
+
+      // ------------------------------------------------------------
+      // 4. Conditional validation - unitIds required if units exist
+      // ------------------------------------------------------------
+      $rules = [];
+      if ($unitsCount > 0) {
+          $rules['unitIds'] = 'required|array|min:1';
+      }
+
+      $validator = Validator::make($request->all(), $rules);
+      if ($validator->fails()) {
+          return $this->sendError('unitIds is required', 403);
+      }
+
+      // ------------------------------------------------------------
+      // 5. Insert Multiple Rows in RoutineLessonPlanSession
+      // ------------------------------------------------------------
+      $insertRows = [];
+
+      if ($unitsCount > 0) {
+
+          $routineLessonPlanSession = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+					                                              ->whereIn('lesson_plan_units_id', $request->unitIds)
+                                                        ->exists();
+          if($routineLessonPlanSession)
+          {
+            return $this->sendError('Lesson Plan Units are already added.', 400); 
+          }
+
+          foreach ($request->unitIds as $unitId) {
+              $insertRows[] = [
+                  'client_id'                             => $clientId,
+                  'routine_id'                            => $request->classId,
+                  'teacher_lesson_plan_course_session_id' => $request->lessonPlanCourseSessionId,
+                  'lesson_plan_units_id'                  => $unitId,
+                  'created_by'                            => Auth::id()
+              ];
+          }
+      } else {
+        $routineLessonPlanSession = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+                                                            ->exists();
+        if($routineLessonPlanSession)
+        {
+          return $this->sendError('Lesson Plan is already added', 400); 
+        }
+        // If no units exist, insert only one row (without unit id)
+        $insertRows[] = [
+            'client_id'                             => $clientId,
+            'routine_id'                            => $request->classId,
+            'teacher_lesson_plan_course_session_id' => $request->lessonPlanCourseSessionId,
+            'lesson_plan_units_id'                  => null,
+            'created_by'                            => Auth::id()
+        ];
+      }
+
+      $saved = RoutineLessonPlanSession::insert($insertRows);
+
+      if ($saved) {
+        /*Activity Log Start*/
+        $logInfo['referral_id'] = Auth::user()->id;
+        $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
+        $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
+        ActivityLog::create_activity_logAPI('insert', 'Lesson Plan', $logInfo);
+        /*Activity Log End*/
+        return $this->sendResponse('','', 'array');
+      } else {
+        return $this->sendError('Something went wrong', 403);
+      }
 		}   
 		catch(Exception $e) {
 			return $this->sendError('Forbidden', 403);
