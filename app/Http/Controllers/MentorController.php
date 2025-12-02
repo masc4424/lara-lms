@@ -105,7 +105,7 @@ class MentorController extends Controller
         ->addColumn('teacher_name', function($row) {
           return '<div class="d-flex justify-content-start align-items-center user-name">
           <div class="d-flex flex-column">
-            <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+            <a href="'.route('adminteacher.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
             <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
           </div>
         </div>';
@@ -223,7 +223,7 @@ class MentorController extends Controller
             ->addColumn('full_name', function($row){
             return '<div class="d-flex justify-content-start align-items-center user-name">
                       <div class="d-flex flex-column">
-                        <a href="'.route('user.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
+                        <a href="'.route('adminteacher.profile',$row->id).'"><span class="emp_name text-truncate">'.$row->full_name.'</span></a>
                         <small class="emp_post text-truncate text-muted">ID: '.(($row->employee_id) ? $row->employee_id : 'N/A').'</small>
                       </div>
                     </div>';

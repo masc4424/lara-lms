@@ -7,7 +7,7 @@
   <a href="{{route('course.index')}}">Active Course</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="{{route('course.content',$row->id)}}">{{$row->title}}</a>
+  <a href="{{route('course.content',$row->id)}}">{{$row->title}} ({{$row->course_code}})</a>
 </li>
 @endsection
 @section('hasCollapsedMenu', 'layout-menu-collapsed')

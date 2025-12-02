@@ -3532,4 +3532,28 @@ class AjaxController extends Controller
 
         return response()->json($data);
     }
+        public function getInstitutesFromCity(Request $request)
+    {
+        $client_id = Auth::user()->client_id;
+            
+        $city_id = $request->input('parent_academic_struct_id');
+
+        $sql = "SELECT * FROM adm_tran_academic_struct 
+                WHERE client_id = ? 
+                AND parent_academic_struct_id = ? 
+     
+                ORDER BY name ASC";
+
+        $params = [$client_id, $city_id];
+
+        $results = DB::select($sql, $params);
+
+        $data = [];
+        foreach ($results as $result) {
+            $data[$result->academic_struct_id] = $result->name;
+        }
+
+        return response()->json($data);
+    }
+
 } 

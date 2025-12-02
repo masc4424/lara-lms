@@ -55,7 +55,7 @@
 @if($routine_lesson_plan == 0)
   <div class="card text-center mb-2">
     <div class="card-body d-flex flex-column align-items-center justify-content-center">
-      <h5>No lesson plans found.</h5>
+      <h5>No plans found for this course. Please add plan for this lesson.</h5>
       <img src="{{ asset('images/default/8961448_3973477 1.svg') }}" alt="No {{ __('adminstaticword.lessonplan') }} found" class="img-fluid mb-4" style="width: 100px;">
       <a href="{{ route('teacher.lesson_plan.add_lesson', ['routine_id' => $routine_id]) }}" class="btn btn-primary">
         <i class="fas fa-plus"></i> Lesson Plan

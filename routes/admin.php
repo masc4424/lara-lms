@@ -2341,6 +2341,11 @@ Route::prefix('question')->group(function (){
                 
                 /*************************** Exam Schedule ****************************/
 
+                Route::prefix('exam-schedule-allow-for-enrollment')->group(function (){
+                    Route::any('/', 'ExamEnrollmentController@exam_schedule_allow_for_enrollment')->name('exam_schedule_allow_for_enrollment');
+                    Route::any('/student-enrollment-regular/{examination_schedule_id}', 'ExamScheduleController@student_enrollment_regular')->name('exam_schedule.student_enrollment_regular');
+                    Route::any('/student-enrollment-backlog/{examination_schedule_id}', 'ExamScheduleController@student_enrollment_backlog')->name('exam_schedule.student_enrollment_backlog');
+                });
                 /*************************** Venue Start ****************************/
                 Route::prefix('exam_venue')->group(function (){
 

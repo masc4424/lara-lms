@@ -9,6 +9,7 @@ use App\User;
 use DataTables;
 use App\CommonModel;
 use App\Terms;
+use App\ClientSettingsValueModel;
 use App\ExaminationScheduleApplicantCourse;
 use App\CourseStudentModel;
 use App\ProgramStudentModel;
@@ -860,4 +861,86 @@ class ExamEnrollmentController extends Controller
             }
         }
     } 
+
+    public function exam_schedule_allow_for_enrollment(Request $request)
+    {
+        if ($request->ajax()) {
+        try
+        {
+            $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                            ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
+                                            ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
+                                            ->where('term.is_active', 'y')
+                                            ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
+                                            ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
+
+            if($request->input('name'))
+            {
+            $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
+            }
+            if ($request->input('status')) {
+            $status = $request->input('status');
+        
+            if ($status === 'finalised') {
+                $exam_schedules = $exam_schedules
+                    ->where('adm_tran_examination_schedule.is_active', 'y')
+                    ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'y');
+            } elseif ($status === 'y') {
+                $exam_schedules = $exam_schedules
+                    ->where('adm_tran_examination_schedule.is_active', 'y')
+                    ->where('adm_tran_examination_schedule.is_enrollment_finalise', 'n');
+            } elseif ($status === 'n') {
+                $exam_schedules = $exam_schedules
+                    ->where('adm_tran_examination_schedule.is_active', 'n');
+            }
+            }
+
+            if($request->input('search.value')){
+            $exam_schedules = $exam_schedules->get();
+            }
+
+            if(permissionCheck(['exam_schedule_allow_for_enrollment','All Permission'])){
+                $exam_schedule_allow_for_enrollment = true;
+            } else{
+                $exam_schedule_allow_for_enrollment = false;
+            }
+            return DataTables::of($exam_schedules)
+                ->addIndexColumn()
+                ->addColumn('schedule_on', function($row){
+                    $btn = '<div>'.date("d-M-Y",strtotime($row->start_date)).' at '.date("h:i A",strtotime($row->start_date)).'</div><small class="text-muted">Ends on '. ((date("Y-m-d",strtotime($row->start_date)) == date("Y-m-d",strtotime($row->end_date))) ? 'same day' : date("d-M-Y",strtotime($row->end_date))).' at '.date("h:i A",strtotime($row->end_date)).'</small>';
+                    return $btn;
+                })
+                ->addColumn('publish_date', function($row){
+                    $btn = '<div>'.date("d-M-Y",strtotime($row->publish_date)).' at '.date("h:i A",strtotime($row->publish_date)).'</div>';
+                    return $btn;
+                })
+                ->addColumn('degree_type_id', function($row) {
+                    return !empty($row->degree_type_id) ? $row->degree_type_id : '-';
+                })
+                ->addColumn('action', function($row) use ($exam_schedule_allow_for_enrollment){
+                                $btn = '';
+                                if($exam_schedule_allow_for_enrollment){
+                                    if($row->is_enrollment_finalise === 'y') {
+                                        $btn.= '<span class="btn btn-sm btn-icon btn-label-primary" data-title="Allow Student for Enrollment"><i class="text-primary ti ti-arrow-right"></i></span>';
+                                    } else {
+                                        $btn.= '<a href="'.route('exam_schedule.student_enrollment_regular', ['examination_schedule_id' => $row->examination_schedule_id]).'" class="btn btn-sm btn-icon btn-label-primary" data-title="Allow Student for Enrollment"><i class="text-primary ti ti-arrow-right"></i></a>';
+                                    }
+                                }
+                    return $btn;
+                })
+                ->rawColumns(['action','schedule_on','publish_date'])
+                ->make(true);
+
+        }
+        catch(Exception $e)
+        {
+            return null;
+        }        
+        } else {
+        if(!permissionCheck(['exam_schedule_allow_for_enrollment', 'All Permission'])){
+            return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
+        }
+        return view(view_admin.'.exam_schedule.allow_for_enrollment');
+        }
+    }
 }

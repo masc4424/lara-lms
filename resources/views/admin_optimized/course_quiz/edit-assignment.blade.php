@@ -8,7 +8,7 @@
 </li>
 @if(isset($course_details))
 <li class="breadcrumb-item">
-  <a href="{{route('course.content',$cid)}}">{{$course_details->title}}</a>
+  <a href="{{route('course.content',$cid)}}">{{$course_details->title}} ({{$course_details->course_code}})</a>
 </li>
 @endif
 @endsection
@@ -213,7 +213,7 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 						</div>
 
 
-						<div class="col-md col-xs-12 same-marks-container">
+						{{-- <div class="col-md col-xs-12 same-marks-container">
 							<div class="card m-1">
 								<div class="card-body px-2 py-2">
 									<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
@@ -229,6 +229,25 @@ $question_marks = isset($examination_configuration_details['question_marks']) ? 
 							</div>
 							<div class="form-group mt-2 px-1">
 								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="{{$question_marks}}"  placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
+							</div>
+						</div> --}}
+
+						<div class="col-md col-xs-12 same-marks-container">
+							<div class="card m-1">
+								<div class="card-body px-2 py-2">
+									<div class="d-flex align-items-md-center justify-content-md-between justify-content-start flex-md-row flex-column">
+										<label class="form-label" for="have_same_marks">Same Marks for all Questions <span class="text-danger">*</span></label>
+										<div class="btn-group have-same-marks" role="group" aria-label="Basic radio toggle button group">
+											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks00" value="on" onclick="document.querySelector('.question-marks').removeAttribute('disabled')" {{$have_same_marks == 'on' ? 'checked' : ''}}>
+											<label class="btn btn-outline-primary waves-effect" for="have_same_marks00">{{ __('adminstaticword.Yes') }}</label>
+											<input type="radio" class="btn-check" name="have_same_marks[0]" id="have_same_marks10" value="off" onclick="document.querySelector('.question-marks').setAttribute('disabled', 'disabled')" {{$have_same_marks != 'on' ? 'checked' : ''}}>
+											<label class="btn btn-outline-primary waves-effect" for="have_same_marks10">{{ __('adminstaticword.No') }}</label>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="form-group mt-2 px-1">
+								<input class="form-control effect_on question-marks" type="text" name="question_marks[0]" value="{{$question_marks}}" placeholder="Enter the marks for each question" {{$have_same_marks != 'on' ? 'disabled' : ''}} oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6)"/>
 							</div>
 						</div>
 
