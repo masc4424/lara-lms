@@ -464,6 +464,7 @@ class VenuePrintAttendanceSheetController extends Controller
             'u.id as student_id',
             'u.full_name'
         )
+        ->where('frqp.exam_schedule_foil_id', $ids)
         ->orderBy('frqp.exam_schedule_foil_id')
         ->orderBy('frqp.foil_registration_question_papper_id', 'asc')
         ->orderBy('frqp.registration_no', 'asc')

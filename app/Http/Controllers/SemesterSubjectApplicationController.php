@@ -55,6 +55,7 @@ class SemesterSubjectApplicationController extends Controller
                         'ssa.term_id',
                         'u.full_name as student_name',
                         'up.name as program_name',
+                        'up.code as program_code',
                         't.term_name',
                         't.start_date',
                         't.end_date',
@@ -105,6 +106,9 @@ class SemesterSubjectApplicationController extends Controller
 
                 return DataTables::of($data)
                     ->addIndexColumn()
+                    ->addColumn('program_name', function ($row) {
+                        return $row->program_name . ' (' . $row->program_code . ')';
+                    })
                     ->addColumn('term_name', function ($row) {
                         return $row->term_name . '<br><small>(' . date('d-m-Y', strtotime($row->start_date)) . ' to ' . date('d-m-Y', strtotime($row->end_date)) . ')</small>';
                     })
@@ -171,6 +175,7 @@ class SemesterSubjectApplicationController extends Controller
                 'amc.name as course_name',
                 'p.name as program_name',
                 'up.name as university_program_name',
+                'up.code as university_program_code',
                 'cs.course_student_id',
                 'amc.is_elective_course',
                 'amc.course_code as course_code',
@@ -206,6 +211,7 @@ class SemesterSubjectApplicationController extends Controller
                     'term_id' => $first->term_id,
                     'program_name' => $first->program_name,
                     'university_program_name' => $first->university_program_name,
+                    'university_program_code' => $first->university_program_code,
                     'elective_courses' => $elective_courses,
                 ];
             })

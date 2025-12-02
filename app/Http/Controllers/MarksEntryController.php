@@ -144,7 +144,7 @@ t2.tab2_id,t2.theory_marks
     SELECT
         adm_tran_exam_schedule_foil.exam_schedule_foil_id,
         v.name AS venue_name,
-        c.title AS course_name,
+        CONCAT(c.title, " (", c.course_code, ")") as course_name,
         adm_tran_exam_schedule_foil.foil_no,
         adm_tran_exam_schedule_foil.foil_number,
         es.schedule_title,

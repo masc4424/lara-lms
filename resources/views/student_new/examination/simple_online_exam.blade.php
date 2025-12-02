@@ -71,7 +71,7 @@
                 <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi" data-next-id="program_id" data-next-url="{{route('student.course.get_semester_by_program')}}">
                   <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
                   @foreach ($university_program as $program)
-                    <option value="{{ $program->university_program_id }}">{{ $program->name }}</option>
+                    <option value="{{ $program->university_program_id }}">{{ $program->name }} ({{ $program->code }})</option>
                     @endforeach
                 </select>
               </div>

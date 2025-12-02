@@ -19,7 +19,7 @@ use App\Models\UniversityProgramCourseModel;
 use App\Models\CourseSurveyHeaderModel;
 use App\Models\SurveyExam;
 use App\CourseStudentModel;
-
+use App\Models\StudentCertification;
 use App\Helpers\ImageHelper;
 
 
@@ -83,7 +83,8 @@ class CourseController extends Controller
         'courses.*',
         'adm_trn_term.term_name',
         'p.name as semester_name',
-        'up.name as program_name',
+        DB::raw("CONCAT(up.name, ' (', up.code, ')') AS program_name"),
+        // 'up.name as program_name',
         'elps.start_time',
         'elps.end_time',
         DB::raw("GROUP_CONCAT(DISTINCT CONCAT(u.id, '-', u.full_name, '-', IF(u.user_img, u.user_img, 'df.png'))) AS instructors"),
@@ -125,6 +126,9 @@ class CourseController extends Controller
 
       return DataTables::of($courses)
             ->addIndexColumn()
+            ->addColumn('title', function($row) {
+                return $row->title . ' (' . $row->course_code . ')';
+            })
             ->addColumn('instructors', function($row) {
     
 
@@ -233,7 +237,7 @@ class CourseController extends Controller
           
                 return $btn;
             })
-            ->rawColumns(['instructors','action','progress','title_link'])
+            ->rawColumns(['instructors','action','progress','title_link','title'])
             ->make(true);
     } else {
 
@@ -312,6 +316,15 @@ class CourseController extends Controller
             ->rawColumns(['publish_on','action'])
             ->make(true);
     } else {
+      $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', Auth::User()->id)->first();
+      $this->data['certificate'] = null;
+
+      if ($courseStudent) {
+        $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+        if ($certificate) {
+          $this->data['certificate'] = $certificate;
+        }
+      }
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.Pages');
       $this->data['custom_js'] = 'course_pages.js';
@@ -351,7 +364,10 @@ class CourseController extends Controller
   {
     $courses = UniversityProgramCourseModel::join('adm_mst_university_program_course_semester as upcs','upcs.university_program_course_id','adm_mst_university_program_course.university_program_course_id')
     ->join('adm_mst_courses as amc', 'amc.mst_courses_id', '=', 'adm_mst_university_program_course.mst_courses_id')
-    ->select('amc.mst_courses_id as course_id', 'amc.name as course_name')
+    ->select(
+      'amc.mst_courses_id as course_id',
+      DB::raw("CONCAT(amc.name, ' (', amc.course_code, ')') AS course_name")
+    )
     ->where('upcs.program_id', $request->program_id)
     ->where('adm_mst_university_program_course.university_program_id', $request->university_program_id)
     ->groupBy('amc.mst_courses_id')
@@ -389,7 +405,11 @@ class CourseController extends Controller
     ->where('upcs.program_id', $request->program_id)
     ->where('upc.university_program_id', $request->university_program_id)
     ->groupBy('amc.mst_courses_id')
-    ->pluck('amc.name as course_name','amc.mst_courses_id as course_id')
+    ->pluck(
+        DB::raw("CONCAT(amc.name, ' (', amc.course_code, ')') as course_name"),
+        'amc.mst_courses_id'
+    )
+    // ->pluck('amc.name as course_name','amc.mst_courses_id as course_id')
     ->all();
     return response()->json($courses);
   }

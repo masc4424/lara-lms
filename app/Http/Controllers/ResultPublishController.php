@@ -110,7 +110,7 @@ class ResultPublishController extends Controller
       $this->data['university_programs'] = UniversityProgramModel::getClientProgram($parentChildAccount);
       $this->data['programs'] = ProgramModel::getClientProgram();
       $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-      $this->data['sections'] = SectionModel::courseSection();
+      $this->data['sections'] = SectionModel::where('client_id', Auth::user()->client_id)->get();
       return view(theme_admin.'.result_process.index',$this->data);
     }
   }

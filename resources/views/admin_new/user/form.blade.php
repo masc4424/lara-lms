@@ -443,7 +443,7 @@
                         @foreach ($programs as $program)
                         <option value="{{ $program->university_program_id }}" 
                           {{ (old('university_program_id', $program_students->university_program_id ?? '') == $program->university_program_id) ? 'selected' : '' }}
-                        >{{ $program->name }}</option>
+                        >{{ $program->name }} ({{ $program->code }})</option>
                         @endforeach
                         @endif
                       </select>

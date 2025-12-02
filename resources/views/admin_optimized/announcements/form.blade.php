@@ -80,7 +80,7 @@
                   <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @if(isset($row) && $row->university_program_id)
                   @foreach($university_program as $prog)
-                    <option value="{{$prog->university_program_id}}" {{ (!empty($row->university_program_id) && $prog->university_program_id==$row->university_program_id) ? 'selected' : ''}}>{{$prog->name}}</option>
+                    <option value="{{$prog->university_program_id}}" {{ (!empty($row->university_program_id) && $prog->university_program_id==$row->university_program_id) ? 'selected' : ''}}>{{$prog->name}} ({{$prog->code}})</option>
                   @endforeach
                   @endif
                 </select>

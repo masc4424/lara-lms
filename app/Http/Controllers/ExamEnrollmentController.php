@@ -239,7 +239,7 @@ class ExamEnrollmentController extends Controller
             ->where('users.id',$student_id)
             ->where('ps.is_active','y'); 
 
-            $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+            $user = $user->select('users.*','up.name as program_name','up.code as code','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                     ->first();
         $courses = CourseStudentModel::join('courses as c','c.id','=','adm_tran_course_student.course_id')
             ->join('adm_tran_examination_schedule_details as esd', 'esd.mst_courses_id', '=', 'c.mst_courses_id')

@@ -43,7 +43,7 @@ window.onload = (function () {
             } else if (data === 'a') {
                 return '<span class="badge bg-label-warning">Receipt</span>';
             } else if (data === 'r') {
-                return '<span class="badge bg-label-primary">Accept</span>';
+                return '<span class="badge bg-label-primary">Accepted</span>';
             } else if (data === 'rb') {
                 return '<span class="badge bg-label-danger">Reback</span>';
             } else if (data === 's') {
@@ -61,7 +61,7 @@ window.onload = (function () {
             } else if (data === 'a') {
                 return '<span class="badge bg-label-warning">Receipt</span>';
             } else if (data === 'r') {
-                return '<span class="badge bg-label-primary">Accept</span>';
+                return '<span class="badge bg-label-primary">Accepted</span>';
             } else if (data === 'rb') {
                 return '<span class="badge bg-label-danger">Reback</span>';
             } else if (data === 's') {
@@ -79,7 +79,7 @@ window.onload = (function () {
             } else if (data === 'a') {
                 return '<span class="badge bg-label-warning">Receipt</span>';
             } else if (data === 'r') {
-                return '<span class="badge bg-label-primary">Accept</span>';
+                return '<span class="badge bg-label-primary">Accepted</span>';
             } else if (data === 'rb') {
                 return '<span class="badge bg-label-danger">Reback</span>';
             } else if (data === 's') {

@@ -87,7 +87,7 @@ class CourseCoPoController extends Controller
         ->select(
             'up.university_program_id',
             'up.academic_struct_id',
-            'up.name as program_name',
+            DB::raw("CONCAT(up.name, ' (', up.code, ')') AS program_name"),
             'c.id as course_id',
             'mc.mst_courses_id',
             'c.title as course_title',
@@ -356,7 +356,7 @@ class CourseCoPoController extends Controller
         ->select(
             'up.university_program_id',
             'up.academic_struct_id',
-            'up.name as program_name',
+            DB::raw("CONCAT(up.name, ' (', up.code, ')') AS program_name"),
             'c.id as course_id',
             'mc.mst_courses_id',
             'c.title as course_title',

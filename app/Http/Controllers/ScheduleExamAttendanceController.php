@@ -244,7 +244,7 @@ class ScheduleExamAttendanceController extends Controller
       adm_tran_exam_schedule_foil.exam_schedule_foil_id
       
       ,v.name as venue_name
-      ,c.title as course_name
+      ,CONCAT(c.title, " (", c.course_code, ")") AS course_name
       ,adm_tran_exam_schedule_foil.foil_no
       ,es.schedule_title
       ,ess.full_name

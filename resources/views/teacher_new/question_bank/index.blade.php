@@ -119,7 +119,7 @@
                 <option value="">Course</option>
 
                 @foreach($courses as $value)
-                  <option value="{{$value->id}}">{{$value->title}}</option>
+                  <option value="{{$value->id}}">{{$value->title}} ({{$value->course_code}})</option>
                 @endforeach
               </select>
             </div>

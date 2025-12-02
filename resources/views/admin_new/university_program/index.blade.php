@@ -135,6 +135,7 @@
         <tr>
           <!-- <th></th> -->
           <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Title') }}</th>
+          <th>{{ __('adminstaticword.university_program') }} {{ __('adminstaticword.Code') }}</th>
           <th>{{ __('adminstaticword.Account') }}</th>
           <th>{{ __('adminstaticword.Award') }}</th>
           <th>{{ __('adminstaticword.Duration') }}</th>

@@ -1844,10 +1844,10 @@
         @if(permissionCheck(['bulkimport_seat_matrix','All Permission']))
         <tr>
          
-          <td><div class="ms-4">Seat Matrix</div></td>
+          <td><div class="ms-4">Room Allotment</div></td>
           <td class="text-center">
             @if(permissionCheck(['bulkimport_bulk_upload']))
-            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','seat_matrix')}}" data-title="Bulk Import - Seat Matrix"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
+            <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light form-open" data-action="{{route('bulkimport.blukImportForm','seat_matrix')}}" data-title="Bulk Import - Room Allotment"><i class="ti ti-upload ti-sm"></i> Bulk Upload</button>
             @endif
             @if(permissionCheck(['bulkimport_view_data']))
             <a href="{{route('bulkimport.showimportfiles','seat_matrix')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a>

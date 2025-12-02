@@ -740,7 +740,7 @@ class ExamEnrollmentController extends Controller
         }
     }
 
-    public function admit_card_print(Request $request, $id)
+    public function admit_card_print_bkp(Request $request, $id)
     {
         $student_schedule = ExamScheduleStudent::join('adm_tran_examination_schedule as es', 'es.examination_schedule_id', '=', 'adm_tran_exam_schedule_student.examination_schedule_id')
             ->join('users as u', 'u.identification_number', '=', 'adm_tran_exam_schedule_student.registration_no')
@@ -826,5 +826,17 @@ class ExamEnrollmentController extends Controller
         $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
 
         return view(view_student . '.exam_enrollment.admit_card', $this->data);
+    }
+
+    public function admit_card_print(Request $request, $id)
+    {
+        $examScheduleStudent = ExamScheduleStudent::find($id);
+        $this->data['student_info'] = ExamScheduleStudent::getAdmitCards($examScheduleStudent->exam_schedule_student_id, $id);
+        $this->data['client_details'] = ClientModel::getPerInfo();
+        $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
+
+        $this->data['client_code'] = 'L00015';
+
+        return view(view_student . '.exam_enrollment.admit_card_new', $this->data);
     }
 }

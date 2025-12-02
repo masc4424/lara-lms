@@ -48,12 +48,26 @@ class ExamScheduleController extends Controller
       try
       {
         $exam_schedules = ExamScheduleModel::join('adm_trn_term as term', 'term.term_id', 'adm_tran_examination_schedule.term_id')
+                                          ->leftjoin('adm_tran_examination_schedule_university_program as esup', 'esup.examination_schedule_id', 'adm_tran_examination_schedule.examination_schedule_id')
+                                          ->leftjoin('adm_tran_examination_schedule_program_or_semester as espos', 'espos.examination_schedule_id', 'adm_tran_examination_schedule.examination_schedule_id')
                                           ->leftJoin('adm_mst_degree_type as dt', 'dt.degree_type_id','adm_tran_examination_schedule.degree_type_id')
                                           ->where('adm_tran_examination_schedule.client_id', '=' , Auth::User()->client_id)
                                           ->where('term.is_active', 'y')
                                           ->select('adm_tran_examination_schedule.*','term.term_name', 'dt.name as degree')
                                           ->orderByDesc('adm_tran_examination_schedule.examination_schedule_id');
 
+        if($request->input('term_id'))
+        {
+          $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.term_id',$request->input('term_id'));
+        }
+        if($request->input('university_program_id'))
+        {
+          $exam_schedules = $exam_schedules->where('esup.university_program_id',$request->input('university_program_id'));
+        }
+        if($request->input('program_id'))
+        {
+          $exam_schedules = $exam_schedules->where('espos.program_id',$request->input('program_id'));
+        }
         if($request->input('name'))
         {
           $exam_schedules = $exam_schedules->where('adm_tran_examination_schedule.schedule_title','like','%'.$request->input('name').'%');
@@ -177,7 +191,8 @@ class ExamScheduleController extends Controller
       if(!permissionCheck(['exam_schedule', 'All Permission'])){
         return redirect(Route('admin.index'))->withErrors(trans('flash.NoPermission'));
       }
-      return view(view_admin.'.exam_schedule.index');
+      $this->data['terms'] = Terms::getClientTerms();
+      return view(view_admin.'.exam_schedule.index', $this->data);
     }
   }
 
@@ -460,6 +475,8 @@ class ExamScheduleController extends Controller
 
     $schedule_details_result = ExamScheduleModel::getSheduleDetailsList($sid);
 
+    $schedule_details_hierarchy = ExamScheduleModel::getScheduleDetailsHierarchy($schedule_details_result);
+
 
     $final_result = array();
 
@@ -474,6 +491,8 @@ class ExamScheduleController extends Controller
 
     
       $this->data['final_result']=$final_result;
+
+      $this->data['final_hresult']=$schedule_details_hierarchy;
 
       $this->data['schedule_id'] = $sid;
 

@@ -79,7 +79,7 @@
                 <select id="university_program_id" name="university_program_id" class="form-select select2" data-allow-clear="true" data-placeholder="Select a program" data-url="{{route('teacher.settings_get_term_by_program')}}">
                   <option value="">Select a program</option>
                   @foreach($university_programs as $program)
-                  <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                  <option value="{{$program->university_program_id}}">{{$program->name}} ({{$program->code}})</option>
                   @endforeach
                 </select>
               </div>

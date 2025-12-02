@@ -63,7 +63,7 @@
 
     <div class="row align-items-center">
       <div class="col-md-3">
-        <span class="text-dark">{{ $certificate->course_name }}</span>
+        <span class="text-dark">{{ $certificate->course_name }} ({{ $certificate->course_code }})</span>
       </div>
       <div class="col-md-2">
         <span class="text-dark">{{ $certificate->certificate_no }}</span>
@@ -95,7 +95,7 @@
             </div>
           @endif
         </div>
-        <span class="text-dark fw-semibold">{{ $instructorName }}</span>
+        <span class="text-dark">{{ $instructorName }}</span>
       </div>
       <div class="col-md-2 text-end mt-xl-n3">
         <button type="button" id="downloadBtn" class="btn btn-outline-primary btn-sm">

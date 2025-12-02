@@ -61,7 +61,7 @@
         @endif
 
         <div class="card-body p-3 pb-0 pt-2">
-          <p class="mb-1">{{ $value->title }}</p>
+          <p class="mb-1">{{ $value->title }} ({{ $value->course_code }})</p>
           <p class="mb-0">{{ $value->certificate_no }}</p>
           <div class="d-flex justify-content-between py-3">
             <a href="{{ route('student.certificate.view', $value->ind_student_certification_id) }}" class="btn btn-outline-primary">View</a>

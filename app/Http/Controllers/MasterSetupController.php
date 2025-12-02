@@ -427,7 +427,7 @@ class MasterSetupController extends Controller
               return '<div class="truncate"><a href="'.route("faq.master_setupfaq_details",[$row->faq_id]).'">'.$row->name.'</a></div>';
             }
             else if($header_code=='bulk_assign_grading_scheme') {
-              return $row->course_name;
+              return $row->course_name . '<br> <span class="text-muted">' . $row->course_code . '</span>';
             }
             
             else if($header_code=='master_setup_po') {

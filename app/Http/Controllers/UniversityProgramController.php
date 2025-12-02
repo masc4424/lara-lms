@@ -91,7 +91,7 @@ class UniversityProgramController extends Controller
           }
           $programs = $programs->orderBy('adm_mst_university_program.university_program_id', 'desc');
 
-          $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
+          $programs = $programs->select(['adm_mst_university_program.university_program_id','adm_mst_university_program.name', 'adm_mst_university_program.code', 'as.name as department', 'adm_mst_university_program.is_active','a.name as award_name','amp.name as duration']);
 
           if ($request->input('search.value')) {              
             $programs = $programs->get();
@@ -238,6 +238,9 @@ class UniversityProgramController extends Controller
 
         return DataTables::of($programs)
               ->addIndexColumn()
+              ->addColumn('award_name', function($row){
+                return $row->award_name;
+              }) 
               ->addColumn('name', function($row){
                 $name = '<a href="'.route('department.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
                 return $name;

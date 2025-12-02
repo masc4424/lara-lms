@@ -323,7 +323,7 @@ class CustomMarksController extends Controller
             $this->data['mshid'] = $mshid;
             $this->data['sid'] = $sid;
             $this->data['up_id'] = $up_id;
-            $this->data['course_title'] = $course->title;
+            $this->data['course_title'] = $course->title . ' (' . $course->course_code . ')';
             $teacherid = Auth::user()->id;
 
             $course_sections = CourseUser::from('adm_trn_course_user as cu')
@@ -731,7 +731,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
         ->get();
 
     $this->data['gd_student_list'] = $students;
-    $this->data['course_title'] = $course->title;
+    $this->data['course_title'] = $course->title . ' (' . $course->course_code . ')';
     $this->data['custom_name'] = $marking_scheme->custom_name;
 
     return view(view_teacher.'.custom_marks.assessment_student_view', $this->data);

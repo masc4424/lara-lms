@@ -71,7 +71,7 @@ class AnnouncementsContoller extends Controller
 
                       //->where('ca.course_id', $id)
                     $pages = $pages->select(['announcements_id', 'adm_tran_announcements.course_id', 'adm_tran_announcements.name as title', 'adm_tran_announcements.description','adm_tran_announcements.is_active', 's.name as section_name'])
-                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,c.title as course"); 
+                      ->selectRaw("CONCAT(u.fname, ' ', u.lname) AS created_by,p.name as program,CONCAT(c.title, ' (', c.course_code, ')') as course"); 
                       
                       if ($request->input('search.value')) {              
                         $pages = $pages->get();
@@ -310,7 +310,7 @@ class AnnouncementsContoller extends Controller
         {
           $university_program = $university_program->whereIn('adm_mst_university_program.academic_struct_id',$ChildAccount);
         }
-        $this->data['university_program'] = $university_program->select('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->get();
+        $this->data['university_program'] = $university_program->select('adm_mst_university_program.name','adm_mst_university_program.code','adm_mst_university_program.university_program_id')->get();
 
 
       $university_program_course = UniversityProgramModel::from('adm_mst_university_program_course as upc');
@@ -482,7 +482,11 @@ class AnnouncementsContoller extends Controller
         {
           $programs = $programs->whereIn('adm_mst_university_program.academic_struct_id',$ChildAccount);
         }
-        $programs = $programs->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id');//dd($programs);
+        $programs = $programs->select(
+                      'adm_mst_university_program.university_program_id',
+                      DB::raw("CONCAT(adm_mst_university_program.name, ' (', adm_mst_university_program.code, ')') as program_name")
+                    )
+                    ->pluck('program_name','university_program_id');//dd($programs);
       //$academic_group_id = $request['academic_group_id'];
       //$course = Course::where('academic_group_id', $academic_group_id);
       //$course = $course->pluck('courses.title','courses.id')->all();

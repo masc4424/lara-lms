@@ -63,7 +63,7 @@
                   <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Program')}}</option>
                   @foreach($university_program as $up)
                     <option value="{{$up->university_program_id}}" {{ $up->university_program_id == $university_program_id ? 'selected' : '' }}>
-                      {{$up->name}}
+                      {{$up->name}} ({{$up->code}})
                     </option>
                   @endforeach
                 </select>

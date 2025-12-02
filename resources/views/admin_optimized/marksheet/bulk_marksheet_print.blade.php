@@ -32,7 +32,7 @@ $client_info = App\ClientModel::getPerInfo();
     $gradecardprint = $student_program_value['gradecardprint'];
   @endphp
 
-  <div class="container mb-5">
+  <div class="container bg-white p-3 p-md-4 mb-5">
     <div class="text-center mb-4">
       <img src="@if($client_info->full_logo) {{ url('lms_media/client_logo/'.$client_info->full_logo) }} @else {{ url('images/logo/'.$gsetting->full_logo) }} @endif" 
            class="w-px-100" alt="Logo">
@@ -43,17 +43,18 @@ $client_info = App\ClientModel::getPerInfo();
     <table class="table table-bordered">
       <tbody>
         <tr>
-          <td colspan="2"><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
-          <td><b>Semester:</b> {{ $semester->name ?? 'N/A' }}</td>
+          <td><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
+          <td><b>{{ __('adminstaticword.Semester') }}:</b> {{ $semester->name ?? 'N/A' }}</td>
         </tr>
         <tr>
-          <td colspan="2"><b>Name:</b> {{ $student_info->user_name ?? 'N/A' }}</td>
-          <td><b>Enrollment ID:</b> {{ $student_info->enroll_no ?? 'N/A' }}</td>
+          <td><b>Name:</b> {{ $marksheet->user_name ?? 'N/A' }}</td>
+          <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td>
+          {{-- <td><b>Enrollment ID:</b> {{ $marksheet->enroll_no ?? 'N/A' }}</td> --}}
         </tr>
         <tr>
-          <td><b>Exam Held In:</b> {{ $student_info->term_name ?? 'N/A' }}</td>
-          <td><b>Session:</b> {{ $semester->name ?? 'N/A' }}</td>
-          <td><b>Roll No:</b> {{ $student_info->roll_no ?? 'N/A' }}</td>
+          <td><b>Exam Held In:</b> {{ $marksheet->exam_held_in ?? 'N/A' }}</td>
+          <td><b>Session:</b> {{ $marksheet->name ?? 'N/A' }}</td>
+          {{-- <td><b>Roll No:</b> {{ $marksheet->roll_no ?? 'N/A' }}</td> --}}
         </tr>
       </tbody>
     </table>

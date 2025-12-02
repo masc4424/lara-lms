@@ -27,7 +27,7 @@
   <div class="col-12">
     <div class="d-flex align-items-sm-start justify-content-start flex-md-row flex-column gap-2 mb-3">
       <a href="{{route('reports.course_students')}}"><i class="ti ti-arrow-left text-muted"></i></a>
-      <h5 class="card-header">{{$course_title}} student list</h5>
+      <h5 class="card-header">{{ $course->title }} ({{ $course->course_code }}) student list</h5>
     </div>
   </div>
 </div>

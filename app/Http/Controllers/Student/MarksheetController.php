@@ -37,7 +37,7 @@ class MarksheetController extends Controller
 					'acsg.term_id',
 					'mcs.university_program_id',
 					'mcs.program_id',
-					'up.name as university_program_name',
+					DB::raw("CONCAT(up.name, ' (', up.code, ')') AS university_program_name"),
 					't.term_name',
 					'p.name as program_name',
 					DB::raw('COUNT(mcs.marksheet_course_student_id) as marksheet_count')
@@ -50,6 +50,7 @@ class MarksheetController extends Controller
 					'mcs.university_program_id',
 					'mcs.program_id',
 					'up.name',
+					'up.code',
 					't.term_name',
 					'p.name'
 			)
@@ -80,6 +81,7 @@ class MarksheetController extends Controller
 			->where('csg.student_id', $student_id)
 			->select(
 					'mc.name as course_name',
+					'mc.course_code as course_code',
 					'mc.is_elective_course as type',
 					'adm_tran_marksheet_course_student.actual_get_score as marks',
 					'adm_tran_marksheet_course_student.course_credits as credit',
@@ -95,9 +97,9 @@ class MarksheetController extends Controller
 					->addIndexColumn()
 					->addColumn('course', function ($row) {
 						return '<div class="d-flex justify-content-start align-items-center customer-name">
-												<div class="d-flex flex-column">
-														<span class="fw-medium">' . $row->course_name . '</span>
-												</div>
+											<div class="d-flex flex-column">
+												<span class="fw-medium">' . $row->course_name . ' (' . $row->course_code . ')</span>
+											</div>
 										</div>';
 					})
 					->addColumn('type', function($row) {
@@ -149,7 +151,7 @@ class MarksheetController extends Controller
 			];
 
 			$this->data['term'] = Terms::where('term_id', $course_student_grade->term_id)->select('term_name')->first();
-			$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name')->first();
+			$this->data['university_program'] = UniversityProgramModel::where('university_program_id', $course_student_grade->university_program_id)->select('name','code')->first();
 			$this->data['program'] = ProgramModel::where('program_id', $course_student_grade->program_id)->select('name')->first();
 			$this->data['semester'] = ProgramModel::where('client_id', Auth::User()->client_id)->where('is_active', 'y')->get();
 

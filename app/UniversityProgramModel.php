@@ -62,7 +62,7 @@ class UniversityProgramModel extends Model
                  ->where('ps.user_id', '=', Auth::User()->id);
         })
         ->join('users as u','cs.user_id','u.id')
-        ->select(['p.university_program_id', 'p.name'])
+        ->select(['p.university_program_id', 'p.name', 'p.code'])
         ->where('courses.client_id', '=' , Auth::User()->client_id)
       
         ->where('courses.is_active', '=' , 'y')

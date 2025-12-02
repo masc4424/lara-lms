@@ -353,7 +353,7 @@ class Course extends Model
         ->where('courses.client_id', Auth::User()->client_id)
         ->where('cs.user_id', Auth::User()->id)
         ->groupBy('courses.id')
-        ->get(['courses.id','courses.title']);
+        ->get(['courses.id','courses.title','courses.course_code']);
     }
 
 
@@ -584,7 +584,7 @@ class Course extends Model
         ->where('courses.is_active', '=', 'y')
         ->where('course_students.user_id', '=', Auth::User()->id)
         ->where('courses.client_id', '=', Auth::User()->client_id)
-        ->select('courses.title','courses.id')->get();
+        ->select('courses.title','courses.course_code','courses.id')->get();
         return $courses;
     }
 

@@ -25,6 +25,8 @@ use App\AnnouncementModel;
 use App\Course;
 use App\Terms;
 use App\CommonModel;
+use App\CourseStudentModel;
+use App\Models\StudentCertification;
 
 
 class CourseAnnouncementController extends Controller
@@ -159,6 +161,15 @@ class CourseAnnouncementController extends Controller
             ->rawColumns(['action'])
             ->make(true);
     } else {
+      $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', Auth::User()->id)->first();
+      $this->data['certificate'] = null;
+
+      if ($courseStudent) {
+        $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+        if ($certificate) {
+          $this->data['certificate'] = $certificate;
+        }
+      }
       $this->data['row'] = Course::find($id);
       $this->data['title'] = __('adminstaticword.Announcements');
       $this->data['custom_js'] = 'course_announcements.js';

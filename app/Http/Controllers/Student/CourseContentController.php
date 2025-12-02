@@ -34,6 +34,7 @@ use App\Models\ScormItems;
 use App\Models\ScormTrackingData;
 use App\ClientSettingsValueModel;
 use App\Helpers\ImageHelper;
+use App\Models\StudentCertification;
 
 class CourseContentController extends Controller
 {
@@ -72,8 +73,16 @@ class CourseContentController extends Controller
     }
     $this->data['course_start_time'] = $startTime;
 
-    
-   
+    $courseStudent = CourseStudentModel::where('course_id', $id)->where('user_id', $userId)->first();
+    $this->data['certificate'] = null;
+
+    if ($courseStudent) {
+      $certificate = StudentCertification::where('course_student_id', $courseStudent->course_student_id)->where('is_publish', 'y')->first();
+      if ($certificate) {
+        $this->data['certificate'] = $certificate;
+      }
+    }
+
     $this->data['row'] = $course;
     $this->data['title'] = __('adminstaticword.Contents');
 

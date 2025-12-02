@@ -14,6 +14,7 @@ window.onload = (function () {
       columns: [
         // {data: 'university_program_id', width: '5%'},
         {data: 'name', name: 'name', width: '25%'},
+        {data: 'code', name: 'code', width: '25%'},
         {data: 'department', name: 'department', width: '25%'},
         {data: 'award_name', name: 'award_name', width: '25%'},
         {data: 'duration', name: 'duration', width: '25%'},
@@ -34,7 +35,7 @@ window.onload = (function () {
         //   }
         // },
         {
-          targets: 4,
+          targets: 5,
           render: function (data, type, full, meta) {
             var $status_number = full['is_active'];
             var $status = {

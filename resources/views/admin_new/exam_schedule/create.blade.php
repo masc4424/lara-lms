@@ -262,7 +262,7 @@
                 <select id="university_program_id" name="university_program_ids[]" class="form-select select2" multiple="multiple" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}" aria-label="{{ __('adminstaticword.Program') }}">
                 <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Program') }}</option>
                   @foreach($university_program_list as $value)
-                  <option value="{{$value->university_program_id}}" {{ (collect(old('university_program_ids'))->contains($value->university_program_id)) ? 'selected':'' }}>{{$value->name}}</option>
+                  <option value="{{$value->university_program_id}}" {{ (collect(old('university_program_ids'))->contains($value->university_program_id)) ? 'selected':'' }}>{{$value->name}} ({{$value->code}})</option>
                   @endforeach
                 </select>
               </div>

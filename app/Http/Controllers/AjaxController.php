@@ -1911,7 +1911,10 @@ class AjaxController extends Controller
                     $course = $course->where('cs.user_id', Auth::User()->id);
                 }
                 
-                $course = $course->pluck('courses.title','courses.id')->all();
+                $course = $course
+                ->selectRaw("courses.id, CONCAT(courses.title, ' (', courses.course_code, ')') AS course_name")
+                ->pluck('course_name', 'courses.id');
+                // $course = $course->pluck('courses.title','courses.id')->all();
                 
         return response()->json($course);
     }
@@ -2527,8 +2530,12 @@ class AjaxController extends Controller
         }
 
 
-        $programs = $programs->groupBy('adm_mst_university_program.university_program_id')
-        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        $programs = $programs ->select(
+            'adm_mst_university_program.university_program_id',
+            DB::raw("CONCAT(adm_mst_university_program.name, ' (', adm_mst_university_program.code, ')') as program_name")
+        )
+        ->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('program_name','adm_mst_university_program.university_program_id')->all();
         return response()->json($programs);
     }
 
@@ -2553,8 +2560,12 @@ class AjaxController extends Controller
         {
           $programs = $programs->where('as.academic_struct_id', '=' , $department_id);
         }
-        $programs = $programs->groupBy('adm_mst_university_program.university_program_id')
-        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id')->all();
+        $programs = $programs
+        ->select(
+            'adm_mst_university_program.university_program_id',
+            DB::raw("CONCAT(adm_mst_university_program.name, ' (', adm_mst_university_program.code, ')') as program_name")
+        )->groupBy('adm_mst_university_program.university_program_id')
+        ->pluck('program_name','adm_mst_university_program.university_program_id')->all();
         return response()->json($programs);
     }
 
@@ -3072,7 +3083,11 @@ class AjaxController extends Controller
                                             $query->whereIn('up.academic_struct_id', $parentChildAccount);
                                         })
                                         ->groupBy('up.university_program_id')
-                                        ->pluck('up.name', 'up.university_program_id');
+                                        ->select(
+                                            'up.university_program_id',
+                                            DB::raw("CONCAT(up.name, ' (', up.code, ')') as program_name")
+                                        )
+                                        ->pluck('program_name', 'up.university_program_id');
 
         return response()->json($university_programs);
     }
@@ -3115,9 +3130,13 @@ class AjaxController extends Controller
         ->leftJoin('adm_mst_program as amp', 'amp.program_id', 'adm_mst_university_program.duration')
         ->leftJoin('adm_mst_university_program_course as upc', 'upc.university_program_id', 'adm_mst_university_program.university_program_id') // Added line
         ->leftJoin('adm_mst_courses as c', 'c.mst_courses_id', 'upc.mst_courses_id') // Added line
-        ->where(['adm_mst_university_program.client_id' => Auth::User()->client_id, 'adm_mst_university_program.academic_struct_id' => $department_id]);
+        ->where(['adm_mst_university_program.client_id' => Auth::User()->client_id, 'adm_mst_university_program.academic_struct_id' => $department_id])
+        ->selectRaw("
+            adm_mst_university_program.university_program_id,
+            CONCAT(adm_mst_university_program.name, ' (', adm_mst_university_program.code, ')') AS program_name
+        ");
         $programs = $programs->groupBy('adm_mst_university_program.university_program_id', 'adm_mst_university_program.name', 'as.name', 'adm_mst_university_program.is_active', 'a.name', 'amp.name')
-        ->pluck('adm_mst_university_program.name','adm_mst_university_program.university_program_id');
+        ->pluck('program_name','adm_mst_university_program.university_program_id');
         return response()->json($programs);
     }
     public function getTermCategoryByProgram_for_assigned_student(Request $request)
@@ -3442,8 +3461,7 @@ class AjaxController extends Controller
 
         $courses = Course::select(
                 'courses.id as course_id',
-                'courses.title',
-                'courses.course_code'
+                DB::raw("CONCAT(courses.title, ' (', courses.course_code, ')') as course_name")
             )
             ->join('adm_mst_courses as mc', 'courses.mst_courses_id', '=', 'mc.mst_courses_id')
             ->join('adm_mst_university_program_course as upc', 'mc.mst_courses_id', '=', 'upc.mst_courses_id')
@@ -3452,14 +3470,14 @@ class AjaxController extends Controller
             ->where('upc.is_active', 'y')
             ->where('mc.is_active', 'y')
             ->where('courses.is_active', 'y')
-            ->get();
+            ->pluck('course_name', 'course_id');
 
-        $formattedCourses = [];
-        foreach ($courses as $course) {
-            $formattedCourses[$course->course_id] = $course->title;
-        }
+        // $formattedCourses = [];
+        // foreach ($courses as $course) {
+        //     $formattedCourses[$course->course_id] = $course->title;
+        // }
 
-        return response()->json($formattedCourses);
+        return response()->json($courses);
     }
 
     public function getAcademicStructByType(Request $request)

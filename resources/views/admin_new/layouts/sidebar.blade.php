@@ -353,7 +353,7 @@
         </li>
       @endif
       @if(permissionCheck(['omp.index','All Permission']))
-      <li class="menu-item {{ Nav::isRoute('omp.index') }}">
+      <li class="menu-item {{ Nav::hasSegment('omp') }}">
         <a href="{{route('omp.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
           <div data-i18n="{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Details')}}">{{ __('adminstaticword.O.M.P')}} {{ __('adminstaticword.Detail')}}</div>
@@ -625,7 +625,7 @@
           </li>
           @endif
           @if(permissionCheck(['examination_routine','All Permission']))
-          <li class="menu-item {{ Nav::hasSegment('exam-routine') }}">
+          <li class="menu-item {{ Nav::hasSegment(['exam-routine', 'exam-room']) }}">
             <a href="{{route('exam_routine.index')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}">{{ __('adminstaticword.Examination') }} {{ __('adminstaticword.Routine') }}</div>
             </a>
@@ -760,7 +760,7 @@
           @endif --}}
           @if(permissionCheck(['result_process','All Permission']))
           <li class="menu-item {{ Nav::hasSegment(['result_process'], 1) }}">
-            <a href="{{route('result_process.index')}}" class="menu-link">
+            <a href="{{route('result_process')}}" class="menu-link">
               <div data-i18n="{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}">{{ __('adminstaticword.Result') }} {{__('adminstaticword.Process') }}</div>
             </a>
           </li>

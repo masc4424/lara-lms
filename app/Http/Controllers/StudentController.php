@@ -1775,7 +1775,7 @@ class StudentController extends Controller
 
           ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_2')
 
-          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no',DB::raw("CONCAT(program.name, ' (', program.code, ')') AS program_name"),'school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
           ->where('adm_tran_program_student.user_id', '=' , $id)
           ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
           ->get();
@@ -1968,7 +1968,7 @@ class StudentController extends Controller
         'u.full_name AS student_name',
         'u.email AS email',
         'u.identification_number AS identification_number',
-        'mup.name AS program_name',
+        DB::raw("CONCAT(mup.name, ' (', mup.code, ')') AS program_name"),
         'p.name as semester_name',
         't.term_name as term_name'
         
@@ -2587,6 +2587,7 @@ class StudentController extends Controller
             foreach ($filteredCourses as $course) {
                 $this->data['course_data'][$ps_id][] = [
                     'title' => $course->course_name,
+                    'course_code'    => $course->course_code ?? '',
                     'section_name' => $course->section_name ?? 'N/A',
                     'program_name' => $course->university_program_name ?? 'N/A',
                     'is_enrolled' => true
@@ -2594,6 +2595,7 @@ class StudentController extends Controller
 
                 $this->data['result'][$ps_id][] = (object)[
                     'title' => $course->course_name,
+                    'course_code'    => $course->course_code ?? '',
                     'section_name' => $course->section_name ?? 'N/A',
                     'program_name' => $course->university_program_name ?? 'N/A',
                     'is_enrolled' => true

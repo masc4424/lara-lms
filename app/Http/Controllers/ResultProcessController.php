@@ -194,7 +194,7 @@ class ResultProcessController extends Controller
           ->where('esd.is_active', 'y')
           ->select(
               'esd.examination_schedule_details_id',
-              'course.course_name',
+              DB::raw('CONCAT(course.course_name, " (", course.course_code, ")") as course_name'),
               'esd.is_result_process'
           )
           ->orderByRaw("FIELD(esd.is_result_process, 'n', 'p', 'y')")

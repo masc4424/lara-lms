@@ -104,7 +104,7 @@
         }
         @endphp
         <tr>
-          <td>{{$r_data->title}}</td>
+          <td>{{$r_data->title}} ({{$r_data->course_code}})</td>
           <td>
             {!!$assign_teachers!!}
           </td>

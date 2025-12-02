@@ -85,7 +85,7 @@
                           @if(isset($programs))
                             @foreach($programs as $program)
                               <option value="{{ $program->university_program_id }}" {{ (!empty($program_student->university_program_id) && $program->university_program_id == $program_student->university_program_id) ? 'selected' : '' }}>
-                                {{ $program->name ?? 'Unknown Program' }}
+                                {{ $program->name ?? 'Unknown Program' }} ({{ $program->code }})
                               </option>
                             @endforeach
                           @endif
@@ -161,7 +161,7 @@
                                   @foreach($courses as $courseIndex => $course)
                                     <tr>
                                       <td>{{ $courseIndex + 1 }}</td>
-                                      <td>{{ $course->title ?? 'N/A' }}</td>
+                                      <td>{{ $course->title ?? 'N/A' }} ({{ $course->course_code }})</td>
                                       <td>{{ $course->section_name ?? 'N/A' }}</td>
                                     </tr>
                                   @endforeach

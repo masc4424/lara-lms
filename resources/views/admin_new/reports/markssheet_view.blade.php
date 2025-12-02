@@ -1,7 +1,7 @@
  <table class="table table-bordered">
     <tbody>
       <tr>
-        <td colspan="2"><b>Programme:</b> {{ $program->name ?? 'N/A' }}</td>
+        <td colspan="2"><b>Programme:</b> {{ $program->name ?? 'N/A' }} ({{ $program->code ?? 'N/A' }})</td>
         <td><b>{{ __('adminstaticword.Semester') }}:</b> {{ $semester->name ?? 'N/A' }}</td>
       </tr>
       <tr>

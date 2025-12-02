@@ -105,7 +105,7 @@
               <select id="university_program_id" name="university_program_id" class="form-select select2 filter_multi"  data-allow-clear="true" data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}">
                 <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Programs')}}</option>
                 @foreach($university_programs as $program)
-                <option value="{{$program->university_program_id}}">{{$program->name}}</option>
+                <option value="{{$program->university_program_id}}">{{$program->name}} ({{$program->code}})</option>
                 @endforeach
               </select>
             </div>

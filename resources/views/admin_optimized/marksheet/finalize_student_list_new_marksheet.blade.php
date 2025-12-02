@@ -46,7 +46,7 @@
 </div>
 <div class="mx-4 text-black mb-3">
   <small>{{$term->term_name}}</small> &bull;
-  <small>{{$university_program->name}}</small> &bull;
+  <small>{{$university_program->name}} ({{$university_program->code}})</small> &bull;
   <small>{{$program->name}}</small>
 </div>
 <div class="row">

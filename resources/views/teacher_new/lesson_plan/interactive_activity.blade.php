@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 <li class="breadcrumb-item">
-  <a href="javascript:void(0);" class="text-black">{{ $course->course_name }}</a>
+  <a href="javascript:void(0);" class="text-black">{{ $course->course_name }} ({{ $course->course_code }})</a>
 </li>
 @endsection
 @section('title', __('adminstaticword.New'))

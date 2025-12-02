@@ -1,5 +1,5 @@
 'use strict';
-
+loadSelect2();
 //Datatable
 window.onload = (function () {
   loadDateTimePickerDisablePreviousDay();

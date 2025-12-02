@@ -93,8 +93,12 @@ class RoutineController extends Controller
     }
 
     $this->data['university_programs'] = $universityProgramsQuery
+        ->select(
+            'adm_mst_university_program.university_program_id',
+            DB::raw("CONCAT(adm_mst_university_program.name, ' (', adm_mst_university_program.code, ')') AS up_name")
+        )
         ->groupBy('adm_mst_university_program.university_program_id')
-        ->pluck('adm_mst_university_program.name', 'adm_mst_university_program.university_program_id');
+        ->pluck('up_name', 'adm_mst_university_program.university_program_id');
 
     $firstUniversityProgram = $this->data['university_programs']->first();
     $this->data['selected_university_program_id'] = $firstUniversityProgram

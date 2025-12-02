@@ -709,6 +709,7 @@ class TermsController extends Controller
           $programs = $programs ->select([
         'adm_mst_university_program.university_program_id',
         'adm_mst_university_program.name',
+        'adm_mst_university_program.code',
         'as.name as department',
         'adm_mst_university_program.is_active',
         'a.name as award_name',
@@ -744,7 +745,7 @@ class TermsController extends Controller
         return DataTables::of($programs)
               ->addIndexColumn()
               ->addColumn('name', function($row){
-                $name = '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.'</a>';
+                $name = '<a href="'.route('universityprogram.courseList',$row->university_program_id).'" class=""  data-title="'. __("adminstaticword.View") .' '. __('adminstaticword.Details').'">'.$row->name.' ('.$row->code.')</a>';
                 return $name;
               })
                ->addColumn('no_of_student', function($row){
@@ -935,7 +936,7 @@ class TermsController extends Controller
 
       $subQueryCourses = Course::from('courses as c')
       ->leftJoin('adm_tran_course_student as cs', 'c.id', '=', 'cs.course_id')
-      ->select('c.id', 'c.term_id', 'c.mst_courses_id', 'c.title', DB::raw('COUNT(DISTINCT cs.user_id) AS course_n_student'))
+      ->select('c.id', 'c.term_id', 'c.mst_courses_id', 'c.title', 'c.course_code', DB::raw('COUNT(DISTINCT cs.user_id) AS course_n_student'))
       ->groupBy('c.id');
 
       $query = UniversityProgramModel::join('adm_tran_academic_struct as as', 'as.academic_struct_id', '=', 'adm_mst_university_program.academic_struct_id')
@@ -968,7 +969,8 @@ class TermsController extends Controller
           DB::raw('COUNT(DISTINCT ps.user_id) AS number_student'),
           'c.course_n_student',
           DB::raw('COALESCE(COUNT(DISTINCT ps.user_id), 0) - COALESCE(c.course_n_student, 0) AS unallocated_student'),
-          'c.title'
+          'c.title',
+          'c.course_code'
       )
       ->get();
 

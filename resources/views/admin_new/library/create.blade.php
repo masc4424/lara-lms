@@ -21,7 +21,7 @@
       <option  disabled="none" value="">Select Course</option>
       @foreach($course_list as $key=>$value)
         <option value="{{$value->mst_courses_id}}">
-            {{$value->title ?: $value->course_name ?: $value->name}}
+            {{$value->title ?: $value->course_name ?: $value->name}} ({{$value->course_code}})
         </option>
       @endforeach
     </div>

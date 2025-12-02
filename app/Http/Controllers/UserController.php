@@ -1286,7 +1286,7 @@ class UserController extends Controller
     {
       $user = $user->where('ps.is_active','y');
     }  
-    $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name','s.name as section_name')
+    $user = $user->select('users.*',DB::raw("CONCAT(up.name, ' (', up.code, ')') as program_name"),'p.name as semester_name','as.name as account_name','conloc.nicename as country_name','s.name as section_name')
                   ->first();
 
     $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')
@@ -1407,7 +1407,7 @@ class UserController extends Controller
           {
             $user = $user->where('ps.is_active','y');
           }  
-          $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+          $user = $user->select('users.*',DB::raw("CONCAT(up.name, ' (', up.code, ')') as program_name"),'p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                       ->first();
                       $this->data['row'] = $user;
 
@@ -2226,7 +2226,7 @@ class UserController extends Controller
 
           ->leftJoin('adm_mst_section as stream','stream.section_id','=','adm_tran_program_student.section_id_3')
 
-          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no','program.name as program_name','school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
+          ->select('adm_tran_program_student.program_student_id','adm_tran_program_student.roll_no',DB::raw("CONCAT(program.name, ' (', program.code, ')') AS program_name"),'school.name as school_type','section.name as section_name','stream.name as stream_name','semester.name as semester_name', DB::raw("DATE_FORMAT(adm_tran_program_student.created_at, '%d-%M-%Y') as enrolled_on"))
           ->where('adm_tran_program_student.user_id', '=' , Auth::user()->id)
           ->where('adm_tran_program_student.client_id', '=' , Auth::User()->client_id)
           ->get();
@@ -2265,7 +2265,7 @@ class UserController extends Controller
       {
         $user = $user->where('ps.is_active','y');
       }  
-      $user = $user->select('users.*','up.name as program_name','p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
+      $user = $user->select('users.*',DB::raw("CONCAT(up.name, ' (', up.code, ')') AS program_name"),'p.name as semester_name','as.name as account_name','conloc.nicename as country_name')
                     ->first();
 
       $account_role = AcademicStructureUserRoleModel::join('roles','roles.id','adm_trn_academic_structure_user_role.role_id')

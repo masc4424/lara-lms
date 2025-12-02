@@ -4,7 +4,7 @@
   <a href="javascript:void(0);" class="text-black">{{__('adminstaticword.LessonPlan')}}</a>
 </li>
 @endsection
-@section('title', $course->course_name)
+@section('title', $course->course_name . ' (' . $course->course_code . ')')
 @section('body')
 @if(Session::has('success'))
 <div class="alert alert-success alert-dismissible d-flex align-items-baseline" role="alert">
@@ -32,7 +32,7 @@
           <i class="ti ti-arrow-left mt-xxl-n1"></i>
         </a>
       @endif
-      {{ $course->course_name }}
+      {{ $course->course_name }} ({{ $course->course_code }})
     </h4>
   </div>
   <div class="card text-center mb-3">
