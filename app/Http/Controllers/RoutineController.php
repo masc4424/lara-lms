@@ -524,7 +524,7 @@ class RoutineController extends Controller
                                       $existingTime = date('H:i', $existing['start']);
                                       $validator->errors()->add(
                                           'repetition_start_time.' . $index, 
-                                          "Time overlap! Row " . ($index + 1) . " ($startTime on $dayName) overlaps with existing time ($existingTime on $dayName)"
+                                          "Your data is not correct, please rectify it"
                                       );
                                   });
                               }
@@ -591,19 +591,21 @@ class RoutineController extends Controller
       }
 
       if($request->isRepetition == '1') {
-        $repetitionStartTimes = $request->input('repetition_start_time', []);
-        foreach($repetitionStartTimes as $index => $startTime) {
-          $routineStartTime = strtotime($startTime);
-          $routineEndTime = strtotime('+' . $request->input('duration') . ' minutes', $routineStartTime);
-          $allowedStartTime = strtotime($clientSettings->routine_start_time);
-          $allowedEndTime = strtotime($clientSettings->routine_end_time);
-          
-          if ($routineStartTime < $allowedStartTime || $routineEndTime > $allowedEndTime) {
-              $validator->after(function ($validator) use ($index, $allowedStartTime, $allowedEndTime) {
-                  $validator->errors()->add('repetition_start_time.' . $index, 
-                      'Routine time must be between ' . date('h:i A', $allowedStartTime) . 
-                      ' and ' . date('h:i A', $allowedEndTime) . ' for row ' . ($index + 1));
-              });
+        if ($clientSettings && $clientSettings->routine_start_time && $clientSettings->routine_end_time) {
+          $repetitionStartTimes = $request->input('repetition_start_time', []);
+          foreach($repetitionStartTimes as $index => $startTime) {
+            $routineStartTime = strtotime($startTime);
+            $routineEndTime = strtotime('+' . $request->input('duration') . ' minutes', $routineStartTime);
+            $allowedStartTime = strtotime($clientSettings->routine_start_time);
+            $allowedEndTime = strtotime($clientSettings->routine_end_time);
+            
+            if ($routineStartTime < $allowedStartTime || $routineEndTime > $allowedEndTime) {
+                $validator->after(function ($validator) use ($index, $allowedStartTime, $allowedEndTime) {
+                    $validator->errors()->add('repetition_start_time.' . $index, 
+                        'Routine time must be between ' . date('h:i A', $allowedStartTime) . 
+                        ' and ' . date('h:i A', $allowedEndTime) . ' for row ' . ($index + 1));
+                });
+            }
           }
         }
       }
@@ -633,6 +635,13 @@ class RoutineController extends Controller
       }*/
  
       if($validator->fails()) {
+        if($request->ajax()) {
+          return response()->json([
+              'success' => false,
+              'message' => 'Validation failed',
+              'errors' => $validator->errors()
+          ], 422);
+        }
         return back()->withErrors($validator)->withInput();
       }
       $description = Course::find($request->course_id)->title;
@@ -906,6 +915,13 @@ class RoutineController extends Controller
                 }
             });
             if($validator->fails()) {
+              if($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $validator->errors()
+                ], 422);
+              }
               return back()->withErrors($validator)->withInput();
             }
           }
