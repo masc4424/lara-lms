@@ -181,8 +181,87 @@ $('input[name="isRepetition"]').on('change', function (e) {
 
   // validation
   $.validator.setDefaults({
-    submitHandler: function(form){
-      return true;
+    submitHandler: function(form, event) {
+      if(event) event.preventDefault();
+      
+      var $submitBtn = $(form).find('button[type="submit"]');
+      $submitBtn.prop('disabled', true).html('Saving...');
+      
+      var formData = new FormData(form);
+      var actionUrl = $(form).attr('data-action');
+      
+      if(!actionUrl) {
+        console.error('Form action URL not defined');
+        $submitBtn.prop('disabled', false).html('Save');
+        return false;
+      }
+      
+      $.ajax({
+        url: actionUrl,
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+          $submitBtn.prop('disabled', false).html('Save');
+          if (response.success) {
+            Swal.fire({
+              title: 'Success!',
+              text: response.message || 'Routine created successfully',
+              icon: 'success',
+              confirmButtonText: 'OK',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              }
+            }).then((result) => {
+              if (result.isConfirmed) {
+                window.location.href = ajaxUrl;
+              }
+            });
+          } else {
+            Swal.fire({
+              title: 'Error!',
+              text: response.message || 'Something went wrong',
+              icon: 'error',
+              confirmButtonText: 'OK',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              }
+            });
+          }
+        },
+        error: function(xhr) {
+          $submitBtn.prop('disabled', false).html('Save');
+          
+          console.error('AJAX Error:', xhr);
+          
+          if(xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+            var errors = xhr.responseJSON.errors;
+            var errorMsg = Object.values(errors).flat().join('<br>');
+            Swal.fire({
+              title: 'Validation Error!',
+              html: errorMsg,
+              icon: 'error',
+              confirmButtonText: 'OK',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              }
+            });
+          } else {
+            Swal.fire({
+              title: 'Error!',
+              text: 'Something went wrong. Please try again.',
+              icon: 'error',
+              confirmButtonText: 'OK',
+              customClass: {
+                confirmButton: 'btn btn-primary'
+              },
+              allowOutsideClick: false
+            });
+          }
+        }
+      });
+      return false;
     }
   });
   $('#validation-form').validate({
@@ -214,111 +293,6 @@ $('input[name="isRepetition"]').on('change', function (e) {
       program_id:{
         required:true
       },
-      sun_start_time: {
-        required: function(element) {
-            return $('#customCheckboxIconsun').is(':checked');
-        }
-      },
-      sun_duration: {
-        required: function(element) {
-            return $('#customCheckboxIconsun').is(':checked');
-        }
-      },
-      sun_user_id: {
-        required: function(element) {
-            return $('#customCheckboxIconsun').is(':checked');
-        }
-      },
-      mon_start_time: {
-        required: function(element) {
-            return $('#customCheckboxIconmon').is(':checked');
-        }
-      },
-      mon_duration: {
-        required: function(element) {
-            return $('#customCheckboxIconmon').is(':checked');
-        }
-      },
-      mon_user_id: {
-        required: function(element) {
-            return $('#customCheckboxIconmon').is(':checked');
-        }
-      },
-      tue_start_time: {
-        required: function(element) {
-            return $('#customCheckboxIcontue').is(':checked');
-        }
-      },
-      tue_duration: {
-        required: function(element) {
-            return $('#customCheckboxIcontue').is(':checked');
-        }
-      },
-      tue_user_id: {
-        required: function(element) {
-            return $('#customCheckboxIcontue').is(':checked');
-        }
-      },
-      wed_start_time: {
-        required: function(element) {
-            return $('#customCheckboxIconwed').is(':checked');
-        }
-      },
-      wed_duration: {
-        required: function(element) {
-            return $('#customCheckboxIconwed').is(':checked');
-        }
-      },
-      wed_user_id: {
-        required: function(element) {
-            return $('#customCheckboxIconwed').is(':checked');
-        }
-      },
-      thu_start_time: {
-        required: function(element) {
-            return $('#customCheckboxIconthu').is(':checked');
-        }
-      },
-      thu_duration: {
-        required: function(element) {
-            return $('#customCheckboxIconthu').is(':checked');
-        }
-      },
-      thu_user_id: {
-        required: function(element) {
-            return $('#customCheckboxIconthu').is(':checked');
-        }
-      },
-      fri_start_time: {
-        required: function(element) {
-            return $('#customCheckboxIconfri').is(':checked');
-        }
-      },
-      fri_duration: {
-        required: function(element) {
-            return $('#customCheckboxIconfri').is(':checked');
-        }
-      },
-      fri_user_id: {
-        required: function(element) {
-            return $('#customCheckboxIconfri').is(':checked');
-        }
-      },
-      sat_start_time: {
-        required: function(element) {
-            return $('#customCheckboxIconsat').is(':checked');
-        }
-      },
-      sat_duration: {
-        required: function(element) {
-            return $('#customCheckboxIconsat').is(':checked');
-        }
-      },
-      sat_user_id: {
-        required: function(element) {
-            return $('#customCheckboxIconsat').is(':checked');
-        }
-      }
     },
     messages: {
       term_id: {
@@ -350,69 +324,6 @@ $('input[name="isRepetition"]').on('change', function (e) {
       },
       program_id:{
         required: "Please Select semester"
-      },
-      sun_start_time: {
-        required: "Please enter start time for Sunday",
-      },
-      sun_duration: {
-        required: "Please enter duration for Sunday",
-      },
-      sun_user_id: {
-        required: "Please select a teacher for Sunday",
-      },
-      mon_start_time: {
-        required: "Please enter start time for Monday",
-      },
-      mon_duration: {
-        required: "Please enter duration for Monday",
-      },
-      mon_user_id: {
-        required: "Please select a teacher for Monday",
-      },
-      tue_start_time: {
-        required: "Please enter start time for Tuesday",
-      },
-      tue_duration: {
-        required: "Please enter duration for Tuesday",
-      },
-      tue_user_id: {
-        required: "Please select a teacher for Tuesday",
-      },
-      wed_start_time: {
-        required: "Please enter start time for Wednesday",
-      },
-      wed_duration: {
-        required: "Please enter duration for Wednesday",
-      },
-      wed_user_id: {
-        required: "Please select a teacher for Wednesday",
-      },
-      thu_start_time: {
-        required: "Please enter start time for Thursday",
-      },
-      thu_duration: {
-        required: "Please enter duration for Thursday",
-      },
-      thu_user_id: {
-        required: "Please select a teacher for Thursday",
-      },
-      fri_start_time: {
-        required: "Please enter start time for Friday",
-      },
-      fri_duration: {
-        required: "Please enter duration for Friday",
-      },
-      fri_user_id: {
-        required: "Please select a teacher for Friday",
-      },
-      sat_start_time: {
-        required: "Please enter start time for Saturday",
-      },
-      sat_duration: {
-        required: "Please enter duration for Saturday",
-      },
-      sat_user_id: {
-        required: "Please select a teacher for Saturday",
       },
     },
     errorElement: 'span',

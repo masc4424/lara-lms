@@ -15,6 +15,7 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
 @endsection
 @section('body')
 @php
@@ -38,7 +39,7 @@
 </div>
 <div class="row">
   <div class="col-12">
-    <form id="validation-form" class="g-3" method="post">
+    <form id="validation-form" class="g-3" method="post" data-action="{{ route('routine.create') }}">
       {{ csrf_field() }}
       <div class="card">
         <div class="card-body">
@@ -357,11 +358,13 @@
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
 @endsection
 @section('scripts')
 <script>
 var page = "{{ $parent_title }}",
-    ajaxUrl = "{{ $route_list }}";
+    ajaxUrl = "{{ $route_list }}"
+    redirectUrl = 
 $( document ).ready(function() {
     if ($("#term_id").val()) {
         $("#term_id").trigger("change");
