@@ -71,14 +71,24 @@
         data-bs-parent="#accordionExample">
         <div class="accordion-body">
           <div class="row justify-content-center1">
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <input type="text" name="full_name" id="full_name" value="" placeholder="{{__('adminstaticword.Student')}} {{__('adminstaticword.Name')}}" class="form-control">
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <input type="text" name="admit_card_number" id="admit_card_number" value="" placeholder="{{__('adminstaticword.Admit')}} {{__('adminstaticword.Card')}} {{__('adminstaticword.No')}}" class="form-control">
             </div>
-            <div class="col-md-4 mb-4">
+            <div class="col-md-3 mb-4">
               <input type="text" name="registration_no" id="registration_no" value="" placeholder="{{__('adminstaticword.Registration')}} {{__('adminstaticword.No')}}" class="form-control">
+            </div>
+            <div class="col-md-3 mb-4">
+              <div class="form-group">
+                <select name="program_id" id="program_id" class="form-control select2">
+                  <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Semester') }}</option>
+                  @foreach($programs as $key=>$value)
+                    <option value="{{$value->program_id}}" >{{$value->name}}</option>
+                  @endforeach
+                </select>
+              </div>
             </div>
           </div>
           <div class="justify-content-center mt-3 text-center">
