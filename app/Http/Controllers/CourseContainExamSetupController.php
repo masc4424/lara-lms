@@ -3247,7 +3247,7 @@ class CourseContainExamSetupController extends Controller
 
           $exam_course_exam = DB::select('call cour_exam_examascontain('.$examination_id.','.$cid.','.$lid.','.Auth::User()->id.')');
           
-          DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]);
+          //DB::select('CALL exam_paper_alocation_exam_id(?)', [$examination_id]); //as instructed by Satyajit da
 
 
           // Date will be update from SP //
