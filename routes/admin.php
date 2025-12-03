@@ -376,6 +376,7 @@ Route::prefix('question')->group(function (){
                     Route::prefix('time-table-template')->group(function (){
                         Route::any('/', 'TimeTableTemplateController@index')->name('time_table_template.index');
                         Route::any('/create', 'TimeTableTemplateController@create')->name('time_table_template.create');
+                        Route::any('/slot-create', 'TimeTableTemplateController@slotCreate')->name('time_table_template.slot_create');
 
                     });
                 });

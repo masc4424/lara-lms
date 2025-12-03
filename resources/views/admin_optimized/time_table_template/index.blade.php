@@ -8,13 +8,15 @@
 @endsection
 
 @section('stylesheets')
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-responsive-bs5/responsive.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-select-bs5/select.bootstrap5.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/datatables-buttons-bs5/buttons.bootstrap5.min.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.css")}}' />
-  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/tagify/tagify.css")}}' />
 
-
-
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/select2/select2.min.css")}}' />
+  <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
 @endsection
 
 @section('body')
@@ -44,7 +46,7 @@
 @endif
 
 
-<div class="card text-center p-5">
+<div class="card text-center p-5 mb-5">
     <div class="card-body d-flex flex-column align-items-center justify-content-center m-5 p-5">
         <h5 class="mb-1">{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Table') }} type</h5>
         <p class="mt-2 mb-4">Define a Time Table</p>
@@ -53,16 +55,35 @@
             </a>
     </div>
 </div>
+
+<div class="card">
+  <div class="card-datatable table-responsive" data-ajax-url="{{route('routine.route_schedule')}}" data-page="{{__('adminstaticword.Routine')}} {{__('adminstaticword.Schedule')}}">
+    <table class="datatables-ajax table">
+      <thead>
+        <tr>
+          <th>{{ __('adminstaticword.Name') }}</th>
+          <th>No. OF WORKING DAYS</th>
+          <th>SLOTS</th>
+          <th>STATUS</th>
+          <th>ACTIONS</th>
+        </tr>
+      </thead>
+    </table>
+  </div>
+</div>
 @endsection
+
 
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
+  <script src='{{asset(theme."assets/vendor/libs/datatables-bs5/datatables-bootstrap5.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/sweetalert2/sweetalert2.min.js")}}'></script>
   <script src='{{asset(theme."assets/vendor/libs/flatpickr/flatpickr.min.js")}}'></script>
-
+  <script src='{{asset(theme."assets/vendor/libs/toastr/toastr.min.js")}}'></script>
 @endsection
 @section('scripts')
- 
+ <script src='{{asset(theme."assets/page/time_table_template.js")}}'></script>
+
   
 @endsection
 

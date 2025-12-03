@@ -1,6 +1,6 @@
 @extends(theme_admin.'/layouts.master')
 
-@section('title', 'TimeTable Template')
+@section('title', 'Create TimeTable Template')
 
 @section('breadcrumbs')
 
@@ -42,6 +42,54 @@
     @endif
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
+<div class="card shadow-sm">
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label fs-6">{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.TimeTable') }} {{ __('adminstaticword.Name') }}</label>
+        <input 
+          type="text" 
+          class="form-control w-50" 
+        >
+      </div>
+    </div>
+</div>
+ <div class="card mt-2">
+    <div class="card-body">
+        <p>Enter Working Days</p>
+        <div class="row">
+            @foreach($weekdays as $key => $weekday)
+            <div class="col-md mb-md-0">
+                <div class="form-check custom-option custom-option-icon mb-2">
+                <label class="form-check-label custom-option-content" for="weekday">
+                    <span class="custom-option-body">
+                    <span class="custom-option-title"> {{ucfirst($weekday)}} </span>
+                    </span>
+                    <input class="form-check-input " 
+                        type="checkbox" 
+                        name="weekday" 
+                        value="y" 
+                        id="weekday"
+                    >
+                </label>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+<div id="evaluation-container" class="mt-3"></div>
+<div class="d-flex justify-content-around mt-4">
+    <button type="button" class="btn btn-primary" id="add-slot"><i class="ti ti-plus"></i> Slots</button>
+</div>
+
+ <div class="d-flex gap-3 mt-5 justify-content-end">
+    <a href="#" class="btn btn-label-primary text-left reset">
+     {{ __('adminstaticword.cancel') }}
+    </a>
+    <button type="submit" id="save-button" class="btn btn-md btn-primary">
+        {{ __('adminstaticword.Save') }}
+    </button>
+</div>
 
 
 
@@ -54,6 +102,10 @@
 
 @endsection
 @section('scripts')
-  
+<script>
+  var createSlot = "{{ route('time_table_template.slot_create') }}";
+</script>
+<script src='{{asset(theme."assets/page/slot_create.js")}}'></script>
+
 @endsection
 
