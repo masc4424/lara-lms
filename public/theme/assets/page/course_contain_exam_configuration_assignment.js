@@ -27,12 +27,10 @@ function getConfigurationData() {
 			{
 				exam_configuration_container.html('');
 			}
-			// when call is sucessfull
 		},
 		error: function (err) {
-		// check the err for error details
 		}
-	}); // ajax call closing
+	});
 }
 
 function initConfigurationJS() 
@@ -103,15 +101,9 @@ $('#select_template').on('change',function(){
 		if(examination_name_id != '')
 		url += "&examination_name_id="+examination_name_id;
 		url += "&is_edit="+is_edit;
-		//console.log(url);
 		location.href = url;
 	}
 })
-
-// $('select[name="examination_name_id"]').on("change",function(e){
-// 	$(this).val()?$("#exam_config_type_container").removeClass("d-none"):($('input[name="exam_config_type"]').prop("checked",!1),
-// 	$('input[name="exam_config_type"]').change(),$("#exam_config_type_container").addClass("d-none"))
-// });
 
 $('select[name="exam_template_type"]').on('change', function(e) {
 	var exam_template_type = $(this).val();
@@ -147,6 +139,24 @@ $('select[name="number_of_section"]').on('change', function(e) {
 	getConfigurationData();
 });
 
+// NEW: Add custom validation method for marks calculation (without auto-popup)
+$.validator.addMethod("marksCalculation", function(value, element) {
+	var haveSameMarks = $('input[name="have_same_marks[0]"]:checked').val();
+	
+	// Only validate if "Same Marks for all Questions" is set to "Yes"
+	if (haveSameMarks === 'on') {
+		var totalQuestions = parseInt($('input[name="total_number_question[0]"]').val()) || 0;
+		var questionMarks = parseInt($('input[name="question_marks[0]"]').val()) || 0;
+		var totalMarks = parseInt($('input[name="total_marks"]').val()) || 0;
+		
+		// Check if the calculation matches
+		var calculatedMarks = questionMarks * totalQuestions;
+		return calculatedMarks === totalMarks;
+	}
+	
+	return true; // If "No" is selected, skip this validation
+}, "The calculation doesn't match: (Marks per question × Total questions) must equal Total marks");
+
 $('#exam_configuration_form').validate({
 	rules: {
 		total_number_question:{
@@ -156,7 +166,8 @@ $('#exam_configuration_form').validate({
 			required: true
 		},
 		total_marks:{
-			required: true
+			required: true,
+			marksCalculation: true // Add custom validation
 		},
 		name: {
 			required: true
@@ -167,26 +178,33 @@ $('#exam_configuration_form').validate({
 		end_date: {
 			required: true
 		},
-
+		'question_marks[0]': {
+			required: function() {
+				return $('input[name="have_same_marks[0]"]:checked').val() === 'on';
+			}
+		}
 	},
 	messages: {
 		total_number_question:{
-			messages: "Please Enter total Questions"
+			required: "Please Enter total Questions"
 		},
 		pass_marks:{
-			messages: "Please Enter Pass Marks"
+			required: "Please Enter Pass Marks"
 		},
 		total_marks:{
-			messages: "Please Enter Total Marks"
+			required: "Please Enter Total Marks"
 		},
 		name:{
-			messages: "Please give Title"
+			required: "Please give Title"
 		},
 		publish_date: {
 			required: "Please Enter Start Date",
 		},
 		end_date: {
 			required : "Please Enter End Date"
+		},
+		'question_marks[0]': {
+			required: "Please enter marks per question"
 		}
 	},
 	errorElement: 'span',
@@ -199,5 +217,71 @@ $('#exam_configuration_form').validate({
 	},
 	unhighlight: function (element, errorClass, validClass) {
 		$(element).removeClass('is-invalid');
+	}
+});
+
+// NEW: Real-time validation trigger when values change
+$('input[name="total_marks"], input[name="question_marks[0]"], input[name="total_number_question[0]"]').on('blur', function() {
+	var haveSameMarks = $('input[name="have_same_marks[0]"]:checked').val();
+	if (haveSameMarks === 'on') {
+		// Silently validate without showing popup
+		$('input[name="total_marks"]').valid();
+	}
+});
+
+// NEW: Show SweetAlert only when "Proceed to add questions" button is clicked
+$(document).on('click', 'button[data-bs-target="#pricingModal"]', function(e) {
+	var haveSameMarks = $('input[name="have_same_marks[0]"]:checked').val();
+	
+	// Only check if "Same Marks for all Questions" is "Yes"
+	if (haveSameMarks === 'on') {
+		var totalQuestions = parseInt($('input[name="total_number_question[0]"]').val()) || 0;
+		var questionMarks = parseInt($('input[name="question_marks[0]"]').val()) || 0;
+		var totalMarks = parseInt($('input[name="total_marks"]').val()) || 0;
+		
+		if (totalQuestions > 0 && questionMarks > 0 && totalMarks > 0) {
+			var calculatedMarks = questionMarks * totalQuestions;
+			
+			if (calculatedMarks !== totalMarks) {
+				// Prevent the modal from opening
+				e.preventDefault();
+				e.stopPropagation();
+				
+				// Show SweetAlert with calculation error
+				Swal.fire({
+					icon: 'error',
+					title: 'Calculation Error!',
+					html: `<div class="text-start small">
+						<p class="mb-2 fw-bold">The marks calculation doesn't match:</p>
+						<p class="mb-1">Marks per Question: <strong>${questionMarks}</strong></p>
+						<p class="mb-1">Total Questions: <strong>${totalQuestions}</strong></p>
+						<p class="mb-1">Calculated Total: <strong>${calculatedMarks}</strong></p>
+						<p class="mb-1">Expected Total Marks: <strong>${totalMarks}</strong></p>
+						<hr class="my-2">
+						<p class="text-danger mb-2 fw-bold">${questionMarks} × ${totalQuestions} = ${calculatedMarks}</p>
+						<p class="mb-1">But Total Marks is set to <strong>${totalMarks}</strong></p>
+						<p class="text-info mt-3 small">Please correct the values before proceeding.</p>
+					</div>`,
+					confirmButtonText: 'OK, I will fix it'
+				});
+				
+				return false;
+			}
+		}
+	}
+});
+
+// NEW: Trigger validation when radio button changes
+$('input[name="have_same_marks[0]"]').on('change', function() {
+	if ($(this).val() === 'on') {
+		// Enable the field
+		$(this).parents(".same-marks-container").find(".question-marks").attr("disabled", false);
+	} else {
+		// Disable the field and clear value
+		$(this).parents(".same-marks-container").find(".question-marks").val("").attr("disabled", true);
+		
+		// Clear any existing error
+		$('input[name="total_marks"]').removeClass('is-invalid');
+		$('input[name="total_marks"]').closest('.form-group').find('.invalid-feedback').remove();
 	}
 });

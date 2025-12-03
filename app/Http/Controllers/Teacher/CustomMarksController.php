@@ -207,10 +207,12 @@ class CustomMarksController extends Controller
             ->groupBy('adm_tran_gc_marking_scheme.tran_gc_marking_scheme_id')
             ->select(
                 'adm_tran_gc_marking_scheme.*',
+                'mc.mst_courses_id',
                 DB::raw('COUNT(u.id) AS num_user'),
                 'cs.university_program_id',
                 DB::raw('COUNT(scmsv.ind_student_custom_marking_scheme_val_id) AS num_give_mark'),
-                DB::raw("IF(t.tran_gc_marking_scheme_id, 'y', 'n') AS is_marks_entry_open")
+                DB::raw("IF(t.tran_gc_marking_scheme_id, 'y', 'n') AS is_marks_entry_open"),
+                DB::raw("MIN(scmsv.is_show_for_student) AS is_show_for_student")
             )
             ->get();
 
@@ -297,10 +299,10 @@ class CustomMarksController extends Controller
 
                         }
 
-                    
-
+                        $disabled = ($row->is_show_for_student == 'y') ? 'disabled' : '';
                         $submitBtn = '<button class="btn btn-primary btn-sm submit-marks-btn"
-                            data-course="'.$cid.'"
+                                '.$disabled.'
+                            data-course="'.$row->mst_courses_id.'"
                             data-msid="'.$row->tran_gc_marking_scheme_id.'"
                             data-mshid="'.$mshid.'"
                         >Marks Submit</button>';
@@ -577,7 +579,7 @@ public function assessment_student(Request $request, $cid = null, $mshid = null,
         ->get();
 
     $this->data['gd_student_list'] = $students;
-    $this->data['course_title'] = $course->title;
+    $this->data['course_title'] = $course->title . ' (' . $course->course_code . ')';
     $this->data['custom_name'] = $marking_scheme->custom_name;
 
     return view(view_teacher.'.custom_marks.assessment_student', $this->data);
@@ -1706,7 +1708,7 @@ public function assesment_student_view(Request $request, $cid = null, $mshid = n
                 // $gc_marking_scheme_header_id = $request->mshid;
 
                 DB::table('adm_mst_ind_student_custom_marking_scheme_val')
-                ->where('course_id', $course_id)
+                ->where('mst_courses_id', $course_id)
                 ->where('tran_gc_marking_scheme_id', $tran_gc_marking_scheme_id)
                 ->update([
                     'is_show_for_student' => 'y',

@@ -54,19 +54,32 @@ class LibraryModel extends Model
 
 
 
-	public Static function deleteQuestion($library_id)
-	{
+	// public Static function deleteQuestion($library_id)
+	// {
 
-		$sql = "delete t1.*, t3.*
-		FROM adm_mst_library AS t1
-		LEFT JOIN adm_trn_library_integrate_question as t3 on t3.library_id = t1.library_id
+	// 	$sql = "delete t1.*, t3.*
+	// 	FROM adm_mst_library AS t1
+	// 	LEFT JOIN adm_trn_library_integrate_question as t3 on t3.library_id = t1.library_id
 		
-		WHERE t1.library_id  = ".$library_id;
-		$is_delete = DB::select($sql);
+	// 	WHERE t1.library_id  = ".$library_id;
+	// 	$is_delete = DB::select($sql);
 
-		return true; 
-		// join adm_tran_library_course_subject as t2 on t2.library_id = t1.library_id
+	// 	return true; 
+	// 	// join adm_tran_library_course_subject as t2 on t2.library_id = t1.library_id
 
+	// }
+
+	public static function deleteQuestion($library_id)
+	{
+		$sql = "DELETE t1, t3
+						FROM adm_mst_library AS t1
+						LEFT JOIN adm_trn_library_integrate_question as t3 ON t3.library_id = t1.library_id
+						WHERE t1.library_id = ?";
+		
+		// FIX 3: Pass the parameter as an array
+		$is_delete = DB::delete($sql, [$library_id]);
+		
+		return $is_delete > 0;
 	}
 
 	public Static function questionPaperSummary($library_id)

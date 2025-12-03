@@ -1144,6 +1144,7 @@ Route::prefix('question')->group(function (){
                         Route::any('/update','ExamSetupController@schedule_exam_update')->name('exam_setup.schedule_exam.update');
                         Route::any('/schedule_exam_slot','ExamSetupController@schedule_exam_slot')->name('exam_setup.schedule_exam_slot');
                         Route::get('/get-slots-by-date', 'ExamSetupController@getSlotsByDate')->name('exam_setup.get_slots_by_date');
+                        Route::post('/remove-schedule', 'ExamSetupController@removeSchedule')->name('exam_setup.remove_schedule');
                         Route::any('/slot_assign','ExamSetupController@schedule_exam_slot_create')->name('exam_setup.schedule_exam_slot.create');
                     });
 
