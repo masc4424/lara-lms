@@ -101,6 +101,7 @@ class RoutineModel extends Model
                       $join->on('sa.routine_id', '=', 'r.routine_id')
                           ->where('sa.student_id', '=', $user_id);
                   })
+                  ->groupBy('r.routine_id')
                   ->select([
                       'r.routine_id',
                       't.term_name',
@@ -165,7 +166,7 @@ class RoutineModel extends Model
                       ->orWhereRaw('LOWER(r.teacher_name) LIKE ?', ['%' . strtolower($keyword) . '%']);
           });
         }
-        $data['total_record'] = $classes->count();
+        $data['total_record'] = $classes->distinct()->count('r.routine_id');
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
         $data['classes'] = $classes->get();
         return $data; 
@@ -281,7 +282,7 @@ class RoutineModel extends Model
           $classes = $classes->orderByRaw("CONCAT(routine.date, 'T', routine_head.start_time) ASC");
         }
         $total_record = $classes->get();
-        $data['total_record'] = $total_record->count();
+        $data['total_record'] = $classes->distinct()->count('routine.routine_id');
         $classes = $classes->limit($limit)->offset(($page - 1) * $limit);
         $data['classes'] = $classes->get();
         return $data;
