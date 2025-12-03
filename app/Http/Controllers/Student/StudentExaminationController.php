@@ -736,9 +736,12 @@ class StudentExaminationController extends Controller
                         
                         // Add result option if available
                         if($row->result_publish_type == 'i' || $row->result_process_status == 'c'){
-                            $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
-                                        <i class="fa fa-id-card-o me-2"></i>View Result
-                                    </a></li>';
+                            if($row->is_result_publish == 'y' && !empty($row->end_at))
+                                {
+                                    $action .= '<li><a class="dropdown-item" href="' . route("myexams.result", $row->assign_exam_student_id) . '">
+                                                <i class="fa fa-id-card-o me-2"></i>View Result
+                                            </a></li>';
+                                }
                         }
                         
                         $action .= '<li><a class="dropdown-item" href="' . route('myexams.viewQuestionPaper', [$row->examination_id, 'woa']) . '" target="_blank">
