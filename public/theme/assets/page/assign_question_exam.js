@@ -309,6 +309,8 @@ window.onload = (function () {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
+              }).then((result) => {
+                window.location.reload();
               }); 
             }
           },

@@ -42,6 +42,7 @@ use App\PaperStructureDetailsModel;
 use App\LibraryCourseModel;
 use App\MstCourse;
 use App\Models\ActivityLog;
+use App\Models\MasterSetupTableCheck;
 
 class LibraryController extends Controller
 {
@@ -552,6 +553,30 @@ class LibraryController extends Controller
 
       DB::beginTransaction();
       try {
+        $library = LibraryModel::where('library_id', $library_id)->first();
+        $tableName = 'adm_mst_library';
+        $primaryKeyValue = $library->library_id;
+        $possibleForeignKeys = [
+          'library_id',
+          'adm_mst_library_id',
+        ];
+
+        $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+            $possibleForeignKeys, 
+            $primaryKeyValue, 
+            $tableName
+        );
+
+        if(!empty($foreignKeyReferences)) {
+            DB::rollback();
+            $errorMessage = "This Library cannot be deleted because it is already assign to course and Questions. Please remove or update the Course and Questions first then try again !";
+            
+            return \Response::json([
+                'status' => 'false', 
+                'error' => $errorMessage,
+                'foreign_key_references' => $foreignKeyReferences
+            ]);
+        }
         $is_delete = LibraryModel::deleteQuestion($library_id);
 
         if($is_delete)
