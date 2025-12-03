@@ -459,9 +459,9 @@ class RoutineController extends Controller
         $data['end_date'] = 'required';
         $data['repetition_start_time'] = 'required|array|min:1';
         $data['repetition_start_time.*'] = 'required';
-        } else {
-            $data['begin_at'] = 'required';
-        }
+      } else {
+        $data['begin_at'] = 'required';
+      }
 
       $validator = Validator::make($request->all(),$data, []);
 
@@ -661,14 +661,13 @@ class RoutineController extends Controller
           'omp_details_id'=>$omp_details_id,
           'client_id'=>Auth::User()->client_id,
           'created_by'=>Auth::User()->id,
-        ];//dd($saveData);
+        ];
  
-        if ($request->begin_at) {
-          $time = strtotime($request->input('begin_at'));
-          $saveData['start_time'] = date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds'));
-        }
+        // if ($request->begin_at) {
+        //   $time = strtotime($request->input('begin_at'));
+        //   $saveData['start_time'] = date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds'));
+        // }
     
- 
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
  
         if($request->isRepetition && $routineInsertId)
@@ -709,6 +708,36 @@ class RoutineController extends Controller
                 RoutineDayModel::insert($repetitionData);
                 ActivityLog::create_activity_log('create', 'Routine Day', '-100');
             }
+        }
+        else if($routineInsertId){
+          $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date);
+        
+          $weekdayNumber = $startDate->dayOfWeek; 
+          $weekdayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+          $dayName = $weekdayMap[$weekdayNumber];
+
+          if ($request->begin_at) {
+            $time = strtotime($request->input('begin_at'));
+            $start_time = date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds'));
+            $end_time = date("H:i:s", strtotime('+' . $request->input('duration') . ' minutes -1 seconds', $time));
+          }
+
+          $routineDayData = [
+            'routine_header_id' => $routineInsertId,
+            'day_name' => $dayName,
+            'start_time' => $start_time,
+            'duration' => $request->input('duration'),
+            'end_time' => $end_time,
+            'user_id' => $request->instructor_id,
+            'client_id' => Auth::User()->client_id,
+            'description' => $description,
+            'is_active' => 'y',
+            'created_by' => Auth::User()->id,
+            'created_at' => now(),
+          ];
+        
+          RoutineDayModel::create($routineDayData);
+          ActivityLog::create_activity_log('create', 'Routine Day', '-100');
         }
  
         if($routineInsertId)
