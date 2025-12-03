@@ -327,8 +327,8 @@ class RoutineController extends Controller
                           routine_head.routine_header_id,
                           routine.routine_id as id,
                           routine_head.description as title,
-                          CONCAT(routine.date, 'T', routine_head.start_time)  as start,
-                          CONCAT(routine.date, 'T', routine_head.end_time)  as end,
+                          CONCAT(routine.date, 'T', routine.start_time)  as start,
+                          CONCAT(routine.date, 'T', routine.end_time)  as end,
                           concat(SUBSTRING(u.fname,1,1),'.',u.lname) as instructor_name,
                           concat(u.fname,' ',u.lname) as instructor_full_name,
                           routine_head.routine_type,
@@ -441,8 +441,7 @@ class RoutineController extends Controller
     $this->data['users'] = User::getUser(Auth::User()->client_id);
     $this->data['categories'] = RoutineCategory::where('client_id', Auth::user()->client_id)->get();
     if($request->isMethod('post')){
-      /*Validation*/
- 
+
       $data = [
         'term_id'=>'required',
         'course_id' => 'required',
@@ -453,7 +452,6 @@ class RoutineController extends Controller
         'online_platform' => 'required_if:class_mode,on',
         'class_joining_link' => 'required_if:online_platform,3',
         'start_date'=>'required',
-        // 'begin_at'=>'required',
         'duration'=>'required'
       ];
 
@@ -615,24 +613,6 @@ class RoutineController extends Controller
       $startTime = date("H:i:s", strtotime($request->input('begin_at')));
       $endTime   = date("H:i:s", strtotime('+'.$request->input('duration').' minutes', strtotime($request->input('begin_at'))));
  
-      /*$conflictRoutine = RoutineHeaderModel::where('client_id', Auth::user()->client_id)
-          ->where('start_date', $startDate)
-          ->where('location', $request->input('location'))
-          ->where(function($q) use ($startTime, $endTime) {
-              $q->whereBetween('start_time', [$startTime, $endTime])
-                ->orWhereBetween('end_time', [$startTime, $endTime])
-                ->orWhere(function($q2) use ($startTime, $endTime) {
-                    $q2->where('start_time', '<=', $startTime)
-                      ->where('end_time', '>=', $endTime);
-                });
-          })
-          ->exists();
- 
-      if ($conflictRoutine) {
-          $validator->after(function ($validator) {
-              $validator->errors()->add('location', 'A routine already exists at this location and time.');
-          });
-      }*/
  
       if($validator->fails()) {
         if($request->ajax()) {
@@ -675,9 +655,6 @@ class RoutineController extends Controller
           'is_repeat'=>$request->isRepetition ? 'y' : 'n',
           'start_date'=>Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
           'end_date'=>$request->end_date ? Carbon::createFromFormat('d-m-Y',$request->end_date)->format('Y-m-d') : Carbon::createFromFormat('d-m-Y',$request->start_date)->format('Y-m-d'),
-          //'start_time'=>date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds')),
-          //'end_time'=>date("H:i", strtotime('+'.$request->input('duration').' minutes', $time)),
-          //'end_time'=>date("H:i:s", strtotime('+'.$request->input('duration').' minutes -1 seconds', $time)),
           'duration'=>$request->input('duration'),
           'location'=>$request->input('location'),
           'description'=>$description,
@@ -690,13 +667,7 @@ class RoutineController extends Controller
           $time = strtotime($request->input('begin_at'));
           $saveData['start_time'] = date("H:i:s", strtotime($request->input('begin_at') . ' +1 seconds'));
         }
-        // if ($request->duration) {
-        //   $saveData['end_time'] = date("H:i:s", strtotime('+' . $request->input('duration') . ' minutes -1 seconds', $time));
-        // }
- 
-        // if($request->instructor_id){
-        //   $saveData['user_id'] = $request->instructor_id;
-        // }
+    
  
         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
  
@@ -747,15 +718,7 @@ class RoutineController extends Controller
           if($request->allow_for_all_sections == 'y') {            
  
             $course_id = $request->course_id;
- 
-            /*$sections = DB::table('adm_trn_course_user as cu');
-            $sections = $sections->join('adm_mst_section',function($join) use($parentChildAccount){
-                $join->on('cu.section_id','adm_mst_section.section_id');
-                  
-            });
-            $sections = $sections->where('cu.course_id', $course_id);
-            $sections = $sections->groupBy('adm_mst_section.section_id');
-            $sections = $sections->pluck('adm_mst_section.section_id')->all();*/
+
  
             $course_sections = CourseUser::from('adm_trn_course_user as cu')
               ->select([
@@ -763,7 +726,7 @@ class RoutineController extends Controller
                   'cu.course_user_id',
                   'cu.section_id',
                    DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
-                  //DB::raw("CONCAT(sec.section_id, ',', up.university_program_id)  AS section_idss"),
+                 
               ])
               ->join('adm_mst_section as sec', function($join) use($parentChildAccount) {
                   $join->on('cu.section_id', '=', 'sec.section_id');
@@ -777,7 +740,6 @@ class RoutineController extends Controller
                     }
               })
               ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-              //->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
               ->leftjoin('adm_mst_university_program as up', function($join) use($parentChildAccount) {
                   $join->on('up.university_program_id', '=', 'cu.university_program_id');
                   if(!empty($parentChildAccount))
@@ -833,9 +795,7 @@ class RoutineController extends Controller
           $group_ids = isset($request->group_id) ?  $request->group_id : [];
           $group_input_data = [];
           $input_data = [];
-          
-          //dd($sections);
-          // Section //
+         
           foreach($sections as $section_id)
           {
             $sec_id = explode(',', $section_id);
@@ -847,7 +807,7 @@ class RoutineController extends Controller
             );
           }
           if(!empty($input_data)) {
-            //dd($input_data);
+           
             RoutineHeaderSection::insert($input_data);
  
           }
@@ -1012,50 +972,51 @@ class RoutineController extends Controller
           ,start_time
           ,end_time
           ,created_by
+        )
 
-     
-      )
-      SELECT t1.routine_header_id
-      ,t1.routine_type
-      ,t1.online_platform
-      ,t1.routine_categories
-      ,t1.program_id
-      ,t1.course_id
-      ,t1.category_id
-     
-      ,t1.user_id
-      ,t1.class_joining_link
-      ,t1.location
-      ,t1.description
-      ,t1.client_id
-      ,t1.dt
-      ,t1.start_time
-      ,t1.end_time
-      ,t1.created_by FROM
-      ( 
-      SELECT 
-          t1.routine_header_id
-          ,t1.routine_type
-          ,t1.online_platform
-          ,t1.routine_categories
-          ,t1.program_id
-          ,t1.course_id
-          ,t1.category_id
-         
-          ,t1.user_id
-          ,t1.class_joining_link
-          ,t1.location
-          ,t1.description
-          ,t1.client_id
-          ,date_add(start_date, interval (t2.id-1) day) as dt
-          ,t1.start_time
-          ,t1.end_time
-          ,t1.created_by
-          
-          FROM `adm_tran_routine_header` as t1
-          join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
-          WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1 ;"
+        SELECT
+        t1.routine_header_id,
+        t1.routine_type,
+        t1.online_platform,
+        t1.routine_categories,
+        t1.program_id,
+        t1.course_id,
+        t1.category_id,
+        t1.user_id,
+        t1.class_joining_link,
+        t1.location,
+        t1.description,
+        t1.client_id,
+        DATE_ADD(
+        t1.start_date,
+        INTERVAL(t2.id -1) DAY
+        ) AS dt,
+        DATE_ADD(
+        rd.start_time,
+        INTERVAL 1 MINUTE
+        ) AS start_time,
+        rd.end_time,
+        t1.created_by
+        FROM
+        adm_tran_routine_header AS t1
+        JOIN adm_incr AS t2
+        ON
+        t2.id <= DATEDIFF(t1.end_date, t1.start_date) + 1
+        JOIN adm_tran_routine_day AS rd
+        ON
+        rd.routine_header_id = t1.routine_header_id AND LOWER(
+        DATE_FORMAT(
+            DATE_ADD(
+                t1.start_date,
+                INTERVAL(t2.id -1) DAY
+            ),
+            '%a'
+        )
+        ) = LOWER(rd.day_name)
+        WHERE
+        t1.routine_header_id = $routineInsertId
+        ORDER BY
+        `dt` ASC;"
       );
 
       return true;
