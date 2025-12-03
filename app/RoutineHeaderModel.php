@@ -79,50 +79,51 @@ class RoutineHeaderModel extends Model
           ,start_time
           ,end_time
           ,created_by
-
-     
       )
-      SELECT t1.routine_header_id
-      ,t1.routine_type
-      ,t1.online_platform
-      ,t1.routine_categories
-      ,t1.program_id
-      ,t1.course_id
-      -- ,t1.section_id
-      ,t1.user_id
-      ,t1.class_joining_link
-      ,t1.location
-      ,t1.description
-      ,t1.client_id
-      ,t1.dt
-      ,t1.start_time
-      ,t1.end_time
-      ,t1.created_by FROM
-      ( 
-      SELECT 
-          t1.routine_header_id
-          ,t1.routine_type
-          ,t1.online_platform
-          ,t1.routine_categories
-          ,t1.program_id
-          ,t1.course_id
-          -- ,t1.section_id
-          ,t1.user_id
-          ,t1.class_joining_link
-          ,t1.location
-          ,t1.description
-          ,t1.client_id
-          ,date_add(start_date, interval (t2.id-1) day) as dt
-        
-          ,DATE_ADD(t1.start_time,INTERVAL 1 MINUTE) as start_time
-          ,t1.end_time
-          ,t1.created_by
-        
-          FROM `adm_tran_routine_header` as t1
-          join adm_incr as t2 on t2.id<=datediff(end_date,start_date)+1
-          WHERE t1.routine_header_id=".$routineInsertId."
-          ) as t1;"
-      );
+        SELECT
+        t1.routine_header_id,
+        t1.routine_type,
+        t1.online_platform,
+        t1.routine_categories,
+        t1.program_id,
+        t1.course_id,
+        t1.user_id,
+        t1.class_joining_link,
+        t1.location,
+        t1.description,
+        t1.client_id,
+        DATE_ADD(
+        t1.start_date,
+        INTERVAL(t2.id -1) DAY
+        ) AS dt,
+        DATE_ADD(
+        rd.start_time,
+        INTERVAL 1 MINUTE
+        ) AS start_time,
+        rd.end_time,
+        t1.created_by
+        FROM
+        adm_tran_routine_header AS t1
+        JOIN adm_incr AS t2
+        ON
+        t2.id <= DATEDIFF(t1.end_date, t1.start_date) + 1
+        JOIN adm_tran_routine_day AS rd
+        ON
+        rd.routine_header_id = t1.routine_header_id AND LOWER(
+        DATE_FORMAT(
+            DATE_ADD(
+                t1.start_date,
+                INTERVAL(t2.id -1) DAY
+            ),
+            '%a'
+        )
+        ) = LOWER(rd.day_name)
+        WHERE
+        t1.routine_header_id = $routineInsertId
+        ORDER BY
+        `dt` ASC;
+
+      ");
 
 
    
@@ -316,6 +317,7 @@ join(
             ->join('adm_mst_program as p', 'p.program_id', '=', 'rh.program_id')
             ->join('courses as c', 'c.id', '=', 'rh.course_id')
             ->join('users as u', 'u.id', '=', 'rh.user_id')
+            ->join('adm_tran_routine_day as rd','rd.routine_header_id','rh.routine_header_id') 
             ->leftjoin('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', '=', 'rh.routine_header_id')
             ->leftjoin('adm_mst_section as s', 's.section_id', '=', 'rhs.section_id')
             ->leftJoin('adm_tran_routine_header_group as rhg', 'rhg.routine_header_id', '=', 'rh.routine_header_id')
@@ -327,10 +329,10 @@ join(
                 'u.full_name',
                 'rh.start_date',
                 'rh.end_date',
-                'rh.start_time',
-                'rh.end_time',
                 DB::raw("GROUP_CONCAT(DISTINCT s.name SEPARATOR ', ') as section_names"),
-                DB::raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') as group_names")
+                DB::raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ') as group_names"),
+                DB::raw("GROUP_CONCAT(DISTINCT rd.start_time SEPARATOR ', ') as start_time"),
+                DB::raw("GROUP_CONCAT(DISTINCT rd.end_time SEPARATOR ', ') as end_time"),
             )
             ->groupBy(
             't.term_name',
@@ -338,8 +340,8 @@ join(
             'u.full_name',
             'rh.start_date',
             'rh.end_date',
-            'rh.start_time',
-            'rh.end_time'
+            'rd.start_time',
+            'rd.end_time'
             )
             ->first(); 
 
@@ -354,22 +356,23 @@ join(
         $routineDetails = DB::table('adm_tran_routine_header as rh')
             ->join('adm_trn_term as t', 't.term_id', '=', 'rh.term_id')
             ->join('users as u', 'u.id', '=', 'rh.user_id')
+            ->join('adm_tran_routine_header as rd','rd.routine_header_id','rh.routine_header_id')
             ->where('rh.routine_header_id', $conflictRoutineHeaderID)
             ->select(
                 't.term_name',
                 'u.full_name',
                 'rh.start_date',
                 'rh.end_date',
-                'rh.start_time',
-                'rh.end_time',
+                'rd.start_time',
+                'rd.end_time',
             )
             ->groupBy(
             't.term_name',
             'u.full_name',
             'rh.start_date',
             'rh.end_date',
-            'rh.start_time',
-            'rh.end_time'
+            'rd.start_time',
+            'rd.end_time'
             )
             ->first(); 
 
