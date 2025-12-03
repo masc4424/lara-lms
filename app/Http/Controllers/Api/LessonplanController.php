@@ -219,8 +219,7 @@ class LessonplanController extends BaseController
         }
 
 				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
-            ->where('routine_id', $request->classId)
-            ->first();
+            ->where('routine_id', $request->classId);
 
 				if ($lessonplan->delete()) {
           /*Activity Log Start*/
