@@ -241,7 +241,7 @@
           </div>
           <div class="row">
             <div class="col-md mb-md-0 mt-2 mb-3 offline-fields {{(old('class_mode') == 'on') ? 'd-none' : ''}}">
-                <label class="form-label" for="location">{{ __('adminstaticword.Location') }}<span class="text-danger">*</span></label>
+                <label class="form-label" for="location">{{ __('adminstaticword.Location') }}</label>
                 <select id="location" name="location" class="form-select select2"  data-allow-clear="true" data-placeholder="{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Location') }}" required>
                   <option value="">{{ __('adminstaticword.Select') }}</option>
                   @foreach ($venues as $val)

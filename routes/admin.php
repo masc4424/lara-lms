@@ -1681,6 +1681,12 @@ Route::prefix('question')->group(function (){
                     Route::any('/attandance_clear/{routine_id}','RoutineAttandanceController@attandance_clear')->name('routine.attandance_clear');
                 });
 
+                Route::prefix('time-table')->group(function (){
+                    Route::any('/', 'TimeTableController@index')->name('timetable.index');
+                    Route::any('/fetch-events', 'TimeTableController@fetch_events')->name('timetable.fetch_events');
+                    Route::any('/create', 'TimeTableController@create')->name('timetable.create');
+                });
+
 
                 Route::prefix('exam-routine')->group(function (){
                     Route::any('/', 'ExamRoutineController@index')->name('exam_routine.index');

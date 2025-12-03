@@ -396,23 +396,6 @@ $('input[name="isRepetition"]').on('change', function (e) {
   });
 
   $(function () {
-  // $('#add-repetition-row').on('click', function () {
-  //   $.ajax({
-  //     url: incidentRow+'?index=' + totalRepetitions,
-  //     method: 'GET',
-  //     dataType: 'json',
-  //     success: function (response) {
-  //       const $newItem = $(response.html);
-  //       $('#repetition-container').append($newItem);
-  //       //loadDatePicker();
-  //       //validateDynamicFields();
-  //       totalRepetitions++;
-  //     },
-  //     error: function () {
-  //       alert('Unable to add');
-  //     }
-  //   });
-  // });
 
   $('#add-repetition-row').on('click', function () {
     $.ajax({
@@ -433,18 +416,10 @@ $('input[name="isRepetition"]').on('change', function (e) {
     });
   });
 
-  // Remove
-  // $(document).on('click', '.remove-repetition', function (e) {
-  //   e.preventDefault();
-  //   var $row = $(this).closest('.repetition-item');
-  //   $row.remove();
-  //   //$('#validation-form').validate().resetForm();
-  // });
   $(document).on('click', '.remove-repetition', function (e) {
     e.preventDefault();
     var $row = $(this).closest('.repetition-item');
     $row.remove();
-    // Recalculate total after removal
     totalRepetitions = $('.repetition-item').length;
   });
   });
