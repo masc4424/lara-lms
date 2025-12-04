@@ -1691,7 +1691,7 @@ return [
     'scrutiny' => 'Scrutiny',
     'scrutinizer' => 'Scrutinizer',
     'hoe' => 'Head of Examiner',
-    'receipt' => 'Receipt',
+    'receipt' => 'Receive',
     'return' => 'Return',
     'Submission' => 'Submission',
     'Received' => 'Received',
@@ -1749,4 +1749,5 @@ return [
     'seat_matrix' => 'Room Allotment',
     'Credit' => 'Credit',
     'ShowFilesseat_matrix'=> 'Show File Room Allotment',
+    'returned' => 'Returned',
 ];
