@@ -4488,7 +4488,9 @@ class BulkImportContoller extends Controller
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord,
-                            'client_id'       => Auth::User()->client_id
+                            'client_id'    => Auth::User()->client_id,
+                            'created_by'   => Auth::User()->id,
+                            'created_at'   => now(),
                           );
             BulkImportValidation::create($input);
           }
@@ -4504,7 +4506,9 @@ class BulkImportContoller extends Controller
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord,
-                            'client_id'       => Auth::User()->client_id
+                            'client_id'    => Auth::User()->client_id,
+                            'updated_by'   =>Auth::User()->id,
+                            'updated_at'   => now(),
                           );
             BulkImportValidation::where('fieldvalidation_id', $validation_id)
           ->update($input);
