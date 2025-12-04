@@ -97,6 +97,8 @@ class RoutineModel extends Model
 
         $result = $result->where('adm_tran_routine.user_id', '=', $user_id)
                          ->where('rh.is_deleted','n') // Replace 4347 with the dynamic user ID if needed
+                         ->where('adm_tran_routine.is_active','y')
+                         ->where('adm_tran_routine.client_id',Auth::User()->client_id)
         ->select(
             'adm_tran_routine.*',
             'c.title',

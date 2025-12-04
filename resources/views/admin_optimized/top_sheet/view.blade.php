@@ -125,10 +125,10 @@
                     <label class="form-label">{{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</label>
                     <select id="evaluation_status" class="form-select select2 filter_data" name="evaluation_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}">
                       <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.Evaluation') }} {{ __('adminstaticword.Status') }}</option>
-                      <option value="a" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
-                      <option value="r" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
-                      <option value="s" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
-                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
+                      {{-- <option value="a" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option> --}}
+                      <option value="r" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }} / {{ __('adminstaticword.Accepted') }}</option>
+                      <option value="s" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submitted') }}</option>
+                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.returned') }}</option>
                     </select>
                   </div>
 
@@ -181,10 +181,10 @@
                     <label class="form-label">{{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}</label>
                     <select id="scrutinizer_status" class="form-select select2 filter_data" name="scrutinizer_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}">
                       <option value="">{{ __('adminstaticword.Select') }} {{ __('adminstaticword.scrutiny') }} {{ __('adminstaticword.Status') }}</option>
-                      <option value="a" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
-                      <option value="r" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
-                      <option value="s" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
-                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->scrutinizer_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
+                      {{-- <option value="a" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option> --}}
+                      <option value="r" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }} / {{ __('adminstaticword.Accepted') }}</option>
+                      <option value="s" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submitted') }}</option>
+                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.returned') }}</option>
                     </select>
                   </div>
 
@@ -240,10 +240,10 @@
                     <label class="form-label">{{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}</label>
                     <select id="head_examiner_status" class="form-select select2 filter_data" name="head_examiner_status" data-placeholder="{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}">
                       <option value="">{{__('adminstaticword.Select')}} {{ __('adminstaticword.hoe') }} {{ __('adminstaticword.Status') }}</option>
-                      <option value="a" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option>
-                      <option value="r" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Accept') }}</option>
-                      <option value="s" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submission') }}</option>
-                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->head_examiner_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.return') }}</option>
+                      {{-- <option value="a" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'a') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }}</option> --}}
+                      <option value="r" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'r') ? 'selected' : '' }}>{{ __('adminstaticword.Received') }} / {{ __('adminstaticword.Accepted') }}</option>
+                      <option value="s" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 's') ? 'selected' : '' }}>{{ __('adminstaticword.Submitted') }}</option>
+                      <option value="rb" {{ (isset($top_sheet) && $top_sheet->evaluation_status == 'rb') ? 'selected' : '' }}>{{ __('adminstaticword.returned') }}</option>
                     </select>
                   </div>
 

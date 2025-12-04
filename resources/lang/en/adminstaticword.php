@@ -1732,7 +1732,7 @@ return [
     'scrutiny' => 'Scrutiny',
     'scrutinizer' => 'Scrutinizer',
     'hoe' => 'Head of Examiner',
-    'receipt' => 'Receipt',
+    'receipt' => 'Receive',
     'return' => 'Return',
     'Submission' => 'Submission',
     'Received' => 'Received',
@@ -1792,4 +1792,5 @@ return [
     'include_existing_data' => 'Include Existing Data',
     'Module'=>'Module',
     'ShowFilesexam_routine' => 'Show Files Exam Routine',
+    'returned' => 'Returned',
 ];

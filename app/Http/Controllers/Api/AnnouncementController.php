@@ -30,10 +30,15 @@ class AnnouncementController extends BaseController
 	public function getAnnouncements(Request $request)
 	{
 		try {
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
 			$courseId = $request->has('courseId') ? $request->get('courseId')  : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
-			$results = AnnouncementModel::getAnnouncements(Auth::user()->id, Auth::user()->user_type, $courseId, $page, $limit);
+			$results = AnnouncementModel::getAnnouncements($userId, $userType, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['announcements'] as $result)
