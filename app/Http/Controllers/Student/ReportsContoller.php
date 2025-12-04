@@ -965,6 +965,7 @@ class ReportsContoller extends Controller
 
     public function attendance_report(Request $request)
     {
+        // dd(123);
         $this->data['programs'] = ProgramModel::getStudentPrograms();
         $this->data['terms'] = Terms::getUserTerms(Auth::User()->user_type);
 
@@ -980,7 +981,7 @@ class ReportsContoller extends Controller
 
       if($program_id && $term_id)
       {
-
+        // dd(123);
 
 
         /*$sql = DB::select('
@@ -1026,12 +1027,12 @@ class ReportsContoller extends Controller
         c.course_code,
         c.id,
         COUNT(
-            if(sa.attendence_type = 1,
+            if(sa.attendence_type = "1",
             1,
             null)
         ) prasent,
         COUNT(
-            IF(COALESCE(sa.attendence_type) = 0,
+            IF(COALESCE(sa.attendence_type) = "0",
             1,
             null)
         ) absent,
@@ -1063,12 +1064,12 @@ class ReportsContoller extends Controller
         c.course_code,
         c.id,
         COUNT(
-            if(sa.attendence_type = 1,
+            IF(sa.attendence_type = "1",
             1,
             null)
         ) prasent,
         COUNT(
-            IF(COALESCE(sa.attendence_type) = 0,
+            IF(COALESCE(sa.attendence_type) = "0",
             1,
             null)
         ) absent,
@@ -1087,7 +1088,7 @@ class ReportsContoller extends Controller
         WHERE
             NOW() >= r.`date` AND c.program_id = '.$program_id.' AND c.term_id = '.$term_id);
 
-
+        // dd($sql_overall);
         $this->data['sql_overall'] = $sql_overall[0];
 
         if($sql_overall[0]->prasent == 0)
