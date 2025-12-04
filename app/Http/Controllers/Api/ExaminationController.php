@@ -31,8 +31,10 @@ class ExaminationController extends BaseController
 	public function getExaminations(Request $request)
 	{
 		try {
-      $userId = Auth::user()->id;
-      $userType = Auth::user()->user_type;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+
 			$programId = $request->has('programId') ? $request->get('programId') : NULL;
 			$semesterId = $request->has('semesterId') ? $request->get('semesterId') : NULL;
 			$termId = $request->has('termId') ? $request->get('termId') : NULL;
@@ -123,26 +125,28 @@ class ExaminationController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$clientId = Auth::User()->client_id;
-			$studentId = Auth::User()->id;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
 			$examId = $request->examId;
       $reAttempt = $request->has('reAttempt') ? $request->get('reAttempt') : 'false';
       $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
 			if($reAttempt=='true')
 			{
-				$clearData = ExaminationModel::clear_exam_records($clientId,$studentId,$examId);
+				$clearData = ExaminationModel::clear_exam_records($clientId,$userId,$examId);
 			}
-			StudentExaminationModel::init_student_exam($studentId,$examId);
+			StudentExaminationModel::init_student_exam($userId,$examId);
       $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
-      $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
+      $examDetails = StudentExaminationModel::get_student_examination($userId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
       
-			//$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
 			if(!empty($examDetails))
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
-				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
+				$questions = ExaminationModel::prepare_examination_questions($userId,$examDetails->assign_exam_student_id);
 				$current_datetime = date('Y-m-d H:i:s');
-				DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$studentId)->update(['start_time'=>$current_datetime]);
+				DB::table('adm_tran_assign_exam_student')->where('examination_id',$examId)->where('student_id',$userId)->update(['start_time'=>$current_datetime]);
 				$questionGroupLists = [];
 				foreach($questionGroups as $questionGroup)
 				{
@@ -292,7 +296,7 @@ class ExaminationController extends BaseController
 				];
 			}
 			/*Activity Log Start*/
-			$logInfo['referral_id'] = Auth::user()->id;
+			$logInfo['referral_id'] = $userId;
 			$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
 			$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
 			ActivityLog::create_activity_logAPI('Examination initialization', 'Exam', $logInfo);
@@ -322,12 +326,14 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
-				$studentId = Auth::User()->id;
+        $user_details = Auth::User();
+        $userId = $user_details->id;
+        
 				$examId = $request->examId;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
 				$answers = $request->has('answers') ? $request->get('answers') : NULL;
         $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
-        $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type)->first();
+        $examDetails = StudentExaminationModel::get_student_examination($userId, ['examination_id'=>$examId], $examShortDetails->exam_type)->first();
 				$current_datetime = date('Y-m-d H:i:s');
 				if(!empty($answers))
 				{
@@ -370,7 +376,7 @@ class ExaminationController extends BaseController
 
 				}
 				/*Activity Log Start*/
-				$logInfo['referral_id'] = Auth::user()->id;
+				$logInfo['referral_id'] = $userId;
 				$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
 				$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
 				ActivityLog::create_activity_logAPI('Save exam answer', 'Exam', $logInfo);
@@ -400,13 +406,15 @@ class ExaminationController extends BaseController
 			}
 			else
 			{
+        $user_details = Auth::User();
+        $userId = $user_details->id;
+
         $current_datetime = date('Y-m-d H:i:s');
-				$student_id = Auth::user()->id;
 				$examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
 				$answerComments = $request->has('answerComments') ? $request->get('answerComments') : NULL;
 				$all_question_one_file_upload = DB::table('adm_tran_assign_exam_student')
 																					->where('assign_exam_student_id', '=', $examStudentAssignedId)
-																					->where('student_id', '=', $student_id)
+																					->where('student_id', '=', $userId)
 																					->first(['all_question_one_file_upload'])->all_question_one_file_upload;
 				$file = $request->file('answerFile');
 				// File extension
@@ -419,15 +427,15 @@ class ExaminationController extends BaseController
 						'all_question_one_file_upload' => $filename,
 						'all_question_one_comment' => $answerComments,
             'end_at' => $current_datetime,
-						'updated_by' => $student_id
+						'updated_by' => $userId
 				);
 				//Update Query
 				DB::table('adm_tran_assign_exam_student')
 					->where('assign_exam_student_id', '=', $examStudentAssignedId)
-					->where('student_id', '=', $student_id)->update($update_data);
+					->where('student_id', '=', $userId)->update($update_data);
 			}
 			/*Activity Log Start*/
-			$logInfo['referral_id'] = Auth::user()->id;
+			$logInfo['referral_id'] = $userId;
 			$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
 			$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
 			ActivityLog::create_activity_logAPI('Save exam answer file', 'Exam', $logInfo);
@@ -446,8 +454,10 @@ class ExaminationController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+      $user_details = Auth::User();
+      $userId = $user_details->id;
+
 			$examId = $request->examId;
-			$studentId = Auth::User()->id;
       $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
       $classId = $request->has('classId') ? $request->get('classId') : NULL;
       $examStudentAssignedId = $request->has('examStudentAssignedId') ? $request->get('examStudentAssignedId') : NULL;
@@ -459,7 +469,7 @@ class ExaminationController extends BaseController
                                   ->where('elp.examination_lesson_plan_id',$examinationLessonPlanId)
                                   ->where('rlps.routine_id',$classId)
                                   ->where('aes.examination_id',$examId)
-                                  ->where('aes.student_id',$studentId)
+                                  ->where('aes.student_id',$userId)
                                   ->select('aes.*');
         if($examStudentAssigned->exists()) {
           $examStudentAssignedId = $examStudentAssigned->first()->assign_exam_student_id;
@@ -467,7 +477,7 @@ class ExaminationController extends BaseController
           return $this->sendError('Invalid Input', 403);
         }      
       }
-			$examDetails = ExaminationModel::get_student_examination($studentId,$examId);
+			$examDetails = ExaminationModel::get_student_examination($userId,$examId);
 			//dd($examDetails);
 			$examPerformanceInfo = DB::table('adm_tran_assign_exam_student as aes')
 												->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
@@ -490,7 +500,7 @@ class ExaminationController extends BaseController
 				if(($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status == 'c') || ($examDetails->result_publish_type != 'ba'))
 				{
 					$resultStatus = "published";
-					$resultData = ExaminationModel::get_examination_result($studentId,$examStudentAssignedId,$examPerformanceInfo->examination_id);
+					$resultData = ExaminationModel::get_examination_result($userId,$examStudentAssignedId,$examPerformanceInfo->examination_id);
 				}
 				else if($examDetails->result_publish_type == 'ba' && $examDetails->result_process_status != 'c')
 				{
@@ -597,17 +607,16 @@ class ExaminationController extends BaseController
 		}
 		try {
 			$examination_id = $request->examId;
-			$student_id = $request->studentId;
+			$userId = $request->studentId;
 			
-			//dd($student_id);
     
-    $this->data['student_id'] = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->count() ? DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$student_id)->first()->assign_exam_student_id : 0;
+    $this->data['student_id'] = DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$userId)->count() ? DB::table('adm_tran_assign_exam_student')->where('examination_id',$examination_id)->where('student_id',$userId)->first()->assign_exam_student_id : 0;
 
     $this->data['result_summary_details'] = ExaminationModel::getResultSummaryDetails($this->data['student_id']);
 
    // dd($this->data['result_summary_details']);
 
-    $this->data['user_info'] = DB::table('users')->find($student_id);
+    $this->data['user_info'] = DB::table('users')->find($userId);
 
     $this->data['exam_id'] = $examination_id;
     $highestMarks = 0;
@@ -770,7 +779,7 @@ class ExaminationController extends BaseController
         GROUP BY
             rd.student_id
 
-        ORDER BY get_marks DESC) as t1) as t2 where t2.id =" .$student_id
+        ORDER BY get_marks DESC) as t1) as t2 where t2.id =" .$userId
 
                 );
 
@@ -868,16 +877,18 @@ class ExaminationController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-			$clientId = Auth::User()->client_id;
-			$studentId = Auth::User()->id;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+			$clientId = $user_details->client_id;
+
 			$examId = $request->examId;
       $examinationLessonPlanId = $request->has('examinationLessonPlanId') ? $request->get('examinationLessonPlanId') : NULL;
       $examShortDetails = ExaminationModel::where('examination_id',$examId)->first();
-      $examDetails = StudentExaminationModel::get_student_examination($studentId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
+      $examDetails = StudentExaminationModel::get_student_examination($userId, ['examination_id'=>$examId], $examShortDetails->exam_type,$examinationLessonPlanId)->first();
 			if(!empty($examDetails))
 			{
 				$questionGroups = ExaminationModel::get_examination_question_group($examDetails->assign_exam_student_id);
-				$questions = ExaminationModel::prepare_examination_questions($studentId,$examDetails->assign_exam_student_id);
+				$questions = ExaminationModel::prepare_examination_questions($userId,$examDetails->assign_exam_student_id);
 				//dd($questions);
 				$questionGroupLists = [];
 				foreach($questionGroups as $questionGroup)

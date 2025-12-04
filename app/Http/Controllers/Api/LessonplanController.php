@@ -354,9 +354,11 @@ class LessonplanController extends BaseController
     }
     else
     {
-      $clientId = Auth::User()->client_id;
-      $userId = Auth::User()->id;
-      $userType = Auth::user()->user_type;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
       $examId = $request->get('examId');
       $examinationLessonPlanId = $request->get('examinationLessonPlanId');
       $classId = $request->get('classId');

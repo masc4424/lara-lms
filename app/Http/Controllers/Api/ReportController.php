@@ -33,7 +33,10 @@ class ReportController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-      $userType = Auth::user()->user_type;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			
       if($userType == 's') {
         $validator = Validator::make($request->all(), [
           'examId' => 'required',

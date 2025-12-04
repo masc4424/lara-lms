@@ -36,8 +36,11 @@ class CourseController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-      $userId = Auth::User()->id;
-      $userType = Auth::user()->user_type;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
 			$courseId = $request->courseId;
       $course = CourseModel::find($courseId);
       if(!$course) {
@@ -84,11 +87,14 @@ class CourseController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-      $userType = Auth::user()->user_type;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
 			$courseId = $request->courseId;
 			$contentId = $request->contentId;
-			$studentId = Auth::User()->id;
-			$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id, $userType);
+			$content = CourseModel::getCourseContent($courseId, $contentId, $userId, $userType);
 			if(!empty($content))
 			{
 				$examStudentAssignedId = NULL;
@@ -101,9 +107,9 @@ class CourseController extends BaseController
 						$mimeType = 'html';
 					} elseif($content->code == 'quiz' || $content->code == 'assignment') {
 						$mimeType = $content->code;
-						if(DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$studentId)->count())
+						if(DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$userId)->count())
 						{
-							$examStudentAssignedId = DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$studentId)->first('assign_exam_student_id')->assign_exam_student_id;
+							$examStudentAssignedId = DB::table('adm_tran_assign_exam_student')->where('examination_id',$content->media_content)->where('student_id',$userId)->first('assign_exam_student_id')->assign_exam_student_id;
 						}
 					} else {
 						$mimeType = $content->code;
@@ -111,7 +117,7 @@ class CourseController extends BaseController
 				}
         $content->media_path = (!empty($content->media_path) && ImageHelper::file_exists_check('course_content/'.$content->media_path)) ? ImageHelper::file_get_path('course_content/'.$content->media_path) : NULL;
         if($content->code == 'scorm') {
-          $encrypted_url = Crypt::encryptString($courseId.'/'.$contentId.'/'.$studentId);
+          $encrypted_url = Crypt::encryptString($courseId.'/'.$contentId.'/'.$userId);
           $content->media_path = url('scorm/preview/'.$encrypted_url);
         }
 				$this->data = array(
@@ -150,14 +156,17 @@ class CourseController extends BaseController
 			}
 			else
 			{
+        $user_details = Auth::User();
+			  $userId = $user_details->id;
+
 				$courseId = $request->courseId;
 				$contentId = $request->contentId;
-				$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
+				$content = CourseModel::getCourseContent($courseId, $contentId, $userId);
 				if(!empty($content))
 				{
-					$this->data = CourseModel::markCourseMaterialStatus(Auth::User()->id, $courseId, $contentId);
+					$this->data = CourseModel::markCourseMaterialStatus($userId, $courseId, $contentId);
 					/*Activity Log Start*/
-					$logInfo['referral_id'] = Auth::user()->id;
+					$logInfo['referral_id'] = $userId;
 					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
 					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
 					ActivityLog::create_activity_logAPI('course content mark', 'Course', $logInfo);
@@ -191,15 +200,18 @@ class CourseController extends BaseController
 			}
 			else
 			{
+        $user_details = Auth::User();
+			  $userId = $user_details->id;
+
 				$courseId = $request->courseId;
 				$contentId = $request->contentId;
 				$remainingTime = $request->remainingTime;
-				$content = CourseModel::getCourseContent($courseId, $contentId, Auth::User()->id);
+				$content = CourseModel::getCourseContent($courseId, $contentId, $userId);
 				if(!empty($content))
 				{
-					$this->data = CourseModel::markCourseMaterialStatus(Auth::User()->id, $courseId, $contentId, $remainingTime);
+					$this->data = CourseModel::markCourseMaterialStatus($userId, $courseId, $contentId, $remainingTime);
 					/*Activity Log Start*/
-					$logInfo['referral_id'] = Auth::user()->id;
+					$logInfo['referral_id'] = $userId;
 					$logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
 					$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent : NULL;
 					ActivityLog::create_activity_logAPI('course material progress', 'Course', $logInfo);
@@ -218,10 +230,14 @@ class CourseController extends BaseController
 	public function getCoursePages(Request $request)
 	{
 		try {
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+
 			$courseId = $request->courseId;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 10;
-			$results = CourseModel::getCoursePages(Auth::user()->id, Auth::user()->type, $courseId, $page, $limit);
+			$results = CourseModel::getCoursePages($userId, $userType, $courseId, $page, $limit);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['pages'] as $result)
@@ -241,12 +257,17 @@ class CourseController extends BaseController
   public function getCourseStudents(Request $request)
   {
     try {
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
 			$courseId = $request->courseId;
       $page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 10;
       $this->data = array();
-      $this->data['section_list'] = CourseModel::getCourseSections(Auth::User()->client_id, Auth::user()->id, Auth::user()->user_type, $courseId);
-      $this->data['student_list'] = CourseModel::getCourseStudents(Auth::User()->client_id, Auth::user()->id, Auth::user()->user_type, $courseId);
+      $this->data['section_list'] = CourseModel::getCourseSections($clientId, $userId, $userType, $courseId);
+      $this->data['student_list'] = CourseModel::getCourseStudents($clientId, $userId, $userType, $courseId);
       return $this->sendResponse($this->data,'', 'array');
     }
     catch(Exception $e) {   
