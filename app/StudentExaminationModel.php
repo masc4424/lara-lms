@@ -99,7 +99,7 @@ class StudentExaminationModel extends Model
 		} else if($exam_type=='a') {
       $sql_obj = $sql_obj->join("adm_mst_examination_configuration_details as ecd", "ecd.examination_configuration_id", "=", "exm_config.examination_configuration_id");
       $sql_obj = $sql_obj->leftjoin("courses as co", "co.id", "=", "ecd.course_id");
-      $course_field = 'co.title as course_name,';
+      $course_field = "CONCAT(co.title, ' (', co.course_code, ')') as course_name,";
     }
 
     $sql_obj = $sql_obj->leftJoin("adm_mst_examination_name", "adm_mst_examination_name.examination_name_id", "=", "adm_tran_examination.examination_name_id");

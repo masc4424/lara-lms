@@ -213,7 +213,8 @@ class ExamSetupController extends Controller
                                         "adm_tran_examination.updated_by",
                                         "adm_tran_examination.updated_at",
                                         "ec.is_live_streaming_required",
-                                        "csv.is_slot_specific_schedule"
+                                        "csv.is_slot_specific_schedule",
+                                        "csv.is_exam_schedule_date_remove"
                                         )
 
                                       ->selectRaw('
@@ -330,34 +331,40 @@ class ExamSetupController extends Controller
               // })
               ->addColumn('schedule_exam', function($row){
                   $btn = '<a class="btn btn-secondary btn-sm" href="javascript:void(0)">'. __('adminstaticword.Schedule').' '.__('adminstaticword.Now').'</a>';
-
+                  
                   // if($row->total_teacher) {
-                      if($row->start_time && $row->end_time) {
-                          $btn = '<div>'.date("d-M-Y", strtotime($row->start_time)).' at '.date("h:i A", strtotime($row->start_time)).'</div>
-                                  <small class="text-muted">
-                                      Ends on '. 
-                                      ((date("Y-m-d", strtotime($row->start_time)) == date("Y-m-d", strtotime($row->end_time))) 
-                                          ? 'same day' 
-                                          : date("d-M-Y", strtotime($row->end_time))
-                                      ).' at '.date("h:i A", strtotime($row->end_time)).'
-                                  </small>';
-                      } else {
-                          $route = ($row->is_slot_specific_schedule == 'y') 
-                                      ? route('exam_setup.schedule_exam_slot') 
-                                      : route('exam_setup.schedule_exam');
-
-                          $class = ($row->is_slot_specific_schedule == 'y') 
-                                      ? 'form-open-slot' 
-                                      : 'form-open';
-
-                          $btn = '<a href="javascript:void(0);" class="btn btn-primary btn-sm '.$class.'" 
-                                      data-id="'.$row->examination_id.'" 
-                                      data-action="'.$route.'" 
-                                      data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">'.
-                                      __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'</a>';
+                  if($row->start_time && $row->end_time) {
+                      $scheduleInfo = '<div class="d-flex align-items-center gap-2">
+                          <div>
+                              <div>'.date("d-M-Y", strtotime($row->start_time)).' at '.date("h:i A", strtotime($row->start_time)).'</div>
+                              <small class="text-muted">
+                                  Ends on '. ((date("Y-m-d", strtotime($row->start_time)) == date("Y-m-d", strtotime($row->end_time))) ? 'same day' : date("d-M-Y", strtotime($row->end_time)) ).' at '.date("h:i A", strtotime($row->end_time)).'
+                              </small>
+                          </div>';
+                      
+                      // Check if remove schedule is allowed
+                      if($row->is_exam_schedule_date_remove == 'y') {
+                          $scheduleInfo .= '<a href="javascript:void(0);" class="btn btn-xs btn-icon btn-danger remove-schedule" 
+                              data-id="'.$row->examination_id.'" 
+                              data-action="'.route('exam_setup.remove_schedule').'" 
+                              title="Remove Schedule">
+                              <i class="ti ti-x"></i>
+                          </a>';
                       }
+                      
+                      $scheduleInfo .= '</div>';
+                      $btn = $scheduleInfo;
+                  } else {
+                      $route = ($row->is_slot_specific_schedule == 'y') ? route('exam_setup.schedule_exam_slot') : route('exam_setup.schedule_exam');
+                      $class = ($row->is_slot_specific_schedule == 'y') ? 'form-open-slot' : 'form-open';
+                      $btn = '<a href="javascript:void(0);" class="btn btn-primary btn-sm '.$class.'" 
+                          data-id="'.$row->examination_id.'" 
+                          data-action="'.$route.'" 
+                          data-title="'. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'">
+                          '. __('adminstaticword.Schedule') .' '. __('adminstaticword.Now') .'
+                      </a>';
+                  }
                   // }
-
                   return $btn;
               })
 
@@ -4537,6 +4544,7 @@ class ExamSetupController extends Controller
 				                                  });
 				$questions = $questions->whereNull('eq.question_id');
 				$questions = $questions->where('adm_tran_question.client_id',Auth::User()->client_id);
+        $questions = $questions->where('adm_tran_question.is_active', 'y');
         $questions = $questions->where('qutype.name','!=','Survey');
 
 				if($request->input('marks'))
@@ -8518,6 +8526,37 @@ ON
     }
   }
 
+  public function removeSchedule(Request $request)
+  {
+      try {
+          $examinationId = $request->id;
+          
+          // Find the examination lesson plan schedule
+          $schedule = ExamLessonPlanSchedule::where('examination_id', $examinationId)
+              ->first();
+          
+          if (!$schedule) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'Schedule not found.'
+              ]);
+          }
+          
+          // Delete the schedule
+          $schedule->delete();
+          
+          return response()->json([
+              'success' => true,
+              'message' => 'Schedule removed successfully.'
+          ]);
+          
+      } catch (\Exception $e) {
+          return response()->json([
+              'success' => false,
+              'message' => 'Error removing schedule: ' . $e->getMessage()
+          ]);
+      }
+  }
   
 
 }

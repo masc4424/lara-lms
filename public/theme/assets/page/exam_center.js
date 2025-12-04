@@ -505,6 +505,69 @@ window.onload = (function () {
     });   
   })
 
+  $(document).on('click', '.remove-schedule', function(e) {
+    e.preventDefault();
+    
+    let $this = $(this);
+    let examId = $this.data('id');
+    let examName = $this.data('title');
+    let actionUrl = $this.data('action');
+    
+    Swal.fire({
+        title: 'Are you sure you want to remove the schedule for ' + examName + '?',
+        text: "Students will no longer be able to see or access this exam.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Yes, Remove',
+        cancelButtonText: 'Cancel',
+        customClass: {
+            confirmButton: 'btn btn-danger me-3',
+            cancelButton: 'btn btn-label-secondary'
+        },
+        buttonsStyling: false
+    }).then(function (result) {
+        if (result.value) {
+            $.ajax({
+                url: actionUrl,
+                type: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                data: {
+                    id: examId
+                },
+                beforeSend: function() {
+                    $this.prop('disabled', true);
+                },
+                success: function(response) {
+                    if (response.error) {
+                        toastr.error(response.error);
+                        $this.prop('disabled', false);
+                    } else {
+                        // Reload the DataTable
+                        loadDT(dt_ajax_table, config);
+                        
+                        // Show success message
+                        Swal.fire({
+                            title: 'Removed!',
+                            text: response.success || 'Schedule removed successfully',
+                            icon: 'success',
+                            customClass: {
+                                confirmButton: 'btn btn-primary'
+                            },
+                            buttonsStyling: false
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    toastr.error('An error occurred while removing the schedule');
+                    $this.prop('disabled', false);
+                }
+            });
+        }
+    });
+  });
+
 });
 $(document).ready(function() {
 $('#sort_by').select2();

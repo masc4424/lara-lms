@@ -212,6 +212,8 @@ window.onload = (function () {
                   confirmButton: 'btn btn-primary'
                 },
                 buttonsStyling: false
+              }).then(function() {
+                location.reload();
               }); 
             }
           },

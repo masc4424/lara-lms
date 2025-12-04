@@ -13,7 +13,7 @@ class AcademicStructureUserRoleModel extends Model
   protected $primaryKey = 'academic_structure_user_role_id';
 
   protected $fillable = [
-      'academic_group_id','academic_struct_id', 'user_id', 'role_id', 'client_id', 'status'
+      'academic_group_id','academic_struct_id', 'user_id', 'role_id', 'client_id', 'status', 'created_by', 'updated_by'
   ];
 
   public Static function getMultipleRolesWithAccountStructure()

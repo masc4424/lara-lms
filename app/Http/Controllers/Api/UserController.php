@@ -235,7 +235,11 @@ class UserController extends BaseController
 	    `as`.`name` AS `account_name`,
 	    `at`.`type_name`,
 	    `roles`.`name` AS `unique_role_name`,
-			if(u.user_type_mobile IS NOT NULL, u.user_type_mobile, u.user_type) AS u_type
+			CASE
+        WHEN roles.student_specific = "y" THEN "s"
+        WHEN roles.is_teacher_spacific = "y" THEN "t"
+        ELSE "op"
+    	END AS u_type
 	    FROM
 	        `adm_trn_academic_structure_user_role` AS `asur`
 			JOIN `users` AS u ON u.id = asur.user_id
@@ -288,7 +292,7 @@ class UserController extends BaseController
 		      	"academic_group_id" => ($account[$i]['academic_group_id']) ? (string)$account[$i]['academic_struct_id'] : null,
 	          "role_name" => $role['role_name'],
 	          "is_selected" => $checked,
-						"userType" => USER_TYPE[$account[$i]['userType']]
+						"userType" => USER_TYPE[$account[$j]['userType']]
 	      	);
 		    $j++;
         }
@@ -375,6 +379,36 @@ class UserController extends BaseController
         return $this->sendError('Forbidden', 403);
       }
     
+	}
+
+	public function matchFace(Request $request)
+	{
+		if(!$this->validateClient($this->client))
+		{
+			return $this->sendError('Invalid Client ID or Secret', 401);
+		}
+		try {
+			$validator = Validator::make($request->all(), [
+				'image_b64' => 'required',
+			]);
+			if($validator->fails()) 
+			{
+				return $this->sendError('Invalid Input', 403);
+			}
+			else
+			{
+				$response = User::compareWebcamImageWithProfileImage2($request->image_b64);
+				if($response['result'] == 1) {
+					return $this->sendResponse('','', 'object');
+				} else {
+					return $this->sendError($response['error'], 400);
+				}
+			}
+		}
+		catch(Exception $e) {
+			DB::rollback(); 
+			return $this->sendError('Forbidden', 403);
+		}
 	}
 
 
