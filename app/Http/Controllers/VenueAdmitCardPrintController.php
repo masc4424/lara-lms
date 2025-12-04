@@ -352,9 +352,10 @@ class VenueAdmitCardPrintController extends Controller
             //$schedule = ExamScheduleModel::all();
 
           $schedule = ExamScheduleStudent::from('adm_tran_exam_schedule_student as ess')
-            ->join('adm_tran_examination_schedule as es', 'ess.examination_schedule_id', '=', 'es.examination_schedule_id')
+            ->join('adm_tran_examination_schedule as es', 'ess.examination_schedule_id', 'es.examination_schedule_id')
             ->join('adm_tran_schedule_admit_card as atsac', 'atsac.registration_no', 'ess.registration_no')
             ->join('users as u', 'u.identification_number', 'atsac.registration_no')
+            ->leftjoin('adm_mst_program as p', 'p.program_id', 'ess.program_id')
             ->select('ess.*', 'es.schedule_title','atsac.admit_card_number','u.full_name')
             ->where('ess.examination_schedule_id', $id);
 
@@ -368,6 +369,10 @@ class VenueAdmitCardPrintController extends Controller
 
           if($request->admit_card_number) {
             $schedule = $schedule->where('atsac.admit_card_number', $request->admit_card_number);
+          }
+
+          if($request->program_id) {
+            $schedule = $schedule->where('ess.program_id', $request->program_id);
           }
 
           if($request->input('search.value')){
@@ -409,6 +414,7 @@ class VenueAdmitCardPrintController extends Controller
       else
       {
         $this->data['schedule_details'] = ExamScheduleModel::where('examination_schedule_id', $id)->first();
+        $this->data['programs'] = ProgramModel::where('client_id', Auth::User()->client_id)->where('is_active', 'y')->get();
 
         $this->data['id'] = $id;
 
