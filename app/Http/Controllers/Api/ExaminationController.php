@@ -39,8 +39,10 @@ class ExaminationController extends BaseController
 			$courseId = $request->has('courseId') ? $request->get('courseId') : NULL;
 			$page = $request->has('pageNo') ? $request->get('pageNo') : 1;
 			$limit = $request->has('limit') ? $request->get('limit') : 20;
+      $isComplete = $request->has('isComplete') ? $request->get('isComplete') : NULL;
+      $isForToday = $request->has('isForToday') ? $request->get('isForToday') : NULL;
       $examTypes = ['e'];
-			$results = ExaminationModel::getExaminations($userId, $userType, $programId, $semesterId, $termId, $courseId, $examTypes, $page, $limit);
+			$results = ExaminationModel::getExaminations($userId, $userType, $programId, $semesterId, $termId, $courseId, $examTypes, $page, $limit, $isComplete, $isForToday);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($results['total_record']/$limit);
 			foreach($results['examLists'] as $result)
@@ -78,7 +80,9 @@ class ExaminationController extends BaseController
             'examStatus' => $result->exam_status,
             'resultStatus' => $resultStatus,
             'exam_method' =>$result->exam_method,
-            'termName' => $result->term_name
+            'termName' => $result->term_name,
+            'requirePhotoVerification' => $result->is_photo_verification_required,
+            'answerSheet' => $result->all_question_one_file_upload ? ImageHelper::file_get_path('student_ans_files/' . $result->all_question_one_file_upload) : NULL
           );
         }
         else
@@ -98,7 +102,9 @@ class ExaminationController extends BaseController
             'examPassMarks' => $result->pass_marks,
             'examStatus' => $result->exam_status,
             'exam_method' =>$result->exam_method,
-            'termName' => $result->term_name
+            'termName' => $result->term_name,
+            'requirePhotoVerification' => 'n',
+            'answerSheet' => NULL
           );
         }
 				

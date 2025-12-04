@@ -637,9 +637,19 @@ class ExaminationContoller extends Controller
           ->first();      
       //dd($this->data['exam_details']);
 
-      $this->data['result_details'] = AssignExamTeacherStudentModel::where('examination_id', $id)
-        ->where('paper_checking_status', 'c')
-        ->count();
+      // $this->data['result_details'] = AssignExamTeacherStudentModel::where('examination_id', $id)
+      //   ->where('paper_checking_status', 'c')
+      //   ->count();
+
+      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
+                            ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
+                            ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
+                            ->join('users as u', 'u.id', '=', 'aes.student_id')
+                            ->where('aets.examination_id',$id)
+                            ->where('aet.teacher_id', Auth::User()->id)
+                            ->where('u.user_type', 's')
+                            ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
+                            ->first();
 
       return view(view_teacher.'.examination.student_exam',$this->data);
     }  

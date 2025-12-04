@@ -57,6 +57,7 @@ use App\CoModel;
 use App\Models\QuestionBtlTagging;
 use App\Models\QuestionCoTagging;
 use App\Models\UniversityProgramCourseModel;
+use App\Models\MasterSetupTableCheck;
 
 
 
@@ -1619,6 +1620,30 @@ class QuestionController extends Controller
           
           // Limit the text length for better display
           $questionTitle = Str::limit($questionText, 50);
+
+          $tableName = 'adm_tran_question';
+          $primaryKeyValue = $question->question_id;
+          $possibleForeignKeys = [
+            'question_id',
+            'adm_tran_question_id',
+          ];
+
+          $foreignKeyReferences = MasterSetupTableCheck::checkForeignKeysWithDescribe(
+              $possibleForeignKeys, 
+              $primaryKeyValue, 
+              $tableName
+          );
+
+          if(!empty($foreignKeyReferences)) {
+              DB::rollback();
+              $errorMessage = "This Question cannot be deleted because it is already assign to exam. Please remove or update the exam first then try again !";
+              
+              return \Response::json([
+                  'status' => 'false', 
+                  'error' => $errorMessage,
+                  'foreign_key_references' => $foreignKeyReferences
+              ]);
+          }
           
           $is_delete = QuestionModel::deleteQuestion($question_id);
 

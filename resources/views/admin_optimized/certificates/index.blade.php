@@ -199,11 +199,14 @@
               class="btn btn-primary">
               View Students
             </a>
-
-            <a class="btn btn-primary" 
-              href="{{ route('grading-certificate.certificates.course_certificate.publish_view_students', ['course_id' => $details['course_id']]) }}">
-              Publish Students
-            </a>
+            @if($details['is_publish'] === 'y')
+              <a class="btn btn-primary" 
+                href="{{ route('grading-certificate.certificates.course_certificate.publish_view_students', ['course_id' => $details['course_id']]) }}">
+                Publish Students
+              </a>
+            @else
+              <button class="btn btn-primary" disabled>Publish Students</button>
+            @endif
           </div>
         </div>
       </div>
