@@ -6,6 +6,7 @@
     use App\Models\NotificationUser;
     use App\Terms;
     use App\CommonModel;
+    use App\User;
 
     use App\ClientSettingsValueModel;
     use Illuminate\Support\Facades\Auth;
@@ -628,4 +629,9 @@ function encodeIdentificationNumber($id) {
 
 function decodeIdentificationNumber($id) {
   return str_replace('---','/',$id);
+}
+
+function getUserTypeByAPI($id)
+{
+  return User::find($id)->user_type_mobile;
 }

@@ -34,6 +34,11 @@ class RoutineController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
 			$semesterId = $request->semesterId;
 			$programId = $request->programId;
 			$termId = $request->termId;
@@ -42,10 +47,10 @@ class RoutineController extends BaseController
 			$keyword = $request->has('keyword') ? $request->get('keyword') : NULL;
 			$isComplete = $request->has('isComplete') ? $request->get('isComplete') : NULL;
       $isForToday = $request->has('isForToday') ? $request->get('isForToday') : 'no';
-			$result = RoutineModel::getClassDetails(Auth::user()->id, Auth::user()->user_type_mobile, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
+			$result = RoutineModel::getClassDetails($userId, $userType, $termId, $semesterId, $programId, $page, $limit, $keyword, $isComplete, $isForToday);
 			$this->data = array();
 			$this->data['numberOfPages'] =  ceil($result['total_record']/$limit);
-      $enable_gps = checkMailConfiguration('enable_gps_for_attendance',Auth::user()->client_id);
+      $enable_gps = checkMailConfiguration('enable_gps_for_attendance',$clientId);
 			foreach($result['classes'] as $class)
 			{
 				$teacher_image = (!empty($class->teacher_image) && ImageHelper::file_exists_check('profile_img/'.$class->teacher_image)) ? ImageHelper::file_get_path('profile_img/'.$class->teacher_image) : NULL;
@@ -159,9 +164,11 @@ class RoutineController extends BaseController
 			}
       else
       {
-        $userId = Auth::user()->id;
-        $userType = Auth::user()->user_type_mobile;
-        $clientId = Auth::user()->client_id;
+        $user_details = Auth::User();
+        $userId = $user_details->id;
+        $userType = getUserTypeByAPI($userId);
+        $clientId = $user_details->client_id;
+
         $termId = $request->has('term_id') ? $request->get('term_id') : NULL;
         $programId = $request->has('program_id') ? $request->get('program_id') : NULL;
         $semesterId = $request->has('semester_id') ? $request->get('semester_id') : NULL;
