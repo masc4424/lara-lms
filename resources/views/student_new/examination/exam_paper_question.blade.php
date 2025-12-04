@@ -240,7 +240,7 @@
 							<div class="col-md-12">
 								<div class="d-flex">
 									<div class="form-group mt-8 col-sm-12 @if($question->is_student_answered == 'y') @if($question->student_give_ans_status == 'c') correct-answer @else student-response @endif @endif">
-										<input type="text" class="answer-option answer-option-block form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{{$question->ans1}}" placeholder="Write your answer here" autocomplete="off">
+										<input type="text" class="answer-option answer-option-block form-control input-text" id="answer_option{{$question->sequence_number}}" name="answer_option[{{$question->sequence_number}}]" value="{!! strip_tags($question->ans1) !!}" placeholder="Write your answer here" autocomplete="off">
 									</div>
 								</div>
 									@if($question->is_student_answered == 'y')
