@@ -2107,6 +2107,12 @@ Route::prefix('question')->group(function (){
                     Route::any('/bulkEdit_student_profile_image/{id}', 'BulkImportContoller@bulkEdit_student_profile_image')->name('bulkimport.bulkEdit_student_profile_image');
                     Route::post('/student_profile_image_delete/{bulk_import_details_id}', 'BulkImportContoller@student_profile_image_delete')->name('bulkimport.student_profile_image_delete');
 
+                    /* Student Signature Start*/
+                    Route::any('/signature_upload/{slug?}','BulkImportContoller@studentSignatureUpload')->name('bulkimport.studentSignatureUpload');
+                    Route::any('/bulkEdit_student_signature/{id}', 'BulkImportContoller@bulkEdit_student_signature_data')->name('bulkimport.bulkEdit_student_signature_data');
+                    Route::post('/student_signature_delete/{bulk_import_details_id}', 'BulkImportContoller@student_signature_data_delete')->name('bulkimport.student_signature_data_delete');
+                    /* Student Signature End*/
+
                     Route::any('/bulkEditstudent_class_attendance/{id}', 'BulkImportContoller@bulkEditstudent_class_attendance')->name('bulkimport.bulkEditstudent_class_attendance');
                     Route::any('/bulkEdit_exam_routine/{id}', 'BulkImportContoller@bulkEdit_exam_routine')->name('bulkimport.bulkEdit_exam_routine');
                     Route::any('/bulkEdit_seat_matrix/{id}', 'BulkImportContoller@bulkEdit_seat_matrix')->name('bulkimport.bulkEdit_seat_matrix');

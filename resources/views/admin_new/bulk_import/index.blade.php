@@ -1385,6 +1385,21 @@
         </tr>
         @endif
 
+        <tr>
+          <td><div class="ms-4">{{__('adminstaticword.Student')}} {{__('adminstaticword.Signature')}}</div></td>
+          <td class="text-center">
+            <!-- <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.profileImageUpload')}}" data-title="Bulk Import - Profile Image"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a> -->
+            @if(permissionCheck(['bulkimport_bulk_upload','All Permission']))
+              <a type="button" class="btn btn-label-primary btn-sm waves-effect waves-light" href="{{route('bulkimport.studentSignatureUpload', 'student_signature_data')}}" data-title="Bulk Import - {{__('adminstaticword.Student')}} {{__('adminstaticword.Signature')}}"><i class="ti ti-upload ti-sm"></i> Bulk Upload</a>
+            @endif
+            <!-- <a href="{{route('bulkimport.showimportfiles','student_profile_image')}}" class="btn btn-label-success btn-sm waves-effect waves-light"><i class="ti ti-eye ti-sm"></i> View Log</a> -->
+            @if(permissionCheck(['bulkimport_configatation','All Permission']))
+              <a href="{{route('bulkimport.blukImportConfiguration','student_signature_data')}}" class="btn btn-label-warning btn-sm waves-effect waves-light"><i class="ti ti-settings ti-sm"></i> Configuration</a>
+            @endif
+          </td>
+          <td><b>Users</b></td>
+        </tr>
+
         @if(permissionCheck(['bulkimport_student_profile_data','All Permission']))
         <tr>
           <td><div class="ms-4">Student Profile Data</div></td>
