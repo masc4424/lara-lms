@@ -10,3 +10,5 @@ ADD `created_by` INT(11) NULL AFTER `erp_id`,
 ADD `created_at` TIMESTAMP NULL DEFAULT NULL AFTER `created_by`,
 ADD `updated_by` INT(11) NULL AFTER `created_at`,
 ADD `updated_at` TIMESTAMP NULL DEFAULT NULL AFTER `updated_by`;
+
+ALTER TABLE `adm_tran_assign_exam_student` ADD `upload_answer_sheet_start_time` TIMESTAMP NULL DEFAULT NULL AFTER `instruct_page_remaining_seconds`, ADD `upload_answer_sheet_end_time` TIMESTAMP NULL DEFAULT NULL AFTER `upload_answer_sheet_start_time`;
