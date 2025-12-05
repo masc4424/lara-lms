@@ -357,26 +357,26 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
-        'publish_date' => 'required',
-        'end_date' => 'required',
+        // 'publish_date' => 'required',
+        // 'end_date' => 'required',
       ]);
       
-      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
-      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+      // $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      // $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
 
-      // Check if the end_date is before the publish_date
-      if ($endDate < $publishDate) {
-        $validator->after(function ($validator) {
-            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
-        });
-      }
+      // // Check if the end_date is before the publish_date
+      // if ($endDate < $publishDate) {
+      //   $validator->after(function ($validator) {
+      //       $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+      //   });
+      // }
       
-      // Check if the time parts are the same (same date but different time will be allowed)
-      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
-          $validator->after(function ($validator) {
-              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
-          });
-      }
+      // // Check if the time parts are the same (same date but different time will be allowed)
+      // if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+      //     $validator->after(function ($validator) {
+      //         $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+      //     });
+      // }
       
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       // {
@@ -460,8 +460,8 @@ class CourseContainExamSetupController extends Controller
           // 'integrated_course_id'=>NULL,
           'integrated_course_id' => $integratedCourseId,
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
+          // 'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          // 'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
           'is_fileupload' => ($request->type == 'quiz') ? 'n' : $request->input('is_fileupload'),
@@ -495,7 +495,7 @@ class CourseContainExamSetupController extends Controller
     			'instruction'=>$request->input('instruction'),
           'result_publish_type'=>'i',
 
-          'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
+          // 'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
           
 
@@ -625,27 +625,27 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
-        'publish_date' => 'required',
-        'end_date' => 'required',
+        // 'publish_date' => 'required',
+        // 'end_date' => 'required',
       ]);
       // dd($request->all());
       
-      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
-      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+      // $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      // $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
 
-      // Check if the end_date is before the publish_date
-      if ($endDate < $publishDate) {
-        $validator->after(function ($validator) {
-            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
-        });
-      }
+      // // Check if the end_date is before the publish_date
+      // if ($endDate < $publishDate) {
+      //   $validator->after(function ($validator) {
+      //       $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+      //   });
+      // }
       
-      // Check if the time parts are the same (same date but different time will be allowed)
-      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
-          $validator->after(function ($validator) {
-              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
-          });
-      }
+      // // Check if the time parts are the same (same date but different time will be allowed)
+      // if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+      //     $validator->after(function ($validator) {
+      //         $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+      //     });
+      // }
 
 
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
@@ -726,8 +726,8 @@ class CourseContainExamSetupController extends Controller
           // 'integrated_course_id'=>NULL,
           'integrated_course_id' => $integratedCourseId, //as discussed with satyajit da, Amit da this will be nullable in future. and need to modify grading scheme SP
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
+          // 'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          // 'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           'submission_type'=> $request->input('submission_type'),
 
@@ -763,7 +763,7 @@ class CourseContainExamSetupController extends Controller
     			'instruction'=>$request->input('instruction'),
           'result_publish_type'=>'ba',
 
-          'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
+          // 'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
 
           
 
@@ -853,6 +853,126 @@ class CourseContainExamSetupController extends Controller
     }
   }
 
+   public function scheduleQuizAssignment(Request $request,$examination_id = null,$cid = null,$lid = null)
+	{
+		// dd($examination_id);
+		if($request->isMethod('post')) {
+        $validator = Validator::make($request->all(), [
+            'publish_date' => 'required',
+            'end_date'     => 'required',
+        ]);
+
+        $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+        $endDate     = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+
+        if ($endDate < $publishDate) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('end_date', 'End date cannot be before Publish date.');
+            });
+        }
+
+        if ($validator->fails()) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'error' => $validator->errors()->all()
+                ]);
+            } else {
+                return redirect()->back()->withErrors($validator)->withInput();
+            }
+        }
+
+        DB::beginTransaction();
+        try {
+
+            $schedule = DB::table('adm_tran_examination_lesson_plan_schedule')
+                ->where('examination_id', $examination_id)
+                ->where('course_structure_content_session_id', $lid)
+                ->first();
+
+            $scheduleData = [
+                'examination_id' => $examination_id,
+                'course_structure_content_session_id' => $lid,
+
+                'start_time' => date('Y-m-d H:i:s', strtotime($request->input('publish_date'))),
+                'end_time'   => date('Y-m-d H:i:s', strtotime($request->input('end_date'))),
+
+                'client_id'  => Auth::user()->client_id,
+                'is_active'  => 'y',
+                'updated_by' => Auth::user()->id,
+                'updated_at' => now(),
+            ];
+
+            if ($schedule) {
+
+                DB::table('adm_tran_examination_lesson_plan_schedule')
+                    ->where('examination_lesson_plan_schedule_id', $schedule->examination_lesson_plan_schedule_id)
+                    ->update($scheduleData);
+
+                ActivityLog::create_activity_log(
+                    'update',
+                    'Exam Lesson Plan Schedule',
+                    $schedule->examination_lesson_plan_schedule_id
+                );
+
+            } else {
+
+                $scheduleData['created_by'] = Auth::user()->id;
+                $scheduleData['created_at'] = now();
+
+                $scheduleId = DB::table('adm_tran_examination_lesson_plan_schedule')
+                    ->insertGetId($scheduleData);
+
+                ActivityLog::create_activity_log(
+                    'create',
+                    'Exam Lesson Plan Schedule',
+                    $scheduleId
+                );
+            }
+
+            DB::commit();
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => 'Schedule saved successfully'
+                ]);
+
+            } else {
+                Session::flash('success', 'Schedule saved successfully');
+                return redirect()->back();
+            }
+
+        } catch (\Throwable $e) {
+
+            DB::rollback();
+
+            if ($request->ajax()) {
+                return response()->json(['error' => [$e->getMessage()]]);
+            }
+
+            Session::flash('error', 'Something went wrong while saving schedule');
+            return redirect()->back();
+        }
+
+		} else {
+
+			$this->data['cid'] = $cid;
+      $this->data['lid'] = $lid;
+      $this->data['examination_id'] = $examination_id;
+
+			$formHtml = view(theme_admin.'.course_quiz.schedule_quiz_assignment', $this->data)->render();
+			return \Response::json([
+        'html'   => $formHtml,
+        'action' => route(
+          'course_contain_exam_setup.scheduleQuizAssignment',
+          [
+            'id'  => $examination_id,   
+            'cid' => $cid,  
+            'lid' => $lid   
+          ]
+        )
+      ]);
+		}
+	}
 
   public function template(Request $request)
   {
@@ -917,26 +1037,26 @@ class CourseContainExamSetupController extends Controller
         'question_navigation' => 'required',
         //'shuffle_question' => 'required',
         'exam_review_by_student' => 'required',
-        'publish_date' => 'required',
-        'end_date' => 'required',
+        // 'publish_date' => 'required',
+        // 'end_date' => 'required',
       ]);
       
-      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
-      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+      // $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      // $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
 
-      // Check if the end_date is before the publish_date
-      if ($endDate < $publishDate) {
-        $validator->after(function ($validator) {
-            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
-        });
-      }
+      // // Check if the end_date is before the publish_date
+      // if ($endDate < $publishDate) {
+      //   $validator->after(function ($validator) {
+      //       $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+      //   });
+      // }
       
-      // Check if the time parts are the same (same date but different time will be allowed)
-      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
-          $validator->after(function ($validator) {
-              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
-          });
-      }
+      // // Check if the time parts are the same (same date but different time will be allowed)
+      // if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+      //     $validator->after(function ($validator) {
+      //         $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+      //     });
+      // }
 
       // if(ExaminationConfigurationModel::where('client_id',Auth::User()->client_id)->where('examination_configuration_id','!=',$this->data['per_info']->examination_configuration_id)->where('configuration_name','like','%'.$request->name.'%')->where('is_template','n')->count())
       // {
@@ -1003,8 +1123,8 @@ class CourseContainExamSetupController extends Controller
           'grace_time'=>(!empty($request->input('have_grace_time')) && $request->input('have_grace_time')=='on')?$request->input('grace_time'):null,
           'is_fixed_end_time'=>!empty($request->input('is_fixed_end_time'))?$request->input('is_fixed_end_time'):'off',
 
-          'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
-          'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
+          // 'publish_date'=> !empty($request->input('publish_date')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_date'))) : null,
+          // 'end_date'=> !empty($request->input('end_date')) ? date('Y-m-d H:i:s', strtotime($request->input('end_date'))) : null,
 
           //'is_template'=>'y',
           'is_graded_exam' => $request->input('is_graded_exam'),
@@ -1045,7 +1165,7 @@ class CourseContainExamSetupController extends Controller
           'result_publish_type'=>'i',
 
           //'publish_time' => $request->publish_time ? Carbon::createFromFormat('d-m-Y H:i',$request->publish_time)->format('Y-m-d H:i:0') : null,
-          'publish_time'=> !empty($request->input('publish_time')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_time'))) : null,
+          // 'publish_time'=> !empty($request->input('publish_time')) ? date('Y-m-d H:i:s', strtotime($request->input('publish_time'))) : null,
 
           'client_id'=>Auth::User()->client_id,
            'created_by'=>Auth::User()->id,
@@ -1224,26 +1344,26 @@ class CourseContainExamSetupController extends Controller
         'name' => 'required',
         'question_navigation' => 'required',
         'exam_review_by_student' => 'required',
-        'publish_date' => 'required',
-        'end_date' => 'required',
+        // 'publish_date' => 'required',
+        // 'end_date' => 'required',
       ]);
       
-      $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
-      $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
+      // $publishDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('publish_date'));
+      // $endDate = Carbon::createFromFormat('d-m-Y H:i', $request->input('end_date'));
 
-      // Check if the end_date is before the publish_date
-      if ($endDate < $publishDate) {
-        $validator->after(function ($validator) {
-            $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
-        });
-      }
+      // // Check if the end_date is before the publish_date
+      // if ($endDate < $publishDate) {
+      //   $validator->after(function ($validator) {
+      //       $validator->errors()->add('end_date', 'End date cannot be before the Publish date.');
+      //   });
+      // }
       
-      // Check if the time parts are the same (same date but different time will be allowed)
-      if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
-          $validator->after(function ($validator) {
-              $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
-          });
-      }
+      // // Check if the time parts are the same (same date but different time will be allowed)
+      // if ($publishDate->toDateString() == $endDate->toDateString() && $publishDate->toTimeString() == $endDate->toTimeString()) {
+      //     $validator->after(function ($validator) {
+      //         $validator->errors()->add('end_date', 'Publish date and End date cannot have the same time.');
+      //     });
+      // }
 
 
         

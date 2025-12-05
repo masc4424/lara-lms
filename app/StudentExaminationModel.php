@@ -8,7 +8,7 @@ use App\AssignExamStudentModel;
 use App\StudentExaminationOptionModel;
 use App\StudentExaminationMatchingOptionModel;
 use App\ExaminationResultDetailsModel;
-
+use Auth;
 use DB;
 
 class StudentExaminationModel extends Model
@@ -45,14 +45,12 @@ class StudentExaminationModel extends Model
     $current_datetime_obj = new \DateTime('now', $timezone);
     $current_datetime = $current_datetime_obj->format('Y-m-d H:i:s');
     $current_date = $current_datetime_obj->format('Y-m-d');
-		// dd([
-		// 'current_datetime' => $current_datetime,
-		// 'current_date' => $current_date
-    // ]);
+		
 		$exam_id = isset($search_param['examination_id']) && !empty($search_param['examination_id']) ? $search_param['examination_id'] : null;
 
-		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
-								->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+		$sql_obj = 	ExaminationModel::join("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id");
+		if(Auth::User()->user_type=='s'){
+			$sql_obj = $sql_obj->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
 
 									$join->on('elps.examination_id', '=', 'asgn_exm.examination_id')
 							
@@ -62,8 +60,25 @@ class StudentExaminationModel extends Model
 							
 										->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
 							
-								})
-								->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
+								});
+		}
+		else{
+			$sql_obj = $sql_obj->leftjoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+
+									$join->on('elps.examination_id', '=', 'asgn_exm.examination_id')
+							
+										->orOn('elps.course_structure_content_session_id', '=', 'asgn_exm.course_structure_content_session_id')
+							
+										->orOn('elps.routine_lesson_plan_session_id', '=', 'asgn_exm.routine_lesson_plan_session_id')
+							
+										->orOn('elps.course_survey_header_id', '=', 'asgn_exm.course_survey_header_id');
+							
+								});
+
+		}
+								
+								
+		$sql_obj = $sql_obj->join("adm_mst_examination_configuration as exm_config", "exm_config.examination_configuration_id", "=", "adm_tran_examination.exam_configuration_id")
 								 ->where('asgn_exm.student_id', '=', $student_id)
 								 ->leftJoin("adm_tran_course_content as acc", "acc.media_content", "=", "adm_tran_examination.examination_id")
 									->leftJoin("adm_tran_course_structure_content_session as cscs", "cscs.course_content_id", "=", "acc.course_content_id")
@@ -81,14 +96,20 @@ class StudentExaminationModel extends Model
 
 
 
-									->where('asgn_exm.student_id', '=', $student_id)
-									->where(function ($query) {
-										$query->where(function ($subQuery) {
-												$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
-																->where('cscs.is_active', 'y')->orWhereNotNull('asgn_exm.routine_lesson_plan_session_id');
-										})
-										->orWhere('adm_tran_examination.exam_type', 'e');
-									});
+									->where('asgn_exm.student_id', '=', $student_id);
+		if (Auth::User()->user_type == 's') {
+			$sql_obj = $sql_obj->where(function ($query) {
+				$query->where(function ($subQuery) {
+					$subQuery->whereIn('adm_tran_examination.exam_type', ['q', 'a'])
+							->where('cscs.is_active', 'y')
+							->orWhereNotNull('asgn_exm.routine_lesson_plan_session_id');
+				})
+				->orWhere('adm_tran_examination.exam_type', 'e');
+			});
+		} else {
+			$sql_obj = $sql_obj->whereIn('adm_tran_examination.exam_type', ['q', 'a', 'e']);
+		}
+
 
     $course_field = 'NULL as course_name,';
 		if(isset($search_param['program_id']) && !empty($search_param['program_id'])) {
@@ -120,26 +141,21 @@ class StudentExaminationModel extends Model
 						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '>', $current_date);
 						
 				} elseif ($search_param['tab_filter'] === 'today') {
-						$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '<=', $current_date)
-															->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date)
-															->where(function($query) use ($current_datetime) {
-																	$query->where(function($subQuery) use ($current_datetime) {
-																			// Exam is still running (not expired)
-																			$subQuery->where('elps.end_time', '>=', $current_datetime);
-																	})
-																	->orWhere(function($subQuery) use ($current_datetime) {
-																			// Exam ended but student hasn't ended exam session
-																			$subQuery->where('elps.end_time', '<', $current_datetime)
-																							->whereNull('asgn_exm.end_at');
-																	});
-																	// ->orWhere(function($subQuery) use ($current_datetime) {
-																	// 		// Exam ended and student has ended exam session (completed exam)
-																	// 		$subQuery->where('elps.end_time', '<', $current_datetime)
-																	// 						->whereNotNull('asgn_exm.end_at')
-																	// 						->whereNotNull('asgn_exm.start_time');
-																	// });
-															})
-															->havingRaw("exam_scheduled_status != 'expired'");
+					$sql_obj = $sql_obj->where(DB::raw('DATE(elps.start_time)'), '<=', $current_date)
+										->where(DB::raw('DATE(elps.end_time)'), '>=', $current_date)
+										->where(function($query) use ($current_datetime) {
+												$query->where(function($subQuery) use ($current_datetime) {
+														// Exam is still running (not expired)
+														$subQuery->where('elps.end_time', '>=', $current_datetime);
+												})
+												->orWhere(function($subQuery) use ($current_datetime) {
+														// Exam ended but student hasn't ended exam session
+														$subQuery->where('elps.end_time', '<', $current_datetime)
+																		->whereNull('asgn_exm.end_at');
+												});
+												
+										})
+										->havingRaw("exam_scheduled_status != 'expired'");
 				} elseif ($search_param['tab_filter'] === 'expired') {
 						$sql_obj = $sql_obj->where(function($query) use ($current_datetime) {
 								$query->where(function($subQuery) use ($current_datetime) {

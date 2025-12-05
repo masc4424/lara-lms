@@ -34,7 +34,7 @@ use Carbon\Carbon;
 
 use App\ExaminationModel;
 use App\ExaminationConfigurationModel;
-use App\Models\ExamLessonPlanSchedule;
+use App\Models\ExaminationLessonPlanSchedule;
 use App\Helpers\ImageHelper;
 class CourseContentController extends Controller
 {
@@ -771,37 +771,37 @@ class CourseContentController extends Controller
       $this->data['exam_config'] = ExaminationConfigurationModel::where('examination_configuration_id',$exam_config_id)->first();
       //$expirationDate = Carbon::parse($this->data['exam_config']->end_date);
 
-      if(!ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->exists())
-      {
-        return redirect()->route('course.content',$id)->withErrors('No Schedule Time created for this '.ucfirst($course_structure_content_session->code));
-      }
+      // if(!ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->exists())
+      // {
+      //   return redirect()->route('course.content',$id)->withErrors('No Schedule Time created for this '.ucfirst($course_structure_content_session->code));
+      // }
 
-      $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
-      $expirationDate = Carbon::parse($content_exam_details->end_time);
+      // $content_exam_details = ExamLessonPlanSchedule::where(['course_structure_content_session_id' => $course_structure_content_session_id, 'client_id' => Auth::user()->client_id])->first();
+      // $expirationDate = Carbon::parse($content_exam_details->end_time);
 
 
-      $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
-      $this->data['isExpired'] = $isExpired;
+      // $isExpired = Carbon::parse($content_exam_details->end_time)->lessThanOrEqualTo(Carbon::now());
+      // $this->data['isExpired'] = $isExpired;
 
-      if (!$isExpired) {
-        $remainingTime = $expirationDate->diff(Carbon::now());
+      // if (!$isExpired) {
+      //   $remainingTime = $expirationDate->diff(Carbon::now());
     
-        if ($remainingTime->y > 0) {
-            $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->y . " year(s)";
-        } elseif ($remainingTime->m > 0) {
-            $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->m . " month(s)";
-        } elseif ($remainingTime->d > 0) {
-            $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->d . " day(s)";
-        } elseif ($remainingTime->h > 0) {
-            $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->h . " hour(s)";
-        } elseif ($remainingTime->i > 0) {
-            $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->i . " minute(s)";
-        } else {
-            $this->data['expirationMessage'] = "Expiring soon!";
-        }
-      } else {
-        $this->data['expirationMessage'] = "Expired for students";
-      }
+      //   if ($remainingTime->y > 0) {
+      //       $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->y . " year(s)";
+      //   } elseif ($remainingTime->m > 0) {
+      //       $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->m . " month(s)";
+      //   } elseif ($remainingTime->d > 0) {
+      //       $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->d . " day(s)";
+      //   } elseif ($remainingTime->h > 0) {
+      //       $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->h . " hour(s)";
+      //   } elseif ($remainingTime->i > 0) {
+      //       $this->data['expirationMessage'] = "Expiring for students in " . $remainingTime->i . " minute(s)";
+      //   } else {
+      //       $this->data['expirationMessage'] = "Expiring soon!";
+      //   }
+      // } else {
+      //   $this->data['expirationMessage'] = "Expired for students";
+      // }
 
       return view(theme_admin.'.course.view_content', $this->data);
     }
@@ -1289,6 +1289,15 @@ class CourseContentController extends Controller
       if($validator->fails()) {
           return response()->json(['error' => trans('flash.UpdateError')]);
       } else {
+
+            $isScheduled = ExaminationLessonPlanSchedule::where('course_structure_content_session_id', $request->id)
+            ->exists();
+
+          if (!$isScheduled) {
+              return response()->json([
+                  'error' => 'You need to first schedule this content before publishing.'
+              ]);
+          }
           DB::beginTransaction();
           try {
               $data = CourseStructureContentSessionModel::findOrFail($request->id);
@@ -1301,6 +1310,36 @@ class CourseContentController extends Controller
                 ExaminationModel::where('examination_id', $request->exid)->update(['is_active' => $request->status]);
                 ActivityLog::create_activity_log('change status', 'Exam', $request->exid);
               }
+              if ($request->status == 'y') {
+
+                  $courseStructure = CourseStructureModel::find($data->course_structure_id);
+                   $examination = ExaminationLessonPlanSchedule::where('course_structure_content_session_id', $request->id)
+                      ->first();
+
+                  // dd($examination);
+                  $var_examination_id = $request->exid ?? ($examination->examination_id ?? null);
+                  
+                  
+                  $var_course_id = $courseStructure->course_id;
+                  $var_lib_id = $courseStructure->course_structure_id;
+                  $var_created_by = auth()->id();
+                  $var_cscs_id = $request->id;
+
+                 
+                  DB::statement("CALL cour_exam_examascontain_part2(?, ?, ?, ?)", [
+                      $var_examination_id,
+                      $var_course_id,
+                      $var_lib_id,
+                      $var_created_by
+                  ]);
+
+
+                  DB::statement("CALL exam_paper_alocation_exam_id(?)", [
+                      $var_examination_id
+                  ]);
+              }
+
+
               
 
               $content = CourseContentModel::where('course_content_id', '=' ,$data->course_content_id)->first();
