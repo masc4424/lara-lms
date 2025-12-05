@@ -99,6 +99,7 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit,
+      'max_answer_sheet_upload_time' => $current_exam->max_answer_sheet_upload_time,
       'custom_param' => $custom_param
     ]);
     return redirect()->route('myexams.instruction');
@@ -331,10 +332,16 @@ class OnlineExaminationController extends Controller
     $assign_exam_data = AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->first();
     $assign_exam_data_id = $assign_exam_data->assign_exam_student_id;
     if($assign_exam_data->start_time == NULL) {
-      $update_data = array(
-        'start_time' => $current_datetime,
+      $start_time = $current_datetime;
+      $upload_answer_sheet_start_time = $exam_end_time->format('Y-m-d H:i:s');
+      $max_answer_sheet_upload_time = $exam_session['max_answer_sheet_upload_time'] ? $exam_session['max_answer_sheet_upload_time'] : 10;
+      $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
+      $update_data = [
+        'start_time'  => $current_datetime,
+        'upload_answer_sheet_start_time'  => $upload_answer_sheet_start_time,
+        'upload_answer_sheet_end_time' => $upload_answer_sheet_end_time,
         'updated_by' => $student_id
-      );
+      ];
       AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data); 
       // ActivityLog::create_activity_log('update', 'Assign Exam Student', $exam_session['assign_exam_student_id']);                                            
     }
@@ -365,6 +372,7 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre'  => $exam_session['require_attendance_in_centre'],
       'is_proctoring_exam'            => $exam_session['is_proctoring_exam'],
       'has_manual_submit'             => $exam_session['has_manual_submit'],
+      'max_answer_sheet_upload_time'  => $exam_session['max_answer_sheet_upload_time'],
       'custom_param'                  => $custom_param
     ];
     // dd($exam_session);
@@ -886,7 +894,18 @@ class OnlineExaminationController extends Controller
       $proctoring_api_url = 'https://ai-proctoring.arivoo.in/examStatusStop'; // Example
       $response = Http::get($proctoring_api_url);
     }
-    AssignExamStudentModel::where('assign_exam_student_id', '=', $assign_exam_student_id)->update(['end_at'=>$current_datetime]);
+
+    $upload_answer_sheet_start_time = $current_datetime;
+    $max_answer_sheet_upload_time = $exam_session['max_answer_sheet_upload_time'] ? $exam_session['max_answer_sheet_upload_time'] : 10;
+    $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
+
+    $update_data = [
+      'end_at'  => $current_datetime,
+      'upload_answer_sheet_start_time'  => $upload_answer_sheet_start_time,
+      'upload_answer_sheet_end_time' => $upload_answer_sheet_end_time,
+      'updated_by' => Auth::user()->id
+    ];
+    AssignExamStudentModel::where('assign_exam_student_id', $exam_session['assign_exam_student_id'])->update($update_data);
     $result_publish_type = ExaminationModel::where('examination_id', '=', $examination_id)->first(['result_publish_type'])->result_publish_type;
 
     // Get examination_configuration_id from examination table

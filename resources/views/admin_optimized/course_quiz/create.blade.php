@@ -170,7 +170,7 @@
 							</div>
 						</div>
 
-						<div class="row">
+						{{-- <div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date<span class="text-danger">*</span></label>
@@ -191,7 +191,7 @@
 									
 								</div>
 							</div>							
-						</div>
+						</div> --}}
 
 						<div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
