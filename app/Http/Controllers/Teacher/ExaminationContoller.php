@@ -636,6 +636,9 @@ class ExaminationContoller extends Controller
           ->groupBy('e.examination_id')
           ->first();      
       //dd($this->data['exam_details']);
+      if(empty($this->data['exam_details'])){
+        return redirect()->back()->withInput()->with('error', trans('flash.teacheNotAlloted'));
+      }
 
       // $this->data['result_details'] = AssignExamTeacherStudentModel::where('examination_id', $id)
       //   ->where('paper_checking_status', 'c')
