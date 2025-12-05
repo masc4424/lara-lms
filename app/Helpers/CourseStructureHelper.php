@@ -359,7 +359,21 @@ class CourseStructureHelper
 
                                                           if($content['code'] =='quiz' || $content['code'] == 'assignment'){
 
-                                                            CourseStructureHelper::$html .= '<a href="javascript:void(0);" 
+                                                            $scheduleExists = DB::table('adm_tran_examination_lesson_plan_schedule')
+                                                                ->where('examination_id', $content['media_content'])
+                                                                ->where('course_structure_content_session_id', $content['course_structure_content_session_id'])
+                                                                ->where('is_active', 'y')
+                                                                ->exists();
+                                                            
+                                                            if($scheduleExists) {
+                                                                CourseStructureHelper::$html .= '<a href="javascript:void(0);" 
+                                                                                            class="dropdown-item disabled text-muted" 
+                                                                                            title="Schedule">
+                                                                                            Schedule
+                                                                                          </a>
+                                                                                          <div class="dropdown-divider"></div>';
+                                                            } else {
+                                                                CourseStructureHelper::$html .= '<a href="javascript:void(0);" 
                                                                                         class="form-open text-black ms-4" 
                                                                                         data-action="'.route($route_schedule,[$content['media_content'],$course_id,$content['course_structure_content_session_id']]).'"
                                                                                         data-template-id="'.$templateId.'" 
@@ -371,6 +385,7 @@ class CourseStructureHelper
                                                                                         
                                                                                   <div class="dropdown-divider"></div>';
 
+                                                            }
 
                                                             $edit_url = route($route_exam_edit,[$content['media_content'], $course_id, $parentId]);
                                                             CourseStructureHelper::$html .=  '<a href="'.$edit_url.'" 
