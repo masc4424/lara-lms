@@ -28,6 +28,7 @@ class AssignmentExamController extends Controller
 
   public function index(Request $request)
   {
+    
     if ($request->ajax()) {
       $results = ExaminationModel::from('adm_tran_examination as e')
         ->selectRaw("
@@ -41,8 +42,9 @@ class AssignmentExamController extends Controller
           ec.total_marks,
           c.title,
           COUNT(DISTINCT aes.student_id) AS total_student,
-          COUNT(DISTINCT aes1.student_id) AS total_student_give_exam,
-          SUM(IF(q.question_type_id = 6, 1, 0)) AS des_question
+          COUNT(DISTINCT if(aes.start_time IS NOT NULL,aes.student_id,null)) AS total_student_give_exam
+          -- COUNT(DISTINCT aes1.student_id) AS total_student_give_exam,
+          -- SUM(IF(q.question_type_id = 6, 1, 0)) AS des_question
       ")
       ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
       ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
@@ -61,7 +63,7 @@ class AssignmentExamController extends Controller
              ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
 
     })
-      ->leftJoin('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
+      /*->leftJoin('adm_tran_examination_question as eq', 'eq.examination_id', '=', 'e.examination_id')
       ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
           $join->on('aes1.examination_id', '=', 'e.examination_id')
               ->whereNotNull('aes1.start_time');
@@ -69,7 +71,7 @@ class AssignmentExamController extends Controller
       ->leftJoin('adm_tran_question as q', function ($join) {
           $join->on('q.question_id', '=', 'eq.question_id')
               ->where('q.question_type_id', '=', 6);
-      })
+      })*/
       
       ->where('e.exam_type', '=', 'a')
       ->where('aet.teacher_id', '=', Auth::User()->id)
