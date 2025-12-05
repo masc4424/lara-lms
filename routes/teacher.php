@@ -465,6 +465,7 @@ Route::group(['namespace' => 'Teacher', 'prefix' => 'teacher'], function()
 		Route::any('/template','CourseContainExamSetupController@template')->name('teacher.course_contain_exam_setup.template');
 		
 		Route::any('/edit/{id}/{cid?}/{lid?}','CourseContainExamSetupController@edit')->name('teacher.course_contain_exam_setup.edit');
+		Route::any('/schedule/{id}/{cid?}/{lid?}','CourseContainExamSetupController@scheduleQuizAssignment')->name('teacher.course_contain_exam_setup.scheduleQuizAssignment');
 
 		Route::any('/edit-assignment/{id}/{cid?}/{lid?}','CourseContainExamSetupController@assignmentEdit')->name('teacher.course_contain_exam_setup.assignmentEdit');
 		
