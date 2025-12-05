@@ -416,10 +416,18 @@ $('input[name="isRepetition"]').on('change', function (e) {
     });
   });
 
+  // Remove
+  // $(document).on('click', '.remove-repetition', function (e) {
+  //   e.preventDefault();
+  //   var $row = $(this).closest('.repetition-item');
+  //   $row.remove();
+  //   //$('#validation-form').validate().resetForm();
+  // });
   $(document).on('click', '.remove-repetition', function (e) {
     e.preventDefault();
     var $row = $(this).closest('.repetition-item');
     $row.remove();
+    // Recalculate total after removal
     totalRepetitions = $('.repetition-item').length;
   });
   });
