@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\URL;
 use Laravel\Passport\Client;
 
+use Carbon\Carbon;
+
 use DB;
 use Validator;
 use App\Models\Api\ExaminationModel;
@@ -157,9 +159,9 @@ class ExaminationController extends BaseController
 
         $start_time = $current_datetime;
         $duration_pending = $examDetails->duration_pending;
-        $upload_answer_sheet_start_time = date("H:i:s", strtotime('+'.(int)$duration_pending.' seconds', $start_time));
+        $upload_answer_sheet_start_time = Carbon::parse($start_time)->addSeconds((int)$duration_pending)->format('Y-m-d H:i:s');
         $max_answer_sheet_upload_time = $examDetails->max_answer_sheet_upload_time ? $examDetails->max_answer_sheet_upload_time : 10;
-        $upload_answer_sheet_end_time = date("H:i:s", strtotime('+'.(int)$max_answer_sheet_upload_time.' minutes', $upload_answer_sheet_start_time));
+        $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
 
         $update_data = [
           'start_time'  => $current_datetime,

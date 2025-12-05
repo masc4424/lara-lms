@@ -333,10 +333,9 @@ class OnlineExaminationController extends Controller
     $assign_exam_data_id = $assign_exam_data->assign_exam_student_id;
     if($assign_exam_data->start_time == NULL) {
       $start_time = $current_datetime;
-      $upload_answer_sheet_start_time = $exam_end_time;
+      $upload_answer_sheet_start_time = $exam_end_time->format('Y-m-d H:i:s');
       $max_answer_sheet_upload_time = $exam_session['max_answer_sheet_upload_time'] ? $exam_session['max_answer_sheet_upload_time'] : 10;
-      $upload_answer_sheet_end_time = date("H:i:s", strtotime('+'.(int)$max_answer_sheet_upload_time.' minutes', $upload_answer_sheet_start_time));
-
+      $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
       $update_data = [
         'start_time'  => $current_datetime,
         'upload_answer_sheet_start_time'  => $upload_answer_sheet_start_time,
@@ -898,7 +897,7 @@ class OnlineExaminationController extends Controller
 
     $upload_answer_sheet_start_time = $current_datetime;
     $max_answer_sheet_upload_time = $exam_session['max_answer_sheet_upload_time'] ? $exam_session['max_answer_sheet_upload_time'] : 10;
-    $upload_answer_sheet_end_time = date("H:i:s", strtotime('+'.(int)$max_answer_sheet_upload_time.' minutes', $upload_answer_sheet_start_time));
+    $upload_answer_sheet_end_time = Carbon::parse($upload_answer_sheet_start_time)->addMinutes((int)$max_answer_sheet_upload_time)->format('Y-m-d H:i:s');
 
     $update_data = [
       'end_at'  => $current_datetime,
