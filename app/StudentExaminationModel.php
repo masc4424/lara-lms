@@ -245,7 +245,7 @@ class StudentExaminationModel extends Model
 		cscs.course_structure_content_session_id,
 		elps.end_time as exam_end_at,
 		elps.max_instruction_page_time,
-
+    elps.max_answer_sheet_upload_time,
 		IFNULL(adm_tran_examination.duration,
 		TIMESTAMPDIFF(minute,  elps.start_time, elps.end_time)) as duration,
     

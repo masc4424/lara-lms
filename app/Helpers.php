@@ -635,3 +635,20 @@ function getUserTypeByAPI($id)
 {
   return User::find($id)->user_type_mobile;
 }
+
+function getMimeFromExtension($filename)
+{
+  $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+  $map = [
+    'pdf' => 'application/pdf',
+    'jpg' => 'image/jpeg',
+    'jpeg' => 'image/jpeg',
+    'png' => 'image/png',
+    'gif' => 'image/gif',
+    'doc' => 'application/msword',
+    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ];
+
+  return $map[$ext] ?? 'application/octet-stream';
+}
