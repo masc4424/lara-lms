@@ -180,6 +180,7 @@
               @if($questions->where('group_name', '!=', '')->count() > 0)
                 <tr>
                   <th class="border text-center align-middle" style="min-width: 200px;" rowspan="2">Student</th>
+                  <th class="border text-center align-middle" style="min-width: 80;" rowspan="2">Evaluator Total</th>
                   <th class="border text-center align-middle" style="min-width: 80px;" rowspan="2">Total</th>
                   @foreach($questions->groupBy('group_name') as $groupName => $groupQuestions)
                     @if(!empty($groupName))
@@ -236,17 +237,23 @@
                       @endif
                     </div>
                   </td>
+
+                  @php
+                    // Get scrutinizer max weightage for this student
+                    $evaluatorMarks = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
+                    $scrutinizerMax = $scutinizer_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
+                    
+                    // If scrutinizer hasn't marked yet, fall back to evaluator's max
+                    if ($scrutinizerMax == 0 && $evaluatorStudent) {
+                        $scrutinizerMax = $evaluatorMarks;
+                    }
+                  @endphp
+
+                  <td class="border text-center total-marks-cell @if($evaluatorMarks !=$scrutinizerMax) text-danger fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
+                      {{ formatNumber($evaluatorMarks) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
+                  </td>
                   
-                  <td class="border text-center total-marks-cell" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
-                      @php
-                          // Get scrutinizer max weightage for this student
-                          $scrutinizerMax = $scutinizer_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
-                          
-                          // If scrutinizer hasn't marked yet, fall back to evaluator's max
-                          if ($scrutinizerMax == 0 && $evaluatorStudent) {
-                              $scrutinizerMax = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
-                          }
-                      @endphp
+                  <td class="border text-center total-marks-cell @if($evaluatorMarks !=$scrutinizerMax) text-success fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
                       {{ formatNumber($scrutinizerMax) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
                   </td>
                   
