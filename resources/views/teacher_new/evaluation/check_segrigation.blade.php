@@ -50,9 +50,9 @@
         <h5 class="mb-0">Evaluator Section</h5>
         <small class="text-muted">
           Evaluator:{{ \App\Models\User::find($top_sheet_details->evaluator)->full_name ?? 'N/A' }}
-        @if(Auth::user()->id == $top_sheet_details->evaluator)
+          @if(Auth::user()->id == $top_sheet_details->evaluator)
           <span class="badge bg-primary ms-2">You</span>
-        @endif
+          @endif
         </small>
       </div>
     </div>
@@ -60,7 +60,7 @@
     <div class="card-body p-0">
       @if(count($teacher_student) > 0)
         <div class="card-datatable table-responsive text-nowrap">
-          <table id="datatable_evaluator" class="datatables-basic table role-evaluation-table" 
+          <table id="datatable_evaluator" class="datatables-basic table table-bordered role-evaluation-table" 
                 data-role-id="1" data-can-edit="true">
             <thead>
               @if($questions->where('group_name', '!=', '')->count() > 0)
