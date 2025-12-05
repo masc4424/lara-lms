@@ -1273,4 +1273,5 @@ return [
     'Credit' => 'Credit',
     'ShowFilesseat_matrix'=> 'Show File Room Allotment',
     'returned' => 'Returned',
+    'Expected' => 'Expected',
 ];

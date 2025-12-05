@@ -106,13 +106,14 @@
                         <small class="text-muted">{{ $student->identification_number ?? 'N/A' }}</small>
                       </div>
                     </div>
-                    @if($top_sheet_details->evaluator_recept_date && !$top_sheet_details->evaluator_submition_date && Auth::user()->id == $top_sheet_details->evaluator )
-                    <a href="javascript:void(0);" class="form-open" 
-                      data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                      data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                      data-exam="Bulk Paper Checking">
-                      <i class="ti ti-edit me-sm-1"></i>
-                    </a>
+                    
+                    @if($top_sheet_details->evaluator_recept_date && $top_sheet_details->evaluator_expected_submition_date && Auth::id() == $top_sheet_details->evaluator && now() <= $top_sheet_details->evaluator_expected_submition_date || now() <= $top_sheet_details->evaluator_submition_date)
+                      <a href="javascript:void(0);" class="form-open" 
+                        data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
+                        data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
+                        data-exam="Bulk Paper Checking">
+                        <i class="ti ti-edit me-sm-1"></i>
+                      </a>
                     @endif
                   </div>
                 </td>
@@ -225,13 +226,13 @@
                         </div>
                       </div>
                       
-                      @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && Auth::user()->id == $top_sheet_details->scrutinizer )
-                      <a href="javascript:void(0);" class="form-open" 
-                        data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                        data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                        data-exam="Bulk Paper Checking">
-                        <i class="ti ti-edit me-sm-1"></i>
-                      </a>
+                      @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && Auth::user()->id == $top_sheet_details->scrutinizer && now() <= $top_sheet_details->scrutinizer_expected_submition_date || now() <= $top_sheet_details->scrutinizer_submition_date)
+                        <a href="javascript:void(0);" class="form-open" 
+                          data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
+                          data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
+                          data-exam="Bulk Paper Checking">
+                          <i class="ti ti-edit me-sm-1"></i>
+                        </a>
                       @endif
                     </div>
                   </td>
@@ -379,7 +380,7 @@
                       </div>
                     </div>
  
-                    @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date  && Auth::user()->id == $top_sheet_details->head_examiner)
+                    @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date  && Auth::user()->id == $top_sheet_details->head_examiner && now() <= $top_sheet_details->head_examiner_expected_submition_date || now() <= $top_sheet_details->head_examiner_submition_date)
                     <a href="javascript:void(0);" class="form-open" 
                       data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
                       data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
