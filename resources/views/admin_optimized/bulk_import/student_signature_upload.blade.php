@@ -56,7 +56,7 @@
     </ul>
 </div>
 @endif
-<form action="{{ route('bulkimport.profileImageUpload', ['slug' => $slug]) }}" name="user-form" method="POST" id="user-form" enctype="multipart/form-data">
+<form action="{{ route('bulkimport.studentSignatureUpload', ['slug' => $slug]) }}" name="user-form" method="POST" id="user-form" enctype="multipart/form-data">
   @csrf
   <div class="row mt-sm-n4">
     <div class="col-12">

@@ -1751,4 +1751,6 @@ return [
     'ShowFilesseat_matrix'=> 'Show File Room Allotment',
     'returned' => 'Returned',
     'Expected' => 'Expected',
+    'student_signature_data' => 'student signature',
+    'ShowFilesstudent_signature_data' => 'Student Signature',
 ];

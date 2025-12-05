@@ -1060,6 +1060,13 @@ class BulkImportContoller extends Controller
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                     }
+                    if ($row->slug == 'student_signature_data') {
+                        $btn .= '
+                                <form class="form-delete" id="formdelete'.$row->bulk_import_details_id.'" data-title="'.$row->c1.'" action="'.route("bulkimport.student_signature_data_delete", $row->bulk_import_details_id).'" method="POST">
+                                  '.csrf_field().'
+                                  <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                </form>';
+                    }
                     $btn .= '</div></div>';
 
 
