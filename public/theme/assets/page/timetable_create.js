@@ -809,9 +809,10 @@ window.onload = (function () {
                         }
                     });
                 } else {
+                    // ADD THIS: Handle success: false responses
                     Swal.fire({
                         title: 'Error!',
-                        text: response.message || 'Something went wrong',
+                        html: (response.message || 'Something went wrong').replace(/\n/g, '<br>'),
                         icon: 'error',
                         confirmButtonText: 'OK',
                         customClass: { confirmButton: 'btn btn-primary' }
@@ -845,9 +846,15 @@ window.onload = (function () {
                         customClass: { confirmButton: 'btn btn-primary' }
                     });
                 } else {
+                    // ADD THIS: Handle other error responses with message
+                    var errorMessage = 'Something went wrong. Please try again.';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    }
+                    
                     Swal.fire({
                         title: 'Error!',
-                        text: 'Something went wrong. Please try again.',
+                        html: errorMessage.replace(/\n/g, '<br>'),
                         icon: 'error',
                         confirmButtonText: 'OK',
                         customClass: { confirmButton: 'btn btn-primary' }

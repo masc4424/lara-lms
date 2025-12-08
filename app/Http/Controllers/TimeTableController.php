@@ -420,7 +420,7 @@ class TimeTableController extends Controller
             }
             
             $description = Course::find($request->course_id)->title ?? 'Timetable Class';
-            
+            // dd(123);
             // For each selected period
             foreach ($selectedPeriods as $selectedPeriod) {
                 $dayCode = $selectedPeriod['day_code'];
@@ -448,6 +448,7 @@ class TimeTableController extends Controller
                 // Create a routine for each date
                 foreach ($datesForDay as $date) {
                     try {
+                        // dd(123);
                         // Create routine header
                         $saveData = [
                             'routine_type' => $request->class_mode,
@@ -468,10 +469,13 @@ class TimeTableController extends Controller
                             'omp_details_id' => $omp_details_id,
                             'client_id' => Auth::User()->client_id,
                             'created_by' => Auth::User()->id,
-                            'is_timetable_generated' => 'y', // Flag to identify timetable-generated routines
+                            'created_at' => now(),
+                            'updated_at' => now(),
                         ];
+                        // dd($saveData);
                         
                         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+                        // dd($routineInsertId);
                         
                         if (!$routineInsertId) {
                             $failedCount++;
@@ -528,7 +532,7 @@ class TimeTableController extends Controller
                         if (!empty($group_input_data)) {
                             RoutineHeaderGroup::insert($group_input_data);
                         }
-                        
+                        // dd(123);
                         // Check for conflicts
                         $result = RoutineHeaderModel::conflictCheck($routineInsertId);
                         
@@ -552,6 +556,7 @@ class TimeTableController extends Controller
                                 'conflict_details' => $getConflictDetails
                             ];
                         } else {
+                            $this->CreateRoutineByInsertId($routineInsertId);
                             $successCount++;
                             ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
                             ActivityLog::create_activity_log('create', 'Routine Day', '-100');
@@ -574,6 +579,7 @@ class TimeTableController extends Controller
             
             // Prepare response
             if ($successCount > 0) {
+                // dd(123);
                 $message = "Successfully created {$successCount} routine(s).";
                 
                 if ($failedCount > 0) {
@@ -619,6 +625,7 @@ class TimeTableController extends Controller
                 return redirect()->route('timetable.index');
                 
             } else {
+                // dd(123);
                 DB::rollback();
                 
                 $errorMessage = "Failed to create any routines.";
@@ -639,7 +646,7 @@ class TimeTableController extends Controller
                     return response()->json([
                         'success' => false,
                         'message' => $errorMessage
-                    ], 422);
+                    ], 200);
                 }
                 
                 $validator->after(function ($validator) use ($errorMessage) {
@@ -665,6 +672,82 @@ class TimeTableController extends Controller
     
     return view(theme_admin.'.time_table.create',$this->data);
   }
+
+    public function CreateRoutineByInsertId($routineInsertId)
+    {
+
+    
+            
+        /* Insert Routine data */
+        DB::statement("
+        INSERT INTO adm_tran_routine(
+            routine_header_id
+            ,routine_type
+            ,online_platform
+            ,routine_categories
+            ,program_id
+            ,course_id
+            ,category_id
+            
+            ,user_id
+            ,class_joining_link
+            ,location
+            ,description
+            ,client_id
+            ,date
+            ,start_time
+            ,end_time
+            ,created_by
+            )
+
+            SELECT
+            t1.routine_header_id,
+            t1.routine_type,
+            t1.online_platform,
+            t1.routine_categories,
+            t1.program_id,
+            t1.course_id,
+            t1.category_id,
+            t1.user_id,
+            t1.class_joining_link,
+            t1.location,
+            t1.description,
+            t1.client_id,
+            DATE_ADD(
+            t1.start_date,
+            INTERVAL(t2.id -1) DAY
+            ) AS dt,
+            DATE_ADD(
+            rd.start_time,
+            INTERVAL 1 MINUTE
+            ) AS start_time,
+            rd.end_time,
+            t1.created_by
+            FROM
+            adm_tran_routine_header AS t1
+            JOIN adm_incr AS t2
+            ON
+            t2.id <= DATEDIFF(t1.end_date, t1.start_date) + 1
+            JOIN adm_tran_routine_day AS rd
+            ON
+            rd.routine_header_id = t1.routine_header_id AND LOWER(
+            DATE_FORMAT(
+                DATE_ADD(
+                    t1.start_date,
+                    INTERVAL(t2.id -1) DAY
+                ),
+                '%a'
+            )
+            ) = LOWER(rd.day_name)
+            WHERE
+            t1.routine_header_id = $routineInsertId
+            ORDER BY
+            `dt` ASC;"
+        );
+
+        return true;
+            
+    }
   
   public function checkExistingMapping(Request $request)
   {
