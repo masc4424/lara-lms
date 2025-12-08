@@ -1150,8 +1150,8 @@ class StudentExaminationModel extends Model
 			
 		}
 
-		// Exclude exams where start_time is null
 		$sql_obj = $sql_obj->whereNotNull('elps.start_time');
+		$sql_obj = $sql_obj->whereNotNull('elps.end_time');
 
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, elps.start_time, adm_tran_examination.have_grace_time, adm_tran_examination.grace_time, elps.end_time, adm_tran_examination.is_fixed_end_time, adm_tran_examination.instruction, adm_tran_examination.result_publish_type, adm_tran_examination.publish_time, asgn_exm.assign_exam_student_id,asgn_exm.start_time as exam_start_time, asgn_exm.is_paused, COALESCE(asgn_exm.time_elapsed,0), asgn_exm.attendence_status_in_centre, asgn_exm.end_at as exam_end_at,
 		IFNULL(adm_tran_examination.duration,TIMESTAMPDIFF(minute, elps.start_time, elps.end_time)) as duration,
