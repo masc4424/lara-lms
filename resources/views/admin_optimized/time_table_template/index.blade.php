@@ -44,33 +44,46 @@
     @endif
     @php Session::forget('success'); Session::forget('error'); @endphp
 @endif
-
-
-<div class="card text-center p-5 mb-5">
-    <div class="card-body d-flex flex-column align-items-center justify-content-center m-5 p-5">
-        <h5 class="mb-1">{{ __('adminstaticword.Time') }} {{ __('adminstaticword.Table') }} type</h5>
+  @if ( $count <= 0)
+    <div class="card text-center p-5 mb-5">
+      <div class="card-body d-flex flex-column align-items-center justify-content-center m-5 p-5">
+        <h5 class="mb-1">{{ __('adminstaticword.Time') }}{{ __('adminstaticword.Table') }} {{ __('adminstaticword.Template') }}</h5>
         <p class="mt-2 mb-4">Define a Time Table</p>
-            <a href="{{ route('time_table_template.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> {{ __('adminstaticword.Time') }} {{ __('adminstaticword.Table') }}
-            </a>
+        <a href="{{ route('time_table_template.create') }}" class="btn btn-primary">
+          <i class="fas fa-plus"></i> {{ __('adminstaticword.Time') }}{{ __('adminstaticword.Table') }} {{ __('adminstaticword.Template') }}
+        </a>
+      </div>
     </div>
-</div>
-
-<div class="card">
-  <div class="card-datatable table-responsive" data-ajax-url="{{route('routine.route_schedule')}}" data-page="{{__('adminstaticword.Routine')}} {{__('adminstaticword.Schedule')}}">
-    <table class="datatables-ajax table">
-      <thead>
-        <tr>
-          <th>{{ __('adminstaticword.Name') }}</th>
-          <th>No. OF WORKING DAYS</th>
-          <th>SLOTS</th>
-          <th>STATUS</th>
-          <th>ACTIONS</th>
-        </tr>
-      </thead>
-    </table>
-  </div>
-</div>
+  @endif
+  @if ( $count > 0)
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex align-items-md-end align-items-sm-start align-items-center justify-content-md-between justify-content-start flex-md-row flex-column gap-4 mb-3">
+          <h5 class="card-header">{{ __('adminstaticword.Time') }}{{ __('adminstaticword.Table') }} {{ __('adminstaticword.Template') }}</h5>
+          {{-- @if(permissionCheck(['route_schedule.create'])) --}}
+          <a href="{{ route('time_table_template.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> {{ __('adminstaticword.Time') }}{{ __('adminstaticword.Table') }} {{ __('adminstaticword.Template') }}
+          </a>
+          {{-- @endif --}}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-datatable table-responsive" data-ajax-url="{{route('routine.route_schedule')}}" data-page="{{__('adminstaticword.Routine')}} {{__('adminstaticword.Schedule')}}">
+        <table class="datatables-ajax table">
+          <thead>
+            <tr>
+              <th>{{ __('adminstaticword.Name') }}</th>
+              <th>No. OF WORKING DAYS</th>
+              {{--  <th>SLOTS</th> --}}
+              <th>STATUS</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+  @endif
 @endsection
 
 

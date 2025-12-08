@@ -296,8 +296,6 @@ class TimeTableController extends Controller
         }
         
         if($validator->fails()) {
-                \Log::error('Timetable Validation Errors:', $validator->errors()->toArray());
-
             if($request->ajax()) {
                 return response()->json([
                     'success' => false,
