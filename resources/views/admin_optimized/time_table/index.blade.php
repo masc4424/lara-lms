@@ -217,11 +217,11 @@
              placeholder="Select Date Range" style="width: 300px;" readonly>
     </div>
     <div>
-      @if(permissionCheck(['routine.create']))
-        <a href="{{route('routine.create')}}" class="btn btn-primary">
+      {{-- @if(permissionCheck(array_value: ['routine.create'])) --}}
+        <a href="{{route('timetable.create')}}" class="btn btn-primary">
           <i class="ti ti-plus me-1"></i> Add New Table
         </a>
-      @endif
+      {{-- @endif --}}
     </div>
   </div>
 </div>

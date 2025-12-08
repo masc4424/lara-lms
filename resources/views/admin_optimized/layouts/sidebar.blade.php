@@ -403,6 +403,15 @@
         </a>
       </li>
       @endif
+
+      {{-- @if(permissionCheck(['routine','All Permission'])) --}}
+      <li class="menu-item {{ Nav::isRoute(['timetable.index','timetable.create']) }}">
+        <a href="{{route('timetable.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-clock"></i>
+          <div data-i18n="{{ __('adminstaticword.TimeTable') }}">{{ __('adminstaticword.TimeTable') }}</div>
+        </a>
+      </li>
+      {{-- @endif --}}
     </ul>
   </li>
   @endif

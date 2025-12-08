@@ -28,87 +28,72 @@ class TimeTableTemplateController extends Controller
   
 	public function index(Request $request)
 	{
-			if ($request->ajax()) {
-					$data = RoutineTemplateHeaderModel::select(
-									'adm_tran_routine_tamplate_header.*',
-									DB::raw('COUNT(rtd.routine_tamplate_details_id) as slots')
-							)
-							->leftJoin('adm_tran_routine_tamplate_details as rtd', function($join) {
-									$join->on('rtd.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id');
-							})
-							->where('adm_tran_routine_tamplate_header.client_id', Auth::user()->client_id)
-							->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id');
-					
-					return DataTables::of($data)
-							->addColumn('working_days', function($row) {
-									$workingDays = 0;
-									$days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-									
-									foreach ($days as $day) {
-											if ($row->$day == 'y') {
-													$workingDays++;
-											}
-									}
-									return $workingDays;
-							})
-							->editColumn('status', function ($row) {
-									if ($row->is_active == 'y') {
-											return '<span class="badge bg-label-success">Active</span>';
-									} else {
-											return '<span class="badge bg-label-danger">Inactive</span>';
-									}
-							})
-							->addColumn('action', function ($row) {
-									$statusAction = $row->is_active == 1 
-											? '<a class="dropdown-item text-danger change-status" href="javascript:void(0);" data-id="' . $row->routine_tamplate_header_id . '" data-status="0">
-													<i class="ti ti-toggle-left me-2"></i>
-													<span>Deactivate</span>
-											</a>'
-											: '<a class="dropdown-item text-success change-status" href="javascript:void(0);" data-id="' . $row->routine_tamplate_header_id . '" data-status="1">
-													<i class="ti ti-toggle-right me-2"></i>
-													<span>Activate</span>
-											</a>';
-									
-									return '
-									<div class="d-flex align-items-center justify-content-center">
-											<div class="dropdown">
-													<button type="button" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-															<i class="ti ti-dots-vertical text-primary"></i>
-													</button>
-													<div class="dropdown-menu dropdown-menu-end">
-															<a class="dropdown-item edit-record" href="" data-id="' . $row->routine_tamplate_header_id . '">
-																	<i class="ti ti-pencil me-2"></i>
-																	<span>Edit</span>
-															</a>
-															' . $statusAction . '
-															<div class="dropdown-divider"></div>
-															<a class="dropdown-item text-danger delete-record" href="javascript:void(0);" data-id="' . $row->routine_tamplate_header_id . '">
-																	<i class="ti ti-trash me-2"></i>
-																	<span>Delete</span>
-															</a>
-													</div>
-											</div>
-											<a href="" class="btn btn-sm" data-bs-toggle="tooltip" title="Edit">
-													<i class="ti ti-pencil text-primary"></i>
-											</a>
-									</div>
-									';
-							})
-							->rawColumns(['status', 'action'])
-							->make(true);
-			}
+		if ($request->ajax()) {
+				$data = RoutineTemplateHeaderModel::select(
+								'adm_tran_routine_tamplate_header.*',
+								DB::raw('COUNT(rtd.routine_tamplate_details_id) as slots')
+						)
+						->leftJoin('adm_tran_routine_tamplate_details as rtd', function($join) {
+								$join->on('rtd.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id');
+						})
+						->where('adm_tran_routine_tamplate_header.client_id', Auth::user()->client_id)
+						->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id');
+				
+				return DataTables::of($data)
+						->addColumn('working_days', function($row) {
+								$workingDays = 0;
+								$days = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+								
+								foreach ($days as $day) {
+										if ($row->$day == 'y') {
+												$workingDays++;
+										}
+								}
+								return $workingDays;
+						})
+						->editColumn('status', function ($row) {
+								if ($row->is_active == 'y') {
+										return '<span class="badge bg-label-success">Active</span>';
+								} else {
+										return '<span class="badge bg-label-danger">Inactive</span>';
+								}
+						})
+						->addColumn('action', function ($row) {
+								
+								
+								return '
+								<div class="d-flex align-items-center justify-content-center">
+										<div class="dropdown">
+												<button type="button" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+														<i class="ti ti-dots-vertical text-primary"></i>
+												</button>
+												<div class="dropdown-menu dropdown-menu-end">
+														<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_tamplate_header_id.'" data-action="'.route('time_table_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
+														<div class="dropdown-divider"></div>
+														<form class="form-delete" id="form_delete_'.$row->routine_tamplate_header_id.'" data-title="'.$row->name.'" action="'.route("time_table_template.delete",$row->routine_tamplate_header_id).'" method="post">
+																'.csrf_field().'
+															<button type="submit" class="dropdown-item text-danger">Delete</button>
+														</form>
+												</div>
+										</div>
+								</div>
+								';
+						})
+						->rawColumns(['status', 'action'])
+						->make(true);
+		}
 
-			$this->data['count'] = RoutineTemplateHeaderModel::select(
-									'adm_tran_routine_tamplate_header.*',
-									DB::raw('COUNT(rtd.routine_tamplate_details_id) as slots')
-							)
-							->leftJoin('adm_tran_routine_tamplate_details as rtd', function($join) {
-									$join->on('rtd.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id');
-							})
-							->where('adm_tran_routine_tamplate_header.client_id', Auth::user()->client_id)
-							->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id')->count();
+		$this->data['count'] = RoutineTemplateHeaderModel::select(
+								'adm_tran_routine_tamplate_header.*',
+								DB::raw('COUNT(rtd.routine_tamplate_details_id) as slots')
+						)
+						->leftJoin('adm_tran_routine_tamplate_details as rtd', function($join) {
+								$join->on('rtd.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id');
+						})
+						->where('adm_tran_routine_tamplate_header.client_id', Auth::user()->client_id)
+						->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id')->count();
 
-			return view(theme_admin . '.time_table_template.index', $this->data);
+		return view(theme_admin . '.time_table_template.index', $this->data);
 	}
 
 	public function create(Request $request)
@@ -147,6 +132,13 @@ class TimeTableTemplateController extends Controller
                 $duration = intval($durations[$index]); 
                 $endCarbon = $startCarbon->copy()->addMinutes($duration);
                 
+                if($duration <= 0) {
+                    $validator->after(function ($validator) use ($index) {
+                        $validator->errors()->add('duration.' . $index, 
+                            'Duration must be greater than 0 for slot ' . ($index + 1));
+                    });
+                }
+                
                 if($endCarbon->day != $startCarbon->day) {
                     $validator->after(function ($validator) use ($index) {
                         $validator->errors()->add('duration.' . $index, 
@@ -162,6 +154,9 @@ class TimeTableTemplateController extends Controller
             }
         }
         
+        // Sort time slots by start time for better conflict detection
+        ksort($timeSlots);
+        
         foreach($timeSlots as $i => $slot1) {
             foreach($timeSlots as $j => $slot2) {
                 if($i < $j) { 
@@ -169,8 +164,6 @@ class TimeTableTemplateController extends Controller
                         $validator->after(function ($validator) use ($i, $j) {
                             $validator->errors()->add('start_time.' . $i, 
                                 'Time slot ' . ($i + 1) . ' conflicts with time slot ' . ($j + 1) . '. Please adjust the timing.');
-                            $validator->errors()->add('start_time.' . $j, 
-                                'Time slot ' . ($j + 1) . ' conflicts with time slot ' . ($i + 1) . '. Please adjust the timing.');
                         });
                     }
                 }
@@ -179,16 +172,11 @@ class TimeTableTemplateController extends Controller
 
         $clientSettings = ClientSettingsValueModel::where('client_id', Auth::user()->client_id)->first();
         if($clientSettings && $clientSettings->routine_start_time && $clientSettings->routine_end_time) {
-            foreach($startTimes as $index => $startTime) {
-                if(!isset($durations[$index])) {
-                    continue;
-                }
-                
-                $routineStartTime = strtotime($startTime);
-                $duration = intval($durations[$index]); 
-                $routineEndTime = strtotime('+' . $duration . ' minutes', $routineStartTime);
+            foreach($timeSlots as $index => $slot) {
                 $allowedStartTime = strtotime($clientSettings->routine_start_time);
                 $allowedEndTime = strtotime($clientSettings->routine_end_time);
+                $routineStartTime = $slot['start']->timestamp;
+                $routineEndTime = $slot['end']->timestamp;
                 
                 if($routineStartTime < $allowedStartTime) {
                     $validator->after(function ($validator) use ($index, $allowedStartTime) {
@@ -208,12 +196,37 @@ class TimeTableTemplateController extends Controller
             }
         }
 
+        // Check if validator has any errors before proceeding
         if ($validator->fails()) {
+            // Format errors for better display
+            $errorMessages = [];
+            foreach ($validator->errors()->toArray() as $field => $errors) {
+                // Extract row number from field name like "start_time.0"
+                if (str_contains($field, '.')) {
+                    $parts = explode('.', $field);
+                    if (is_numeric($parts[1])) {
+                        $rowNum = intval($parts[1]) + 1;
+                        foreach ($errors as $error) {
+                            $errorMessages[] = "Row {$rowNum}: {$error}";
+                        }
+                    } else {
+                        foreach ($errors as $error) {
+                            $errorMessages[] = $error;
+                        }
+                    }
+                } else {
+                    foreach ($errors as $error) {
+                        $errorMessages[] = $error;
+                    }
+                }
+            }
+            
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Validation failed',
-                    'errors' => $validator->errors()
+                    'message' => 'Please fix the following errors:',
+                    'errors' => $validator->errors(),
+                    'error_messages' => $errorMessages
                 ], 422);
             }
             
@@ -222,7 +235,7 @@ class TimeTableTemplateController extends Controller
                 ->withInput();
         }
 
-        DB::beginTransaction(); 
+        DB::beginTransaction();
         try {
             $saveData = [
                 'name' => $request->name, 
@@ -319,6 +332,61 @@ class TimeTableTemplateController extends Controller
     }
     return view(theme_admin.'.time_table_template.create',$this->data);
 	}
+
+	public function change_status(Request $request)
+  {
+		// if(!permissionCheck(['terms_update','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      $validator = Validator::make($request->all(), [
+          'id' => 'required',
+          'status' => 'required',
+      ]);
+      if($validator->fails()) {
+          return response()->json(['error' => trans('flash.UpdateError')]);
+      } else {
+          DB::beginTransaction();
+          try {
+              $data = RoutineTemplateHeaderModel::findOrFail($request->id);
+              $data->is_active = $request->status;
+              $data->save();
+              ActivityLog::create_activity_log('change status', 'Terms', $request->id);
+              DB::commit();
+							$status_change = ['module'=>__('adminstaticword.TimeTable'),'title'=>$data->name];
+              return response()->json(['success' => ($data->is_active == 'y') ? trans('flash.StatusActive', $status_change) : trans('flash.StatusInactive', $status_change)]);
+          }   
+          catch(Exception $e) {   
+              DB::rollback(); 
+              return back();
+          }
+      }
+    }
+  }
+
+	  public function delete(Request $request, $id)
+  {
+		// if(!permissionCheck(['terms_delete','All Permission'])) {
+    //   return response()->json(['error' => trans('flash.NoPermission')]);
+    // }
+    if($request->ajax()) {
+      DB::beginTransaction();
+			try {
+					$data = RoutineTemplateHeaderModel::findOrFail($id);
+					$det_data = RoutineTemplateDetailsModel::where('routine_tamplate_header_id', $id);
+					$old_data = $data;
+					$data->delete();
+					$det_data -> delete();
+          ActivityLog::create_activity_log('delete', 'TimeTable Template', $id);
+					DB::commit();
+					return \Response::json(['status' => 'true', 'success'=> trans('flash.Deleted',['module'=> 'TimeTable Template']), 'success_details'=> trans('flash.DeletedSuccessfully',['title'=>$old_data->name])]);
+			}   
+			catch(Exception $e) {   
+					DB::rollback(); 
+					return back();
+			}
+    }
+  }
         
 	public function slotCreate(Request $request)
 	{
