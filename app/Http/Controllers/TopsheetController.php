@@ -402,7 +402,7 @@ class TopsheetController extends Controller
         $last_active_sheet = $top_sheets->where('is_active', 'y')->last();
         $evaluation_details_completed = false;
         if ($last_active_sheet) {
-          $evaluation_details_completed = $last_active_sheet->evaluator && $last_active_sheet->evaluator_recept_date && $last_active_sheet->evaluator_expected_submition_date && $last_active_sheet->evaluator_submition_date;
+          $evaluation_details_completed = $last_active_sheet->evaluator && $last_active_sheet->evaluator_recept_date && $last_active_sheet->evaluator_submition_date;
         }
         $this->data['evaluation_details_completed'] = $evaluation_details_completed;
         // dd($this->data['evaluation_details_completed']);
@@ -410,7 +410,7 @@ class TopsheetController extends Controller
         
         $scrutiny_details_completed = false;
         if ($last_active_sheet) {
-          $scrutiny_details_completed = $last_active_sheet->scrutinizer && $last_active_sheet->scrutinizer_recept_date && $last_active_sheet->scrutinizer_expected_submition_date && $last_active_sheet->scrutinizer_submition_date;
+          $scrutiny_details_completed = $last_active_sheet->scrutinizer && $last_active_sheet->scrutinizer_recept_date && $last_active_sheet->scrutinizer_submition_date;
         }
         // $this->data['scrutiny_details_completed']   = $top_sheet->scrutinizer && $top_sheet->scrutinizer_recept_date && $top_sheet->scrutinizer_submition_date;
         $this->data['scrutiny_details_completed'] = $scrutiny_details_completed;
@@ -525,6 +525,36 @@ class TopsheetController extends Controller
       try {
         $topSheetDetail = TopSheetDetailModel::findOrFail($validated['top_sheet_details_id']);
 
+        if ($validated['section'] === 'evaluation' && $request->has('evaluator_submition_date') && !empty($validated['evaluator_submition_date']) && $request->has('evaluation_status') && $request->evaluation_status === 's') {
+          
+          $examination_id = DB::table('adm_tran_top_sheet_details')
+            ->join('adm_tran_exam_schedule_foil', 'adm_tran_top_sheet_details.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+            ->join('adm_mst_examination_configuration', 'adm_tran_exam_schedule_foil.examination_schedule_details_id', '=', 'adm_mst_examination_configuration.examination_schedule_details_id')
+            ->join('adm_tran_examination', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+            ->where('adm_tran_top_sheet_details.top_sheet_details_id', $validated['top_sheet_details_id'])
+            ->value('adm_tran_examination.examination_id');
+
+          if ($examination_id) {
+            $evaluator_id = $topSheetDetail->evaluator;
+            
+            if ($evaluator_id) {
+              $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
+              $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
+              $expectedResult = $totalStudents * $totalQuestions;
+              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $evaluator_id)->count('result_details_tab_entry_id');
+
+              // Check if all marks are entered
+              if ($expectedResult != $actualResultCount) {
+                DB::rollBack();
+                return response()->json([
+                  'status' => 'error',
+                  'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+                ], 422);
+              }
+            }
+          }
+        }
+
         if ($validated['section'] === 'evaluation' && $request->has('evaluation_status') && $request->evaluation_status === 'rb' && $topSheetDetail->evaluation_status !== 'rb') {
           if (!empty($validated['evaluator_reback_date'])) {
             $topSheetDetail->evaluator_reback_date = Carbon::createFromFormat('d-m-Y H:i', $validated['evaluator_reback_date'])->format('Y-m-d H:i:s');
@@ -549,6 +579,36 @@ class TopsheetController extends Controller
           return response()->json(['status' => 'success', 'message' => 'Evaluator reback processed']);
         }
 
+        if ($validated['section'] === 'scrutiny' && $request->has('scrutinizer_submition_date') && !empty($validated['scrutinizer_submition_date']) && $request->has('scrutinizer_status') && $request->scrutinizer_status === 's') {
+          
+          $examination_id = DB::table('adm_tran_top_sheet_details')
+            ->join('adm_tran_exam_schedule_foil', 'adm_tran_top_sheet_details.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+            ->join('adm_mst_examination_configuration', 'adm_tran_exam_schedule_foil.examination_schedule_details_id', '=', 'adm_mst_examination_configuration.examination_schedule_details_id')
+            ->join('adm_tran_examination', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+            ->where('adm_tran_top_sheet_details.top_sheet_details_id', $validated['top_sheet_details_id'])
+            ->value('adm_tran_examination.examination_id');
+
+          if ($examination_id) {
+            $scrutinizer_id = $topSheetDetail->scrutinizer;
+            
+            if ($scrutinizer_id) {
+              $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
+              $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
+              $expectedResult = $totalStudents * $totalQuestions;
+              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $scrutinizer_id)->count('result_details_tab_entry_id');
+
+              // Check if all marks are entered
+              if ($expectedResult != $actualResultCount) {
+                DB::rollBack();
+                return response()->json([
+                  'status' => 'error',
+                  'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+                ], 422);
+              }
+            }
+          }
+        }
+
         if ($validated['section'] === 'scrutiny' && $request->has('scrutinizer_status') && $request->scrutinizer_status === 'rb' && $topSheetDetail->scrutinizer_status !== 'rb') {   
           if (!empty($validated['scrutinizer_reback_date'])) {
             $topSheetDetail->scrutinizer_reback_date = Carbon::createFromFormat('d-m-Y H:i', $validated['scrutinizer_reback_date'])->format('Y-m-d H:i:s');
@@ -571,6 +631,36 @@ class TopsheetController extends Controller
 
           DB::commit();
           return response()->json(['status' => 'success', 'message' => 'Scrutinizer reback processed']);
+        }
+
+        if ($validated['section'] === 'head_examiner' && $request->has('head_examiner_submition_date') && !empty($validated['head_examiner_submition_date']) && $request->has('head_examiner_status') && $request->head_examiner_status === 's') {
+          
+          $examination_id = DB::table('adm_tran_top_sheet_details')
+            ->join('adm_tran_exam_schedule_foil', 'adm_tran_top_sheet_details.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
+            ->join('adm_mst_examination_configuration', 'adm_tran_exam_schedule_foil.examination_schedule_details_id', '=', 'adm_mst_examination_configuration.examination_schedule_details_id')
+            ->join('adm_tran_examination', 'adm_mst_examination_configuration.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+            ->where('adm_tran_top_sheet_details.top_sheet_details_id', $validated['top_sheet_details_id'])
+            ->value('adm_tran_examination.examination_id');
+
+          if ($examination_id) {
+            $head_examiner_id = $topSheetDetail->head_examiner;
+            
+            if ($head_examiner_id) {
+              $totalQuestions = DB::table('adm_tran_examination_question')->where('examination_id', $examination_id)->count('examination_question_id');
+              $totalStudents = DB::table('adm_tran_assign_exam_student')->where('examination_id', $examination_id)->count('assign_exam_student_id');
+              $expectedResult = $totalStudents * $totalQuestions;
+              $actualResultCount = DB::table('adm_tran_result_details_tab_entry')->where('examination_id', $examination_id)->where('created_by', $head_examiner_id)->count('result_details_tab_entry_id');
+
+              // Check if all marks are entered
+              if ($expectedResult != $actualResultCount) {
+                DB::rollBack();
+                return response()->json([
+                  'status' => 'error',
+                  'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+                ], 422);
+              }
+            }
+          }
         }
 
         if ($validated['section'] === 'head_examiner' && $request->has('head_examiner_status') && $request->head_examiner_status === 'rb' && $topSheetDetail->head_examiner_status !== 'rb') {
