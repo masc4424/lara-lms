@@ -141,6 +141,10 @@ class LessonplanController extends BaseController
 
           $routineLessonPlanSession = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
 					                                              ->whereIn('lesson_plan_units_id', $request->unitIds)
+                                                        ->where(function ($q) use($request) {
+                                                          $q->where('partial_status', 'c')
+                                                            ->orWhere('routine_id', $request->classId);
+                                                        })
                                                         ->exists();
           if($routineLessonPlanSession)
           {
@@ -158,6 +162,10 @@ class LessonplanController extends BaseController
           }
       } else {
         $routineLessonPlanSession = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+                                                            ->where(function ($q) use($request) {
+                                                              $q->where('is_complete', 'c')
+                                                                ->orWhere('routine_id', $request->classId);
+                                                            })
                                                             ->exists();
         if($routineLessonPlanSession)
         {
@@ -256,18 +264,43 @@ class LessonplanController extends BaseController
 			}
 			else
 			{
+        $clientId = Auth::user()->client_id;
+        // ------------------------------------------------------------
+        // 2. Check lesson plan + class existence
+        // ------------------------------------------------------------
+        $hasLessonPlan = TeacherLessonPlanCourseSession::from('adm_tran_teacher_lesson_plan_course_session as tlpcs')
+            ->join('adm_tran_lesson_plan as lp', 'lp.lesson_plan_id', '=', 'tlpcs.lesson_plan_id')
+            ->where('tlpcs.client_id', $clientId)
+            ->where('tlpcs.teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+            ->exists();
+
+        $hasClass = RoutineModel::where('client_id', $clientId)
+            ->where('routine_id', $request->classId)
+            ->exists();
+
+        if (!$hasLessonPlan || !$hasClass) {
+            return $this->sendError('Invalid Lesson Plan ID or Class ID', 403);
+        }
+
 				$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
             ->where('routine_id', $request->classId)
-            ->first();
+            ->where('is_complete','c');
 
-				if ($lessonplan->partial_status === 'c') {
+				if ($lessonplan->count() > 0) {
 					return $this->sendError('Lesson Plan is already marked as complete', 400);
 				}
 
-				$lessonplan->partial_status = 'c';
-				$lessonplan->updated_by = Auth::id();
+        $update_data = [
+          'partial_status' => 'c',
+          'is_complete' => 'c',
+          'updated_by' => Auth::user()->id
+        ];
 
-				if ($lessonplan->save()) {
+        $update = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+            ->where('routine_id', $request->classId)->update($update_data);
+
+
+				if ($update) {
           /*Activity Log Start*/
           $logInfo['referral_id'] = Auth::user()->id;
           $logInfo['ip'] = $request->has('ip') ? $request->ip : NULL;
@@ -295,6 +328,7 @@ class LessonplanController extends BaseController
 			$validator = Validator::make($request->all(), [
 					'lessonPlanCourseSessionId' => 'required',
 					'classId' => 'required',
+          'unitIds' => 'array', // validated later conditionally
 					'incompleteReason' => 'required',
 			]);
 
@@ -302,36 +336,93 @@ class LessonplanController extends BaseController
 					return $this->sendError('Invalid Input', 403);
 			}
 
-			$lessonplan = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
-					->where('routine_id', $request->classId)
-					->first();
+      $clientId = Auth::user()->client_id;
+      // ------------------------------------------------------------
+      // 2. Check lesson plan + class existence
+      // ------------------------------------------------------------
+      $hasLessonPlan = TeacherLessonPlanCourseSession::from('adm_tran_teacher_lesson_plan_course_session as tlpcs')
+          ->join('adm_tran_lesson_plan as lp', 'lp.lesson_plan_id', '=', 'tlpcs.lesson_plan_id')
+          ->where('tlpcs.client_id', $clientId)
+          ->where('tlpcs.teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+          ->exists();
 
-			if ($lessonplan->partial_status !== 'c') {
-				$lessonplan->partial_status = 'p';
-				$lessonplan->updated_by = Auth::id();
+      $hasClass = RoutineModel::where('client_id', $clientId)
+          ->where('routine_id', $request->classId)
+          ->exists();
 
-				if ($lessonplan->save()) {
-						$reason = new LessonPlanReason();
-						$reason->routine_lesson_plan_session_id = $lessonplan->routine_lesson_plan_session_id;
-						$reason->reason = $request->input('incompleteReason');
-						$reason->client_id = Auth::user()->client_id;
-						$reason->created_by = Auth::id();
-						$reason->save();
+      if (!$hasLessonPlan || !$hasClass) {
+          return $this->sendError('Invalid Lesson Plan ID or Class ID', 403);
+      }
 
-						/* Activity Log Start */
-						$logInfo['referral_id'] = Auth::user()->id;
-						$logInfo['ip'] = $request->has('ip') ? $request->ip() : null;
-						$logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent() : null;
-						ActivityLog::create_activity_logAPI('Mark Incomplete', 'Lesson Plan', $logInfo);
-						/* Activity Log End */
+      // ------------------------------------------------------------
+      // 3. Count units under this lesion plan
+      // ------------------------------------------------------------
+      $unitsCount = DB::table('adm_tran_lesson_plan_units as lpu')
+          ->join('adm_tran_teacher_lesson_plan_course_session as tlpcs', 'tlpcs.lesson_plan_id', '=', 'lpu.lesson_plan_id')
+          ->where('tlpcs.teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+          ->count();
 
-						return $this->sendResponse('', '', 'array');
-				} else {
-						return $this->sendError('Update Failed', 500);
-				}
-			} else {
-      		return $this->sendError('Lesson plan is already in a complete state', 400);
-				}
+      // ------------------------------------------------------------
+      // 4. Conditional validation - unitIds required if units exist
+      // ------------------------------------------------------------
+      $rules = [];
+      if ($unitsCount > 0) {
+          $rules['unitIds'] = 'required|array|min:1';
+      }
+
+      $validator = Validator::make($request->all(), $rules);
+      if ($validator->fails()) {
+          return $this->sendError('unitIds is required', 403);
+      }
+
+      $update = 0;
+
+      if ($unitsCount > 0) {
+        $routineLessonPlanSession = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+					                                              ->whereIn('lesson_plan_units_id', $request->unitIds)
+                                                        ->where('partial_status','c')
+                                                        ->exists();
+        if($routineLessonPlanSession) {
+          return $this->sendError('Lesson plan is already in a complete state', 400);
+        } else {
+          $update_data = [
+            'partial_status' => 'c',
+            'updated_by' => Auth::user()->id
+          ];
+          $update = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+					                                              ->whereIn('lesson_plan_units_id', $request->unitIds)
+                                                        ->where('routine_id', $request->classId)
+                                                        ->update($update_data);
+        }
+      } else {
+        $update_data = [
+          'is_complete' => 'p',
+          'updated_by' => Auth::user()->id
+        ];
+        $update = RoutineLessonPlanSession::where('teacher_lesson_plan_course_session_id', $request->lessonPlanCourseSessionId)
+                                                        ->where('routine_id', $request->classId)
+                                                        ->update($update_data);
+      }
+
+      if($update)
+      {
+        // $reason = new LessonPlanReason();
+        // $reason->routine_lesson_plan_session_id = $lessonplan->routine_lesson_plan_session_id;
+        // $reason->reason = $request->input('incompleteReason');
+        // $reason->client_id = Auth::user()->client_id;
+        // $reason->created_by = Auth::id();
+        // $reason->save();
+        /* Activity Log Start */
+        $logInfo['referral_id'] = Auth::user()->id;
+        $logInfo['ip'] = $request->has('ip') ? $request->ip() : null;
+        $logInfo['user_agent'] = $request->has('user_agent') ? $request->user_agent() : null;
+        ActivityLog::create_activity_logAPI('Mark Incomplete', 'Lesson Plan', $logInfo);
+        return $this->sendResponse('', '', 'array');
+      }
+      else
+      {
+        return $this->sendError('Update Failed', 500);
+      }
     } catch (Exception $e) {
         return $this->sendError('Error: ' . $e->getMessage(), 500);
     }
