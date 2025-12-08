@@ -15,6 +15,7 @@ class RoutineHeaderModel extends Model
     protected $table = 'adm_tran_routine_header';
 
     protected $primaryKey = 'routine_header_id';
+    public $timestamps = false;
 
     protected $fillable = [
         'routine_type',
