@@ -102,8 +102,10 @@
                                     adm_tran_examination.result_publish_type,
                                     elps.result_process_status,
                                     CASE WHEN (elps.start_time > '".$current_datetime."') THEN 'upcoming'
+                                    WHEN (elps.start_time < '".$current_datetime."' 
+                                        AND COUNT(asgn_exm.assign_exam_student_id) > 0)
+                                    THEN 'completed'
                                     WHEN('".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
-                                    WHEN(elps.start_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) > 0) THEN 'completed'
                                     WHEN adm_tran_examination.grace_time IS NULL AND elps.end_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
                                     WHEN(adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
                                     END AS exam_scheduled_status");
