@@ -117,8 +117,8 @@ class CourseAssignmentController extends Controller
                    </form>
                    <div class="dropdown-divider"></div>';
       
-          $btn .= '<a href="' . route('teacher.assignments.student_summary', $row->examination_id) . '" class="dropdown-item">View Submissions</a>';
-      
+          // $btn .= '<a href="' . route('teacher.assignments.student_summary', $row->examination_id) . '" class="dropdown-item">View Submissions</a>'; 
+          $btn .= '<a href="' . route('teacher.examination.student_summary', [$row->media_content, $row->course_id]) . '" class="dropdown-item">View Submissions</a>';
           if (
               $row->result_process_status != 'c' &&
               now() > $row->end_at 
