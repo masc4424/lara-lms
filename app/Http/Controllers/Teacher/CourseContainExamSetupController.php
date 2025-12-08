@@ -405,6 +405,15 @@ class CourseContainExamSetupController extends Controller
             }
         }
       }
+      if(ExaminationConfigurationModel::where('client_id', Auth::User()->client_id)
+          ->where('configuration_name', $request->name)
+          ->where('is_template', 'n')
+          ->exists())
+      {
+          $validator->after(function ($validator){
+              $validator->errors()->add('name', 'Name already exists');
+          });
+      }
       
       if ($validator->fails()) {
         if($request->ajax())
@@ -651,6 +660,15 @@ class CourseContainExamSetupController extends Controller
                 break;
             }
         }
+      }
+      if(ExaminationConfigurationModel::where('client_id', Auth::User()->client_id)
+          ->where('configuration_name', $request->name)
+          ->where('is_template', 'n')
+          ->exists())
+      {
+          $validator->after(function ($validator){
+              $validator->errors()->add('name', 'Name already exists');
+          });
       }
 
       if ($validator->fails()) {
