@@ -39,203 +39,295 @@ class StudentSummaryController extends Controller
       $search = $request->search;
       try
       {
-        // Step 1: Subquery for t_s_status
-        $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
-        ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
-        ->join('adm_tran_assign_exam_teacher as et', function ($join) {
-            $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
-                ->where('et.teacher_id', Auth::User()->id);
-        })
-        ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
-
-          $join->on('elps.examination_id', '=', 'et.examination_id')
-  
-               ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
-  
-               ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id');
-  
-              //  ->orOn('elps.course_survey_header_id', '=', 'et.course_survey_header_id');
-  
-        })
-        ->select(
-            'ec.examination_configuration_id',
-            'adm_tran_examination.examination_id',
-            'adm_tran_examination.name',
-            'elps.start_time as SCHEDULE',
-            'adm_tran_examination.result_process_status',
-            DB::raw('ec.total_marks as marks'),
-            DB::raw('SUM(ec.duration) as duration')
-        )
-        ->groupBy('adm_tran_examination.examination_id')
-        ->having('adm_tran_examination.examination_id', $id);
-
-        $assign_exam_teacher_id = AssignExamTeacherModel::where('examination_id', $id)
-          ->where('teacher_id', Auth::User()->id)
-          ->value('assign_exam_teacher_id');
-        // dd($t_s_status);
-        // Step 2: Main Query
-        $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
-          ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
-          ->join('users as u', 'u.id', '=', 'aes.student_id')
-          ->where('u.user_type', '=', 's')
-            // Add joins for student ID and program name
-          ->leftJoin('adm_tran_program_student as ps', function($join) {
-              $join->on('ps.user_id', '=', 'aes.student_id')
-                  ->where('ps.is_active', '=', 'y');
+        // Check if exam_type is 'a' - use studentSummary logic
+        if ($exam_type == 'a') {
+          sleep(1);
+          
+          $examinations = DB::select("
+            SELECT 
+            t1.*,
+            CONCAT(SUM(rd.weightage),'/',t1.total_marks) as marks,
+            t1.evaluation_time
+            FROM 
+            (
+              SELECT
+              tc_al.assign_exam_teacher_student_id
+              ,tc_al.assign_exam_student_id
+              ,CONCAT(u.fname,' ',if(u.mname,CONCAT(u.mname,' '),''),u.lname) as name
+              ,u.email
+              ,u.identification_number as student_id
+              ,up.name as program_name
+              ,tc_al.paper_checking_status as is_active
+              ,'-' as ranking
+              ,t_s_status.marks as total_marks
+              ,aes.end_at
+              ,aes.start_time
+              ,aes.all_question_one_file_upload
+              ,t_s_status.result_process_status
+              ,tc_al.updated_at as evaluation_time
+              ,cs.section_id
+              FROM
+              adm_tran_assign_exam_teacher_student AS tc_al
+              JOIN adm_tran_assign_exam_student as aes on aes.assign_exam_student_id = tc_al.assign_exam_student_id
+              JOIN users as u on u.id = aes.student_id
+              
+              LEFT JOIN adm_tran_program_student as ps on ps.user_id = aes.student_id AND ps.is_active = 'y'
+              LEFT JOIN adm_mst_university_program as up on up.university_program_id = ps.university_program_id
+              
+              -- Student's course and section
+              INNER JOIN adm_tran_course_student as cs ON cs.user_id = aes.student_id 
+                AND cs.client_id = ".Auth::user()->client_id."
+                AND cs.is_active = 'y'
+              
+              -- Match with teacher's sections (removed assign_exam_teacher filter)
+              INNER JOIN adm_trn_course_user as cu ON cu.section_id = cs.section_id
+                AND cu.user_id = ".Auth::user()->id." 
+                AND cu.client_id = ".Auth::user()->client_id."
+                AND cu.is_active = 'y'
+              
+              LEFT JOIN adm_mst_section as sec ON sec.section_id = cs.section_id
+              
+              JOIN(
+                SELECT
+                  ec.examination_configuration_id,
+                  adm_tran_examination.examination_id,
+                  adm_tran_examination.name,
+                  elps.start_time AS SCHEDULE,
+                  adm_tran_examination.result_process_status,
+                  SUM(ec.total_marks) AS marks,
+                  SUM(ec.duration) AS duration
+                FROM
+                  adm_tran_examination
+                JOIN adm_mst_examination_configuration AS ec
+                ON
+                  ec.examination_configuration_id = adm_tran_examination.exam_configuration_id
+                JOIN adm_mst_examination_configuration_details AS ecd
+                ON
+                  ecd.examination_configuration_id = ec.examination_configuration_id
+                JOIN adm_tran_examination_lesson_plan_schedule as elps 
+                ON 
+                  elps.examination_id = adm_tran_examination.examination_id
+                GROUP BY
+                  adm_tran_examination.examination_id
+                HAVING
+                  adm_tran_examination.examination_id = ".$id." 
+              ) AS t_s_status
+              ON
+                t_s_status.examination_id = tc_al.examination_id
+              WHERE
+                tc_al.examination_id = ".$id."
+                " . ($search && isset($search['value']) && $search['value'] ? " AND u.fname LIKE '%".$search['value']."%'" : "") . "
+                " . ($section ? " AND cs.section_id = ".$section : "") . "
+                " . ($status == 'um' ? " AND tc_al.paper_checking_status = 'n' AND aes.end_at IS NOT NULL" : "") . "
+                " . ($status == 'ns' ? " AND tc_al.paper_checking_status = 'n' AND aes.end_at IS NULL" : "") . "
+                " . ($status == 'im' ? " AND tc_al.paper_checking_status = 'p'" : "") . "
+                " . ($status == 'c' ? " AND tc_al.paper_checking_status = 'c'" : "") . "
+            ) as t1 
+            LEFT JOIN adm_tran_result_details_tab_entry as rd ON rd.assign_exam_student_id = t1.assign_exam_student_id
+            GROUP BY t1.assign_exam_student_id
+            ORDER BY 
+              " . ($sort_by == 'name_asc' ? "t1.name ASC" : "") . "
+              " . ($sort_by == 'name_desc' ? "t1.name DESC" : "") . "
+              " . ($sort_by == 'score_asc' ? "SUM(rd.weightage) ASC" : "") . "
+              " . ($sort_by == 'score_desc' ? "SUM(rd.weightage) DESC" : "") . "
+              " . (!$sort_by ? "t1.is_active DESC" : "") . "
+          ");
+          // dd($examinations);
+          
+        } else {
+          // Original logic for other exam types
+          // Step 1: Subquery for t_s_status
+          $t_s_status = ExaminationModel::join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'adm_tran_examination.exam_configuration_id')
+          ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
+          ->join('adm_tran_assign_exam_teacher as et', function ($join) {
+              $join->on('et.examination_id', '=', 'adm_tran_examination.examination_id')
+                  ->where('et.teacher_id', Auth::User()->id);
           })
-          ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
-
-          ->joinSub($t_s_status, 't_s_status', function ($join) {
-              $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
-          })
-          ->leftJoin('adm_tran_result_details_tab_entry as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
-          ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
-            $join->on('cs.user_id', '=', 'aes.student_id')
-              ->where('cs.course_id', $id);
+          ->join('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+            $join->on('elps.examination_id', '=', 'et.examination_id')
+                ->orOn('elps.course_structure_content_session_id', '=', 'et.course_structure_content_session_id')
+                ->orOn('elps.routine_lesson_plan_session_id', '=', 'et.routine_lesson_plan_session_id');
           })
           ->select(
-              'tc_al.assign_exam_teacher_student_id',
-              'tc_al.assign_exam_student_id',
-              DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
-              'u.email',
-              'u.identification_number as student_id',
-              DB::raw("CONCAT(up.name, ' (', up.code, ')') as program_name"),
-              'tc_al.paper_checking_status as is_active',
-              DB::raw("'-' as ranking"),
-              't_s_status.marks as total_marks',
-              'aes.end_at',
-              'aes.start_time', 
-              'aes.all_question_one_file_upload',
-              't_s_status.result_process_status',
-              DB::raw("SUM(rd.weightage) as student_marks"),
-              DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
-              'tc_al.updated_at as evaluation_time'
+              'ec.examination_configuration_id',
+              'adm_tran_examination.examination_id',
+              'adm_tran_examination.name',
+              'elps.start_time as SCHEDULE',
+              'adm_tran_examination.result_process_status',
+              DB::raw('ec.total_marks as marks'),
+              DB::raw('SUM(ec.duration) as duration')
           )
-          ->where('tc_al.examination_id', $id)
-          ->where('tc_al.assign_exam_teacher__id', $assign_exam_teacher_id);
-          // dd($examinations);
-          if(isset($search['value']) && $search['value']) {
-            $examinations = $examinations->where('u.fname','like','%'.$search['value'].'%');
-          }
-          if($section) {
-            $examinations = $examinations->where('cs.section_id',$section);
-          }
-          if($status) {
-            if($status == 'um') {
-              $examinations = $examinations->where('tc_al.paper_checking_status','n')->whereNotNull('aes.end_at');
-            } else if($status == 'ns') {
-              $examinations = $examinations->where('tc_al.paper_checking_status','n')->whereNull('aes.end_at');
-            } else if($status == 'im') {
-              $examinations = $examinations->where('tc_al.paper_checking_status','p');
+          ->groupBy('adm_tran_examination.examination_id')
+          ->having('adm_tran_examination.examination_id', $id);
+
+          $assign_exam_teacher_id = AssignExamTeacherModel::where('examination_id', $id)
+            ->where('teacher_id', Auth::User()->id)
+            ->value('assign_exam_teacher_id');
+
+          // Step 2: Main Query
+          $examinations = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as tc_al')
+            ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+            ->join('users as u', 'u.id', '=', 'aes.student_id')
+            ->where('u.user_type', '=', 's')
+            ->leftJoin('adm_tran_program_student as ps', function($join) {
+                $join->on('ps.user_id', '=', 'aes.student_id')
+                    ->where('ps.is_active', '=', 'y');
+            })
+            ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'ps.university_program_id')
+            ->joinSub($t_s_status, 't_s_status', function ($join) {
+                $join->on('t_s_status.examination_id', '=', 'tc_al.examination_id');
+            })
+            ->leftJoin('adm_tran_result_details_tab_entry as rd', 'rd.assign_exam_student_id', '=', 'tc_al.assign_exam_student_id')
+            ->leftJoin('adm_tran_course_student as cs', function ($join) use ($id) {
+              $join->on('cs.user_id', '=', 'aes.student_id')
+                ->where('cs.course_id', $id);
+            })
+            ->select(
+                'tc_al.assign_exam_teacher_student_id',
+                'tc_al.assign_exam_student_id',
+                DB::raw("CONCAT(u.fname, ' ', IF(u.mname, CONCAT(u.mname, ' '), ''), u.lname) as name"),
+                'u.email',
+                'u.identification_number as student_id',
+                'up.name as program_name',
+                'tc_al.paper_checking_status as is_active',
+                DB::raw("'-' as ranking"),
+                't_s_status.marks as total_marks',
+                'aes.end_at',
+                'aes.start_time', 
+                'aes.all_question_one_file_upload',
+                't_s_status.result_process_status',
+                DB::raw("SUM(rd.weightage) as student_marks"),
+                DB::raw("CONCAT(SUM(rd.weightage), '/', t_s_status.marks) as marks"),
+                'tc_al.updated_at as evaluation_time'
+            )
+            ->where('tc_al.examination_id', $id)
+            ->where('tc_al.assign_exam_teacher__id', $assign_exam_teacher_id);
+
+            if(isset($search['value']) && $search['value']) {
+              $examinations = $examinations->where('u.fname','like','%'.$search['value'].'%');
+            }
+            if($section) {
+              $examinations = $examinations->where('cs.section_id',$section);
+            }
+            if($status) {
+              if($status == 'um') {
+                $examinations = $examinations->where('tc_al.paper_checking_status','n')->whereNotNull('aes.end_at');
+              } else if($status == 'ns') {
+                $examinations = $examinations->where('tc_al.paper_checking_status','n')->whereNull('aes.end_at');
+              } else if($status == 'im') {
+                $examinations = $examinations->where('tc_al.paper_checking_status','p');
+              } else {
+                $examinations = $examinations->where('tc_al.paper_checking_status','c');
+              }
+            }
+            $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
+            if($sort_by) {
+              if($sort_by == 'name_asc') {
+                $examinations = $examinations->orderBy('u.fname', 'ASC');
+              } else if($sort_by == 'name_desc') {
+                $examinations = $examinations->orderBy('u.fname', 'DESC');
+              } else if($sort_by == 'score_asc') {
+                $examinations = $examinations->orderBy('student_marks', 'ASC');
+              } else if($sort_by == 'score_desc') {
+                $examinations = $examinations->orderBy('student_marks', 'DESC');
+              }
             } else {
-              $examinations = $examinations->where('tc_al.paper_checking_status','c');
+              $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
             }
-          }
-          $examinations = $examinations->groupBy('tc_al.assign_exam_student_id');
-          if($sort_by) {
-            if($sort_by == 'name_asc') {
-              $examinations = $examinations->orderBy('u.fname', 'ASC');
-            } else if($sort_by == 'name_desc') {
-              $examinations = $examinations->orderBy('u.fname', 'DESC');
-            } else if($sort_by == 'score_asc') {
-              $examinations = $examinations->orderBy('student_marks', 'ASC');
-            } else if($sort_by == 'score_desc') {
-              $examinations = $examinations->orderBy('student_marks', 'DESC');
-            }
-          } else {
-            $examinations = $examinations->orderBy('tc_al.paper_checking_status', 'DESC');
-          }
-          $examinations = $examinations->get();
-          return DataTables::of($examinations)
-              ->addIndexColumn()
-              ->addColumn('student_id', function($row) {
-                    return $row->student_id ? $row->student_id : 'N/A';
-                })
-              ->addColumn('name', function($row) {
-                return '<div class="d-flex flex-column">
-                          <span class="emp_name text-truncate">'.$row->name.'</span>
-                          <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
-                        </div>';
+            $examinations = $examinations->get();
+        }
+
+        // Common DataTables response for both exam types
+        return DataTables::of($examinations)
+            ->addIndexColumn()
+            ->addColumn('student_id', function($row) {
+                  return $row->student_id ? $row->student_id : 'N/A';
               })
-              ->addColumn('email', function($row) {
-                  return $row->email;
-              })
-              ->addColumn('program_name', function($row) {
-                  return $row->program_name ? $row->program_name : 'N/A';
-              })
-              ->addColumn('marks', function($row) {
-                  return empty($row->marks) ? '-' : formatNumber($row->marks);
-              })
-              ->addColumn('evaluation_time', function($row) {
-                  return $row->evaluation_time 
-                      ? \Carbon\Carbon::parse($row->evaluation_time)->format('M d, Y h:i A') 
-                      : '-';
-              })
-              ->addColumn('is_active', function($row){
-                if($row->is_active == 'n')
+            ->addColumn('name', function($row) {
+              return '<div class="d-flex flex-column">
+                        <span class="emp_name text-truncate">'.$row->name.'</span>
+                        <small class="emp_post text-truncate text-muted">'.$row->email.'</small>
+                      </div>';
+            })
+            ->addColumn('email', function($row) {
+                return $row->email;
+            })
+            ->addColumn('program_name', function($row) {
+                return $row->program_name ? $row->program_name : 'N/A';
+            })
+            ->addColumn('marks', function($row) {
+                return empty($row->marks) ? '-' : formatNumber($row->marks);
+            })
+            ->addColumn('evaluation_time', function($row) {
+                return $row->evaluation_time 
+                    ? \Carbon\Carbon::parse($row->evaluation_time)->format('M d, Y h:i A') 
+                    : '-';
+            })
+            ->addColumn('is_active', function($row){
+              if($row->is_active == 'n')
+              {
+                if($row->end_at)
                 {
-                  if($row->end_at)
-                  {
-                    $btn = '<span class="badge bg-label-warning">Unmarked</span>';
-                  }
-                  else
-                  {
-                    $btn = '<span class="badge bg-label-danger">Not Submitted</span>';
-                  }
-                }
-                elseif($row->is_active == 'p')
-                {
-                  $btn = '<span class="badge bg-label-success">In Progress</span>';
+                  $btn = '<span class="badge bg-label-warning">Unmarked</span>';
                 }
                 else
                 {
-                  $btn = '<span class="badge bg-label-success">Marked</span>';
-                } 
-                return $btn;
-              })
-              ->addColumn('action', function($row){
-                if($row->is_active == 'n')
-                {
-                  if($row->end_at)
-                  {
-                    $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
-                    </a>';
-                  }
-                  elseif($row->start_time && $row->all_question_one_file_upload)
-                  {
-                    $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                    <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
-                    </a>';
-                  }
-                  else
-                  {
-                    $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
-                  }
+                  $btn = '<span class="badge bg-label-danger">Not Submitted</span>';
                 }
-                elseif($row->is_active == 'p')
+              }
+              elseif($row->is_active == 'p')
+              {
+                $btn = '<span class="badge bg-label-success">In Progress</span>';
+              }
+              else
+              {
+                $btn = '<span class="badge bg-label-success">Marked</span>';
+              } 
+              return $btn;
+            })
+            ->addColumn('action', function($row){
+              if($row->is_active == 'n')
+              {
+                if($row->end_at)
                 {
-                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
+                  $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
                   <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
                   </a>';
                 }
-                elseif($row->result_process_status == 'c')
+                elseif($row->start_time && $row->all_question_one_file_upload)
                 {
-                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">View Result</button>
-                </a>';
+                  $btn = '<a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
+                  <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                  </a>';
                 }
                 else
                 {
-                  $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
-                    <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
-                  </a>';
+                  $btn = '<button type="button" class="btn btn-secondary btn-sm waves-effect waves-light">Mark Now</button>';
                 }
-                  
-                  return $btn;
-              })
-              ->rawColumns(['name','is_active','action'])
-              ->make(true);
+              }
+              elseif($row->is_active == 'p')
+              {
+                $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
+                <button type="button" class="btn btn-primary btn-sm waves-effect waves-light">Mark Now</button>
+                </a>';
+              }
+              elseif($row->result_process_status == 'c')
+              {
+                $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
+                <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">View Result</button>
+              </a>';
+              }
+              else
+              {
+                $btn = ' <a href="'.route('examination.evaluation_marking',$row->assign_exam_student_id).'">
+                  <button type="button" class="btn btn-label-primary btn-sm waves-effect waves-light">Check Again</button>
+                </a>';
+              }
+                
+                return $btn;
+            })
+            ->rawColumns(['name','is_active','action'])
+            ->make(true);
       }
       catch(Exception $e)
       {
@@ -244,10 +336,7 @@ class StudentSummaryController extends Controller
     } 
     else 
     {
-      // $this->updateStudentEndTime($id);
-      //$this->data['courses'] = Course::all();
       $this->data['id'] = $id;
-      // dd($this->data['id']);
       $this->data['exam_details'] = ExaminationModel::from('adm_tran_examination as e')
           ->selectRaw("
             e.examination_id,
@@ -266,58 +355,41 @@ class StudentSummaryController extends Controller
           ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', '=', 'e.exam_configuration_id')
           ->join('adm_mst_examination_configuration_details as ecd', 'ecd.examination_configuration_id', '=', 'ec.examination_configuration_id')
           ->join('adm_tran_assign_exam_teacher as aet', 'aet.examination_id', '=', 'e.examination_id')
-          ->join('users', 'users.id', '=', 'aet.teacher_id') // teacher
+          ->join('users', 'users.id', '=', 'aet.teacher_id')
           ->leftJoin('courses as c', 'c.id', '=', 'ecd.course_id')
-
-          // For total_student
           ->leftJoin('adm_tran_assign_exam_teacher_student as aets1', function ($join) {
               $join->on('aets1.examination_id', '=', 'e.examination_id')
-                   ->on('aets1.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
+                  ->on('aets1.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
           })
           ->leftJoin('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets1.assign_exam_student_id')
-          // ->leftJoin('users as u1', 'u1.id', '=', 'aes.student_id')
           ->leftJoin('users as u1', function ($join) {
               $join->on('u1.id', '=', 'aes.student_id')
-                  ->where('u1.user_type', 's'); // Move condition to JOIN
+                  ->where('u1.user_type', 's');
           })
-
-
-          // For total_student_give_exam
           ->leftJoin('adm_tran_assign_exam_teacher_student as aets2', function ($join) {
               $join->on('aets2.examination_id', '=', 'e.examination_id')
                   ->on('aets2.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id');
           })
           ->leftJoin('adm_tran_assign_exam_student as aes1', function ($join) {
-              // $join->on('aes1.examination_id', '=', 'e.examination_id')
               $join->on('aes1.assign_exam_student_id', '=', 'aets2.assign_exam_student_id')
                   ->whereNotNull('aes1.start_time');
           })
-          // ->leftJoin('users as u2', 'u2.id', '=', 'aes1.student_id')
           ->leftJoin('users as u2', function ($join) {
               $join->on('u2.id', '=', 'aes1.student_id')
-                  ->where('u2.user_type', 's'); // Move condition to JOIN
+                  ->where('u2.user_type', 's');
           })
-
-
-          // Schedule info
           ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
               $join->on('elps.examination_id', '=', 'aes.examination_id')
                   ->orOn('elps.course_structure_content_session_id', '=', 'aes.course_structure_content_session_id')
                   ->orOn('elps.routine_lesson_plan_session_id', '=', 'aes.routine_lesson_plan_session_id')
                   ->orOn('elps.course_survey_header_id', '=', 'aes.course_survey_header_id');
           })
-
           ->where('aet.teacher_id', Auth::user()->id)
           ->where('e.client_id', Auth::user()->client_id)
           ->where('e.examination_id', $id)
-
-          // ->where('u1.user_type', 's') // Filter total_student count
-          // ->where('u2.user_type', 's') // Filter total_student_give_exam count
-
           ->groupBy('e.examination_id')
           ->first();
 
-      // dd($this->data['exam_details']);
       $this->data['sections'] = CourseUser::from('adm_trn_course_user as cu')
                       ->leftJoin('adm_mst_section as sec', 'sec.section_id', '=', 'cu.section_id')
                       ->join('users', 'users.id', '=', 'cu.user_id')
@@ -332,7 +404,8 @@ class StudentSummaryController extends Controller
                       ->groupBy('cu.section_id', 'sec.name')
                       ->select('cu.section_id', 'sec.name')
                       ->get();
-      $this->data['result_details'] =  AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
+
+      $this->data['result_details'] = AssignExamTeacherStudentModel::from('adm_tran_assign_exam_teacher_student as aets')
                             ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
                             ->join('adm_tran_assign_exam_teacher as aet', 'aet.assign_exam_teacher_id', '=', 'aets.assign_exam_teacher__id')
                             ->join('users as u', 'u.id', '=', 'aes.student_id')
@@ -341,12 +414,9 @@ class StudentSummaryController extends Controller
                             ->where('u.user_type', 's')
                             ->selectRaw('SUM(IF(aets.paper_checking_status = "c", 1, 0)) as total_student_result_publish')
                             ->first();
-                            // dd($this->data['result_details']);
 
-      //dd($this->data);
       return view(theme_teacher.'.paper_check.individual_paper',$this->data);
     }  
-
   }
 
   public function checkBulkPapers(Request $request, $exam_type, $id)
