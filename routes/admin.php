@@ -1685,6 +1685,8 @@ Route::prefix('question')->group(function (){
                     Route::any('/', 'TimeTableController@index')->name('timetable.index');
                     Route::any('/fetch-events', 'TimeTableController@fetch_events')->name('timetable.fetch_events');
                     Route::any('/create', 'TimeTableController@create')->name('timetable.create');
+                    Route::any('/get-template-details', 'TimeTableController@getTemplateDetails')->name('timetable.getTemplateDetails');
+                    Route::any('/check-existing-mapping', 'TimeTableController@checkExistingMapping')->name('ajax.checkExistingMapping');
                 });
 
 
