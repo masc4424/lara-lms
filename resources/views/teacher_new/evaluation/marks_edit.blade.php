@@ -70,7 +70,7 @@
           $question_index = $global_question_counter;
           $display_number = $global_question_counter + 1;
         @endphp
-        <div class="col border p-3 text-center d-flex flex-column justify-content-center align-items-center">
+        <div class="col border p-3 text-center d-flex flex-column justify-content-center align-items-center @if($question['marks_obtain'] !== null) border-primary bg-light @endif">
           <div class="d-flex align-items-center justify-content-center mb-2">
             <strong class="me-2">Q{{$display_number}}</strong>
             <input type="number"

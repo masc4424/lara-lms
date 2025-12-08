@@ -1462,8 +1462,8 @@ class ExaminationEvaluationController extends Controller
                 ]);
             }
 
-            Session::flash('success', trans('flash.Done', ['module' => 'Marks Edit']));
-            Session::flash('success_details', trans('flash.CompletedSuccessfully', ['title' => 'Marks Edit']));
+            Session::flash('success', trans('flash.Done', ['module' => 'Marks Entry']));
+            Session::flash('success_details', trans('flash.CompletedSuccessfully', ['title' => 'Marks Entry']));
             return redirect()->back();
 
         } catch (Exception $e) {
