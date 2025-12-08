@@ -114,8 +114,8 @@
                     $disabled = $sheet->is_active == 'n' ? 'disabled' : '';  
                     $evaluation_disabled = $sheet->evaluator ? '' : 'disabled';
                     $enable_received_and_expected = ($sheet->evaluation_status == 'r') ? '' : 'disabled';
-                    $enable_submitted = ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_recept_date) && !empty($sheet->evaluator_expected_submition_date)) ? '' : 'disabled';
-                    $enable_return = ($sheet->evaluation_status == 'rb' && !empty($sheet->evaluator_recept_date) && !empty($sheet->evaluator_expected_submition_date) && empty($sheet->evaluator_submition_date)) ? '' : 'disabled';
+                    $enable_submitted = ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_recept_date)) ? '' : 'disabled';
+                    $enable_return = ($sheet->evaluation_status == 'rb' && !empty($sheet->evaluator_recept_date) && empty($sheet->evaluator_submition_date)) ? '' : 'disabled';
                     $row_disabled = ($sheet->evaluation_status == 's' && !empty($sheet->evaluator_submition_date)) ? 'disabled' : '';
                   @endphp
                   <div class="evaluator">

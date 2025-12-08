@@ -107,7 +107,9 @@
                       </div>
                     </div>
                     
-                    @if($top_sheet_details->evaluator_recept_date && $top_sheet_details->evaluator_expected_submition_date && Auth::id() == $top_sheet_details->evaluator && now() <= $top_sheet_details->evaluator_expected_submition_date || now() <= $top_sheet_details->evaluator_submition_date)
+                      @if($top_sheet_details->evaluator_recept_date && Auth::id() == $top_sheet_details->evaluator && $top_sheet_details->evaluation_status !== 's' &&
+                        (($top_sheet_details->evaluator_expected_submition_date && now()->lte($top_sheet_details->evaluator_expected_submition_date)) ||
+                        (!$top_sheet_details->evaluator_expected_submition_date)))
                       <a href="javascript:void(0);" class="form-open" 
                         data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
                         data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
@@ -236,8 +238,9 @@
                           <small class="text-muted">{{ $student->identification_number ?? 'N/A' }}</small>
                         </div>
                       </div>
-                      
-                      @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && Auth::user()->id == $top_sheet_details->scrutinizer && now() <= $top_sheet_details->scrutinizer_expected_submition_date || now() <= $top_sheet_details->scrutinizer_submition_date)
+                      @if($top_sheet_details->scrutinizer_recept_date && Auth::id() == $top_sheet_details->scrutinizer && $top_sheet_details->scrutinizer_status !== 's' &&
+                        (($top_sheet_details->scrutinizer_expected_submition_date && now()->lte($top_sheet_details->scrutinizer_expected_submition_date)) ||
+                        (!$top_sheet_details->scrutinizer_expected_submition_date)))
                         <a href="javascript:void(0);" class="form-open" 
                           data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
                           data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
@@ -405,20 +408,22 @@
                         </div>
                       </div>
   
-                      @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date  && Auth::user()->id == $top_sheet_details->head_examiner && now() <= $top_sheet_details->head_examiner_expected_submition_date || now() <= $top_sheet_details->head_examiner_submition_date)
-                      <a href="javascript:void(0);" class="form-open" 
-                        data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                        data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
-                        data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
-                        data-calculated-marks="{{ formatNumber($finalTotal) }}"
-                        data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
-                        <i class="ti ti-edit me-sm-1"></i>
-                      </a>
+                      @if($top_sheet_details->head_examiner_recept_date && Auth::id() == $top_sheet_details->head_examiner && $top_sheet_details->head_examiner_status !== 's' &&
+                        (($top_sheet_details->head_examiner_expected_submition_date && now()->lte($top_sheet_details->head_examiner_expected_submition_date)) ||
+                        (!$top_sheet_details->head_examiner_expected_submition_date)))
+                        <a href="javascript:void(0);" class="form-open" 
+                          data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
+                          data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
+                          data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
+                          data-calculated-marks="{{ formatNumber($finalTotal) }}"
+                          data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
+                          <i class="ti ti-edit me-sm-1"></i>
+                        </a>
                       @endif
                     </div>
                   </td>
 
-                  <td class="border text-center total-marks-cell @if($evaluatorMarks !=$scrutinizerMax) text-danger fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
+                  <td class="border text-center total-marks-cell @if($evaluatorMarks != $scrutinizerMarks) text-danger fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="1" style="min-width: 80px;">
                     {{ formatNumber($evaluatorMarks) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
                   </td>
 
