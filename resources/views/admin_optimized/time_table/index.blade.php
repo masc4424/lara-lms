@@ -209,97 +209,29 @@
 
 </div>
 
+<!-- Date Range and Add Button -->
+<div class="card mb-3 p-3">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <input type="text" class="form-control" id="weekRangePicker" 
+             placeholder="Select Date Range" style="width: 300px;" readonly>
+    </div>
+    <div>
+      @if(permissionCheck(['routine.create']))
+        <a href="{{route('routine.create')}}" class="btn btn-primary">
+          <i class="ti ti-plus me-1"></i> Add New Table
+        </a>
+      @endif
+    </div>
+  </div>
+</div>
+
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
-    <!-- Calendar Sidebar -->
-    <div class="col app-calendar-sidebar" id="app-calendar-sidebar">
-      <div class="border-bottom p-4 my-sm-0 mb-3">
-        <div class="d-grid">
-          {{-- @if(permissionCheck(['routine.create'])) --}}
-          <a class="btn btn-primary btn-toggle-sidebar" href="{{route('routine.create')}}"><i class="ti ti-plus me-1"></i> {{ __('adminstaticword.create')}} {{ __('adminstaticword.Routine')}}</a>
-          {{-- @endif --}}
-        </div>
-      </div>
-      <div class="p-3">
-        <!-- inline calendar (flatpicker) -->
-        <div class="inline-calendar"></div>
-        <hr class="container-m-nx mb-4 mt-3" />
-        <!-- Filter -->
-        <div class="mb-3 ms-3">
-          <small class="text-small text-muted text-uppercase align-middle">Filter</small>
-        </div>
-        <div class="form-check mb-2 ms-3">
-          <input
-            class="form-check-input select-all"
-            type="checkbox"
-            id="selectAll"
-            data-value="all"
-            checked />
-          <label class="form-check-label" for="selectAll">View All</label>
-        </div>
-        <div class="app-calendar-events-filter ms-3">
-          <div class="form-check form-check-warning mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-onlineclasses"
-              data-value="on_classes"
-              checked />
-            <label class="form-check-label" for="select-classes">Online Class</label>
-          </div>
-          <div class="form-check mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-offlineclasses"
-              data-value="off_classes"
-              checked />
-            <label class="form-check-label" for="select-classes">Offline Class</label>
-          </div>
-          <div class="form-check form-check-success mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-onlineclasses"
-              data-value="on_exam"
-              checked />
-            <label class="form-check-label" for="select-classes">Examination</label>
-          </div>
-          {{-- <div class="form-check form-check-gray mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-onlinementorship"
-              data-value="on_mentorship"
-              checked />
-            <label class="form-check-label" for="select-classes">Online Mentorship</label>
-          </div>
-          <div class="form-check form-check-info mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-offlinementorship"
-              data-value="off_mentorship"
-              checked />
-            <label class="form-check-label" for="select-classes">Offline Mentorship</label>
-          </div> --}}
-          <div class="form-check form-check-danger mb-2">
-            <input
-              class="form-check-input input-filter"
-              type="checkbox"
-              id="select-holiday"
-              data-value="holiday"
-              checked />
-            <label class="form-check-label" for="select-classes">Holiday</label>
-          </div>
-        </div>
-      </div>
-    </div>
-    <!-- /Calendar Sidebar -->
     <!-- Calendar & Modal -->
     <div class="col app-calendar-content">
       <div class="card shadow-none border-0">
-        <div class="card-body pb-0">
+        <div class="card-body">
           <!-- FullCalendar -->
           <div id="calendar"></div>
         </div>
@@ -366,5 +298,5 @@
 let events = [];
 let holidays = JSON.parse(`<?php echo $holidays ?>`);
 </script>
-<script src='{{asset(theme."assets/page/calendar.js?v=".RELEASE_VERSION)}}'></script>
+<script src='{{asset(theme."assets/page/calender_time_table.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
