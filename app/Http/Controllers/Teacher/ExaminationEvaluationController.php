@@ -460,7 +460,8 @@ class ExaminationEvaluationController extends Controller
                                                   ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
                                                   ->join('adm_tran_assign_exam_teacher as aet', function($join) {
                                                       $join->on('aet.teacher_id', '=', 'tsd.evaluator')
-                                                          ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+                                                          ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                                          ->where('aet.role_id',1);
                                                   })
                                                   ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
                                                   ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
@@ -544,7 +545,8 @@ class ExaminationEvaluationController extends Controller
                                                     ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
                                                     ->join('adm_tran_assign_exam_teacher as aet', function($join) {
                                                         $join->on('aet.teacher_id', '=', 'tsd.scrutinizer')
-                                                            ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+                                                            ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+                                                            ->where('aet.role_id',2);
                                                     })
                                                     ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
                                                     ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
@@ -639,7 +641,8 @@ class ExaminationEvaluationController extends Controller
     ->join('adm_tran_examination as e', 'e.exam_configuration_id', '=', 'ec.examination_configuration_id')
     ->join('adm_tran_assign_exam_teacher as aet', function($join) {
         $join->on('aet.teacher_id', '=', 'tsd.head_examiner')
-             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id');
+             ->on('aet.exam_schedule_foil_id', '=', 'tsd.exam_schedule_foil_id')
+             ->where('aet.role_id',3);
     })
     ->join('adm_tran_assign_exam_teacher_student as aets', 'aets.assign_exam_teacher__id', '=', 'aet.assign_exam_teacher_id')
     ->join('adm_tran_assign_exam_student as aes', 'aes.assign_exam_student_id', '=', 'aets.assign_exam_student_id')
@@ -1070,7 +1073,8 @@ class ExaminationEvaluationController extends Controller
                         if ($questions_by_section && $questions_by_section->count() > 0) {
                             foreach ($questions_by_section as $section_questions) {
                                 $arr = $section_questions->toArray();
-                                $max = $arr[0]['max_attempt_question'] ?? 0;
+                                //$max = $arr[0]['max_attempt_question'] ?? 0;
+                                $max = 0;
                                 
                                 if ($max > 0) {
                                     // Sort by marks obtained (descending) to get highest marks first

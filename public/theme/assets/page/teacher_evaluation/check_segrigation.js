@@ -164,12 +164,17 @@ window.onload = (function () {
   $(document).on('click', '.form-open', function() {
     var title = $(this).data('title'),
         examName = $(this).data('exam'),
+        calculatedMarks = $(this).data('calculated-marks'),
+        totalMarks = $(this).data('total-marks'),
         ajaxFormUrl = $(this).data('action');
     
     // Create title with exam name below it
     var fullTitle = title;
     if (examName) {
-        fullTitle = title + '<br><small class="text-muted">' + examName + '</small>';
+        fullTitle = fullTitle + '<br><small class="text-muted">' + examName + '</small>';
+    }
+    if (calculatedMarks && totalMarks) {
+        fullTitle = fullTitle + '<br><small>Calculated Marks - </small><small class="text-dark" id="calculatedMarks" data-expected-score="'+calculatedMarks+'">' + calculatedMarks + '</small><small id="totalMarks">/' + totalMarks + '</small>';
     }
     
     $.ajax({
@@ -180,23 +185,21 @@ window.onload = (function () {
       url: ajaxFormUrl,
       dataType : "json",
       beforeSend:function(){ 
-        $('.modal[data-id="commonModal"] .modal-title').html(fullTitle);
-        $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',true);
-        $('.modal[data-id="commonModal"] .modal-body').html(modal_ajax_loader);
-        $('.modal[data-id="commonModal"]').modal('show');
+        $('.modal[data-id="marksEntryModal"] .modal-title').html(fullTitle);
+        $('.modal[data-id="marksEntryModal"] .modal-footer button[type="submit"]').prop('disabled',true);
+        $('.modal[data-id="marksEntryModal"] .modal-body').html(modal_ajax_loader);
+        $('.modal[data-id="marksEntryModal"]').modal('show');
       },
       success:function(data){
         if(data.error) {
           toastr.error(data.error);
-          $('.modal[data-id="commonModal"]').modal('hide');
+          $('.modal[data-id="marksEntryModal"]').modal('hide');
         } else {
-          $('.modal[data-id="commonModal"] form').attr('action',data.action)
-          $('.modal[data-id="commonModal"] .modal-footer button[type="submit"]').prop('disabled',false);
-          $('.modal[data-id="commonModal"] .modal-body').html(data.html);
-          $('.modal[data-id="commonModal"] .modal-footer button').removeClass('d-none');
-          $('.modal[data-id="commonModal"]').modal('show');
-          loadModalSelect2();
-          loadDatePicker();
+          $('.modal[data-id="marksEntryModal"] form').attr('action',data.action)
+          $('.modal[data-id="marksEntryModal"] .modal-footer button[type="submit"]').prop('disabled',false);
+          $('.modal[data-id="marksEntryModal"] .modal-body').html(data.html);
+          $('.modal[data-id="marksEntryModal"] .modal-footer button').removeClass('d-none');
+          $('.modal[data-id="marksEntryModal"]').modal('show');
         }
 
       },

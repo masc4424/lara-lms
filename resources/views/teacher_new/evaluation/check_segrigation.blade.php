@@ -110,8 +110,10 @@
                     @if($top_sheet_details->evaluator_recept_date && $top_sheet_details->evaluator_expected_submition_date && Auth::id() == $top_sheet_details->evaluator && now() <= $top_sheet_details->evaluator_expected_submition_date || now() <= $top_sheet_details->evaluator_submition_date)
                       <a href="javascript:void(0);" class="form-open" 
                         data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                        data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                        data-exam="Bulk Paper Checking">
+                        data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
+                        data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
+                        data-calculated-marks="{{ formatNumber($evaluator_max_weightage[$student->assign_exam_teacher_student_id] ?? 0) }}"
+                        data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
                         <i class="ti ti-edit me-sm-1"></i>
                       </a>
                     @endif
@@ -212,6 +214,14 @@
                 @php
                   // Define evaluatorStudent ONCE per student row
                   $evaluatorStudent = $teacher_student->where('assign_exam_student_id', $student->assign_exam_student_id)->first();
+                  // Get scrutinizer max weightage for this student
+                    $evaluatorMarks = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
+                    $scrutinizerMax = $scutinizer_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
+                    
+                    // If scrutinizer hasn't marked yet, fall back to evaluator's max
+                    if ($scrutinizerMax == 0 && $evaluatorStudent) {
+                        $scrutinizerMax = $evaluatorMarks;
+                    }
                 @endphp
                 
                 <tr data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2">
@@ -230,24 +240,15 @@
                       @if($top_sheet_details->scrutinizer_recept_date && !$top_sheet_details->scrutinizer_submition_date && Auth::user()->id == $top_sheet_details->scrutinizer && now() <= $top_sheet_details->scrutinizer_expected_submition_date || now() <= $top_sheet_details->scrutinizer_submition_date)
                         <a href="javascript:void(0);" class="form-open" 
                           data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                          data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                          data-exam="Bulk Paper Checking">
+                          data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
+                          data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
+                          data-calculated-marks="{{formatNumber($scrutinizerMax)}}"
+                          data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
                           <i class="ti ti-edit me-sm-1"></i>
                         </a>
                       @endif
                     </div>
                   </td>
-
-                  @php
-                    // Get scrutinizer max weightage for this student
-                    $evaluatorMarks = $evaluator_max_weightage[$evaluatorStudent->assign_exam_teacher_student_id] ?? 0;
-                    $scrutinizerMax = $scutinizer_max_weightage[$student->assign_exam_teacher_student_id] ?? 0;
-                    
-                    // If scrutinizer hasn't marked yet, fall back to evaluator's max
-                    if ($scrutinizerMax == 0 && $evaluatorStudent) {
-                        $scrutinizerMax = $evaluatorMarks;
-                    }
-                  @endphp
 
                   <td class="border text-center total-marks-cell @if($evaluatorMarks !=$scrutinizerMax) text-danger fw-bold @endif" data-student-id="{{ $student->assign_exam_student_id }}" data-role-id="2" style="min-width: 80px;">
                       {{ formatNumber($evaluatorMarks) }}/{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}
@@ -407,8 +408,10 @@
                       @if($top_sheet_details->head_examiner_recept_date && !$top_sheet_details->head_examiner_submition_date  && Auth::user()->id == $top_sheet_details->head_examiner && now() <= $top_sheet_details->head_examiner_expected_submition_date || now() <= $top_sheet_details->head_examiner_submition_date)
                       <a href="javascript:void(0);" class="form-open" 
                         data-action="{{route('teacher.examination.marks_edit', $student->assign_exam_student_id)}}"
-                        data-title="Edit Marks - {{ $student->full_name ?? 'Student' }}"
-                        data-exam="Bulk Paper Checking">
+                        data-title="{{ $student->full_name ?? 'Student' }} (Reg No. {{$student->identification_number ?? 'N/A'}})"
+                        data-exam="Paper Checking for {{$top_sheet_details->course_name}}({{$top_sheet_details->course_code}})"
+                        data-calculated-marks="{{ formatNumber($finalTotal) }}"
+                        data-total-marks="{{ formatNumber($top_sheet_details->total_marks ?? $calculated_total_marks) }}">
                         <i class="ti ti-edit me-sm-1"></i>
                       </a>
                       @endif
