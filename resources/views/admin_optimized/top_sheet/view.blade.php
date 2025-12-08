@@ -223,8 +223,8 @@
                     $disabled = $sheet->is_active == 'n' ? 'disabled' : '';  
                     $scrutiny_disabled = $sheet->scrutinizer ? '' : 'disabled';
                     $enable_received_and_expected = ($sheet->scrutinizer_status == 'r') ? '' : 'disabled';
-                    $enable_submitted = ($sheet->scrutinizer_status == 's' && !empty($sheet->scrutinizer_recept_date) && !empty($sheet->scrutinizer_expected_submition_date)) ? '' : 'disabled';
-                    $enable_return = ($sheet->scrutinizer_status == 'rb' && !empty($sheet->scrutinizer_recept_date) && !empty($sheet->scrutinizer_expected_submition_date) && empty($sheet->scrutinizer_submition_date)) ? '' : 'disabled';
+                    $enable_submitted = ($sheet->scrutinizer_status == 's' && !empty($sheet->scrutinizer_recept_date)) ? '' : 'disabled';
+                    $enable_return = ($sheet->scrutinizer_status == 'rb' && !empty($sheet->scrutinizer_recept_date) && empty($sheet->scrutinizer_submition_date)) ? '' : 'disabled';
                     $row_disabled = ($sheet->scrutinizer_status == 's' && !empty($sheet->scrutinizer_submition_date)) ? 'disabled' : '';
                   @endphp
                   <div class="scrutinizer">
@@ -333,8 +333,8 @@
                     $disabled = $sheet->is_active == 'n' ? 'disabled' : '';  
                     $hoe_disabled = $sheet->head_examiner ? '' : 'disabled';
                     $enable_received_and_expected = ($sheet->head_examiner_status == 'r') ? '' : 'disabled';
-                    $enable_submitted = ($sheet->head_examiner_status == 's' && !empty($sheet->head_examiner_recept_date) && !empty($sheet->head_examiner_expected_submition_date)) ? '' : 'disabled';
-                    $enable_return = ($sheet->head_examiner_status == 'rb' && !empty($sheet->head_examiner_recept_date) && !empty($sheet->head_examiner_expected_submition_date) && empty($sheet->head_examiner_submition_date)) ? '' : 'disabled';
+                    $enable_submitted = ($sheet->head_examiner_status == 's' && !empty($sheet->head_examiner_recept_date)) ? '' : 'disabled';
+                    $enable_return = ($sheet->head_examiner_status == 'rb' && !empty($sheet->head_examiner_recept_date) && empty($sheet->head_examiner_submition_date)) ? '' : 'disabled';
                     $row_disabled = ($sheet->head_examiner_status == 's' && !empty($sheet->head_examiner_submition_date)) ? 'disabled' : '';
                   @endphp
                   <div class="head_examiner">

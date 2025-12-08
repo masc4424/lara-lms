@@ -188,16 +188,16 @@ window.onload = (function () {
       expected.prop('disabled', false);
     }
 
-    if (status === 's' && receivedVal !== "" && expectedVal !== "") {
+    if (status === 's' && receivedVal !== "") {
       submitted.prop('disabled', false);
     }
 
-    if (status === 'rb' && receivedVal !== "" && expectedVal !== "" && submittedVal === "") {
+    if (status === 'rb' && receivedVal !== "" && submittedVal === "") {
       returned.prop('disabled', false);
     }
   });
 
-  $(document).on('change', 'input[name="evaluator_recept_date"], input[name="evaluator_expected_submition_date"], input[name="evaluator_submition_date"]', function () {
+  $(document).on('change', 'input[name="evaluator_recept_date"], input[name="evaluator_submition_date"]', function () {
     $(this).closest('.evaluator').find('select[name="evaluation_status"]').trigger('change');
   });
 
@@ -225,16 +225,16 @@ window.onload = (function () {
       expected.prop('disabled', false);
     }
 
-    if (status === 's' && receivedVal !== "" && expectedVal !== "") {
+    if (status === 's' && receivedVal !== "") {
       submitted.prop('disabled', false);
     }
 
-    if (status === 'rb' && receivedVal !== "" && expectedVal !== "" && submittedVal === "") {
+    if (status === 'rb' && receivedVal !== "" && submittedVal === "") {
       returned.prop('disabled', false);
     }
   });
 
-  $(document).on('change', 'input[name="scrutinizer_recept_date"], input[name="scrutinizer_expected_submition_date"], input[name="scrutinizer_submition_date"]', function () {
+  $(document).on('change', 'input[name="scrutinizer_recept_date"], input[name="scrutinizer_submition_date"]', function () {
     $(this).closest('.scrutinizer').find('select[name="scrutinizer_status"]').trigger('change');
   });
 
@@ -262,16 +262,16 @@ window.onload = (function () {
       expected.prop('disabled', false);
     }
 
-    if (status === 's' && receivedVal !== "" && expectedVal !== "") {
+    if (status === 's' && receivedVal !== "") {
       submitted.prop('disabled', false);
     }
 
-    if (status === 'rb' && receivedVal !== "" && expectedVal !== "" && submittedVal === "") {
+    if (status === 'rb' && receivedVal !== "" && submittedVal === "") {
       returned.prop('disabled', false);
     }
   });
 
-  $(document).on('change', 'input[name="head_examiner_recept_date"], input[name="head_examiner_expected_submition_date"], input[name="head_examiner_submition_date"]', function () {
+  $(document).on('change', 'input[name="head_examiner_recept_date"], input[name="head_examiner_submition_date"]', function () {
     $(this).closest('.hoe').find('select[name="head_examiner_status"]').trigger('change');
   });
 
@@ -358,6 +358,35 @@ window.onload = (function () {
       },
       error: function (xhr) {
         let err = xhr.responseJSON;
+        if (section === 'evaluation' && xhr.status === 422) {
+          let submitInput = $('#evaluator_submition_date_' + top_sheet_details_id);
+          submitInput.val('');
+          
+          let datePickerInstance = submitInput[0]._flatpickr;
+          if (datePickerInstance) {
+            datePickerInstance.clear();
+          }
+          submitInput.trigger('change');
+        }
+        else if (section === 'scrutiny' && xhr.status === 422) {
+          let submitInput = $('#scrutinizer_submition_date_' + top_sheet_details_id);
+          submitInput.val('');
+          
+          let datePickerInstance = submitInput[0]._flatpickr;
+          if (datePickerInstance) {
+            datePickerInstance.clear();
+          }
+          submitInput.trigger('change');
+        } else if (section === 'head_examiner' && xhr.status === 422) {
+          let submitInput = $('#head_examiner_submition_date_' + top_sheet_details_id);
+          submitInput.val('');
+          
+          let datePickerInstance = submitInput[0]._flatpickr;
+          if (datePickerInstance) {
+            datePickerInstance.clear();
+          }
+          submitInput.trigger('change');
+        }
         toastr.error(err.message || 'An error occurred.');
       }
     });
