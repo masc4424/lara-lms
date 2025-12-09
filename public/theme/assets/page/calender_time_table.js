@@ -81,7 +81,6 @@ $(document).ready(function() {
       }; 
     } 
  
-
     function setupEventListeners() { 
       // Filter change listeners - auto-load data when filters change 
       $('#term_id_1, #university_program, #program, #course, #section, #teacher, #department').on('change', function() { 
@@ -95,21 +94,21 @@ $(document).ready(function() {
         } 
       }); 
  
-        $('.calender_filter_data').on('click', function() {
-          // Show the calendar container
-          $('#calendar').removeClass('d-none');
-          // Load timetable data
-          loadTimetableData();
-        }); 
+      $('.calender_filter_data').on('click', function() {
+        // Show the calendar container
+        $('#calendar').removeClass('d-none');
+        // Load timetable data
+        loadTimetableData();
+      }); 
  
-        // Delete event
-        if (btnDeleteEvent) {
-          btnDeleteEvent.addEventListener('click', function() {
-            if (state.currentEventToUpdate) {
-              removeEvent(state.currentEventToUpdate.id);
-            }
-          });
-        }
+      // Delete event
+      if (btnDeleteEvent) {
+        btnDeleteEvent.addEventListener('click', function() {
+          if (state.currentEventToUpdate) {
+            removeEvent(state.currentEventToUpdate.id);
+          }
+        });
+      }
  
       // Setup week navigation 
       setupWeekNavigation(); 
@@ -149,7 +148,7 @@ $(document).ready(function() {
      */
     function renderCalendar() { 
       if (!calendarEl) return; 
-      const tableHTML =  `
+      const tableHTML = `
         <div class="table-responsive"> 
           <table class="table table-bordered timetable-calendar mb-0" style="table-layout: fixed;"> 
             <thead> 
@@ -185,6 +184,15 @@ $(document).ready(function() {
           `; 
         }); 
       } else { 
+        // Default to config.periods if no schedule available
+        for (let i = 1; i <= config.periods; i++) {
+          html += ` 
+            <th class="text-center align-middle bg-light" style="min-width: 140px; padding: 12px 8px;"> 
+              <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">PERIOD ${i}</div> 
+              <small class="text-muted d-block" style="font-size: 0.7rem;">${i} hour(s)</small> 
+            </th> 
+          `; 
+        }
       } 
       return html; 
     } 
@@ -207,7 +215,6 @@ $(document).ready(function() {
       }).join(''); 
     } 
  
-
     function generatePeriodCells(dayIndex) { 
       let html = ''; 
       const periodCount = state.periodSchedule && state.periodSchedule.length > 0  
@@ -276,6 +283,11 @@ $(document).ready(function() {
             // Re-render calendar with updated period headers
             renderCalendar();
             populateTimetable(data);
+            
+            // Show info message if no data
+            if (data.length === 0) {
+              toastr.info('No routines scheduled for the selected criteria');
+            }
           } else {
             toastr.warning('No timetable data available for the selected criteria');
         
@@ -302,11 +314,14 @@ $(document).ready(function() {
       // Clear existing data
       $('.period-cell').html('<div class="period-placeholder text-center text-muted">-</div>');
 
+      // Check if there's no data
       if (!data || !Array.isArray(data) || data.length === 0) {
-        // Show empty state
-        $('.period-cell').html('<div class="period-placeholder text-center text-muted"> </div>');
+        showNoDataMessage();
         return;
       }
+
+      // Hide no data message if it exists
+      hideNoDataMessage();
 
       data.forEach((item, index) => {
         const eventDate = moment(item.start);
@@ -331,6 +346,63 @@ $(document).ready(function() {
       });
 
       loadTooltip();
+    }
+
+    /**
+     * Show No Data Message
+     */
+    function showNoDataMessage() {
+      // Remove existing message if any
+      hideNoDataMessage();
+      
+      // Create and insert no data message
+      const noDataHTML = `
+        <div class="no-data-overlay" style="
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          text-align: center;
+          z-index: 100;
+          padding: 2rem;
+          background: white;
+          border-radius: 8px;
+          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+          min-width: 300px;
+        ">
+          <div style="font-size: 3rem; color: #ddd; margin-bottom: 1rem;">
+            <i class="ti ti-calendar-off"></i>
+          </div>
+          <h5 class="text-muted mb-2">No Routines Found</h5>
+          <p class="text-muted small mb-0">
+            There are no scheduled classes or exams for the selected filters and date range.
+          </p>
+        </div>
+      `;
+      
+      // Make calendar container position relative if not already
+      if ($('#calendar').css('position') === 'static') {
+        $('#calendar').css('position', 'relative');
+      }
+      
+      $('#calendar').append(noDataHTML);
+      
+      // Add semi-transparent overlay to the table
+      $('.timetable-calendar').css({
+        'opacity': '0.3',
+        'pointer-events': 'none'
+      });
+    }
+
+    /**
+     * Hide No Data Message
+     */
+    function hideNoDataMessage() {
+      $('.no-data-overlay').remove();
+      $('.timetable-calendar').css({
+        'opacity': '1',
+        'pointer-events': 'auto'
+      });
     }
 
     /**
