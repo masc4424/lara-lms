@@ -611,7 +611,9 @@ class CourseStructureHelper
                                                           }
                                                           CourseStructureHelper::$html .= '<div class="d-inline-block me-3">
                                                             <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>
-                                                            <div class="dropdown-menu dropdown-menu-end m-0">
+                                                            <div class="dropdown-menu dropdown-menu-end m-0">';
+                                                            if(permissionCheck(['edit_course_content','All Permission'])){
+                                                              CourseStructureHelper::$html .= '
                                                                 <a href="javascript:void(0);" 
                                                                 class="form-open dropdown-item" 
                                                                 data-action="'.route($route_add_structure,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'"
@@ -623,10 +625,15 @@ class CourseStructureHelper
                                                                 data-title="'.__('adminstaticword.Edit').' '.$itemBranch['template_name'].'">
                                                                 Edit
                                                                 </a>';
+                                                              }
                                                             if($itemBranch['parent_course_template_id'] == '0')
                                                             {
+                                                              if(permissionCheck(['edit_course_content','All Permission'])){
                                                               CourseStructureHelper::$html .= '
-                                                                <div class="dropdown-divider"></div>
+                                                                <div class="dropdown-divider"></div>';
+                                                              }
+                                                              if(permissionCheck(['view_course_content','All Permission'])){
+                                                                CourseStructureHelper::$html .= '
                                                                 <a href="javascript:void(0);" 
                                                                 class="form-view dropdown-item" 
                                                                 data-action="'.route($route_view_structure,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'"
@@ -638,14 +645,19 @@ class CourseStructureHelper
                                                                 data-title="'.__('adminstaticword.View').' '.$itemBranch['template_name'].'">
                                                                 View
                                                                 </a>';
+                                                              }
                                                             } 
+                                                            if(permissionCheck(['view_course_content','All Permission'])){
                                                             CourseStructureHelper::$html .= '
-                                                              <div class="dropdown-divider"></div>
-                                                              <form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['course_structure_id'].'" data-title="'.$itemBranch['title'].'" data-template-id="'.$itemBranch['course_template_id'].'" data-parent-structure="'.$itemBranch['parent_course_structure_id'].'" data-parent-template-id="'.$itemBranch['parent_course_template_id'].'" data-course-structure="'.$itemBranch['course_structure_id'].'" action="'.route($route_delete_structure,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'" method="post">
+                                                              <div class="dropdown-divider"></div>';
+                                                            }
+                                                            if(permissionCheck(['delete_course_content','All Permission'])){
+                                                            CourseStructureHelper::$html .= '<form class="form-delete submit-no-disable" id="form_delete_'.$itemBranch['course_structure_id'].'" data-title="'.$itemBranch['title'].'" data-template-id="'.$itemBranch['course_template_id'].'" data-parent-structure="'.$itemBranch['parent_course_structure_id'].'" data-parent-template-id="'.$itemBranch['parent_course_template_id'].'" data-course-structure="'.$itemBranch['course_structure_id'].'" action="'.route($route_delete_structure,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'" method="post">
                                                               '.csrf_field().'
                                                               <button type="submit" class="dropdown-item text-danger">Delete</button>
-                                                              </form>
-                                                            </div>
+                                                              </form>';
+                                                            }
+                                                            CourseStructureHelper::$html .= '</div>
                                                           </div>';
                                                         }
                 CourseStructureHelper::$html .= '   </div>

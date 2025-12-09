@@ -33,7 +33,9 @@
         <i class="ti ti-eyeglass me-1"></i>Student View
       </a>
     @endif
+    @if(permissionCheck(['course_copy_content','All Permission']))
     <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.copy_content')}}"><i class="ti ti-copy me-1"></i>Copy</button>
+    @endif
     <!-- <button type="button" class="btn btn-label-primary waves-effect waves-light copy_move_multiple_content" data-action="{{route('teacher.course.move_content')}}"><i class="ti ti-arrow-right me-1"></i>Move</button> -->
   </div>
   <div class="d-flex right-button-groups">
