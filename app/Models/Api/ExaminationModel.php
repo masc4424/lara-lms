@@ -94,6 +94,7 @@ class ExaminationModel extends Model
                     WHEN(asgn_exm.start_time IS NOT NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NULL AND '".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'resume_exam'
                     WHEN(asgn_exm.start_time IS NULL AND asgn_exm.end_at IS NULL AND exm.grace_time IS NOT NULL AND '".$current_datetime."' BETWEEN elps.start_time AND DATE_ADD(elps.start_time,INTERVAL exm.grace_time MINUTE)) THEN 'yet_to_start'
                     WHEN(elps.start_time > '".$current_datetime."') THEN 'upcoming'
+                    WHEN(asgn_exm.is_excalate = 'y') THEN 'escalated'
                     WHEN(elps.start_time < '".$current_datetime."' AND asgn_exm.end_at IS NOT NULL) THEN 'completed'
                     WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NULL AND elps.end_time < '".$current_datetime."') THEN 'expired'
                     WHEN(asgn_exm.start_time IS NULL AND exm.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL exm.grace_time MINUTE) < '".$current_datetime."') THEN 'expired'
