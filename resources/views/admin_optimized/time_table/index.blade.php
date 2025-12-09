@@ -208,7 +208,6 @@
 
 <div class="card mb-3 p-3">
   <div class="row g-3">
-    {{-- First Row - Required Fields --}}
     <div class="col-md-4">
       <div class="form-group">
         <label class="form-label">{{__('adminstaticword.Term')}} <span class="text-danger">*</span></label>
@@ -269,7 +268,6 @@
       </div>
     </div>
 
-    {{-- Second Row - Optional Fields --}}
     <div class="col-md-4">
       <div class="form-group">
         <label class="form-label">Course</label>
@@ -320,37 +318,22 @@
           <option value="">All Teachers</option>
           @foreach($teachers as $id => $name)
             <option value="{{ $id }}">
-              {{ $name }}
-            </option>
-          @endforeach
-        </select>
-      </div>
-    </div>
-  </div>
-
-  {{-- Action Buttons --}}
-  <div class="row mt-3">
-    <div class="col-12">
-      <div class="text-center">
-        <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light calender_filter_data" disabled>
-          <i class="ti ti-search me-1"></i>{{ __('adminstaticword.Search') }}
-        </button>
-        <button type="button" id="clearFilters" class="btn btn-label-secondary waves-effect waves-light ms-2">
-          <i class="ti ti-x me-1"></i>Clear Filters
-        </button>
-      </div>
-    </div>
-  </div>
-
-  {{-- Required fields info --}}
-  <div class="row mt-2">
-    <div class="col-12">
-      <small class="text-muted d-block text-center">
-        <span class="text-danger">*</span> Required fields
-      </small>
-    </div>
-  </div>
-</div>
+              {{ $name }} 
+            </option> 
+          @endforeach 
+        </select> 
+      </div> 
+    </div> 
+  </div> 
+ 
+  <div class="row mt-3"> 
+    <div class="col-12"> 
+      <div class="text-center"> 
+        <button type="button" name="search" id="search" class="btn btn-primary waves-effect waves-light m-1 calender_filter_data">{{ __('adminstaticword.Search') }}</button>
+      </div> 
+    </div> 
+  </div> 
+</div> 
 
 <!-- Date Range and Add Button -->
 <div class="card mb-3 p-3">
@@ -360,11 +343,11 @@
              placeholder="Select Date Range" style="width: 300px;" readonly>
     </div>
     <div>
-      {{-- @if(permissionCheck(array_value: ['routine.create'])) --}}
-        <a href="{{route('timetable.create')}}" class="btn btn-primary">
-          <i class="ti ti-plus me-1"></i> Add New Table
-        </a>
-      {{-- @endif --}}
+      {{-- @if(permissionCheck(array_value: ['routine.create'])) --}} 
+        <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
+          <i class="ti ti-plus me-1"></i> Add New TimeTable 
+        </a> 
+      {{-- @endif --}} 
     </div>
   </div>
 </div>
@@ -376,7 +359,7 @@
       <div class="card shadow-none border-0">
         <div class="card-body">
           <!-- FullCalendar -->
-          <div id="calendar"></div>
+          <div id="calendar" class="d-none"></div>
         </div>
       </div>
       <div class="app-overlay"></div>

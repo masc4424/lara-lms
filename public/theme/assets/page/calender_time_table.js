@@ -1,287 +1,232 @@
-'use strict';
+'use strict'; 
+ 
+/** 
+ * Calendar Timetable Implementation 
+ * Author: Based on App Calendar by Sampurna Ghosh 
+ * Provides a week-view timetable with periods and subjects 
+ */ 
+ 
+$(document).ready(function() { 
+  (function () { 
+    // Configuration 
+    const config = { 
+      periods: 9, 
+      daysOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], 
+      colors: [ 
+        '#E8E3FF', '#FFE8E3', '#E3F5FF', '#FFE3F5', '#E3FFE8',  
+        '#FFF5E3', '#F5E3FF', '#E3FFFF', '#FFE3E3' 
+      ] 
+    }; 
+ 
+    // DOM Elements 
+    const calendarEl = document.getElementById('calendar'); 
+    const addEventSidebar = document.getElementById('addEventSidebar'); 
+    const btnDeleteEvent = document.querySelector('.btn-delete-event'); 
+    const eventTitleHtml = document.querySelector('#eventTitleHtml'); 
+    const eventTime = document.querySelector('#eventTime'); 
+    const eventType = document.querySelector('#eventType'); 
+    const eventCenter = document.querySelector('#eventCenter'); 
+    const eventInstructor = document.querySelector('#eventInstructor'); 
+    const eventProgram = document.querySelector('#eventProgram'); 
+    const eventCourse = document.querySelector('#eventCourse'); 
+    const eventSection = document.querySelector('#eventSection'); 
+    const eventGroup = document.querySelector('#eventGroup'); 
+    const eventProgram_parent = document.querySelector('.eventProgram_parent'); 
+    const eventCourse_parent = document.querySelector('.eventCourse_parent'); 
+    const eventSection_parent = document.querySelector('.eventSection_parent'); 
+    const eventGroup_parent = document.querySelector('.eventGroup_parent'); 
+    const btnJoin = document.querySelector('.btn-join'); 
+    const markAttendance = document.querySelector('.mark-attendance'); 
+ 
+    // State 
+    const state = { 
+      currentWeek: null, 
+      selectedFilters: {}, 
+      timetableData: [], 
+      periodSchedule: [], 
+      currentEventToUpdate: null 
+    }; 
+ 
+    // Init Bootstrap Offcanvas 
+    let bsAddEventSidebar; 
+    if (addEventSidebar) { 
+      bsAddEventSidebar = new bootstrap.Offcanvas(addEventSidebar); 
+    } 
+ 
+    /** 
+     * Initialize Calendar Timetable 
+     */ 
+    function initCalendar() { 
+      setCurrentWeek(); 
+      setupEventListeners(); 
+       
+      loadTimetableData(); 
+    } 
+ 
+    function setCurrentWeek() { 
+      const now = new Date(); 
+      const startOfWeek = new Date(now); 
+      const day = now.getDay(); 
+      const diff = day === 0 ? -6 : 1 - day; // Adjust for Monday start 
+      startOfWeek.setDate(now.getDate() + diff); 
+      startOfWeek.setHours(0, 0, 0, 0); 
+       
+      const endOfWeek = new Date(startOfWeek); 
+      endOfWeek.setDate(startOfWeek.getDate() + 6); 
+      endOfWeek.setHours(23, 59, 59, 999); 
+       
+      state.currentWeek = { 
+        start: startOfWeek, 
+        end: endOfWeek 
+      }; 
+    } 
+ 
 
-/**
- * Calendar Timetable Implementation
- * Author: Based on App Calendar by Sampurna Ghosh
- * Provides a week-view timetable with periods and subjects
- */
-
-$(document).ready(function() {
-  (function () {
-    // Configuration
-    const config = {
-      periods: 9, // Default number of periods
-      daysOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      colors: [
-        '#E8E3FF', '#FFE8E3', '#E3F5FF', '#FFE3F5', '#E3FFE8', 
-        '#FFF5E3', '#F5E3FF', '#E3FFFF', '#FFE3E3'
-      ]
-    };
-
-    // DOM Elements
-    const calendarEl = document.getElementById('calendar');
-    const addEventSidebar = document.getElementById('addEventSidebar');
-    const btnDeleteEvent = document.querySelector('.btn-delete-event');
-    const eventTitleHtml = document.querySelector('#eventTitleHtml');
-    const eventTime = document.querySelector('#eventTime');
-    const eventType = document.querySelector('#eventType');
-    const eventCenter = document.querySelector('#eventCenter');
-    const eventInstructor = document.querySelector('#eventInstructor');
-    const eventProgram = document.querySelector('#eventProgram');
-    const eventCourse = document.querySelector('#eventCourse');
-    const eventSection = document.querySelector('#eventSection');
-    const eventGroup = document.querySelector('#eventGroup');
-    const eventProgram_parent = document.querySelector('.eventProgram_parent');
-    const eventCourse_parent = document.querySelector('.eventCourse_parent');
-    const eventSection_parent = document.querySelector('.eventSection_parent');
-    const eventGroup_parent = document.querySelector('.eventGroup_parent');
-    const btnJoin = document.querySelector('.btn-join');
-    const markAttendance = document.querySelector('.mark-attendance');
-
-    // State
-    const state = {
-      currentWeek: null,
-      selectedFilters: {},
-      timetableData: [],
-      periodSchedule: [], // Store period schedule data
-      currentEventToUpdate: null
-    };
-
-    // Init Bootstrap Offcanvas
-    let bsAddEventSidebar;
-    if (addEventSidebar) {
-      bsAddEventSidebar = new bootstrap.Offcanvas(addEventSidebar);
-    }
-
-    /**
-     * Initialize Calendar Timetable
-     */
-    function initCalendar() {
-      setCurrentWeek();
-      setupEventListeners();
-      
-      // Auto-load timetable data on page load with initial filters
-      loadTimetableData();
-    }
-
-    /**
-     * Set Current Week
-     */
-    function setCurrentWeek() {
-      const now = new Date();
-      const startOfWeek = new Date(now);
-      const day = now.getDay();
-      const diff = day === 0 ? -6 : 1 - day; // Adjust for Monday start
-      startOfWeek.setDate(now.getDate() + diff);
-      startOfWeek.setHours(0, 0, 0, 0);
-      
-      const endOfWeek = new Date(startOfWeek);
-      endOfWeek.setDate(startOfWeek.getDate() + 6);
-      endOfWeek.setHours(23, 59, 59, 999);
-      
-      state.currentWeek = {
-        start: startOfWeek,
-        end: endOfWeek
-      };
-    }
-
-    /**
-     * Setup Event Listeners
-     */
-    function setupEventListeners() {
-      // Filter change listeners - auto-load data when filters change
-      $('#term_id_1, #university_program, #program, #course, #section, #teacher, #department').on('change', function() {
-        // Check if required fields are filled
-        const term = $('#term_id_1').val();
-        const uniProgram = $('#university_program').val();
-        const program = $('#program').val();
-        
-        // Only auto-load if required fields are filled
-        if (term && uniProgram && program) {
+    function setupEventListeners() { 
+      // Filter change listeners - auto-load data when filters change 
+      $('#term_id_1, #university_program, #program, #course, #section, #teacher, #department').on('change', function() { 
+        // Check if required fields are filled 
+        const term = $('#term_id_1').val();  
+        const uniProgram = $('#university_program').val(); 
+        const program = $('#program').val(); 
+         
+        if (term && uniProgram && program) { 
+          loadTimetableData(); 
+        } 
+      }); 
+ 
+        $('.calender_filter_data').on('click', function() {
+          // Show the calendar container
+          $('#calendar').removeClass('d-none');
+          // Load timetable data
           loadTimetableData();
-        }
-      });
-
-      // Search button
-      $('.calender_filter_data').on('click', loadTimetableData);
-
-      // Clear filters button
-      $('#clearFilters').on('click', clearFilters);
-
-      // Delete event
-      if (btnDeleteEvent) {
-        btnDeleteEvent.addEventListener('click', function() {
-          if (state.currentEventToUpdate) {
-            removeEvent(state.currentEventToUpdate.id);
-          }
-        });
-      }
-
-      // Setup week navigation
-      setupWeekNavigation();
-    }
-
-    /**
-     * Clear all filters
-     */
-    function clearFilters() {
-      // Reset all select2 dropdowns
-      $('#term_id_1, #university_program, #program, #course, #section, #teacher').val(null).trigger('change');
-      
-      // Re-enable search button
-      $('#search').prop('disabled', false);
-      
-      // Clear calendar
-      $('.period-cell').html('<div class="period-placeholder text-center text-muted">-</div>');
-      state.timetableData = [];
-      state.periodSchedule = [];
-      
-      // Load with empty filters
-      loadTimetableData();
-    }
-
-    /**
-     * Setup Week Navigation
-     */
-    function setupWeekNavigation() {
-      // Initialize Flatpickr for date range
-      const weekRangePicker = document.getElementById('weekRangePicker');
-      if (weekRangePicker && typeof flatpickr !== 'undefined') {
-        flatpickr(weekRangePicker, {
-          mode: 'range',
-          dateFormat: 'd M Y',
-          defaultDate: [state.currentWeek.start, state.currentWeek.end],
-          onChange: function(selectedDates) {
-            if (selectedDates.length === 2) {
-              state.currentWeek.start = selectedDates[0];
-              state.currentWeek.end = selectedDates[1];
-              renderCalendar();
-              // Reload data when week changes
-              loadTimetableData();
+        }); 
+ 
+        // Delete event
+        if (btnDeleteEvent) {
+          btnDeleteEvent.addEventListener('click', function() {
+            if (state.currentEventToUpdate) {
+              removeEvent(state.currentEventToUpdate.id);
             }
-          }
-        });
-      }
+          });
+        }
+ 
+      // Setup week navigation 
+      setupWeekNavigation(); 
+    } 
+ 
+    function setupWeekNavigation() { 
+      // Initialize Flatpickr for date range 
+      const weekRangePicker = document.getElementById('weekRangePicker'); 
+      if (weekRangePicker && typeof flatpickr !== 'undefined') { 
+        flatpickr(weekRangePicker, { 
+          mode: 'range', 
+          dateFormat: 'd M Y', 
+          defaultDate: [state.currentWeek.start, state.currentWeek.end], 
+          onChange: function(selectedDates) { 
+            if (selectedDates.length === 2) { 
+              state.currentWeek.start = selectedDates[0]; 
+              state.currentWeek.end = selectedDates[1]; 
+              renderCalendar(); 
+              loadTimetableData(); 
+            } 
+          } 
+        }); 
+      } 
+ 
+      updateWeekDisplay(); 
+    } 
 
-      updateWeekDisplay();
-    }
-
-    /**
-     * Update Week Display
-     */
-    function updateWeekDisplay() {
-      const weekRangePicker = document.getElementById('weekRangePicker');
-      if (weekRangePicker && weekRangePicker._flatpickr) {
-        weekRangePicker._flatpickr.setDate([state.currentWeek.start, state.currentWeek.end]);
-      }
-    }
+    function updateWeekDisplay() { 
+      const weekRangePicker = document.getElementById('weekRangePicker'); 
+      if (weekRangePicker && weekRangePicker._flatpickr) { 
+        weekRangePicker._flatpickr.setDate([state.currentWeek.start, state.currentWeek.end]); 
+      } 
+    } 
 
     /**
      * Render Calendar
      */
-    function renderCalendar() {
-      if (!calendarEl) return;
+    function renderCalendar() { 
+      if (!calendarEl) return; 
+      const tableHTML =  `
+        <div class="table-responsive"> 
+          <table class="table table-bordered timetable-calendar mb-0" style="table-layout: fixed;"> 
+            <thead> 
+              <tr> 
+                <th class="text-center align-middle bg-light" style="width: 120px; padding: 12px 8px; position: sticky; left: 0; z-index: 10; background-color: #f8f9fa !important;"> 
+                  <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">DAY</div> 
+                  <small class="text-muted d-block" style="font-size: 0.7rem;">DATE</small> 
+                </th> 
+                ${generatePeriodHeaders()} 
+              </tr> 
+            </thead> 
+            <tbody id="timetableBody"> 
+              ${generateDayRows()} 
+            </tbody> 
+          </table> 
+        </div> 
+      `; 
+ 
+      calendarEl.innerHTML = tableHTML; 
+      loadTooltip(); 
+    } 
+ 
+    function generatePeriodHeaders() { 
+      let html = ''; 
+       
+      if (state.periodSchedule && state.periodSchedule.length > 0) { 
+        state.periodSchedule.forEach((period, index) => { 
+          html += ` 
+            <th class="text-center align-middle bg-light" style="min-width: 140px; padding: 12px 8px;"> 
+              <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">${period.period_name || `PERIOD ${index + 1}`}</div> 
+              <small class="text-muted d-block" style="font-size: 0.7rem;">${period.display_time || `${index + 1} hour(s)`}</small> 
+            </th> 
+          `; 
+        }); 
+      } else { 
+      } 
+      return html; 
+    } 
+ 
+    function generateDayRows() { 
+      return config.daysOfWeek.map((day, dayIndex) => { 
+        const date = new Date(state.currentWeek.start); 
+        date.setDate(date.getDate() + dayIndex); 
+        const dateStr = moment(date).format('Do MMM YYYY'); 
+         
+        return ` 
+          <tr> 
+            <td class="text-center align-middle bg-light" style="padding: 12px 8px; position: sticky; left: 0; z-index: 5; background-color: #f8f9fa !important; border-right: 2px solid #dee2e6;"> 
+              <div class="fw-bold" style="font-size: 0.85rem;">${day}</div> 
+              <small class="text-muted d-block" style="font-size: 0.7rem;">${dateStr}</small> 
+            </td> 
+            ${generatePeriodCells(dayIndex)} 
+          </tr> 
+        `; 
+      }).join(''); 
+    } 
+ 
 
-      const tableHTML = `
-        <div class="table-responsive">
-          <table class="table table-bordered timetable-calendar mb-0" style="table-layout: fixed;">
-            <thead>
-              <tr>
-                <th class="text-center align-middle bg-light" style="width: 120px; padding: 12px 8px; position: sticky; left: 0; z-index: 10; background-color: #f8f9fa !important;">
-                  <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">DAY</div>
-                  <small class="text-muted d-block" style="font-size: 0.7rem;">DATE</small>
-                </th>
-                ${generatePeriodHeaders()}
-              </tr>
-            </thead>
-            <tbody id="timetableBody">
-              ${generateDayRows()}
-            </tbody>
-          </table>
-        </div>
-      `;
-
-      calendarEl.innerHTML = tableHTML;
-      loadTooltip();
+    function generatePeriodCells(dayIndex) { 
+      let html = ''; 
+      const periodCount = state.periodSchedule && state.periodSchedule.length > 0  
+        ? state.periodSchedule.length  
+        : config.periods; 
+       
+      for (let period = 1; period <= periodCount; period++) { 
+        html += ` 
+          <td class="period-cell p-2"  
+              data-period="${period}"  
+              data-day="${dayIndex}" 
+              style="min-height: 90px; vertical-align: top;"> 
+            <div class="period-placeholder text-center text-muted">-</div> 
+          </td> 
+        `; 
+      } 
+      return html; 
     }
 
-    /**
-     * Generate Period Headers dynamically from period schedule
-     */
-    function generatePeriodHeaders() {
-      let html = '';
-      
-      // Use period schedule if available, otherwise use default
-      if (state.periodSchedule && state.periodSchedule.length > 0) {
-        state.periodSchedule.forEach((period, index) => {
-          html += `
-            <th class="text-center align-middle bg-light" style="min-width: 140px; padding: 12px 8px;">
-              <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">${period.period_name || `PERIOD ${index + 1}`}</div>
-              <small class="text-muted d-block" style="font-size: 0.7rem;">${period.display_time || `${index + 1} hour(s)`}</small>
-            </th>
-          `;
-        });
-      } else {
-        // Fallback: generate default period headers
-        for (let period = 1; period <= config.periods; period++) {
-          html += `
-            <th class="text-center align-middle bg-light" style="min-width: 140px; padding: 12px 8px;">
-              <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">PERIOD ${period}</div>
-              <small class="text-muted d-block" style="font-size: 0.7rem;">${period} hour(s)</small>
-            </th>
-          `;
-        }
-      }
-      return html;
-    }
-
-    /**
-     * Generate Day Rows
-     */
-    function generateDayRows() {
-      return config.daysOfWeek.map((day, dayIndex) => {
-        const date = new Date(state.currentWeek.start);
-        date.setDate(date.getDate() + dayIndex);
-        const dateStr = moment(date).format('Do MMM YYYY');
-        
-        return `
-          <tr>
-            <td class="text-center align-middle bg-light" style="padding: 12px 8px; position: sticky; left: 0; z-index: 5; background-color: #f8f9fa !important; border-right: 2px solid #dee2e6;">
-              <div class="fw-bold" style="font-size: 0.85rem;">${day}</div>
-              <small class="text-muted d-block" style="font-size: 0.7rem;">${dateStr}</small>
-            </td>
-            ${generatePeriodCells(dayIndex)}
-          </tr>
-        `;
-      }).join('');
-    }
-
-    /**
-     * Generate Period Cells for a Day
-     */
-    function generatePeriodCells(dayIndex) {
-      let html = '';
-      // Determine number of periods based on period schedule
-      const periodCount = state.periodSchedule && state.periodSchedule.length > 0 
-        ? state.periodSchedule.length 
-        : config.periods;
-      
-      for (let period = 1; period <= periodCount; period++) {
-        html += `
-          <td class="period-cell p-2" 
-              data-period="${period}" 
-              data-day="${dayIndex}"
-              style="min-height: 90px; vertical-align: top;">
-            <div class="period-placeholder text-center text-muted">-</div>
-          </td>
-        `;
-      }
-      return html;
-    }
-
-    /**
-     * Load Timetable Data
-     */
     function loadTimetableData() {
       // Get all filter values
       const filters = {
@@ -320,9 +265,9 @@ $(document).ready(function() {
           if (response.period_schedule) {
             state.periodSchedule = response.period_schedule;
           } else {
-            state.periodSchedule = [];
+            // state.periodSchedule = [];
           }
-          
+           
           // Handle both response formats
           const data = response.success ? response.data : response.events;
           
@@ -332,8 +277,14 @@ $(document).ready(function() {
             renderCalendar();
             populateTimetable(data);
           } else {
-            toastr.error('Failed to load timetable data');
-            console.error('Invalid response format:', response);
+            toastr.warning('No timetable data available for the selected criteria');
+        
+            state.timetableData = [];
+            if (response.period_schedule) {
+              state.periodSchedule = response.period_schedule;
+            }
+            renderCalendar();
+            populateTimetable([]);
           }
         },
         error: function(xhr, status, error) {
@@ -353,7 +304,7 @@ $(document).ready(function() {
 
       if (!data || !Array.isArray(data) || data.length === 0) {
         // Show empty state
-        $('.period-cell').html('<div class="period-placeholder text-center text-muted">No classes scheduled</div>');
+        $('.period-cell').html('<div class="period-placeholder text-center text-muted"> </div>');
         return;
       }
 
