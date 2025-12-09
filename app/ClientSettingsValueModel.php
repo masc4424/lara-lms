@@ -31,6 +31,7 @@ class ClientSettingsValueModel extends Model
         'activity_log_enable_with_third_party_api_enable',
         'lesson_plan_assesment_quiz_assign_student_manually',
         'is_slot_specific_schedule',
+        'is_exam_schedule_date_remove',
         'enable_gps_for_attendance',
         's3_sub_bucket',
         'is_active',
