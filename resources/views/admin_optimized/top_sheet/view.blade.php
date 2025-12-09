@@ -122,10 +122,16 @@
                     <div class="row mb-3">
                       <div class="col-md-6 d-flex align-items-center">
                         <p class="mb-0"><strong>{{ __('adminstaticword.Evaluator') }}: </strong>{{ $sheet->evaluator_name }} {{ $sheet->evaluator_email ? ' (' . $sheet->evaluator_email . ')' : '' }}</p>
-                        @if($sheet->evaluator && $sheet->evaluation_status == 'i')
-                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_evaluator', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Evaluator') }}">
-                            <i class="ti ti-edit text-primary"></i>
+                        @if(!$sheet->evaluator && $sheet->evaluation_status == 'i')
+                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_evaluator', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.Evaluator') }}">
+                            <i class="ti ti-plus text-primary"></i>
                           </a>
+                        @else
+                          @if($sheet->evaluator && $sheet->evaluation_status == 'i')
+                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_evaluator', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.Evaluator') }}">
+                              <i class="ti ti-edit text-primary"></i>
+                            </a>
+                          @endif
                         @endif
                       </div>
 
@@ -231,10 +237,16 @@
                     <div class="row mb-3">
                       <div class="col-md-6 d-flex align-items-center">
                         <p class="mb-0"><strong>{{ __('adminstaticword.scrutiny') }}: </strong>{{ $sheet->scrutinizer_name }} {{ $sheet->scrutinizer_email ? ' (' . $sheet->scrutinizer_email . ')' : '' }}</p>
-                        @if($sheet->scrutinizer && $sheet->scrutinizer_status == 'i')
-                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_scrutinizer', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.scrutiny') }}">
-                            <i class="ti ti-edit text-primary"></i>
+                        @if(!$sheet->scrutinizer && $sheet->scrutinizer_status == 'i')
+                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_scrutinizer', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.scrutiny') }}">
+                            <i class="ti ti-plus text-primary"></i>
                           </a>
+                        @else
+                          @if($sheet->scrutinizer && $sheet->scrutinizer_status == 'i')
+                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_scrutinizer', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.scrutiny') }}">
+                              <i class="ti ti-edit text-primary"></i>
+                            </a>
+                          @endif
                         @endif
                       </div>
 
@@ -311,7 +323,9 @@
                   $starthoe = false;
 
                   foreach($top_sheet_list as $sheet) {
-                    if (!$starthoe && ((!empty($sheet->scrutinizer) && $sheet->is_active == 'y') || ($sheet->scrutinizer_status == 's' && !empty($sheet->scrutinizer_submition_date)) || is_null($sheet->evaluator) || is_null($sheet->scrutinizer))) 
+                    if (!$starthoe && ((!is_null($sheet->head_examiner) && in_array($sheet->head_examiner_status, ['rb', 's', 'i'])) ||
+                      (is_null($sheet->head_examiner) && $sheet->evaluator_status == 'i' && $sheet->is_active == 'y') ||
+                      (is_null($sheet->head_examiner) && $sheet->is_active == 'y')))
                     {
                       $starthoe = true;
                     }
@@ -341,10 +355,16 @@
                     <div class="row mb-3">
                       <div class="col-md-6 d-flex align-items-center">
                         <p class="mb-0"><strong>{{ __('adminstaticword.hoe') }}: </strong>{{ $sheet->head_examiner_name }} {{ $sheet->head_examiner_email ? ' (' . $sheet->head_examiner_email . ')' : '' }}</p>
-                        @if($sheet->head_examiner && $sheet->head_examiner_status == 'i')
-                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_head_examiner', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.hoe') }}">
-                            <i class="ti ti-edit text-primary"></i>
+                        @if(!$sheet->head_examiner && $sheet->head_examiner_status == 'i')
+                          <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_head_examiner', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Add') }} {{ __('adminstaticword.hoe') }}">
+                            <i class="ti ti-plus text-primary"></i>
                           </a>
+                        @else
+                          @if($sheet->head_examiner && $sheet->head_examiner_status == 'i')
+                            <a href="javascript:void(0);" class="form-open ms-2" data-action="{{ route('top_sheet.add_head_examiner', $sheet->top_sheet_details_id) }}" data-title="{{ __('adminstaticword.Edit') }} {{ __('adminstaticword.hoe') }}">
+                              <i class="ti ti-edit text-primary"></i>
+                            </a>
+                          @endif
                         @endif
                       </div>
 
@@ -443,6 +463,7 @@
   var updateDetails = "{{ route('top_sheet.updateDetail') }}";
   var evaluationDetailsCompleted = @json($evaluation_details_completed);
   var scrutinyDetailsCompleted = @json($scrutiny_details_completed);
+  var getTopSheetDetail = "{{ route('top_sheet.get_detail') }}";
 </script>
 <script src='{{ asset(theme."assets/page/top_sheet_view.js?v=".RELEASE_VERSION) }}'></script>
 @endsection

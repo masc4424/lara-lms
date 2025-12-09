@@ -367,6 +367,18 @@ window.onload = (function () {
             datePickerInstance.clear();
           }
           submitInput.trigger('change');
+
+          let statusSelect = $('#evaluation_status_' + top_sheet_details_id);
+          $.ajax({
+            url: getTopSheetDetail,
+            type: 'GET',
+            data: { top_sheet_details_id: top_sheet_details_id },
+            success: function (response) {
+              if (response.evaluation_status) {
+                statusSelect.val(response.evaluation_status).change();
+              }
+            }
+          });
         }
         else if (section === 'scrutiny' && xhr.status === 422) {
           let submitInput = $('#scrutinizer_submition_date_' + top_sheet_details_id);
@@ -377,6 +389,18 @@ window.onload = (function () {
             datePickerInstance.clear();
           }
           submitInput.trigger('change');
+
+          let statusSelect = $('#scrutinizer_status_' + top_sheet_details_id);
+          $.ajax({
+            url: getTopSheetDetail,
+            type: 'GET',
+            data: { top_sheet_details_id: top_sheet_details_id },
+            success: function (response) {
+              if (response.scrutinizer_status) {
+                statusSelect.val(response.scrutinizer_status).change();
+              }
+            }
+          });
         } else if (section === 'head_examiner' && xhr.status === 422) {
           let submitInput = $('#head_examiner_submition_date_' + top_sheet_details_id);
           submitInput.val('');
@@ -386,6 +410,18 @@ window.onload = (function () {
             datePickerInstance.clear();
           }
           submitInput.trigger('change');
+
+          let statusSelect = $('#head_examiner_status_' + top_sheet_details_id);
+          $.ajax({
+            url: getTopSheetDetail,
+            type: 'GET',
+            data: { top_sheet_details_id: top_sheet_details_id },
+            success: function (response) {
+              if (response.head_examiner_status) {
+                statusSelect.val(response.head_examiner_status).change();
+              }
+            }
+          });
         }
         toastr.error(err.message || 'An error occurred.');
       }

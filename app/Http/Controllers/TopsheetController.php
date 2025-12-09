@@ -525,6 +525,16 @@ class TopsheetController extends Controller
       try {
         $topSheetDetail = TopSheetDetailModel::findOrFail($validated['top_sheet_details_id']);
 
+        if ($validated['section'] === 'evaluation') {
+          if ($request->evaluation_status === 's' && empty($validated['evaluator_submition_date'])) {
+            DB::rollBack();
+            return response()->json([
+              'status' => 'error',
+              'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+            ], 422);
+          }
+        }
+
         if ($validated['section'] === 'evaluation' && $request->has('evaluator_submition_date') && !empty($validated['evaluator_submition_date']) && $request->has('evaluation_status') && $request->evaluation_status === 's') {
           
           $examination_id = DB::table('adm_tran_top_sheet_details')
@@ -548,7 +558,7 @@ class TopsheetController extends Controller
                 DB::rollBack();
                 return response()->json([
                   'status' => 'error',
-                  'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+                  'message' => 'Marks for all students have not been entered yet, so you can not submit. '.$expectedResult.' '.$actualResultCount.''
                 ], 422);
               }
             }
@@ -577,6 +587,16 @@ class TopsheetController extends Controller
 
           DB::commit();
           return response()->json(['status' => 'success', 'message' => 'Evaluator reback processed']);
+        }
+
+        if ($validated['section'] === 'scrutiny') {
+          if ($request->scrutinizer_status === 's' && empty($validated['scrutinizer_submition_date'])) {
+            DB::rollBack();
+            return response()->json([
+              'status' => 'error',
+              'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+            ], 422);
+          }
         }
 
         if ($validated['section'] === 'scrutiny' && $request->has('scrutinizer_submition_date') && !empty($validated['scrutinizer_submition_date']) && $request->has('scrutinizer_status') && $request->scrutinizer_status === 's') {
@@ -633,8 +653,18 @@ class TopsheetController extends Controller
           return response()->json(['status' => 'success', 'message' => 'Scrutinizer reback processed']);
         }
 
+        if ($validated['section'] === 'head_examiner') {
+          if ($request->head_examiner_status === 's' && empty($validated['head_examiner_submition_date'])) {
+            DB::rollBack();
+            return response()->json([
+              'status' => 'error',
+              'message' => 'Marks for all students have not been entered yet, so you can not submit.'
+            ], 422);
+          }
+        }
+
         if ($validated['section'] === 'head_examiner' && $request->has('head_examiner_submition_date') && !empty($validated['head_examiner_submition_date']) && $request->has('head_examiner_status') && $request->head_examiner_status === 's') {
-          
+
           $examination_id = DB::table('adm_tran_top_sheet_details')
             ->join('adm_tran_exam_schedule_foil', 'adm_tran_top_sheet_details.exam_schedule_foil_id', '=', 'adm_tran_exam_schedule_foil.exam_schedule_foil_id')
             ->join('adm_mst_examination_configuration', 'adm_tran_exam_schedule_foil.examination_schedule_details_id', '=', 'adm_mst_examination_configuration.examination_schedule_details_id')
@@ -1135,7 +1165,24 @@ class TopsheetController extends Controller
       DB::beginTransaction();
       try {
         $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+        $exam_schedule_foil_id = $topSheetDetail->exam_schedule_foil_id;
+        $previousActiveRecords = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('is_active', 'y')->get();
+        
+        foreach ($previousActiveRecords as $prevRecord) {
+          if ($prevRecord->evaluator != null) {
+            // Get previous evaluator's assign_exam_teacher records
+            $prevTeacherRecords = AssignExamTeacherModel::where('teacher_id', $prevRecord->evaluator)->where('role_id', 1)->where('exam_schedule_foil_id', $exam_schedule_foil_id)->get();
 
+            foreach ($prevTeacherRecords as $prevTeacher) {
+              // Get all result entries for previous evaluator
+              $prevResults = DB::table('adm_tran_assign_exam_teacher_student as aets')
+                ->join('adm_tran_result_details_tab_entry as rdte', 'rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+                ->where('aets.assign_exam_teacher__id', $prevTeacher->assign_exam_teacher_id)
+                ->select('rdte.*')
+                ->get();
+            }
+          }
+        }
         $topSheetDetail->update([
           'evaluator'  => $request->evaluator,
           'updated_by' => Auth::id(),
@@ -1211,6 +1258,16 @@ class TopsheetController extends Controller
           WHERE
             aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;"
         );
+
+        $previousEvaluator = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)
+          ->where('is_active', 'n')
+          ->where('evaluator', '!=', null)
+          ->orderBy('updated_at', 'desc')
+          ->first();
+
+          if ($previousEvaluator) {
+            TopSheetDetailModel::copyResultData($exam_schedule_foil_id, $previousEvaluator->evaluator, $request->evaluator, 1);
+          }
 
         DB::commit();
 
@@ -1499,5 +1556,27 @@ class TopsheetController extends Controller
     $this->data['title'] = __('adminstaticword.Admit').' '.__('adminstaticword.Card').' '.__('adminstaticword.Print');
 
     return view(theme_admin.'.top_sheet.foil_template', $this->data);
+  }
+
+  public function getTopSheetDetail(Request $request)
+  {
+    if ($request->ajax()) {
+      try {
+        $topSheetDetail = TopSheetDetailModel::findOrFail($request->top_sheet_details_id);
+        
+        return response()->json([
+          'evaluation_status' => $topSheetDetail->evaluation_status,
+          'scrutinizer_status' => $topSheetDetail->scrutinizer_status,
+          'head_examiner_status' => $topSheetDetail->head_examiner_status,
+          'evaluator_submition_date' => $topSheetDetail->evaluator_submition_date,
+          'scrutinizer_submition_date' => $topSheetDetail->scrutinizer_submition_date,
+          'head_examiner_submition_date' => $topSheetDetail->head_examiner_submition_date,
+        ]);
+      } catch (\Exception $e) {
+          return response()->json(['error' => $e->getMessage()], 500);
+      }
+    }
+    
+    return response()->json(['error' => 'Invalid request'], 400);
   }
 }
