@@ -2,7 +2,7 @@
 
 /**
  * Calendar Timetable Implementation
- * Author: Based on App Calendar by Avik Basak
+ * Author: Based on App Calendar by Sampurna Ghosh
  * Provides a week-view timetable with periods and subjects
  */
 
@@ -10,7 +10,7 @@ $(document).ready(function() {
   (function () {
     // Configuration
     const config = {
-      periods: 9,
+      periods: 9, // Default number of periods
       daysOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
       colors: [
         '#E8E3FF', '#FFE8E3', '#E3F5FF', '#FFE3F5', '#E3FFE8', 
@@ -43,7 +43,7 @@ $(document).ready(function() {
       currentWeek: null,
       selectedFilters: {},
       timetableData: [],
-      searchBy: 'course',
+      periodSchedule: [], // Store period schedule data
       currentEventToUpdate: null
     };
 
@@ -59,8 +59,9 @@ $(document).ready(function() {
     function initCalendar() {
       setCurrentWeek();
       setupEventListeners();
-      renderCalendar();
-      toggleSearchButton();
+      
+      // Auto-load timetable data on page load with initial filters
+      loadTimetableData();
     }
 
     /**
@@ -88,14 +89,24 @@ $(document).ready(function() {
      * Setup Event Listeners
      */
     function setupEventListeners() {
-      // Search type toggle
-      $('input[name="searchBy"]').on('change', handleSearchTypeChange);
+      // Filter change listeners - auto-load data when filters change
+      $('#term_id_1, #university_program, #program, #course, #section, #teacher, #department').on('change', function() {
+        // Check if required fields are filled
+        const term = $('#term_id_1').val();
+        const uniProgram = $('#university_program').val();
+        const program = $('#program').val();
+        
+        // Only auto-load if required fields are filled
+        if (term && uniProgram && program) {
+          loadTimetableData();
+        }
+      });
 
       // Search button
-      $('.calender_filter_data').on('click', handleSearch);
+      $('.calender_filter_data').on('click', loadTimetableData);
 
-      // Filter change listeners
-      $('#term_id_1, #university_program, #program, #department').on('change', toggleSearchButton);
+      // Clear filters button
+      $('#clearFilters').on('click', clearFilters);
 
       // Delete event
       if (btnDeleteEvent) {
@@ -111,65 +122,21 @@ $(document).ready(function() {
     }
 
     /**
-     * Handle Search Type Change
+     * Clear all filters
      */
-    function handleSearchTypeChange() {
-      const searchBy = $(this).val();
-      state.searchBy = searchBy;
+    function clearFilters() {
+      // Reset all select2 dropdowns
+      $('#term_id_1, #university_program, #program, #course, #section, #teacher').val(null).trigger('change');
       
-      if (searchBy === 'course') {
-        $('.filter-by-course').removeClass('d-none');
-        $('.filter-by-teacher').addClass('d-none');
-      } else {
-        $('.filter-by-teacher').removeClass('d-none');
-        $('.filter-by-course').addClass('d-none');
-      }
+      // Re-enable search button
+      $('#search').prop('disabled', false);
       
-      toggleSearchButton();
-      loadTimetableData();
-    }
-
-    /**
-     * Toggle Search Button State
-     */
-    function toggleSearchButton() {
-      const searchBy = $('input[name="searchBy"]:checked').val();
-      const $searchBtn = $('#search, .calender_filter_data');
-
-      if (searchBy === 'course') {
-        const term = $('#term_id_1').val();
-        const uniProgram = $('#university_program').val();
-        const program = $('#program').val();
-        $searchBtn.prop('disabled', !(term && uniProgram && program));
-      } else if (searchBy === 'teacher') {
-        const department = $('#department').val();
-        $searchBtn.prop('disabled', !department);
-      } else {
-        $searchBtn.prop('disabled', true);
-      }
-    }
-
-    /**
-     * Handle Search
-     */
-    function handleSearch() {
-      const searchBy = $('input[name="searchBy"]:checked').val();
+      // Clear calendar
+      $('.period-cell').html('<div class="period-placeholder text-center text-muted">-</div>');
+      state.timetableData = [];
+      state.periodSchedule = [];
       
-      if (searchBy === 'course') {
-        state.selectedFilters = {
-          termId: $('#term_id_1').val(),
-          universityProgram: $('#university_program').val(),
-          programId: $('#program').val(),
-          course: $('#course').val(),
-          section: $('#section').val()
-        };
-      } else {
-        state.selectedFilters = {
-          department: $('#department').val(),
-          teacher: $('#teacher').val()
-        };
-      }
-
+      // Load with empty filters
       loadTimetableData();
     }
 
@@ -189,6 +156,7 @@ $(document).ready(function() {
               state.currentWeek.start = selectedDates[0];
               state.currentWeek.end = selectedDates[1];
               renderCalendar();
+              // Reload data when week changes
               loadTimetableData();
             }
           }
@@ -220,8 +188,8 @@ $(document).ready(function() {
             <thead>
               <tr>
                 <th class="text-center align-middle bg-light" style="width: 120px; padding: 12px 8px; position: sticky; left: 0; z-index: 10; background-color: #f8f9fa !important;">
-                  <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">PRODUCT</div>
-                  <small class="text-muted d-block" style="font-size: 0.7rem;">&nbsp;</small>
+                  <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">DAY</div>
+                  <small class="text-muted d-block" style="font-size: 0.7rem;">DATE</small>
                 </th>
                 ${generatePeriodHeaders()}
               </tr>
@@ -238,17 +206,31 @@ $(document).ready(function() {
     }
 
     /**
-     * Generate Period Headers
+     * Generate Period Headers dynamically from period schedule
      */
     function generatePeriodHeaders() {
       let html = '';
-      for (let period = 1; period <= config.periods; period++) {
-        html += `
-          <th class="text-center align-middle bg-light" style="min-width: 140px; padding: 12px 8px;">
-            <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">PERIOD ${period}</div>
-            <small class="text-muted d-block" style="font-size: 0.7rem;">${period} hours</small>
-          </th>
-        `;
+      
+      // Use period schedule if available, otherwise use default
+      if (state.periodSchedule && state.periodSchedule.length > 0) {
+        state.periodSchedule.forEach((period, index) => {
+          html += `
+            <th class="text-center align-middle bg-light" style="min-width: 140px; padding: 12px 8px;">
+              <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">${period.period_name || `PERIOD ${index + 1}`}</div>
+              <small class="text-muted d-block" style="font-size: 0.7rem;">${period.display_time || `${index + 1} hour(s)`}</small>
+            </th>
+          `;
+        });
+      } else {
+        // Fallback: generate default period headers
+        for (let period = 1; period <= config.periods; period++) {
+          html += `
+            <th class="text-center align-middle bg-light" style="min-width: 140px; padding: 12px 8px;">
+              <div class="fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px; margin-bottom: 4px;">PERIOD ${period}</div>
+              <small class="text-muted d-block" style="font-size: 0.7rem;">${period} hour(s)</small>
+            </th>
+          `;
+        }
       }
       return html;
     }
@@ -279,7 +261,12 @@ $(document).ready(function() {
      */
     function generatePeriodCells(dayIndex) {
       let html = '';
-      for (let period = 1; period <= config.periods; period++) {
+      // Determine number of periods based on period schedule
+      const periodCount = state.periodSchedule && state.periodSchedule.length > 0 
+        ? state.periodSchedule.length 
+        : config.periods;
+      
+      for (let period = 1; period <= periodCount; period++) {
         html += `
           <td class="period-cell p-2" 
               data-period="${period}" 
@@ -296,43 +283,24 @@ $(document).ready(function() {
      * Load Timetable Data
      */
     function loadTimetableData() {
-      const searchBy = $('input[name="searchBy"]:checked').val();
-      
-      let params = {
-        searchBy: searchBy,
+      // Get all filter values
+      const filters = {
+        term_id: $('#term_id_1').val(),
+        university_program_id: $('#university_program').val(),
+        program_id: $('#program').val(),
+        course_id: $('#course').val(),
+        section_id: $('#section').val(),
+        teacher_id: $('#teacher').val(),
+        department_id: $('#department').val(),
         start_date: moment(state.currentWeek.start).format('YYYY-MM-DD'),
         end_date: moment(state.currentWeek.end).format('YYYY-MM-DD')
       };
 
-      if (searchBy === 'course') {
-        const term = $('#term_id_1').val();
-        const uniProgram = $('#university_program').val();
-        const program = $('#program').val();
-        
-        if (!term || !uniProgram || !program) {
-          return; // Don't fetch without required filters
-        }
-        
-        params = {
-          ...params,
-          termId: term,
-          universityProgram: uniProgram,
-          programId: program,
-          course: $('#course').val(),
-          section: $('#section').val()
-        };
-      } else if (searchBy === 'teacher') {
-        const department = $('#department').val();
-        
-        if (!department) {
-          return; // Don't fetch without required filters
-        }
-        
-        params = {
-          ...params,
-          department: department,
-          teacher: $('#teacher').val()
-        };
+      // Validate required fields
+      if (!filters.term_id || !filters.university_program_id || !filters.program_id) {
+        // Show error message
+        toastr.error('Please select Term, Program, and Semester to view timetable');
+        return;
       }
 
       showLoading();
@@ -341,17 +309,31 @@ $(document).ready(function() {
         headers: {
           'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
         },
-        url: APP_URL + '/routine/fetch-timetable',
+        url: fetch_events,
         type: 'GET',
-        data: params,
+        data: filters,
         dataType: 'json',
         success: function(response) {
           hideLoading();
-          if (response.success && response.data) {
-            state.timetableData = response.data;
-            populateTimetable(response.data);
+          
+          // Store period schedule
+          if (response.period_schedule) {
+            state.periodSchedule = response.period_schedule;
           } else {
-            toastr.error(response.message || 'Failed to load timetable data');
+            state.periodSchedule = [];
+          }
+          
+          // Handle both response formats
+          const data = response.success ? response.data : response.events;
+          
+          if (data && Array.isArray(data)) {
+            state.timetableData = data;
+            // Re-render calendar with updated period headers
+            renderCalendar();
+            populateTimetable(data);
+          } else {
+            toastr.error('Failed to load timetable data');
+            console.error('Invalid response format:', response);
           }
         },
         error: function(xhr, status, error) {
@@ -370,6 +352,8 @@ $(document).ready(function() {
       $('.period-cell').html('<div class="period-placeholder text-center text-muted">-</div>');
 
       if (!data || !Array.isArray(data) || data.length === 0) {
+        // Show empty state
+        $('.period-cell').html('<div class="period-placeholder text-center text-muted">No classes scheduled</div>');
         return;
       }
 
@@ -377,8 +361,9 @@ $(document).ready(function() {
         const eventDate = moment(item.start);
         const dayIndex = eventDate.day() - 1; // Adjust for Monday start (0-5)
         
+        // Handle Sunday (day 0 in moment, which becomes -1 after -1)
         if (dayIndex < 0 || dayIndex >= config.daysOfWeek.length) {
-          return; // Skip if not in our week range
+          return; // Skip if not in our week range (Sunday or out of range)
         }
 
         const period = item.period || 1;
@@ -388,6 +373,9 @@ $(document).ready(function() {
           const color = config.colors[index % config.colors.length];
           const eventHTML = createEventCard(item, color);
           cell.html(eventHTML);
+        } else {
+          // Log if cell not found (for debugging)
+          console.warn(`Cell not found for period ${period}, day ${dayIndex}`);
         }
       });
 
@@ -405,6 +393,15 @@ $(document).ready(function() {
       const startTime = moment(event.start).format('h:mm A');
       const endTime = moment(event.end).format('h:mm A');
       
+      // Get period time from schedule if available
+      let periodInfo = '';
+      if (state.periodSchedule && state.periodSchedule.length > 0 && event.period) {
+        const periodIndex = event.period - 1;
+        if (state.periodSchedule[periodIndex]) {
+          periodInfo = state.periodSchedule[periodIndex].display_time;
+        }
+      }
+      
       return `
         <div class="event-card p-2 rounded h-100" 
              style="background-color: ${bgColor}; cursor: pointer; min-height: 80px; border: 1px solid rgba(0,0,0,0.05);"
@@ -419,7 +416,7 @@ $(document).ready(function() {
           ${sectionName ? `<div class="small text-dark mb-1" style="font-size: 0.75rem; line-height: 1.2;">${truncateText(sectionName, 15)}</div>` : ''}
           <div class="small text-muted" style="font-size: 0.7rem; line-height: 1.2;">
             <div>${truncateText(courseName, 20)}</div>
-            <div class="mt-1"><i class="ti ti-clock"></i> ${startTime}</div>
+            <div class="mt-1"><i class="ti ti-clock"></i> ${startTime}${periodInfo ? ` (${periodInfo})` : ''}</div>
           </div>
         </div>
       `;

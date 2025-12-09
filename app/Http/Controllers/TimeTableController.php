@@ -194,8 +194,344 @@ class TimeTableController extends Controller
     $this->data['teachers'] = $teachers;
     $firstTeacher = $teachers->first();
     $this->data['selected_teacher_id'] = $firstTeacher ? array_key_first($teachers->toArray()) : null;
+    // dd($this->data);
 		return view(theme_admin.'.time_table.index', $this->data);
 	}
+
+    public function fetchTimeTable(Request $request)
+    {
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+
+        // 1. First, get the routine template period schedule
+        $periodSchedule = [];
+        if ($request->term_id && $request->program_id && $request->university_program_id) {
+            // Get routine template header ID
+            $routineMapping = DB::table('adm_tran_routine_mapping')
+                ->where('term_id', $request->term_id)
+                ->where('program_id', $request->program_id)
+                ->where('university_program_id', $request->university_program_id)
+                ->where('is_active', 'y')
+                ->where('client_id', Auth::User()->client_id)
+                ->first();
+
+            if ($routineMapping && $routineMapping->routine_tamplate_header_id) {
+                // Get period details
+                $periodSchedule = DB::table('adm_tran_routine_tamplate_details')
+                    ->where('routine_tamplate_header_id', $routineMapping->routine_tamplate_header_id)
+                    ->where('is_active', 'y')
+                    ->where('client_id', Auth::User()->client_id)
+                    ->orderBy('start_time')
+                    ->get()
+                    ->map(function($period) {
+                        return [
+                            'period_id' => $period->routine_tamplate_details_id,
+                            'period_name' => $period->period_name,
+                            'start_time' => $period->start_time,
+                            'end_time' => $period->end_time,
+                            'duration' => $period->duration,
+                            'display_time' => date('h:i A', strtotime($period->start_time)) . ' - ' . date('h:i A', strtotime($period->end_time))
+                        ];
+                    })
+                    ->toArray();
+            }
+        }
+
+        // 2. Build the class events query
+        $class_event = RoutineModel::from('adm_tran_routine as routine')
+            ->join('adm_tran_routine_header as routine_head', 'routine.routine_header_id', 'routine_head.routine_header_id')
+            ->join('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', 'routine_head.routine_header_id')
+            ->join('adm_trn_term as term', 'term.term_id', 'routine_head.term_id')
+            ->join('adm_mst_section as section', function($join) use($ChildAccount) {
+                $join->on('section.section_id', 'rhs.section_id');
+                if(!empty($ChildAccount)) {
+                    $join->where(function($con) use($ChildAccount) {
+                        $con->whereIn('section.academic_struct_id', $ChildAccount)
+                            ->orWhereNull('section.academic_struct_id');
+                    });
+                }  
+            })
+            ->join('users as u', 'u.id', 'routine_head.user_id')
+            ->join('courses', function($join) use($parentChildAccount) {
+                $join->on('routine.course_id', 'courses.id');
+                if(!empty($parentChildAccount)) {
+                    $join->where(function($con) use($parentChildAccount) {
+                        $con->whereIn('courses.academic_struct_id', $parentChildAccount)
+                            ->orWhereNull('courses.academic_struct_id');
+                    });
+                }
+            })
+            ->leftJoin('adm_mst_program as program', 'routine.program_id', 'program.program_id')
+            ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
+            ->leftJoin('adm_tran_routine_header_group as rhg', 'rhg.routine_header_id', 'routine_head.routine_header_id')
+            ->leftJoin('adm_mst_groups as g', 'rhg.group_id', 'g.group_id')
+            ->leftJoin('adm_mst_university_program as up', 'up.university_program_id', 'rhs.university_program_id')
+            ->where(function($q) use ($parentChildAccount) { 
+                if (!empty($parentChildAccount)) {
+                    $q->whereNull('rhs.university_program_id');
+                    $q->orWhere(function($sub) use ($parentChildAccount) {
+                        $sub->whereNotNull('rhs.university_program_id')
+                            ->whereIn('up.academic_struct_id', $parentChildAccount);
+                    });
+                }
+            })
+            ->where('routine_head.is_deleted', 'n')
+            ->where('routine.is_active', 'y')
+            ->where('term.is_active', 'y')
+            ->where('routine.client_id', Auth::User()->client_id);
+
+        // Apply filters
+        if ($request->term_id) {
+            $class_event = $class_event->where('routine_head.term_id', $request->term_id);
+        }
+
+        if ($request->university_program_id) {
+            $class_event = $class_event->where('rhs.university_program_id', $request->university_program_id);
+        }
+
+        if ($request->program_id) {
+            $class_event = $class_event->where('routine.program_id', $request->program_id);
+        }
+
+        if ($request->course_id) {
+            $class_event = $class_event->where('routine.course_id', $request->course_id);
+        }
+
+        if ($request->section_id) {
+            $class_event = $class_event->where('rhs.section_id', $request->section_id);
+        }
+
+        if ($request->teacher_id) {
+            $class_event = $class_event->where('routine_head.user_id', $request->teacher_id);
+        }
+
+        if ($request->department_id) {
+            $class_event = $class_event->where('u.academic_struct_id', $request->department_id);
+        }
+
+        // Date range filter
+        if ($request->start_date && $request->end_date) {
+            $class_event = $class_event->whereDate('routine.date', '>=', $request->start_date)
+                                    ->whereDate('routine.date', '<=', $request->end_date);
+        }
+
+        // Select fields for timetable
+        $class_event = $class_event->selectRaw("
+            routine_head.routine_header_id,
+            routine.routine_id as id,
+            routine_head.description as title,
+            routine.date,
+            routine.start_time,
+            routine.end_time,
+            CONCAT(routine.date, 'T', routine.start_time) as start,
+            CONCAT(routine.date, 'T', routine.end_time) as end,
+            CONCAT(SUBSTRING(u.fname, 1, 1), '.', u.lname) as instructor_name,
+            CONCAT(u.fname, ' ', u.lname) as instructor_full_name,
+            routine_head.routine_type,
+            routine_head.routine_categories,
+            IFNULL(v.name, 'N/A') as location,
+            routine.is_conducted,
+            term.term_name,
+            program.name as program_name,
+            courses.title as course_name,
+            GROUP_CONCAT(DISTINCT section.name) as section_name,
+            GROUP_CONCAT(DISTINCT g.name) as group_name
+        ")
+        ->groupBy('routine.routine_id')
+        ->toBase()
+        ->get();
+
+        // Map period numbers to class events based on period schedule
+        $class_event = $class_event->map(function($event) use ($periodSchedule) {
+            // Calculate period number based on time matching with period schedule
+            $periodNumber = 0; // Start from 0 to indicate no period found
+            
+            if (!empty($periodSchedule)) {
+                $eventTime = strtotime($event->start_time);
+                
+                foreach ($periodSchedule as $index => $period) {
+                    $periodStart = strtotime($period['start_time']);
+                    $periodEnd = strtotime($period['end_time']);
+                    
+                    // Check if event start time falls within this period
+                    if ($eventTime >= $periodStart && $eventTime < $periodEnd) {
+                        $periodNumber = $index + 1; // Period numbers start from 1
+                        break;
+                    }
+                }
+                
+                // If no exact match found, try to find the closest period
+                if ($periodNumber === 0) {
+                    $closestPeriod = 1;
+                    $minTimeDiff = PHP_INT_MAX;
+                    
+                    foreach ($periodSchedule as $index => $period) {
+                        $periodStart = strtotime($period['start_time']);
+                        $timeDiff = abs($eventTime - $periodStart);
+                        
+                        if ($timeDiff < $minTimeDiff) {
+                            $minTimeDiff = $timeDiff;
+                            $closestPeriod = $index + 1;
+                        }
+                    }
+                    
+                    $periodNumber = $closestPeriod;
+                }
+            }
+            
+            $event->period = $periodNumber;
+            return $event;
+        });
+
+        // 3. Build the exam events query
+        $exam_event = ExaminationModel::join('adm_mst_examination_configuration_details', 
+                'adm_mst_examination_configuration_details.examination_configuration_id', '=', 
+                'adm_tran_examination.exam_configuration_id')
+            ->leftJoin('courses', function($join) use($parentChildAccount) {
+                $join->on('adm_mst_examination_configuration_details.course_id', 'courses.id');
+                if(!empty($parentChildAccount)) {
+                    $join->where(function($con) use($parentChildAccount) {
+                        $con->whereIn('courses.academic_struct_id', $parentChildAccount)
+                            ->orWhereNull('courses.academic_struct_id');
+                    });
+                }
+            })
+            ->leftJoin('adm_mst_program', 'adm_mst_program.program_id', '=', 'courses.program_id')
+            ->leftJoin('adm_tran_assign_exam_teacher', 'adm_tran_assign_exam_teacher.examination_id', '=', 
+                'adm_tran_examination.examination_id')
+            ->leftJoin('adm_tran_examination_lesson_plan_schedule as elps', function ($join) {
+                $join->on('elps.examination_id', '=', 'adm_tran_assign_exam_teacher.examination_id')
+                    ->orOn('elps.course_structure_content_session_id', '=', 
+                        'adm_tran_assign_exam_teacher.course_structure_content_session_id')
+                    ->orOn('elps.routine_lesson_plan_session_id', '=', 
+                        'adm_tran_assign_exam_teacher.routine_lesson_plan_session_id');
+            })
+            ->leftJoin('users', 'users.id', '=', 'adm_tran_assign_exam_teacher.teacher_id')
+            ->where('adm_tran_examination.client_id', Auth::User()->client_id)
+            ->where('adm_tran_examination.exam_type', 'e');
+
+        // Apply date filter for exams
+        if ($request->start_date && $request->end_date) {
+            $exam_event = $exam_event->whereDate('elps.start_time', '>=', $request->start_date)
+                                    ->whereDate('elps.end_time', '<=', $request->end_date);
+        }
+
+        // Apply other filters to exam events if needed
+        if ($request->course_id) {
+            $exam_event = $exam_event->where('adm_mst_examination_configuration_details.course_id', $request->course_id);
+        }
+
+        if ($request->program_id) {
+            $exam_event = $exam_event->where('courses.program_id', $request->program_id);
+        }
+
+        $exam_event = $exam_event->selectRaw("
+            adm_tran_examination.examination_id AS id,
+            adm_tran_examination.name AS title,
+            DATE(elps.start_time) as date,
+            TIME(elps.start_time) as start_time,
+            TIME(elps.end_time) as end_time,
+            CONCAT(DATE_FORMAT(elps.start_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.start_time, '%H:%i:%s')) AS start,
+            CONCAT(DATE_FORMAT(elps.end_time, '%Y-%m-%d'), 'T', TIME_FORMAT(elps.end_time, '%H:%i:%s')) AS end,
+            GROUP_CONCAT(DISTINCT users.fname) AS instructor_name,
+            GROUP_CONCAT(DISTINCT users.full_name) AS instructor_full_name,
+            adm_tran_examination.exam_method AS routine_type,
+            'exam' AS routine_categories,
+            'N/A' AS location,
+            '' AS is_conducted,
+            NULL as term_name,
+            GROUP_CONCAT(DISTINCT adm_mst_program.name) AS program_name,
+            GROUP_CONCAT(DISTINCT courses.title) AS course_name,
+            NULL AS section_name,
+            NULL AS group_name
+        ")
+        ->groupBy('adm_tran_examination.examination_id')
+        ->get();
+
+        // Map period numbers to exam events
+        $exam_event = $exam_event->map(function($event) use ($periodSchedule) {
+            $periodNumber = 0;
+            
+            if (!empty($periodSchedule)) {
+                // Calculate period based on time matching
+                $eventTime = strtotime($event->start_time);
+                
+                foreach ($periodSchedule as $index => $period) {
+                    $periodStart = strtotime($period['start_time']);
+                    $periodEnd = strtotime($period['end_time']);
+                    
+                    if ($eventTime >= $periodStart && $eventTime < $periodEnd) {
+                        $periodNumber = $index + 1;
+                        break;
+                    }
+                }
+                
+                // If no exact match found, try to find the closest period
+                if ($periodNumber === 0) {
+                    $closestPeriod = 1;
+                    $minTimeDiff = PHP_INT_MAX;
+                    
+                    foreach ($periodSchedule as $index => $period) {
+                        $periodStart = strtotime($period['start_time']);
+                        $timeDiff = abs($eventTime - $periodStart);
+                        
+                        if ($timeDiff < $minTimeDiff) {
+                            $minTimeDiff = $timeDiff;
+                            $closestPeriod = $index + 1;
+                        }
+                    }
+                    
+                    $periodNumber = $closestPeriod;
+                }
+            }
+            
+            $event->period = $periodNumber;
+            return $event;
+        });
+
+        // Merge class and exam events
+        $timetable_events = $class_event->merge($exam_event);
+
+        // Map events with additional properties
+        $timetable_events = $timetable_events->map(function($event) {
+            // Add extendedProps
+            $event->extendedProps = [
+                'calendar' => $event->routine_type . '_' . strtolower($event->routine_categories),
+                'course_name' => $event->course_name,
+                'section_name' => $event->section_name,
+                'instructor_name' => $event->instructor_name,
+                'instructor_full_name' => $event->instructor_full_name,
+                'term_name' => $event->term_name ?? null,
+                'program_name' => $event->program_name ?? null,
+                'routine_type' => $event->routine_type,
+                'routine_categories' => $event->routine_categories,
+                'location' => $event->location,
+                'is_conducted' => $event->is_conducted,
+                'group_name' => $event->group_name ?? null,
+            ];
+
+            // Add links based on event type
+            if ($event->routine_categories == 'exam') {
+                $event->extendedProps['downloadRecordingLink'] = null;
+                $event->extendedProps['joinLink'] = route('myexams.preprocessing', ['join-online-exam', $event->id]);
+                $event->extendedProps['attandenceLink'] = '#';
+            } else {
+                $event->extendedProps['downloadRecordingLink'] = 
+                    $event->is_conducted === 'y' ? route('admin.zoom.fetchZoomMeetingDetails', $event->id) : null;
+                $event->extendedProps['joinLink'] = route('routine.join_online_class', $event->id);
+                $event->extendedProps['attandenceLink'] = route('routine.attandance', $event->id);
+            }
+
+            return $event;
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $timetable_events,
+            'period_schedule' => $periodSchedule // Return period schedule for frontend
+        ]);
+    }
+    
   // public function create(Request $request)
 	// {
   //   $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
