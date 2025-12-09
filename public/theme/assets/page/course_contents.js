@@ -1,8 +1,10 @@
   'use strict';
+    loadDateTimePicker();
 var globalCourseId, globalTemplateId=0, globalStructId=0;
 
 $(function () {
   loadSelect2();
+  loadDateTimePicker();
   // globalCourseId = $('#courseStructure0').data('course-id');
   // var templateId = $('#courseStructure0').data('template-id');
   // var structId = $('#courseStructure0').data('struct-id');
@@ -405,6 +407,7 @@ $(document).on('click', '.form-open', function() {
         if($('#detail').length>0) initCkeditor('detail')
         loadPlayer();
         loadModalSelect2();
+        loadDateTimePicker();
       }
     },
     error: function(XMLHttpRequest, textStatus, errorThrown) {

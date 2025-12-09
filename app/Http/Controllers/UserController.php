@@ -1965,7 +1965,6 @@ class UserController extends Controller
 
   public function switchRoleAccount(Request $request)
   {
-
     $id = Auth::user()->id;
     $user_type = Auth::user()->user_type;
 
@@ -1974,6 +1973,8 @@ class UserController extends Controller
     $client_id = Auth::user()->client_id;
     if($request->isMethod('post')) 
     {
+
+
       DB::beginTransaction();
       try {
         $user = User::where('id', $id)->first();
@@ -1981,12 +1982,17 @@ class UserController extends Controller
         $group_id = $request->group_id;
         
         
-        if($user_type == "c" && $struct_id == null && $request->role_id == null){
+        if(($user_type == "c" || $suppot_user_type=="c") && $struct_id == null && $request->role_id == null){
+
+
           $role_id = Auth::user()->role;
           $role_name = RoleModel::select('name')->where('id', $role_id)->first();
           $input = array(
             'last_login_auth_struct' => null,
             'last_login_role' => $role_name->name,
+            'user_type'=>'c',
+            'suppot_user_type'=>null
+
           );
         } else {
 

@@ -2249,7 +2249,7 @@ class BulkImportContoller extends Controller
 
   $rand_number_is_unique = rand();
 
-  $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$header_id)->update(['updated_by'=>Auth::User()->id,'rand_upload_lock'=>$rand_number_is_unique]);
+  $update_id = BulkImportDetailsModel::where('bulk_import_header_id',$header_id)->update(['rand_upload_lock'=>$rand_number_is_unique]);
 
   $is_unique_check = BulkImportDetailsModel::isUniqueCheck($slug,$rand_number_is_unique);
 
@@ -4569,7 +4569,9 @@ class BulkImportContoller extends Controller
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord,
-                            'client_id'       => Auth::User()->client_id
+                            'client_id'    => Auth::User()->client_id,
+                            'created_by'   => Auth::User()->id,
+                            'created_at'   => now(),
                           );
             BulkImportValidation::create($input);
           }
@@ -4585,7 +4587,9 @@ class BulkImportContoller extends Controller
                             'module_name'  => $slug,
                             'field_name'   => $field_name,
                             'status'       => $decidetorecord,
-                            'client_id'       => Auth::User()->client_id
+                            'client_id'    => Auth::User()->client_id,
+                            'updated_by'   =>Auth::User()->id,
+                            'updated_at'   => now(),
                           );
             BulkImportValidation::where('fieldvalidation_id', $validation_id)
           ->update($input);
@@ -7044,6 +7048,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7226,6 +7231,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7408,6 +7414,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7590,6 +7597,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7772,6 +7780,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -7954,6 +7963,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8136,6 +8146,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8318,6 +8329,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8500,6 +8512,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8682,6 +8695,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -8864,6 +8878,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9046,6 +9061,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9230,6 +9246,7 @@ class BulkImportContoller extends Controller
           $insertData['c4'] = $request->c4;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9296,6 +9313,7 @@ class BulkImportContoller extends Controller
           $insertData['c7'] = $request->c7;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9378,6 +9396,7 @@ class BulkImportContoller extends Controller
           $insertData['c14'] = $request->c14;
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9451,6 +9470,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9633,6 +9653,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -9816,6 +9837,7 @@ class BulkImportContoller extends Controller
           $insertData['c4'] = $request->c4;
 
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -10003,6 +10025,7 @@ class BulkImportContoller extends Controller
           $insertData['c3'] = $request->c3;
 
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -10646,6 +10669,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)
@@ -10929,6 +10953,7 @@ class BulkImportContoller extends Controller
 
        
           $insertData['updated_at'] = date('Y-m-d H:i:s');
+          $insertData['updated_by'] = Auth::id();
           $isUpdate = $user->where('bulk_import_details_id',$id)->update($insertData);
 
           if($isUpdate)

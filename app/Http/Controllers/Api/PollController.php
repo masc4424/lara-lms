@@ -36,9 +36,11 @@ class PollController extends BaseController
 			return $this->sendError('Invalid Client ID or Secret', 401);
 		}
 		try {
-      $userId = Auth::User()->id;
-      $userType = Auth::User()->user_type_mobile;
-      $clientId = Auth::User()->client_id;
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
+
       $validator = Validator::make($request->all(), [
         'course_id' => 'required',
 				'poll_id' => 'required',

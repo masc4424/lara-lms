@@ -190,127 +190,83 @@ class UserController extends BaseController
 	}
 
 	public function getRoleList(Request $request)
-  	{
-	  try {
+  {
+	  try 
+    {
 	    $id = Auth::user()->id;
 	    $user_type = Auth::user()->user_type;
-
 	    $suppot_user_type = Auth::user()->suppot_user_type;
-
 	    $client_id = Auth::user()->client_id;
-    
-	  	if($user_type == "c" || $suppot_user_type == "c"){
-	     $sql = 'SELECT
-	          t1.*,
-	          `cr`.`role_name`,
-	          roles.id as role_id,
-	          `roles`.`name` AS `unique_role_name`
-	      FROM
-	          `roles`
-	      JOIN `adm_trn_client_role` AS `cr`
-	      ON
-	          `cr`.`client_role_id` = `roles`.`client_role_id`
-	          and cr.client_id = '.$client_id.'
+	  	if($user_type == "c" || $suppot_user_type == "c")
+      {
+	      $sql = 'SELECT t1.*, `cr`.`role_name`, roles.id as role_id, `roles`.`name` AS `unique_role_name`
+	      FROM `roles`
+	      JOIN `adm_trn_client_role` AS `cr` ON `cr`.`client_role_id` = `roles`.`client_role_id` and cr.client_id = '.$client_id.'
 	      JOIN
 	      (
-	      SELECT
+	        SELECT
 	          as.academic_struct_id,
 	          `as`.`name` AS `account_name`,
 	          `at`.`type_name`,
 	          as.academic_group_id
-	          FROM
-	      `adm_tran_academic_struct` AS `as`
-	      
-	      JOIN `adm_mst_academic_type` AS `at`
-	      ON
-	          `at`.`academic_type_id` = `as`.`academic_type_id` and as.client_id = '.$client_id.' ) as t1 on 1=1
-	          ORDER BY `t1`.`type_name`';
-	  	} else {
-	    $sql = 'SELECT
-	    `asur`.`academic_struct_id`,
-	    `asur`.`academic_group_id`,
-	    `asur`.`role_id`,
-	    `asur`.`user_id`,
-	    `cr`.`role_name`,
-	    `as`.`name` AS `account_name`,
-	    `at`.`type_name`,
-	    `roles`.`name` AS `unique_role_name`,
-			CASE
-        WHEN roles.student_specific = "y" THEN "s"
-        WHEN roles.is_teacher_spacific = "y" THEN "t"
-        ELSE "op"
-    	END AS u_type
-	    FROM
-	        `adm_trn_academic_structure_user_role` AS `asur`
-			JOIN `users` AS u ON u.id = asur.user_id
-	    JOIN `roles` ON `roles`.`id` = `asur`.`role_id`
-	    JOIN `adm_trn_client_role` AS `cr`
-	    ON
-	        `cr`.`client_role_id` = `roles`.`client_role_id`
-	    JOIN `adm_tran_academic_struct` AS `as`
-	    ON
-	        `asur`.`academic_struct_id` = `as`.`academic_struct_id`
-	    JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
-	    where `asur`.`user_id` = '.$id;
-	  }
-          
-
-		$result = DB::select($sql);
-		  
-		$nestedArray = [];
-
-		foreach ($result as $item) {
-		    $nestedArray[$item->academic_struct_id][] = [
-	          'academic_group_id' => $item->academic_group_id,
-	          'academic_struct_id' => $item->academic_struct_id,
-	          'role_id' => $item->role_id,
-	          'role_name' => $item->role_name,
-	          'account_name' => $item->account_name,
-	          'type_name' => $item->type_name,
-	          'unique_role_name' => $item->unique_role_name,
-						'userType' => $item->u_type
-		    ];
-		}     
-		//dd($nestedArray);
-
-	  	$i = 0;
-	  	$data_set = array();
-	  	foreach($nestedArray as $key => $account){
-
-      	$j = 0; $checked = false; $roles_arr = array();
-      	foreach($account as $role){
-	      	if(($role['unique_role_name'] == Auth::user()->last_login_role_mobile) && $role['academic_struct_id'] == Auth::user()->last_login_auth_struct_mobile) {	        
-	          	$checked = true;
-
-	      	} else {
-	          $checked = false;
-	      	}
-
-	      	$roles_arr[] = array(
-		      	"role_id" => (string)$role['role_id'],
-		      	"academic_struct_id" => (string)$account[$i]['academic_struct_id'],
-		      	"academic_group_id" => ($account[$i]['academic_group_id']) ? (string)$account[$i]['academic_struct_id'] : null,
-	          "role_name" => $role['role_name'],
-	          "is_selected" => $checked,
-						"userType" => USER_TYPE[$account[$j]['userType']]
-	      	);
-		    $j++;
-        }
-
-
-      	$data_set[] = array(
-      		'account_name' => $account[$i]['account_name'].'('.$account[$i]['type_name'].')',
-      		'roles' => $roles_arr
-      	);
-      	
-    	}
-    	if(isset($data_set) && !empty($data_set)){
-    			$this->data['role_list'] = $data_set;
-    	} else {
-    		$this->data = null;
-    	}
-    	
-	    return $this->sendResponse($this->data,'', 'object');
+	        FROM `adm_tran_academic_struct` AS `as`
+          JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id` and as.client_id = '.$client_id.' 
+        ) as t1 on 1=1
+	      ORDER BY `t1`.`type_name`';
+	  	} 
+      else 
+      {
+        $sql = 'SELECT
+        `asur`.`academic_struct_id`,
+        `asur`.`academic_group_id`,
+        `asur`.`role_id`,
+        `asur`.`user_id`,
+        `cr`.`role_name`,
+        `as`.`name` AS `account_name`,
+        `at`.`type_name`,
+        `roles`.`name` AS `unique_role_name`,
+        CASE WHEN roles.student_specific = "y" THEN "s" 
+            WHEN roles.is_teacher_spacific = "y" THEN "t"
+            ELSE "op"
+        END AS u_type
+        FROM
+            `adm_trn_academic_structure_user_role` AS `asur`
+        JOIN `users` AS u ON u.id = asur.user_id
+        JOIN `roles` ON `roles`.`id` = `asur`.`role_id`
+        JOIN `adm_trn_client_role` AS `cr` ON `cr`.`client_role_id` = `roles`.`client_role_id`
+        JOIN `adm_tran_academic_struct` AS `as` ON `asur`.`academic_struct_id` = `as`.`academic_struct_id`
+        JOIN `adm_mst_academic_type` AS `at` ON `at`.`academic_type_id` = `as`.`academic_type_id`
+        where `asur`.`user_id` = '.$id;
+	    }
+      $collection = collect(DB::select($sql));
+      $grouped = $collection->groupBy('academic_struct_id')->map(function ($group) {
+        // Prepare role list
+        $roles = $group->map(function ($item) {
+          $isSelected = $item->unique_role_name == Auth::user()->last_login_role_mobile && $item->academic_struct_id == Auth::user()->last_login_auth_struct_mobile;
+          return [
+            'role_id'            => (string) $item->role_id,
+            'academic_struct_id' => (string) $item->academic_struct_id,
+            'academic_group_id'  => $item->academic_group_id ? (string) $item->academic_group_id : null,
+            'role_name'          => $item->role_name,
+            'is_selected'        => $isSelected,
+            'userType'           => USER_TYPE[$item->u_type] ?? null,
+          ];
+        });
+        // Use the first record for account_name & type
+        $first = $group->first();
+        return [
+          'account_name' => "{$first->account_name} ({$first->type_name})",
+          'roles'        => $roles->values(),
+        ];
+      });
+      // Convert to normal array (optional for API)
+      $data_set = $grouped->values()->toArray();
+      if(isset($data_set) && !empty($data_set)){
+        $this->data['role_list'] = $data_set;
+      } else {
+        $this->data = null;
+      }
+      return $this->sendResponse($this->data,'', 'object');
 		}
 		catch(Exception $e) {   
 			return $this->sendError('Forbidden', 403);

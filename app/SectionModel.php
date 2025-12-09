@@ -391,5 +391,35 @@ class SectionModel extends Model
     }
 
 
+    public static function getCourseWiseSection($course_id){
+      
+      $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        
+        $course = SectionModel::join('adm_trn_course_user as cs','cs.section_id','adm_mst_section.section_id')
+                              ->leftJoin('adm_tran_academic_struct as ast','ast.academic_struct_id','adm_mst_section.academic_struct_id')
+                              ->where('adm_mst_section.is_program_section','n')
+                              ->where('adm_mst_section.client_id', Auth::user()->client_id)
+                              ->where('cs.course_id', $course_id)
+                              ->where('cs.client_id', Auth::User()->client_id)
+                              ->where('adm_mst_section.is_active', 'y');
+                              if(!empty($parentChildAccount))
+                              {
+                                $course = $course->where(function($con) use($parentChildAccount){
+                                  $con->whereIn('ast.academic_struct_id',$parentChildAccount)
+                                                   ->orWhereNull('ast.academic_struct_id');
+                                });
+                              }
+                              if( Auth::User()->user_type == 't')
+                              {
+                                $course =  $course->where('cs.user_id', Auth::User()->id);  
+                              }
+
+                                            
+        $course =  $course->select('adm_mst_section.name','adm_mst_section.section_id')->get();
+       // dd($course);
+        return $course;
+    }
+    
+
 
 }

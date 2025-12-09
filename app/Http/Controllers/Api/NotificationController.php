@@ -32,6 +32,10 @@ class NotificationController extends BaseController
 	{
     
 		try {
+      $user_details = Auth::User();
+			$userId = $user_details->id;
+      $userType = getUserTypeByAPI($userId);
+			$clientId = $user_details->client_id;
 
       $faqCategories = FaqCategoryModel::select([
              'adm_mst_faq_categories.faq_categories_id',
@@ -43,24 +47,24 @@ class NotificationController extends BaseController
           ->orderBy('faqs.faq_id')
           ->where('faqs.platforms_mobile','y')
 
-          ->when(Auth::user()->user_type === 's', function ($query) {
+          ->when($userType === 's', function ($query) {
                 // Only include faq entries where users_support_students is 'y'
                 return $query->where('faqs.users_support_students', 'y');
             })
 
-          ->when(Auth::user()->user_type === 't', function ($query) {
+          ->when($userType === 't', function ($query) {
               // Only include faq entries where users_support_students is 'y'
               return $query->where('faqs.users_support_teacher', 'y');
           })
 
-          ->when(Auth::user()->user_type === 'op', function ($query) {
+          ->when($userType === 'op', function ($query) {
               // Only include faq entries where users_support_staff is 'y'
               return $query->where('faqs.users_support_staff', 'y');
           })
           ->where('faqs.is_active','y');
 
           $faqCategories = $faqCategories->where(function($con){
-            $con->where('faqs.client_id', Auth::user()->client_id)
+            $con->where('faqs.client_id', $clientId)
             ->orWhere('faqs.client_id', '1');
           })         
           

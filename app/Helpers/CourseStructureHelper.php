@@ -180,6 +180,8 @@ class CourseStructureHelper
       $route_check_paper = 'teacher.examination.student_summary';
       $route_view_result = 'teacher.examination.student_summary';
       $re_allocate_student = 'teacher.course_contain_exam_setup.reAllocateStudentExam';
+      $route_schedule = 'teacher.course_contain_exam_setup.scheduleQuizAssignment';
+
     } 
     else if($user_type == 's') {
       $me_class = 'me-2';
@@ -221,6 +223,7 @@ class CourseStructureHelper
       $route_change_structure_status = 'course.structure_change_status';
       $route_delete_structure = 'course.delete_structure';
       $route_add_content = 'course.content_data';
+      $route_schedule = 'course_contain_exam_setup.scheduleQuizAssignment';
       $route_change_content_status = 'course.content_change_status';
       $route_copy_content = 'course.copy_content';
       $route_exam_edit = 'course_contain_exam_setup.edit';
@@ -351,7 +354,39 @@ class CourseStructureHelper
                                                                                           <button type="submit" class="dropdown-item">Copy to</button>
                                                                                           </form>
                                                                                           <div class="dropdown-divider"></div>';
+                                                      
+                                                      
+
                                                           if($content['code'] =='quiz' || $content['code'] == 'assignment'){
+
+                                                            $scheduleExists = DB::table('adm_tran_examination_lesson_plan_schedule')
+                                                                ->where('examination_id', $content['media_content'])
+                                                                ->where('course_structure_content_session_id', $content['course_structure_content_session_id'])
+                                                                ->where('is_active', 'y')
+                                                                ->exists();
+                                                            
+                                                            if($scheduleExists) {
+                                                                CourseStructureHelper::$html .= '<a href="javascript:void(0);" 
+                                                                                            class="dropdown-item disabled text-muted" 
+                                                                                            title="Schedule">
+                                                                                            Schedule
+                                                                                          </a>
+                                                                                          <div class="dropdown-divider"></div>';
+                                                            } else {
+                                                                CourseStructureHelper::$html .= '<a href="javascript:void(0);" 
+                                                                                        class="form-open text-black ms-4" 
+                                                                                        data-action="'.route($route_schedule,[$content['media_content'],$course_id,$content['course_structure_content_session_id']]).'"
+                                                                                        data-template-id="'.$templateId.'" 
+                                                                                        data-parent-structure="'.$parentId.'" 
+                                                                                        data-parent-template-id="'.$templateId.'"
+                                                                                        data-course-structure="'.$parentId.'"
+                                                                                        data-type="'.$content['code'].'"
+                                                                                        data-title="Schedule '.$content['name'].'">Schedule</a>
+                                                                                        
+                                                                                  <div class="dropdown-divider"></div>';
+
+                                                            }
+
                                                             $edit_url = route($route_exam_edit,[$content['media_content'], $course_id, $parentId]);
                                                             CourseStructureHelper::$html .=  '<a href="'.$edit_url.'" 
                                                                 class="dropdown-item" 

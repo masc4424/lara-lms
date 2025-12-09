@@ -6,6 +6,7 @@
     use App\Models\NotificationUser;
     use App\Terms;
     use App\CommonModel;
+    use App\User;
 
     use App\ClientSettingsValueModel;
     use Illuminate\Support\Facades\Auth;
@@ -101,8 +102,10 @@
                                     adm_tran_examination.result_publish_type,
                                     elps.result_process_status,
                                     CASE WHEN (elps.start_time > '".$current_datetime."') THEN 'upcoming'
+                                    WHEN (elps.start_time < '".$current_datetime."' 
+                                        AND COUNT(asgn_exm.assign_exam_student_id) > 0)
+                                    THEN 'completed'
                                     WHEN('".$current_datetime."' BETWEEN elps.start_time AND elps.end_time) THEN 'yet_to_start'
-                                    WHEN(elps.start_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) > 0) THEN 'completed'
                                     WHEN adm_tran_examination.grace_time IS NULL AND elps.end_time < '".$current_datetime."' AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
                                     WHEN(adm_tran_examination.grace_time IS NOT NULL AND DATE_ADD(elps.start_time,INTERVAL adm_tran_examination.grace_time MINUTE) < '".$current_datetime."') AND COUNT(asgn_exm.assign_exam_student_id) = 0 THEN 'expired'
                                     END AS exam_scheduled_status");
@@ -628,4 +631,26 @@ function encodeIdentificationNumber($id) {
 
 function decodeIdentificationNumber($id) {
   return str_replace('---','/',$id);
+}
+
+function getUserTypeByAPI($id)
+{
+  return User::find($id)->user_type_mobile;
+}
+
+function getMimeFromExtension($filename)
+{
+  $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+  $map = [
+    'pdf' => 'application/pdf',
+    'jpg' => 'image/jpeg',
+    'jpeg' => 'image/jpeg',
+    'png' => 'image/png',
+    'gif' => 'image/gif',
+    'doc' => 'application/msword',
+    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  ];
+
+  return $map[$ext] ?? 'application/octet-stream';
 }

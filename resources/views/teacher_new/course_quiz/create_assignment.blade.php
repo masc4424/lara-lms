@@ -212,7 +212,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 							</div>
 					</div>					
 
-						<div class="row">
+						{{-- <div class="row">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
 								<div class="form-group mb-2">
 									<label class="form-label" for="publish_date">Publish Date and Time <span class="text-danger">*</span></label>
@@ -235,7 +235,7 @@ $have_same_marks = isset($examination_configuration_details) ? ($examination_con
 									
 								</div>
 							</div>							
-						</div>
+						</div> --}}
 
 						<div class="row d-none">
 							<div class="col-md col-xs-12" id="exam_schedule_type_container">
