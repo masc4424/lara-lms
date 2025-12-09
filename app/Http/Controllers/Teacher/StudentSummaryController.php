@@ -94,7 +94,7 @@ class StudentSummaryController extends Controller
                   adm_tran_examination.name,
                   elps.start_time AS SCHEDULE,
                   adm_tran_examination.result_process_status,
-                  SUM(ec.total_marks) AS marks,
+                  ec.total_marks AS marks,
                   SUM(ec.duration) AS duration
                 FROM
                   adm_tran_examination
