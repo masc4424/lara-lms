@@ -198,25 +198,22 @@ class TimeTableController extends Controller
 		return view(theme_admin.'.time_table.index', $this->data);
 	}
 
-    public function fetchTimeTable(Request $request)
+    public function fetchTimeTable(Request $request) 
     {
-        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
-        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        $ChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct); 
+        $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct); 
 
-        // 1. First, get the routine template period schedule
         $periodSchedule = [];
-        if ($request->term_id && $request->program_id && $request->university_program_id) {
-            // Get routine template header ID
+        if ($request->term_id && $request->program_id && $request->university_program_id) { 
             $routineMapping = DB::table('adm_tran_routine_mapping')
                 ->where('term_id', $request->term_id)
-                ->where('program_id', $request->program_id)
-                ->where('university_program_id', $request->university_program_id)
-                ->where('is_active', 'y')
-                ->where('client_id', Auth::User()->client_id)
-                ->first();
+                ->where('program_id', $request->program_id)  
+                ->where('university_program_id', $request->university_program_id) 
+                ->where('is_active', 'y') 
+                ->where('client_id', Auth::User()->client_id) 
+                ->first(); 
 
-            if ($routineMapping && $routineMapping->routine_tamplate_header_id) {
-                // Get period details
+            if ($routineMapping && $routineMapping->routine_tamplate_header_id) { 
                 $periodSchedule = DB::table('adm_tran_routine_tamplate_details')
                     ->where('routine_tamplate_header_id', $routineMapping->routine_tamplate_header_id)
                     ->where('is_active', 'y')
@@ -237,7 +234,6 @@ class TimeTableController extends Controller
             }
         }
 
-        // 2. Build the class events query
         $class_event = RoutineModel::from('adm_tran_routine as routine')
             ->join('adm_tran_routine_header as routine_head', 'routine.routine_header_id', 'routine_head.routine_header_id')
             ->join('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', 'routine_head.routine_header_id')
@@ -258,9 +254,9 @@ class TimeTableController extends Controller
                     $join->where(function($con) use($parentChildAccount) {
                         $con->whereIn('courses.academic_struct_id', $parentChildAccount)
                             ->orWhereNull('courses.academic_struct_id');
-                    });
-                }
-            })
+                    }); 
+                } 
+            }) 
             ->leftJoin('adm_mst_program as program', 'routine.program_id', 'program.program_id')
             ->leftJoin('adm_tran_venue as v', 'v.venue_id', 'routine.location')
             ->leftJoin('adm_tran_routine_header_group as rhg', 'rhg.routine_header_id', 'routine_head.routine_header_id')
@@ -280,7 +276,6 @@ class TimeTableController extends Controller
             ->where('term.is_active', 'y')
             ->where('routine.client_id', Auth::User()->client_id);
 
-        // Apply filters
         if ($request->term_id) {
             $class_event = $class_event->where('routine_head.term_id', $request->term_id);
         }
@@ -303,7 +298,7 @@ class TimeTableController extends Controller
 
         if ($request->teacher_id) {
             $class_event = $class_event->where('routine_head.user_id', $request->teacher_id);
-        }
+        } 
 
         if ($request->department_id) {
             $class_event = $class_event->where('u.academic_struct_id', $request->department_id);
