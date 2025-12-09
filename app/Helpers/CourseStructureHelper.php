@@ -426,10 +426,10 @@ class CourseStructureHelper
                                                               }
                                                             }
                                                             // dd($exam_status);
-                                                            if($exam_status == 'publish_result') {
-                                                              CourseStructureHelper::$html .=  '<form class="form-publish-exam submit-no-disable" id="form_publish_result_'.$content['course_structure_content_session_id'].'" data-title="'.$content['media_title'].'" data-ajax-url="'.route('teacher.examination.confirm_paper_checked',$content['media_content']).'"  action="'.route('teacher.examination.result_process',$content['media_content']).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item">Publish Result</button></form><div class="dropdown-divider"></div>';
-                                                            }
-                                                            else if($exam_status == 'view_result') {
+                                                            // if($exam_status == 'publish_result') {
+                                                            //   CourseStructureHelper::$html .=  '<form class="form-publish-exam submit-no-disable" id="form_publish_result_'.$content['course_structure_content_session_id'].'" data-title="'.$content['media_title'].'" data-ajax-url="'.route('teacher.examination.confirm_paper_checked',$content['media_content']).'"  action="'.route('teacher.examination.result_process',$content['media_content']).'" method="post">'.csrf_field().'<button type="submit" class="dropdown-item">Publish Result</button></form><div class="dropdown-divider"></div>';
+                                                            // }
+                                                            if($exam_status == 'view_result') {
                                                               CourseStructureHelper::$html .= '<a href="'.route($route_view_result,$content['media_content']).'" class="dropdown-item"><i class="ti ti-eye ti-sm me-1"></i>View Result</a><div class="dropdown-divider"></div>';
                                                             }
                                                             else if($exam_status == 'check_paper') {
