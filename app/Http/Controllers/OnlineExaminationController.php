@@ -780,7 +780,10 @@ class OnlineExaminationController extends Controller
     $student_id = Auth::user()->id;
     $validator = Validator::make($request->all(), [
         'file' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx,ppt|max:5120'
+    ], [
+        'file.max' => 'The file may not be greater than 5 MB.',
     ]);
+
     if ($validator->fails()) {
         $data['success'] = 0;
         $data['message'] = $validator->errors()->first('file');// Error response
