@@ -173,7 +173,8 @@ window.onload = (function () {
     if (examName) {
         fullTitle = fullTitle + '<br><small class="text-muted">' + examName + '</small>';
     }
-    if (calculatedMarks !='' && totalMarks != '') {
+    console.log(calculatedMarks,totalMarks);
+    if (calculatedMarks != null && totalMarks != null) {
         fullTitle = fullTitle + '<br><small>Calculated Marks - </small><small class="text-dark" id="calculatedMarks" data-expected-score="'+calculatedMarks+'">' + calculatedMarks + '</small><small id="totalMarks">/' + totalMarks + '</small>';
     }
     
