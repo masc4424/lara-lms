@@ -19,6 +19,7 @@ $(document).ready(function() {
     }; 
  
     // DOM Elements 
+    const calendarContainer = $('#calendar'); // Changed to jQuery for easier manipulation
     const calendarEl = document.getElementById('calendar'); 
     const addEventSidebar = document.getElementById('addEventSidebar'); 
     const btnDeleteEvent = document.querySelector('.btn-delete-event'); 
@@ -95,8 +96,6 @@ $(document).ready(function() {
       }); 
  
       $('.calender_filter_data').on('click', function() {
-        // Show the calendar container
-        $('#calendar').removeClass('d-none');
         // Load timetable data
         loadTimetableData();
       }); 
@@ -126,7 +125,6 @@ $(document).ready(function() {
             if (selectedDates.length === 2) { 
               state.currentWeek.start = selectedDates[0]; 
               state.currentWeek.end = selectedDates[1]; 
-              renderCalendar(); 
               loadTimetableData(); 
             } 
           } 
@@ -141,13 +139,81 @@ $(document).ready(function() {
       if (weekRangePicker && weekRangePicker._flatpickr) { 
         weekRangePicker._flatpickr.setDate([state.currentWeek.start, state.currentWeek.end]); 
       } 
-    } 
+    }
+
+    function loadTimetableData() {
+      // Get all filter values
+      const filters = {
+        term_id: $('#term_id_1').val(),
+        university_program_id: $('#university_program').val(),
+        program_id: $('#program').val(),
+        course_id: $('#course').val(),
+        section_id: $('#section').val(),
+        teacher_id: $('#teacher').val(),
+        department_id: $('#department').val(),
+        start_date: moment(state.currentWeek.start).format('YYYY-MM-DD'),
+        end_date: moment(state.currentWeek.end).format('YYYY-MM-DD')
+      };
+
+      // Validate required fields
+      if (!filters.term_id || !filters.university_program_id || !filters.program_id) {
+        // Show error message
+        toastr.error('Please select Term, Program, and Semester to view timetable');
+        return;
+      }
+
+      showLoading();
+
+      $.ajax({
+        headers: {
+          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        url: fetch_events,
+        type: 'GET',
+        data: filters,
+        dataType: 'json',
+        success: function(response) {
+          hideLoading();
+          
+          // Store period schedule
+          if (response.period_schedule) {
+            state.periodSchedule = response.period_schedule;
+          }
+           
+          // Handle both response formats
+          const data = response.success ? response.data : response.events;
+          
+          if (data && Array.isArray(data) && data.length > 0) {
+            state.timetableData = data;
+            // Clear any existing content and show calendar
+            renderCalendar();
+            populateTimetable(data);
+          } else {
+            // Clear any existing content and show no data message
+            showNoDataMessage();
+            toastr.info('No routines scheduled for the selected criteria');
+          }
+        },
+        error: function(xhr, status, error) {
+          hideLoading();
+          console.error('Error loading timetable:', error);
+          toastr.error('Failed to load timetable data');
+          // Show no data message on error
+          showNoDataMessage();
+        }
+      });
+    }
 
     /**
      * Render Calendar
      */
     function renderCalendar() { 
       if (!calendarEl) return; 
+      
+      // Clear container first
+      calendarContainer.empty();
+      
+      // Create the calendar table structure
       const tableHTML = `
         <div class="table-responsive"> 
           <table class="table table-bordered timetable-calendar mb-0" style="table-layout: fixed;"> 
@@ -167,7 +233,7 @@ $(document).ready(function() {
         </div> 
       `; 
  
-      calendarEl.innerHTML = tableHTML; 
+      calendarContainer.html(tableHTML); 
       loadTooltip(); 
     } 
  
@@ -234,79 +300,6 @@ $(document).ready(function() {
       return html; 
     }
 
-    function loadTimetableData() {
-      // Get all filter values
-      const filters = {
-        term_id: $('#term_id_1').val(),
-        university_program_id: $('#university_program').val(),
-        program_id: $('#program').val(),
-        course_id: $('#course').val(),
-        section_id: $('#section').val(),
-        teacher_id: $('#teacher').val(),
-        department_id: $('#department').val(),
-        start_date: moment(state.currentWeek.start).format('YYYY-MM-DD'),
-        end_date: moment(state.currentWeek.end).format('YYYY-MM-DD')
-      };
-
-      // Validate required fields
-      if (!filters.term_id || !filters.university_program_id || !filters.program_id) {
-        // Show error message
-        toastr.error('Please select Term, Program, and Semester to view timetable');
-        return;
-      }
-
-      showLoading();
-
-      $.ajax({
-        headers: {
-          'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        url: fetch_events,
-        type: 'GET',
-        data: filters,
-        dataType: 'json',
-        success: function(response) {
-          hideLoading();
-          
-          // Store period schedule
-          if (response.period_schedule) {
-            state.periodSchedule = response.period_schedule;
-          } else {
-            // state.periodSchedule = [];
-          }
-           
-          // Handle both response formats
-          const data = response.success ? response.data : response.events;
-          
-          if (data && Array.isArray(data)) {
-            state.timetableData = data;
-            // Re-render calendar with updated period headers
-            renderCalendar();
-            populateTimetable(data);
-            
-            // Show info message if no data
-            if (data.length === 0) {
-              toastr.info('No routines scheduled for the selected criteria');
-            }
-          } else {
-            toastr.warning('No timetable data available for the selected criteria');
-        
-            state.timetableData = [];
-            if (response.period_schedule) {
-              state.periodSchedule = response.period_schedule;
-            }
-            renderCalendar();
-            populateTimetable([]);
-          }
-        },
-        error: function(xhr, status, error) {
-          hideLoading();
-          console.error('Error loading timetable:', error);
-          toastr.error('Failed to load timetable data');
-        }
-      });
-    }
-
     /**
      * Populate Timetable with Data
      */
@@ -316,12 +309,8 @@ $(document).ready(function() {
 
       // Check if there's no data
       if (!data || !Array.isArray(data) || data.length === 0) {
-        showNoDataMessage();
         return;
       }
-
-      // Hide no data message if it exists
-      hideNoDataMessage();
 
       data.forEach((item, index) => {
         const eventDate = moment(item.start);
@@ -349,60 +338,54 @@ $(document).ready(function() {
     }
 
     /**
-     * Show No Data Message
+     * Show No Data Message (replaces calendar completely in same place)
      */
     function showNoDataMessage() {
-      // Remove existing message if any
-      hideNoDataMessage();
+      // Clear the entire calendar container
+      calendarContainer.empty();
       
-      // Create and insert no data message
+      // Create the no data message with the same styling as the calendar container
       const noDataHTML = `
-        <div class="no-data-overlay" style="
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          text-align: center;
-          z-index: 100;
+        <div class="no-routine-message-container" style="
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 400px;
+          width: 100%;
+          background-color: #f8f9fa;
+          border: 1px solid #dee2e6;
+          border-radius: 0.375rem;
           padding: 2rem;
-          background: white;
-          border-radius: 8px;
-          box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-          min-width: 300px;
+          text-align: center;
         ">
-          <div style="font-size: 3rem; color: #ddd; margin-bottom: 1rem;">
-            <i class="ti ti-calendar-off"></i>
+          <div class="no-routine-content">
+            <div class="no-routine-icon mb-3" style="
+              font-size: 3.5rem;
+              color: #adb5bd;
+              line-height: 1;
+            ">
+              <i class="ti ti-calendar-off"></i>
+            </div>
+            <div class="no-routine-title mb-2">
+              <h4 class="text-muted" style="font-weight: 500; margin-bottom: 0.5rem;">No Routines Found</h4>
+            </div>
+            <div class="no-routine-message mb-3">
+              <p class="text-muted" style="margin-bottom: 0; max-width: 500px; margin: 0 auto;">
+                There are no scheduled classes or exams for the selected filters and date range.
+              </p>
+            </div>
+            <div class="no-routine-hint mt-3">
+              <small class="text-muted" style="font-size: 0.875rem;">
+                <i class="ti ti-info-circle me-1"></i>
+                Try adjusting your filters or selecting a different date range.
+              </small>
+            </div>
           </div>
-          <h5 class="text-muted mb-2">No Routines Found</h5>
-          <p class="text-muted small mb-0">
-            There are no scheduled classes or exams for the selected filters and date range.
-          </p>
         </div>
       `;
       
-      // Make calendar container position relative if not already
-      if ($('#calendar').css('position') === 'static') {
-        $('#calendar').css('position', 'relative');
-      }
-      
-      $('#calendar').append(noDataHTML);
-      
-      // Add semi-transparent overlay to the table
-      $('.timetable-calendar').css({
-        'opacity': '0.3',
-        'pointer-events': 'none'
-      });
-    }
-
-    /**
-     * Hide No Data Message
-     */
-    function hideNoDataMessage() {
-      $('.no-data-overlay').remove();
-      $('.timetable-calendar').css({
-        'opacity': '1',
-        'pointer-events': 'auto'
-      });
+      // Add the no data message to the calendar container
+      calendarContainer.html(noDataHTML);
     }
 
     /**
