@@ -712,6 +712,7 @@ class OnlineExaminationController extends Controller
       'require_attendance_in_centre' => $current_exam->require_attendance_in_centre,
       'is_proctoring_exam' => $current_exam->is_proctoring_exam,
       'has_manual_submit' => $current_exam->has_manual_submit,
+      'max_answer_sheet_upload_time'  => $current_exam->max_answer_sheet_upload_time,
       'exam_lesson_plan_id' => $current_exam->exam_lesson_plan_id,
       'custom_param'      => $custom_param
     ]);
