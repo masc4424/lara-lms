@@ -234,6 +234,9 @@ class StudentExaminationModel extends Model
 		
 		// Exclude exams where start_time is null
 		//$sql_obj = $sql_obj->whereNotNull('adm_tran_elps.start_time');
+		if(Auth::User()->user_type == 's') {
+			$sql_obj = $sql_obj->whereNotNull('elps.end_time');
+		}
 		$sql_obj = $sql_obj->selectRaw("adm_tran_examination.examination_id, adm_tran_examination.exam_configuration_id, adm_tran_examination.name as exam_name, ".$course_field." 
 		elps.start_time, 
 		elps.end_time,
