@@ -578,6 +578,7 @@ class CourseStructureHelper
                                                         else
                                                         {
                                                           if(!empty($itemBranch['child_template_id'])) {
+                                                            if(permissionCheck(['add_course_content','All Permission'])){
                                                             CourseStructureHelper::$html .= '<button
                                                                 type="button"
                                                                 class="btn btn-label-primary btn-sm me-1 form-open d-inline-flex px-4"
@@ -591,7 +592,9 @@ class CourseStructureHelper
                                                                 <i class="ti ti-plus me-1"></i>
                                                                 '.$itemBranch['child_template_name'].'
                                                               </button>';
+                                                            }
                                                           } else {
+                                                              if(permissionCheck(['add_course_content','All Permission'])){
                                                               CourseStructureHelper::$html .= '<button type="button"
                                                                   class="btn btn-label-primary btn-sm me-1 form-open d-inline-flex px-4"
                                                                   data-action="'.route($route_add_content,[$itemBranch['course_id'],$itemBranch['course_structure_id']]).'"
@@ -604,6 +607,7 @@ class CourseStructureHelper
                                                                   <i class="ti ti-plus me-1"></i>
                                                                   '.__('adminstaticword.Content').'
                                                               </button>';
+                                                              }
                                                           }
                                                           CourseStructureHelper::$html .= '<div class="d-inline-block me-3">
                                                             <a href="javascript:void(0);" class="dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false"><i class="text-primary ti ti-dots"></i></a>

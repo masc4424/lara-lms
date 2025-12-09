@@ -54,9 +54,11 @@
 
     @foreach($templates as $key => $template)
     @if($template->parent_course_template_id == 0)
-    <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.content_structure',$row->id)}}" data-template-id="{{$template->course_template_id}}" data-template-name="{{$template->name}}" data-parent-structure="0" data-parent-template-id="0" data-course-structure="" data-title="{{ __('adminstaticword.New') }} {{ $template->name }}">
-        <i class="ti ti-plus me-1"></i>{{ $template->name }}
-      </a>
+      @if(permissionCheck(['add_course_content','All Permission']))
+        <a href="javascript:void(0);" class="btn btn-primary waves-effect waves-light form-open" data-action="{{route('course.content_structure',$row->id)}}" data-template-id="{{$template->course_template_id}}" data-template-name="{{$template->name}}" data-parent-structure="0" data-parent-template-id="0" data-course-structure="" data-title="{{ __('adminstaticword.New') }} {{ $template->name }}">
+          <i class="ti ti-plus me-1"></i>{{ $template->name }}
+        </a>
+      @endif
     @endif
     @endforeach
   </div>
