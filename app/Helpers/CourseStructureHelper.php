@@ -433,7 +433,7 @@ class CourseStructureHelper
                                                               CourseStructureHelper::$html .= '<a href="'.route($route_view_result,$content['media_content']).'" class="dropdown-item"><i class="ti ti-eye ti-sm me-1"></i>View Result</a><div class="dropdown-divider"></div>';
                                                             }
                                                             else if($exam_status == 'check_paper') {
-                                                              CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,$content['media_content']).'" class="dropdown-item"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a><div class="dropdown-divider"></div>';
+                                                              CourseStructureHelper::$html .= '<a href="'.route($route_check_paper,[$content['media_content'], $course_id]).'" class="dropdown-item"><i class="ti ti-eye ti-sm me-1"></i> Check Paper</a><div class="dropdown-divider"></div>';
                                                             }
                                                             else if($exam_status == 'resume_exam') {
                                                               CourseStructureHelper::$html .= '<form class="pre-process-examination" name="pre_process_examination" method="post" action="'.Route("myexams.resume_exam",["slug" => str_slug($content['media_title']),"id" => $content['media_content'],'custom_param' => $content['course_structure_content_session_id']]).'")">'.csrf_field().'<button type="submit" name="processed_examination" class="dropdown-item">Resume '.ucfirst($content['code']).'</button></form><div class="dropdown-divider"></div>';
