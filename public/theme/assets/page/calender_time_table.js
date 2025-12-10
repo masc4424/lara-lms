@@ -300,9 +300,6 @@ $(document).ready(function() {
       return html; 
     }
 
-    /**
-     * Populate Timetable with Data
-     */
     function populateTimetable(data) {
       // Clear existing data
       $('.period-cell').html('<div class="period-placeholder text-center text-muted">-</div>');
@@ -337,9 +334,6 @@ $(document).ready(function() {
       loadTooltip();
     }
 
-    /**
-     * Show No Data Message (replaces calendar completely in same place)
-     */
     function showNoDataMessage() {
       // Clear the entire calendar container
       calendarContainer.empty();
