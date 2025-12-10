@@ -3534,4 +3534,71 @@ class AjaxController extends Controller
 
         return response()->json($data);
     }
+
+    public function getTermDetails(Request $request)
+    {
+        try {
+            $termId = $request->input('term_id');
+            
+            if (!$termId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Term ID is required'
+                ], 400);
+            }
+            
+            // Fetch term details with start and end dates
+            $term = Terms::where('term_id', $termId)
+                ->where('client_id', Auth::user()->client_id)
+                ->where('is_active', 'y')
+                ->first([
+                    'term_id',
+                    'term_name',
+                    'start_date',
+                    'end_date',
+                    'academic_struct_id',
+                    'semester_type_id',
+                    'term_type',
+                    'is_admission'
+                ]);
+            
+            if (!$term) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Term not found or inactive'
+                ], 404);
+            }
+            
+            // Validate that term has dates
+            if (!$term->start_date || !$term->end_date) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Term dates are not configured'
+                ], 400);
+            }
+            
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'term_id' => $term->term_id,
+                    'term_name' => $term->term_name,
+                    'start_date' => $term->start_date,
+                    'end_date' => $term->end_date,
+                    'academic_struct_id' => $term->academic_struct_id,
+                    'semester_type_id' => $term->semester_type_id,
+                    'term_type' => $term->term_type,
+                    'is_admission' => $term->is_admission
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error fetching term details: ' . $e->getMessage());
+            
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while fetching term details',
+                'error' => config('app.debug') ? $e->getMessage() : null
+            ], 500);
+        }
+    }
 } 

@@ -335,19 +335,48 @@
   </div> 
 </div> 
 
-<!-- Date Range and Add Button -->
+
+<!-- Date Range Navigation Card -->
 <div class="card mb-3 p-3">
-  <div class="d-flex justify-content-between align-items-center">
-    <div>
-      <input type="text" class="form-control" id="weekRangePicker" 
-             placeholder="Select Date Range" style="width: 300px;" readonly>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <!-- Left: Previous Week Button -->
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" id="prevWeekBtn" class="btn btn-outline-primary" disabled>
+        <i class="ti ti-chevron-left me-1"></i>
+      </button>
     </div>
+
+    <!-- Middle: Month Dropdown and Week Date Range Display -->
+    <div class="d-flex align-items-center gap-3 flex-grow-1 justify-content-center">
+      <!-- Month Dropdown -->
+      <select id="monthDropdown" class="form-select" style="width: 150px;">
+        <option value="">Select Month</option>
+      </select>
+
+      <!-- Week Date Range Display (Read-only) -->
+      <div class="d-flex align-items-center">
+        <div id="weekRangeDisplay" class="form-control text-center bg-light" style="width: 280px; font-weight: 500; cursor: default;">
+          Select a month to view weeks
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Year Dropdown and Next Week Button -->
+    <div class="d-flex align-items-center gap-2">
+      <select id="yearDropdown" class="form-select" style="width: 100px;">
+        <option value="">Year</option>
+      </select>
+      
+      <button type="button" id="nextWeekBtn" class="btn btn-outline-primary" disabled>
+        <i class="ti ti-chevron-right ms-1"></i>
+      </button>
+    </div>
+
+    <!-- Add New TimeTable Button -->
     <div>
-      {{-- @if(permissionCheck(array_value: ['routine.create'])) --}} 
-        <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
-          <i class="ti ti-plus me-1"></i> Add New TimeTable 
-        </a> 
-      {{-- @endif --}} 
+      <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
+        <i class="ti ti-plus me-1"></i> Add New TimeTable 
+      </a>
     </div>
   </div>
 </div>
@@ -424,6 +453,7 @@
 let events = [];
 let holidays = JSON.parse(`<?php echo $holidays ?>`);
 var fetch_events = "{{route('timetable.fetch_events')}}"
+var term_details = "{{route('ajax.getTermDetails')}}"
 </script>
 <script src='{{asset(theme."assets/page/calender_time_table.js?v=".RELEASE_VERSION)}}'></script>
 <script src='{{asset(theme."assets/page/time_table/time_table.js?v=".RELEASE_VERSION)}}'></script>
