@@ -68,7 +68,8 @@
 
     function getexaminationState($examination_id,$user_id=NULL,$custom_param = null) // $custom_param = exam_lesson_plan_sesson_id or course_structure_content_session_id
     {
-      $current_datetime = date('Y-m-d H:i:s');
+    //   $current_datetime = date('Y-m-d H:i:s');
+    $current_datetime = \Carbon\Carbon::now()->toDateTimeString();
       $sql_obj = 	ExaminationModel::leftJoin("adm_tran_assign_exam_student as asgn_exm", "asgn_exm.examination_id", "=", "adm_tran_examination.examination_id")
                                   ->leftJoin("users as u",function($join){
                                     $join->on("u.id", "=", "asgn_exm.student_id")
