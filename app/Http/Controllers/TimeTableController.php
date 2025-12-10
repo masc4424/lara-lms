@@ -236,7 +236,7 @@ class TimeTableController extends Controller
 
         $result = DB::table('adm_tran_routine_mapping as rmap')
                 ->select(
-            'r.date',
+                    'r.date',
                     'rd.day_name',
                     'rtd.routine_tamplate_details_id',
                     'rtd.period_name',
@@ -265,11 +265,25 @@ class TimeTableController extends Controller
                 ->orderBy('rd.day_name')
                 ->orderBy('rtd.period_name')
                 ->get();
- 
+
+        $final = $result->groupBy('date')->map(function ($items, $date) {
+          return [
+              'date' => $date,
+              'day'  => $items->first()->day_name,
+              'periods' => $items->map(function ($row) {
+                  return [
+                      'period_id'   => $row->routine_tamplate_details_id,
+                      'period_name' => $row->period_name,
+                      'course_name' => $row->title,
+                      'course_code' => $row->course_code,
+                  ];
+              })->values()
+          ];
+        })->values(); 
  
         return response()->json([ 
             'success' => true, 
-            'data' => $result, 
+            'data' => $final, 
             'period_schedule' => $periodSchedule 
         ]);
     }
