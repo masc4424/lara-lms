@@ -885,7 +885,7 @@ class BulkImportContoller extends Controller
                     return $btn;
                 })
                 ->addColumn('action', function($row) use ($slug) {
-                    if (strtolower($slug) === 'student_signature_data') {
+                    if (strtolower($slug) === 'student_signature') {
                       return '';
                     }
 
@@ -951,7 +951,7 @@ class BulkImportContoller extends Controller
       try 
       {
       
-        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image' || $slug=='student_signature_data' || $slug=='student_profile_data' || $slug=='student_profile_bulk_data_modify' || $slug=='gender' || $slug=='course_master_bulk_data_modify' || $slug=='programs_bulk_data_modify' || $slug=='gender_bulk_data_modify' || $slug=='examination' || $slug=='examination_bulk_data_modify' || $slug=='question_difficulty' || $slug=='question_difficulty_bulk_data_modify' || $slug=='question_categories' || $slug=='question_categories_bulk_data_modify' || $slug=='grading_scheme' || $slug=='grading_scheme_bulk_data_modify' || $slug=='course_type' || $slug=='course_type_bulk_data_modify' || $slug=='degree_type' || $slug=='degree_type_bulk_data_modify' || $slug=='course_category' || $slug=='course_category_bulk_data_modify' || $slug=='award' || $slug=='award_bulk_data_modify' || $slug=='semester_nature' || $slug=='semester_nature_bulk_data_modify' || $slug=='holiday_type' || $slug=='holiday_type_bulk_data_modify' || $slug=='routine_categories' || $slug=='routine_categories_bulk_data_modify' || $slug=='camera' || $slug=='camera_bulk_data_modify' || $slug=='question_type' || $slug=='rfid' || $slug=='rfid_bulk_data_modify' || $slug=='section' || $slug=='section_bulk_data_modify' || $slug=='question_type_bulk_data_modify' || $slug=='term_type' || $slug=='term_type_bulk_data_modify' || $slug=='staff_bulk_data_modify' || $slug=='teacher_bulk_data_modify' || $slug=='student_bulk_data_modify' || $slug=='backlog_student_data_result_entry' || $slug=='student_class_attendance' || $slug=='exam_routine' || $slug=='seat_matrix')
+        if($slug== 'course_master' || $slug == 'active_course' || $slug=='holiday' || $slug=='question' || $slug=='exam_attendance_upload' || $slug=='schedule_student' || $slug=='exam_attendance_upload' || $slug=='course_student' || $slug=='student_register' || $slug=='course_criteria' || $slug=='student_profile_image' || $slug=='student_signature' || $slug=='student_profile_data' || $slug=='student_profile_bulk_data_modify' || $slug=='gender' || $slug=='course_master_bulk_data_modify' || $slug=='programs_bulk_data_modify' || $slug=='gender_bulk_data_modify' || $slug=='examination' || $slug=='examination_bulk_data_modify' || $slug=='question_difficulty' || $slug=='question_difficulty_bulk_data_modify' || $slug=='question_categories' || $slug=='question_categories_bulk_data_modify' || $slug=='grading_scheme' || $slug=='grading_scheme_bulk_data_modify' || $slug=='course_type' || $slug=='course_type_bulk_data_modify' || $slug=='degree_type' || $slug=='degree_type_bulk_data_modify' || $slug=='course_category' || $slug=='course_category_bulk_data_modify' || $slug=='award' || $slug=='award_bulk_data_modify' || $slug=='semester_nature' || $slug=='semester_nature_bulk_data_modify' || $slug=='holiday_type' || $slug=='holiday_type_bulk_data_modify' || $slug=='routine_categories' || $slug=='routine_categories_bulk_data_modify' || $slug=='camera' || $slug=='camera_bulk_data_modify' || $slug=='question_type' || $slug=='rfid' || $slug=='rfid_bulk_data_modify' || $slug=='section' || $slug=='section_bulk_data_modify' || $slug=='question_type_bulk_data_modify' || $slug=='term_type' || $slug=='term_type_bulk_data_modify' || $slug=='staff_bulk_data_modify' || $slug=='teacher_bulk_data_modify' || $slug=='student_bulk_data_modify' || $slug=='backlog_student_data_result_entry' || $slug=='student_class_attendance' || $slug=='exam_routine' || $slug=='seat_matrix')
         {
           $rs = BulkImportDetailsModel::from('adm_tran_bulk_import_details as t1')
           ->join("adm_tran_bulk_import_header as t2",'t2.bulk_import_header_id','=','t1.bulk_import_header_id')
@@ -1060,7 +1060,7 @@ class BulkImportContoller extends Controller
                                   <button type="submit" class="dropdown-item text-danger">Delete</button>
                                 </form>';
                     }
-                    if ($row->slug == 'student_signature_data') {
+                    if ($row->slug == 'student_signature') {
                         $btn .= '
                                 <form class="form-delete" id="formdelete'.$row->bulk_import_details_id.'" data-title="'.$row->c1.'" action="'.route("bulkimport.student_signature_data_delete", $row->bulk_import_details_id).'" method="POST">
                                   '.csrf_field().'
@@ -1118,9 +1118,9 @@ class BulkImportContoller extends Controller
             {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            elseif($row->slug == 'student_signature_data')
+            elseif($row->slug == 'student_signature')
             {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature_data", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature_data').'"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature_data", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else if($row->slug == 'student_profile_data')
             {
@@ -1440,9 +1440,9 @@ class BulkImportContoller extends Controller
             {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            elseif($row->slug == 'student_signature_data')
+            elseif($row->slug == 'student_signature')
             {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature_data", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature_data').'"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
 
             
@@ -1520,10 +1520,10 @@ class BulkImportContoller extends Controller
         $this->data['title'] = __('adminstaticword.ShowFilesstudent_profile_image');
         return view(theme_admin.'.bulk_import.showuploadedData_student_profile_image', $this->data);
       }
-      else if($slug == 'student_signature_data')
+      else if($slug == 'student_signature')
       {
-        $this->data['title'] = __('adminstaticword.ShowFilesstudent_signature_data');
-        return view(theme_admin.'.bulk_import.showuploadedData_student_signature_data', $this->data);
+        $this->data['title'] = __('adminstaticword.ShowFilesstudent_signature');
+        return view(theme_admin.'.bulk_import.showuploadedData_student_signature', $this->data);
       }
       else if($slug== 'student_profile_data')
       {
@@ -1787,7 +1787,6 @@ class BulkImportContoller extends Controller
         $rand_number = rand();
         $slug = $request->input('slug');
         $student_slug = strtolower(str_replace(' ', '_', $request->input('slug')));
-
         $bulk_import_header_id = $request->input('bulk_import_header_id');
 
         
@@ -1844,11 +1843,11 @@ class BulkImportContoller extends Controller
               }
             }
 
-            if ($student_slug === 'student_signature_data') {
+            if ($student_slug === 'student_signature') {
               $sourcePath = storage_path('app/temp/');
               $files = [];
 
-              \Log::info("Starting file move for slug = student_signature_data from: $sourcePath");
+              \Log::info("Starting file move for slug = student_signature from: $sourcePath");
 
               foreach (glob($sourcePath . '*') as $filePath) {
                   \Log::info("File found: $filePath");
@@ -1856,8 +1855,8 @@ class BulkImportContoller extends Controller
               }
 
               if (!empty($files)) {
-                  $uploadedFiles = ImageHelper::multiple_file_upload($files, 'student_signature');
-                  \Log::info('Files successfully moved to public/lms_media/student_signature', ['files' => $uploadedFiles]);
+                  $uploadedFiles = ImageHelper::multiple_file_upload($files, 'signature_img');
+                  \Log::info('Files successfully moved to public/lms_media/signature_img', ['files' => $uploadedFiles]);
               } else {
                   \Log::warning('No files found in temp folder to move.');
               }
@@ -2427,7 +2426,7 @@ class BulkImportContoller extends Controller
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
-    elseif($slug == 'student_signature_data' )
+    elseif($slug == 'student_signature' )
     {
       return \Response::json(['status' => 'true', 'success'=> trans('flash.Filehasbeensuccessfullyuploadedforprocessing'), 'success_details'=> '', 'redirect'=>route('bulkimport.showimportdata',[$slug,$header_id])]);
     }
@@ -3368,7 +3367,7 @@ class BulkImportContoller extends Controller
         );
       }
 
-      elseif($slug == 'student_signature_data')
+      elseif($slug == 'student_signature')
       {
         $field_name = array(
           'c1' => 'Image',
@@ -3808,7 +3807,7 @@ class BulkImportContoller extends Controller
         else if($slug == 'student_profile_image'){
           $this->data['title'] = 'Student Profile Image Configuration';
         }
-        else if($slug == 'student_signature_data'){
+        else if($slug == 'student_signature'){
           $this->data['title'] = 'Student Signature Configuration';
         }
         else if($slug == 'routine_categories'){
@@ -4107,7 +4106,7 @@ class BulkImportContoller extends Controller
             'c2' => 'Identification Number',
           );
       }
-      elseif($slug == 'student_signature_data')
+      elseif($slug == 'student_signature')
       {
         $field_name = array(
           'c1' => 'Image',
@@ -11265,7 +11264,7 @@ class BulkImportContoller extends Controller
           'c2' => 'Identification Number',
         );
       }
-      elseif($slug == 'student_signature_data')
+      elseif($slug == 'student_signature')
       {
         $field_name = array(
           'c1' => 'Image',
@@ -11638,9 +11637,9 @@ class BulkImportContoller extends Controller
             {
               $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_profile_image", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_profile_image').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
-            elseif($row->slug == 'student_signature_data')
+            elseif($row->slug == 'student_signature')
             {
-              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature_data", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature_data').'"><i class="text-primary ti ti-pencil"></i></a>';
+              $btn.= '<a href="javascript:void(0);" class="btn btn-sm btn-icon item-edit form-open" data-action="'.route("bulkimport.bulkEdit_student_signature", $row->bulk_import_details_id).'" data-title="'.__('adminstaticword.ShowFilesstudent_signature').'"><i class="text-primary ti ti-pencil"></i></a>';
             }
             else
             {
@@ -12423,7 +12422,7 @@ class BulkImportContoller extends Controller
 
         return response()->json([
           'success' => 'ZIP file uploaded successfully.',
-          'redirect_url' => route('bulkimport.showimportdata',['student_signature_data', $headerID])
+          'redirect_url' => route('bulkimport.showimportdata',['student_signature', $headerID])
         ]);
       
       }
@@ -12480,11 +12479,11 @@ class BulkImportContoller extends Controller
 
           DB::select('CALL bulkUploadFromValidation(?, ?)', [$id, 0]);
 
-          Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.ShowFilesstudent_signature_data')]));
+          Session::flash('success', trans('flash.Updated', ['module' => __('adminstaticword.ShowFilesstudent_signature')]));
           Session::flash('success_details', trans('flash.UpdatedSuccessfully', ['title' => $request->c1]));
 
           $headerID = $user->bulk_import_header_id ?? null;
-          $slug = 'student_signature_data';
+          $slug = 'student_signature';
 
           if (!$headerID) {
             return back()->with('error', 'Missing header ID.');
@@ -12509,7 +12508,7 @@ class BulkImportContoller extends Controller
 
           } catch (\Exception $e) {
               DB::rollBack();
-              Log::error('Error in bulkEdit_student_signature_data: ' . $e->getMessage(), [
+              Log::error('Error in bulkEdit_student_signature: ' . $e->getMessage(), [
                   'line' => $e->getLine(),
                   'file' => $e->getFile(),
                   'trace' => $e->getTraceAsString(),
@@ -12542,7 +12541,7 @@ class BulkImportContoller extends Controller
         $this->data['breadcrumbs'] = BulkImportHeader::where('bulk_import_header_id', $this->data['row']->bulk_import_header_id)->first();
 
         $this->data['title'] = $this->data['row']->c1;
-        $this->data['parent_title'] = __('adminstaticword.ShowFilesstudent_signature_data');
+        $this->data['parent_title'] = __('adminstaticword.ShowFilesstudent_signature');
         $this->data['route_list'] = route('bulkimport.index');
         $this->data['is_student'] = false;
         $this->data['required_role'] = false;

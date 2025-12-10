@@ -1794,6 +1794,6 @@ return [
     'ShowFilesexam_routine' => 'Show Files Exam Routine',
     'returned' => 'Returned',
     'Expected' => 'Expected',
-    'student_signature_data' => 'student signature',
-    'ShowFilesstudent_signature_data' => 'Student Signature',
+    'student_signature' => 'student signature',
+    'ShowFilesstudent_signature' => 'Student Signature',
 ];

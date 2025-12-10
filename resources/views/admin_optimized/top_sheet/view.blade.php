@@ -327,7 +327,7 @@
                       continue;
                     }
 
-                    if (!$starthoe && ((!is_null($sheet->head_examiner) && in_array($sheet->head_examiner_status, ['rb','s','i'])) || (is_null($sheet->head_examiner) && $sheet->evaluator_status == 'i' && $sheet->is_active == 'y') || (is_null($sheet->head_examiner) && $sheet->scrutinizer_status == 'i' && $sheet->is_active == 'y') || ($sheet->head_examiner_status == 'rb' && $sheet->is_active == 'n') || ($sheet->head_examiner_status == 'i' && $sheet->is_active == 'y'))) 
+                    if (!$starthoe && ((!is_null($sheet->head_examiner) && in_array($sheet->head_examiner_status, ['rb','s','i','r'])) || (is_null($sheet->head_examiner) && $sheet->evaluator_status == 'i' && $sheet->is_active == 'y') || (is_null($sheet->head_examiner) && $sheet->scrutinizer_status == 'i' && $sheet->is_active == 'y') || ($sheet->head_examiner_status == 'rb' && $sheet->is_active == 'n') || ($sheet->head_examiner_status == 'i' && $sheet->is_active == 'y'))) 
                     {
                       $starthoe = true;
                     }

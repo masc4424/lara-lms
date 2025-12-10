@@ -1309,7 +1309,24 @@ class TopsheetController extends Controller
       DB::beginTransaction();
       try {
         $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+        $exam_schedule_foil_id = $topSheetDetail->exam_schedule_foil_id;
+        $previousActiveRecords = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('is_active', 'y')->get();
+        
+        foreach ($previousActiveRecords as $prevRecord) {
+          if ($prevRecord->scrutinizer != null) {
+            // Get previous scrutinizer's assign_exam_teacher records
+            $prevTeacherRecords = AssignExamTeacherModel::where('teacher_id', $prevRecord->scrutinizer)->where('role_id', 2)->where('exam_schedule_foil_id', $exam_schedule_foil_id)->get();
 
+            foreach ($prevTeacherRecords as $prevTeacher) {
+              // Get all result entries for previous evaluator
+              $prevResults = DB::table('adm_tran_assign_exam_teacher_student as aets')
+                ->join('adm_tran_result_details_tab_entry as rdte', 'rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+                ->where('aets.assign_exam_teacher__id', $prevTeacher->assign_exam_teacher_id)
+                ->select('rdte.*')
+                ->get();
+            }
+          }
+        }
         $topSheetDetail->update([
           'scrutinizer'   => $request->scrutinizer,
           'updated_by'    => Auth::id(),
@@ -1349,7 +1366,7 @@ class TopsheetController extends Controller
           'created_by'            => Auth::id(),
         ]);
 
-          // AssignExamTeacherStudentModel insert for students
+        // AssignExamTeacherStudentModel insert for students
         DB::statement(
           "INSERT INTO `adm_tran_assign_exam_teacher_student`(
             `examination_id`,
@@ -1384,6 +1401,12 @@ class TopsheetController extends Controller
           WHERE
             aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;"
         );
+
+        $previousScrutinizer = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('is_active', 'n')->where('scrutinizer', '!=', null)->orderBy('updated_at', 'desc')->first();
+
+        if ($previousScrutinizer) {
+          TopSheetDetailModel::copyResultData($exam_schedule_foil_id, $previousScrutinizer->scrutinizer, $request->scrutinizer, 2);
+        }
 
         DB::commit();
 
@@ -1426,7 +1449,24 @@ class TopsheetController extends Controller
           DB::beginTransaction();
           try {
             $topSheetDetail = TopSheetDetailModel::findOrFail($top_sheet_details_id);
+            $exam_schedule_foil_id = $topSheetDetail->exam_schedule_foil_id;
+            $previousActiveRecords = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('is_active', 'y')->get();
+            
+            foreach ($previousActiveRecords as $prevRecord) {
+              if ($prevRecord->head_examiner != null) {
+                // Get previous scrutinizer's assign_exam_teacher records
+                $prevTeacherRecords = AssignExamTeacherModel::where('teacher_id', $prevRecord->head_examiner)->where('role_id', 3)->where('exam_schedule_foil_id', $exam_schedule_foil_id)->get();
 
+                foreach ($prevTeacherRecords as $prevTeacher) {
+                  // Get all result entries for previous evaluator
+                  $prevResults = DB::table('adm_tran_assign_exam_teacher_student as aets')
+                    ->join('adm_tran_result_details_tab_entry as rdte', 'rdte.assign_exam_teacher_student_id', '=', 'aets.assign_exam_teacher_student_id')
+                    ->where('aets.assign_exam_teacher__id', $prevTeacher->assign_exam_teacher_id)
+                    ->select('rdte.*')
+                    ->get();
+                }
+              }
+            }
             $topSheetDetail->update([
               'head_examiner' => $request->head_examiner,
               'updated_by'    => Auth::id(),
@@ -1502,6 +1542,12 @@ class TopsheetController extends Controller
               WHERE
                 aet.assign_exam_teacher_id = ".$assignedTeacher->assign_exam_teacher_id." AND aets.assign_exam_teacher_student_id IS NULL;"
             );
+
+            $previousHoe = TopSheetDetailModel::where('exam_schedule_foil_id', $exam_schedule_foil_id)->where('is_active', 'n')->where('head_examiner', '!=', null)->orderBy('updated_at', 'desc')->first();
+
+            if ($previousHoe) {
+              TopSheetDetailModel::copyResultData($exam_schedule_foil_id, $previousHoe->head_examiner, $request->head_examiner, 3);
+            }
 
             DB::commit();
 
