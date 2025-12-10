@@ -17,12 +17,6 @@
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/css/pages/app-calendar.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/flatpickr.css/flatpickr.css")}}' />
   <link rel="stylesheet" href='{{asset(theme."assets/vendor/libs/toastr/toastr.min.css")}}' />
-  <style>
-    .fc-disabled-day {
-      background: #e4dddd;
-      opacity: .6;
-    }
-  </style>
 @endsection
 @section('body')
 @if(Session::has('success'))
@@ -183,30 +177,23 @@
   </div> 
 </div> 
 
-
-
 <!-- Date Range Navigation Card -->
 <div class="card mb-3 p-3">
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-    <!-- Left: Week Navigation Section -->
     <div class="d-flex align-items-center gap-2">
-      <!-- Previous Week Button -->
       <button type="button" id="prevWeekBtn" class="btn btn-outline-primary" disabled>
         <i class="ti ti-chevron-left"></i>
       </button>
       
-      <!-- Week Date Range Display -->
-      <div id="weekRangeDisplay" class="px-4 py-2 bg-light rounded border" style="font-size: 1rem; font-weight: 500; min-width: 300px; text-align: center;">
+      <div id="weekRangeDisplay" class="px-4 py-2 bg-light rounded border">
         Select Term to view weeks
       </div>
       
-      <!-- Next Week Button -->
       <button type="button" id="nextWeekBtn" class="btn btn-outline-primary" disabled>
         <i class="ti ti-chevron-right"></i>
       </button>
     </div>
 
-    <!-- Right: Add New TimeTable Button -->
     <div>
       <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
         <i class="ti ti-plus me-1"></i> Add New TimeTable 
@@ -215,62 +202,63 @@
   </div>
 </div>
 
-
-<div class="card app-calendar-wrapper">
-  <div class="row g-0">
-    <!-- Calendar & Modal -->
-    <div class="col app-calendar-content">
-      <div class="card shadow-none border-0">
-        <div class="card-body" id="calendar" class="d-none">
-          <!-- FullCalendar -->
-          <div>
-
-          </div>
-        </div>
-      </div>
-      <div class="app-overlay"></div>
-      <!-- FullCalendar Offcanvas -->
-      <div
-        class="offcanvas offcanvas-end event-sidebar"
-        tabindex="-1"
-        id="addEventSidebar"
-        aria-labelledby="addEventSidebarLabel">
-        <div class="offcanvas-header bg-body">
-          <h5 class="offcanvas-title" id="addEventSidebarLabel">My Calendar</h5>
-          <button
-            type="button"
-            class="btn-close text-reset"
-            data-bs-dismiss="offcanvas"
-            aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body mt-4 pt-0">
-          <div class="card-body p-0">
-            <h5 class="card-title mb-2 float-start" id="eventTitleHtml"></h5>
-            <div class="float-end" id="eventType"></div>
-            <div class="clearfix"></div>
-            <div class="text-muted" id="eventTime"></div>
-            <div class="mb-3 d-flex justify-content-start my-3">
-              <div class="btn-join"></div>
-              <div class="mark-attendance"></div>
-              @if(permissionCheck(['admin_routine_delete']))
-                <div><button class="btn btn-label-danger btn-sm btn-delete-event">Delete</button></div>
-              @endif
-            </div>
-            <div id="eventCenter"></div>
-            <div id="eventInstructor"></div>
-            <hr style="opacity:0.5">
-            <h6 class="eventProgram_parent"><i class="menu-icon tf-icons ti ti-stack-2"></i>  <span id="eventProgram"></span></h6>
-            <h6 class="eventCourse_parent"><i class="menu-icon tf-icons ti ti-book-2"></i>  <span id="eventCourse"></span></h6>
-            <h6 class="eventSection_parent"><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventSection"></span></h6>
-            <h6 class="eventGroup_parent"><i class="menu-icon tf-icons ti ti-chalkboard"></i> <span id="eventGroup"></span></h6>
-          </div>
-          <div class="clearfix"></div>
-        </div>
-      </div>
+<!-- Timetable Card -->
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered" id="timetableGrid">
+        <thead class="table-light">
+          <tr>
+            <th>Day / Period</th>
+            @if(!empty($period_schedule) && count($period_schedule) > 0)
+              @foreach($period_schedule as $period)
+                <th class="text-center">
+                  <div class="fw-bold">{{ $period['period_name'] }}</div>
+                  <small class="text-muted">{{ $period['display_time'] }}</small>
+                </th>
+              @endforeach
+            @endif
+          </tr>
+        </thead>
+        <tbody id="timetableBody">
+          @if(!empty($period_schedule) && count($period_schedule) > 0)
+            @foreach(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as $day)
+              <tr>
+                <th class="table-light">{{ ucfirst($day) }}</th>
+                @foreach($period_schedule as $period)
+                  <td class="align-top" data-period="{{ $period['period_id'] }}" data-day="{{ $day }}">
+                    @php
+                      $dayData = collect($timetable_data)->firstWhere('day', $day);
+                      if ($dayData) {
+                        $periodData = collect($dayData['periods'])->firstWhere('period_id', $period['period_id']);
+                        if ($periodData && !empty($periodData['courses'])) {
+                          foreach($periodData['courses'] as $course) {
+                            echo '<div class="badge bg-label-primary mb-1 d-block text-start">';
+                            echo '<div class="fw-semibold">' . $course['course_name'] . '</div>';
+                            echo '<small>' . $course['course_code'] . '</small>';
+                            echo '</div>';
+                          }
+                        }
+                      }
+                    @endphp
+                  </td>
+                @endforeach
+              </tr>
+            @endforeach
+          @else
+            <tr>
+              <td colspan="100%" class="text-center py-4 text-muted">
+                <i class="ti ti-calendar-off ti-lg mb-2"></i>
+                <p class="mb-0">No timetable data available. Please select filters and search.</p>
+              </td>
+            </tr>
+          @endif
+        </tbody>
+      </table>
     </div>
-    <!-- /Calendar & Modal -->
   </div>
 </div>
+
 @endsection
 @section('scriptsLib')
   <script src='{{asset(theme."assets/vendor/libs/select2/select2.min.js")}}'></script>
@@ -283,15 +271,9 @@
 @endsection
 @section('scripts')
 <script>
-/**
- * App Calendar Events
- */
 'use strict';
-let events = [];
 let holidays = JSON.parse(`<?php echo $holidays ?>`);
-var fetch_events = "{{route('timetable.fetch_events')}}"
 var term_details = "{{route('ajax.getTermDetails')}}"
 </script>
-// <script src='{{asset(theme."assets/page/calender_time_table.js?v=".RELEASE_VERSION)}}'></script>
 <script src='{{asset(theme."assets/page/time_table/time_table.js?v=".RELEASE_VERSION)}}'></script>
 @endsection
