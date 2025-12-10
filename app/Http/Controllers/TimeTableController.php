@@ -213,26 +213,26 @@ class TimeTableController extends Controller
                 ->where('client_id', Auth::User()->client_id) 
                 ->first(); 
 
-            if ($routineMapping && $routineMapping->routine_tamplate_header_id) { 
-                $periodSchedule = DB::table('adm_tran_routine_tamplate_details')
-                    ->where('routine_tamplate_header_id', $routineMapping->routine_tamplate_header_id)
-                    ->where('is_active', 'y')
-                    ->where('client_id', Auth::User()->client_id)
-                    ->orderBy('start_time')
-                    ->get()
-                    ->map(function($period) {
-                        return [
-                            'period_id' => $period->routine_tamplate_details_id,
-                            'period_name' => $period->period_name,
-                            'start_time' => $period->start_time,
-                            'end_time' => $period->end_time,
-                            'duration' => $period->duration,
-                            'display_time' => date('h:i A', strtotime($period->start_time)) . ' - ' . date('h:i A', strtotime($period->end_time))
-                        ];
-                    })
-                    ->toArray();
-            }
-        }
+            if ($routineMapping && $routineMapping->routine_tamplate_header_id) {  
+                $periodSchedule = DB::table('adm_tran_routine_tamplate_details') 
+                    ->where('routine_tamplate_header_id', $routineMapping->routine_tamplate_header_id) 
+                    ->where('is_active', 'y') 
+                    ->where('client_id', Auth::User()->client_id) 
+                    ->orderBy('start_time') 
+                    ->get() 
+                    ->map(function($period) { 
+                        return [ 
+                            'period_id' => $period->routine_tamplate_details_id, 
+                            'period_name' => $period->period_name, 
+                            'start_time' => $period->start_time, 
+                            'end_time' => $period->end_time,  
+                            'duration' => $period->duration, 
+                            'display_time' => date('h:i A', strtotime($period->start_time)) . ' - ' . date('h:i A', strtotime($period->end_time)) 
+                        ]; 
+                    }) 
+                    ->toArray(); 
+            } 
+        } 
 
         $class_event = RoutineModel::from('adm_tran_routine as routine')
             ->join('adm_tran_routine_header as routine_head', 'routine.routine_header_id', 'routine_head.routine_header_id')
@@ -292,11 +292,11 @@ class TimeTableController extends Controller
             $class_event = $class_event->where('routine.course_id', $request->course_id);
         }
 
-        if ($request->section_id) {
-            $class_event = $class_event->where('rhs.section_id', $request->section_id);
+        if ($request->section_id) { 
+            $class_event = $class_event->where('rhs.section_id', $request->section_id); 
         }
 
-        if ($request->teacher_id) {
+        if ($request->teacher_id) { 
             $class_event = $class_event->where('routine_head.user_id', $request->teacher_id);
         } 
 
