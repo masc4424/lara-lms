@@ -489,69 +489,41 @@ class TimeTableController extends Controller
 
         // Map events with additional properties
         $timetable_events = $timetable_events->map(function($event) {
-            // Add extendedProps
-            $event->extendedProps = [
-                'calendar' => $event->routine_type . '_' . strtolower($event->routine_categories),
-                'course_name' => $event->course_name,
-                'section_name' => $event->section_name,
-                'instructor_name' => $event->instructor_name,
-                'instructor_full_name' => $event->instructor_full_name,
-                'term_name' => $event->term_name ?? null,
-                'program_name' => $event->program_name ?? null,
-                'routine_type' => $event->routine_type,
-                'routine_categories' => $event->routine_categories,
-                'location' => $event->location,
-                'is_conducted' => $event->is_conducted,
-                'group_name' => $event->group_name ?? null,
-            ];
-
-            // Add links based on event type
-            if ($event->routine_categories == 'exam') {
-                $event->extendedProps['downloadRecordingLink'] = null;
-                $event->extendedProps['joinLink'] = route('myexams.preprocessing', ['join-online-exam', $event->id]);
-                $event->extendedProps['attandenceLink'] = '#';
-            } else {
-                $event->extendedProps['downloadRecordingLink'] = 
-                    $event->is_conducted === 'y' ? route('admin.zoom.fetchZoomMeetingDetails', $event->id) : null;
-                $event->extendedProps['joinLink'] = route('routine.join_online_class', $event->id);
-                $event->extendedProps['attandenceLink'] = route('routine.attandance', $event->id);
-            }
-
-            return $event;
-        });
-
-        return response()->json([
-            'success' => true,
-            'data' => $timetable_events,
-            'period_schedule' => $periodSchedule // Return period schedule for frontend
+            $event->extendedProps = [ 
+                'calendar' => $event->routine_type . '_' . strtolower($event->routine_categories), 
+                'course_name' => $event->course_name, 
+                'section_name' => $event->section_name, 
+                'instructor_name' => $event->instructor_name, 
+                'instructor_full_name' => $event->instructor_full_name, 
+                'term_name' => $event->term_name ?? null, 
+                'program_name' => $event->program_name ?? null, 
+                'routine_type' => $event->routine_type, 
+                'routine_categories' => $event->routine_categories, 
+                'location' => $event->location, 
+                'is_conducted' => $event->is_conducted, 
+                'group_name' => $event->group_name ?? null, 
+            ]; 
+ 
+            if ($event->routine_categories == 'exam') { 
+                $event->extendedProps['downloadRecordingLink'] = null; 
+                $event->extendedProps['joinLink'] = route('myexams.preprocessing', ['join-online-exam', $event->id]); 
+                $event->extendedProps['attandenceLink'] = '#'; 
+            } else { 
+                $event->extendedProps['downloadRecordingLink'] =  
+                    $event->is_conducted === 'y' ? route('admin.zoom.fetchZoomMeetingDetails', $event->id) : null; 
+                $event->extendedProps['joinLink'] = route('routine.join_online_class', $event->id); 
+                $event->extendedProps['attandenceLink'] = route('routine.attandance', $event->id); 
+            } 
+ 
+            return $event; 
+        }); 
+ 
+        return response()->json([ 
+            'success' => true, 
+            'data' => $timetable_events, 
+            'period_schedule' => $periodSchedule 
         ]);
     }
-    
-  // public function create(Request $request)
-	// {
-  //   $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-  //   $this->data['programs'] = ProgramModel::getClientProgram();
-  //   $this->data['term_list'] = Terms::getClientTerms();
-  //   $this->data['courses'] = Course::getClientCourse();
-  //   $this->data['sections'] = SectionModel::getClientSection();
-  //   $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
-  //   $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
-  //   $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.TimeTable');
-  //   $this->data['parent_title'] = __('adminstaticword.TimeTable');
-  //   $this->data['route_list'] = route('timetable.index');
-  //   $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-  //   $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
-  //   $firstTerm = $this->data['terms']->first();
-  //   $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
-  //   $this->data['templates'] = RoutineTemplateHeaderModel::join('adm_tran_routine_tamplate_details as td', 'td.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id')
-  //                               ->where('adm_tran_routine_tamplate_header.client_id', '=', Auth::user()->client_id)
-  //                               ->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id')
-  //                               ->get();
-  //   $this->data['template_count'] = RoutineTemplateHeaderModel::where('client_id', '=', Auth::user()->client_id)->count();
-  //   $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
-
-  //   return view(theme_admin.'.time_table.create',$this->data);   	
-	// }
 
   
     public function create(Request $request)
