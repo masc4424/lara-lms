@@ -6,8 +6,6 @@ $(document).ready(function() {
   let termDateRange = {
     start: null,
     end: null,
-    currentMonth: null,
-    currentYear: null,
     allWeeks: [],
     currentWeekIndex: 0
   };
@@ -23,25 +21,6 @@ $(document).ready(function() {
         loadTermDates(termId);
       } else {
         resetDatePicker();
-      }
-    });
-
-    // Month dropdown change
-    $('#monthDropdown').on('change', function() {
-      const month = parseInt($(this).val());
-      if (month >= 0) {
-        termDateRange.currentMonth = month;
-        generateWeeksForMonth();
-      }
-    });
-
-    // Year dropdown change
-    $('#yearDropdown').on('change', function() {
-      const year = parseInt($(this).val());
-      if (year) {
-        termDateRange.currentYear = year;
-        populateMonthsForYear(year);
-        generateWeeksForMonth();
       }
     });
 
@@ -78,16 +57,17 @@ $(document).ready(function() {
           termDateRange.start = moment(response.data.start_date);
           termDateRange.end = moment(response.data.end_date);
           
-          // Set current month and year to term start
-          termDateRange.currentMonth = termDateRange.start.month();
-          termDateRange.currentYear = termDateRange.start.year();
+          // Generate all weeks for the entire term
+          generateAllWeeks();
           
-          populateYearDropdown();
-          populateMonthsForYear(termDateRange.currentYear);
-          generateWeeksForMonth();
+          // Find and select current week
+          selectCurrentWeek();
           
           // Enable navigation buttons
           updateWeekNavigationButtons();
+          
+          // Trigger initial load
+          triggerTimetableLoad();
         }
       },
       error: function(xhr, status, error) {
@@ -99,133 +79,80 @@ $(document).ready(function() {
   }
 
   /**
-   * Populate year dropdown based on term range
+   * Generate all weeks for the entire term
    */
-  function populateYearDropdown() {
-    const $yearDropdown = $('#yearDropdown');
-    $yearDropdown.empty();
-    
-    if (!termDateRange.start || !termDateRange.end) return;
-    
-    const startYear = termDateRange.start.year();
-    const endYear = termDateRange.end.year();
-    
-    for (let year = startYear; year <= endYear; year++) {
-      $yearDropdown.append(`<option value="${year}">${year}</option>`);
-    }
-    
-    // Select current year
-    $yearDropdown.val(termDateRange.currentYear);
-  }
-
-  /**
-   * Populate months for selected year
-   */
-  function populateMonthsForYear(year) {
-    const $monthDropdown = $('#monthDropdown');
-    $monthDropdown.empty().append('<option value="">Select Month</option>');
-    
-    if (!termDateRange.start || !termDateRange.end) return;
-    
-    const months = moment.months();
-    const startYear = termDateRange.start.year();
-    const endYear = termDateRange.end.year();
-    const startMonth = termDateRange.start.month();
-    const endMonth = termDateRange.end.month();
-    
-    let firstMonth = 0;
-    let lastMonth = 11;
-    
-    // Determine valid month range for selected year
-    if (year === startYear && year === endYear) {
-      firstMonth = startMonth;
-      lastMonth = endMonth;
-    } else if (year === startYear) {
-      firstMonth = startMonth;
-    } else if (year === endYear) {
-      lastMonth = endMonth;
-    }
-    
-    // Add valid months
-    for (let m = firstMonth; m <= lastMonth; m++) {
-      $monthDropdown.append(`<option value="${m}">${months[m]}</option>`);
-    }
-    
-    // Select current month if valid
-    if (termDateRange.currentMonth >= firstMonth && termDateRange.currentMonth <= lastMonth) {
-      $monthDropdown.val(termDateRange.currentMonth);
-    } else {
-      // Default to first available month
-      termDateRange.currentMonth = firstMonth;
-      $monthDropdown.val(firstMonth);
-    }
-  }
-
-  /**
-   * Generate weeks for selected month
-   */
-  function generateWeeksForMonth() {
+  function generateAllWeeks() {
     termDateRange.allWeeks = [];
-    termDateRange.currentWeekIndex = 0;
     
-    if (!termDateRange.currentYear || termDateRange.currentMonth === null) {
-      updateWeekDisplay();
-      return;
+    if (!termDateRange.start || !termDateRange.end) return;
+    
+    // Start from the Monday of the week containing term start date
+    let currentWeekStart = termDateRange.start.clone().startOf('isoWeek'); // isoWeek starts on Monday
+    
+    // If the Monday before term start is too early, use term start date
+    if (currentWeekStart.isBefore(termDateRange.start)) {
+      currentWeekStart = termDateRange.start.clone();
+      // If term doesn't start on Monday, find next Monday
+      if (currentWeekStart.isoWeekday() !== 1) {
+        currentWeekStart.isoWeekday(1); // Move to Monday
+        // If this Monday is after term start, it's the current week's Monday
+        if (currentWeekStart.isBefore(termDateRange.start)) {
+          currentWeekStart.add(7, 'days');
+        }
+      }
     }
     
-    // Get first day of the month
-    let currentDate = moment([termDateRange.currentYear, termDateRange.currentMonth, 1]);
-    const monthEnd = moment(currentDate).endOf('month');
-    
-    // Adjust to start from Monday of the first week
-    let startOfWeek = currentDate.clone().startOf('week').isoWeekday(1);
-    
-    // If the month doesn't start on Monday, use the actual first day of month
-    if (startOfWeek.month() !== termDateRange.currentMonth) {
-      startOfWeek = currentDate.clone();
-    }
-    
-    while (startOfWeek.isSameOrBefore(monthEnd)) {
-      let weekStart = startOfWeek.clone();
-      let weekEnd = startOfWeek.clone().add(6, 'days');
+    // Generate weeks until we reach term end
+    while (currentWeekStart.isSameOrBefore(termDateRange.end)) {
+      let weekStart = currentWeekStart.clone();
+      let weekEnd = currentWeekStart.clone().endOf('isoWeek'); // Sunday
       
-      // Constrain week end to month end
-      if (weekEnd.isAfter(monthEnd)) {
-        weekEnd = monthEnd.clone();
-      }
-      
-      // Constrain week to term dates
-      if (weekStart.isBefore(termDateRange.start)) {
-        weekStart = termDateRange.start.clone();
-      }
+      // Constrain week end to term end
       if (weekEnd.isAfter(termDateRange.end)) {
         weekEnd = termDateRange.end.clone();
       }
       
-      // Only add weeks that fall within the selected month and term range
-      if (weekStart.isSameOrAfter(termDateRange.start) && weekStart.isSameOrBefore(termDateRange.end)) {
-        if (weekStart.month() === termDateRange.currentMonth || weekEnd.month() === termDateRange.currentMonth) {
-          termDateRange.allWeeks.push({
-            start: weekStart,
-            end: weekEnd
-          });
-        }
+      // Only add weeks that have at least some days within the term
+      if (weekStart.isSameOrBefore(termDateRange.end)) {
+        termDateRange.allWeeks.push({
+          start: weekStart,
+          end: weekEnd
+        });
       }
       
-      // Move to next week
-      startOfWeek.add(7, 'days');
+      // Move to next Monday (7 days)
+      currentWeekStart.add(7, 'days');
+    }
+  }
+
+  /**
+   * Select the current week (today's week) or first week
+   */
+  function selectCurrentWeek() {
+    if (termDateRange.allWeeks.length === 0) {
+      updateWeekDisplay();
+      return;
     }
     
-    // Set to first week by default
-    if (termDateRange.allWeeks.length > 0) {
-      termDateRange.currentWeekIndex = 0;
-      updateWeekDisplay();
-      updateWeekNavigationButtons();
-      triggerTimetableLoad();
-    } else {
-      updateWeekDisplay();
-      updateWeekNavigationButtons();
+    const today = moment();
+    let foundCurrentWeek = false;
+    
+    // Try to find the week that contains today
+    for (let i = 0; i < termDateRange.allWeeks.length; i++) {
+      const week = termDateRange.allWeeks[i];
+      if (today.isBetween(week.start, week.end, null, '[]')) {
+        termDateRange.currentWeekIndex = i;
+        foundCurrentWeek = true;
+        break;
+      }
     }
+    
+    // If today is not within term, default to first week
+    if (!foundCurrentWeek) {
+      termDateRange.currentWeekIndex = 0;
+    }
+    
+    updateWeekDisplay();
   }
 
   /**
@@ -234,60 +161,15 @@ $(document).ready(function() {
   function navigateWeek(direction) {
     const newIndex = termDateRange.currentWeekIndex + direction;
     
-    // Check if we need to change months
-    if (newIndex < 0) {
-      // Go to previous month
-      navigateMonth(-1);
-      // Set to last week of previous month
-      if (termDateRange.allWeeks.length > 0) {
-        termDateRange.currentWeekIndex = termDateRange.allWeeks.length - 1;
-      }
-    } else if (newIndex >= termDateRange.allWeeks.length) {
-      // Go to next month
-      navigateMonth(1);
-      // Set to first week of next month
-      termDateRange.currentWeekIndex = 0;
-    } else {
-      // Stay in current month, just change week
-      termDateRange.currentWeekIndex = newIndex;
+    // Check bounds
+    if (newIndex < 0 || newIndex >= termDateRange.allWeeks.length) {
+      return; // Don't navigate outside available weeks
     }
     
+    termDateRange.currentWeekIndex = newIndex;
     updateWeekDisplay();
     updateWeekNavigationButtons();
     triggerTimetableLoad();
-  }
-
-  /**
-   * Navigate months
-   */
-  function navigateMonth(direction) {
-    let newMonth = termDateRange.currentMonth + direction;
-    let newYear = termDateRange.currentYear;
-    
-    // Handle year boundaries
-    if (newMonth < 0) {
-      newMonth = 11;
-      newYear--;
-    } else if (newMonth > 11) {
-      newMonth = 0;
-      newYear++;
-    }
-    
-    // Check if new date is within term range
-    const newDate = moment([newYear, newMonth, 1]);
-    const termStart = moment([termDateRange.start.year(), termDateRange.start.month(), 1]);
-    const termEnd = moment([termDateRange.end.year(), termDateRange.end.month(), 1]);
-    
-    if (newDate.isBefore(termStart) || newDate.isAfter(termEnd)) {
-      return; // Don't navigate outside term range
-    }
-    
-    termDateRange.currentMonth = newMonth;
-    termDateRange.currentYear = newYear;
-    
-    $('#yearDropdown').val(newYear);
-    populateMonthsForYear(newYear);
-    generateWeeksForMonth();
   }
 
   /**
@@ -303,7 +185,9 @@ $(document).ready(function() {
     
     const currentWeek = termDateRange.allWeeks[termDateRange.currentWeekIndex];
     if (currentWeek) {
-      const displayText = `${currentWeek.start.format('DD MMM')} - ${currentWeek.end.format('DD MMM YYYY')}`;
+      // Format: "08 Dec, 2025 - 14 Dec, 2025" (always showing both years with comma after month)
+      const displayText = `${currentWeek.start.format('DD MMM, YYYY')} - ${currentWeek.end.format('DD MMM, YYYY')}`;
+      
       $display.text(displayText);
       
       // Store dates for calender_time_table.js
@@ -324,30 +208,11 @@ $(document).ready(function() {
       return;
     }
     
-    // Check if we can go to previous week/month
-    let canGoPrev = false;
-    if (termDateRange.currentWeekIndex > 0) {
-      canGoPrev = true;
-    } else {
-      // Check if previous month is available
-      const currentDate = moment([termDateRange.currentYear, termDateRange.currentMonth, 1]);
-      const termStart = moment([termDateRange.start.year(), termDateRange.start.month(), 1]);
-      canGoPrev = currentDate.isAfter(termStart);
-    }
+    // Disable previous button if at first week
+    $('#prevWeekBtn').prop('disabled', termDateRange.currentWeekIndex === 0);
     
-    // Check if we can go to next week/month
-    let canGoNext = false;
-    if (termDateRange.currentWeekIndex < termDateRange.allWeeks.length - 1) {
-      canGoNext = true;
-    } else {
-      // Check if next month is available
-      const currentDate = moment([termDateRange.currentYear, termDateRange.currentMonth, 1]);
-      const termEnd = moment([termDateRange.end.year(), termDateRange.end.month(), 1]);
-      canGoNext = currentDate.isBefore(termEnd);
-    }
-    
-    $('#prevWeekBtn').prop('disabled', !canGoPrev);
-    $('#nextWeekBtn').prop('disabled', !canGoNext);
+    // Disable next button if at last week
+    $('#nextWeekBtn').prop('disabled', termDateRange.currentWeekIndex === termDateRange.allWeeks.length - 1);
   }
 
   /**
@@ -376,15 +241,11 @@ $(document).ready(function() {
     termDateRange = {
       start: null,
       end: null,
-      currentMonth: null,
-      currentYear: null,
       allWeeks: [],
       currentWeekIndex: 0
     };
     
-    $('#monthDropdown').empty().append('<option value="">Select Month</option>');
-    $('#yearDropdown').empty().append('<option value="">Year</option>');
-    $('#weekRangeDisplay').text('Select a month to view weeks');
+    $('#weekRangeDisplay').text('Select Term to view weeks');
     $('#prevWeekBtn, #nextWeekBtn').prop('disabled', true);
   }
 

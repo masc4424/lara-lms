@@ -336,43 +336,29 @@
 </div> 
 
 
+
 <!-- Date Range Navigation Card -->
 <div class="card mb-3 p-3">
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-    <!-- Left: Previous Week Button -->
+    <!-- Left: Week Navigation Section -->
     <div class="d-flex align-items-center gap-2">
+      <!-- Previous Week Button -->
       <button type="button" id="prevWeekBtn" class="btn btn-outline-primary" disabled>
-        <i class="ti ti-chevron-left me-1"></i>
+        <i class="ti ti-chevron-left"></i>
       </button>
-    </div>
-
-    <!-- Middle: Month Dropdown and Week Date Range Display -->
-    <div class="d-flex align-items-center gap-3 flex-grow-1 justify-content-center">
-      <!-- Month Dropdown -->
-      <select id="monthDropdown" class="form-select" style="width: 150px;">
-        <option value="">Select Month</option>
-      </select>
-
-      <!-- Week Date Range Display (Read-only) -->
-      <div class="d-flex align-items-center">
-        <div id="weekRangeDisplay" class="form-control text-center bg-light" style="width: 280px; font-weight: 500; cursor: default;">
-          Select a month to view weeks
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: Year Dropdown and Next Week Button -->
-    <div class="d-flex align-items-center gap-2">
-      <select id="yearDropdown" class="form-select" style="width: 100px;">
-        <option value="">Year</option>
-      </select>
       
+      <!-- Week Date Range Display -->
+      <div id="weekRangeDisplay" class="px-4 py-2 bg-light rounded border" style="font-size: 1rem; font-weight: 500; min-width: 300px; text-align: center;">
+        Select Term to view weeks
+      </div>
+      
+      <!-- Next Week Button -->
       <button type="button" id="nextWeekBtn" class="btn btn-outline-primary" disabled>
-        <i class="ti ti-chevron-right ms-1"></i>
+        <i class="ti ti-chevron-right"></i>
       </button>
     </div>
 
-    <!-- Add New TimeTable Button -->
+    <!-- Right: Add New TimeTable Button -->
     <div>
       <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
         <i class="ti ti-plus me-1"></i> Add New TimeTable 
@@ -380,6 +366,7 @@
     </div>
   </div>
 </div>
+
 
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
