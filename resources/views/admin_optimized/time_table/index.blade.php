@@ -335,22 +335,38 @@
   </div> 
 </div> 
 
-<!-- Date Range and Add Button -->
+
+
+<!-- Date Range Navigation Card -->
 <div class="card mb-3 p-3">
-  <div class="d-flex justify-content-between align-items-center">
-    <div>
-      <input type="text" class="form-control" id="weekRangePicker" 
-             placeholder="Select Date Range" style="width: 300px;" readonly>
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <!-- Left: Week Navigation Section -->
+    <div class="d-flex align-items-center gap-2">
+      <!-- Previous Week Button -->
+      <button type="button" id="prevWeekBtn" class="btn btn-outline-primary" disabled>
+        <i class="ti ti-chevron-left"></i>
+      </button>
+      
+      <!-- Week Date Range Display -->
+      <div id="weekRangeDisplay" class="px-4 py-2 bg-light rounded border" style="font-size: 1rem; font-weight: 500; min-width: 300px; text-align: center;">
+        Select Term to view weeks
+      </div>
+      
+      <!-- Next Week Button -->
+      <button type="button" id="nextWeekBtn" class="btn btn-outline-primary" disabled>
+        <i class="ti ti-chevron-right"></i>
+      </button>
     </div>
+
+    <!-- Right: Add New TimeTable Button -->
     <div>
-      {{-- @if(permissionCheck(array_value: ['routine.create'])) --}} 
-        <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
-          <i class="ti ti-plus me-1"></i> Add New TimeTable 
-        </a> 
-      {{-- @endif --}} 
+      <a href="{{route('timetable.create')}}" class="btn btn-primary"> 
+        <i class="ti ti-plus me-1"></i> Add New TimeTable 
+      </a>
     </div>
   </div>
 </div>
+
 
 <div class="card app-calendar-wrapper">
   <div class="row g-0">
@@ -424,6 +440,7 @@
 let events = [];
 let holidays = JSON.parse(`<?php echo $holidays ?>`);
 var fetch_events = "{{route('timetable.fetch_events')}}"
+var term_details = "{{route('ajax.getTermDetails')}}"
 </script>
 <script src='{{asset(theme."assets/page/calender_time_table.js?v=".RELEASE_VERSION)}}'></script>
 <script src='{{asset(theme."assets/page/time_table/time_table.js?v=".RELEASE_VERSION)}}'></script>
