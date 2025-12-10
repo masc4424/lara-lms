@@ -777,7 +777,7 @@ class TimeTableController extends Controller
                                 'end_date' => $date->format('Y-m-d'),
                                 'duration' => $periodInfo['duration'],
                                 'location' => $request->input('location'),
-                                'description' => $description . ' - ' . $periodInfo['name'] . ' (' . $selectedPeriod['day_name'] . ')',
+                                'description' => $description,
                                 'omp_details_id' => $omp_details_id,
                                 'client_id' => Auth::User()->client_id,
                                 'created_by' => Auth::User()->id,
