@@ -268,18 +268,23 @@ class TimeTableController extends Controller
 
         $final = $result->groupBy('date')->map(function ($items, $date) {
           return [
-              'date' => $date,
-              'day'  => $items->first()->day_name,
-              'periods' => $items->map(function ($row) {
+            'date' => $date,
+            'day'  => $items->first()->day_name,
+            'periods' => $items->groupBy('routine_tamplate_details_id')->map(function ($periodRows, $periodId) {
+              return [
+                'period_id'   => $periodId,
+                'period_name' => $periodRows->first()->period_name,
+                'courses' => $periodRows->map(function ($row) {
                   return [
-                      'period_id'   => $row->routine_tamplate_details_id,
-                      'period_name' => $row->period_name,
-                      'course_name' => $row->title,
-                      'course_code' => $row->course_code,
+                    'course_name' => $row->title,
+                    'course_code' => $row->course_code
                   ];
-              })->values()
+                })->values()
+              ];
+            })->values()
           ];
-        })->values(); 
+        })->values();
+
  
         return response()->json([ 
             'success' => true, 
