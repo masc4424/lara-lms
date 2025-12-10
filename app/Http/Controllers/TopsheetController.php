@@ -558,7 +558,7 @@ class TopsheetController extends Controller
                 DB::rollBack();
                 return response()->json([
                   'status' => 'error',
-                  'message' => 'Marks for all students have not been entered yet, so you can not submit. '.$expectedResult.' '.$actualResultCount.''
+                  'message' => 'Marks for all students have not been entered yet, so you can not submit.'
                 ], 422);
               }
             }
