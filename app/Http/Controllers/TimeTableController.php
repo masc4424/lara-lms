@@ -526,431 +526,818 @@ class TimeTableController extends Controller
     }
 
   
-    public function create(Request $request)
-    {
-        $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
-        $this->data['programs'] = ProgramModel::getClientProgram();
-        $this->data['term_list'] = Terms::getClientTerms();
-        $this->data['courses'] = Course::getClientCourse();
-        $this->data['sections'] = SectionModel::getClientSection();
-        $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
-        $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
-        $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.TimeTable');
-        $this->data['parent_title'] = __('adminstaticword.TimeTable');
-        $this->data['route_list'] = route('timetable.index');
-        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-        $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
-        $firstTerm = $this->data['terms']->first();
-        $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
-        $this->data['templates'] = RoutineTemplateHeaderModel::join('adm_tran_routine_tamplate_details as td', 'td.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id')
-                                    ->where('adm_tran_routine_tamplate_header.client_id', '=', Auth::user()->client_id)
-                                    ->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id')
-                                    ->get();
-        $this->data['template_count'] = RoutineTemplateHeaderModel::where('client_id', '=', Auth::user()->client_id)->count();
-        $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
+    // public function create(Request $request)
+    // {
+    //     $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id',Auth::user()->client_id)->where('is_active','y')->get();
+    //     $this->data['programs'] = ProgramModel::getClientProgram();
+    //     $this->data['term_list'] = Terms::getClientTerms();
+    //     $this->data['courses'] = Course::getClientCourse();
+    //     $this->data['sections'] = SectionModel::getClientSection();
+    //     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
+    //     $this->data['lest_term_id']=$lest_term_id = Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->count() ? Terms::where('client_id',Auth::user()->client_id)->where('is_active','y')->orderBy('ordering_key','DESC')->first()->term_id : -1;
+    //     $this->data['title'] = __('adminstaticword.New').' '.__('adminstaticword.TimeTable');
+    //     $this->data['parent_title'] = __('adminstaticword.TimeTable');
+    //     $this->data['route_list'] = route('timetable.index');
+    //     $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    //     $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
+    //     $firstTerm = $this->data['terms']->first();
+    //     $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
+    //     $this->data['templates'] = RoutineTemplateHeaderModel::join('adm_tran_routine_tamplate_details as td', 'td.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id')
+    //                                 ->where('adm_tran_routine_tamplate_header.client_id', '=', Auth::user()->client_id)
+    //                                 ->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id')
+    //                                 ->get();
+    //     $this->data['template_count'] = RoutineTemplateHeaderModel::where('client_id', '=', Auth::user()->client_id)->count();
+    //     $this->data['venues'] = VenueModel::where('client_id',Auth::User()->client_id)->get();
         
-        if($request->isMethod('post')){
+    //     if($request->isMethod('post')){
             
-            $data = [
-                'term_id' => 'required',
-                'program_id' => 'required',
-                'university_program_id' => 'required',
-                'course_id' => 'required',
-                'allow_for_all_sections' => 'required',
-                'section_id' => 'required_if:allow_for_all_sections,n',
-                'instructor_id' => 'required',
-                'class_mode' => 'required',
-                'online_platform' => 'required_if:class_mode,on',
-                'class_joining_link' => 'required_if:online_platform,3',
-                'start_date' => 'required',
-                'end_date' => 'required',
-                'routine_tamplate_header_id' => 'required',
-                'selected_periods_data' => 'required'
-            ];
+    //         $data = [
+    //             'term_id' => 'required',
+    //             'program_id' => 'required',
+    //             'university_program_id' => 'required',
+    //             'course_id' => 'required',
+    //             'allow_for_all_sections' => 'required',
+    //             'section_id' => 'required_if:allow_for_all_sections,n',
+    //             'instructor_id' => 'required',
+    //             'class_mode' => 'required',
+    //             'online_platform' => 'required_if:class_mode,on',
+    //             'class_joining_link' => 'required_if:online_platform,3',
+    //             'start_date' => 'required',
+    //             'end_date' => 'required',
+    //             'routine_tamplate_header_id' => 'required',
+    //             'selected_periods_data' => 'required'
+    //         ];
             
-            $validator = Validator::make($request->all(), $data, []);
+    //         $validator = Validator::make($request->all(), $data, []);
             
-            $selectedPeriods = json_decode($request->input('selected_periods_data'), true);
-            if (empty($selectedPeriods)) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('selected_periods_data', 'Please select at least one time slot from the timetable template.');
-                });
-            }
+    //         $selectedPeriods = json_decode($request->input('selected_periods_data'), true);
+    //         if (empty($selectedPeriods)) {
+    //             $validator->after(function ($validator) {
+    //                 $validator->errors()->add('selected_periods_data', 'Please select at least one time slot from the timetable template.');
+    //             });
+    //         }
             
-            if ($request->input('class_mode') == 'on' && $request->input('online_platform') == '3' && !$request->input('class_joining_link')) {
-                $validator->after(function ($validator) {
-                    $validator->errors()->add('class_joining_link', 'Class joining link is required for custom online platform.');
-                });
-            }
+    //         if ($request->input('class_mode') == 'on' && $request->input('online_platform') == '3' && !$request->input('class_joining_link')) {
+    //             $validator->after(function ($validator) {
+    //                 $validator->errors()->add('class_joining_link', 'Class joining link is required for custom online platform.');
+    //             });
+    //         }
             
-            $omp_details_id = OMPDetailsModel::where('client_id',Auth::user()->client_id)
-                ->where('is_active','y')
-                ->where('omp_id',$request->online_platform)
-                ->count();
+    //         $omp_details_id = OMPDetailsModel::where('client_id',Auth::user()->client_id)
+    //             ->where('is_active','y')
+    //             ->where('omp_id',$request->online_platform)
+    //             ->count();
             
-            if(($request->input('class_mode') != 'off' && $request->input('online_platform') == '1') && ($omp_details_id == 0)) {
-                $validator->after(function ($validator){
-                    $validator->errors()->add('OMP', 'OMP details Missing');
-                });
-            }
+    //         if(($request->input('class_mode') != 'off' && $request->input('online_platform') == '1') && ($omp_details_id == 0)) {
+    //             $validator->after(function ($validator){
+    //                 $validator->errors()->add('OMP', 'OMP details Missing');
+    //             });
+    //         }
             
-            if($validator->fails()) {
-                if($request->ajax()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Validation failed',
-                        'errors' => $validator->errors()
-                    ], 422);
-                }
-                return back()->withErrors($validator)->withInput();
-            }
+    //         if($validator->fails()) {
+    //             if($request->ajax()) {
+    //                 return response()->json([
+    //                     'success' => false,
+    //                     'message' => 'Validation failed',
+    //                     'errors' => $validator->errors()
+    //                 ], 422);
+    //             }
+    //             return back()->withErrors($validator)->withInput();
+    //         }
             
-            DB::beginTransaction();
-            try {
-                $existingMapping = RoutineMappingModel::where('term_id', $request->term_id)
-                    ->where('program_id', $request->program_id)
-                    ->where('university_program_id', $request->university_program_id)
-                    ->where('client_id', Auth::user()->client_id)
-                    ->where('is_active', 'y')
-                    ->first();
+    //         DB::beginTransaction();
+    //         try {
+    //             $existingMapping = RoutineMappingModel::where('term_id', $request->term_id)
+    //                 ->where('program_id', $request->program_id)
+    //                 ->where('university_program_id', $request->university_program_id)
+    //                 ->where('client_id', Auth::user()->client_id)
+    //                 ->where('is_active', 'y')
+    //                 ->first();
                 
-                $mappingId = null;
-                if ($existingMapping) {
-                    $existingMapping->routine_tamplate_header_id = $request->routine_tamplate_header_id;
-                    $existingMapping->updated_by = Auth::user()->id;
-                    $existingMapping->updated_at = now();
-                    $existingMapping->save();
-                    $mappingId = $existingMapping->routine_mapping_id;
-                } else {
-                    $mappingData = [
-                        'term_id' => $request->term_id,
-                        'program_id' => $request->program_id,
-                        'university_program_id' => $request->university_program_id,
-                        'routine_tamplate_header_id' => $request->routine_tamplate_header_id,
-                        'client_id' => Auth::user()->client_id,
-                        'is_active' => 'y',
-                        'created_by' => Auth::user()->id
-                    ];
+    //             $mappingId = null;
+    //             if ($existingMapping) {
+    //                 $existingMapping->routine_tamplate_header_id = $request->routine_tamplate_header_id;
+    //                 $existingMapping->updated_by = Auth::user()->id;
+    //                 $existingMapping->updated_at = now();
+    //                 $existingMapping->save();
+    //                 $mappingId = $existingMapping->routine_mapping_id;
+    //             } else {
+    //                 $mappingData = [
+    //                     'term_id' => $request->term_id,
+    //                     'program_id' => $request->program_id,
+    //                     'university_program_id' => $request->university_program_id,
+    //                     'routine_tamplate_header_id' => $request->routine_tamplate_header_id,
+    //                     'client_id' => Auth::user()->client_id,
+    //                     'is_active' => 'y',
+    //                     'created_by' => Auth::user()->id
+    //                 ];
                     
-                    $mappingId = RoutineMappingModel::insertGetId($mappingData);
-                }
+    //                 $mappingId = RoutineMappingModel::insertGetId($mappingData);
+    //             }
                 
-                if (!$mappingId) {
-                    throw new \Exception('Failed to create/update routine mapping');
-                }
+    //             if (!$mappingId) {
+    //                 throw new \Exception('Failed to create/update routine mapping');
+    //             }
                 
-                $template = RoutineTemplateHeaderModel::find($request->routine_tamplate_header_id);
-                $periods = RoutineTemplateDetailsModel::where('routine_tamplate_header_id', $request->routine_tamplate_header_id)
-                    ->where('is_active', 'y')
-                    ->orderBy('start_time', 'asc')
-                    ->get();
+    //             $template = RoutineTemplateHeaderModel::find($request->routine_tamplate_header_id);
+    //             $periods = RoutineTemplateDetailsModel::where('routine_tamplate_header_id', $request->routine_tamplate_header_id)
+    //                 ->where('is_active', 'y')
+    //                 ->orderBy('start_time', 'asc')
+    //                 ->get();
                 
-                $periodLookup = [];
-                foreach ($periods as $period) {
-                    $periodLookup[$period->routine_tamplate_details_id] = [
-                        'name' => $period->period_name,
-                        'start_time' => $period->start_time,
-                        'end_time' => $period->end_time,
-                        'duration' => $period->duration
-                    ];
-                }
+    //             $periodLookup = [];
+    //             foreach ($periods as $period) {
+    //                 $periodLookup[$period->routine_tamplate_details_id] = [
+    //                     'name' => $period->period_name,
+    //                     'start_time' => $period->start_time,
+    //                     'end_time' => $period->end_time,
+    //                     'duration' => $period->duration
+    //                 ];
+    //             }
                 
-                $selectedPeriods = json_decode($request->input('selected_periods_data'), true);
+    //             $selectedPeriods = json_decode($request->input('selected_periods_data'), true);
                 
-                $successCount = 0;
-                $failedCount = 0;
-                $errors = [];
+    //             $successCount = 0;
+    //             $failedCount = 0;
+    //             $errors = [];
                 
-                $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date);
-                $endDate = Carbon::createFromFormat('d-m-Y', $request->end_date);
+    //             $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date);
+    //             $endDate = Carbon::createFromFormat('d-m-Y', $request->end_date);
                 
-                $dayMap = [
-                    'sun' => 0, 'mon' => 1, 'tue' => 2, 'wed' => 3, 
-                    'thu' => 4, 'fri' => 5, 'sat' => 6
-                ];
-                $reverseDayMap = array_flip($dayMap);
+    //             $dayMap = [
+    //                 'sun' => 0, 'mon' => 1, 'tue' => 2, 'wed' => 3, 
+    //                 'thu' => 4, 'fri' => 5, 'sat' => 6
+    //             ];
+    //             $reverseDayMap = array_flip($dayMap);
                 
-                $sections = [];
-                if ($request->allow_for_all_sections == 'y') {
-                    $course_sections = CourseUser::from('adm_trn_course_user as cu')
-                        ->select([
-                            'up.university_program_id',
-                            'cu.course_user_id',
-                            'cu.section_id',
-                            DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
-                        ])
-                        ->join('adm_mst_section as sec', 'cu.section_id', '=', 'sec.section_id')
-                        ->leftJoin('users', 'users.id', '=', 'cu.user_id')
-                        ->leftjoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
-                        ->where('cu.client_id', Auth::user()->client_id)
-                        ->where('cu.course_id', $request->course_id)
-                        ->where(function($q) {
-                            $q->where('users.status', 1)
-                                ->orWhereNull('cu.user_id');
-                        })
-                        ->groupBy('cu.section_id', 'cu.university_program_id')
-                        ->get();
+    //             $sections = [];
+    //             if ($request->allow_for_all_sections == 'y') {
+    //                 $course_sections = CourseUser::from('adm_trn_course_user as cu')
+    //                     ->select([
+    //                         'up.university_program_id',
+    //                         'cu.course_user_id',
+    //                         'cu.section_id',
+    //                         DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
+    //                     ])
+    //                     ->join('adm_mst_section as sec', 'cu.section_id', '=', 'sec.section_id')
+    //                     ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+    //                     ->leftjoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+    //                     ->where('cu.client_id', Auth::user()->client_id)
+    //                     ->where('cu.course_id', $request->course_id)
+    //                     ->where(function($q) {
+    //                         $q->where('users.status', 1)
+    //                             ->orWhereNull('cu.user_id');
+    //                     })
+    //                     ->groupBy('cu.section_id', 'cu.university_program_id')
+    //                     ->get();
                     
-                    $sections = $course_sections->pluck('section_id')->all();
-                } else {
-                    $sections = $request->section_id;
-                }
+    //                 $sections = $course_sections->pluck('section_id')->all();
+    //             } else {
+    //                 $sections = $request->section_id;
+    //             }
                 
-                $group_ids = $request->group_id ?: [];
+    //             $group_ids = $request->group_id ?: [];
                 
-                $omp_details_id = null;
-                if ($request->input('class_mode') == 'on' && $request->input('online_platform') == '1') {
-                    $omp_details = OMPDetailsModel::where('client_id', Auth::user()->client_id)
-                        ->where('is_active', 'y')
-                        ->where('omp_id', $request->online_platform)
-                        ->first();
-                    $omp_details_id = $omp_details ? $omp_details->omp_details_id : null;
-                }
+    //             $omp_details_id = null;
+    //             if ($request->input('class_mode') == 'on' && $request->input('online_platform') == '1') {
+    //                 $omp_details = OMPDetailsModel::where('client_id', Auth::user()->client_id)
+    //                     ->where('is_active', 'y')
+    //                     ->where('omp_id', $request->online_platform)
+    //                     ->first();
+    //                 $omp_details_id = $omp_details ? $omp_details->omp_details_id : null;
+    //             }
                 
-                $description = Course::find($request->course_id)->title ?? 'Timetable Class';
-                // dd(123);
-                foreach ($selectedPeriods as $selectedPeriod) {
-                    $dayCode = $selectedPeriod['day_code'];
-                    $periodId = $selectedPeriod['period_id'];
+    //             $description = Course::find($request->course_id)->title ?? 'Timetable Class';
+    //             // dd(123);
+    //             foreach ($selectedPeriods as $selectedPeriod) {
+    //                 $dayCode = $selectedPeriod['day_code'];
+    //                 $periodId = $selectedPeriod['period_id'];
                     
-                    if (!isset($periodLookup[$periodId])) {
-                        $failedCount++;
-                        continue;
-                    }
+    //                 if (!isset($periodLookup[$periodId])) {
+    //                     $failedCount++;
+    //                     continue;
+    //                 }
                     
-                    $periodInfo = $periodLookup[$periodId];
-                    $dayNumber = $dayMap[$dayCode];
+    //                 $periodInfo = $periodLookup[$periodId];
+    //                 $dayNumber = $dayMap[$dayCode];
                     
-                    $currentDate = $startDate->copy();
-                    $datesForDay = [];
+    //                 $currentDate = $startDate->copy();
+    //                 $datesForDay = [];
                     
-                    while ($currentDate->lte($endDate)) {
-                        if ($currentDate->dayOfWeek == $dayNumber) {
-                            $datesForDay[] = $currentDate->copy();
-                        }
-                        $currentDate->addDay();
-                    }
+    //                 while ($currentDate->lte($endDate)) {
+    //                     if ($currentDate->dayOfWeek == $dayNumber) {
+    //                         $datesForDay[] = $currentDate->copy();
+    //                     }
+    //                     $currentDate->addDay();
+    //                 }
                     
-                    foreach ($datesForDay as $date) {
-                        try {
-                            // dd(123);
-                            $saveData = [
-                                'routine_type' => $request->class_mode,
-                                'online_platform' => $request->online_platform,
-                                'category_id' => null, 
-                                'program_id' => $request->program_id,
-                                'routine_categories' => 'Classes',
-                                'term_id' => $request->term_id,
-                                'course_id' => $request->course_id,
-                                'user_id' => $request->instructor_id,
-                                'class_joining_link' => $request->class_joining_link,
-                                'is_repeat' => 'n', 
-                                'start_date' => $date->format('Y-m-d'),
-                                'end_date' => $date->format('Y-m-d'),
-                                'duration' => $periodInfo['duration'],
-                                'location' => $request->input('location'),
-                                'description' => $description,
-                                'omp_details_id' => $omp_details_id,
-                                'client_id' => Auth::User()->client_id,
-                                'created_by' => Auth::User()->id,
-                                'created_at' => now(),
-                                'updated_at' => now(),
-                            ];
-                            // dd($saveData);
+    //                 foreach ($datesForDay as $date) {
+    //                     try {
+    //                         // dd(123);
+    //                         $saveData = [
+    //                             'routine_type' => $request->class_mode,
+    //                             'online_platform' => $request->online_platform,
+    //                             'category_id' => null, 
+    //                             'program_id' => $request->program_id,
+    //                             'routine_categories' => 'Classes',
+    //                             'term_id' => $request->term_id,
+    //                             'course_id' => $request->course_id,
+    //                             'user_id' => $request->instructor_id,
+    //                             'class_joining_link' => $request->class_joining_link,
+    //                             'is_repeat' => 'n', 
+    //                             'start_date' => $date->format('Y-m-d'),
+    //                             'end_date' => $date->format('Y-m-d'),
+    //                             'duration' => $periodInfo['duration'],
+    //                             'location' => $request->input('location'),
+    //                             'description' => $description,
+    //                             'omp_details_id' => $omp_details_id,
+    //                             'client_id' => Auth::User()->client_id,
+    //                             'created_by' => Auth::User()->id,
+    //                             'created_at' => now(),
+    //                             'updated_at' => now(),
+    //                         ];
+    //                         // dd($saveData);
                             
-                            $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
-                            // dd($routineInsertId);
+    //                         $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+    //                         // dd($routineInsertId);
                             
-                            if (!$routineInsertId) {
-                                $failedCount++;
-                                continue;
-                            }
+    //                         if (!$routineInsertId) {
+    //                             $failedCount++;
+    //                             continue;
+    //                         }
                             
-                            $time = strtotime($periodInfo['start_time']);
-                            $start_time = date("H:i:s", strtotime($periodInfo['start_time'] . ' +1 seconds'));
-                            $end_time = date("H:i:s", strtotime('+' . $periodInfo['duration'] . ' minutes -1 seconds', $time));
+    //                         $time = strtotime($periodInfo['start_time']);
+    //                         $start_time = date("H:i:s", strtotime($periodInfo['start_time'] . ' +1 seconds'));
+    //                         $end_time = date("H:i:s", strtotime('+' . $periodInfo['duration'] . ' minutes -1 seconds', $time));
                             
-                            $routineDayData = [
-                                'routine_header_id' => $routineInsertId,
-                                'day_name' => $dayCode,
-                                'start_time' => $start_time,
-                                'duration' => $periodInfo['duration'],
-                                'end_time' => $end_time,
-                                'user_id' => $request->instructor_id,
-                                'client_id' => Auth::User()->client_id,
-                                'description' => $description,
-                                'is_active' => 'y',
-                                'created_by' => Auth::User()->id,
-                                'created_at' => now(),
-                            ];
+    //                         $routineDayData = [
+    //                             'routine_header_id' => $routineInsertId,
+    //                             'day_name' => $dayCode,
+    //                             'start_time' => $start_time,
+    //                             'duration' => $periodInfo['duration'],
+    //                             'end_time' => $end_time,
+    //                             'user_id' => $request->instructor_id,
+    //                             'client_id' => Auth::User()->client_id,
+    //                             'description' => $description,
+    //                             'is_active' => 'y',
+    //                             'created_by' => Auth::User()->id,
+    //                             'created_at' => now(),
+    //                         ];
                             
-                            RoutineDayModel::create($routineDayData);
+    //                         RoutineDayModel::create($routineDayData);
                             
-                            $input_data = [];
-                            foreach ($sections as $section_id) {
-                                $sec_id = explode(',', $section_id);
-                                $input_data[] = [
-                                    'routine_header_id' => $routineInsertId,
-                                    'section_id' => $sec_id[0],
-                                    'university_program_id' => isset($sec_id[1]) && !empty($sec_id[1]) ? $sec_id[1] : null,
-                                    'created_by' => Auth::User()->id
-                                ];
-                            }
+    //                         $input_data = [];
+    //                         foreach ($sections as $section_id) {
+    //                             $sec_id = explode(',', $section_id);
+    //                             $input_data[] = [
+    //                                 'routine_header_id' => $routineInsertId,
+    //                                 'section_id' => $sec_id[0],
+    //                                 'university_program_id' => isset($sec_id[1]) && !empty($sec_id[1]) ? $sec_id[1] : null,
+    //                                 'created_by' => Auth::User()->id
+    //                             ];
+    //                         }
                             
-                            if (!empty($input_data)) {
-                                RoutineHeaderSection::insert($input_data);
-                            }
+    //                         if (!empty($input_data)) {
+    //                             RoutineHeaderSection::insert($input_data);
+    //                         }
                             
-                            $group_input_data = [];
-                            foreach ($group_ids as $gp) {
-                                $group_input_data[] = [
-                                    'routine_header_id' => $routineInsertId,
-                                    'group_id' => $gp,
-                                    'created_by' => Auth::User()->id
-                                ];
-                            }
+    //                         $group_input_data = [];
+    //                         foreach ($group_ids as $gp) {
+    //                             $group_input_data[] = [
+    //                                 'routine_header_id' => $routineInsertId,
+    //                                 'group_id' => $gp,
+    //                                 'created_by' => Auth::User()->id
+    //                             ];
+    //                         }
                             
-                            if (!empty($group_input_data)) {
-                                RoutineHeaderGroup::insert($group_input_data);
-                            }
-                            // dd(123);
-                            $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+    //                         if (!empty($group_input_data)) {
+    //                             RoutineHeaderGroup::insert($group_input_data);
+    //                         }
+    //                         // dd(123);
+    //                         $result = RoutineHeaderModel::conflictCheck($routineInsertId);
                             
-                            if ($result[0]->is_confict > 0) {
-                                DB::table('adm_tran_routine_header_section')
-                                    ->where('routine_header_id', $routineInsertId)
-                                    ->delete();
-                                DB::table('adm_tran_routine_header')
-                                    ->where('routine_header_id', $routineInsertId)
-                                    ->delete();
+    //                         if ($result[0]->is_confict > 0) {
+    //                             DB::table('adm_tran_routine_header_section')
+    //                                 ->where('routine_header_id', $routineInsertId)
+    //                                 ->delete();
+    //                             DB::table('adm_tran_routine_header')
+    //                                 ->where('routine_header_id', $routineInsertId)
+    //                                 ->delete();
                                 
-                                $failedCount++;
-                                $getConflictDetails = RoutineHeaderModel::getConflictDetails($result[0]->routine_header_id);
+    //                             $failedCount++;
+    //                             $getConflictDetails = RoutineHeaderModel::getConflictDetails($result[0]->routine_header_id);
                                 
-                                $errors[] = [
-                                    'period' => $periodInfo['name'],
-                                    'day' => $selectedPeriod['day_name'],
-                                    'date' => $date->format('d-m-Y'),
-                                    'time' => substr($periodInfo['start_time'], 0, 5) . ' - ' . substr($periodInfo['end_time'], 0, 5),
-                                    'conflict_details' => $getConflictDetails
-                                ];
-                            } else {
-                                $this->CreateRoutineByInsertId($routineInsertId);
-                                $successCount++;
-                                ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
-                                ActivityLog::create_activity_log('create', 'Routine Day', '-100');
-                                ActivityLog::create_activity_log('create', 'Routine Header Section', '-100');
-                            }
+    //                             $errors[] = [
+    //                                 'period' => $periodInfo['name'],
+    //                                 'day' => $selectedPeriod['day_name'],
+    //                                 'date' => $date->format('d-m-Y'),
+    //                                 'time' => substr($periodInfo['start_time'], 0, 5) . ' - ' . substr($periodInfo['end_time'], 0, 5),
+    //                                 'conflict_details' => $getConflictDetails
+    //                             ];
+    //                         } else {
+    //                             $this->CreateRoutineByInsertId($routineInsertId);
+    //                             $successCount++;
+    //                             ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
+    //                             ActivityLog::create_activity_log('create', 'Routine Day', '-100');
+    //                             ActivityLog::create_activity_log('create', 'Routine Header Section', '-100');
+    //                         }
                             
-                        } catch (\Exception $e) {
-                            $failedCount++;
-                            $errors[] = [
-                                'period' => $periodInfo['name'],
-                                'day' => $selectedPeriod['day_name'],
-                                'date' => $date->format('d-m-Y'),
-                                'error' => $e->getMessage()
-                            ];
-                        }
-                    }
-                }
+    //                     } catch (\Exception $e) {
+    //                         $failedCount++;
+    //                         $errors[] = [
+    //                             'period' => $periodInfo['name'],
+    //                             'day' => $selectedPeriod['day_name'],
+    //                             'date' => $date->format('d-m-Y'),
+    //                             'error' => $e->getMessage()
+    //                         ];
+    //                     }
+    //                 }
+    //             }
                 
-                DB::commit();
+    //             DB::commit();
                 
-                // Prepare response
-                if ($successCount > 0) {
-                    // dd(123);
-                    $message = "Successfully created {$successCount} routine(s).";
+    //             // Prepare response
+    //             if ($successCount > 0) {
+    //                 // dd(123);
+    //                 $message = "Successfully created {$successCount} routine(s).";
                     
-                    if ($failedCount > 0) {
-                        $message .= " {$failedCount} routine(s) failed due to conflicts or errors.";
+    //                 if ($failedCount > 0) {
+    //                     $message .= " {$failedCount} routine(s) failed due to conflicts or errors.";
                         
-                        if (!empty($errors)) {
-                            $errorDetails = [];
-                            foreach ($errors as $error) {
-                                if (isset($error['conflict_details'])) {
-                                    $conflict = $error['conflict_details'];
-                                    $errorDetails[] = "Conflict for {$error['period']} on {$error['day']} ({$error['date']}) at {$error['time']}: " .
-                                                    "Term: {$conflict->term_name}, Course: {$conflict->course_name}, " .
-                                                    "Section: {$conflict->section_names}, Faculty: {$conflict->full_name}";
-                                } else {
-                                    $errorDetails[] = "Error for {$error['period']} on {$error['day']} ({$error['date']}): " . $error['error'];
-                                }
-                            }
+    //                     if (!empty($errors)) {
+    //                         $errorDetails = [];
+    //                         foreach ($errors as $error) {
+    //                             if (isset($error['conflict_details'])) {
+    //                                 $conflict = $error['conflict_details'];
+    //                                 $errorDetails[] = "Conflict for {$error['period']} on {$error['day']} ({$error['date']}) at {$error['time']}: " .
+    //                                                 "Term: {$conflict->term_name}, Course: {$conflict->course_name}, " .
+    //                                                 "Section: {$conflict->section_names}, Faculty: {$conflict->full_name}";
+    //                             } else {
+    //                                 $errorDetails[] = "Error for {$error['period']} on {$error['day']} ({$error['date']}): " . $error['error'];
+    //                             }
+    //                         }
                             
-                            if ($request->ajax()) {
-                                return response()->json([
-                                    'success' => true,
-                                    'message' => $message,
-                                    'warnings' => $errorDetails,
-                                    'success_count' => $successCount,
-                                    'failed_count' => $failedCount,
-                                    'redirect_url' => route('timetable.index')
-                                ]);
-                            }
-                        }
-                    }
+    //                         if ($request->ajax()) {
+    //                             return response()->json([
+    //                                 'success' => true,
+    //                                 'message' => $message,
+    //                                 'warnings' => $errorDetails,
+    //                                 'success_count' => $successCount,
+    //                                 'failed_count' => $failedCount,
+    //                                 'redirect_url' => route('timetable.index')
+    //                             ]);
+    //                         }
+    //                     }
+    //                 }
                     
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'success' => true,
-                            'message' => $message,
-                            'success_count' => $successCount,
-                            'failed_count' => $failedCount,
-                            'redirect_url' => route('timetable.index')
-                        ]);
-                    }
+    //                 if ($request->ajax()) {
+    //                     return response()->json([
+    //                         'success' => true,
+    //                         'message' => $message,
+    //                         'success_count' => $successCount,
+    //                         'failed_count' => $failedCount,
+    //                         'redirect_url' => route('timetable.index')
+    //                     ]);
+    //                 }
                     
-                    Session::flash('success', $message);
-                    return redirect()->route('timetable.index');
+    //                 Session::flash('success', $message);
+    //                 return redirect()->route('timetable.index');
                     
-                } else {
-                    // dd(123);
-                    DB::rollback();
+    //             } else {
+    //                 // dd(123);
+    //                 DB::rollback();
                     
-                    $errorMessage = "Failed to create any routines.";
-                    if (!empty($errors)) {
-                        $errorDetails = [];
-                        foreach ($errors as $error) {
-                            if (isset($error['conflict_details'])) {
-                                $conflict = $error['conflict_details'];
-                                $errorDetails[] = "All selected time slots have conflicts: " .
-                                                "Term: {$conflict->term_name}, Course: {$conflict->course_name}, " .
-                                                "Section: {$conflict->section_names}, Faculty: {$conflict->full_name}";
-                            }
-                        }
-                        $errorMessage .= " " . implode(' ', array_unique($errorDetails));
-                    }
+    //                 $errorMessage = "Failed to create any routines.";
+    //                 if (!empty($errors)) {
+    //                     $errorDetails = [];
+    //                     foreach ($errors as $error) {
+    //                         if (isset($error['conflict_details'])) {
+    //                             $conflict = $error['conflict_details'];
+    //                             $errorDetails[] = "All selected time slots have conflicts: " .
+    //                                             "Term: {$conflict->term_name}, Course: {$conflict->course_name}, " .
+    //                                             "Section: {$conflict->section_names}, Faculty: {$conflict->full_name}";
+    //                         }
+    //                     }
+    //                     $errorMessage .= " " . implode(' ', array_unique($errorDetails));
+    //                 }
                     
-                    if ($request->ajax()) {
-                        return response()->json([
-                            'success' => false,
-                            'message' => $errorMessage
-                        ], 200);
-                    }
+    //                 if ($request->ajax()) {
+    //                     return response()->json([
+    //                         'success' => false,
+    //                         'message' => $errorMessage
+    //                     ], 200);
+    //                 }
                     
-                    $validator->after(function ($validator) use ($errorMessage) {
-                        $validator->errors()->add('timetable', $errorMessage);
-                    });
+    //                 $validator->after(function ($validator) use ($errorMessage) {
+    //                     $validator->errors()->add('timetable', $errorMessage);
+    //                 });
                     
-                    return back()->withErrors($validator)->withInput();
+    //                 return back()->withErrors($validator)->withInput();
+    //             }
+                
+    //         } catch (\Exception $e) {
+    //             DB::rollback();
+                
+    //             if ($request->ajax()) {
+    //                 return response()->json([
+    //                     'success' => false,
+    //                     'message' => 'Error creating timetable: ' . $e->getMessage()
+    //                 ], 500);
+    //             }
+                
+    //             return back()->withErrors(['timetable' => 'Error creating timetable: ' . $e->getMessage()])->withInput();
+    //         }
+    //     }
+        
+    //     return view(theme_admin.'.time_table.create',$this->data);
+    // }
+
+    public function create(Request $request)
+{
+    $this->data['academic_structure_group'] = AcademicGroupModel::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->get();
+    $this->data['programs'] = ProgramModel::getClientProgram();
+    $this->data['term_list'] = Terms::getClientTerms();
+    $this->data['courses'] = Course::getClientCourse();
+    $this->data['sections'] = SectionModel::getClientSection();
+    $this->data['weekdays'] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    $this->data['lest_term_id'] = $lest_term_id = Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->count() ? Terms::where('client_id', Auth::user()->client_id)->where('is_active', 'y')->orderBy('ordering_key', 'DESC')->first()->term_id : -1;
+    $this->data['title'] = __('adminstaticword.New') . ' ' . __('adminstaticword.TimeTable');
+    $this->data['parent_title'] = __('adminstaticword.TimeTable');
+    $this->data['route_list'] = route('timetable.index');
+    $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
+    $this->data['weekdays'] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    $firstTerm = $this->data['terms']->first();
+    $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
+    $this->data['templates'] = RoutineTemplateHeaderModel::join('adm_tran_routine_tamplate_details as td', 'td.routine_tamplate_header_id', '=', 'adm_tran_routine_tamplate_header.routine_tamplate_header_id')
+        ->where('adm_tran_routine_tamplate_header.client_id', '=', Auth::user()->client_id)
+        ->groupBy('adm_tran_routine_tamplate_header.routine_tamplate_header_id')
+        ->get();
+    $this->data['template_count'] = RoutineTemplateHeaderModel::where('client_id', '=', Auth::user()->client_id)->count();
+    $this->data['venues'] = VenueModel::where('client_id', Auth::User()->client_id)->get();
+
+    if ($request->isMethod('post')) {
+
+        $data = [
+            'term_id' => 'required',
+            'program_id' => 'required',
+            'university_program_id' => 'required',
+            'course_id' => 'required',
+            'allow_for_all_sections' => 'required',
+            'section_id' => 'required_if:allow_for_all_sections,n',
+            'instructor_id' => 'required',
+            'class_mode' => 'required',
+            'online_platform' => 'required_if:class_mode,on',
+            'class_joining_link' => 'required_if:online_platform,3',
+            'start_date' => 'required',
+            'end_date' => 'required',
+            'routine_tamplate_header_id' => 'required',
+            'selected_periods_data' => 'required'
+        ];
+
+        $validator = Validator::make($request->all(), $data, []);
+
+        $selectedPeriods = json_decode($request->input('selected_periods_data'), true);
+        if (empty($selectedPeriods)) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('selected_periods_data', 'Please select at least one time slot from the timetable template.');
+            });
+        }
+
+        if ($request->input('class_mode') == 'on' && $request->input('online_platform') == '3' && !$request->input('class_joining_link')) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('class_joining_link', 'Class joining link is required for custom online platform.');
+            });
+        }
+
+        $omp_details_id = OMPDetailsModel::where('client_id', Auth::user()->client_id)
+            ->where('is_active', 'y')
+            ->where('omp_id', $request->online_platform)
+            ->count();
+
+        if (($request->input('class_mode') != 'off' && $request->input('online_platform') == '1') && ($omp_details_id == 0)) {
+            $validator->after(function ($validator) {
+                $validator->errors()->add('OMP', 'OMP details Missing');
+            });
+        }
+
+        if ($validator->fails()) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+            return back()->withErrors($validator)->withInput();
+        }
+
+        DB::beginTransaction();
+        try {
+            // Create or update routine mapping
+            $existingMapping = RoutineMappingModel::where('term_id', $request->term_id)
+                ->where('program_id', $request->program_id)
+                ->where('university_program_id', $request->university_program_id)
+                ->where('client_id', Auth::user()->client_id)
+                ->where('is_active', 'y')
+                ->first();
+
+            $mappingId = null;
+            if ($existingMapping) {
+                $existingMapping->routine_tamplate_header_id = $request->routine_tamplate_header_id;
+                $existingMapping->updated_by = Auth::user()->id;
+                $existingMapping->updated_at = now();
+                $existingMapping->save();
+                $mappingId = $existingMapping->routine_mapping_id;
+            } else {
+                $mappingData = [
+                    'term_id' => $request->term_id,
+                    'program_id' => $request->program_id,
+                    'university_program_id' => $request->university_program_id,
+                    'routine_tamplate_header_id' => $request->routine_tamplate_header_id,
+                    'client_id' => Auth::user()->client_id,
+                    'is_active' => 'y',
+                    'created_by' => Auth::user()->id
+                ];
+
+                $mappingId = RoutineMappingModel::insertGetId($mappingData);
+            }
+
+            if (!$mappingId) {
+                throw new \Exception('Failed to create/update routine mapping');
+            }
+
+            // Get template details
+            $template = RoutineTemplateHeaderModel::find($request->routine_tamplate_header_id);
+            $periods = RoutineTemplateDetailsModel::where('routine_tamplate_header_id', $request->routine_tamplate_header_id)
+                ->where('is_active', 'y')
+                ->orderBy('start_time', 'asc')
+                ->get();
+
+            $periodLookup = [];
+            foreach ($periods as $period) {
+                $periodLookup[$period->routine_tamplate_details_id] = [
+                    'name' => $period->period_name,
+                    'start_time' => $period->start_time,
+                    'end_time' => $period->end_time,
+                    'duration' => $period->duration
+                ];
+            }
+
+            $selectedPeriods = json_decode($request->input('selected_periods_data'), true);
+
+            if (empty($selectedPeriods)) {
+                throw new \Exception('No time slots selected');
+            }
+
+            $successCount = 0;
+            $failedCount = 0;
+            $errors = [];
+
+            // Parse dates
+            $startDate = Carbon::createFromFormat('d-m-Y', $request->start_date);
+            $endDate = Carbon::createFromFormat('d-m-Y', $request->end_date);
+
+            // Get sections
+            $sections = [];
+            if ($request->allow_for_all_sections == 'y') {
+                $course_sections = CourseUser::from('adm_trn_course_user as cu')
+                    ->select([
+                        'up.university_program_id',
+                        'cu.course_user_id',
+                        'cu.section_id',
+                        DB::raw("CONCAT(sec.section_id, ',', COALESCE(up.university_program_id, ',')) AS section_id"),
+                    ])
+                    ->join('adm_mst_section as sec', 'cu.section_id', '=', 'sec.section_id')
+                    ->leftJoin('users', 'users.id', '=', 'cu.user_id')
+                    ->leftjoin('adm_mst_university_program as up', 'up.university_program_id', '=', 'cu.university_program_id')
+                    ->where('cu.client_id', Auth::user()->client_id)
+                    ->where('cu.course_id', $request->course_id)
+                    ->where(function ($q) {
+                        $q->where('users.status', 1)
+                            ->orWhereNull('cu.user_id');
+                    })
+                    ->groupBy('cu.section_id', 'cu.university_program_id')
+                    ->get();
+
+                $sections = $course_sections->pluck('section_id')->all();
+            } else {
+                $sections = $request->section_id;
+            }
+
+            $group_ids = $request->group_id ?: [];
+
+            // Get OMP details
+            $omp_details_id = null;
+            if ($request->input('class_mode') == 'on' && $request->input('online_platform') == '1') {
+                $omp_details = OMPDetailsModel::where('client_id', Auth::user()->client_id)
+                    ->where('is_active', 'y')
+                    ->where('omp_id', $request->online_platform)
+                    ->first();
+                $omp_details_id = $omp_details ? $omp_details->omp_details_id : null;
+            }
+
+            $description = Course::find($request->course_id)->title ?? 'Timetable Class';
+
+            // ================ CREATE SINGLE ROUTINE HEADER ================
+            $saveData = [
+                'routine_type' => $request->class_mode,
+                'online_platform' => $request->online_platform,
+                'category_id' => null,
+                'program_id' => $request->program_id,
+                'routine_categories' => 'Classes',
+                'term_id' => $request->term_id,
+                'course_id' => $request->course_id,
+                'user_id' => $request->instructor_id,
+                'class_joining_link' => $request->class_joining_link,
+                'is_repeat' => 'y', // Recurring schedule
+                'start_date' => $startDate->format('Y-m-d'),
+                'end_date' => $endDate->format('Y-m-d'),
+                'duration' => null, // Duration handled at day level
+                'location' => $request->input('location'),
+                'description' => $description,
+                'omp_details_id' => $omp_details_id,
+                'client_id' => Auth::User()->client_id,
+                'created_by' => Auth::User()->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            $routineInsertId = RoutineHeaderModel::insertGetId($saveData);
+
+            if (!$routineInsertId) {
+                throw new \Exception('Failed to create routine header');
+            }
+            // ================ END SINGLE ROUTINE HEADER ================
+
+            // Create day entries for all selected periods
+            foreach ($selectedPeriods as $selectedPeriod) {
+                $dayCode = $selectedPeriod['day_code'];
+                $periodId = $selectedPeriod['period_id'];
+
+                if (!isset($periodLookup[$periodId])) {
+                    $failedCount++;
+                    $errors[] = [
+                        'period_id' => $periodId,
+                        'day' => $selectedPeriod['day_name'],
+                        'error' => 'Period not found'
+                    ];
+                    continue;
                 }
-                
-            } catch (\Exception $e) {
+
+                $periodInfo = $periodLookup[$periodId];
+
+                $time = strtotime($periodInfo['start_time']);
+                $start_time = date("H:i:s", strtotime($periodInfo['start_time'] . ' +1 seconds'));
+                $end_time = date("H:i:s", strtotime('+' . $periodInfo['duration'] . ' minutes -1 seconds', $time));
+
+                $routineDayData = [
+                    'routine_header_id' => $routineInsertId,
+                    'day_name' => $dayCode,
+                    'start_time' => $start_time,
+                    'duration' => $periodInfo['duration'],
+                    'end_time' => $end_time,
+                    'user_id' => $request->instructor_id,
+                    'client_id' => Auth::User()->client_id,
+                    'description' => $description,
+                    'is_active' => 'y',
+                    'created_by' => Auth::User()->id,
+                    'created_at' => now(),
+                ];
+
+                try {
+                    RoutineDayModel::create($routineDayData);
+                    $successCount++;
+                } catch (\Exception $e) {
+                    $failedCount++;
+                    $errors[] = [
+                        'period' => $periodInfo['name'],
+                        'day' => $selectedPeriod['day_name'],
+                        'error' => $e->getMessage()
+                    ];
+                }
+            }
+
+            // If no day entries were created successfully, rollback
+            if ($successCount === 0) {
+                throw new \Exception('Failed to create any day schedules');
+            }
+
+            // Add section mappings (once for the single routine header)
+            $input_data = [];
+            foreach ($sections as $section_id) {
+                $sec_id = explode(',', $section_id);
+                $input_data[] = [
+                    'routine_header_id' => $routineInsertId,
+                    'section_id' => $sec_id[0],
+                    'university_program_id' => isset($sec_id[1]) && !empty($sec_id[1]) ? $sec_id[1] : null,
+                    'created_by' => Auth::User()->id,
+                    'created_at' => now(),
+                ];
+            }
+
+            if (!empty($input_data)) {
+                RoutineHeaderSection::insert($input_data);
+            }
+
+            $group_input_data = [];
+            foreach ($group_ids as $gp) {
+                $group_input_data[] = [
+                    'routine_header_id' => $routineInsertId,
+                    'group_id' => $gp,
+                    'created_by' => Auth::User()->id,
+                    'created_at' => now(),
+                ];
+            }
+
+            if (!empty($group_input_data)) {
+                RoutineHeaderGroup::insert($group_input_data);
+            }
+
+            // Check for conflicts for the entire timetable
+            $result = RoutineHeaderModel::conflictCheck($routineInsertId);
+
+            if ($result && count($result) > 0 && $result[0]->is_confict > 0) {
                 DB::rollback();
-                
+
+                $getConflictDetails = RoutineHeaderModel::getConflictDetails($result[0]->routine_header_id);
+                $conflictMessage = "Time table creation failed due to conflicts: ";
+
+                if ($getConflictDetails) {
+                    $conflictMessage .= "Term: {$getConflictDetails->term_name}, Course: {$getConflictDetails->course_name}, " .
+                        "Section: {$getConflictDetails->section_names}, Faculty: {$getConflictDetails->full_name}";
+                } else {
+                    $conflictMessage .= "Conflict detected but details not available.";
+                }
+
                 if ($request->ajax()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'Error creating timetable: ' . $e->getMessage()
-                    ], 500);
+                        'message' => $conflictMessage
+                    ], 200);
                 }
-                
-                return back()->withErrors(['timetable' => 'Error creating timetable: ' . $e->getMessage()])->withInput();
+
+                $validator->after(function ($validator) use ($conflictMessage) {
+                    $validator->errors()->add('timetable', $conflictMessage);
+                });
+
+                return back()->withErrors($validator)->withInput();
             }
+
+            $this->CreateRoutineByInsertId($routineInsertId);
+
+            DB::commit();
+
+            ActivityLog::create_activity_log('create', 'Routine Header', $routineInsertId);
+            ActivityLog::create_activity_log('create', 'Routine Day', '-100');
+            ActivityLog::create_activity_log('create', 'Routine Header Section', '-100');
+
+            $message = "Successfully created timetable with {$successCount} schedule(s).";
+
+            if ($failedCount > 0) {
+                $message .= " {$failedCount} schedule(s) failed to create.";
+
+                if ($request->ajax()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => $message,
+                        'warnings' => $errors,
+                        'success_count' => $successCount,
+                        'failed_count' => $failedCount,
+                        'redirect_url' => route('timetable.index')
+                    ]);
+                }
+
+                Session::flash('warning', $message);
+            } else {
+                if ($request->ajax()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => $message,
+                        'success_count' => $successCount,
+                        'redirect_url' => route('timetable.index')
+                    ]);
+                }
+
+                Session::flash('success', $message);
+            }
+
+            return redirect()->route('timetable.index');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error creating timetable: ' . $e->getMessage()
+                ], 500);
+            }
+
+            return back()->withErrors(['timetable' => 'Error creating timetable: ' . $e->getMessage()])->withInput();
         }
-        
-        return view(theme_admin.'.time_table.create',$this->data);
     }
+
+    return view(theme_admin . '.time_table.create', $this->data);
+}
 
     public function CreateRoutineByInsertId($routineInsertId)
     {
