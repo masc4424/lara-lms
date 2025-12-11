@@ -163,7 +163,7 @@
         <a href="{{route('teacher.reports.course_progress')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.CourseProgress') }}">{{ __('adminstaticword.CourseProgress') }}</div>
         </a>
-      </li>
+      </li> --}}
 
       
       <li class="menu-item {{ Nav::isRoute('teacher.reports.examination') }}">
@@ -171,7 +171,7 @@
           <div data-i18n="{{ __('adminstaticword.Examination') }}">{{ __('adminstaticword.Examination') }}</div>
         </a>
       </li>
-      <li class="menu-item {{ Nav::isRoute('teacher.reports.term') }}">
+      {{-- <li class="menu-item {{ Nav::isRoute('teacher.reports.term') }}">
         <a href="{{route('teacher.reports.term')}}" class="menu-link">
           <div data-i18n="{{ __('adminstaticword.Term') }}">{{ __('adminstaticword.Term') }}</div>
         </a>
