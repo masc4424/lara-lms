@@ -136,12 +136,12 @@
       <div class="form-group">
         <label class="form-label">Section</label>
         <select id="section" name="section" 
-                class="form-select select2"
+                class="form-select select2 filter_multi"
                 data-allow-clear="true" 
                 data-placeholder="{{__('adminstaticword.Select')}} Section"
                 data-id="section_id"
                 data-next-id="teacher"
-                data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
+                data-next-url="{{ route('ajax.sectionTeacher') }}">
           <option value="">All Sections</option>
           @foreach($sections as $id => $name)
             <option value="{{ $id }}" @if($selected_section_id == $id) selected @endif>
@@ -330,7 +330,8 @@
 <script>
 'use strict';
 let holidays = JSON.parse(`<?php echo $holidays ?>`);
-var term_details = "{{route('ajax.getTermDetails')}}"
+var term_details = "{{route('ajax.getTermDetails')}}";
+var time_table_index = "{{route('timetable.index')}}"
 </script>
 <script src='{{asset(theme."assets/page/time_table/time_table.js?v=".RELEASE_VERSION)}}'></script>
 @endsection

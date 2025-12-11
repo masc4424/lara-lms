@@ -200,6 +200,51 @@ class TimeTableController extends Controller
 
     public function index(Request $request)
     {
+        // Check if this is an AJAX request for timetable data
+        if ($request->ajax() && $request->has('fetch_timetable')) {
+            try {
+                // Validate required fields
+                if (!$request->term_id || !$request->university_program_id || !$request->program_id) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Please select Term, Program, and Semester'
+                    ]);
+                }
+                
+                // Fetch timetable data using existing method
+                $timetableData = $this->fetchTimeTableData($request);
+                
+                // Generate week dates
+                $weekDates = [];
+                if ($request->start_date && $request->end_date) {
+                    $currentDate = \Carbon\Carbon::parse($request->start_date);
+                    $endDateCarbon = \Carbon\Carbon::parse($request->end_date);
+                    
+                    while ($currentDate->lte($endDateCarbon)) {
+                        $dayKey = strtolower($currentDate->format('D'));
+                        $weekDates[$dayKey] = $currentDate->format('Y-m-d');
+                        $currentDate->addDay();
+                    }
+                }
+                
+                return response()->json([
+                    'success' => true,
+                    'data' => [
+                        'timetable_data' => $timetableData['data'],
+                        'period_schedule' => $timetableData['period_schedule'],
+                        'week_dates' => $weekDates
+                    ]
+                ]);
+                
+            } catch (\Exception $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error fetching timetable: ' . $e->getMessage()
+                ]);
+            }
+        }
+        
+        // Regular page load - prepare all dropdown data
         $this->data['holidays'] = json_encode(HolyDayCalendar::getHolidaysForRoutine(Auth::User()->client_id));
         $this->data['create_btn'] = '<div class="create-btn mt-8">Weekend - Sat, Sun <a href="javascript:void(0);">'. __('adminstaticword.Change').'</a></div>';
         $this->data['programs'] = ProgramModel::where('client_id',Auth::User()->client_id)->where('is_active','y')->get(['program_id','name']);
@@ -276,16 +321,7 @@ class TimeTableController extends Controller
 
         $this->data['courses'] = Course::getCourseByTermOrUniversityProgram($university_program_id, $term_id);
 
-        $firstCourse = collect($this->data['courses'])->first();
-        if ($firstCourse) {
-            if (is_array($this->data['courses'])) {
-                $this->data['selected_course_id'] = $request->course_id ?? array_key_first($this->data['courses']);
-            } else {
-                $this->data['selected_course_id'] = $request->course_id ?? ($firstCourse->id ?? null);
-            }
-        } else {
-            $this->data['selected_course_id'] = $request->course_id ?? null;
-        }
+        $this->data['selected_course_id'] = $request->course_id ?? null;
 
         $course_id = $this->data['selected_course_id'];
         $course_sections = CourseUser::from('adm_trn_course_user as cu')
@@ -330,10 +366,7 @@ class TimeTableController extends Controller
                 ->pluck('name', 'section_id');
 
         $this->data['sections'] = $course_sections;
-        $firstSection = $course_sections->first();
-        $this->data['selected_section_id'] = $request->section_id ?? ($firstSection
-            ? array_key_first($course_sections->toArray())
-            : null);
+        $this->data['selected_section_id'] = $request->section_id ?? null;
 
         $selectedDepartmentId = $this->data['selected_department_id'];
 
@@ -347,32 +380,26 @@ class TimeTableController extends Controller
             ->pluck('u.full_name', 'u.id');  
 
         $this->data['teachers'] = $teachers;
-        $firstTeacher = $teachers->first();
-        $this->data['selected_teacher_id'] = $request->teacher_id ?? ($firstTeacher ? array_key_first($teachers->toArray()) : null);
+        $this->data['selected_teacher_id'] = $request->teacher_id ?? null;
         
-        // *** FIX: Calculate current week if not provided in URL ***
+        // Calculate current week if not provided in URL
         $startDate = $request->start_date;
         $endDate = $request->end_date;
         
-        // If no date parameters, calculate current week
         if (!$startDate || !$endDate) {
             if ($firstTerm && $firstTerm->start_date && $firstTerm->end_date) {
                 $today = \Carbon\Carbon::today();
                 $termStart = \Carbon\Carbon::parse($firstTerm->start_date);
                 $termEnd = \Carbon\Carbon::parse($firstTerm->end_date);
                 
-                // Check if today is within term dates
                 if ($today->between($termStart, $termEnd)) {
-                    // Get current week (Monday to Sunday)
                     $startDate = $today->startOfWeek(\Carbon\Carbon::MONDAY)->format('Y-m-d');
                     $endDate = $today->endOfWeek(\Carbon\Carbon::SUNDAY)->format('Y-m-d');
                 } else {
-                    // If today is outside term, use first week of term
                     $weekStart = $termStart->startOfWeek(\Carbon\Carbon::MONDAY);
                     $startDate = $weekStart->format('Y-m-d');
                     $endDate = $weekStart->copy()->endOfWeek(\Carbon\Carbon::SUNDAY)->format('Y-m-d');
                     
-                    // Don't exceed term end date
                     if (\Carbon\Carbon::parse($endDate)->greaterThan($termEnd)) {
                         $endDate = $termEnd->format('Y-m-d');
                     }
@@ -380,7 +407,7 @@ class TimeTableController extends Controller
             }
         }
         
-        // Build request with selected values (from URL or calculated)
+        // Build request with selected values
         $requestData = new Request([
             'term_id' => $this->data['selected_term_id'],
             'university_program_id' => $this->data['selected_university_program_id'],
@@ -388,24 +415,24 @@ class TimeTableController extends Controller
             'course_id' => $this->data['selected_course_id'],
             'section_id' => $this->data['selected_section_id'],
             'teacher_id' => $this->data['selected_teacher_id'],
-            'start_date' => $startDate,  // Calculated or from URL
-            'end_date' => $endDate        // Calculated or from URL
+            'start_date' => $startDate,
+            'end_date' => $endDate
         ]);
         
-        // Call fetchTimeTable to get timetable data
+        // Call fetchTimeTable to get initial timetable data
         $timetableData = $this->fetchTimeTableData($requestData);
         
         $this->data['timetable_data'] = $timetableData['data'];
         $this->data['period_schedule'] = $timetableData['period_schedule'];
 
-        // *** NEW: Generate week dates for display ***
+        // Generate week dates for display
         $this->data['week_dates'] = [];
         if ($startDate && $endDate) {
             $currentDate = \Carbon\Carbon::parse($startDate);
             $endDateCarbon = \Carbon\Carbon::parse($endDate);
             
             while ($currentDate->lte($endDateCarbon)) {
-                $dayKey = strtolower($currentDate->format('D')); // mon, tue, wed, etc.
+                $dayKey = strtolower($currentDate->format('D'));
                 $this->data['week_dates'][$dayKey] = $currentDate->format('Y-m-d');
                 $currentDate->addDay();
             }
@@ -512,10 +539,9 @@ class TimeTableController extends Controller
             $query->where('rtd.routine_tamplate_details_id', $request->period_id);
         }
 
-        // UPDATED: Order by date first, then start_time
         $result = $query->groupBy('r.date', 'rd.day_name', 'rtd.period_name', 'rtd.start_time', 'rtd.end_time', 'rhs.section_id')
-                        ->orderBy('r.date')  // Changed from rd.day_name
-                        ->orderBy('rtd.start_time')  // Then by time
+                        ->orderBy('r.date')
+                        ->orderBy('rtd.start_time')
                         ->get();
 
         $final = $result->groupBy('day_name')->map(function ($items, $dayName) {
