@@ -1,6 +1,8 @@
 'use strict';
 
 window.onload = (function () {
+  var columns = [0, 1, 2, 3, 4, 5];
+
   var dt_basic_table = $('.datatables-basic'),
     dt_basic;
 
