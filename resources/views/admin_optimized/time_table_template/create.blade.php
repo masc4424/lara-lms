@@ -38,8 +38,11 @@
     <div class="card shadow-sm">
         <div class="card-body">
             <div class="mb-3">
-                <label class="form-label fs-6" for="name">{{ __('adminstaticword.Enter') }} {{ __('adminstaticword.TimeTable') }} {{ __('adminstaticword.Name') }}</label>
-                <input type="text" class="form-control w-50" name="name" id="name">
+                <label class="form-label fs-6" for="name">
+                    {{ __('adminstaticword.Enter') }} {{ __('adminstaticword.TimeTable') }} {{ __('adminstaticword.Name') }} 
+                    <span class="text-danger">*</span>
+                </label>
+                <input type="text" class="form-control w-50" name="name" id="name" required>
             </div>
         </div>
     </div>
