@@ -1,5 +1,5 @@
 'use strict';
-
+var totalRepetitions = $('.repetition-item').length;
 window.onload = (function () {
   var dt_ajax_table = '.datatables-ajax';
 
@@ -106,15 +106,61 @@ window.onload = (function () {
     (cm=='on' && op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
 
-  $('input[name="isRepetition"]').on('change', function (e) {
-    ($(this).is(':checked')) ? $(".repetition-fields").removeClass('d-none') : $(".repetition-fields").addClass('d-none');
-    // ($(this).is(':checked')) ? $('.repetition_week').attr('checked', 'checked') : $('.repetition_week').attr('checked', ''); // Close for product requirement (Prashant + Satyajit)
-  });
+$('input[name="isRepetition"]').on('change', function (e) {
+    if ($(this).is(':checked')) {
+        $(".repetition-fields").removeClass('d-none');
+        $(".non-repetition-fields").addClass('d-none').find('input, textarea').val('');
+        $(".non-repetition-fields").find('select').val('').trigger('change'); 
+    } else {
+        $(".repetition-fields").addClass('d-none').find('input, textarea').val('');
+        $(".non-repetition-fields").removeClass('d-none');
+        $(".repetition-fields").find('select').val('').trigger('change'); 
+
+        $(".repetition-fields").find('input[type="checkbox"].repetition_week').prop('checked', false);
+
+         $('.repetition_week').each(function() {
+            toggleRowInputs(this);
+        });
+    }
+});
 
   $('input[name="online_platform"]').on('change', function (e) {
     var op = $('input[name="online_platform"]:checked').val();
     (op=='3') ? $(".custom-platform").removeClass('d-none') : $(".custom-platform").addClass('d-none');  
   })
+
+  function toggleRowInputs(checkbox) {
+    const row = $(checkbox).closest('tr');
+    const beginAtInput = row.find('input[type="text"]');
+    const durationInput = row.find('input[type="number"]');
+    const teacherSelect = row.find('select[name$="_user_id"]'); 
+    
+    if ($(checkbox).is(':checked')) {
+      beginAtInput.prop('disabled', false);
+      durationInput.prop('disabled', false);
+      teacherSelect.prop('disabled', false);
+    } else{
+      beginAtInput.val('').prop('disabled', true);
+      durationInput.val('').prop('disabled', true);
+      teacherSelect.val('').trigger('change').prop('disabled', true);
+
+      beginAtInput.removeClass('is-invalid');
+      durationInput.removeClass('is-invalid');
+      teacherSelect.removeClass('is-invalid');
+      
+      beginAtInput.closest('td').find('.invalid-feedback').remove();
+      durationInput.closest('td').find('.invalid-feedback').remove();
+      teacherSelect.closest('.form-group').find('.invalid-feedback').remove();
+    }
+  }
+    
+  $('.repetition_week').each(function() {
+      toggleRowInputs(this);
+  });
+  
+  $('.repetition_week').on('change', function() {
+      toggleRowInputs(this);
+  });
 
   // on key up from input field
   $('input.dt-input').on('keyup', function () {
@@ -131,11 +177,99 @@ window.onload = (function () {
   loadSelect2();
   loadDatePicker();
   loadTimePicker();
+  loadTimePicker24format();
 
   // validation
   $.validator.setDefaults({
-    submitHandler: function(form){
-      return true;
+    submitHandler: function(form, event) {
+      if(event) event.preventDefault();
+      
+      var $submitBtn = $(form).find('button[type="submit"]');
+      $submitBtn.prop('disabled', true).html('Saving...');
+      
+      var formData = new FormData(form);
+      var actionUrl = $(form).attr('data-action');
+      
+      if(!actionUrl) {
+        console.error('Form action URL not defined');
+        $submitBtn.prop('disabled', false).html('Save');
+        return false;
+      }
+      
+      $.ajax({
+        url: actionUrl,
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            $('button[type="submit"]').prop('disabled', false).html('Save');
+            
+            if (response.success) {
+                Swal.fire({
+                    title: 'Success!',
+                    text: response.message || 'Routine created successfully',
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = response.redirect_url || ajaxUrl;
+                    }
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: response.message || 'Something went wrong',
+                    icon: 'error',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    }
+                });
+            }
+        },
+        error: function(xhr) {
+          $('button[type="submit"]').prop('disabled', false).html('Save');
+          
+          if (xhr.status === 422) {
+              var errors = xhr.responseJSON.errors;
+              var errorMessages = [];
+              
+              $.each(errors, function(key, value) {
+                  if (key.startsWith('repetition_start_time.')) {
+                      var rowNum = key.split('.')[1];
+                      errorMessages.push('Row ' + (parseInt(rowNum) + 1) + ': ' + value[0]);
+                  } else {
+                      errorMessages.push(value[0]);
+                  }
+              });
+              
+              Swal.fire({
+                  title: 'Validation Error!',
+                  html: errorMessages.join('<br>'),
+                  icon: 'error',
+                  confirmButtonText: 'OK',
+                  customClass: {
+                      confirmButton: 'btn btn-primary'
+                  }
+              });
+          } else {
+              Swal.fire({
+                  title: 'Error!',
+                  text: 'Something went wrong. Please try again.',
+                  icon: 'error',
+                  confirmButtonText: 'OK',
+                  customClass: {
+                      confirmButton: 'btn btn-primary'
+                  }
+              });
+          }
+        }
+      });
+      return false;
     }
   });
   $('#validation-form').validate({
@@ -166,7 +300,7 @@ window.onload = (function () {
       },
       program_id:{
         required:true
-      }
+      },
     },
     messages: {
       term_id: {
@@ -198,7 +332,7 @@ window.onload = (function () {
       },
       program_id:{
         required: "Please Select semester"
-      }
+      },
     },
     errorElement: 'span',
     errorPlacement: function (error, element) {
@@ -259,6 +393,43 @@ window.onload = (function () {
         });
       }
     });    
+  });
+
+  $(function () {
+
+  $('#add-repetition-row').on('click', function () {
+    $.ajax({
+      url: incidentRow + '?index=' + totalRepetitions,
+      method: 'GET',
+      dataType: 'json',
+      success: function (response) {
+        const $newItem = $(response.html);
+        $('#repetition-container').append($newItem);
+        
+        loadTimePicker24format();
+        
+        totalRepetitions++;
+      },
+      error: function () {
+        alert('Unable to add repetition row');
+      }
+    });
+  });
+
+  // Remove
+  // $(document).on('click', '.remove-repetition', function (e) {
+  //   e.preventDefault();
+  //   var $row = $(this).closest('.repetition-item');
+  //   $row.remove();
+  //   //$('#validation-form').validate().resetForm();
+  // });
+  $(document).on('click', '.remove-repetition', function (e) {
+    e.preventDefault();
+    var $row = $(this).closest('.repetition-item');
+    $row.remove();
+    // Recalculate total after removal
+    totalRepetitions = $('.repetition-item').length;
+  });
   });
 
 });
