@@ -1264,23 +1264,23 @@ class RoutineController extends Controller
           $shedule_list = $shedule_list->select('adm_tran_routine_header.*', 't.term_name', 'p.name as p_name', 'c.title as c_title', 's.name as s_name', 'users.full_name as teacher', 's.name as teacher_section', 'users.user_img as teacher_image')
           
           ->selectRaw('
-            adm_tran_routine_header.start_time as time,
+            tr.start_time as time,
             adm_tran_routine_header.start_date as date_from,
             adm_tran_routine_header.end_date as date_to,
-            adm_tran_routine_header.end_time as end_time,
+            tr.end_time as end_time,
             users.full_name as teacher,
             s.name as teacher_section,
             rc.name as category_name,
             CASE
-              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
+              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", tr.end_time) 
                   AND tr.is_conducted = "y" 
               THEN "CON"
-              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", adm_tran_routine_header.end_time) 
+              WHEN NOW() > CONCAT(adm_tran_routine_header.end_date, " ", tr.end_time) 
                   AND tr.is_conducted = "n" 
               THEN "NOTCON"
               WHEN adm_tran_routine_header.is_active = "n"
               THEN "INACT"
-              WHEN CONCAT(adm_tran_routine_header.start_date, " ", adm_tran_routine_header.start_time) > NOW() 
+              WHEN CONCAT(adm_tran_routine_header.start_date, " ", tr.start_time) > NOW() 
               THEN "YTS"
               ELSE "R" 
             END as is_active_time,
@@ -1486,9 +1486,9 @@ class RoutineController extends Controller
                                 ->where('rh.client_id',Auth::User()->client_id)
                                 ->selectRaw('
                                   rh.start_date,
-                                  rh.start_time,
+                                  tr.start_time,
                                   rh.end_date,
-                                  rh.end_time,
+                                  tr.end_time,
                                   u.full_name as teacher,
                                   c.title as course_name,
                                   tr.routine_id as last_attendance_routine_id,

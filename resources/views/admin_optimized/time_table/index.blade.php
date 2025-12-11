@@ -1,4 +1,4 @@
-@extends(theme_admin.'/layouts.master')
+@extends(theme_admin.'/layouts.master') 
 @section('breadcrumbs')
 <li class="breadcrumb-item">
   <a href="javascript:void(0);" class="text-black">Routine Management</a>
@@ -48,32 +48,32 @@
 </div>
 @endif
 
-<div class="card mb-3 p-3">
-  <div class="row g-3">
-    <div class="col-md-4">
-      <div class="form-group">
-        <label class="form-label">{{__('adminstaticword.Term')}} <span class="text-danger">*</span></label>
-        <select id="term_id_1" name="term_id" 
-                class="form-select select2 filter_multi"
-                data-allow-clear="true" 
-                data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}" 
-                data-id="term_id" 
-                data-next-id="university_program" 
-                data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"  
-                data-success-next-id="program" 
-                data-success-next-url="{{route('ajax.getProgramListByTerm')}}">
-          <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
-          @foreach($terms as $term)
-            <option value="{{$term->term_id}}" 
-                data-start-date="{{$term->start_date}}"
-                data-end-date="{{$term->end_date}}"
-                @if($selected_term_id == $term->term_id) selected @endif>
-                {{$term->term_name}}
-            </option>
-          @endforeach
-        </select>
-      </div>
-    </div>
+<div class="card mb-3 p-3"> 
+  <div class="row g-3"> 
+    <div class="col-md-4"> 
+      <div class="form-group"> 
+        <label class="form-label">{{__('adminstaticword.Term')}} <span class="text-danger">*</span></label> 
+        <select id="term_id_1" name="term_id"  
+                class="form-select select2 filter_multi" 
+                data-allow-clear="true"  
+                data-placeholder="{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}"  
+                data-id="term_id"  
+                data-next-id="university_program"  
+                data-next-url="{{ route('ajax.getUniversityProgramByTerm') }}"   
+                data-success-next-id="program"  
+                data-success-next-url="{{route('ajax.getProgramListByTerm')}}"> 
+          <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option> 
+          @foreach($terms as $term) 
+            <option value="{{$term->term_id}}"  
+                data-start-date="{{$term->start_date}}" 
+                data-end-date="{{$term->end_date}}" 
+                @if($selected_term_id == $term->term_id) selected @endif> 
+                {{$term->term_name}} 
+            </option> 
+          @endforeach 
+        </select> 
+      </div> 
+    </div> 
     
     <div class="col-md-4">
       <div class="form-group">
@@ -283,7 +283,7 @@
                                 echo '<small class="d-block" style="font-size: 0.65rem;">Sec ' . htmlspecialchars($course['section_name']) . '</small>';
                               }
                               echo '</div>';
-                              $displayedCourses++;
+                              $displayedCourses++; 
                             }
                           }
                           
