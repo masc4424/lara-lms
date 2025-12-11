@@ -53,7 +53,7 @@ window.onload = (function () {
           targets: 8,
           orderable: false,
           render: function (data, type, full, meta) {
-            if (full.start_time && full.end_time) {
+            if (full.time && full.end_time) {
               var startDateTime = new Date(full.date_from + ' ' + full.time);
               var endDateTime = new Date(full.date_to + ' ' + full.end_time);
               var startDateString = startDateTime.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });

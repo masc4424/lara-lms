@@ -958,7 +958,13 @@ class CourseContentController extends Controller
                   ->delete();
                   
                
-            }
+              }
+              if(($data->code === 'quiz' || $data->code === 'assignment') && !empty($data->media_content)) {
+                $deleted_rows = ExaminationModel::deleteExamination($data->media_content);
+                
+                  
+               
+             }
                 
                 // Remove if file exist
                 $media_path = $data->media_path;
