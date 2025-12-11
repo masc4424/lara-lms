@@ -189,7 +189,7 @@ class ReportsContoller extends Controller
                       
             );
 
-
+            // dd($exam_info);
           
             if(count($exam_info)){
 
@@ -257,7 +257,7 @@ class ReportsContoller extends Controller
 
 
 
-            dd($this->data['Rank_list']);
+            // dd($this->data['Rank_list']);
 
 
              
