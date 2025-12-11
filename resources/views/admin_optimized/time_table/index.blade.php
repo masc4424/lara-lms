@@ -116,7 +116,7 @@
       <div class="form-group">
         <label class="form-label">Course</label>
         <select id="course" name="course" 
-                class="form-select select2 filter_data"
+                class="form-select select2 filter_multi"
                 data-allow-clear="true" 
                 data-placeholder="{{__('adminstaticword.Select')}} Course"
                 data-id="course_id"
@@ -141,7 +141,7 @@
                 data-placeholder="{{__('adminstaticword.Select')}} Section"
                 data-id="section_id"
                 data-next-id="teacher"
-                data-next-url="{{ route('ajax.sectionTeacher') }}">
+                data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
           <option value="">All Sections</option>
           @foreach($sections as $id => $name)
             <option value="{{ $id }}" @if($selected_section_id == $id) selected @endif>
