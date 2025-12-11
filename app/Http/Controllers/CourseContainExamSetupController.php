@@ -902,6 +902,12 @@ class CourseContainExamSetupController extends Controller
         DB::beginTransaction();
         try {
 
+            $exam = ExaminationModel::select('duration')
+                ->where('examination_id', $examination_id)
+                ->first();
+
+            $duration = $exam ? $exam->duration : null;
+
             $schedule = DB::table('adm_tran_examination_lesson_plan_schedule')
                 ->where('examination_id', $examination_id)
                 ->where('course_structure_content_session_id', $lid)
@@ -913,7 +919,7 @@ class CourseContainExamSetupController extends Controller
 
                 'start_time' => date('Y-m-d H:i:s', strtotime($request->input('publish_date'))),
                 'end_time'   => date('Y-m-d H:i:s', strtotime($request->input('end_date'))),
-
+                'duration'   => $duration,
                 'client_id'  => Auth::user()->client_id,
                 'is_active'  => 'y',
                 'updated_by' => Auth::user()->id,
