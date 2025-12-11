@@ -65,6 +65,8 @@
           <option value="">{{__('adminstaticword.Select')}} {{__('adminstaticword.Term')}}</option>
           @foreach($terms as $term)
             <option value="{{$term->term_id}}" 
+                data-start-date="{{$term->start_date}}"
+                data-end-date="{{$term->end_date}}"
                 @if($selected_term_id == $term->term_id) selected @endif>
                 {{$term->term_name}}
             </option>
@@ -122,7 +124,7 @@
                 data-next-url="{{ route('ajax.getSectionListByCourse') }}">
           <option value="">All Courses</option>
           @foreach($courses as $id => $name)
-            <option value="{{ $id }}">
+            <option value="{{ $id }}" @if($selected_course_id == $id) selected @endif>
               {{ $name }}
             </option>
           @endforeach
@@ -142,7 +144,7 @@
                 data-next-url="{{ route('ajax.sectionTeacherFormatted') }}">
           <option value="">All Sections</option>
           @foreach($sections as $id => $name)
-            <option value="{{ $id }}">
+            <option value="{{ $id }}" @if($selected_section_id == $id) selected @endif>
               {{ $name }}
             </option>
           @endforeach
@@ -159,13 +161,13 @@
                 data-placeholder="{{__('adminstaticword.Select')}} Teacher">
           <option value="">All Teachers</option>
           @foreach($teachers as $id => $name)
-            <option value="{{ $id }}">
+            <option value="{{ $id }}" @if($selected_teacher_id == $id) selected @endif>
               {{ $name }} 
             </option> 
           @endforeach 
         </select> 
       </div> 
-    </div> 
+    </div>
   </div> 
  
   <div class="row mt-3"> 
@@ -204,17 +206,17 @@
 
 <!-- Timetable Card -->
 <div class="card">
-  <div class="card-body">
+  <div class="card-body p-0">
     <div class="table-responsive">
-      <table class="table table-bordered" id="timetableGrid">
+      <table class="table table-bordered table-sm mb-0" id="timetableGrid">
         <thead class="table-light">
           <tr>
-            <th>Day / Period</th>
+            <th class="fw-bold" style="min-width: 80px; max-width: 100px;">Day / Period</th>
             @if(!empty($period_schedule) && count($period_schedule) > 0)
               @foreach($period_schedule as $period)
-                <th class="text-center">
-                  <div class="fw-bold">{{ $period['period_name'] }}</div>
-                  <small class="text-muted">{{ $period['display_time'] }}</small>
+                <th class="text-center" style="min-width: 100px; max-width: 130px;">
+                  <div class="fw-bold small text-uppercase">{{ $period['period_name'] }}</div>
+                  <small class="text-muted" style="font-size: 0.7rem;">{{ $period['display_time'] }}</small>
                 </th>
               @endforeach
             @endif
@@ -222,23 +224,78 @@
         </thead>
         <tbody id="timetableBody">
           @if(!empty($period_schedule) && count($period_schedule) > 0)
-            @foreach(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as $day)
+            @php
+              $days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+              $dayNames = [
+                'mon' => 'Monday',
+                'tue' => 'Tuesday',
+                'wed' => 'Wednesday',
+                'thu' => 'Thursday',
+                'fri' => 'Friday',
+                'sat' => 'Saturday',
+                'sun' => 'Sunday'
+              ];
+            @endphp
+            @foreach($days as $day)
               <tr>
-                <th class="table-light">{{ ucfirst($day) }}</th>
-                @foreach($period_schedule as $period)
-                  <td class="align-top" data-period="{{ $period['period_id'] }}" data-day="{{ $day }}">
+                <th class="table-light align-top p-2" style="font-size: 0.8rem;">
+                  <div class="fw-bold">{{ $dayNames[$day] }}</div>
+                  <small class="text-muted" style="font-size: 0.65rem;">
                     @php
                       $dayData = collect($timetable_data)->firstWhere('day', $day);
+                      $displayDate = null;
+                      
+                      if ($dayData && isset($dayData['date'])) {
+                        $displayDate = $dayData['date'];
+                      } elseif (isset($week_dates[$day])) {
+                        // If no data, use calculated week date
+                        $displayDate = $week_dates[$day];
+                      }
+                      
+                      if ($displayDate) {
+                        echo date('jS M', strtotime($displayDate));
+                      } else {
+                        echo '-';
+                      }
+                    @endphp
+                  </small>
+                </th>
+                @foreach($period_schedule as $period)
+                  <td class="align-top p-1" data-period="{{ $period['period_id'] }}" data-day="{{ $day }}" style="font-size: 0.75rem;">
+                    @php
+                      $dayData = collect($timetable_data)->firstWhere('day', $day);
+                      $hasCourses = false;
+                      $displayedCourses = 0;
+                      $maxDisplay = 2;
+                      
                       if ($dayData) {
                         $periodData = collect($dayData['periods'])->firstWhere('period_id', $period['period_id']);
                         if ($periodData && !empty($periodData['courses'])) {
-                          foreach($periodData['courses'] as $course) {
-                            echo '<div class="badge bg-label-primary mb-1 d-block text-start">';
-                            echo '<div class="fw-semibold">' . $course['course_name'] . '</div>';
-                            echo '<small>' . $course['course_code'] . '</small>';
-                            echo '</div>';
+                          $hasCourses = true;
+                          $totalCourses = count($periodData['courses']);
+                          
+                          foreach($periodData['courses'] as $index => $course) {
+                            if ($displayedCourses < $maxDisplay) {
+                              echo '<div class="badge bg-label-primary mb-1 d-block text-start p-1" style="font-size: 0.7rem; white-space: normal;">';
+                              echo '<div class="fw-semibold">' . htmlspecialchars($course['course_name']) . '</div>';
+                              echo '<small class="d-block" style="font-size: 0.65rem;">' . htmlspecialchars($course['course_code']) . '</small>';
+                              if (!empty($course['section_name'])) {
+                                echo '<small class="d-block" style="font-size: 0.65rem;">Sec ' . htmlspecialchars($course['section_name']) . '</small>';
+                              }
+                              echo '</div>';
+                              $displayedCourses++;
+                            }
+                          }
+                          
+                          $remaining = $totalCourses - $displayedCourses;
+                          if ($remaining > 0) {
+                            echo '<div class="text-center text-muted mt-1" style="font-size: 0.65rem;">+' . $remaining . ' more</div>';
                           }
                         }
+                      }
+                      
+                      if (!$hasCourses) {
+                        echo '<div class="text-center text-muted py-2" style="font-size: 0.7rem;">-</div>';
                       }
                     @endphp
                   </td>
@@ -248,7 +305,7 @@
           @else
             <tr>
               <td colspan="100%" class="text-center py-4 text-muted">
-                <i class="ti ti-calendar-off ti-lg mb-2"></i>
+                <i class="ti ti-calendar-off ti-lg mb-2 d-block"></i>
                 <p class="mb-0">No timetable data available. Please select filters and search.</p>
               </td>
             </tr>

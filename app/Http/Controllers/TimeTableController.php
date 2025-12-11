@@ -208,24 +208,35 @@ class TimeTableController extends Controller
         $firstCourse = $this->data['courses']->first();
         $this->data['selected_course_id'] = $firstCourse ? $firstCourse->id : null;
 
-        
-        $this->data['terms'] = Terms::getActiveCourseRelatedTerms();
-
+        // Get terms with start_date and end_date
         $parentChildAccount = CommonModel::parentChildAccountStructure(Auth::User()->last_login_auth_struct);
+        
+        $termsQuery = Terms::select('adm_trn_term.term_id', 'adm_trn_term.term_name', 'adm_trn_term.start_date', 'adm_trn_term.end_date')
+            ->join('courses','courses.term_id','adm_trn_term.term_id')
+            ->where('adm_trn_term.client_id', Auth::User()->client_id)
+            ->where('adm_trn_term.is_active','y');
+        
+        if(!empty($parentChildAccount)) {
+            $termsQuery->whereIn('adm_trn_term.academic_struct_id', $parentChildAccount);
+        }
+        
+        $this->data['terms'] = $termsQuery
+            ->orderBy('adm_trn_term.term_id','DESC')
+            ->groupBy('courses.term_id')
+            ->get();
 
         $this->data['departments'] = AcademicStructModel::where('client_id', Auth::user()->client_id)
-        ->where('academic_type_id', 2)
-        ->where('is_active', 'y')
-        ->get(['academic_struct_id', 'name']);
+            ->where('academic_type_id', 2)
+            ->where('is_active', 'y')
+            ->get(['academic_struct_id', 'name']);
+            
         $firstTerm = $this->data['terms']->first();
-        $this->data['selected_term_id'] = $firstTerm ? $firstTerm->term_id : null;
-
+        $this->data['selected_term_id'] = $request->term_id ?? ($firstTerm ? $firstTerm->term_id : null);
 
         $firstDepartment = $this->data['departments']->first();
         $this->data['selected_department_id'] = $firstDepartment ? $firstDepartment->academic_struct_id : null;
 
         $this->data['sections'] = SectionModel::programSectionConCatData();
-
 
         $term_id = $this->data['selected_term_id'];
         $universityProgramsQuery = UniversityProgramModel::join('adm_tran_academic_struct as as', 'as.academic_struct_id', 'adm_mst_university_program.academic_struct_id')
@@ -243,10 +254,9 @@ class TimeTableController extends Controller
             ->pluck('adm_mst_university_program.name', 'adm_mst_university_program.university_program_id');
 
         $firstUniversityProgram = $this->data['university_programs']->first();
-        $this->data['selected_university_program_id'] = $firstUniversityProgram
+        $this->data['selected_university_program_id'] = $request->university_program_id ?? ($firstUniversityProgram
             ? array_key_first($this->data['university_programs']->toArray())
-            : null;
-
+            : null);
 
         $programsQuery = Course::join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'courses.mst_courses_id')
             ->join('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
@@ -257,12 +267,10 @@ class TimeTableController extends Controller
 
         $this->data['programs'] = $programsQuery->pluck('p.name', 'p.program_id');
         
-
         $firstProgram = $this->data['programs']->first();
-        $this->data['selected_program_id'] = $firstProgram
+        $this->data['selected_program_id'] = $request->program_id ?? ($firstProgram
             ? array_key_first($this->data['programs']->toArray())
-            : null;
-
+            : null);
 
         $university_program_id = $this->data['selected_university_program_id'];
 
@@ -271,12 +279,12 @@ class TimeTableController extends Controller
         $firstCourse = collect($this->data['courses'])->first();
         if ($firstCourse) {
             if (is_array($this->data['courses'])) {
-                $this->data['selected_course_id'] = array_key_first($this->data['courses']);
+                $this->data['selected_course_id'] = $request->course_id ?? array_key_first($this->data['courses']);
             } else {
-                $this->data['selected_course_id'] = $firstCourse->id ?? null;
+                $this->data['selected_course_id'] = $request->course_id ?? ($firstCourse->id ?? null);
             }
         } else {
-            $this->data['selected_course_id'] = null;
+            $this->data['selected_course_id'] = $request->course_id ?? null;
         }
 
         $course_id = $this->data['selected_course_id'];
@@ -323,9 +331,9 @@ class TimeTableController extends Controller
 
         $this->data['sections'] = $course_sections;
         $firstSection = $course_sections->first();
-        $this->data['selected_section_id'] = $firstSection
+        $this->data['selected_section_id'] = $request->section_id ?? ($firstSection
             ? array_key_first($course_sections->toArray())
-            : null;
+            : null);
 
         $selectedDepartmentId = $this->data['selected_department_id'];
 
@@ -340,23 +348,68 @@ class TimeTableController extends Controller
 
         $this->data['teachers'] = $teachers;
         $firstTeacher = $teachers->first();
-        $this->data['selected_teacher_id'] = $firstTeacher ? array_key_first($teachers->toArray()) : null;
+        $this->data['selected_teacher_id'] = $request->teacher_id ?? ($firstTeacher ? array_key_first($teachers->toArray()) : null);
         
-        // Build request with selected values for initial load
+        // *** FIX: Calculate current week if not provided in URL ***
+        $startDate = $request->start_date;
+        $endDate = $request->end_date;
+        
+        // If no date parameters, calculate current week
+        if (!$startDate || !$endDate) {
+            if ($firstTerm && $firstTerm->start_date && $firstTerm->end_date) {
+                $today = \Carbon\Carbon::today();
+                $termStart = \Carbon\Carbon::parse($firstTerm->start_date);
+                $termEnd = \Carbon\Carbon::parse($firstTerm->end_date);
+                
+                // Check if today is within term dates
+                if ($today->between($termStart, $termEnd)) {
+                    // Get current week (Monday to Sunday)
+                    $startDate = $today->startOfWeek(\Carbon\Carbon::MONDAY)->format('Y-m-d');
+                    $endDate = $today->endOfWeek(\Carbon\Carbon::SUNDAY)->format('Y-m-d');
+                } else {
+                    // If today is outside term, use first week of term
+                    $weekStart = $termStart->startOfWeek(\Carbon\Carbon::MONDAY);
+                    $startDate = $weekStart->format('Y-m-d');
+                    $endDate = $weekStart->copy()->endOfWeek(\Carbon\Carbon::SUNDAY)->format('Y-m-d');
+                    
+                    // Don't exceed term end date
+                    if (\Carbon\Carbon::parse($endDate)->greaterThan($termEnd)) {
+                        $endDate = $termEnd->format('Y-m-d');
+                    }
+                }
+            }
+        }
+        
+        // Build request with selected values (from URL or calculated)
         $requestData = new Request([
             'term_id' => $this->data['selected_term_id'],
             'university_program_id' => $this->data['selected_university_program_id'],
             'program_id' => $this->data['selected_program_id'],
             'course_id' => $this->data['selected_course_id'],
             'section_id' => $this->data['selected_section_id'],
-            'teacher_id' => $this->data['selected_teacher_id']
+            'teacher_id' => $this->data['selected_teacher_id'],
+            'start_date' => $startDate,  // Calculated or from URL
+            'end_date' => $endDate        // Calculated or from URL
         ]);
         
         // Call fetchTimeTable to get timetable data
         $timetableData = $this->fetchTimeTableData($requestData);
-        // dd($timetableData);
+        
         $this->data['timetable_data'] = $timetableData['data'];
         $this->data['period_schedule'] = $timetableData['period_schedule'];
+
+        // *** NEW: Generate week dates for display ***
+        $this->data['week_dates'] = [];
+        if ($startDate && $endDate) {
+            $currentDate = \Carbon\Carbon::parse($startDate);
+            $endDateCarbon = \Carbon\Carbon::parse($endDate);
+            
+            while ($currentDate->lte($endDateCarbon)) {
+                $dayKey = strtolower($currentDate->format('D')); // mon, tue, wed, etc.
+                $this->data['week_dates'][$dayKey] = $currentDate->format('Y-m-d');
+                $currentDate->addDay();
+            }
+        }
         
         return view(theme_admin.'.time_table.index', $this->data);
     }
@@ -402,8 +455,12 @@ class TimeTableController extends Controller
                     'rd.day_name',
                     'rtd.routine_tamplate_details_id',
                     'rtd.period_name',
+                    'rtd.start_time',
+                    'rtd.end_time',
                     'c.title',
-                    'c.course_code'
+                    'c.course_code',
+                    'rhs.section_id',
+                    's.name as section_name'
                 )
                 ->join('adm_tran_routine_tamplate_details as rtd', 'rtd.routine_tamplate_header_id', '=', 'rmap.routine_tamplate_header_id')
                 ->join('adm_mst_university_program_course as upc', 'upc.university_program_id', '=', 'rmap.university_program_id')
@@ -413,6 +470,8 @@ class TimeTableController extends Controller
                         ->on('rh.program_id', '=', 'rmap.program_id')
                         ->on('rh.course_id', '=', 'c.id');
                 })
+                ->join('adm_tran_routine_header_section as rhs', 'rhs.routine_header_id', '=', 'rh.routine_header_id')
+                ->join('adm_mst_section as s', 's.section_id', '=', 'rhs.section_id')
                 ->join('adm_tran_routine as r', 'r.routine_header_id', '=', 'rh.routine_header_id')
                 ->join('adm_tran_routine_day as rd', function ($join) {
                     $join->on('rd.routine_header_id', '=', 'rh.routine_header_id')
@@ -445,26 +504,36 @@ class TimeTableController extends Controller
             $query->where('c.id', $request->course_id);
         }
 
+        if ($request->section_id) {
+            $query->where('rhs.section_id', $request->section_id);
+        }
+
         if ($request->period_id) {
             $query->where('rtd.routine_tamplate_details_id', $request->period_id);
         }
 
-        $result = $query->groupBy('r.date', 'rd.day_name', 'rtd.period_name')
-                        ->orderBy('rd.day_name')
-                        ->orderBy('rtd.period_name')
+        // UPDATED: Order by date first, then start_time
+        $result = $query->groupBy('r.date', 'rd.day_name', 'rtd.period_name', 'rtd.start_time', 'rtd.end_time', 'rhs.section_id')
+                        ->orderBy('r.date')  // Changed from rd.day_name
+                        ->orderBy('rtd.start_time')  // Then by time
                         ->get();
 
         $final = $result->groupBy('day_name')->map(function ($items, $dayName) {
             return [
                 'day'  => $dayName,
+                'date' => $items->first()->date,
                 'periods' => $items->groupBy('routine_tamplate_details_id')->map(function ($periodRows, $periodId) {
                     return [
                         'period_id'   => $periodId,
                         'period_name' => $periodRows->first()->period_name,
+                        'start_time'  => $periodRows->first()->start_time,
+                        'end_time'    => $periodRows->first()->end_time,
                         'courses' => $periodRows->map(function ($row) {
                             return [
                                 'course_name' => $row->title,
-                                'course_code' => $row->course_code
+                                'course_code' => $row->course_code,
+                                'section_id'  => $row->section_id,
+                                'section_name' => $row->section_name
                             ];
                         })->values()
                     ];
