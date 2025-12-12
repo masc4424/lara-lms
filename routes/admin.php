@@ -2913,3 +2913,4 @@ Route::prefix('term-calendar')->group(function (){
 
     
 });
+Route::any('institute-lead','InstituteLeadController@index')->name('institute-lead.index');

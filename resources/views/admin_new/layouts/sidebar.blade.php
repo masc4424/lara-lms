@@ -1147,6 +1147,11 @@
         </ul>
       </li>
       @endif
+      <li class="menu-item {{ Nav::isRoute('institute-lead.index') }}">
+          <a href="{{ route('institute-lead.index') }}" class="menu-link">
+              <div data-i18n="Institute Lead">Institute Lead</div>
+          </a>
+      </li>
     </ul>
 
     @if(permissionCheck(['reports.curriculum_program','reports.curriculum_course','reports.curriculum_semester','reports.curriculum_course_details','All Permission']))
