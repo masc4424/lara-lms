@@ -1835,26 +1835,24 @@ class AjaxController extends Controller
 
     public function getExamByCourse(Request $request)
     {
-            $id = $request['id'];
-            $exams = ExaminationModel::from('adm_tran_examination as e')
-                                    ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
-                                    ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
-                                    ->join('users as u','aes.student_id','u.id')
-                                    ->where('ed.course_id', $id)
+        $id = $request['course_id'];
+        $exams = ExaminationModel::from('adm_tran_examination as e')
+                    ->join('adm_mst_examination_configuration_details as ed','ed.examination_configuration_id','e.exam_configuration_id')
+                    ->join('adm_mst_examination_configuration as ec', 'ec.examination_configuration_id', 'ed.examination_configuration_id')
+                    ->join('adm_tran_assign_exam_student as aes','aes.examination_id','e.examination_id')
+                    ->join('users as u','aes.student_id','u.id')
+                    ->where('ed.course_id', $id)
+                    ->whereNull('ec.examination_schedule_id')
+                    ->whereNull('ec.examination_schedule_details_id')
+                    ->where('e.client_id', Auth::User()->client_id)
+                    ->where('e.is_active', 'y');
 
-
-                                    ->where('e.client_id', Auth::User()->client_id)
-                                    ->where('e.is_active', 'y');
-
-                                    if(Auth::User()->user_type == 's')
-                                    {
-                                        $exams =  $exams->where('aes.student_id', Auth::User()->id);
-                                    }
-
-                                   
-
-                                    $exams =  $exams->pluck('e.name','e.examination_id')->all();
-            return response()->json($exams);
+                    if(Auth::User()->user_type == 's')
+                    {
+                        $exams =  $exams->where('aes.student_id', Auth::User()->id);
+                    }
+        $exams =  $exams->pluck('e.name','e.examination_id')->all();
+        return response()->json($exams);
     }
 
 

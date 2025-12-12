@@ -188,7 +188,7 @@ class AssignmentExamController extends Controller
                   $resultPublished = $row->result_process_status == 'c';
 
                   // View Submissions logic
-                  if (!$resultPublished && $examEnded) {
+                  if (!$resultPublished) {
                       $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->examination_id]).'" class="dropdown-item">View Submissions</a>';
                   } else {
                       $btn .= '<button class="dropdown-item" disabled>View Submissions</button>';
@@ -1365,7 +1365,6 @@ class AssignmentExamController extends Controller
 
   public function publishResult(Request $request)
   {
-
     DB::beginTransaction();
     try {
        $examination_id = $request->examination_id;
