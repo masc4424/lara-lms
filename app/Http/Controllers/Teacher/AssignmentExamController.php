@@ -188,11 +188,11 @@ class AssignmentExamController extends Controller
                   $resultPublished = $row->result_process_status == 'c';
 
                   // View Submissions logic
-                  if (!$resultPublished) {
-                      $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->examination_id]).'" class="dropdown-item">View Submissions</a>';
-                  } else {
-                      $btn .= '<button class="dropdown-item" disabled>View Submissions</button>';
-                  }
+                  // if (!$resultPublished && $examEnded) {
+                  $btn .= '<a href="'.route('teacher.checkIndividualPaper', ['a', $row->examination_id]).'" class="dropdown-item">View Submissions</a>';
+                  // } else {
+                  //     $btn .= '<button class="dropdown-item" disabled>View Submissions</button>';
+                  // }
 
                   $btn .= '</div></div>';
                   return $btn;
