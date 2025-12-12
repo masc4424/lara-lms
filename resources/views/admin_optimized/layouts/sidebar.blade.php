@@ -98,6 +98,14 @@
         </a>
       </li>
       @endif
+      @if(permissionCheck(['timetable_template_index','All Permission']))
+      <li class="menu-item {{ Nav::hasSegment('time-table-template', 2, 'active open') }}">
+        <a href="{{route('time_table_template.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-list-check"></i>
+          <div data-i18n="{{ __('adminstaticword.Settings') }}"> {{ __('adminstaticword.TimeTable') }} {{ __('adminstaticword.Template') }}</div>
+        </a>
+      </li>
+      @endif
     </ul>
   </li>
   @endif
@@ -363,7 +371,7 @@
 
   <!-- Routine -->
   @if(permissionCheck(['omp.index','routine_schedule','routine','holiday_list','All Permission']))
-  <li class="menu-item {{ Nav::hasSegment(['omp','routine','route_schedule','holiday'], 1, 'active open') }}">
+  <li class="menu-item {{ Nav::hasSegment(['omp','routine','route_schedule','holiday','time-table'], 1, 'active open') }}">
     <a href="javascript:void(0);" class="menu-link menu-toggle">
       <i class="menu-icon tf-icons ti ti-calendar-stats"></i>
       <div data-i18n="{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}">{{ __('adminstaticword.Routine') }} {{ __('adminstaticword.Management') }}</div>
@@ -400,6 +408,15 @@
         <a href="{{route('routine.index')}}" class="menu-link">
           <i class="menu-icon tf-icons ti ti-calendar"></i>
           <div data-i18n="{{ __('adminstaticword.Calendar') }}">{{ __('adminstaticword.Calendar') }}</div>
+        </a>
+      </li>
+      @endif
+
+      @if(permissionCheck(['timetable_index','All Permission']))
+      <li class="menu-item {{ Nav::isRoute(['timetable.index','timetable.create']) }}">
+        <a href="{{route('timetable.index')}}" class="menu-link">
+          <i class="menu-icon tf-icons ti ti-clock"></i>
+          <div data-i18n="{{ __('adminstaticword.TimeTable') }}">{{ __('adminstaticword.TimeTable') }}</div>
         </a>
       </li>
       @endif
@@ -788,13 +805,13 @@
               </li>
               @endif
               
-              @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
+              {{-- @if(permissionCheck(['student_attendance_sheet_print','All Permission']))
               <li class="menu-item {{ Nav::isRoute('student_attendance_sheet_print.attendancesheet_print_view') }}" >
                 <a href="{{route('student_attendance_sheet_print.attendancesheet_print_view')}}" class="menu-link">
                   <div data-i18n="{{ __('adminstaticword.Attandance') }}">{{ __('adminstaticword.Attendance Sheet') }} </div>
                 </a>
               </li>
-              @endif
+              @endif --}}
             </ul>
           </li>
           @endif

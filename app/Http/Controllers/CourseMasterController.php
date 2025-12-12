@@ -305,12 +305,15 @@ class CourseMasterController extends Controller
           $insertId = $data->mst_courses_id;
           ActivityLog::create_activity_log('create', 'Course Master', $insertId);
 
-          $markingSchemeData['mst_course_id'] = $insertId;
-          $markingSchemeData['gc_marking_scheme_header_id'] = $request->input('gc_marking_scheme_header_id');
-          $markingSchemeData['client_id'] = Auth::User()->client_id;
-          $markingSchemeData['created_by'] = Auth::User()->id;
+          if($request->input('gc_marking_scheme_header_id'))
+          {
+            $markingSchemeData['mst_course_id'] = $insertId;
+            $markingSchemeData['gc_marking_scheme_header_id'] = $request->input('gc_marking_scheme_header_id');
+            $markingSchemeData['client_id'] = Auth::User()->client_id;
+            $markingSchemeData['created_by'] = Auth::User()->id;
 
-          $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($markingSchemeData);
+            $MarkingSchemeCourseId = MarkingSchemeCourseMaster::insert($markingSchemeData);
+          }
        
           DB::commit();
           return \Response::json(['status' => 'true', 'success'=> trans('flash.Added',['module'=>__('adminstaticword.Course')]), 'success_details'=> trans('flash.AddedSuccessfully',['title'=>$data->title])]);
