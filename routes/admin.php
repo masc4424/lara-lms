@@ -376,6 +376,8 @@ Route::prefix('question')->group(function (){
                     Route::prefix('time-table-template')->group(function (){
                         Route::any('/', 'TimeTableTemplateController@index')->name('time_table_template.index');
                         Route::any('/create', 'TimeTableTemplateController@create')->name('time_table_template.create');
+                        Route::any('/edit/{id}', 'TimeTableTemplateController@edit')->name('time_table_template.edit');
+                        Route::any('/update/{id}', 'TimeTableTemplateController@update')->name('time_table_template.update');    
                         Route::any('/slot-create', 'TimeTableTemplateController@slotCreate')->name('time_table_template.slot_create');
                         Route::any('/change-status','TimeTableTemplateController@change_status')->name('time_table_template.change_status');
                         Route::post('/delete/{id}','TimeTableTemplateController@delete')->name('time_table_template.delete');
@@ -2911,3 +2913,4 @@ Route::prefix('term-calendar')->group(function (){
 
     
 });
+Route::any('institute-lead','InstituteLeadController@index')->name('institute-lead.index');
