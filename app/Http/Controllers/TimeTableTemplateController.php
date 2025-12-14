@@ -358,7 +358,7 @@ class TimeTableTemplateController extends Controller
             ->where('routine_tamplate_header_id', $id)
             ->firstOrFail();
         
-        if($request->isMethod('post')){
+        if($request->isMethod('post') || $request->isMethod('put')){
             $data = [
                 'name' => 'required',
                 'period_name' => 'required|array|min:1',
@@ -370,7 +370,7 @@ class TimeTableTemplateController extends Controller
             ];
             
             $existingSlotIds = RoutineTemplateDetailsModel::where('routine_tamplate_header_id', $id)
-                ->pluck('id')->toArray();
+                ->pluck('routine_tamplate_details_id')->toArray();
                 
             $validator = Validator::make($request->all(), $data, []);
 
@@ -555,7 +555,7 @@ class TimeTableTemplateController extends Controller
                         
                         if (isset($slotIds[$index]) && in_array($slotIds[$index], $existingSlotIds)) {
                             $slotData['created_by'] = null; 
-                            RoutineTemplateDetailsModel::where('id', $slotIds[$index])
+                            RoutineTemplateDetailsModel::where('routine_tamplate_details_id', $slotIds[$index])
                                 ->where('routine_tamplate_header_id', $id)
                                 ->update($slotData);
                             $updatedSlots[] = $slotIds[$index];
@@ -569,7 +569,7 @@ class TimeTableTemplateController extends Controller
                     if (!empty($updatedSlots)) {
                         RoutineTemplateDetailsModel::where('routine_tamplate_header_id', $id)
                             ->where('client_id', Auth::User()->client_id)
-                            ->whereNotIn('id', $updatedSlots)
+                            ->whereNotIn('routine_tamplate_details_id', $updatedSlots)
                             ->delete();
                     }
                     
