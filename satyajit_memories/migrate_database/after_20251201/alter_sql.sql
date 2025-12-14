@@ -48,3 +48,5 @@ ALTER TABLE `adm_tran_routine_header`
 ALTER TABLE `adm_tran_routine_header`
   DROP `start_time`,
   DROP `end_time`;
+
+ALTER TABLE `adm_tran_bulk_import_header` ADD `term_id` INT NULL DEFAULT NULL AFTER `section_id`, ADD `exam_schedule_id` INT NULL DEFAULT NULL AFTER `term_id`, ADD `university_program_id` INT NULL DEFAULT NULL AFTER `exam_schedule_id`, ADD `semester_id` INT NULL DEFAULT NULL AFTER `university_program_id`, ADD `exam_schedule_details_id` INT NULL DEFAULT NULL COMMENT 'Paper' AFTER `semester_id`;
