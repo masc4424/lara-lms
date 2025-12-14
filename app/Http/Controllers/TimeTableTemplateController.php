@@ -63,20 +63,21 @@ class TimeTableTemplateController extends Controller
 								
 								return '
 								<div class="d-flex align-items-center justify-content-center">
-										<div class="dropdown">
-												<button type="button" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
-														<i class="ti ti-dots-vertical text-primary"></i>
-												</button>
-												<div class="dropdown-menu dropdown-menu-end">
-														<a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_tamplate_header_id.'" data-action="'.route('time_table_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
-														<div class="dropdown-divider"></div>
-														<form class="form-delete" id="form_delete_'.$row->routine_tamplate_header_id.'" data-title="'.$row->name.'" action="'.route("time_table_template.delete",$row->routine_tamplate_header_id).'" method="post">
-																'.csrf_field().'
-															<button type="submit" class="dropdown-item text-danger">Delete</button>
-														</form>
-												</div>
-										</div>
-								</div>
+                                    <div class="dropdown">
+                                            <button type="button" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="ti ti-dots-vertical text-primary"></i>
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-end">
+                                                    <a href="javascript:;" class="dropdown-item change-status" data-id="'.$row->routine_tamplate_header_id.'" data-action="'.route('time_table_template.change_status').'" data-inverse-status="'.($row->is_active=='n' ? "y" : "n").'">'.($row->is_active=='n' ? "Activate" : "Inactivate").'</a>
+                                                    <div class="dropdown-divider"></div>
+                                                    <form class="form-delete" id="form_delete_'.$row->routine_tamplate_header_id.'" data-title="'.$row->name.'" action="'.route("time_table_template.delete",$row->routine_tamplate_header_id).'" method="post">
+                                                            '.csrf_field().'
+                                                        <button type="submit" class="dropdown-item text-danger">Delete</button>
+                                                    </form>
+                                            </div>
+                                    </div>
+                                    <a href="'.route('time_table_template.edit', $row->routine_tamplate_header_id).'"><i class="ti ti-pencil me-2"></i></a>								
+                                </div>
 								';
 						})
 						->rawColumns(['status', 'action'])
@@ -333,7 +334,6 @@ class TimeTableTemplateController extends Controller
     {
         $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
         
-        // Get the template header
         $template = RoutineTemplateHeaderModel::where('client_id', Auth::User()->client_id)
             ->where('routine_tamplate_header_id', $id)
             ->firstOrFail();
@@ -354,7 +354,6 @@ class TimeTableTemplateController extends Controller
     {
         $this->data['weekdays'] = ['mon','tue','wed','thu','fri','sat','sun'];
         
-        // Verify template exists and belongs to client
         $template = RoutineTemplateHeaderModel::where('client_id', Auth::User()->client_id)
             ->where('routine_tamplate_header_id', $id)
             ->firstOrFail();
