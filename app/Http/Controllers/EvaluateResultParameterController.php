@@ -45,7 +45,8 @@ class EvaluateResultParameterController extends Controller
     $program_id = $request->input('program_id');
     if ($request->ajax()) {
       try {
-        $courses = Course::join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'courses.mst_courses_id')
+        $courses = MstCourse::join('adm_mst_university_program_course as upc', 'upc.mst_courses_id', 'adm_mst_courses.mst_courses_id')
+          ->join('courses', 'courses.mst_courses_id', 'adm_mst_courses.mst_courses_id')
           ->leftjoin('adm_mst_university_program_course_semester as upcs', 'upcs.university_program_course_id', 'upc.university_program_course_id')
           ->leftJoin('adm_mst_result_formate_marks_divition as rfmd', 'rfmd.course_id', '=', 'courses.id')
           ->leftJoin('adm_mst_result_formate_header as rfh', 'rfh.result_formate_header_id', '=', 'rfmd.result_formate_header_id')
