@@ -76,7 +76,7 @@
         @foreach($slots as $index => $slot)
             <div class="card mb-4 slot-item" data-key="{{ $index }}">
                 <div class="card-body">
-                    <input type="hidden" name="slot_id[]" value="{{ $slot->id }}">
+                    <input type="hidden" name="slot_id[]" value="{{ $slot->routine_tamplate_details_id }}">
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label class="form-label">Enter Slot Name<span class="text-danger">*</span></label>
