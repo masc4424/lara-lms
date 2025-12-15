@@ -185,12 +185,16 @@
                 <i class="text-primary ti ti-dots-vertical"></i>
               </a>
               <div class="dropdown-menu dropdown-menu-end m-0">
-                <a class="dropdown-item" href="{{ route('myexams.view_exam_paper', $value->assign_exam_student_id) }}">
-                  View Response
-                </a>
-                <a class="dropdown-item" href="{{ route('myexams.result', $value->assign_exam_student_id) }}">
-                  View Exam Summary
-                </a>
+                @if(permissionCheck(['teacher_reports_examination_view_response','All Permission']))
+                  <a class="dropdown-item" href="{{ route('myexams.view_exam_paper', $value->assign_exam_student_id) }}">
+                    View Response
+                  </a>
+                @endif
+                @if(permissionCheck(['teacher_reports_examination_view_exam_summary','All Permission']))
+                  <a class="dropdown-item" href="{{ route('myexams.result', $value->assign_exam_student_id) }}">
+                    View Exam Summary
+                  </a>
+                @endif
               </div>
             </div>
           </td>

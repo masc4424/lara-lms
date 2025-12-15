@@ -35,7 +35,6 @@
 @endif
   <form id="validation-form" class="g-3" method="post" data-action="{{ route('time_table_template.update', $template->routine_tamplate_header_id) }}">
     {{ csrf_field() }}
-    @method('PUT')
     <div class="card shadow-sm">
         <div class="card-body">
             <div class="mb-3">
