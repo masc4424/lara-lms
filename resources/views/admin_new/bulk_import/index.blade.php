@@ -1384,7 +1384,7 @@
           <td><b>Users</b></td>
         </tr>
         @endif
-
+        @if(permissionCheck(['bulkimport_student_signature','All Permission']))
         <tr>
           <td><div class="ms-4">{{__('adminstaticword.Student')}} {{__('adminstaticword.Signature')}}</div></td>
           <td class="text-center">
@@ -1399,6 +1399,7 @@
           </td>
           <td><b>Users</b></td>
         </tr>
+        @endif
 
         @if(permissionCheck(['bulkimport_student_profile_data','All Permission']))
         <tr>
