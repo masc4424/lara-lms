@@ -223,7 +223,10 @@ class ReportsContoller extends Controller
                     aes.assign_exam_student_id,
                     aes.start_time,
                     aes.end_at,
-                    TIMESTAMPDIFF(MINUTE, aes.start_time, aes.end_at) AS time_taken_minutes,
+                    CASE 
+                        WHEN aes.end_at IS NULL THEN NULL
+                        ELSE TIMESTAMPDIFF(MINUTE, aes.start_time, aes.end_at)
+                    END AS time_taken_minutes,
                     elps.start_time AS exam_start_time,
                     elps.end_time AS exam_end_time,
                     TIMESTAMPDIFF(MINUTE, elps.start_time, elps.end_time) AS exam_duration_minutes

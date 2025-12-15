@@ -170,9 +170,9 @@
           <td><div class="d-flex justify-content-start align-items-center">{{round(100*$value->get_marks/$value->total_marks,2)}}%</div></td>
           <td>
             <div class="d-flex justify-content-start align-items-center">
-              {{ $value->time_taken_minutes ? $value->time_taken_minutes . ' min' : 'NA' }}
-              @if($value->time_taken_minutes)
-                  <sub>/ {{ $value->exam_duration_minutes }} min</sub>
+              {{ $value->time_taken_minutes !== null ? $value->time_taken_minutes . ' min' : 'NA' }}
+              @if($value->time_taken_minutes !== null)
+                <sub>/ {{ $value->exam_duration_minutes }} min</sub>
               @endif
             </div>
           </td>
