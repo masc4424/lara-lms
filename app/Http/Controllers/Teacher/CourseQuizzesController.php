@@ -109,18 +109,24 @@ class CourseQuizzesController extends Controller
                       <div class="dropdown-divider"></div>
                       ';
                     
-                      $btn .= '<form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
-                      '.csrf_field().'
-                      <button type="submit" class="dropdown-item text-danger">Delete</button>
-                      </form>
+                    $btn .= '<form class="form-delete" id="form_delete_'.$row->examination_id.'" data-title="'.$row->exam_name.'" action="'.route("course.delete_content",[$row->course_id, $row->course_structure_content_session_id]).'" method="post">
+                    '.csrf_field().'
+                    <button type="submit" class="dropdown-item text-danger">Delete</button>
+                    </form>';
 
+                    $btn .= '<div class="dropdown-divider"></div>
+                            <a href="' . route('teacher.reports.examination') . '" class="dropdown-item publish-result">
+                                View Result
+                            </a>';
 
-                    </div>
+                    $btn .= '</div>
                     </div>';
+
             $btn.= '<a href="'.route('teacher.course_contain_exam_setup.edit', [$row->examination_id,$row->course_id,$row->course_structure_id]).'" class="btn btn-sm btn-icon item-edit" ><i class="text-primary ti ti-pencil"></i></a>';
 
             return $btn;
         })
+
         ->rawColumns(['action'])
         ->make(true);
     } else {

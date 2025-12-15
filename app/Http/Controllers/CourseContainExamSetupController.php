@@ -3328,12 +3328,7 @@ class CourseContainExamSetupController extends Controller
             ->where('eq.examination_id', $examination_id)
             ->sum('eq.weightage');
 
-          if (($assigned_marks > $config->total_marks) || ($assigned_marks < $config->total_marks)) {
-            $validator->errors()->add(
-              'total_marks',
-              'Total assigned marks ('.$assigned_marks.') must be exactly equal to the configured total marks ('.$config->total_marks.').'
-            );
-          }
+          
         }
       });
       

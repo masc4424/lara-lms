@@ -1365,7 +1365,6 @@ class AssignmentExamController extends Controller
 
   public function publishResult(Request $request)
   {
-
     DB::beginTransaction();
     try {
        $examination_id = $request->examination_id;

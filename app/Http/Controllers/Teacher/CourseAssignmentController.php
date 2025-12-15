@@ -133,6 +133,12 @@ class CourseAssignmentController extends Controller
                           Publish Result
                        </a>';
           }
+
+          $btn .= '<div class="dropdown-divider"></div>
+                       <a href="' . route('teacher.reports.examination') . '" class="dropdown-item publish-result" 
+                          >
+                          View Result
+                       </a>';
       
           $btn .= '</div></div>';
 
